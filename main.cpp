@@ -4493,43 +4493,43 @@ static struct sDOSBoxPure : public ZL_Application
 						drawList->PopClipRect();
 						ImGui::Dummy(ImVec2(availableWidth, lineHeight));
 					};
-					ImGui::TextColored(ImVec4(0.35f, 0.82f, 1.0f, 1.0f), "INFORMACIÓN");
+					ImGui::TextColored(ImVec4(0.35f, 0.82f, 1.0f, 1.0f), SofiText("INFORMACIÓN", "INFORMATION"));
 					ImGui::Separator();
-					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "Tema:");
+					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), SofiText("Tema:", "Theme:"));
 					ImGui::SameLine(142.0f);
 					ImGui::TextColored(ImVec4(0.88f, 0.94f, 1.0f, 1.0f), "Neon-Blue");
-					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "Plataforma:");
+					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), SofiText("Plataforma:", "Platform:"));
 					ImGui::SameLine(142.0f);
 					ImGui::TextColored(ImVec4(0.88f, 0.94f, 1.0f, 1.0f), "Windows 11 Style");
-					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "Motor:");
+					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), SofiText("Motor:", "Engine:"));
 					ImGui::SameLine(142.0f);
 					ImGui::TextColored(ImVec4(0.88f, 0.94f, 1.0f, 1.0f), "MS-DOS Pure");
-					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "Resolución:");
+					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), SofiText("Resolución:", "Resolution:"));
 					ImGui::SameLine(142.0f);
 					if (screenWidth > 0 && screenHeight > 0)
 						drawInfoValue(std::to_string(screenWidth) + " x " + std::to_string(screenHeight));
 					else
-						ImGui::TextColored(ImVec4(0.88f, 0.94f, 1.0f, 1.0f), "N/D");
+						ImGui::TextColored(ImVec4(0.88f, 0.94f, 1.0f, 1.0f), SofiText("N/D", "N/A"));
 
 					ImGui::Dummy(ImVec2(0.0f, 16.0f));
 					ImGui::Separator();
-					ImGui::TextColored(ImVec4(0.35f, 0.82f, 1.0f, 1.0f), "SISTEMA");
+					ImGui::TextColored(ImVec4(0.35f, 0.82f, 1.0f, 1.0f), SofiText("SISTEMA", "SYSTEM"));
 					ImGui::Separator();
 					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "CPU");
 					ImGui::SameLine(142.0f);
 					drawInfoValue(cpuName);
-					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "NÚCLEOS / HILOS");
+					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), SofiText("NÚCLEOS / HILOS", "CORES / THREADS"));
 					ImGui::SameLine(170.0f);
 					drawInfoValue(std::to_string(physicalCores) + " / " + std::to_string((unsigned int)systemInfo.dwNumberOfProcessors));
 					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "GPU");
 					ImGui::SameLine(142.0f);
 					drawInfoValue(gpuName);
-					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "MEMORIA RAM");
+					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), SofiText("MEMORIA RAM", "RAM"));
 					ImGui::SameLine(142.0f);
 					if (memoryAvailable)
 						drawInfoValue(std::to_string((unsigned long long)memoryGB) + " GB");
 					else
-						ImGui::TextColored(ImVec4(0.88f, 0.94f, 1.0f, 1.0f), "N/D");
+						ImGui::TextColored(ImVec4(0.88f, 0.94f, 1.0f, 1.0f), SofiText("N/D", "N/A"));
 					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "SISTEMA");
 					ImGui::SameLine(142.0f);
 					drawInfoValue(std::string("Windows ") + architecture);
@@ -4625,7 +4625,7 @@ if (SofiSkinSelection != 1)
 				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(15, 100, 150, 245));
 				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
 				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(35, 105, 145, 190));
-				const bool navigationInicioPressed = SofiNavigationButton("##SofiNavInicio", "INICIO", 0, ImVec2(198.0f, 69.3f), true);
+				const bool navigationInicioPressed = SofiNavigationButton("##SofiNavInicio", SofiText("INICIO", "HOME"), 0, ImVec2(198.0f, 69.3f), true);
 				navigationGroupMin = ImGui::GetItemRectMin();
 				if (navigationInicioPressed)
 				{
@@ -4738,7 +4738,7 @@ const bool osdSelected = SofiOSDPanelOpen;
 				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(15, 100, 150, 245));
 				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
 				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(35, 105, 145, 190));
-				const bool navigationRestorePressed = SofiNavigationButton("##SofiNavRestore", "RESTAURAR", 6, ImVec2(198.0f, 69.3f), true);
+				const bool navigationRestorePressed = SofiNavigationButton("##SofiNavRestore", SofiText("RESTAURAR", "RESTORE"), 6, ImVec2(198.0f, 69.3f), true);
 				const ImVec2 navigationGroupMax = ImGui::GetItemRectMax();
 				if (navigationRestorePressed)
 				{
@@ -5543,12 +5543,12 @@ else
 						ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(15, 100, 150, 245));
 						ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
 						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(35, 105, 145, 190));
-										const bool quickAddPressed = SofiNavigationButton("##SofiQuickAdd", "AGREGAR JUEGO", 7, ImVec2(quickButtonWidth, quickButtonHeight));
+										const bool quickAddPressed = SofiNavigationButton("##SofiQuickAdd", SofiText("AGREGAR JUEGO", "ADD GAME"), 7, ImVec2(quickButtonWidth, quickButtonHeight));
 					SofiDrawNavigationButtonBorder(IM_COL32(35, 105, 145, 190));
 					if (quickAddPressed) SofiLauncherCreateProfileRequested = true;
 				
 					ImGui::SameLine(0.0f, quickButtonGap);
-				const bool quickPlayPressed = SofiNavigationButton("##SofiQuickPlay", "JUGAR YA", 8, ImVec2(quickButtonWidth, quickButtonHeight));
+				const bool quickPlayPressed = SofiNavigationButton("##SofiQuickPlay", SofiText("JUGAR YA", "PLAY NOW"), 8, ImVec2(quickButtonWidth, quickButtonHeight));
 					SofiDrawNavigationButtonBorder(IM_COL32(35, 105, 145, 190));
 					if (quickPlayPressed)
 				{
@@ -5585,7 +5585,7 @@ const bool inputSelected = SofiInputPanelOpen;
 						ImGui::PopStyleColor(4);
 					ImGui::SameLine(0.0f, quickButtonGap);
 ImGui::SameLine(0.0f, quickButtonGap);
-					const bool quickAboutPressed = SofiNavigationButton("##SofiQuickAbout", "ACERCA DE", 10, ImVec2(quickButtonWidth, quickButtonHeight));
+					const bool quickAboutPressed = SofiNavigationButton("##SofiQuickAbout", SofiText("ACERCA DE", "ABOUT"), 10, ImVec2(quickButtonWidth, quickButtonHeight));
 					SofiDrawNavigationButtonBorder(SofiAboutOpen ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
 					if (quickAboutPressed)
 					{
@@ -5597,11 +5597,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetNextWindowSize(ImVec2(380.0f, 0.0f), ImGuiCond_Appearing);
 						if (ImGui::BeginPopupModal("##SofiAbout", &SofiAboutOpen, ImGuiWindowFlags_AlwaysAutoResize))
 						{
-							ImGui::TextUnformatted("ACERCA DE SOFIA SPACE");
+							ImGui::TextUnformatted(SofiText("ACERCA DE SOFIA SPACE", "ABOUT SOFIA SPACE"));
 							ImGui::Separator();
-							ImGui::TextDisabled("Contenido informativo próximamente.");
+							ImGui::TextDisabled(SofiText("Contenido informativo próximamente.", "More information coming soon."));
 							ImGui::Spacing();
-							if (ImGui::Button("CERRAR", ImVec2(120.0f, 34.0f)))
+							if (ImGui::Button(SofiText("CERRAR", "CLOSE"), ImVec2(120.0f, 34.0f)))
 							{
 								SofiAboutOpen = false;
 								ImGui::CloseCurrentPopup();
