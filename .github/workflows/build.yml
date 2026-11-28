@@ -110,6 +110,7 @@ jobs:
           "Rajdhani OFL commit: 90abd17b4f97671435798b6147b698aa9087612f"
         ) | Set-Content -LiteralPath "$sourceStage/main/SOURCE-MANIFEST.txt" -Encoding UTF8
         tar.exe -a -c -f "$env:RUNNER_TEMP/SOFIA-Space-source.zip" -C "$sourceStage" .
+        if ($LASTEXITCODE -ne 0) { throw "Source archive creation failed" }
         if (-not (Test-Path "$env:RUNNER_TEMP/SOFIA-Space-source.zip")) { throw "Source archive creation failed" }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
         Copy-Item -LiteralPath "main/Release-vs2026x64/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
