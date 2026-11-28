@@ -2760,7 +2760,7 @@ static bool SofiLauncherSelectSetup()
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 	wchar_t selectedPath[32768] = {};
-	static const wchar_t fileFilter[] = SofiIsEnglish() ? L"MS-DOS executable (*.exe)\0*.exe\0All files (*.*)\0*.*\0\0" : L"Ejecutable MS-DOS (*.exe)\0*.exe\0Todos los archivos (*.*)\0*.*\0\0";
+	static const wchar_t* fileFilter = SofiIsEnglish() ? L"MS-DOS executable (*.exe)\0*.exe\0All files (*.*)\0*.*\0\0" : L"Ejecutable MS-DOS (*.exe)\0*.exe\0Todos los archivos (*.*)\0*.*\0\0";
 	HWND owner = GetActiveWindow();
 	if (!owner) owner = GetForegroundWindow();
 	OPENFILENAMEW dialog = {};
@@ -2802,7 +2802,7 @@ static bool SofiLauncherSelectExe()
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 	wchar_t selectedPath[32768] = {};
-	static const wchar_t fileFilter[] = SofiIsEnglish() ? L"MS-DOS executables (*.exe;*.com;*.bat)\0*.exe;*.com;*.bat\0All files (*.*)\0*.*\0\0" : L"Ejecutables MS-DOS (*.exe;*.com;*.bat)\0*.exe;*.com;*.bat\0Todos los archivos (*.*)\0*.*\0\0";
+	static const wchar_t* fileFilter = SofiIsEnglish() ? L"MS-DOS executables (*.exe;*.com;*.bat)\0*.exe;*.com;*.bat\0All files (*.*)\0*.*\0\0" : L"Ejecutables MS-DOS (*.exe;*.com;*.bat)\0*.exe;*.com;*.bat\0Todos los archivos (*.*)\0*.*\0\0";
 	HWND owner = GetActiveWindow();
 	if (!owner) owner = GetForegroundWindow();
 	OPENFILENAMEW dialog = {};
