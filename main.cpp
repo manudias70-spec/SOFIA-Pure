@@ -4530,7 +4530,7 @@ static struct sDOSBoxPure : public ZL_Application
 						drawInfoValue(std::to_string((unsigned long long)memoryGB) + " GB");
 					else
 						ImGui::TextColored(ImVec4(0.88f, 0.94f, 1.0f, 1.0f), SofiText("N/D", "N/A"));
-					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "SISTEMA");
+					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), SofiText("SISTEMA", "SYSTEM"));
 					ImGui::SameLine(142.0f);
 					drawInfoValue(std::string("Windows ") + architecture);
 					ImGui::TextColored(ImVec4(0.68f, 0.82f, 0.95f, 1.0f), "SOFIA SPACE");
