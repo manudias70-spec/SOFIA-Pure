@@ -5063,14 +5063,14 @@ if (SofiSkinSelection == 1)
 						if (ImGui::BeginPopupModal("##SofiDeleteGameProfile", &SofiLauncherDeleteProfileOpen, ImGuiWindowFlags_AlwaysAutoResize))
 						{
 							SofiGameProfileTemplate* deleting = SofiLauncherFindProfile(SofiLauncherDeleteProfileId);
-							ImGui::TextUnformatted("ELIMINAR PERFIL");
+							ImGui::TextUnformatted(SofiText("ELIMINAR PERFIL", "DELETE PROFILE"));
 							ImGui::Spacing();
-							if (deleting) ImGui::TextWrapped("¿Querés eliminar el perfil de %s?", deleting->Name().c_str());
-							else ImGui::TextUnformatted("Este perfil ya no está disponible.");
-							ImGui::TextWrapped("Se quitarán la tarjeta y su imagen guardada. Los ejecutables, SETUP y archivos originales del juego no se borrarán.");
+							if (deleting) ImGui::TextWrapped(SofiText("¿Querés eliminar el perfil de %s?", "Do you want to delete the profile for %s?"), deleting->Name().c_str());
+							else ImGui::TextUnformatted(SofiText("Este perfil ya no está disponible.", "This profile is no longer available."));
+							ImGui::TextWrapped("%s", SofiText("Se quitarán la tarjeta y su imagen guardada. Los ejecutables, SETUP y archivos originales del juego no se borrarán.", "The card and its saved image will be removed. The game executables, SETUP files, and original files will not be deleted."));
 							ImGui::Spacing();
 							if (!deleting) ImGui::BeginDisabled();
-							if (ImGui::Button("ELIMINAR", ImVec2(140.0f, 34.0f)))
+							if (ImGui::Button(SofiText("ELIMINAR", "DELETE"), ImVec2(140.0f, 34.0f)))
 							{
 								if (SofiLauncherDeleteProfile(SofiLauncherDeleteProfileId))
 								{
@@ -5081,7 +5081,7 @@ if (SofiSkinSelection == 1)
 							}
 							if (!deleting) ImGui::EndDisabled();
 							ImGui::SameLine();
-							if (ImGui::Button("CANCELAR", ImVec2(120.0f, 34.0f)))
+							if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(120.0f, 34.0f)))
 							{
 								SofiLauncherDeleteProfileOpen = false;
 								SofiLauncherDeleteProfileId.clear();
@@ -5102,18 +5102,18 @@ if (SofiSkinSelection == 1)
 						ImGui::SetNextWindowSize(ImVec2(430.0f, 0.0f), ImGuiCond_Appearing);
 						if (ImGui::BeginPopupModal("##SofiCreateGameProfile", &SofiLauncherCreateProfileOpen, ImGuiWindowFlags_AlwaysAutoResize))
 						{
-							ImGui::TextUnformatted("CREAR PERFIL DE JUEGO");
+							ImGui::TextUnformatted(SofiText("CREAR PERFIL DE JUEGO", "CREATE GAME PROFILE"));
 							ImGui::Spacing();
-							ImGui::TextUnformatted("Nombre del juego");
+							ImGui::TextUnformatted(SofiText("Nombre del juego", "Game name"));
 							ImGui::SetNextItemWidth(-1.0f);
 							ImGui::InputText("##SofiNewGameName", SofiLauncherNewProfileName, sizeof(SofiLauncherNewProfileName));
 							ImGui::Spacing();
-							ImGui::TextWrapped("Una vez creado el perfil, el nombre del juego no podrá modificarse.");
-							ImGui::TextWrapped("Agregar ejecutable y configurar desde el menú de tres puntos (⋮) de la tarjeta.");
+							ImGui::TextWrapped("%s", SofiText("Una vez creado el perfil, el nombre del juego no podrá modificarse.", "Once the profile is created, the game name cannot be changed."));
+							ImGui::TextWrapped("%s", SofiText("Agregar ejecutable y configurar desde el menú de tres puntos (⋮) de la tarjeta.", "Add the executable and configure it from the card’s three-dot (⋮) menu."));
 							ImGui::Spacing();
 							const bool validName = SofiLauncherNewProfileName[0] != 0;
 							if (!validName) ImGui::BeginDisabled();
-							if (ImGui::Button("CREAR PERFIL", ImVec2(150.0f, 34.0f)))
+							if (ImGui::Button(SofiText("CREAR PERFIL", "CREATE PROFILE"), ImVec2(150.0f, 34.0f)))
 							{
 								if (SofiLauncherCreateProfile(SofiLauncherNewProfileName))
 								{
@@ -5126,7 +5126,7 @@ if (SofiSkinSelection == 1)
 							}
 							if (!validName) ImGui::EndDisabled();
 							ImGui::SameLine();
-							if (ImGui::Button("CANCELAR", ImVec2(120.0f, 34.0f)))
+							if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(120.0f, 34.0f)))
 							{
 								SofiLauncherCreateProfileOpen = false;
 								ImGui::CloseCurrentPopup();
@@ -5419,14 +5419,14 @@ else
 						if (ImGui::BeginPopupModal("##SofiDeleteGameProfile", &SofiLauncherDeleteProfileOpen, ImGuiWindowFlags_AlwaysAutoResize))
 						{
 							SofiGameProfileTemplate* deleting = SofiLauncherFindProfile(SofiLauncherDeleteProfileId);
-							ImGui::TextUnformatted("ELIMINAR PERFIL");
+							ImGui::TextUnformatted(SofiText("ELIMINAR PERFIL", "DELETE PROFILE"));
 							ImGui::Spacing();
-							if (deleting) ImGui::TextWrapped("¿Querés eliminar el perfil de %s?", deleting->Name().c_str());
-							else ImGui::TextUnformatted("Este perfil ya no está disponible.");
-							ImGui::TextWrapped("Se quitarán la tarjeta y su imagen guardada. Los ejecutables, SETUP y archivos originales del juego no se borrarán.");
+							if (deleting) ImGui::TextWrapped(SofiText("¿Querés eliminar el perfil de %s?", "Do you want to delete the profile for %s?"), deleting->Name().c_str());
+							else ImGui::TextUnformatted(SofiText("Este perfil ya no está disponible.", "This profile is no longer available."));
+							ImGui::TextWrapped("%s", SofiText("Se quitarán la tarjeta y su imagen guardada. Los ejecutables, SETUP y archivos originales del juego no se borrarán.", "The card and its saved image will be removed. The game executables, SETUP files, and original files will not be deleted."));
 							ImGui::Spacing();
 							if (!deleting) ImGui::BeginDisabled();
-							if (ImGui::Button("ELIMINAR", ImVec2(140.0f, 34.0f)))
+							if (ImGui::Button(SofiText("ELIMINAR", "DELETE"), ImVec2(140.0f, 34.0f)))
 							{
 								if (SofiLauncherDeleteProfile(SofiLauncherDeleteProfileId))
 								{
@@ -5437,7 +5437,7 @@ else
 							}
 							if (!deleting) ImGui::EndDisabled();
 							ImGui::SameLine();
-							if (ImGui::Button("CANCELAR", ImVec2(120.0f, 34.0f)))
+							if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(120.0f, 34.0f)))
 							{
 								SofiLauncherDeleteProfileOpen = false;
 								SofiLauncherDeleteProfileId.clear();
@@ -5467,18 +5467,18 @@ else
 						ImGui::SetNextWindowSize(ImVec2(430.0f, 0.0f), ImGuiCond_Appearing);
 						if (ImGui::BeginPopupModal("##SofiCreateGameProfile", &SofiLauncherCreateProfileOpen, ImGuiWindowFlags_AlwaysAutoResize))
 						{
-							ImGui::TextUnformatted("CREAR PERFIL DE JUEGO");
+							ImGui::TextUnformatted(SofiText("CREAR PERFIL DE JUEGO", "CREATE GAME PROFILE"));
 							ImGui::Spacing();
-							ImGui::TextUnformatted("Nombre del juego");
+							ImGui::TextUnformatted(SofiText("Nombre del juego", "Game name"));
 							ImGui::SetNextItemWidth(-1.0f);
 							ImGui::InputText("##SofiNewGameName", SofiLauncherNewProfileName, sizeof(SofiLauncherNewProfileName));
 							ImGui::Spacing();
-							ImGui::TextWrapped("Una vez creado el perfil, el nombre del juego no podrá modificarse.");
-							ImGui::TextWrapped("Agregar ejecutable y configurar desde el menú de tres puntos (⋮) de la tarjeta.");
+							ImGui::TextWrapped("%s", SofiText("Una vez creado el perfil, el nombre del juego no podrá modificarse.", "Once the profile is created, the game name cannot be changed."));
+							ImGui::TextWrapped("%s", SofiText("Agregar ejecutable y configurar desde el menú de tres puntos (⋮) de la tarjeta.", "Add the executable and configure it from the card’s three-dot (⋮) menu."));
 							ImGui::Spacing();
 							const bool validName = SofiLauncherNewProfileName[0] != 0;
 							if (!validName) ImGui::BeginDisabled();
-							if (ImGui::Button("CREAR PERFIL", ImVec2(150.0f, 34.0f)))
+							if (ImGui::Button(SofiText("CREAR PERFIL", "CREATE PROFILE"), ImVec2(150.0f, 34.0f)))
 							{
 								if (SofiLauncherCreateProfile(SofiLauncherNewProfileName))
 								{
@@ -5491,7 +5491,7 @@ else
 							}
 							if (!validName) ImGui::EndDisabled();
 							ImGui::SameLine();
-							if (ImGui::Button("CANCELAR", ImVec2(120.0f, 34.0f)))
+							if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(120.0f, 34.0f)))
 							{
 								SofiLauncherCreateProfileOpen = false;
 								ImGui::CloseCurrentPopup();
