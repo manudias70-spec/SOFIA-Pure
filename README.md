@@ -62,7 +62,7 @@ El proyecto evoluciona de manera incremental. Las funciones y su estado pueden c
 
 ## Requisito externo: ROM de AWE
 
-Para utilizar el soporte **Sound Blaster AWE32 / EMU8000**, esta integración del core requiere el archivo `awe32.raw` junto a `DOSBoxPure.exe`. El archivo debe ser la ROM compatible de 1 MiB que espera el EMU8000. No se incluye ni se distribuye con SOFIA-Pure, y el proyecto no proporciona enlaces para obtenerlo. Cada usuario debe conseguirlo por sus propios medios y respetar las condiciones de uso que correspondan.
+Para utilizar el soporte **Sound Blaster AWE32 / EMU8000**, esta integración del core requiere el archivo `awe32.raw` junto a `SOFIA Space.exe`. El archivo debe ser la ROM compatible de 1 MiB que espera el EMU8000. No se incluye ni se distribuye con SOFIA-Pure, y el proyecto no proporciona enlaces para obtenerlo. Cada usuario debe conseguirlo por sus propios medios y respetar las condiciones de uso que correspondan.
 
 Para utilizar la emulación **Roland MT-32 / Sound Canvas y sus variantes**, los archivos ROM correspondientes deben estar en la carpeta `system`. Estos archivos tampoco se incluyen ni se distribuyen con SOFIA-Pure, y el proyecto no proporciona archivos ni enlaces para obtenerlos. Cada usuario debe conseguir sus propias ROMs por sus propios medios y respetar las condiciones de uso que correspondan.
 
@@ -97,7 +97,7 @@ Hemos procurado identificar y acreditar correctamente a todas las personas y pro
 
 SOFIA Space combina código de DOSBox Pure Unleashed con componentes y modificaciones que conservan sus propios avisos de copyright y licencia. El archivo `LICENSE` original de DOSBox Pure Unleashed se mantiene sin alteraciones. Debido a la inclusión del shader derivado de xBRZ bajo GPL-3.0, la obra combinada se distribuye bajo los términos de GNU GPL versión 3, apoyándose en los avisos GPL-2.0-or-later de los archivos base y en las condiciones compatibles de los demás componentes copyleft. Los textos completos aplicables y las atribuciones están reunidos en [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-Las compilaciones de Windows incluyen los avisos de licencia, los agradecimientos de DOSBox Pure y la licencia de la fuente Rajdhani. El flujo de compilación también genera un paquete separado con el código fuente correspondiente, las dependencias fijadas y los parches aplicados. Ese paquete de fuentes debe publicarse junto con cada binario público.
+Las compilaciones de Windows incluyen los avisos de licencia, los agradecimientos de DOSBox Pure y la licencia de la fuente Rajdhani. El flujo de compilación también genera un paquete separado con el código fuente correspondiente, las dependencias fijadas y los parches aplicados. Ese paquete de fuentes debe publicarse junto con cada binario público; el procedimiento y las revisiones exactas están documentados en [BUILD-SOURCES.md](BUILD-SOURCES.md).
 
 No se incluyen ROMs de AWE32, Roland MT-32 ni Sound Canvas. No se reclama autoría sobre código, tecnologías ni recursos pertenecientes a terceros. Los avisos originales de cada componente deben conservarse.
 
