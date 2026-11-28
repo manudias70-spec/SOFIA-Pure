@@ -6,7 +6,7 @@ This file records the third-party code and assets identified in the Windows buil
 
 SOFIA Space is built from DOSBox Pure Unleashed source at commit `9cccfa21cb117edf94fbcd1a26b2dee8b12db598`. The DOSBox Pure source files inspected for this build carry GNU GPL version 2-or-later notices. SOFIA-Pure's `main.cpp` and the AWE32/EMU8000 additions likewise carry GPL version 2-or-later notices. The upstream `LICENSE` file is preserved unchanged in the repository and distribution.
 
-The combined program also includes the xBRZ-derived shader code/concepts identified in `xbrz_shader.h` as GNU GPL version 3. The GPLv2-or-later notices permit selecting GPLv3 for a combined work; the GNU LGPLv2.1-or-later component listed below also permits conveying the combined work under GPLv3. Accordingly, the combined executable is conveyed under the GNU GPL version 3 terms. The complete GPLv3 text is reproduced below. Individual source-file notices and third-party attributions remain in place.
+The combined program also includes the xBRZ-derived shader code/concepts identified in `xbrz_shader.h` as GNU GPL version 3. The GPLv2-or-later notices permit selecting GPLv3 for a combined work; the GNU LGPLv2.1-or-later component listed below permits conveying the combined work under GPLv3 through the GPL option in LGPLv2.1 section 3. This is consistent with the FSF compatibility guidance: https://www.gnu.org/licenses/gpl-faq.html#v2v3Compatibility. Accordingly, the combined executable is conveyed under the GNU GPL version 3 terms. The complete GPLv3 text is reproduced below. Individual source-file notices and third-party attributions remain in place.
 
 This conclusion depends on the per-file licensing notices of the exact source versions listed here. Any future dependency update or new source component must be reviewed before redistribution. This document is not legal advice.
 
@@ -27,7 +27,7 @@ This conclusion depends on the per-file licensing notices of the exact source ve
 | Dear ImGui | `ocornut/imgui`, tag `v1.91.9b`, commit `f5befd2d29e66809cd1110a152e375a7f1981f06` | MIT. The OpenGL3 backend is locally patched for viewport scaling; see the source patch script. |
 | libretro API and VFS implementation | RetroArch team; `libretro.h` and `vfs_implementation.cpp` | MIT. The source files contain the applicable notices. |
 | stb_image / stb_image_write | stb headers `stb_image.h` v2.34 and `stb_image_write.h` v1.19 | Each header offers MIT or public-domain terms and contains its full notice. The headers are included in the source archive. |
-| Rajdhani SemiBold font | Google Fonts, Rajdhani | SIL Open Font License 1.1. The exact `OFL.txt` and font file are distributed alongside the Windows executable. |
+| Rajdhani SemiBold font | Google Fonts, Rajdhani; font file revision `9d1ce2fc3c335cca32b6db00c19f55d57b0a68fe`; OFL revision `90abd17b4f97671435798b6147b698aa9087612f` | SIL Open Font License 1.1. The exact `OFL.txt` and font file are distributed alongside the Windows executable. |
 | DOSBox Pure icon and upstream acknowledgements | DOSBox Pure pinned source | Upstream attribution is preserved; include `DOSBOX-AUTHORS` and `DOSBOX-THANKS` with the binary package. |
 
 ## Source and build provenance
