@@ -5614,22 +5614,52 @@ const bool inputSelected = SofiInputPanelOpen;
 						ImGui::PopStyleColor(4);
 					ImGui::SameLine(0.0f, quickButtonGap);
 ImGui::SameLine(0.0f, quickButtonGap);
-					const bool quickAboutPressed = SofiNavigationButton("##SofiQuickAbout", SofiText("ACERCA DE", "ABOUT"), 10, ImVec2(quickButtonWidth, quickButtonHeight));
+					const bool quickAboutPressed = SofiNavigationButton("##SofiQuickAbout", SofiText("LEGAL", "LEGAL"), 10, ImVec2(quickButtonWidth, quickButtonHeight));
 					SofiDrawNavigationButtonBorder(SofiAboutOpen ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
 					if (quickAboutPressed)
 					{
 						SofiAboutOpen = true;
 						ImGui::OpenPopup("##SofiAbout");
 					}
-				if (SofiAboutOpen)
-				{
-						ImGui::SetNextWindowSize(ImVec2(380.0f, 0.0f), ImGuiCond_Appearing);
-						if (ImGui::BeginPopupModal("##SofiAbout", &SofiAboutOpen, ImGuiWindowFlags_AlwaysAutoResize))
+					if (SofiAboutOpen)
+					{
+						ImGui::SetNextWindowSize(ImVec2(720.0f, 620.0f), ImGuiCond_Appearing);
+						if (ImGui::BeginPopupModal("##SofiAbout", &SofiAboutOpen, ImGuiWindowFlags_NoResize))
 						{
-							ImGui::TextUnformatted(SofiText("ACERCA DE SOFIA SPACE", "ABOUT SOFIA SPACE"));
+							ImGui::TextUnformatted(SofiText("INFORMACIÓN LEGAL DE SOFIA SPACE", "SOFIA SPACE LEGAL INFORMATION"));
 							ImGui::Separator();
-							ImGui::TextDisabled(SofiText("Contenido informativo próximamente.", "More information coming soon."));
-							ImGui::Spacing();
+							if (ImGui::BeginChild("##SofiLegalContent", ImVec2(0.0f, 535.0f), false))
+							{
+								ImGui::TextUnformatted(SofiText("LICENCIAS", "LICENSES"));
+								ImGui::TextWrapped("%s", SofiText("SOFIA Space es un proyecto independiente derivado de DOSBox Pure Unleashed. La obra combinada se distribuye bajo GNU GPL versión 3. Se conserva el archivo LICENSE original de DOSBox Pure Unleashed y los avisos de licencia de cada componente.", "SOFIA Space is an independent project derived from DOSBox Pure Unleashed. The combined work is distributed under the GNU GPL version 3. The original DOSBox Pure Unleashed LICENSE file and each component's license notices are preserved."));
+								ImGui::Spacing();
+								ImGui::TextWrapped("%s", SofiText("Los componentes mantienen sus condiciones propias, entre ellos LGPL-2.1-or-later, MIT, BSD-3-Clause y SIL Open Font License 1.1. Consultá los textos completos incluidos en la distribución: LICENSE, LICENSE-GPL-3.0.txt, LICENSE-LGPL-2.1.txt y Rajdhani-OFL.txt.", "Components retain their own terms, including LGPL-2.1-or-later, MIT, BSD-3-Clause and SIL Open Font License 1.1. See the complete texts included with the distribution: LICENSE, LICENSE-GPL-3.0.txt, LICENSE-LGPL-2.1.txt and Rajdhani-OFL.txt."));
+								ImGui::Separator();
+								ImGui::TextUnformatted(SofiText("CRÉDITOS", "CREDITS"));
+								ImGui::BulletText("%s", SofiText("Manu: dirección del proyecto, decisiones, integración y pruebas.", "Manu: project direction, decisions, integration and testing."));
+								ImGui::BulletText("%s", SofiText("DOSBox Pure / DOSBox Pure Unleashed: emulación y base del proyecto.", "DOSBox Pure / DOSBox Pure Unleashed: emulation and project foundation."));
+								ImGui::BulletText("%s", SofiText("Hyllian: código xBR y mapeo de texeles.", "Hyllian: xBR code and texel mapping."));
+								ImGui::BulletText("%s", SofiText("Zenju: filtro y material derivado de xBRZ.", "Zenju: xBRZ filter and derived material."));
+								ImGui::BulletText("%s", SofiText("cyberfox1 y colaboradores de DOSBox-X: trabajo AWE32/EMU8000.", "cyberfox1 and DOSBox-X contributors: AWE32/EMU8000 work."));
+								ImGui::BulletText("%s", SofiText("Sarah Walker y colaboradores de 86Box: referencia de EMU8000.", "Sarah Walker and 86Box contributors: EMU8000 reference implementation."));
+								ImGui::Separator();
+								ImGui::TextUnformatted(SofiText("COMPONENTES DE TERCEROS", "THIRD-PARTY COMPONENTS"));
+								ImGui::TextWrapped("%s", SofiText("El proyecto incorpora DOSBox Pure, ZillaLib, Dear ImGui, xBR/xBRZ, Nuked OPL3, Nuked-SC55, componentes de MAME, libretro y la fuente Rajdhani, entre otros. Sus autores conservan todos los derechos correspondientes.", "The project incorporates DOSBox Pure, ZillaLib, Dear ImGui, xBR/xBRZ, Nuked OPL3, Nuked-SC55, MAME components, libretro and the Rajdhani font, among others. Their respective authors retain all applicable rights."));
+								ImGui::TextWrapped("%s", SofiText("Los avisos detallados y atribuciones están en THIRD-PARTY-NOTICES.md. Los encabezados originales de copyright y licencia deben conservarse.", "Detailed notices and attributions are in THIRD-PARTY-NOTICES.md. Original copyright and license headers must be retained."));
+								ImGui::Separator();
+								ImGui::TextUnformatted(SofiText("RECURSOS Y ROMS", "RESOURCES AND ROMS"));
+								ImGui::TextWrapped("%s", SofiText("No se distribuyen ROMs de AWE32, Roland MT-32 ni Sound Canvas. Para AWE32 se requiere awe32.raw junto a SOFIA Space.exe. Las ROMs Roland/Canvas deben estar en la carpeta system. Cada usuario debe obtener sus propios archivos y respetar sus condiciones de uso.", "AWE32, Roland MT-32 and Sound Canvas ROMs are not distributed. AWE32 requires awe32.raw beside SOFIA Space.exe. Roland/Canvas ROMs must be placed in the system folder. Users must obtain their own files and comply with their applicable terms."));
+								ImGui::Separator();
+								ImGui::TextUnformatted(SofiText("CÓDIGO FUENTE", "SOURCE CODE"));
+								ImGui::TextWrapped("%s", SofiText("El código fuente correspondiente a cada versión, junto con las dependencias fijadas y los parches aplicados, debe publicarse con los binarios. El paquete se identifica como SOFIA-Space-source.zip. La procedencia y revisiones exactas se documentan en BUILD-SOURCES.md.", "The corresponding source code for each version, including pinned dependencies and applied patches, must be published with the binaries. The package is named SOFIA-Space-source.zip. Exact provenance and revisions are documented in BUILD-SOURCES.md."));
+								ImGui::Separator();
+								ImGui::TextUnformatted(SofiText("EL PROYECTO", "THE PROJECT"));
+								ImGui::TextWrapped("%s", SofiText("SOFIA-Pure es un proyecto independiente y experimental. No es un producto oficial ni está afiliado, respaldado o mantenido por los autores de DOSBox Pure, DOSBox Pure Unleashed, DOSBox-X o 86Box. SOFI es una asistente experimental basada en IA; la dirección, las decisiones y las pruebas funcionales del proyecto permanecen bajo control humano.", "SOFIA-Pure is an independent experimental project. It is not an official product and is not affiliated with, endorsed or maintained by the authors of DOSBox Pure, DOSBox Pure Unleashed, DOSBox-X or 86Box. SOFI is an experimental AI-based assistant; project direction, decisions and functional testing remain under human control."));
+								ImGui::Spacing();
+								ImGui::TextDisabled("%s", SofiText("Los avisos originales de cada componente prevalecen sobre este resumen. Esta información no constituye asesoramiento legal.", "Original notices for each component take precedence over this summary. This information is not legal advice."));
+							}
+							ImGui::EndChild();
+							ImGui::Separator();
 							if (ImGui::Button(SofiText("CERRAR", "CLOSE"), ImVec2(120.0f, 34.0f)))
 							{
 								SofiAboutOpen = false;
@@ -5637,7 +5667,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							}
 							ImGui::EndPopup();
 						}
-				}
+					}
 				ImGui::PopStyleColor(4);
 				ImGui::PopStyleVar(3);
 				ImGui::End();
