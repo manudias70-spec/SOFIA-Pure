@@ -1046,8 +1046,8 @@ static void SofiVideoSetSetting(const char* key, const char* value)
 
 static bool SofiIsEnglish()
 {
-	const char* language = GetSetting("interface_language", "es");
-	return language && !strcmp(language, "en");
+	// Language belongs to the selected skin: Neon Blue is Spanish, Neon Blue ENG is English.
+	return SofiSkinSelection == 2;
 }
 
 static const char* SofiText(const char* spanish, const char* english)
@@ -5887,10 +5887,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Separator();
 					ImGui::BeginChild("##SofiOSDOptions", ImVec2(0.0f, 0.0f), false,
 						ImGuiWindowFlags_AlwaysVerticalScrollbar);
-					static const char* languageItems[] = { "Español", "English" };
-					static const char* languageValues[] = { "es", "en" };
-					SofiVideoCombo(SofiText("Idioma / Language", "Language / Idioma"), "interface_language",
-						languageItems, languageValues, IM_ARRAYSIZE(languageItems), "es");
+					ImGui::TextDisabled(SofiText("El idioma depende de la skin seleccionada.", "Language follows the selected skin."));
 
 					ImGui::Separator();
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), "HOTKEYS");
