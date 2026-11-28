@@ -4269,7 +4269,7 @@ static struct sDOSBoxPure : public ZL_Application
 		ZL_Application::SettingsInit(basePath.c_str());
 		SofiConfigFilePath.assign(basePath.c_str()).append(".cfg");
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
-		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : 0);
+		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : 0;
 		SofiLauncherExePath.assign(ZL_Application::SettingsGet("interface_launcher_exe"));
 					SofiLauncherSetupPath.assign(ZL_Application::SettingsGet("interface_launcher_setup"));
 		SofiLauncherDataPath.assign(basePath.c_str());
@@ -4582,8 +4582,7 @@ static struct sDOSBoxPure : public ZL_Application
 			ImGui::TextDisabled("SKIN");
 			ImGui::SameLine(0.0f, 8.0f);
 			ImGui::SetNextItemWidth(112.0f);
-			const char* skinPreview = (SofiSkinSelection == 0) ? "Neon Blue" :
-				((SofiSkinSelection == 2) ? "Neon Blue ENG" : "None");
+			const char* skinPreview = (SofiSkinSelection == 2) ? "Neon Blue ENG" : "Neon Blue";
 			if (ImGui::BeginCombo("##SofiSkinSelector", skinPreview))
 			{
 				if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
@@ -4600,13 +4599,6 @@ static struct sDOSBoxPure : public ZL_Application
 					DirtySettings();
 				}
 				if (SofiSkinSelection == 2) ImGui::SetItemDefaultFocus();
-				if (ImGui::Selectable("None", SofiSkinSelection == 1))
-				{
-					SofiSkinSelection = 1;
-					ZL_Application::SettingsSet("interface_skin", "none");
-					DirtySettings();
-				}
-				if (SofiSkinSelection == 1) ImGui::SetItemDefaultFocus();
 				ImGui::EndCombo();
 			}
 			ImGui::End();
