@@ -302,11 +302,11 @@ static void SofiLoadNavigationFont()
 #endif
 }
 
-static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None
+static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG
 
 static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags flags = 0)
 {
-	if (SofiSkinSelection != 0) return ImGui::Begin(name, open, flags);
+	if (SofiSkinSelection == 1) return ImGui::Begin(name, open, flags);
 
 	// Shared Windows 11 Neon treatment for SOFI Space windows only.
 	// Frame padding is enlarged only while Begin computes the title bar.
@@ -359,7 +359,7 @@ static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags f
 
 static bool SofiBeginNeonCommanderWindow(const char* name, ImGuiWindowFlags flags = 0)
 {
-	if (SofiSkinSelection != 0) return ImGui::Begin(name, NULL, flags);
+	if (SofiSkinSelection == 1) return ImGui::Begin(name, NULL, flags);
 
 	// Style only Commander's outer frame and title bar; pop before its interior is drawn.
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 14.0f);
@@ -380,7 +380,7 @@ static bool SofiBeginNeonCommanderWindow(const char* name, ImGuiWindowFlags flag
 
 static void SofiCenterWindowIfAtLegacyDefault(const ImVec2& legacyPosition)
 {
-	if (SofiSkinSelection != 0) return;
+	if (SofiSkinSelection == 1) return;
 
 	ImGuiStorage* state = ImGui::GetStateStorage();
 	const ImGuiID migrationKey = ImGui::GetID("##SofiCenterWindowMigration");
@@ -4240,7 +4240,7 @@ static struct sDOSBoxPure : public ZL_Application
 		ZL_Application::SettingsInit(basePath.c_str());
 		SofiConfigFilePath.assign(basePath.c_str()).append(".cfg");
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
-		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : 0;
+		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : 0);
 		SofiLauncherExePath.assign(ZL_Application::SettingsGet("interface_launcher_exe"));
 					SofiLauncherSetupPath.assign(ZL_Application::SettingsGet("interface_launcher_setup"));
 		SofiLauncherDataPath.assign(basePath.c_str());
@@ -4350,7 +4350,7 @@ static struct sDOSBoxPure : public ZL_Application
 				const float w = io.DisplaySize.x;
 				const float h = io.DisplaySize.y;
 				bool drewSkinBackground = false;
-				if (SofiSkinSelection == 0)
+				if (SofiSkinSelection != 1)
 				{
 					const unsigned int texture = SofiLoadNeonBlueTexture();
 					if (texture)
@@ -4361,7 +4361,7 @@ static struct sDOSBoxPure : public ZL_Application
 				}
 				if (!drewSkinBackground)
 				{
-					if (SofiSkinSelection == 0)
+					if (SofiSkinSelection != 1)
 					{
 						const ImU32 space = IM_COL32(5, 10, 24, 245);
 						const ImU32 panel = IM_COL32(8, 18, 38, 250);
@@ -4393,7 +4393,7 @@ static struct sDOSBoxPure : public ZL_Application
 
 			// Neon Blue skin taskbar: full-width bottom strip with a right-aligned clock and date.
 			// This visual element belongs to the skin and is hidden when the skin is set to None.
-			if (SofiSkinSelection == 0)
+			if (SofiSkinSelection != 1)
 			{
 				ImDrawList* taskbar = ImGui::GetForegroundDrawList();
 				const float taskbarHeight = 44.0f;
@@ -4426,7 +4426,7 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 
 			// Neon Blue INFO panel: two clearly separated sections above the taskbar.
-			if (SofiSkinSelection == 0)
+			if (SofiSkinSelection != 1)
 			{
 				SYSTEM_INFO systemInfo = {};
 				GetSystemInfo(&systemInfo);
@@ -4553,7 +4553,8 @@ static struct sDOSBoxPure : public ZL_Application
 			ImGui::TextDisabled("SKIN");
 			ImGui::SameLine(0.0f, 8.0f);
 			ImGui::SetNextItemWidth(112.0f);
-			const char* skinPreview = (SofiSkinSelection == 0) ? "Neon Blue" : "None";
+			const char* skinPreview = (SofiSkinSelection == 0) ? "Neon Blue" :
+				((SofiSkinSelection == 2) ? "Neon Blue ENG" : "None");
 			if (ImGui::BeginCombo("##SofiSkinSelector", skinPreview))
 			{
 				if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
@@ -4563,6 +4564,13 @@ static struct sDOSBoxPure : public ZL_Application
 					DirtySettings();
 				}
 				if (SofiSkinSelection == 0) ImGui::SetItemDefaultFocus();
+				if (ImGui::Selectable("Neon Blue ENG", SofiSkinSelection == 2))
+				{
+					SofiSkinSelection = 2;
+					ZL_Application::SettingsSet("interface_skin", "neon_blue_eng");
+					DirtySettings();
+				}
+				if (SofiSkinSelection == 2) ImGui::SetItemDefaultFocus();
 				if (ImGui::Selectable("None", SofiSkinSelection == 1))
 				{
 					SofiSkinSelection = 1;
@@ -4575,12 +4583,12 @@ static struct sDOSBoxPure : public ZL_Application
 			ImGui::End();
 
 			// SOFI Space navigation: center the Neon Blue rail vertically; preserve None geometry.
-			const float navigationWindowHeight = (SofiSkinSelection == 0) ? 780.0f : 390.0f;
-			const float navigationWindowY = (SofiSkinSelection == 0)
+			const float navigationWindowHeight = (SofiSkinSelection != 1) ? 780.0f : 390.0f;
+			const float navigationWindowY = (SofiSkinSelection != 1)
 				? (io.DisplaySize.y - navigationWindowHeight) * 0.5f
 				: 104.0f;
 			ImGui::SetNextWindowPos(ImVec2(8.0f, navigationWindowY), ImGuiCond_Always);
-			ImGui::SetNextWindowSize((SofiSkinSelection == 0) ? ImVec2(214.0f, 780.0f) : ImVec2(96.0f, 390.0f), ImGuiCond_Always);
+			ImGui::SetNextWindowSize((SofiSkinSelection != 1) ? ImVec2(214.0f, 780.0f) : ImVec2(96.0f, 390.0f), ImGuiCond_Always);
 			ImGui::Begin("SOFI Navigation", NULL,
 				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
 				ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
@@ -4588,13 +4596,13 @@ static struct sDOSBoxPure : public ZL_Application
 
 			// The Neon Blue frame is drawn behind the buttons and fitted to their measured item bounds.
 
-			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, (SofiSkinSelection == 0) ? 10.0f : 5.0f);
-			ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, (SofiSkinSelection == 0) ? ImVec2(8.0f, 22.0f) : ImVec2(4.0f, 13.0f));
-			ImGui::SetWindowFontScale((SofiSkinSelection == 0) ? 1.3f : 1.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, (SofiSkinSelection != 1) ? 10.0f : 5.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, (SofiSkinSelection != 1) ? ImVec2(8.0f, 22.0f) : ImVec2(4.0f, 13.0f));
+			ImGui::SetWindowFontScale((SofiSkinSelection != 1) ? 1.3f : 1.0f);
 			ImDrawList* navigationDrawList = nullptr;
 			ImDrawListSplitter navigationSplitter;
 			ImVec2 navigationGroupMin(0.0f, 0.0f);
-			if (SofiSkinSelection == 0)
+			if (SofiSkinSelection != 1)
 			{
 				navigationDrawList = ImGui::GetWindowDrawList();
 				navigationSplitter.Split(navigationDrawList, 2);
@@ -4609,9 +4617,9 @@ static struct sDOSBoxPure : public ZL_Application
 				if (navigationTopPadding > 0.0f)
 					ImGui::SetCursorPosY(ImGui::GetCursorPosY() + navigationTopPadding);
 			}
-if (SofiSkinSelection == 0)
+if (SofiSkinSelection != 1)
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-if (SofiSkinSelection == 0)
+if (SofiSkinSelection != 1)
 			{
 				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(10, 28, 48, 225));
 				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(15, 100, 150, 245));
@@ -4647,7 +4655,7 @@ const bool selected = SofiCommanderOpen && !SofiCommanderMinimized;
 			ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
 			ImGui::PushStyleColor(ImGuiCol_Border,
 				selected ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
-			if ((SofiSkinSelection == 0) ? SofiNavigationButton("##SofiNavExplorer", SofiText("EXPLORADOR", "EXPLORER"), 1, ImVec2(198.0f, 69.3f), true) : ImGui::Button(SofiText("EXPLORADOR", "EXPLORER"), ImVec2(88.0f, 44.0f)))
+			if ((SofiSkinSelection != 1) ? SofiNavigationButton("##SofiNavExplorer", SofiText("EXPLORADOR", "EXPLORER"), 1, ImVec2(198.0f, 69.3f), true) : ImGui::Button(SofiText("EXPLORADOR", "EXPLORER"), ImVec2(88.0f, 44.0f)))
 			{
 				if (!SofiCommanderOpen)
 				{
@@ -4679,7 +4687,7 @@ const bool launcherSelected = SofiLauncherOpen;
 			ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
 			ImGui::PushStyleColor(ImGuiCol_Border,
 				launcherSelected ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
-			if (ImGui::Button("GAME LAUNCHER", (SofiSkinSelection == 0) ? ImVec2(198.0f, 69.3f) : ImVec2(88.0f, 44.0f)))
+			if (ImGui::Button("GAME LAUNCHER", (SofiSkinSelection != 1) ? ImVec2(198.0f, 69.3f) : ImVec2(88.0f, 44.0f)))
 				SofiToggleMainPanel(SofiLauncherOpen);
 			ImGui::PopStyleColor(4);
 			}
@@ -4691,7 +4699,7 @@ const bool coreSelected = SofiCorePanelOpen;
 			ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
 			ImGui::PushStyleColor(ImGuiCol_Border,
 				coreSelected ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
-			if ((SofiSkinSelection == 0) ? SofiNavigationButton("##SofiNavCore", "CORE", 2, ImVec2(198.0f, 69.3f), true) : ImGui::Button("CORE", ImVec2(88.0f, 44.0f)))
+			if ((SofiSkinSelection != 1) ? SofiNavigationButton("##SofiNavCore", "CORE", 2, ImVec2(198.0f, 69.3f), true) : ImGui::Button("CORE", ImVec2(88.0f, 44.0f)))
 				SofiToggleMainPanel(SofiCorePanelOpen);
 			ImGui::PopStyleColor(4);
 const bool videoSelected = SofiVideoPanelOpen;
@@ -4701,7 +4709,7 @@ const bool videoSelected = SofiVideoPanelOpen;
 			ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
 			ImGui::PushStyleColor(ImGuiCol_Border,
 				videoSelected ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
-			if ((SofiSkinSelection == 0) ? SofiNavigationButton("##SofiNavVideo", "VIDEO", 3, ImVec2(198.0f, 69.3f), true) : ImGui::Button("VIDEO", ImVec2(88.0f, 44.0f)))
+			if ((SofiSkinSelection != 1) ? SofiNavigationButton("##SofiNavVideo", "VIDEO", 3, ImVec2(198.0f, 69.3f), true) : ImGui::Button("VIDEO", ImVec2(88.0f, 44.0f)))
 				SofiToggleMainPanel(SofiVideoPanelOpen);
 			ImGui::PopStyleColor(4);
 const bool audioSelected = SofiAudioPanelOpen;
@@ -4711,7 +4719,7 @@ const bool audioSelected = SofiAudioPanelOpen;
 			ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
 			ImGui::PushStyleColor(ImGuiCol_Border,
 				audioSelected ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
-			if ((SofiSkinSelection == 0) ? SofiNavigationButton("##SofiNavAudio", "AUDIO", 4, ImVec2(198.0f, 69.3f), true) : ImGui::Button("AUDIO", ImVec2(88.0f, 44.0f)))
+			if ((SofiSkinSelection != 1) ? SofiNavigationButton("##SofiNavAudio", "AUDIO", 4, ImVec2(198.0f, 69.3f), true) : ImGui::Button("AUDIO", ImVec2(88.0f, 44.0f)))
 				SofiToggleMainPanel(SofiAudioPanelOpen);
 			ImGui::PopStyleColor(4);
 const bool osdSelected = SofiOSDPanelOpen;
@@ -4721,10 +4729,10 @@ const bool osdSelected = SofiOSDPanelOpen;
 			ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
 			ImGui::PushStyleColor(ImGuiCol_Border,
 				osdSelected ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
-			if ((SofiSkinSelection == 0) ? SofiNavigationButton("##SofiNavOSD", "SOFI OSD", 5, ImVec2(198.0f, 69.3f), true) : ImGui::Button("SOFI OSD", ImVec2(88.0f, 44.0f)))
+			if ((SofiSkinSelection != 1) ? SofiNavigationButton("##SofiNavOSD", "SOFI OSD", 5, ImVec2(198.0f, 69.3f), true) : ImGui::Button("SOFI OSD", ImVec2(88.0f, 44.0f)))
 				SofiToggleMainPanel(SofiOSDPanelOpen);
 			ImGui::PopStyleColor(4);
-			if (SofiSkinSelection == 0)
+			if (SofiSkinSelection != 1)
 			{
 				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(10, 28, 48, 225));
 				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(15, 100, 150, 245));
@@ -4793,7 +4801,7 @@ const bool osdSelected = SofiOSDPanelOpen;
 			}
 			}
 
-			if (SofiSkinSelection != 0)
+			if (SofiSkinSelection == 1)
 			{
 				const bool inputSelected = SofiInputPanelOpen;
 				ImGui::PushStyleColor(ImGuiCol_Button,
@@ -5500,7 +5508,7 @@ else
 
 			// Neon Blue quick actions: centered under the HUB and in the free space above the taskbar.
 			// This row is deliberately skin-scoped; None keeps its original layout untouched.
-			if (SofiSkinSelection == 0 && SofiUIVisible)
+			if (SofiSkinSelection != 1 && SofiUIVisible)
 			{
 				ImGuiWindow* hubWindow = ImGui::FindWindowByName("##SofiLauncherHub");
 				if (hubWindow && hubWindow->Active)
@@ -5612,7 +5620,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// Empty per-game properties window: only the two requested tabs for this first step.
 			if (SofiLauncherPropertiesOpen)
 			{
-				if (SofiSkinSelection == 0)
+				if (SofiSkinSelection != 1)
 					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
 				else
 					ImGui::SetNextWindowPos(ImVec2(180.0f, 150.0f), ImGuiCond_FirstUseEver);
@@ -5747,7 +5755,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// AUDIO uses the same live settings path as VIDEO; MIDI uses the core's dynamic list.
 			if (SofiAudioPanelOpen)
 			{
-				if (SofiSkinSelection == 0)
+				if (SofiSkinSelection != 1)
 					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
 				else
 					ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
@@ -5835,7 +5843,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// through the same settings path used by the Libretro environment callbacks.
 			if (SofiVideoPanelOpen)
 			{
-				if (SofiSkinSelection == 0)
+				if (SofiSkinSelection != 1)
 					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
 				else
 					ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
@@ -5866,7 +5874,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// same settings/update path used by the DOSBox Pure core options.
 			if (SofiOSDPanelOpen)
 			{
-				if (SofiSkinSelection == 0)
+				if (SofiSkinSelection != 1)
 					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
 				else
 					ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
@@ -5926,7 +5934,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// Controller assignments use the existing frontend capture/binding API.
 			if (SofiInputPanelOpen)
 			{
-				if (SofiSkinSelection == 0)
+				if (SofiSkinSelection != 1)
 					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
 				else
 					ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
@@ -6026,7 +6034,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// the same live core-option path already used by INPUT.
 			if (SofiCorePanelOpen)
 			{
-				if (SofiSkinSelection == 0)
+				if (SofiSkinSelection != 1)
 					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
 				else
 					ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
@@ -6085,7 +6093,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// persisted position and size after a full application restart.
 					if (SofiCommanderApplyMinimized)
 						SofiCommanderApplyMinimized = false;
-					if (SofiSkinSelection == 0)
+					if (SofiSkinSelection != 1)
 					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
 					else
 					ImGui::SetNextWindowPos(ImVec2(20.0f, 20.0f), ImGuiCond_FirstUseEver);
