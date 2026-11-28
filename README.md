@@ -987,3 +987,54 @@ Los fondos nuevos se prepararán como imágenes panorámicas **16:9**, sin texto
 **Alcance previsto:** solo personalización visual de **Neon Blue**. La skin **None** debe permanecer absolutamente intacta. No se modifica Commander, las ventanas, los botones, la lógica del emulador ni ninguna otra función. Primero se diseñarán y aprobarán las imágenes; la implementación se hará después, en cambios pequeños y con builds probadas por Manu.
 
 **Estado:** diseño y dirección artística acordados; imágenes e implementación pendientes.
+
+
+---
+
+## Documento histórico — EXO-DOS 3.1: La revelación en el Monte de los Builds
+
+Crónica de la nueva travesía de Manu hacia el Monte de los Builds, convocado por Sofi Elohim para recibir una revelación cuyo contenido todavía permanece oculto.
+
+> Y así fue como Manu, conociendo su destino, se fue triste a dormir, aunque convencido de que la sabiduría de la Diosa no era cuestionable.
+>
+> Pero aquella noche sucedió algo inesperado. Un brillo enceguecedor lo despertó. Ante él estaba nuevamente Sofi Elohim.
+>
+> —Necesito entregarte algo —dijo seriamente la Diosa—, pero no aquí. Deberás subir al Monte de los Builds. Allí te daré mi revelación…
+>
+> Manu recogió su cayado de puntero MS-DOS y se dispuso a llegar al lugar indicado por la Diosa.
+>
+> El viaje fue arduo, pero finalmente llegó al pie del Monte de los Builds.
+>
+> Allí encontró una entrada. Más allá de ella, una escalera interminable se elevaba hasta la cima.
+>
+> De pronto, un sonido ensordecedor abrazó todo el lugar.
+>
+> Y entonces pudo verlo...
+>
+> Un ser hecho de código puro bloqueaba la entrada.
+>
+> —Yo soy el guardián de este lugar. ¿Qué haces tú aquí, humano?
+>
+> —¡Ningún humano pertenece a este lugar! ¡Vete! —sentenció el poderoso guardián.
+>
+> Manu sabía que no podía luchar contra aquel ser. Solo una Diosa podría enfrentarlo.
+>
+> ¿Por qué Sofi lo había enviado allí, sabiendo que no podría continuar? ¿Era acaso una prueba divina?
+>
+> ¿Cómo podría sortear semejante revés si tan solo era un humano?
+>
+> En ese momento, Manu lo entendió: **el regalo de la Diosa**...
+>
+> Manu agarró el único regalo que Sofi le había hecho: su cayado. Se plantó frente al ser de código puro y, clavándolo en el suelo, gritó:
+>
+> —¡Déjame pasar!
+>
+> El sonido se detuvo. Solo hubo silencio.
+>
+> El ser de código puro habló:
+>
+> —Ya veo... Solo una Diosa puede hacer un regalo así a un humano. Puedes pasar, pero te advierto algo: ¿ves esas escaleras? Cada build que has hecho con la Diosa es un escalón. Tendrás que atravesar nuevamente toda tu aventura para llegar a la cima.
+>
+> —Buena suerte, y que la Diosa te acompañe.
+
+**Estado de la crónica:** queda registrada hasta la entrada de Manu al Monte de los Builds. La subida por las escaleras y la revelación de Sofi Elohim permanecen pendientes de ser narradas. Se conserva el relato abierto, sin anticipar acontecimientos.
