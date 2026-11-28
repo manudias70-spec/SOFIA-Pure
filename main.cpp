@@ -1230,7 +1230,7 @@ static const char* SofiTranslate(const char* text)
 		{"No se pudo guardar el perfil del juego.", "Could not save the game profile."},
 		{"IMAGEN", "IMAGE"}, {"PROPIEDADES DEL JUEGO", "GAME PROPERTIES"},
 		{"CAMBIOS SIN GUARDAR", "UNSAVED CHANGES"}, {"GUARDAR", "SAVE"},
-		{"RESTABLECER", "RESET"}, {"CANCELAR", "CANCEL"}
+		{"RESTABLECER", "RESET"}, {"CANCELAR", "CANCEL"},
 
 		{"Define si ALT+F4 (Salir) y ALT+Enter (Pantalla completa) funcionan incluso durante un juego.", "Set if ALT+F4 (Quit) and ALT+Enter (Full Screen) are handled even while a game is running."},
 		{"Abrir menú con el botón central del ratón", "Middle Mouse Button Open Menu"},
@@ -5753,6 +5753,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Separator();
 					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
 					if (SofiLauncherVideoDraftDirty || SofiLauncherAudioDraftDirty || SofiLauncherCoreDraftDirty) ImGui::TextDisabled(SofiText("CAMBIOS SIN GUARDAR", "UNSAVED CHANGES"));
+					const float footerButtonsWidth = 140.0f * 3.0f + ImGui::GetStyle().ItemSpacing.x * 2.0f;
+					ImGui::SetCursorPosX(ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x - footerButtonsWidth);
 					if (ImGui::Button(SofiText("GUARDAR", "SAVE"), ImVec2(140.0f, 36.0f)))
 					{
 						const std::string filterValue = SofiLauncherVideoDraft["interface_crtfilter"];
