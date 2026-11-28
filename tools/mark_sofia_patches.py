@@ -7,6 +7,7 @@ FILES = [
     Path("dosbox-pure/dosbox_pure_osd.h"),
     Path("dosbox-pure/dosbox_pure_libretro.cpp"),
     Path("dosbox-pure/dosbox_pure_sta.h"),
+    Path("dosbox-pure/dosbox_pure_ver.h"),
     Path("dosbox-pure/core_options.h"),
     Path("dosbox-pure/src/dosbox.cpp"),
     Path("dosbox-pure/src/hardware/sblaster.cpp"),
