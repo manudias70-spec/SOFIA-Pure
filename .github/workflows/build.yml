@@ -44,9 +44,11 @@ jobs:
         if (-not (Select-String -Path dosbox-pure/core_options.h -Pattern 'SoundBlaster AWE32' -Quiet)) { throw "AWE32 core option was not added" }
         if (-not (Select-String -Path dosbox-pure/src/hardware/sblaster.cpp -Pattern 'SBT_AWE32' -Quiet)) { throw "AWE32 Sound Blaster integration was not added" }
         if (-not (Select-String -Path dosbox-pure/src/hardware/sblaster.cpp -Pattern 'AWE32_OpenROMBesideExe' -Quiet)) { throw "AWE32 ROM loader was not added" }
-        git clone --single-branch --branch main --depth 1 https://github.com/${{ github.repository_owner }}/ZillaLib.git ZillaLib
+        git clone https://github.com/manudias70-spec/ZillaLib.git ZillaLib
+        git -C ZillaLib checkout 81425c0cf32a0e6956e1d0a85484f0812f7e3e0e
         python main/tools/patch_zillalib_imgui.py
-        git clone --single-branch --branch v1.91.9b --depth 1 https://github.com/ocornut/imgui.git imgui
+        git clone https://github.com/ocornut/imgui.git imgui
+        git -C imgui checkout f5befd2d29e66809cd1110a152e375a7f1981f06
         python main/tools/patch_imgui_opengl3_scaling.py
         Add-Type -AssemblyName System.Drawing
         $skinPng = Join-Path $env:GITHUB_WORKSPACE "main/neon_blue.png"
@@ -71,9 +73,11 @@ jobs:
         python main/tools/patch_osd_disable_mouse_joy_tab_navigation.py
         python main/tools/patch_sofi_controller_mapper_hotkey.py
         python main/tools/patch_sofi_shortcuts_bullets.py
+        python main/tools/mark_sofia_patches.py
+        if ($LASTEXITCODE -ne 0) { throw "Failed to mark locally modified third-party source files" }
         # Rajdhani SemiBold is used only by the Neon Blue sidebar.
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/Rajdhani-SemiBold.ttf" -OutFile "main/Rajdhani-SemiBold.ttf"
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/9d1ce2fc3c335cca32b6db00c19f55d57b0a68fe/ofl/rajdhani/Rajdhani-SemiBold.ttf" -OutFile "main/Rajdhani-SemiBold.ttf"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/90abd17b4f97671435798b6147b698aa9087612f/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
         if (-not (Test-Path "main/Rajdhani-SemiBold.ttf")) { throw "Rajdhani font download failed" }
         if (-not (Test-Path "main/Rajdhani-OFL.txt")) { throw "Rajdhani OFL license download failed" }
     - if: ${{ github.event.inputs.versionstring == '' }}
@@ -89,15 +93,32 @@ jobs:
         cd main
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=x64
     - run: |
+        $sourceStage = Join-Path $env:RUNNER_TEMP "sofia-space-source"
+        New-Item -ItemType Directory -Force -Path "$sourceStage/main" | Out-Null
+        Get-ChildItem "main" -Force | Where-Object { $_.Name -notin @(".git", "Release-vs2026x64", "Release-vs2026", "dist") } | Copy-Item -Destination "$sourceStage/main" -Recurse -Force
+        foreach ($dependency in @("dosbox-pure", "ZillaLib", "imgui")) {
+          New-Item -ItemType Directory -Force -Path "$sourceStage/$dependency" | Out-Null
+          Get-ChildItem $dependency -Force | Where-Object { $_.Name -ne ".git" } | Copy-Item -Destination "$sourceStage/$dependency" -Recurse -Force
+        }
+        Compress-Archive -Path "$sourceStage/*" -DestinationPath "$env:RUNNER_TEMP/SOFIA-Space-source.zip" -CompressionLevel Optimal
+        if (-not (Test-Path "$env:RUNNER_TEMP/SOFIA-Space-source.zip")) { throw "Source archive creation failed" }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
         Copy-Item -LiteralPath "main/Release-vs2026x64/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
+        Copy-Item -LiteralPath "main/LICENSE" -Destination "main/dist/LICENSE"
+        Copy-Item -LiteralPath "main/THIRD-PARTY-NOTICES.md" -Destination "main/dist/THIRD-PARTY-NOTICES.md"
+        Copy-Item -LiteralPath "dosbox-pure/DOSBOX-AUTHORS" -Destination "main/dist/DOSBOX-AUTHORS"
+        Copy-Item -LiteralPath "dosbox-pure/DOSBOX-THANKS" -Destination "main/dist/DOSBOX-THANKS"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
     - uses: actions/upload-artifact@main
       with:
         name: sofia-space_win64
         path: main/dist/*
+    - uses: actions/upload-artifact@main
+      with:
+        name: sofia-space_source
+        path: ${{ runner.temp }}\\SOFIA-Space-source.zip
 
   build-win32-msvc:
     runs-on: windows-latest
@@ -126,9 +147,11 @@ jobs:
         if (-not (Select-String -Path dosbox-pure/dosbox_pure_libretro.cpp -Pattern 'manual_midi_override' -Quiet)) { throw "Manual MIDI override was not installed" }
         if ($LASTEXITCODE -ne 0) { throw "Failed to apply EMU8000/AWE32 core patch" }
         if (-not (Select-String -Path dosbox-pure/src/hardware/sblaster.cpp -Pattern 'SBT_AWE32' -Quiet)) { throw "AWE32 Sound Blaster integration was not added" }
-        git clone --single-branch --branch main --depth 1 https://github.com/${{ github.repository_owner }}/ZillaLib.git ZillaLib
+        git clone https://github.com/manudias70-spec/ZillaLib.git ZillaLib
+        git -C ZillaLib checkout 81425c0cf32a0e6956e1d0a85484f0812f7e3e0e
         python main/tools/patch_zillalib_imgui.py
-        git clone --single-branch --branch v1.91.9b --depth 1 https://github.com/ocornut/imgui.git imgui
+        git clone https://github.com/ocornut/imgui.git imgui
+        git -C imgui checkout f5befd2d29e66809cd1110a152e375a7f1981f06
         python main/tools/patch_imgui_opengl3_scaling.py
         Add-Type -AssemblyName System.Drawing
         $skinPng = Join-Path $env:GITHUB_WORKSPACE "main/neon_blue.png"
@@ -153,9 +176,11 @@ jobs:
         python main/tools/patch_osd_disable_mouse_joy_tab_navigation.py
         python main/tools/patch_sofi_controller_mapper_hotkey.py
         python main/tools/patch_sofi_shortcuts_bullets.py
+        python main/tools/mark_sofia_patches.py
+        if ($LASTEXITCODE -ne 0) { throw "Failed to mark locally modified third-party source files" }
         # Rajdhani SemiBold is used only by the Neon Blue sidebar.
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/Rajdhani-SemiBold.ttf" -OutFile "main/Rajdhani-SemiBold.ttf"
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/9d1ce2fc3c335cca32b6db00c19f55d57b0a68fe/ofl/rajdhani/Rajdhani-SemiBold.ttf" -OutFile "main/Rajdhani-SemiBold.ttf"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/90abd17b4f97671435798b6147b698aa9087612f/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
         if (-not (Test-Path "main/Rajdhani-SemiBold.ttf")) { throw "Rajdhani font download failed" }
         if (-not (Test-Path "main/Rajdhani-OFL.txt")) { throw "Rajdhani OFL license download failed" }
     - if: ${{ github.event.inputs.versionstring == '' }}
@@ -174,6 +199,10 @@ jobs:
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
         Copy-Item -LiteralPath "main/Release-vs2026/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
+        Copy-Item -LiteralPath "main/LICENSE" -Destination "main/dist/LICENSE"
+        Copy-Item -LiteralPath "main/THIRD-PARTY-NOTICES.md" -Destination "main/dist/THIRD-PARTY-NOTICES.md"
+        Copy-Item -LiteralPath "dosbox-pure/DOSBOX-AUTHORS" -Destination "main/dist/DOSBOX-AUTHORS"
+        Copy-Item -LiteralPath "dosbox-pure/DOSBOX-THANKS" -Destination "main/dist/DOSBOX-THANKS"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
     - uses: actions/upload-artifact@main
