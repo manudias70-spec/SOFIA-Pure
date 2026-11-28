@@ -4743,7 +4743,7 @@ const bool osdSelected = SofiOSDPanelOpen;
 				if (navigationRestorePressed)
 				{
 					SofiConfigResetDialog = 1;
-					ImGui::OpenPopup("RESTAURAR CONFIGURACIÓN");
+					ImGui::OpenPopup(SofiText("RESTAURAR CONFIGURACIÓN", "RESTORE SETTINGS"));
 				}
 				ImGui::PopStyleColor(4);
 				// Fit the frame to the real first/last button rectangles with one uniform 4 px inset.
@@ -4758,19 +4758,19 @@ const bool osdSelected = SofiOSDPanelOpen;
 				navigationSplitter.Merge(navigationDrawList);
 				ImGui::PopStyleVar();
 
-				if (ImGui::BeginPopupModal("RESTAURAR CONFIGURACIÓN", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+				if (ImGui::BeginPopupModal(SofiText("RESTAURAR CONFIGURACIÓN", "RESTORE SETTINGS"), NULL, ImGuiWindowFlags_AlwaysAutoResize))
 				{
 					if (SofiConfigResetDialog == 1)
 					{
-						ImGui::TextWrapped("¿Desea restablecer todas las configuraciones globales a sus valores de fábrica?");
-						if (ImGui::Button("ACEPTAR", ImVec2(120.0f, 0.0f))) SofiConfigResetDialog = 2;
+						ImGui::TextWrapped("%s", SofiText("¿Desea restablecer todas las configuraciones globales a sus valores de fábrica?", "Do you want to restore all global settings to their factory defaults?"));
+						if (ImGui::Button(SofiText("ACEPTAR", "OK"), ImVec2(120.0f, 0.0f))) SofiConfigResetDialog = 2;
 						ImGui::SameLine();
-						if (ImGui::Button("CANCELAR", ImVec2(120.0f, 0.0f))) { SofiConfigResetDialog = 0; ImGui::CloseCurrentPopup(); }
+						if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(120.0f, 0.0f))) { SofiConfigResetDialog = 0; ImGui::CloseCurrentPopup(); }
 					}
 					else if (SofiConfigResetDialog == 2)
 					{
-						ImGui::TextUnformatted("¿Está seguro?");
-						if (ImGui::Button("SÍ", ImVec2(120.0f, 0.0f)))
+						ImGui::TextUnformatted(SofiText("¿Está seguro?", "Are you sure?"));
+						if (ImGui::Button(SofiText("SÍ", "YES"), ImVec2(120.0f, 0.0f)))
 						{
 						// The settings backend writes <prefix>.cfg. Clear the pending save timer before deleting it.
 						dirtySettingsTick = 0;
@@ -4784,18 +4784,18 @@ const bool osdSelected = SofiOSDPanelOpen;
 				}
 				else if (SofiConfigResetDialog == 3)
 				{
-					ImGui::TextWrapped("La configuración de SOFIA Space se ha restablecido a sus valores predeterminados de fábrica. La aplicación se cerrará para aplicar los cambios. Vuelva a abrirla.");
-					if (ImGui::Button("ACEPTAR", ImVec2(120.0f, 0.0f))) exit(0);
+					ImGui::TextWrapped("%s", SofiText("La configuración de SOFIA Space se ha restablecido a sus valores predeterminados de fábrica. La aplicación se cerrará para aplicar los cambios. Vuelva a abrirla.", "SOFIA Space settings have been restored to factory defaults. The application will close to apply the changes. Please reopen it."));
+					if (ImGui::Button(SofiText("ACEPTAR", "OK"), ImVec2(120.0f, 0.0f))) exit(0);
 				}
 				else if (SofiConfigResetDialog == 4)
 				{
-					ImGui::TextUnformatted("Las configuraciones no se han modificado.");
-					if (ImGui::Button("ACEPTAR", ImVec2(120.0f, 0.0f))) { SofiConfigResetDialog = 0; ImGui::CloseCurrentPopup(); }
+					ImGui::TextUnformatted(SofiText("Las configuraciones no se han modificado.", "Settings were not changed."));
+					if (ImGui::Button(SofiText("ACEPTAR", "OK"), ImVec2(120.0f, 0.0f))) { SofiConfigResetDialog = 0; ImGui::CloseCurrentPopup(); }
 				}
 				else if (SofiConfigResetDialog == 5)
 				{
-					ImGui::TextWrapped("No se pudo eliminar DOSBoxPure.cfg. No se modificó la configuración.");
-					if (ImGui::Button("ACEPTAR", ImVec2(120.0f, 0.0f))) { SofiConfigResetDialog = 0; ImGui::CloseCurrentPopup(); }
+					ImGui::TextWrapped("%s", SofiText("No se pudo eliminar DOSBoxPure.cfg. No se modificó la configuración.", "Could not delete DOSBoxPure.cfg. Settings were not changed."));
+					if (ImGui::Button(SofiText("ACEPTAR", "OK"), ImVec2(120.0f, 0.0f))) { SofiConfigResetDialog = 0; ImGui::CloseCurrentPopup(); }
 				}
 				ImGui::EndPopup();
 			}
