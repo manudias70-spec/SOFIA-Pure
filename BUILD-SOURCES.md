@@ -42,7 +42,7 @@ The workflow generates a separate `SOFIA-Space-source.zip` artifact. It contains
 - The Rajdhani font and its OFL text.
 - The source modification markers and third-party license notices.
 
-The source archive is a companion to the binaries, not an optional extra. When publishing a public binary release, attach the matching source archive as a release asset alongside both Windows binaries. GitHub Actions artifacts are temporary and expire; they are not a substitute for keeping the corresponding source available with the permanent public release.
+The source archive includes a generated `SOURCE-MANIFEST.txt` recording the full SOFIA-Pure commit, workflow run number and exact dependency/font revisions. The source archive is a companion to the binaries, not an optional extra. When publishing a public binary release, attach the matching source archive as a release asset alongside both Windows binaries. GitHub Actions artifacts are temporary and expire; they are not a substitute for keeping the corresponding source available with the permanent public release.
 
 ## Distribution checklist
 
