@@ -19,14 +19,15 @@ FILES = [
 ]
 
 MARKER = (
-    "/* SOFIA-Pure modification notice (2026-11-28): this file is modified "
-    "by SOFIA-Pure patches/build integration. See the repository's "
-    "THIRD-PARTY-NOTICES.md, patches/, and tools/ for details. */\n"
+    b"/* SOFIA-Pure modification notice (2026-11-28): this file is modified "
+    b"by SOFIA-Pure patches/build integration. See the repository's "
+    b"THIRD-PARTY-NOTICES.md, patches/, and tools/ for details. */"
 )
 
 for path in FILES:
     if not path.is_file():
         raise SystemExit(f"Expected patched source file is missing: {path}")
-    source = path.read_text(encoding="utf-8")
-    if "SOFIA-Pure modification notice (2026-11-28)" not in source:
-        path.write_text(MARKER + source, encoding="utf-8", newline="\n")
+    source = path.read_bytes()
+    if b"SOFIA-Pure modification notice (2026-11-28)" not in source[:2048]:
+        newline = b"\r\n" if b"\r\n" in source[:4096] else b"\n"
+        path.write_bytes(MARKER + newline + source)
