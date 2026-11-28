@@ -100,6 +100,15 @@ jobs:
           New-Item -ItemType Directory -Force -Path "$sourceStage/$dependency" | Out-Null
           Get-ChildItem $dependency -Force | Where-Object { $_.Name -ne ".git" } | Copy-Item -Destination "$sourceStage/$dependency" -Recurse -Force
         }
+        @(
+          "SOFIA-Pure commit: $env:GITHUB_SHA"
+          "GitHub Actions run: #$env:GITHUB_RUN_NUMBER (ID $env:GITHUB_RUN_ID)"
+          "DOSBox Pure commit: 9cccfa21cb117edf94fbcd1a26b2dee8b12db598"
+          "ZillaLib commit: 81425c0cf32a0e6956e1d0a85484f0812f7e3e0e"
+          "Dear ImGui commit: f5befd2d29e66809cd1110a152e375a7f1981f06"
+          "Rajdhani font commit: 9d1ce2fc3c335cca32b6db00c19f55d57b0a68fe"
+          "Rajdhani OFL commit: 90abd17b4f97671435798b6147b698aa9087612f"
+        ) | Set-Content -LiteralPath "$sourceStage/main/SOURCE-MANIFEST.txt" -Encoding UTF8
         tar.exe -a -c -f "$env:RUNNER_TEMP/SOFIA-Space-source.zip" -C "$sourceStage" .
         if (-not (Test-Path "$env:RUNNER_TEMP/SOFIA-Space-source.zip")) { throw "Source archive creation failed" }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
@@ -110,6 +119,7 @@ jobs:
         Copy-Item -LiteralPath "main/LICENSE-LGPL-2.1.txt" -Destination "main/dist/LICENSE-LGPL-2.1.txt"
         Copy-Item -LiteralPath "main/THIRD-PARTY-NOTICES.md" -Destination "main/dist/THIRD-PARTY-NOTICES.md"
         Copy-Item -LiteralPath "main/BUILD-SOURCES.md" -Destination "main/dist/BUILD-SOURCES.md"
+        Copy-Item -LiteralPath "$sourceStage/main/SOURCE-MANIFEST.txt" -Destination "main/dist/SOURCE-MANIFEST.txt"
         Copy-Item -LiteralPath "dosbox-pure/DOSBOX-AUTHORS" -Destination "main/dist/DOSBOX-AUTHORS"
         Copy-Item -LiteralPath "dosbox-pure/DOSBOX-THANKS" -Destination "main/dist/DOSBOX-THANKS"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
@@ -207,6 +217,7 @@ jobs:
         Copy-Item -LiteralPath "main/LICENSE-LGPL-2.1.txt" -Destination "main/dist/LICENSE-LGPL-2.1.txt"
         Copy-Item -LiteralPath "main/THIRD-PARTY-NOTICES.md" -Destination "main/dist/THIRD-PARTY-NOTICES.md"
         Copy-Item -LiteralPath "main/BUILD-SOURCES.md" -Destination "main/dist/BUILD-SOURCES.md"
+        Copy-Item -LiteralPath "$sourceStage/main/SOURCE-MANIFEST.txt" -Destination "main/dist/SOURCE-MANIFEST.txt"
         Copy-Item -LiteralPath "dosbox-pure/DOSBOX-AUTHORS" -Destination "main/dist/DOSBOX-AUTHORS"
         Copy-Item -LiteralPath "dosbox-pure/DOSBOX-THANKS" -Destination "main/dist/DOSBOX-THANKS"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
