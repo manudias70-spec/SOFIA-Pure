@@ -5754,6 +5754,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
 					if (SofiLauncherVideoDraftDirty || SofiLauncherAudioDraftDirty || SofiLauncherCoreDraftDirty) ImGui::TextDisabled(SofiText("CAMBIOS SIN GUARDAR", "UNSAVED CHANGES"));
 					const float footerButtonsWidth = 140.0f * 3.0f + ImGui::GetStyle().ItemSpacing.x * 2.0f;
+					ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ImGui::GetStyle().WindowPadding.y - 36.0f);
 					ImGui::SetCursorPosX(ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x - footerButtonsWidth);
 					if (ImGui::Button(SofiText("GUARDAR", "SAVE"), ImVec2(140.0f, 36.0f)))
 					{
