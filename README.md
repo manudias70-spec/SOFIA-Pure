@@ -95,9 +95,11 @@ Hemos procurado identificar y acreditar correctamente a todas las personas y pro
 
 ## Licencia y componentes de terceros
 
-El repositorio conserva el archivo `LICENSE` procedente de la base DOSBox Pure Unleashed. Los componentes incorporados pueden tener avisos y condiciones específicos. Antes de redistribuir el programa o sus binarios, deben revisarse conjuntamente la licencia del repositorio, los encabezados de los archivos y los avisos de terceros.
+SOFIA Space combina código de DOSBox Pure Unleashed con componentes y modificaciones que conservan sus propios avisos de copyright y licencia. El archivo `LICENSE` original de DOSBox Pure Unleashed se mantiene sin alteraciones. Debido a la inclusión del shader derivado de xBRZ bajo GPL-3.0, la obra combinada se distribuye bajo los términos de GNU GPL versión 3, apoyándose en los avisos GPL-2.0-or-later de los archivos base y en las condiciones compatibles de los demás componentes copyleft. Los textos completos aplicables y las atribuciones están reunidos en [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-Consulta [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) para conocer las atribuciones y referencias disponibles. No se reclama autoría sobre código, tecnologías ni recursos pertenecientes a terceros.
+Las compilaciones de Windows incluyen los avisos de licencia, los agradecimientos de DOSBox Pure y la licencia de la fuente Rajdhani. El flujo de compilación también genera un paquete separado con el código fuente correspondiente, las dependencias fijadas y los parches aplicados. Ese paquete de fuentes debe publicarse junto con cada binario público.
+
+No se incluyen ROMs de AWE32, Roland MT-32 ni Sound Canvas. No se reclama autoría sobre código, tecnologías ni recursos pertenecientes a terceros. Los avisos originales de cada componente deben conservarse.
 
 ## Créditos
 
