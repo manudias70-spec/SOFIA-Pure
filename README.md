@@ -42,7 +42,7 @@ SOFIA-Pure no es un producto oficial ni está afiliado, respaldado o mantenido p
 
 ### Escalado global de SOFI Space
 
-La interfaz adopta una superficie lógica común de **1920 × 1080**, independiente de la resolución de salida. El renderizador OpenGL de ImGui aplica una escala uniforme y centra el área de interfaz cuando la relación de aspecto disponible es diferente. La transformación se comparte entre Neon Blue, None y las skins futuras; las coordenadas del mouse se convierten al mismo espacio lógico. El renderizado del juego permanece fuera de esta transformación.
+La interfaz adopta una superficie lógica común de **1920 × 1080**, independiente de la resolución de salida. El renderizador OpenGL de ImGui aplica una escala uniforme y centra el área de interfaz cuando la relación de aspecto disponible es diferente. La transformación se comparte entre Neon Blue, Neon Blue ENG y las skins futuras; las coordenadas del mouse se convierten al mismo espacio lógico. El renderizado del juego permanece fuera de esta transformación.
 
 ## Qué es SOFIA-Pure
 
@@ -74,7 +74,7 @@ La personalización mediante skins forma parte de la visión del proyecto. La ap
 
 ### Tipografía de navegación Neon Blue
 
-La prueba tipográfica de la barra lateral utiliza **Rajdhani SemiBold**, distribuida por Google Fonts bajo la licencia **SIL Open Font License 1.1**. El archivo de fuente y su licencia se incluyen junto al ejecutable de Windows. Su uso está limitado a las etiquetas de la barra lateral de la skin Neon Blue; no modifica la tipografía de la fila inferior, las ventanas, la skin None ni la interfaz de emulación.
+La prueba tipográfica de la barra lateral utiliza **Rajdhani SemiBold**, distribuida por Google Fonts bajo la licencia **SIL Open Font License 1.1**. El archivo de fuente y su licencia se incluyen junto al ejecutable de Windows. Su uso está limitado a las etiquetas de la barra lateral de la skin Neon Blue; no modifica la tipografía de la fila inferior, las ventanas ni la interfaz de emulación.
 
 ## Procedencia y agradecimientos
 
