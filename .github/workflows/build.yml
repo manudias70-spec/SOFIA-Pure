@@ -100,7 +100,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path "$sourceStage/$dependency" | Out-Null
           Get-ChildItem $dependency -Force | Where-Object { $_.Name -ne ".git" } | Copy-Item -Destination "$sourceStage/$dependency" -Recurse -Force
         }
-        Compress-Archive -Path "$sourceStage/*" -DestinationPath "$env:RUNNER_TEMP/SOFIA-Space-source.zip" -CompressionLevel Optimal
+        tar.exe -a -c -f "$env:RUNNER_TEMP/SOFIA-Space-source.zip" -C "$sourceStage" .
         if (-not (Test-Path "$env:RUNNER_TEMP/SOFIA-Space-source.zip")) { throw "Source archive creation failed" }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
         Copy-Item -LiteralPath "main/Release-vs2026x64/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
@@ -118,7 +118,7 @@ jobs:
     - uses: actions/upload-artifact@main
       with:
         name: sofia-space_source
-        path: ${{ runner.temp }}\\SOFIA-Space-source.zip
+        path: ${{ runner.temp }}/SOFIA-Space-source.zip
 
   build-win32-msvc:
     runs-on: windows-latest
