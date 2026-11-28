@@ -1203,6 +1203,35 @@ static const char* SofiTranslate(const char* text)
 		{"Velocidad de cámara lenta", "Slow Motion Rate"},
 		{"Define la velocidad mientras la cámara lenta está activa.", "Set the speed while slow motion is active."},
 		{"Activar siempre los atajos del sistema", "Always Enable System Hotkeys"},
+		{"Agregar ejecutable...", "Add executable..."}, {"Agregar SETUP...", "Add SETUP..."},
+		{"Ejecutar SETUP", "Run SETUP"}, {"Eliminar perfil...", "Delete profile..."},
+		{"No se pudieron guardar los cambios de esta tarjeta.", "Could not save changes for this card."},
+		{"Valores predeterminados restaurados. Presioná GUARDAR para conservarlos.", "Defaults restored. Press SAVE to keep them."},
+		{"No se pudo leer el archivo seleccionado.", "Could not read the selected file."},
+		{"El archivo no es una imagen válida o no se pudo decodificar.", "The file is not a valid image or could not be decoded."},
+		{"No se pudo optimizar la imagen por debajo de 300 KB.", "Could not optimize the image to under 300 KB."},
+		{"No se pudo convertir la ruta de la imagen.", "Could not convert the image path."},
+		{"No se pudo abrir la copia guardada de la imagen.", "Could not open the saved image copy."},
+		{"No se pudo decodificar la copia optimizada.", "Could not decode the optimized copy."},
+		{"No se pudieron inicializar las funciones gráficas para mostrar la imagen.", "Could not initialize graphics functions to display the image."},
+		{"No se pudo crear la textura de la imagen.", "Could not create the image texture."},
+		{"Imagen cargada correctamente.", "Image loaded successfully."},
+		{"Primero seleccioná una tarjeta.", "Select a card first."},
+		{"No se pudo abrir el selector de archivos de Windows.", "Could not open the Windows file picker."},
+		{"No se seleccionó ningún archivo.", "No file was selected."},
+		{"No se pudo convertir la carpeta de datos del programa.", "Could not convert the application data folder."},
+		{"No se pudo eliminar el perfil de la biblioteca.", "Could not delete the profile from the library."},
+		{"Perfil eliminado de SOFIA-Pure.", "Profile deleted from SOFIA-Pure."},
+		{"No se pudo guardar el nuevo orden de las tarjetas.", "Could not save the new card order."},
+		{"Perfil creado y guardado en la biblioteca.", "Profile created and saved to the library."},
+		{"No se pudo guardar el perfil. Revisá la carpeta DOSBoxPure.", "Could not save the profile. Check the DOSBoxPure folder."},
+		{"No hay juegos con ejecutable disponibles para JUGAR YA.", "No games with an executable are available for PLAY NOW."},
+		{"Perfil completo guardado para este juego.", "Complete profile saved for this game."},
+		{"No se pudo guardar el perfil del juego.", "Could not save the game profile."},
+		{"IMAGEN", "IMAGE"}, {"PROPIEDADES DEL JUEGO", "GAME PROPERTIES"},
+		{"CAMBIOS SIN GUARDAR", "UNSAVED CHANGES"}, {"GUARDAR", "SAVE"},
+		{"RESTABLECER", "RESET"}, {"CANCELAR", "CANCEL"}
+
 		{"Define si ALT+F4 (Salir) y ALT+Enter (Pantalla completa) funcionan incluso durante un juego.", "Set if ALT+F4 (Quit) and ALT+Enter (Full Screen) are handled even while a game is running."},
 		{"Abrir menú con el botón central del ratón", "Middle Mouse Button Open Menu"},
 		{"Si está activado, el botón central del ratón abre o cierra el menú en pantalla.", "If enabled the middle mouse button will open/close the On-Screen Menu."},
@@ -2731,7 +2760,7 @@ static bool SofiLauncherSelectSetup()
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 	wchar_t selectedPath[32768] = {};
-	static const wchar_t fileFilter[] = L"Ejecutable MS-DOS (*.exe)\0*.exe\0Todos los archivos (*.*)\0*.*\0\0";
+	static const wchar_t fileFilter[] = SofiIsEnglish() ? L"MS-DOS executable (*.exe)\0*.exe\0All files (*.*)\0*.*\0\0" : L"Ejecutable MS-DOS (*.exe)\0*.exe\0Todos los archivos (*.*)\0*.*\0\0";
 	HWND owner = GetActiveWindow();
 	if (!owner) owner = GetForegroundWindow();
 	OPENFILENAMEW dialog = {};
@@ -2740,7 +2769,7 @@ static bool SofiLauncherSelectSetup()
 	dialog.lpstrFilter = fileFilter;
 	dialog.lpstrFile = selectedPath;
 	dialog.nMaxFile = (DWORD)(sizeof(selectedPath) / sizeof(selectedPath[0]));
-	dialog.lpstrTitle = L"Seleccionar ejecutable de configuración MS-DOS";
+	dialog.lpstrTitle = SofiIsEnglish() ? L"Select MS-DOS setup executable" : L"Seleccionar ejecutable de configuración MS-DOS";
 	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
 	HMODULE commonDialogs = LoadLibraryW(L"comdlg32.dll");
 	if (!commonDialogs) return false;
@@ -2773,7 +2802,7 @@ static bool SofiLauncherSelectExe()
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 	wchar_t selectedPath[32768] = {};
-	static const wchar_t fileFilter[] = L"Ejecutables MS-DOS (*.exe;*.com;*.bat)\0*.exe;*.com;*.bat\0Todos los archivos (*.*)\0*.*\0\0";
+	static const wchar_t fileFilter[] = SofiIsEnglish() ? L"MS-DOS executables (*.exe;*.com;*.bat)\0*.exe;*.com;*.bat\0All files (*.*)\0*.*\0\0" : L"Ejecutables MS-DOS (*.exe;*.com;*.bat)\0*.exe;*.com;*.bat\0Todos los archivos (*.*)\0*.*\0\0";
 	HWND owner = GetActiveWindow();
 	if (!owner) owner = GetForegroundWindow();
 	OPENFILENAMEW dialog = {};
@@ -2782,7 +2811,7 @@ static bool SofiLauncherSelectExe()
 	dialog.lpstrFilter = fileFilter;
 	dialog.lpstrFile = selectedPath;
 	dialog.nMaxFile = (DWORD)(sizeof(selectedPath) / sizeof(selectedPath[0]));
-	dialog.lpstrTitle = L"Seleccionar ejecutable del juego";
+	dialog.lpstrTitle = SofiIsEnglish() ? L"Select game executable" : L"Seleccionar ejecutable del juego";
 	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
 
 	// Resolve the common-dialog function dynamically so no extra linker dependency is needed.
@@ -4994,7 +5023,7 @@ if (SofiSkinSelection == 1)
 							draw->AddCircleFilled(ImVec2(menuPos.x + 14.0f, menuPos.y + 14.0f + dot * 6.0f), 1.7f, IM_COL32(240, 248, 255, 255));
 						if (ImGui::BeginPopup(("##SofiCardActions_" + profile.Id()).c_str()))
 						{
-							if (ImGui::MenuItem("Agregar ejecutable..."))
+							if (ImGui::MenuItem(SofiText("Agregar ejecutable...", "Add executable...")))
 							{
 								SofiLauncherExePath = profile.exePath;
 								if (SofiLauncherSelectExe())
@@ -5004,7 +5033,7 @@ if (SofiSkinSelection == 1)
 									SofiLauncherSaveProfileLibraryEntry(profile);
 								}
 							}
-							if (ImGui::MenuItem("Agregar SETUP..."))
+							if (ImGui::MenuItem(SofiText("Agregar SETUP...", "Add SETUP...")))
 							{
 								SofiLauncherSetupPath = profile.setupPath;
 								if (SofiLauncherSelectSetup())
@@ -5014,7 +5043,7 @@ if (SofiSkinSelection == 1)
 									SofiLauncherSaveProfileLibraryEntry(profile);
 								}
 							}
-							if (ImGui::MenuItem("CONFIG", NULL, false, !profile.exePath.empty()))
+							if (ImGui::MenuItem(SofiText("CONFIG", "SETTINGS"), NULL, false, !profile.exePath.empty()))
 							{
 								SofiLauncherSelectedProfileId = profile.Id();
 								SofiLauncherExePath = profile.exePath;
@@ -5023,10 +5052,10 @@ if (SofiSkinSelection == 1)
 								SofiLauncherPropertiesOpen = true;
 							}
 							ImGui::Separator();
-							if (ImGui::MenuItem("Ejecutar SETUP", NULL, false, !profile.setupPath.empty()))
+							if (ImGui::MenuItem(SofiText("Ejecutar SETUP", "Run SETUP"), NULL, false, !profile.setupPath.empty()))
 								SofiLauncherActivateProfile(profile, true);
 							ImGui::Separator();
-							if (ImGui::MenuItem("Eliminar perfil..."))
+							if (ImGui::MenuItem(SofiText("Eliminar perfil...", "Delete profile...")))
 							{
 								SofiLauncherDeleteProfileId = profile.Id();
 								SofiLauncherDeleteProfileOpen = true;
@@ -5137,7 +5166,7 @@ if (SofiSkinSelection == 1)
 					if (!SofiLauncherProfileStatus.empty())
 					{
 						ImGui::SetCursorScreenPos(ImVec2(hubMin.x + 22.0f, hubMax.y - 42.0f));
-						ImGui::TextDisabled("%s", SofiLauncherProfileStatus.c_str());
+						ImGui::TextDisabled("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
 					}
 				}
 				ImGui::End();
@@ -5337,7 +5366,7 @@ else
 						ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(65, 190, 245, 150));
 						if (ImGui::BeginPopup(("##SofiCardActions_" + profile.Id()).c_str()))
 						{
-							if (ImGui::MenuItem("Agregar ejecutable..."))
+							if (ImGui::MenuItem(SofiText("Agregar ejecutable...", "Add executable...")))
 							{
 								SofiLauncherExePath = profile.exePath;
 								if (SofiLauncherSelectExe())
@@ -5347,7 +5376,7 @@ else
 									SofiLauncherSaveProfileLibraryEntry(profile);
 								}
 							}
-							if (ImGui::MenuItem("Agregar SETUP..."))
+							if (ImGui::MenuItem(SofiText("Agregar SETUP...", "Add SETUP...")))
 							{
 								SofiLauncherSetupPath = profile.setupPath;
 								if (SofiLauncherSelectSetup())
@@ -5357,7 +5386,7 @@ else
 									SofiLauncherSaveProfileLibraryEntry(profile);
 								}
 							}
-							if (ImGui::MenuItem("CONFIG", NULL, false, !profile.exePath.empty()))
+							if (ImGui::MenuItem(SofiText("CONFIG", "SETTINGS"), NULL, false, !profile.exePath.empty()))
 							{
 								SofiLauncherSelectedProfileId = profile.Id();
 								SofiLauncherExePath = profile.exePath;
@@ -5366,10 +5395,10 @@ else
 								SofiLauncherPropertiesOpen = true;
 							}
 							ImGui::Separator();
-							if (ImGui::MenuItem("Ejecutar SETUP", NULL, false, !profile.setupPath.empty()))
+							if (ImGui::MenuItem(SofiText("Ejecutar SETUP", "Run SETUP"), NULL, false, !profile.setupPath.empty()))
 								SofiLauncherActivateProfile(profile, true);
 							ImGui::Separator();
-							if (ImGui::MenuItem("Eliminar perfil..."))
+							if (ImGui::MenuItem(SofiText("Eliminar perfil...", "Delete profile...")))
 							{
 								SofiLauncherDeleteProfileId = profile.Id();
 								SofiLauncherDeleteProfileOpen = true;
@@ -5454,7 +5483,7 @@ else
 						ImGui::OpenPopup("##SofiCreateGameProfile");
 					}
 					if (!SofiLauncherProfileStatus.empty() && ImGui::IsItemHovered())
-						ImGui::SetTooltip("%s", SofiLauncherProfileStatus.c_str());
+						ImGui::SetTooltip("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
 					if (SofiLauncherCreateProfileRequested)
 					{
 						SofiLauncherNewProfileName[0] = 0;
@@ -5625,33 +5654,33 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				else
 					ImGui::SetNextWindowPos(ImVec2(180.0f, 150.0f), ImGuiCond_FirstUseEver);
 				ImGui::SetNextWindowSize(ImVec2(620.0f, 700.0f), ImGuiCond_FirstUseEver);
-				if (SofiBeginNeonWindow("PROPIEDADES DEL JUEGO", &SofiLauncherPropertiesOpen, ImGuiWindowFlags_NoCollapse))
+				if (SofiBeginNeonWindow(SofiText("PROPIEDADES DEL JUEGO", "GAME PROPERTIES"), &SofiLauncherPropertiesOpen, ImGuiWindowFlags_NoCollapse))
 				{
 					SofiCenterWindowIfAtLegacyDefault(ImVec2(180.0f, 150.0f));
 					if (!SofiLauncherPropertiesWasOpen || SofiLauncherVideoDraftExe != SofiLauncherExePath || SofiLauncherAudioDraftExe != SofiLauncherExePath || SofiLauncherCoreDraftExe != SofiLauncherExePath)
 						SofiLauncherInitializePropertiesDrafts(SofiLauncherExePath);
 					if (ImGui::BeginTabBar("##SofiGamePropertiesTabs"))
 					{
-						if (ImGui::BeginTabItem("IMAGEN"))
+						if (ImGui::BeginTabItem(SofiText("IMAGEN", "IMAGE")))
 						{
-							ImGui::TextDisabled("IMAGEN DE LA TARJETA  //  153 x 198");
-							if (ImGui::Button("SELECCIONAR IMAGEN", ImVec2(220.0f, 36.0f))) SofiLauncherSelectImage();
+							ImGui::TextDisabled(SofiText("IMAGEN DE LA TARJETA  //  153 x 198", "CARD IMAGE  //  153 x 198"));
+							if (ImGui::Button(SofiText("SELECCIONAR IMAGEN", "SELECT IMAGE"), ImVec2(220.0f, 36.0f))) SofiLauncherSelectImage();
 							const unsigned int previewTexture = SofiLauncherEnsureImageTexture();
 							if (previewTexture)
 							{
 								ImGui::Spacing();
 								ImGui::Image((ImTextureID)(intptr_t)previewTexture, ImVec2(153.0f, 198.0f));
-								ImGui::TextDisabled("Copia optimizada guardada en GLImage. El original no se modifica.");
+								ImGui::TextDisabled(SofiText("Copia optimizada guardada en GLImage. El original no se modifica.", "Optimized copy saved in GLImage. The original is not modified."));
 							}
-							else ImGui::TextDisabled("Todavía no hay una imagen seleccionada.");
-							if(!SofiLauncherImageStatus.empty())ImGui::TextWrapped("%s",SofiLauncherImageStatus.c_str());
+							else ImGui::TextDisabled(SofiText("Todavía no hay una imagen seleccionada.", "No image selected yet."));
+							if(!SofiLauncherImageStatus.empty())ImGui::TextWrapped("%s",SofiTranslate(SofiLauncherImageStatus.c_str()));
 							ImGui::EndTabItem();
 						}
 
-						if (ImGui::BeginTabItem("VIDEO"))
+						if (ImGui::BeginTabItem(SofiText("VIDEO", "VIDEO")))
 						{
 							
-							ImGui::TextDisabled("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN");
+							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
 							ImGui::BeginChild("##SofiGameVideoOptions", ImVec2(0.0f, -104.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 							const char* headings[] = { "ADAPTADORES DE VIDEO", "3DFX VOODOO", "PRESENTACIÓN DE IMAGEN" };
 							for (int group = 0; group < 3; ++group)
@@ -5679,10 +5708,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndTabItem();
 						}
 
-						if (ImGui::BeginTabItem("SONIDO"))
+						if (ImGui::BeginTabItem(SofiText("SONIDO", "AUDIO")))
 						{
 							
-							ImGui::TextDisabled("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN");
+							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
 							ImGui::BeginChild("##SofiGameAudioOptions",ImVec2(0.0f,-104.0f),false,ImGuiWindowFlags_AlwaysVerticalScrollbar);
 							const char* groups[]={"AUDIO","SOUNDBLASTER","VOLUMEN","AVANZADO"};
 							for(int group=0;group<4;++group){if(group)ImGui::Spacing();ImGui::TextColored(ImVec4(0.25f,0.75f,1.0f,1.0f),SofiTranslate(groups[group]));
@@ -5692,10 +5721,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::EndChild();ImGui::EndTabItem();
 						}
 
-						if(ImGui::BeginTabItem("CORE"))
+						if(ImGui::BeginTabItem(SofiText("CORE", "CORE")))
 						{
 							
-							ImGui::TextDisabled("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN");
+							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
 							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,-104.0f),false,ImGuiWindowFlags_AlwaysVerticalScrollbar);
 							const char* groupNames[]={"HARDWARE","OTROS SO","ESTADÍSTICAS"};
 							for(int group=0;group<3;++group)
@@ -5722,9 +5751,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndTabBar();
 					}
 					ImGui::Separator();
-					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiLauncherProfileStatus.c_str());
-					if (SofiLauncherVideoDraftDirty || SofiLauncherAudioDraftDirty || SofiLauncherCoreDraftDirty) ImGui::TextDisabled("CAMBIOS SIN GUARDAR");
-					if (ImGui::Button("GUARDAR", ImVec2(140.0f, 36.0f)))
+					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
+					if (SofiLauncherVideoDraftDirty || SofiLauncherAudioDraftDirty || SofiLauncherCoreDraftDirty) ImGui::TextDisabled(SofiText("CAMBIOS SIN GUARDAR", "UNSAVED CHANGES"));
+					if (ImGui::Button(SofiText("GUARDAR", "SAVE"), ImVec2(140.0f, 36.0f)))
 					{
 						const std::string filterValue = SofiLauncherVideoDraft["interface_crtfilter"];
 						const int filter = filterValue == "false" ? 0 : atoi(filterValue.c_str());
@@ -5740,9 +5769,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						else SofiLauncherProfileStatus = "No se pudo guardar el perfil del juego.";
 					}
 					ImGui::SameLine();
-					if (ImGui::Button("RESTABLECER", ImVec2(140.0f, 36.0f))) SofiLauncherResetPropertiesDraftsToDefaults();
+					if (ImGui::Button(SofiText("RESTABLECER", "RESET"), ImVec2(140.0f, 36.0f))) SofiLauncherResetPropertiesDraftsToDefaults();
 					ImGui::SameLine();
-					if (ImGui::Button("CANCELAR", ImVec2(140.0f, 36.0f)))
+					if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(140.0f, 36.0f)))
 					{
 						SofiLauncherDiscardPropertiesDrafts();
 						SofiLauncherPropertiesOpen = false;
