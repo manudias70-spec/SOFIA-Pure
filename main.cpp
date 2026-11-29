@@ -302,7 +302,7 @@ static void SofiLoadNavigationFont()
 #endif
 }
 
-static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG
+static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
 static int SofiBackgroundSelection = 0; // Active skin background: 0 = Neon Blue, 1 = Retro 90s, 2 = Custom image
 static std::string SofiCustomBackgroundPath;
 static std::map<std::string, unsigned int> SofiBackgroundTextures;
@@ -4403,7 +4403,7 @@ static struct sDOSBoxPure : public ZL_Application
 		ZL_Application::SettingsInit(basePath.c_str());
 		SofiConfigFilePath.assign(basePath.c_str()).append(".cfg");
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
-		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : 0);
+		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : 0));
 		SofiLoadBackgroundForSkin(SofiSkinSelection, true);
 		SofiLauncherExePath.assign(ZL_Application::SettingsGet("interface_launcher_exe"));
 					SofiLauncherSetupPath.assign(ZL_Application::SettingsGet("interface_launcher_setup"));
@@ -4529,7 +4529,7 @@ static struct sDOSBoxPure : public ZL_Application
 
 			// Neon Blue skin taskbar: full-width bottom strip with a right-aligned clock and date.
 			// This visual element belongs to the skin and is hidden when the skin is set to None.
-			if (SofiSkinSelection != 1)
+			if (SofiSkinSelection != 1 && SofiSkinSelection != 3)
 			{
 				ImDrawList* taskbar = ImGui::GetForegroundDrawList();
 				const float taskbarHeight = 44.0f;
@@ -4562,7 +4562,7 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 
 			// Neon Blue INFO panel: two clearly separated sections above the taskbar.
-			if (SofiSkinSelection != 1)
+			if (SofiSkinSelection != 1 && SofiSkinSelection != 3)
 			{
 				SYSTEM_INFO systemInfo = {};
 				GetSystemInfo(&systemInfo);
@@ -4679,6 +4679,8 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 
 			// Independent SOFI Space background selector: compact control in the empty upper-left workspace.
+			if (SofiSkinSelection != 3)
+			{
 			ImGui::SetNextWindowPos(ImVec2(132.0f, 16.0f), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(330.0f, 44.0f), ImGuiCond_Always);
 			ImGui::Begin("##SofiBackgroundSelectorWindow", NULL,
@@ -4714,9 +4716,10 @@ static struct sDOSBoxPure : public ZL_Application
 			ImGui::SameLine(0.0f, 6.0f);
 			if (ImGui::SmallButton(backgroundEnglish ? "Browse..." : "Elegir...")) SofiSelectCustomBackground();
 			ImGui::End();
+			}
 
 			// Skin selector: anchored at the upper-right, below the application title bar.
-			ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 190.0f, 114.0f), ImGuiCond_Always);
+			ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 190.0f, (SofiSkinSelection == 3) ? 8.0f : 114.0f), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(180.0f, 42.0f), ImGuiCond_Always);
 			ImGui::Begin("##SofiSkinSelectorWindow", NULL,
 				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
@@ -4727,7 +4730,7 @@ static struct sDOSBoxPure : public ZL_Application
 			ImGui::SameLine(0.0f, 8.0f);
 			ImGui::SetNextItemWidth(112.0f);
 			const char* skinPreview = (SofiSkinSelection == 0) ? "Neon Blue" :
-				((SofiSkinSelection == 2) ? "Neon Blue ENG" : "None");
+				((SofiSkinSelection == 2) ? "Neon Blue ENG" : ((SofiSkinSelection == 3) ? "SOFI Win3x" : "None"));
 			if (ImGui::BeginCombo("##SofiSkinSelector", skinPreview))
 			{
 				if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
@@ -4757,11 +4760,22 @@ static struct sDOSBoxPure : public ZL_Application
 					DirtySettings();
 				}
 				if (SofiSkinSelection == 1) ImGui::SetItemDefaultFocus();
+				if (ImGui::Selectable("SOFI Win3x", SofiSkinSelection == 3))
+				{
+					SofiSaveBackgroundForSkin(SofiSkinSelection);
+					SofiSkinSelection = 3;
+					SofiLoadBackgroundForSkin(SofiSkinSelection);
+					ZL_Application::SettingsSet("interface_skin", "sofi_win3x");
+					DirtySettings();
+				}
+				if (SofiSkinSelection == 3) ImGui::SetItemDefaultFocus();
 				ImGui::EndCombo();
 			}
 			ImGui::End();
 
 			// SOFI Space navigation: center the Neon Blue rail vertically; preserve None geometry.
+			if (SofiSkinSelection != 3)
+			{
 			const float navigationWindowHeight = (SofiSkinSelection != 1) ? 780.0f : 390.0f;
 			const float navigationWindowY = (SofiSkinSelection != 1)
 				? (io.DisplaySize.y - navigationWindowHeight) * 0.5f
@@ -4994,6 +5008,7 @@ const bool osdSelected = SofiOSDPanelOpen;
 				ImGui::PopStyleColor(4);
 			}			ImGui::PopStyleVar(2);
 			ImGui::End();
+			}
 
 			// HUB por skin: None recupera el diseño completo de #667; Neon Blue conserva el HUB compacto actual.
 if (SofiSkinSelection == 1)
@@ -5322,7 +5337,7 @@ if (SofiSkinSelection == 1)
 				ImGui::End();
 			}
 }
-else
+else if (SofiSkinSelection != 3)
 {
 // Permanent launcher hub workspace. The active skin will own its visual treatment;
 			// game cards remain children of this stable, transparent area.
@@ -5685,9 +5700,66 @@ else
 }
 
 
+			// Initial SOFI Win3x Program Manager shell. Existing skins keep their own drawing paths.
+			if (SofiSkinSelection == 3 && SofiUIVisible)
+			{
+				static bool minimized = false, maximized = false;
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				if (minimized)
+				{
+					ImGui::SetNextWindowPos(ImVec2(12, display.y-40), ImGuiCond_Always);
+					ImGui::SetNextWindowSize(ImVec2(245, 30), ImGuiCond_Always);
+					ImGui::Begin("##Win3xMinimized", NULL, ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings);
+					if (ImGui::Button("Program Manager", ImVec2(225,22))) minimized=false;
+					ImGui::End();
+				}
+				else
+				{
+					ImGui::SetNextWindowPos(maximized?ImVec2(4,4):ImVec2(14,58), ImGuiCond_Always);
+					ImGui::SetNextWindowSize(maximized?ImVec2(display.x-8,display.y-8):ImVec2(display.x-28,display.y-72), ImGuiCond_Always);
+					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
+					if (ImGui::Begin("##Win3xProgramManager",NULL,flags))
+					{
+						const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize(), end(p.x+z.x,p.y+z.y);
+						ImDrawList* d=ImGui::GetWindowDrawList();
+						const ImU32 gray=IM_COL32(192,192,192,255), dark=IM_COL32(64,64,64,255), white=IM_COL32(255,255,255,255), blue=IM_COL32(0,0,128,255);
+						d->AddRectFilled(p,end,gray); d->AddRect(p,end,dark,0,0,2);
+						d->AddLine(ImVec2(p.x+2,p.y+2),ImVec2(end.x-2,p.y+2),white);
+						d->AddRectFilled(ImVec2(p.x+3,p.y+3),ImVec2(end.x-3,p.y+29),blue);
+						const char* title="Program Manager"; ImVec2 ts=ImGui::CalcTextSize(title);
+						d->AddText(ImVec2(p.x+(z.x-ts.x)*.5f,p.y+8),white,title);
+						const ImVec2 mn(end.x-57,p.y+6), mx(end.x-30,p.y+6);
+						ImGui::SetCursorScreenPos(mn); ImGui::InvisibleButton("##Win3xMin",ImVec2(24,20)); bool doMin=ImGui::IsItemClicked();
+						ImGui::SetCursorScreenPos(mx); ImGui::InvisibleButton("##Win3xMax",ImVec2(24,20)); bool doMax=ImGui::IsItemClicked();
+						auto control=[&](ImVec2 a,bool restore,bool down)
+						{
+							ImVec2 b(a.x+24,a.y+20); d->AddRectFilled(a,b,gray);
+							d->AddLine(a,ImVec2(b.x,a.y),white); d->AddLine(a,ImVec2(a.x,b.y),white); d->AddLine(ImVec2(a.x,b.y),b,dark); d->AddLine(ImVec2(b.x,a.y),b,dark);
+							if(restore){d->AddTriangleFilled(ImVec2(a.x+6,a.y+6),ImVec2(a.x+18,a.y+6),ImVec2(a.x+12,a.y+2),dark);d->AddTriangleFilled(ImVec2(a.x+6,a.y+14),ImVec2(a.x+18,a.y+14),ImVec2(a.x+12,a.y+18),dark);}
+							else if(down)d->AddTriangleFilled(ImVec2(a.x+6,a.y+7),ImVec2(a.x+18,a.y+7),ImVec2(a.x+12,a.y+15),dark);
+							else d->AddTriangleFilled(ImVec2(a.x+6,a.y+13),ImVec2(a.x+18,a.y+13),ImVec2(a.x+12,a.y+5),dark);
+						};
+						control(mn,false,true); control(mx,maximized,false);
+						if(doMin)minimized=true; if(doMax)maximized=!maximized;
+						auto group=[&](const char* name,float x,float y,float w,const char** labels,int n)
+						{
+							ImVec2 a(p.x+x,p.y+y),b(a.x+w,a.y+178); d->AddRectFilled(a,b,gray);
+							d->AddLine(a,ImVec2(b.x,a.y),white);d->AddLine(a,ImVec2(a.x,b.y),white);d->AddLine(ImVec2(a.x,b.y),b,dark);d->AddLine(ImVec2(b.x,a.y),b,dark);
+							d->AddText(ImVec2(a.x+10,a.y+7),IM_COL32(0,0,0,255),name);
+							for(int i=0;i<n;i++){float ix=a.x+20+(i%3)*105,iy=a.y+32+(i/3)*72;d->AddRectFilled(ImVec2(ix+18,iy),ImVec2(ix+54,iy+34),white);d->AddRect(ImVec2(ix+18,iy),ImVec2(ix+54,iy+34),dark);d->AddRectFilled(ImVec2(ix+23,iy+5),ImVec2(ix+49,iy+28),blue);d->AddLine(ImVec2(ix+26,iy+10),ImVec2(ix+46,iy+10),white);ImVec2 t=ImGui::CalcTextSize(labels[i]);d->AddText(ImVec2(ix+36-t.x*.5f,iy+38),IM_COL32(0,0,0,255),labels[i]);}
+						};
+						const char* mainIcons[]={"MS-DOS","File Manager","Control Panel"};
+						const char* accessoryIcons[]={"Write","Paintbrush","Calculator"};
+						const char* gameIcons[]={"Game Hub"};
+						group("Main",22,46,380,mainIcons,3); group("Accessories",418,46,380,accessoryIcons,3); group("Games",814,46,380,gameIcons,1);
+					}
+					ImGui::End();
+				}
+			}
+
 			// Neon Blue quick actions: centered under the HUB and in the free space above the taskbar.
 			// This row is deliberately skin-scoped; None keeps its original layout untouched.
-			if (SofiSkinSelection != 1 && SofiUIVisible)
+			if (SofiSkinSelection != 1 && SofiSkinSelection != 3 && SofiUIVisible)
 			{
 				ImGuiWindow* hubWindow = ImGui::FindWindowByName("##SofiLauncherHub");
 				if (hubWindow && hubWindow->Active)
