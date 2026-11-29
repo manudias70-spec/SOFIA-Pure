@@ -5917,8 +5917,8 @@ else if (SofiSkinSelection != 3)
 						d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),white);
 						d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dark);
 						d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dark);
-						d->AddRectFilled(ImVec2(p.x+13,p.y+12),ImVec2(p.x+23,p.y+21),blue);
-						d->AddLine(ImVec2(p.x+14,p.y+14),ImVec2(p.x+22,p.y+14),white);
+						d->AddRectFilled(ImVec2(p.x+13.0f,p.y+14.25f),ImVec2(p.x+23.0f,p.y+18.75f),blue);
+						d->AddLine(ImVec2(p.x+14.0f,p.y+14.0f),ImVec2(p.x+22.0f,p.y+14.0f),white);
 						if(systemMenuClicked) ImGui::OpenPopup("##Win3xSystemMenu");
 						if(ImGui::BeginPopup("##Win3xSystemMenu"))
 						{
@@ -6010,7 +6010,7 @@ else if (SofiSkinSelection != 3)
 					{
 						if (!win3xGroupOpen[group] || win3xGroupMinimized[group]) continue;
 						const char* windowId = group == 0 ? "##Win3xMainGroupWindow" : (group == 1 ? "##Win3xGamesGroupWindow" : "##Win3xInfoGroupWindow");
-						const ImVec2 initialPos(display.x * 0.5f - 260.0f + group * 24.0f, display.y * 0.5f - 180.0f + group * 20.0f);
+						const ImVec2 initialPos(display.x * 0.5f - 260.0f + group * 36.0f, display.y * 0.5f - 180.0f + group * 30.0f);
 						if (!win3xGroupGeometryInitialized[group])
 						{
 							ImGui::SetNextWindowPos(initialPos, ImGuiCond_Always);
