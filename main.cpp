@@ -446,8 +446,120 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	ImGui::PopID();
 }
 
+struct SofiWin3xPanelState
+{
+	bool maximized = false;
+	bool applyGeometry = false;
+	bool minimized = false;
+	ImVec2 restoredPos = ImVec2(0.0f, 0.0f);
+	ImVec2 restoredSize = ImVec2(560.0f, 680.0f);
+};
+static std::map<std::string, SofiWin3xPanelState> SofiWin3xPanelStates;
+
+static bool SofiIsWin3xMainPanel(const char* name)
+{
+	return !strcmp(name, "SOFI AUDIO") || !strcmp(name, "SOFI VIDEO") ||
+		!strcmp(name, "SOFI OSD") || !strcmp(name, "SOFI INPUT") ||
+		!strcmp(name, "SOFI CORE");
+}
+
+static bool SofiBeginWin3xPanelWindow(const char* name, bool* open, ImGuiWindowFlags flags)
+{
+	SofiWin3xPanelState& state = SofiWin3xPanelStates[name];
+	if (state.minimized)
+	{
+		state.minimized = false;
+		state.applyGeometry = true;
+	}
+	const ImVec2 display = ImGui::GetIO().DisplaySize;
+	if (state.maximized)
+	{
+		ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - 8.0f), ImGuiCond_Always);
+	}
+	else if (state.applyGeometry)
+	{
+		ImGui::SetNextWindowPos(state.restoredPos, ImGuiCond_Always);
+		ImGui::SetNextWindowSize(state.restoredSize, ImGuiCond_Always);
+		state.applyGeometry = false;
+	}
+	ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 240.0f), ImVec2(FLT_MAX, FLT_MAX));
+
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+	ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(5.0f, 4.0f));
+	ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.0f, 6.0f));
+	ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarRounding, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 0.0f);
+	ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+	ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
+	ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+	ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+	ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(232,232,232,255));
+	ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(220,220,220,255));
+	ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+	ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
+	ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+	ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(220,220,220,255));
+	ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(208,208,208,255));
+	ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(192,192,192,255));
+	ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+	ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
+	ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
+	ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,128,255));
+
+	ImGuiWindowFlags winFlags = flags | ImGuiWindowFlags_NoTitleBar |
+		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
+		ImGuiWindowFlags_NoScrollbar;
+	if (state.maximized) winFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
+	const bool visible = ImGui::Begin(name, open, winFlags);
+	if (visible)
+	{
+		const ImVec2 pos = ImGui::GetWindowPos();
+		const ImVec2 size = ImGui::GetWindowSize();
+		if (!state.maximized)
+		{
+			state.restoredPos = pos;
+			state.restoredSize = size;
+		}
+		bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+		SofiWin3xDrawWindowChrome(name, name, state.maximized,
+			minimizeRequested, maximizeRequested, closeRequested);
+		if (minimizeRequested)
+		{
+			state.minimized = true;
+			*open = false;
+		}
+		if (maximizeRequested)
+		{
+			if (!state.maximized)
+			{
+				state.restoredPos = pos;
+				state.restoredSize = size;
+			}
+			state.maximized = !state.maximized;
+			state.applyGeometry = true;
+		}
+		if (closeRequested) *open = false;
+		ImGui::SetCursorScreenPos(ImVec2(pos.x + 14.0f, pos.y + 60.0f));
+	}
+	return visible;
+}
+
+static void SofiEndWin3xPanelWindow()
+{
+	if (SofiSkinSelection != 3) return;
+	ImGui::PopStyleColor(16);
+	ImGui::PopStyleVar(9);
+}
+
 static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags flags = 0)
 {
+	if (SofiSkinSelection == 3 && SofiIsWin3xMainPanel(name))
+		return SofiBeginWin3xPanelWindow(name, open, flags);
 	if (SofiSkinSelection == 1) return ImGui::Begin(name, open, flags);
 
 	// Shared Windows 11 Neon treatment for SOFI Space windows only.
@@ -6430,6 +6542,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndChild();
 				}
 				ImGui::End();
+				SofiEndWin3xPanelWindow();
 			}
 			if (sofiAudioPanelWasOpen && !SofiAudioPanelOpen)
 				SynchronizeSettings(true);
@@ -6464,6 +6577,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndChild();
 				}
 				ImGui::End();
+				SofiEndWin3xPanelWindow();
 			}
 
 			// SOFI OSD owns the approved GENERAL controls and writes through the
@@ -6520,6 +6634,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndChild();
 				}
 				ImGui::End();
+				SofiEndWin3xPanelWindow();
 			}
 
 
@@ -6621,6 +6736,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndChild();
 				}
 				ImGui::End();
+				SofiEndWin3xPanelWindow();
 			}
 
 			// CORE exposes the original DOSBox Pure Performance and System options through
@@ -6666,6 +6782,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndChild();
 				}
 				ImGui::End();
+				SofiEndWin3xPanelWindow();
 			}
 
 			// Explorer opens Commander at its saved normal size, restores it when minimized,
