@@ -378,7 +378,7 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),white);
 	d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dark);
 	d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dark);
-	d->AddRectFilled(ImVec2(p.x+13.0f,p.y+12.0f),ImVec2(p.x+23.0f,p.y+21.0f),blue);
+	d->AddRectFilled(ImVec2(p.x+13.0f,p.y+14.25f),ImVec2(p.x+23.0f,p.y+18.75f),blue);
 	d->AddLine(ImVec2(p.x+14.0f,p.y+14.0f),ImVec2(p.x+22.0f,p.y+14.0f),white);
 	if (systemMenuClicked) ImGui::OpenPopup("##Win3xWindowSystemMenu");
 	if (ImGui::BeginPopup("##Win3xWindowSystemMenu"))
@@ -5977,7 +5977,10 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetCursorScreenPos(iconPos);
 							ImGui::InvisibleButton(group == 0 ? "##Win3xGroupMain" : (group == 1 ? "##Win3xGroupGames" : "##Win3xGroupInfo"), ImVec2(58.0f, 66.0f));
 							if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-								win3xGroupOpen[group] = true; win3xGroupMinimized[group] = false;
+							{
+								win3xGroupOpen[group] = true;
+								win3xGroupMinimized[group] = false;
+							}
 							const ImU32 iconGray = IM_COL32(192,192,192,255), iconDark = IM_COL32(64,64,64,255);
 							const ImVec2 a(iconPos.x + 5.0f, iconPos.y + 1.0f), b(iconPos.x + 49.0f, iconPos.y + 35.0f);
 							d->AddRectFilled(a, b, iconGray);
