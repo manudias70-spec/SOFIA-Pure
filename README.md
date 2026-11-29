@@ -1290,3 +1290,8 @@ Se renovó exclusivamente el dibujo de los seis accesos directos de MAIN con pix
 ### SOFI Win3x: icono auténtico de MS-DOS Prompt en MAIN
 
 Se corrigió únicamente el icono de MS-DOS COMMANDER dentro de MAIN para reproducir el emblema clásico de Windows 3.1: letras **MS** plateadas arriba y **DOS** en rojo, violeta ajedrezado y amarillo, con contorno negro y volumen pixelado. Se conserva el resto de los cinco iconos y todo el comportamiento de MAIN. Program Manager, GAMES, INFO, CORE, Commander y las demás skins permanecen intactos.
+
+
+### SOFI Win3x: marco clásico para CORE
+
+CORE utiliza ahora, exclusivamente en SOFI Win3x, la misma barra de título azul, marco gris biselado, menú de sistema y controles de minimizar y maximizar/restaurar que las ventanas MAIN, GAMES e INFO. El cierre permanece disponible desde el menú de sistema, igual que en esas ventanas. El contenido, las opciones y la ruta de configuración de CORE se conservan; las demás skins y el helper compartido de ventanas no se modifican.
