@@ -736,6 +736,45 @@ static ImVec2 SofiCommanderRestorePos(0.0f, 0.0f);
 // Commander keeps its normal geometry separately so maximizing never overwrites it in ImGui's ini.
 static std::string SofiCommanderIniPath, SofiCommanderGeometryPath;
 
+static void SofiCloseSkinWindows()
+{
+	// Close every skin-owned window without changing saved window geometry or emulator settings.
+	SofiVideoPanelOpen = false;
+	SofiAudioPanelOpen = false;
+	SofiOSDPanelOpen = false;
+	SofiInputPanelOpen = false;
+	SofiCorePanelOpen = false;
+	SofiLauncherOpen = false;
+	SofiLauncherPropertiesOpen = false;
+	SofiLauncherCardSelected = false;
+	SofiLauncherCreateProfileOpen = false;
+	SofiLauncherCreateProfileRequested = false;
+	SofiLauncherDeleteProfileOpen = false;
+	SofiLauncherDeleteProfileId.clear();
+	SofiAboutOpen = false;
+	SofiConfigResetDialog = 0;
+
+	SofiCommanderOpen = false;
+	SofiCommanderFocused = false;
+	SofiCommanderFocusRequested = false;
+	SofiCommanderMinimized = false;
+	SofiCommanderApplyMinimized = false;
+	SofiCommanderApplyGeometry = false;
+	SofiCommanderCaptured = false;
+	SofiCommanderHovered = false;
+
+	for (int group = 0; group < 3; ++group)
+	{
+		SofiWin3xGroupOpen[group] = false;
+		SofiWin3xGroupMinimized[group] = false;
+		SofiWin3xGroupMaximized[group] = false;
+		SofiWin3xGroupApplyGeometry[group] = false;
+	}
+	SofiWin3xMainIconSelected = -1;
+	for (int icon = 0; icon < 6; ++icon)
+		SofiWin3xMainIconDragged[icon] = false;
+}
+
 static void SofiCommanderLoadGeometry()
 {
 	if (SofiCommanderGeometryPath.empty()) return;
@@ -4905,6 +4944,7 @@ static struct sDOSBoxPure : public ZL_Application
 			{
 				if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
 				{
+					if (SofiSkinSelection != 0) SofiCloseSkinWindows();
 					SofiSaveBackgroundForSkin(SofiSkinSelection);
 					SofiSkinSelection = 0;
 					SofiLoadBackgroundForSkin(SofiSkinSelection);
@@ -4914,6 +4954,7 @@ static struct sDOSBoxPure : public ZL_Application
 				if (SofiSkinSelection == 0) ImGui::SetItemDefaultFocus();
 				if (ImGui::Selectable("Neon Blue ENG", SofiSkinSelection == 2))
 				{
+					if (SofiSkinSelection != 2) SofiCloseSkinWindows();
 					SofiSaveBackgroundForSkin(SofiSkinSelection);
 					SofiSkinSelection = 2;
 					SofiLoadBackgroundForSkin(SofiSkinSelection);
@@ -4923,6 +4964,7 @@ static struct sDOSBoxPure : public ZL_Application
 				if (SofiSkinSelection == 2) ImGui::SetItemDefaultFocus();
 				if (ImGui::Selectable("None", SofiSkinSelection == 1))
 				{
+					if (SofiSkinSelection != 1) SofiCloseSkinWindows();
 					SofiSaveBackgroundForSkin(SofiSkinSelection);
 					SofiSkinSelection = 1;
 					SofiLoadBackgroundForSkin(SofiSkinSelection);
@@ -4932,6 +4974,7 @@ static struct sDOSBoxPure : public ZL_Application
 				if (SofiSkinSelection == 1) ImGui::SetItemDefaultFocus();
 				if (ImGui::Selectable("SOFI Win3x", SofiSkinSelection == 3))
 				{
+					if (SofiSkinSelection != 3) SofiCloseSkinWindows();
 					SofiSaveBackgroundForSkin(SofiSkinSelection);
 					SofiSkinSelection = 3;
 					SofiLoadBackgroundForSkin(SofiSkinSelection);

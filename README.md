@@ -1271,3 +1271,8 @@ The MAIN workspace is rebuilt from the validated #805 source baseline. It contai
 ### SOFI Win3x: independent Program Manager and group-window state
 
 The MAIN, GAMES and INFO window state is owned by dedicated file-scope Win3x variables rather than local variables inside the Program Manager rendering block. This includes each group's open, minimized, maximized and geometry state, plus MAIN icon selection, dragging and saved positions. The existing #820 icon interactions and layout are preserved; this change only separates state ownership. Other skins, CORE, Commander internals and emulator logic are unchanged.
+
+
+### Global skin selector: close windows when changing skins
+
+Changing the selected skin now closes all currently open skin-owned windows before the new skin is activated. This includes the shared settings panels, Game Launcher and its dialogs, About, Commander, and SOFI Win3x MAIN/GAMES/INFO group windows. Saved window geometry, icon positions, backgrounds, and emulator settings are preserved; only open/minimized window state and transient interaction state are cleared. Selecting the already-active skin does not trigger the reset.
