@@ -1242,3 +1242,8 @@ Las ventanas MAIN, GAMES e INFO dejan de mostrar la franja inferior con las opci
 ### SOFI Win3x: ventanas clásicas para los paneles principales
 
 Los paneles AUDIO, VIDEO, OSD, INPUT y CORE pasan a utilizar el molde visual común de SOFI Win3x: marco gris con bisel integrado, barra azul, icono del sistema, título centrado y controles clásicos de minimizar y maximizar/restaurar. Se conserva el contenido y la ruta de configuración existente de cada panel; el cambio afecta su presentación y el manejo de la ventana. Los paneles pueden moverse y redimensionarse de forma independiente. CONFIG de las tarjetas de GAMES, sus propiedades y el explorador Commander quedan fuera de este cambio.
+
+
+### SOFI Win3x: contenido inicial del grupo MAIN
+
+El grupo MAIN incorpora seis accesos con iconografía pixelada dibujada en la paleta clásica de Windows 3.1: CONTROL PANEL, AUDIO, VIDEO, INPUT, OSD y MS-DOS COMMANDER. CONTROL PANEL abre el panel CORE existente. Los iconos se pueden seleccionar y arrastrar libremente dentro del área de trabajo; sus posiciones se guardan como preferencias y se restauran al reiniciar. El doble clic abre la herramienta correspondiente. No se modifica el contenido ni la configuración de GAMES, INFO o Commander.
