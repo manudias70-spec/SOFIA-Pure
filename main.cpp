@@ -465,43 +465,72 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 
 static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& p)
 {
-	const ImU32 gray = IM_COL32(192,192,192,255), dark = IM_COL32(64,64,64,255);
-	const ImU32 black = IM_COL32(0,0,0,255), white = IM_COL32(255,255,255,255);
-	const ImU32 blue = IM_COL32(0,0,128,255), cyan = IM_COL32(0,192,192,255), green = IM_COL32(0,128,0,255);
-	auto rect = [&](float x,float y,float w,float h,ImU32 c) { d->AddRectFilled(ImVec2(p.x+x,p.y+y),ImVec2(p.x+x+w,p.y+y+h),c); };
-	auto outline = [&](float x,float y,float w,float h) { d->AddRect(ImVec2(p.x+x,p.y+y),ImVec2(p.x+x+w,p.y+y+h),black,0.0f,0,1.0f); };
+	// Colorful, beveled 16-bit pixel-art shortcuts, scoped only to the MAIN group.
+	const ImU32 black = IM_COL32(0,0,0,255), shadow = IM_COL32(64,64,64,255);
+	const ImU32 white = IM_COL32(255,255,255,255), silver = IM_COL32(192,192,192,255);
+	const ImU32 light = IM_COL32(223,223,223,255), navy = IM_COL32(0,0,128,255);
+	const ImU32 blue = IM_COL32(0,0,192,255), cyan = IM_COL32(0,192,192,255);
+	const ImU32 red = IM_COL32(192,0,0,255), darkRed = IM_COL32(128,0,0,255);
+	const ImU32 yellow = IM_COL32(255,255,0,255), green = IM_COL32(0,128,0,255);
+	const ImU32 darkGreen = IM_COL32(0,64,0,255);
+	auto r = [&](float x,float y,float w,float h,ImU32 c) {
+		d->AddRectFilled(ImVec2(p.x+x,p.y+y),ImVec2(p.x+x+w,p.y+y+h),c);
+	};
+	auto edge = [&](float x,float y,float w,float h) {
+		d->AddRect(ImVec2(p.x+x,p.y+y),ImVec2(p.x+x+w,p.y+y+h),black,0.0f,0,1.0f);
+	};
+	auto bevel = [&](float x,float y,float w,float h) {
+		r(x,y,w,1,white); r(x,y,1,h,white);
+		r(x+1,y+h-1,w-1,1,shadow); r(x+w-1,y+1,1,h-1,shadow);
+	};
 	switch (icon)
 	{
-		case 0:
-			rect(3,3,26,25,gray); outline(3,3,26,25); rect(4,4,24,5,blue);
-			rect(6,11,20,2,white); rect(6,16,20,2,white); rect(6,21,20,2,white);
-			rect(9,14,4,5,green); rect(19,19,4,5,blue); rect(7,27,18,2,dark); break;
-		case 1:
-			rect(3,12,7,9,gray); outline(3,12,7,9);
-			d->AddTriangleFilled(ImVec2(p.x+10,p.y+12),ImVec2(p.x+22,p.y+4),ImVec2(p.x+22,p.y+28),dark);
-			d->AddTriangleFilled(ImVec2(p.x+11,p.y+13),ImVec2(p.x+21,p.y+6),ImVec2(p.x+21,p.y+26),gray);
-			d->AddLine(ImVec2(p.x+23,p.y+10),ImVec2(p.x+28,p.y+16),blue,2.0f);
-			d->AddLine(ImVec2(p.x+28,p.y+16),ImVec2(p.x+23,p.y+22),blue,2.0f); break;
-		case 2:
-			rect(2,3,28,20,gray); outline(2,3,28,20); rect(5,6,22,14,blue);
-			rect(7,8,7,2,cyan); rect(13,23,6,4,dark); rect(9,27,14,2,gray); outline(9,27,14,2); break;
-		case 3:
-			rect(1,8,30,17,gray); outline(1,8,30,17);
+		case 0: // CONTROL PANEL: classic control-panel window with colorful controls.
+			r(4,5,27,25,shadow); r(2,3,27,25,silver); edge(2,3,27,25); bevel(3,4,25,23);
+			r(4,5,23,5,navy); r(6,7,3,1,white); r(10,7,3,1,white);
+			r(6,13,19,3,white); r(6,18,19,3,white); r(6,23,19,3,white);
+			r(8,13,4,3,red); r(17,18,5,3,cyan); r(11,23,5,3,green);
+			break;
+		case 1: // AUDIO: shaded loudspeaker with colored sound waves.
+			r(3,12,7,11,shadow); r(4,11,6,11,silver); edge(4,11,6,11);
+			d->AddTriangleFilled(ImVec2(p.x+9,p.y+11),ImVec2(p.x+23,p.y+3),ImVec2(p.x+23,p.y+28),navy);
+			d->AddTriangleFilled(ImVec2(p.x+11,p.y+12),ImVec2(p.x+21,p.y+6),ImVec2(p.x+21,p.y+25),blue);
+			r(12,13,3,2,cyan); r(15,10,3,2,cyan);
+			d->AddLine(ImVec2(p.x+24,p.y+10),ImVec2(p.x+29,p.y+16),yellow,2.0f);
+			d->AddLine(ImVec2(p.x+29,p.y+16),ImVec2(p.x+24,p.y+22),yellow,2.0f);
+			d->AddLine(ImVec2(p.x+27,p.y+6),ImVec2(p.x+31,p.y+16),red,1.5f);
+			d->AddLine(ImVec2(p.x+31,p.y+16),ImVec2(p.x+27,p.y+26),red,1.5f);
+			break;
+		case 2: // VIDEO: classic CRT monitor with a bright phosphor screen.
+			r(4,4,27,21,shadow); r(2,2,27,21,silver); edge(2,2,27,21); bevel(3,3,25,19);
+			r(5,5,21,14,navy); r(7,7,7,2,cyan); r(7,10,12,2,green);
+			r(7,13,16,2,yellow); r(7,16,5,1,white);
+			r(13,23,6,4,shadow); r(9,27,14,2,silver); edge(9,27,14,2);
+			break;
+		case 3: // INPUT: compact keyboard with individually highlighted keys.
+			r(2,9,30,18,shadow); r(1,7,30,18,silver); edge(1,7,30,18); bevel(2,8,28,16);
 			for(int row=0;row<2;++row) for(int col=0;col<7;++col)
 			{
-				rect(4.0f+col*4.0f,11.0f+row*5.0f,3,3,white);
-				d->AddRect(ImVec2(p.x+4.0f+col*4.0f,p.y+11.0f+row*5.0f),ImVec2(p.x+7.0f+col*4.0f,p.y+14.0f+row*5.0f),dark);
+				const float x=4.0f+col*3.7f, y=10.0f+row*5.0f;
+				r(x,y,3,3,(row==0 && col==1)?yellow:((row==1 && col==5)?cyan:white));
+				d->AddRect(ImVec2(p.x+x,p.y+y),ImVec2(p.x+x+3,p.y+y+3),shadow,0.0f,0,1.0f);
 			}
-			rect(9,22,14,2,dark); break;
-		case 4:
-			rect(2,7,28,19,gray); outline(2,7,28,19); rect(5,10,22,4,blue);
-			for(int row=0;row<2;++row) for(int col=0;col<5;++col) rect(5.0f+col*4.5f,17.0f+row*4.0f,3,2,white);
-			rect(11,25,10,2,dark); break;
-		case 5:
-			rect(2,3,28,25,gray); outline(2,3,28,25); rect(4,5,24,4,blue);
-			rect(4,10,11,13,blue); rect(17,10,11,13,blue);
-			for(int row=0;row<4;++row) { rect(5,11+row*3,8,1,row==0?white:cyan); rect(18,11+row*3,8,1,row==0?white:cyan); }
-			rect(4,24,24,2,white); rect(7,25,5,1,green); break;
+			r(8,21,16,2,navy); r(10,22,12,1,blue);
+			break;
+		case 4: // OSD: small display with a classic on-screen status overlay.
+			r(3,4,28,22,shadow); r(1,2,28,22,silver); edge(1,2,28,22); bevel(2,3,26,20);
+			r(4,5,22,14,navy); r(6,7,18,3,cyan); r(6,12,7,2,green);
+			r(15,12,9,2,yellow); r(6,16,18,2,white);
+			r(11,24,8,3,shadow); r(8,27,14,2,silver); edge(8,27,14,2);
+			break;
+		case 5: // MS-DOS: classic red Windows 3.1 MS-DOS Prompt label.
+			r(3,5,28,24,shadow); r(1,3,28,24,red); edge(1,3,28,24);
+			r(2,4,26,2,IM_COL32(255,96,96,255)); r(2,25,26,1,darkRed);
+			r(3,6,24,17,IM_COL32(160,0,0,255));
+			r(4,7,22,1,IM_COL32(255,128,128,255));
+			d->AddText(ImGui::GetFont(),7.0f,ImVec2(p.x+3.0f,p.y+11.0f),white,"MS-DOS");
+			r(5,20,3,2,yellow); r(9,20,16,2,white);
+			break;
 	}
 }
 

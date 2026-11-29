@@ -1281,3 +1281,8 @@ Changing the selected skin now closes all currently open skin-owned windows befo
 ### SOFI Win3x: posición persistente de MAIN, GAMES e INFO
 
 Las ventanas MAIN, GAMES e INFO recuerdan individualmente su última posición y la recuperan al volver a abrirse, incluso después de reiniciar la aplicación. El tamaño continúa con el comportamiento predeterminado existente y no se guarda. No se modifican iconos, contenido, CORE, Commander ni otras skins.
+
+
+### SOFI Win3x: iconos clásicos y coloridos en MAIN
+
+Se renovó exclusivamente el dibujo de los seis accesos directos de MAIN con pixel art colorido, biseles y sombras inspirados en Windows 3.1. CONTROL PANEL, AUDIO, VIDEO, INPUT y OSD reciben pictogramas clásicos con volumen y colores; MS-DOS COMMANDER utiliza el distintivo rojo con la inscripción visible **MS-DOS**, inspirado en el acceso MS-DOS Prompt original. Se conservan el orden, los nombres, la selección, el doble clic, el arrastre y las posiciones guardadas. No se modifican Program Manager, GAMES, INFO, CORE, Commander ni otras skins.
