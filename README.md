@@ -1219,3 +1219,7 @@ Las ventanas MAIN, GAMES e INFO pasan a utilizar el primer molde común de venta
 **Alcance:** exclusivamente la presentación y el comportamiento de las ventanas de grupo MAIN, GAMES e INFO en SOFI Win3x. No se implementa todavía persistencia de geometría para los grupos; se validará primero el comportamiento del Program Manager. 
 
 **Ajuste posterior:** el símbolo azul del botón de menú del sistema se redujo a la mitad de altura, conservando su ancho. Se corrigió también la reapertura de grupos: el estado minimizado ahora solo se restablece al hacer doble clic en el icono correspondiente, evitando que la ventana reaparezca inmediatamente después de minimizarla.
+
+### SOFI Win3x: icono del Program Manager y cascada de ventanas
+
+Se corrigió el pictograma del botón de menú del sistema en la barra de título del Program Manager para que coincida exactamente con el diseño ya utilizado por MAIN, GAMES e INFO; los iconos de esas tres ventanas permanecen sin cambios. También se ajustó la posición inicial de los grupos con un desplazamiento diagonal de 36 px horizontal y 30 px vertical entre ventanas, de modo que las barras de título de las ventanas abiertas detrás sigan visibles. Las ventanas conservan estados independientes y el orden de foco estándar de ImGui permite llevar al frente la ventana seleccionada. Cambio exclusivo de SOFI Win3x.
