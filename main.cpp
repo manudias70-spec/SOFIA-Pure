@@ -4512,18 +4512,23 @@ static struct sDOSBoxPure : public ZL_Application
 			{
 				ImDrawList* bg = ImGui::GetBackgroundDrawList();
 				const float w = io.DisplaySize.x, h = io.DisplaySize.y;
-				unsigned int texture = 0;
-				if (SofiBackgroundSelection == 0) texture = SofiLoadNeonBlueTexture();
-				else if (SofiBackgroundSelection == 1) texture = SofiLoadRetroBackgroundTexture();
-				else texture = SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath);
-				if (texture)
-					bg->AddImage((ImTextureID)(intptr_t)texture, ImVec2(0.0f, 0.0f), ImVec2(w, h));
-				else if (SofiSkinSelection == 1)
-					bg->AddRectFilled(ImVec2(0, 0), ImVec2(w, h), IM_COL32(8, 24, 48, 255));
+				if (SofiSkinSelection == 3)
+					bg->AddRectFilled(ImVec2(0, 0), ImVec2(w, h), IM_COL32(92, 112, 128, 255));
 				else
 				{
-					const unsigned int fallback = SofiLoadNeonBlueTexture();
-					if (fallback) bg->AddImage((ImTextureID)(intptr_t)fallback, ImVec2(0, 0), ImVec2(w, h));
+					unsigned int texture = 0;
+					if (SofiBackgroundSelection == 0) texture = SofiLoadNeonBlueTexture();
+					else if (SofiBackgroundSelection == 1) texture = SofiLoadRetroBackgroundTexture();
+					else texture = SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath);
+					if (texture)
+						bg->AddImage((ImTextureID)(intptr_t)texture, ImVec2(0.0f, 0.0f), ImVec2(w, h));
+					else if (SofiSkinSelection == 1)
+						bg->AddRectFilled(ImVec2(0, 0), ImVec2(w, h), IM_COL32(8, 24, 48, 255));
+					else
+					{
+						const unsigned int fallback = SofiLoadNeonBlueTexture();
+						if (fallback) bg->AddImage((ImTextureID)(intptr_t)fallback, ImVec2(0, 0), ImVec2(w, h));
+					}
 				}
 			}
 
