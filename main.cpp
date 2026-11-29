@@ -655,6 +655,9 @@ static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags f
 {
 	if (SofiSkinSelection == 3 && SofiIsWin3xMainPanel(name))
 		return SofiBeginWin3xPanelWindow(name, open, flags);
+	// CORE temporarily uses the original None window appearance as its clean baseline.
+	if (SofiSkinSelection == 3 && !strcmp(name, "SOFI CORE"))
+		return ImGui::Begin(name, open, flags);
 	if (SofiSkinSelection == 1) return ImGui::Begin(name, open, flags);
 
 	// Shared Windows 11 Neon treatment for SOFI Space windows only.
@@ -6928,8 +6931,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
 					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
 					ImGui::Separator();
-					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 24.0f);
-					ImGui::BeginChild("##SofiCoreOptions", ImVec2(ImGui::GetWindowWidth() - 28.0f, ImGui::GetWindowHeight() - 74.0f), false,
+					ImGui::BeginChild("##SofiCoreOptions", ImVec2(0.0f, 0.0f), false,
 						ImGuiWindowFlags_AlwaysVerticalScrollbar);
 
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("HARDWARE"));
@@ -6957,7 +6959,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndChild();
 				}
 				ImGui::End();
-				SofiEndWin3xPanelWindow();
 			}
 
 			// Explorer opens Commander at its saved normal size, restores it when minimized,
