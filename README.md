@@ -1223,3 +1223,8 @@ Las ventanas MAIN, GAMES e INFO pasan a utilizar el primer molde común de venta
 ### SOFI Win3x: icono del Program Manager y cascada de ventanas
 
 Se corrigió el pictograma del botón de menú del sistema en la barra de título del Program Manager para que coincida exactamente con el diseño ya utilizado por MAIN, GAMES e INFO; los iconos de esas tres ventanas permanecen sin cambios. También se ajustó la posición inicial de los grupos con un desplazamiento diagonal de 36 px horizontal y 30 px vertical entre ventanas, de modo que las barras de título de las ventanas abiertas detrás sigan visibles. Las ventanas conservan estados independientes y el orden de foco estándar de ImGui permite llevar al frente la ventana seleccionada. Cambio exclusivo de SOFI Win3x.
+
+
+### SOFI Win3x: Program Manager siempre al fondo
+
+Se configuró el Program Manager para que no pase al primer plano al recibir clic o foco. Las ventanas MAIN, GAMES e INFO permanecen por delante y conservan su comportamiento independiente. No se modifican geometría, persistencia, iconos ni lógica de las ventanas. Cambio exclusivo de SOFI Win3x.
