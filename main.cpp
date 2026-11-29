@@ -323,7 +323,7 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 	const std::string customKey = "space_background_custom_skin_" + std::to_string(skin);
 	ZL_String savedBackground = ZL_Application::SettingsGet(backgroundKey.c_str());
 	ZL_String savedCustomPath = ZL_Application::SettingsGet(customKey.c_str());
-	if (!savedBackground.length() && allowLegacyFallback)
+	if (!savedBackground.c_str()[0] && allowLegacyFallback)
 	{
 		savedBackground = ZL_Application::SettingsGet("space_background");
 		savedCustomPath = ZL_Application::SettingsGet("space_background_custom");
@@ -331,7 +331,7 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 	SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "retro_90s") ? 1 :
 		(!strcmp(savedBackground.c_str(), "custom") ? 2 : 0);
 	SofiCustomBackgroundPath.assign(savedCustomPath.c_str());
-	if (!savedBackground.length() && !allowLegacyFallback)
+	if (!savedBackground.c_str()[0] && !allowLegacyFallback)
 	{
 		SofiBackgroundSelection = 0;
 		SofiCustomBackgroundPath.clear();
@@ -3409,7 +3409,13 @@ static unsigned int SofiLoadRetroBackgroundTexture()
 	int len=WideCharToMultiByte(CP_UTF8,0,path.c_str(),-1,NULL,0,NULL,NULL);
 	if(len<=1)return 0;std::vector<char> utf8((size_t)len);
 	if(!WideCharToMultiByte(CP_UTF8,0,path.c_str(),-1,utf8.data(),len,NULL,NULL))return 0;
-	return SofiLoadBackgroundFileTexture(std::string(utf8.data()));
+	unsigned int texture = SofiLoadBackgroundFileTexture(std::string(utf8.data()));
+	if (texture) return texture;
+
+	// Also support development layouts where the asset remains beside the source tree.
+	texture = SofiLoadBackgroundFileTexture("retro_90s.png");
+	if (texture) return texture;
+	return SofiLoadBackgroundFileTexture("main/retro_90s.png");
 #else
 	return 0;
 #endif
