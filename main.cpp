@@ -339,6 +339,105 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 	SofiSaveBackgroundForSkin(skin);
 }
 
+// Shared classic Windows 3.1 chrome for every SOFI Win3x window.
+// The caller owns each window's geometry and state; this helper only draws chrome and reports actions.
+static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool maximized,
+	bool& minimizeRequested, bool& maximizeRequested, bool& closeRequested)
+{
+	const ImVec2 p = ImGui::GetWindowPos();
+	const ImVec2 z = ImGui::GetWindowSize();
+	const ImVec2 end(p.x + z.x, p.y + z.y);
+	ImDrawList* d = ImGui::GetWindowDrawList();
+	const ImU32 gray = IM_COL32(192,192,192,255);
+	const ImU32 dark = IM_COL32(64,64,64,255);
+	const ImU32 white = IM_COL32(255,255,255,255);
+	const ImU32 blue = IM_COL32(0,0,128,255);
+
+	// One 7.2 px gray frame with the same integrated bevel as Program Manager.
+	d->AddRectFilled(p, end, gray);
+	d->AddRect(p, end, dark, 0.0f, 0, 1.0f);
+	d->AddRectFilled(ImVec2(p.x+1,p.y+1), ImVec2(end.x-1,p.y+2.2f), white);
+	d->AddRectFilled(ImVec2(p.x+1,p.y+1), ImVec2(p.x+2.2f,end.y-1), white);
+	d->AddRectFilled(ImVec2(p.x+1,end.y-2.2f), ImVec2(end.x-1,end.y-1), dark);
+	d->AddRectFilled(ImVec2(end.x-2.2f,p.y+1), ImVec2(end.x-1,end.y-1), dark);
+	d->AddRectFilled(ImVec2(p.x+2.4f,p.y+2.4f), ImVec2(end.x-2.4f,p.y+3.0f), IM_COL32(128,128,128,255));
+	d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f), ImVec2(end.x-2.4f,end.y-2.4f), IM_COL32(128,128,128,255));
+	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f), ImVec2(end.x-7.2f,end.y-7.2f), white);
+	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f), ImVec2(end.x-7.2f,p.y+31.2f), blue);
+
+	const ImVec2 titleSize = ImGui::CalcTextSize(title);
+	d->AddText(ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+9.2f), white, title);
+
+	ImGui::PushID(id);
+	const ImVec2 sysMin(p.x+8.0f,p.y+7.2f), sysMax(p.x+28.0f,p.y+27.2f);
+	ImGui::SetCursorScreenPos(sysMin);
+	ImGui::InvisibleButton("##Win3xSystemMenuButton", ImVec2(20.0f,20.0f));
+	const bool systemMenuClicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+	d->AddRectFilled(sysMin,sysMax,gray);
+	d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),white);
+	d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),white);
+	d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dark);
+	d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dark);
+	d->AddRectFilled(ImVec2(p.x+13.0f,p.y+12.0f),ImVec2(p.x+23.0f,p.y+21.0f),blue);
+	d->AddLine(ImVec2(p.x+14.0f,p.y+14.0f),ImVec2(p.x+22.0f,p.y+14.0f),white);
+	if (systemMenuClicked) ImGui::OpenPopup("##Win3xWindowSystemMenu");
+	if (ImGui::BeginPopup("##Win3xWindowSystemMenu"))
+	{
+		if (ImGui::MenuItem("Minimize")) minimizeRequested = true;
+		if (ImGui::MenuItem(maximized ? "Restore" : "Maximize")) maximizeRequested = true;
+		ImGui::Separator();
+		if (ImGui::MenuItem("Close")) closeRequested = true;
+		ImGui::EndPopup();
+	}
+
+	// Classic menu strip, matching the Program Manager window.
+	d->AddText(ImVec2(p.x+15.0f,p.y+36.0f), IM_COL32(0,0,0,255), "File");
+	d->AddText(ImVec2(p.x+63.0f,p.y+36.0f), IM_COL32(0,0,0,255), "Options");
+	d->AddText(ImVec2(p.x+133.0f,p.y+36.0f), IM_COL32(0,0,0,255), "Window");
+	d->AddText(ImVec2(p.x+203.0f,p.y+36.0f), IM_COL32(0,0,0,255), "Help");
+
+	const ImVec2 minPos(end.x-58.0f,p.y+7.0f);
+	const ImVec2 maxPos(end.x-31.0f,p.y+7.0f);
+	ImGui::SetCursorScreenPos(minPos);
+	ImGui::InvisibleButton("##Win3xMinimizeButton",ImVec2(24.0f,20.0f));
+	if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) minimizeRequested = true;
+	ImGui::SetCursorScreenPos(maxPos);
+	ImGui::InvisibleButton("##Win3xMaximizeButton",ImVec2(24.0f,20.0f));
+	if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) maximizeRequested = true;
+
+	auto drawControl = [&](const ImVec2& a, bool restore, bool down)
+	{
+		const ImVec2 b(a.x+24.0f,a.y+20.0f);
+		d->AddRectFilled(a,b,gray);
+		d->AddLine(a,ImVec2(b.x,a.y),white);
+		d->AddLine(a,ImVec2(a.x,b.y),white);
+		d->AddLine(ImVec2(a.x,b.y),b,dark);
+		d->AddLine(ImVec2(b.x,a.y),b,dark);
+		if (restore)
+		{
+			d->AddTriangleFilled(ImVec2(a.x+6,a.y+6),ImVec2(a.x+18,a.y+6),ImVec2(a.x+12,a.y+2),dark);
+			d->AddTriangleFilled(ImVec2(a.x+6,a.y+14),ImVec2(a.x+18,a.y+14),ImVec2(a.x+12,a.y+18),dark);
+		}
+		else if (down)
+			d->AddTriangleFilled(ImVec2(a.x+6,a.y+7),ImVec2(a.x+18,a.y+7),ImVec2(a.x+12,a.y+15),dark);
+		else
+			d->AddTriangleFilled(ImVec2(a.x+6,a.y+13),ImVec2(a.x+18,a.y+13),ImVec2(a.x+12,a.y+5),dark);
+	};
+	drawControl(minPos,false,true);
+	drawControl(maxPos,maximized,false);
+
+	// Drag only from the unobstructed title-bar area. No Program Manager bounds are imposed.
+	const ImVec2 dragMin(p.x+32.0f,p.y+6.0f), dragMax(end.x-61.0f,p.y+29.0f);
+	ImGui::SetCursorScreenPos(dragMin);
+	ImGui::InvisibleButton("##Win3xTitleDrag",ImVec2(dragMax.x-dragMin.x,dragMax.y-dragMin.y));
+	if (!maximized && ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+	{
+		const ImVec2 delta = ImGui::GetIO().MouseDelta;
+		ImGui::SetWindowPos(ImVec2(p.x+delta.x,p.y+delta.y));
+	}
+	ImGui::PopID();
+}
+
 static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags flags = 0)
 {
 	if (SofiSkinSelection == 1) return ImGui::Begin(name, open, flags);
@@ -5710,6 +5809,12 @@ else if (SofiSkinSelection != 3)
 			{
 				static bool minimized = false, maximized = false, applyWindowSize = false;
 				static bool win3xGroupOpen[3] = { false, false, false };
+				static bool win3xGroupMinimized[3] = { false, false, false };
+				static bool win3xGroupMaximized[3] = { false, false, false };
+				static bool win3xGroupGeometryInitialized[3] = { false, false, false };
+				static ImVec2 win3xGroupRestoredPos[3] = { ImVec2(0,0), ImVec2(0,0), ImVec2(0,0) };
+				static ImVec2 win3xGroupRestoredSize[3] = { ImVec2(520,360), ImVec2(520,360), ImVec2(520,360) };
+				static bool win3xGroupApplyGeometry[3] = { false, false, false };
 				static bool geometryLoaded = false;
 				static ImVec2 restoredSize(0.0f, 0.0f);
 				static ImVec2 windowPos(14.0f, 58.0f), restoredPos(14.0f, 58.0f);
@@ -5872,7 +5977,7 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetCursorScreenPos(iconPos);
 							ImGui::InvisibleButton(group == 0 ? "##Win3xGroupMain" : (group == 1 ? "##Win3xGroupGames" : "##Win3xGroupInfo"), ImVec2(58.0f, 66.0f));
 							if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-								win3xGroupOpen[group] = !win3xGroupOpen[group];
+								win3xGroupOpen[group] = true; win3xGroupMinimized[group] = false;
 							const ImU32 iconGray = IM_COL32(192,192,192,255), iconDark = IM_COL32(64,64,64,255);
 							const ImVec2 a(iconPos.x + 5.0f, iconPos.y + 1.0f), b(iconPos.x + 49.0f, iconPos.y + 35.0f);
 							d->AddRectFilled(a, b, iconGray);
@@ -5897,39 +6002,75 @@ else if (SofiSkinSelection != 3)
 					}
 					ImGui::End();
 
-					// Each group is a separate, opaque Windows 3.1-style window.
+					// MAIN, GAMES and INFO are the first instances of the reusable SOFI Win3x window system.
 					for (int group = 0; group < 3; ++group)
 					{
-						if (!win3xGroupOpen[group]) continue;
-						const char* windowId = group == 0 ? "MAIN###Win3xMainGroupWindow" : (group == 1 ? "GAMES###Win3xGamesGroupWindow" : "INFO###Win3xInfoGroupWindow");
-						ImGui::SetNextWindowSize(ImVec2(520.0f, 360.0f), ImGuiCond_FirstUseEver);
-						ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f - 260.0f + group * 24.0f, display.y * 0.5f - 180.0f + group * 20.0f), ImGuiCond_FirstUseEver);
-						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 7.2f);
-						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 10.0f));
-						ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
-						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
-						ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(0,0,128,255));
-						ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0,0,128,255));
-						ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, IM_COL32(0,0,128,255));
-						if (ImGui::Begin(windowId, NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar))
+						if (!win3xGroupOpen[group] || win3xGroupMinimized[group]) continue;
+						const char* windowId = group == 0 ? "##Win3xMainGroupWindow" : (group == 1 ? "##Win3xGamesGroupWindow" : "##Win3xInfoGroupWindow");
+						const ImVec2 initialPos(display.x * 0.5f - 260.0f + group * 24.0f, display.y * 0.5f - 180.0f + group * 20.0f);
+						if (!win3xGroupGeometryInitialized[group])
 						{
-							const ImVec2 wp = ImGui::GetWindowPos(), ws = ImGui::GetWindowSize();
-							ImDrawList* wd = ImGui::GetWindowDrawList();
-							wd->AddRect(wp, ImVec2(wp.x+ws.x,wp.y+ws.y), IM_COL32(64,64,64,255), 0.0f, 0, 1.0f);
-							wd->AddLine(ImVec2(wp.x+1,wp.y+1), ImVec2(wp.x+ws.x-1,wp.y+1), IM_COL32(255,255,255,255));
-							wd->AddLine(ImVec2(wp.x+1,wp.y+1), ImVec2(wp.x+1,wp.y+ws.y-1), IM_COL32(255,255,255,255));
-							if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Right))
-								ImGui::OpenPopup("##Win3xGroupSystemMenu");
-							if (ImGui::BeginPopup("##Win3xGroupSystemMenu"))
+							ImGui::SetNextWindowPos(initialPos, ImGuiCond_Always);
+							ImGui::SetNextWindowSize(win3xGroupRestoredSize[group], ImGuiCond_Always);
+							win3xGroupGeometryInitialized[group] = true;
+						}
+						if (win3xGroupMaximized[group])
+						{
+							ImGui::SetNextWindowPos(ImVec2(4.0f,4.0f), ImGuiCond_Always);
+							ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-8.0f), ImGuiCond_Always);
+						}
+						else if (win3xGroupApplyGeometry[group])
+						{
+							ImGui::SetNextWindowPos(win3xGroupRestoredPos[group], ImGuiCond_Always);
+							ImGui::SetNextWindowSize(win3xGroupRestoredSize[group], ImGuiCond_Always);
+							win3xGroupApplyGeometry[group] = false;
+						}
+						ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,240.0f), ImVec2(FLT_MAX,FLT_MAX));
+						ImGuiWindowFlags groupFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+							ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+						if (win3xGroupMaximized[group])
+							groupFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
+						const char* groupTitle = group == 0 ? "MAIN" : (group == 1 ? "GAMES" : "INFO");
+						if (ImGui::Begin(windowId,NULL,groupFlags))
+						{
+							const ImVec2 wp = ImGui::GetWindowPos();
+							const ImVec2 ws = ImGui::GetWindowSize();
+							if (!win3xGroupMaximized[group])
 							{
-								if (ImGui::MenuItem("Close")) win3xGroupOpen[group] = false;
-								ImGui::EndPopup();
+								win3xGroupRestoredPos[group] = wp;
+								win3xGroupRestoredSize[group] = ws;
 							}
-							// Group interiors intentionally remain empty in this structural first step.
+							bool minimizeRequested = false;
+							bool maximizeRequested = false;
+							bool closeRequested = false;
+							SofiWin3xDrawWindowChrome(groupTitle,groupTitle,win3xGroupMaximized[group],
+								minimizeRequested,maximizeRequested,closeRequested);
+							if (minimizeRequested)
+								win3xGroupMinimized[group] = true;
+							if (maximizeRequested)
+							{
+								if (!win3xGroupMaximized[group])
+								{
+									win3xGroupRestoredPos[group] = wp;
+									win3xGroupRestoredSize[group] = ws;
+								}
+								win3xGroupMaximized[group] = !win3xGroupMaximized[group];
+								win3xGroupApplyGeometry[group] = true;
+							}
+							if (closeRequested)
+							{
+								win3xGroupOpen[group] = false;
+								win3xGroupMinimized[group] = false;
+							}
+							// The client area is intentionally empty in this first structural stage.
+							ImGui::SetCursorScreenPos(ImVec2(wp.x+14.0f,wp.y+60.0f));
 						}
 						ImGui::End();
-						ImGui::PopStyleColor(5);
+						ImGui::PopStyleColor();
 						ImGui::PopStyleVar(3);
 					}
 				}

@@ -1210,3 +1210,10 @@ El Program Manager guarda de forma independiente su última posición, ancho y a
 ### SOFI Win3x: grupos clásicos del Program Manager
 
 Se incorporaron tres grupos independientes: MAIN, GAMES e INFO. Sus iconos minimizados muestran una pequeña ventana con seis miniaturas y quedan alineados horizontalmente en la esquina inferior izquierda del área blanca del Program Manager. Un doble clic abre la ventana correspondiente. Las ventanas de grupo usan fondo blanco opaco, barra de título azul y marco gris con el mismo grosor visual de 7,2 píxeles establecido para el Program Manager. En esta primera etapa, los interiores de los grupos permanecen vacíos; su contenido se incorporará después. Cambio exclusivo de SOFI Win3x.
+
+
+### SOFI Win3x: sistema maestro de ventanas (primera etapa)
+
+Las ventanas MAIN, GAMES e INFO pasan a utilizar el primer molde común de ventanas SOFI Win3x. Se incorpora el marco gris clásico de 7,2 px con bisel integrado, barra azul, botón de menú del sistema, controles de minimizar y maximizar/restaurar, título centrado y franja de menú al estilo Program Manager. Las ventanas pueden moverse libremente fuera del Program Manager y redimensionarse desde sus bordes y esquinas. Maximizar/restaurar opera de forma independiente. Minimizar oculta por completo la ventana y se vuelve a abrir mediante doble clic en el icono del grupo; cerrar solo cierra la ventana correspondiente. Esta etapa no modifica la lógica del emulador ni los menús de otras skins. El helper visual compartido queda preparado como molde para las próximas ventanas Win3x.
+
+**Alcance:** exclusivamente la presentación y el comportamiento de las ventanas de grupo MAIN, GAMES e INFO en SOFI Win3x. No se implementa todavía persistencia de geometría para los grupos; se validará primero el comportamiento del Program Manager. 
