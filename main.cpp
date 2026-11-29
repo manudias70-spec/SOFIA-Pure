@@ -5709,9 +5709,50 @@ else if (SofiSkinSelection != 3)
 			if (SofiSkinSelection == 3 && SofiUIVisible)
 			{
 				static bool minimized = false, maximized = false, applyWindowSize = false;
+				static bool geometryLoaded = false;
 				static ImVec2 restoredSize(0.0f, 0.0f);
 				static ImVec2 windowPos(14.0f, 58.0f), restoredPos(14.0f, 58.0f);
+				static ImVec2 lastSavedPos(-1.0f, -1.0f), lastSavedSize(-1.0f, -1.0f);
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				if (!geometryLoaded)
+				{
+					ZL_String savedXValue = ZL_Application::SettingsGet("win3x_pm_x");
+					ZL_String savedYValue = ZL_Application::SettingsGet("win3x_pm_y");
+					ZL_String savedWValue = ZL_Application::SettingsGet("win3x_pm_width");
+					ZL_String savedHValue = ZL_Application::SettingsGet("win3x_pm_height");
+					ZL_String savedMaxValue = ZL_Application::SettingsGet("win3x_pm_maximized");
+					const char* savedX = savedXValue.c_str();
+					const char* savedY = savedYValue.c_str();
+					const char* savedW = savedWValue.c_str();
+					const char* savedH = savedHValue.c_str();
+					if (savedX[0] && savedY[0] && savedW[0] && savedH[0])
+					{
+						windowPos = ImVec2((float)atof(savedX), (float)atof(savedY));
+						restoredPos = windowPos;
+						restoredSize = ImVec2((float)atof(savedW), (float)atof(savedH));
+						lastSavedPos = windowPos;
+						lastSavedSize = restoredSize;
+						applyWindowSize = true;
+					}
+					maximized = savedMaxValue.c_str()[0] == '1';
+					geometryLoaded = true;
+				}
+				auto saveProgramManagerGeometry = [&](const ImVec2& pos, const ImVec2& size, bool isMaximized)
+				{
+					const bool positionChanged = fabsf(pos.x - lastSavedPos.x) > 0.5f || fabsf(pos.y - lastSavedPos.y) > 0.5f;
+					const bool sizeChanged = fabsf(size.x - lastSavedSize.x) > 0.5f || fabsf(size.y - lastSavedSize.y) > 0.5f;
+					static int lastSavedMaximized = -1;
+					if (!positionChanged && !sizeChanged && lastSavedMaximized == (isMaximized ? 1 : 0)) return;
+					ZL_Application::SettingsSet("win3x_pm_x", std::to_string(pos.x).c_str());
+					ZL_Application::SettingsSet("win3x_pm_y", std::to_string(pos.y).c_str());
+					ZL_Application::SettingsSet("win3x_pm_width", std::to_string(size.x).c_str());
+					ZL_Application::SettingsSet("win3x_pm_height", std::to_string(size.y).c_str());
+					ZL_Application::SettingsSet("win3x_pm_maximized", isMaximized ? "1" : "0");
+					lastSavedPos = pos;
+					lastSavedSize = size;
+					lastSavedMaximized = isMaximized ? 1 : 0;
+					DirtySettings();
+				};
 				if (minimized)
 				{
 					ImGui::SetNextWindowPos(ImVec2(12, display.y-40), ImGuiCond_Always);
@@ -5735,6 +5776,15 @@ else if (SofiSkinSelection != 3)
 					if (ImGui::Begin("##Win3xProgramManager",NULL,flags))
 					{
 						const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize(), end(p.x+z.x,p.y+z.y);
+						if (!maximized)
+						{
+							windowPos = p;
+							restoredPos = p;
+							restoredSize = z;
+							saveProgramManagerGeometry(restoredPos, restoredSize, false);
+						}
+						else
+							saveProgramManagerGeometry(restoredPos, restoredSize, true);
 						ImDrawList* d=ImGui::GetWindowDrawList();
 						const ImU32 gray=IM_COL32(192,192,192,255), dark=IM_COL32(64,64,64,255), white=IM_COL32(255,255,255,255), blue=IM_COL32(0,0,128,255);
 						// One classic frame reduced by 40%: 7.2 px instead of 12 px, with an integrated bevel.
