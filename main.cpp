@@ -5878,7 +5878,7 @@ else if (SofiSkinSelection != 3)
 					else
 						ImGui::SetNextWindowSize(ImVec2(display.x-28,display.y-72), ImGuiCond_FirstUseEver);
 					ImGui::SetNextWindowSizeConstraints(ImVec2(1000.0f,420.0f), ImVec2(display.x-8.0f,display.y-8.0f));
-					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
+					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBringToFrontOnFocus;
 					if (ImGui::Begin("##Win3xProgramManager",NULL,flags))
 					{
 						const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize(), end(p.x+z.x,p.y+z.y);
