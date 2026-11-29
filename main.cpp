@@ -6956,8 +6956,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
 					ImGui::Separator();
-					ImGui::BeginChild("##SofiCoreOptions", ImVec2(0.0f, 0.0f), false,
-						ImGuiWindowFlags_AlwaysVerticalScrollbar);
+
 
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("HARDWARE"));
 					SofiCoreOptionCombo("Emulated Performance", "dosbox_pure_cycles");
@@ -6991,19 +6990,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				}
 				else
 				{
-					if (SofiSkinSelection != 1)
-						ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
-					else
-						ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
-					ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
-					if (SofiBeginNeonWindow("SOFI CORE", &SofiCorePanelOpen,
-						ImGuiWindowFlags_NoCollapse))
-					{
-						SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
-						ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
-						ImGui::Separator();
-						ImGui::BeginChild("##SofiCoreOptions", ImVec2(0.0f, 0.0f), false,
-							ImGuiWindowFlags_AlwaysVerticalScrollbar);
+				if (SofiSkinSelection != 1)
+					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
+				else
+					ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
+				if (SofiBeginNeonWindow("SOFI CORE", &SofiCorePanelOpen,
+					ImGuiWindowFlags_NoCollapse))
+				{
+					SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
 					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
 					ImGui::Separator();
 					ImGui::BeginChild("##SofiCoreOptions", ImVec2(0.0f, 0.0f), false,
@@ -7031,10 +7026,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("ESTADÍSTICAS"));
 					SofiCoreOptionCombo("Show Performance Statistics", "dosbox_pure_perfstats");
 
-
-						ImGui::EndChild();
-					}
-					ImGui::End();
+					ImGui::EndChild();
+				}
+				ImGui::End();
 				}
 			}
 			// Explorer opens Commander at its saved normal size, restores it when minimized,
