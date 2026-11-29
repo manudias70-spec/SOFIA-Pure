@@ -5710,6 +5710,7 @@ else if (SofiSkinSelection != 3)
 			{
 				static bool minimized = false, maximized = false, applyWindowSize = false;
 				static ImVec2 restoredSize(0.0f, 0.0f);
+				static ImVec2 windowPos(14.0f, 58.0f), restoredPos(14.0f, 58.0f);
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				if (minimized)
 				{
@@ -5721,7 +5722,7 @@ else if (SofiSkinSelection != 3)
 				}
 				else
 				{
-					ImGui::SetNextWindowPos(maximized?ImVec2(4,4):ImVec2(14,58), ImGuiCond_Always);
+					ImGui::SetNextWindowPos(maximized ? ImVec2(4,4) : windowPos, ImGuiCond_Always);
 					if (maximized || applyWindowSize)
 					{
 						ImGui::SetNextWindowSize(maximized ? ImVec2(display.x-8,display.y-8) : restoredSize, ImGuiCond_Always);
@@ -5730,17 +5731,46 @@ else if (SofiSkinSelection != 3)
 					else
 						ImGui::SetNextWindowSize(ImVec2(display.x-28,display.y-72), ImGuiCond_FirstUseEver);
 					ImGui::SetNextWindowSizeConstraints(ImVec2(1000.0f,420.0f), ImVec2(display.x-8.0f,display.y-8.0f));
-					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
+					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
 					if (ImGui::Begin("##Win3xProgramManager",NULL,flags))
 					{
 						const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize(), end(p.x+z.x,p.y+z.y);
 						ImDrawList* d=ImGui::GetWindowDrawList();
 						const ImU32 gray=IM_COL32(192,192,192,255), dark=IM_COL32(64,64,64,255), white=IM_COL32(255,255,255,255), blue=IM_COL32(0,0,128,255);
-						d->AddRectFilled(p,end,white); d->AddRect(p,end,dark,0,0,2);
-						d->AddLine(ImVec2(p.x+2,p.y+2),ImVec2(end.x-2,p.y+2),white);
-						d->AddRectFilled(ImVec2(p.x+3,p.y+3),ImVec2(end.x-3,p.y+29),blue);
+						// Four-layer raised frame, matching the heavier classic Win3x window border.
+						d->AddRectFilled(p,end,gray);
+						d->AddRect(p,end,dark,0,0,1.5f);
+						d->AddRect(ImVec2(p.x+1,p.y+1),ImVec2(end.x-1,end.y-1),white,0,0,1.0f);
+						d->AddRect(ImVec2(p.x+3,p.y+3),ImVec2(end.x-3,end.y-3),dark,0,0,1.0f);
+						d->AddRectFilled(ImVec2(p.x+4,p.y+4),ImVec2(end.x-4,p.y+30),blue);
 						const char* title="Program Manager"; ImVec2 ts=ImGui::CalcTextSize(title);
 						d->AddText(ImVec2(p.x+(z.x-ts.x)*.5f,p.y+8),white,title);
+						// Left system-menu button, exclusive to the Win3x Program Manager.
+						const ImVec2 sysMin(p.x+7,p.y+6), sysMax(p.x+27,p.y+26);
+						ImGui::SetCursorScreenPos(sysMin);
+						ImGui::InvisibleButton("##Win3xSystemMenuButton",ImVec2(20,20));
+						const bool systemMenuClicked=ImGui::IsItemClicked(ImGuiMouseButton_Left);
+						d->AddRectFilled(sysMin,sysMax,gray);
+						d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),white);
+						d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),white);
+						d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dark);
+						d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dark);
+						d->AddRectFilled(ImVec2(p.x+12,p.y+11),ImVec2(p.x+22,p.y+20),blue);
+						d->AddLine(ImVec2(p.x+13,p.y+13),ImVec2(p.x+21,p.y+13),white);
+						if(systemMenuClicked) ImGui::OpenPopup("##Win3xSystemMenu");
+						if(ImGui::BeginPopup("##Win3xSystemMenu"))
+						{
+							if(ImGui::MenuItem("Minimize")) minimized=true;
+							if(ImGui::MenuItem(maximized ? "Restore" : "Maximize"))
+							{
+								if(!maximized) { restoredSize=z; restoredPos=p; }
+							else windowPos=restoredPos;
+							maximized=!maximized; applyWindowSize=true;
+						}
+						ImGui::Separator();
+						if(ImGui::MenuItem("Close")) ZL_Application::Quit();
+						ImGui::EndPopup();
+					}
 						// Classic menu strip directly below the title bar, with a white work area.
 						d->AddRectFilled(ImVec2(p.x+3,p.y+30),ImVec2(end.x-3,p.y+54),white);
 						const ImU32 menuText=IM_COL32(0,0,0,255);
@@ -5763,9 +5793,20 @@ else if (SofiSkinSelection != 3)
 						if(doMin)minimized=true;
 						if(doMax)
 						{
-							if (!maximized) restoredSize = z;
+							if (!maximized) { restoredSize = z; restoredPos = p; }
+							else windowPos = restoredPos;
 							maximized = !maximized;
 							applyWindowSize = true;
+						}
+						// Drag only from the title-bar area between the system and window controls.
+						const ImVec2 dragMin(p.x+31,p.y+4), dragMax(end.x-60,p.y+28);
+						ImGui::SetCursorScreenPos(dragMin);
+						ImGui::InvisibleButton("##Win3xTitleDrag",ImVec2(dragMax.x-dragMin.x,dragMax.y-dragMin.y));
+						if(!maximized && ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+						{
+							const ImVec2 delta=ImGui::GetIO().MouseDelta;
+							windowPos=ImVec2(p.x+delta.x,p.y+delta.y);
+							ImGui::SetWindowPos(windowPos);
 						}
 						auto group=[&](const char* name,float x,float y,float w,const char** labels,int n)
 						{
