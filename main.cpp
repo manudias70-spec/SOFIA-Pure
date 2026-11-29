@@ -6302,6 +6302,10 @@ else if (SofiSkinSelection != 3)
 							}
 							if (group == 0)
 							{
+								// The group window has its own draw-list scope, separate from Program Manager.
+								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
+								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
+								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
 								static const char* mainIconNames[6] = {
 									"CONTROL PANEL", "AUDIO", "VIDEO", "INPUT", "OSD", "MS-DOS\nCOMMANDER"
 								};
@@ -6337,12 +6341,12 @@ else if (SofiSkinSelection != 3)
 										mainIconDragged[icon] = false;
 									}
 									const ImVec2 iconDrawPos(iconPos.x + 22.0f, iconPos.y + 3.0f);
-									SofiWin3xDrawMainProgramIcon(d, icon, iconDrawPos);
+									SofiWin3xDrawMainProgramIcon(mainGroupDrawList, icon, iconDrawPos);
 									const ImVec2 labelSize = ImGui::CalcTextSize(mainIconNames[icon]);
 									const ImVec2 labelPos(iconPos.x + (76.0f-labelSize.x)*0.5f, iconPos.y + 57.0f);
 									if (mainIconSelected == icon)
-										d->AddRectFilled(ImVec2(labelPos.x-3.0f,labelPos.y-1.0f), ImVec2(labelPos.x+labelSize.x+3.0f,labelPos.y+labelSize.y+1.0f), blue);
-									d->AddText(labelPos, mainIconSelected == icon ? white : IM_COL32(0,0,0,255), mainIconNames[icon]);
+										mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x-3.0f,labelPos.y-1.0f), ImVec2(labelPos.x+labelSize.x+3.0f,labelPos.y+labelSize.y+1.0f), mainSelectionBlue);
+									mainGroupDrawList->AddText(labelPos, mainIconSelected == icon ? mainSelectedText : IM_COL32(0,0,0,255), mainIconNames[icon]);
 									if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										switch (icon)
