@@ -68,7 +68,7 @@ Para utilizar la emulación **Roland MT-32 / Sound Canvas y sus variantes**, los
 
 ### Skin experimental SOFI Win3x
 
-SOFI Win3x inicia como una skin independiente basada visualmente en **None**, sin modificar las skins existentes. Su primera etapa incorpora el escritorio gris azulado y el armazón del **Program Manager** de Windows 3.1: ventana principal amplia, grupos de iconos de muestra y controles clásicos de minimizar, maximizar y restaurar mediante flechas. Los iconos son todavía elementos visuales de esta primera estructura; su comportamiento y las ventanas de grupo se desarrollarán en etapas posteriores, con builds de prueba entre cada cambio. La ventana principal ahora admite redimensionado manual, conserva el tamaño elegido y restaura las dimensiones previas al salir del modo maximizado.
+SOFI Win3x inicia como una skin independiente basada visualmente en **None**, sin modificar las skins existentes. Su primera etapa incorpora el escritorio gris azulado y el armazón del **Program Manager** de Windows 3.1: ventana principal amplia, grupos de iconos de muestra y controles clásicos de minimizar, maximizar y restaurar mediante flechas. Los iconos son todavía elementos visuales de esta primera estructura; su comportamiento y las ventanas de grupo se desarrollarán en etapas posteriores, con builds de prueba entre cada cambio. La ventana principal ahora admite redimensionado manual, conserva el tamaño elegido y restaura las dimensiones previas al salir del modo maximizado. El interior del Program Manager y los paneles de grupos usan fondo blanco; se agregó una barra de menú clásica blanca debajo de la barra de título, con las entradas File, Options, Window y Help.
 
 ## Identidad visual
 
