@@ -402,11 +402,7 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	ImGui::PopStyleColor(7);
 	ImGui::PopStyleVar(3);
 
-	// Classic menu strip, matching the Program Manager window.
-	d->AddText(ImVec2(p.x+15.0f,p.y+36.0f), IM_COL32(0,0,0,255), "File");
-	d->AddText(ImVec2(p.x+63.0f,p.y+36.0f), IM_COL32(0,0,0,255), "Options");
-	d->AddText(ImVec2(p.x+133.0f,p.y+36.0f), IM_COL32(0,0,0,255), "Window");
-	d->AddText(ImVec2(p.x+203.0f,p.y+36.0f), IM_COL32(0,0,0,255), "Help");
+	// Group windows intentionally have no menu strip; only Program Manager keeps one.
 
 	const ImVec2 minPos(end.x-58.0f,p.y+7.0f);
 	const ImVec2 maxPos(end.x-31.0f,p.y+7.0f);
