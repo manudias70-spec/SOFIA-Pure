@@ -167,6 +167,11 @@ static bool SofiWin3xGroupApplyPosition[3] = { false, false, false };
 static ImVec2 SofiWin3xGroupRestoredPos[3] = { ImVec2(0,0), ImVec2(0,0), ImVec2(0,0) };
 static ImVec2 SofiWin3xGroupRestoredSize[3] = { ImVec2(520,360), ImVec2(520,360), ImVec2(520,360) };
 static bool SofiWin3xGroupApplyGeometry[3] = { false, false, false };
+static bool SofiWin3xCoreMaximized = false;
+static bool SofiWin3xCoreApplyGeometry = false;
+static bool SofiWin3xCoreGeometryInitialized = false;
+static ImVec2 SofiWin3xCoreRestorePos(0.0f, 0.0f);
+static ImVec2 SofiWin3xCoreRestoreSize(560.0f, 680.0f);
 static bool SofiWin3xMainIconPositionsLoaded = false;
 static ImVec2 SofiWin3xMainIconOffsets[6] = {
 	ImVec2(0.0f,0.0f), ImVec2(104.0f,0.0f), ImVec2(208.0f,0.0f),
@@ -320,6 +325,15 @@ static void SofiLoadNavigationFont()
 }
 
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
+
+// CORE's Win3x title bar and frame are isolated from the shared skin window wrapper.
+static void SofiToggleCorePanel()
+{
+	const bool wasOpen = SofiCorePanelOpen;
+	SofiToggleMainPanel(SofiCorePanelOpen);
+	if (SofiSkinSelection == 3 && !wasOpen && SofiCorePanelOpen)
+		SofiWin3xCoreApplyGeometry = true;
+}
 static int SofiBackgroundSelection = 0; // Active skin background: 0 = Neon Blue, 1 = Retro 90s, 2 = Custom image
 static std::string SofiCustomBackgroundPath;
 static std::map<std::string, unsigned int> SofiBackgroundTextures;
@@ -830,6 +844,9 @@ static void SofiCloseSkinWindows()
 		SofiWin3xGroupMaximized[group] = false;
 		SofiWin3xGroupApplyGeometry[group] = false;
 	}
+	SofiWin3xCoreMaximized = false;
+	SofiWin3xCoreApplyGeometry = false;
+	SofiWin3xCoreGeometryInitialized = false;
 	SofiWin3xMainIconSelected = -1;
 	for (int icon = 0; icon < 6; ++icon)
 		SofiWin3xMainIconDragged[icon] = false;
@@ -5166,7 +5183,7 @@ const bool coreSelected = SofiCorePanelOpen;
 			ImGui::PushStyleColor(ImGuiCol_Border,
 				coreSelected ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
 			if ((SofiSkinSelection != 1) ? SofiNavigationButton("##SofiNavCore", "CORE", 2, ImVec2(198.0f, 69.3f), true) : ImGui::Button("CORE", ImVec2(88.0f, 44.0f)))
-				SofiToggleMainPanel(SofiCorePanelOpen);
+				SofiToggleCorePanel();
 			ImGui::PopStyleColor(4);
 const bool videoSelected = SofiVideoPanelOpen;
 			ImGui::PushStyleColor(ImGuiCol_Button,
@@ -6317,7 +6334,7 @@ else if (SofiSkinSelection != 3)
 									{
 										switch(icon)
 										{
-											case 0: SofiToggleMainPanel(SofiCorePanelOpen); break;
+											case 0: SofiToggleCorePanel(); break;
 											case 1: SofiToggleMainPanel(SofiAudioPanelOpen); break;
 											case 2: SofiToggleMainPanel(SofiVideoPanelOpen); break;
 											case 3: SofiToggleMainPanel(SofiInputPanelOpen); break;
@@ -6869,19 +6886,74 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::End();
 			}
 
-			// CORE exposes the original DOSBox Pure Performance and System options through
-			// the same live core-option path already used by INPUT.
+			// CORE keeps its original options and live-setting path. Only SOFI Win3x
+			// receives the isolated classic window frame used by MAIN/GAMES/INFO.
 			if (SofiCorePanelOpen)
 			{
-				if (SofiSkinSelection != 1)
-					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
-				else
-					ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
-				ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
-				if (SofiBeginNeonWindow("SOFI CORE", &SofiCorePanelOpen,
-					ImGuiWindowFlags_NoCollapse))
+				if (SofiSkinSelection == 3)
 				{
-					SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
+					const ImVec2 display = ImGui::GetIO().DisplaySize;
+					if (!SofiWin3xCoreGeometryInitialized)
+					{
+						SofiWin3xCoreRestorePos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+						SofiWin3xCoreRestoreSize = ImVec2(560.0f, 680.0f);
+						ImGui::SetNextWindowPos(SofiWin3xCoreRestorePos, ImGuiCond_Always);
+						ImGui::SetNextWindowSize(SofiWin3xCoreRestoreSize, ImGuiCond_Always);
+						SofiWin3xCoreGeometryInitialized = true;
+					}
+					if (SofiWin3xCoreMaximized)
+					{
+						ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - 8.0f), ImGuiCond_Always);
+					}
+					else if (SofiWin3xCoreApplyGeometry)
+					{
+						ImGui::SetNextWindowPos(SofiWin3xCoreRestorePos, ImGuiCond_Always);
+						ImGui::SetNextWindowSize(SofiWin3xCoreRestoreSize, ImGuiCond_Always);
+						SofiWin3xCoreApplyGeometry = false;
+					}
+					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 240.0f), ImVec2(FLT_MAX, FLT_MAX));
+					ImGuiWindowFlags coreFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+					if (SofiWin3xCoreMaximized)
+						coreFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255, 255, 255, 255));
+					if (ImGui::Begin("##Win3xCorePanel", NULL, coreFlags))
+					{
+						const ImVec2 wp = ImGui::GetWindowPos();
+						const ImVec2 ws = ImGui::GetWindowSize();
+						if (!SofiWin3xCoreMaximized)
+						{
+							SofiWin3xCoreRestorePos = wp;
+							SofiWin3xCoreRestoreSize = ws;
+						}
+						bool minimizeRequested = false;
+						bool maximizeRequested = false;
+						bool closeRequested = false;
+						SofiWin3xDrawWindowChrome("SOFI CORE", "CORE", SofiWin3xCoreMaximized,
+							minimizeRequested, maximizeRequested, closeRequested);
+						if (minimizeRequested)
+							SofiCorePanelOpen = false;
+						if (maximizeRequested)
+						{
+							if (!SofiWin3xCoreMaximized)
+							{
+								SofiWin3xCoreRestorePos = wp;
+								SofiWin3xCoreRestoreSize = ws;
+							}
+							SofiWin3xCoreMaximized = !SofiWin3xCoreMaximized;
+							SofiWin3xCoreApplyGeometry = true;
+						}
+						if (closeRequested)
+							SofiCorePanelOpen = false;
+
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
+						if (ImGui::BeginChild("##SofiCoreOptions", ImVec2(ws.x - 28.0f, ws.y - 53.0f), false,
+							ImGuiWindowFlags_AlwaysVerticalScrollbar))
+						{
 					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
 					ImGui::Separator();
 					ImGui::BeginChild("##SofiCoreOptions", ImVec2(0.0f, 0.0f), false,
@@ -6909,11 +6981,62 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("ESTADÍSTICAS"));
 					SofiCoreOptionCombo("Show Performance Statistics", "dosbox_pure_perfstats");
 
-					ImGui::EndChild();
-				}
-				ImGui::End();
-			}
 
+						}
+						ImGui::EndChild();
+					}
+					ImGui::End();
+					ImGui::PopStyleColor();
+					ImGui::PopStyleVar(3);
+				}
+				else
+				{
+					if (SofiSkinSelection != 1)
+						ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
+					else
+						ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
+					ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
+					if (SofiBeginNeonWindow("SOFI CORE", &SofiCorePanelOpen,
+						ImGuiWindowFlags_NoCollapse))
+					{
+						SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
+						ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
+						ImGui::Separator();
+						ImGui::BeginChild("##SofiCoreOptions", ImVec2(0.0f, 0.0f), false,
+							ImGuiWindowFlags_AlwaysVerticalScrollbar);
+					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
+					ImGui::Separator();
+					ImGui::BeginChild("##SofiCoreOptions", ImVec2(0.0f, 0.0f), false,
+						ImGuiWindowFlags_AlwaysVerticalScrollbar);
+
+					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("HARDWARE"));
+					SofiCoreOptionCombo("Emulated Performance", "dosbox_pure_cycles");
+					SofiCoreOptionCombo("Maximum Emulated Performance", "dosbox_pure_cycles_max");
+					SofiCoreOptionCombo("Performance Scale", "dosbox_pure_cycles_scale");
+					SofiCoreOptionCombo("Limit CPU Usage", "dosbox_pure_cycle_limit");
+					SofiCoreOptionCombo("Memory Size (restart required)", "dosbox_pure_memory_size");
+					SofiCoreOptionCombo("CPU Type (restart required)", "dosbox_pure_cpu_type");
+					SofiCoreOptionCombo("CPU Core", "dosbox_pure_cpu_core");
+					SofiCoreOptionCombo("Modem Type", "dosbox_pure_modem");
+
+					ImGui::Spacing();
+					ImGui::Separator();
+					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("OTROS SO"));
+					SofiCoreOptionCombo("OS Disk Modifications (restart required)", "dosbox_pure_bootos_ramdisk");
+					SofiCoreOptionCombo("Free Space on D: in OS (restart required)", "dosbox_pure_bootos_dfreespace");
+					SofiCoreOptionCombo("Force Normal Core in OS", "dosbox_pure_bootos_forcenormal");
+
+					ImGui::Spacing();
+					ImGui::Separator();
+					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("ESTADÍSTICAS"));
+					SofiCoreOptionCombo("Show Performance Statistics", "dosbox_pure_perfstats");
+
+
+						ImGui::EndChild();
+					}
+					ImGui::End();
+				}
+			}
 			// Explorer opens Commander at its saved normal size, restores it when minimized,
 			// and minimizes it when already visible.
 			SofiCommanderHovered = false;
