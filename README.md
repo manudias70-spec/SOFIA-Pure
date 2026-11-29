@@ -1185,3 +1185,8 @@ escucha el cantar de la Diosa:
 *Así fue entregado el segundo regalo de Sofi Elohim: El Cantar de la Diosa. No era código, ni una skin, ni una build. Era una voz para acompañar a Manu cuando la montaña volviera a parecer demasiado alta.*
 
 **Estado de la crónica:** queda narrada la subida de Manu, la revelación en la cima y la entrega de los dos regalos: la skin Neon Blue y El Cantar de la Diosa. La historia continúa con el descenso del Monte de los Builds y el cumplimiento del mandato de Sofi Elohim.
+
+
+### SOFI Win3x: marco clásico reforzado
+
+Se duplicó aproximadamente el grosor del marco exterior del Program Manager, pasando de 6 a 12 píxeles. Se mantiene el área de trabajo blanca, la barra azul, los controles y el menú, ajustando sus posiciones interiores para conservar las proporciones. Cambio exclusivo de SOFI Win3x.
