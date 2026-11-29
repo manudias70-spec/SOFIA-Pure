@@ -5708,7 +5708,8 @@ else if (SofiSkinSelection != 3)
 			// Initial SOFI Win3x Program Manager shell. Existing skins keep their own drawing paths.
 			if (SofiSkinSelection == 3 && SofiUIVisible)
 			{
-				static bool minimized = false, maximized = false;
+				static bool minimized = false, maximized = false, applyWindowSize = false;
+				static ImVec2 restoredSize(0.0f, 0.0f);
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				if (minimized)
 				{
@@ -5721,8 +5722,15 @@ else if (SofiSkinSelection != 3)
 				else
 				{
 					ImGui::SetNextWindowPos(maximized?ImVec2(4,4):ImVec2(14,58), ImGuiCond_Always);
-					ImGui::SetNextWindowSize(maximized?ImVec2(display.x-8,display.y-8):ImVec2(display.x-28,display.y-72), ImGuiCond_Always);
-					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
+					if (maximized || applyWindowSize)
+					{
+						ImGui::SetNextWindowSize(maximized ? ImVec2(display.x-8,display.y-8) : restoredSize, ImGuiCond_Always);
+						applyWindowSize = false;
+					}
+					else
+						ImGui::SetNextWindowSize(ImVec2(display.x-28,display.y-72), ImGuiCond_FirstUseEver);
+					ImGui::SetNextWindowSizeConstraints(ImVec2(1000.0f,420.0f), ImVec2(display.x-8.0f,display.y-8.0f));
+					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
 					if (ImGui::Begin("##Win3xProgramManager",NULL,flags))
 					{
 						const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize(), end(p.x+z.x,p.y+z.y);
@@ -5745,7 +5753,13 @@ else if (SofiSkinSelection != 3)
 							else d->AddTriangleFilled(ImVec2(a.x+6,a.y+13),ImVec2(a.x+18,a.y+13),ImVec2(a.x+12,a.y+5),dark);
 						};
 						control(mn,false,true); control(mx,maximized,false);
-						if(doMin)minimized=true; if(doMax)maximized=!maximized;
+						if(doMin)minimized=true;
+						if(doMax)
+						{
+							if (!maximized) restoredSize = z;
+							maximized = !maximized;
+							applyWindowSize = true;
+						}
 						auto group=[&](const char* name,float x,float y,float w,const char** labels,int n)
 						{
 							ImVec2 a(p.x+x,p.y+y),b(a.x+w,a.y+178); d->AddRectFilled(a,b,gray);
@@ -5756,7 +5770,10 @@ else if (SofiSkinSelection != 3)
 						const char* mainIcons[]={"MS-DOS","File Manager","Control Panel"};
 						const char* accessoryIcons[]={"Write","Paintbrush","Calculator"};
 						const char* gameIcons[]={"Game Hub"};
-						group("Main",22,46,380,mainIcons,3); group("Accessories",418,46,380,accessoryIcons,3); group("Games",814,46,380,gameIcons,1);
+						const float groupWidth = (z.x - 88.0f) / 3.0f;
+						group("Main",22,46,groupWidth,mainIcons,3);
+						group("Accessories",44.0f + groupWidth,46,groupWidth,accessoryIcons,3);
+						group("Games",66.0f + groupWidth * 2.0f,46,groupWidth,gameIcons,1);
 					}
 					ImGui::End();
 				}
