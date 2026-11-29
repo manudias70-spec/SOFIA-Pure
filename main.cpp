@@ -5737,13 +5737,16 @@ else if (SofiSkinSelection != 3)
 						const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize(), end(p.x+z.x,p.y+z.y);
 						ImDrawList* d=ImGui::GetWindowDrawList();
 						const ImU32 gray=IM_COL32(192,192,192,255), dark=IM_COL32(64,64,64,255), white=IM_COL32(255,255,255,255), blue=IM_COL32(0,0,128,255);
-						// Twelve-pixel classic raised frame with a clean white client area.
+						// One twelve-pixel classic frame: a single outer edge with an integrated bevel.
 						d->AddRectFilled(p,end,gray);
 						d->AddRect(p,end,dark,0,0,1.0f);
-						d->AddRect(ImVec2(p.x+2,p.y+2),ImVec2(end.x-2,end.y-2),white,0,0,1.0f);
-						d->AddRect(ImVec2(p.x+5,p.y+5),ImVec2(end.x-5,end.y-5),dark,0,0,1.0f);
-						d->AddRect(ImVec2(p.x+8,p.y+8),ImVec2(end.x-8,end.y-8),white,0,0,1.0f);
-						d->AddRect(ImVec2(p.x+10,p.y+10),ImVec2(end.x-10,end.y-10),dark,0,0,1.0f);
+						// Bevel is formed from edge strips, not nested rectangular outlines.
+						d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(end.x-1,p.y+3),white);
+						d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(p.x+3,end.y-1),white);
+						d->AddRectFilled(ImVec2(p.x+1,end.y-3),ImVec2(end.x-1,end.y-1),dark);
+						d->AddRectFilled(ImVec2(end.x-3,p.y+1),ImVec2(end.x-1,end.y-1),dark);
+						d->AddRectFilled(ImVec2(p.x+4,p.y+4),ImVec2(end.x-4,p.y+5),IM_COL32(128,128,128,255));
+						d->AddRectFilled(ImVec2(p.x+4,end.y-5),ImVec2(end.x-4,end.y-4),IM_COL32(128,128,128,255));
 						d->AddRectFilled(ImVec2(p.x+12,p.y+36),ImVec2(end.x-12,end.y-12),white);
 						d->AddRectFilled(ImVec2(p.x+12,p.y+12),ImVec2(end.x-12,p.y+36),blue);
 						const char* title="Program Manager"; ImVec2 ts=ImGui::CalcTextSize(title);
