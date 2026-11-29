@@ -66,6 +66,10 @@ Para utilizar el soporte **Sound Blaster AWE32 / EMU8000**, esta integración de
 
 Para utilizar la emulación **Roland MT-32 / Sound Canvas y sus variantes**, los archivos ROM correspondientes deben estar en la carpeta `system`. Estos archivos tampoco se incluyen ni se distribuyen con SOFIA-Pure, y el proyecto no proporciona archivos ni enlaces para obtenerlos. Cada usuario debe conseguir sus propias ROMs por sus propios medios y respetar las condiciones de uso que correspondan.
 
+### Skin experimental SOFI Win3x
+
+SOFI Win3x inicia como una skin independiente basada visualmente en **None**, sin modificar las skins existentes. Su primera etapa incorpora el escritorio gris azulado y el armazón del **Program Manager** de Windows 3.1: ventana principal amplia, grupos de iconos de muestra y controles clásicos de minimizar, maximizar y restaurar mediante flechas. Los iconos son todavía elementos visuales de esta primera estructura; su comportamiento y las ventanas de grupo se desarrollarán en etapas posteriores, con builds de prueba entre cada cambio.
+
 ## Identidad visual
 
 **SOFI Space** es la identidad visual principal: una estética retrofuturista que combina referencias a la informática clásica, la ciencia ficción y una interfaz de estilo espacial.
