@@ -1261,3 +1261,8 @@ Se trasladó el estado de MAIN y de las ventanas de grupo MAIN, GAMES e INFO a d
 ### SOFI Win3x CORE baseline restoration
 - The CORE panel is temporarily routed through the original `None` window appearance as a clean visual baseline. Its existing CORE options and live settings behavior are unchanged.
 - The CORE child area has returned to its original automatic sizing and scrollbar sizing. No AUDIO, VIDEO, OSD, INPUT, Program Manager, Commander, or other panel presentation was changed by this restoration.
+
+
+### SOFI Win3x MAIN rebuilt on the validated #805 baseline
+
+The MAIN workspace is rebuilt from the validated #805 source baseline. It contains six classic Windows 3.1-style shortcuts in the agreed order: CONTROL PANEL, AUDIO, VIDEO, INPUT, OSD and MS-DOS COMMANDER. A single click selects, a double click opens the corresponding existing panel or Commander, and icons can be dragged within MAIN with their positions saved across restarts. This rebuild deliberately excludes the later shared panel-chrome and global group-state experiments; no other skin, CORE implementation, Commander internals or emulator logic is changed.
