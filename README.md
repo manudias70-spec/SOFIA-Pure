@@ -1252,3 +1252,8 @@ El grupo MAIN incorpora seis accesos con iconografía pixelada dibujada en la pa
 ### SOFI Win3x: propiedad independiente del estado de las ventanas
 
 Se trasladó el estado de MAIN y de las ventanas de grupo MAIN, GAMES e INFO a definiciones propias a nivel de archivo. La apertura, minimización, maximización, geometría y los estados de los iconos de MAIN ya no dependen de variables locales del Program Manager. Cada ventana utiliza su propio contexto de dibujo y el molde común de chrome Win3x; el Program Manager conserva únicamente la administración de los grupos y su propio estado. No se modifica el contenido ni la lógica de GAMES CONFIG, Commander, los paneles del emulador ni el core.
+
+### SOFI Win3x CORE classic frame and scrollbar
+- The CORE panel keeps its content viewport inset from the outer window edges so the gray left, right, and bottom frame remain visible.
+- CORE uses a wider 24 px gray vertical scrollbar with square Win3x styling.
+- This is the first validated-design candidate for the common menu treatment; other panels remain unchanged until CORE is visually approved.
