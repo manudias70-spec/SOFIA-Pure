@@ -1190,3 +1190,8 @@ escucha el cantar de la Diosa:
 ### SOFI Win3x: marco clásico reforzado
 
 Se duplicó aproximadamente el grosor del marco exterior del Program Manager, pasando de 6 a 12 píxeles. Se mantiene el área de trabajo blanca, la barra azul, los controles y el menú, ajustando sus posiciones interiores para conservar las proporciones. Cambio exclusivo de SOFI Win3x.
+
+
+### SOFI Win3x: marco único del Program Manager
+
+Se simplificó el marco del Program Manager para que se perciba como un solo contorno exterior de 12 píxeles. El relieve clásico queda integrado mediante franjas de luz y sombra en los bordes, sin rectángulos concéntricos ni contornos interiores duplicados. Se conservan el área blanca, la barra azul y los controles existentes. Cambio exclusivo de SOFI Win3x.
