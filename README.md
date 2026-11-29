@@ -1233,3 +1233,8 @@ Se configuró el Program Manager para que no pase al primer plano al recibir cli
 ### SOFI Win3x: menús clásicos del sistema
 
 Se reemplazó el estilo oscuro predeterminado de ImGui en los menús del botón de sistema de Program Manager y de las ventanas MAIN, GAMES e INFO. Los menús ahora utilizan fondo blanco, texto negro, borde gris y resaltado clásico en tonos grises, manteniendo las mismas opciones y acciones. Cambio exclusivamente visual y limitado a SOFI Win3x.
+
+
+### SOFI Win3x: ventanas de grupo sin barra de menús
+
+Las ventanas MAIN, GAMES e INFO dejan de mostrar la franja inferior con las opciones File, Options, Window y Help. Conservan exclusivamente la barra azul de título con el icono del sistema y los controles de ventana. El Program Manager mantiene su barra de menús completa. No se modifican las acciones, el menú clásico blanco del botón del sistema ni el comportamiento de las ventanas.
