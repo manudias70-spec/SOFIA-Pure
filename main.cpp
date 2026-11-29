@@ -157,6 +157,22 @@ static bool SofiLauncherCyclesMaxPreviousOverrideCaptured = false;
 static bool SofiLauncherCyclesMaxHadPreviousOverride = false;
 static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
+ 
+// SOFI Win3x window state is owned independently at file scope, not by Program Manager locals.
+static bool SofiWin3xGroupOpen[3] = { false, false, false };
+static bool SofiWin3xGroupMinimized[3] = { false, false, false };
+static bool SofiWin3xGroupMaximized[3] = { false, false, false };
+static bool SofiWin3xGroupGeometryInitialized[3] = { false, false, false };
+static ImVec2 SofiWin3xGroupRestoredPos[3] = { ImVec2(0,0), ImVec2(0,0), ImVec2(0,0) };
+static ImVec2 SofiWin3xGroupRestoredSize[3] = { ImVec2(520,360), ImVec2(520,360), ImVec2(520,360) };
+static bool SofiWin3xGroupApplyGeometry[3] = { false, false, false };
+static bool SofiWin3xMainIconPositionsLoaded = false;
+static ImVec2 SofiWin3xMainIconOffsets[6] = {
+	ImVec2(0.0f,0.0f), ImVec2(104.0f,0.0f), ImVec2(208.0f,0.0f),
+	ImVec2(0.0f,112.0f), ImVec2(104.0f,112.0f), ImVec2(208.0f,112.0f)
+};
+static bool SofiWin3xMainIconDragged[6] = { false, false, false, false, false, false };
+static int SofiWin3xMainIconSelected = -1;
 
 // Main SOFI settings panels are mutually exclusive. Explorer is intentionally independent.
 static void SofiToggleMainPanel(bool& panelOpen)
@@ -5858,12 +5874,7 @@ else if (SofiSkinSelection != 3)
 			if (SofiSkinSelection == 3 && SofiUIVisible)
 			{
 				static bool minimized = false, maximized = false, applyWindowSize = false;
-				static bool win3xGroupOpen[3] = { false, false, false };
-				static bool mainIconPositionsLoaded = false;
-				static ImVec2 mainIconOffsets[6] = { ImVec2(0,0), ImVec2(104,0), ImVec2(208,0), ImVec2(0,112), ImVec2(104,112), ImVec2(208,112) };
-				static bool mainIconDragged[6] = { false,false,false,false,false,false };
-				static int mainIconSelected = -1;
-				if (!mainIconPositionsLoaded)
+				if (!SofiWin3xMainIconPositionsLoaded)
 				{
 					for(int icon=0;icon<6;++icon)
 					{
@@ -5871,16 +5882,10 @@ else if (SofiSkinSelection != 3)
 						const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
 						ZL_String savedX=ZL_Application::SettingsGet(keyX.c_str());
 						ZL_String savedY=ZL_Application::SettingsGet(keyY.c_str());
-						if(savedX.c_str()[0] && savedY.c_str()[0]) mainIconOffsets[icon]=ImVec2((float)atof(savedX.c_str()),(float)atof(savedY.c_str()));
+						if(savedX.c_str()[0] && savedY.c_str()[0]) SofiWin3xMainIconOffsets[icon]=ImVec2((float)atof(savedX.c_str()),(float)atof(savedY.c_str()));
 					}
-					mainIconPositionsLoaded=true;
+					SofiWin3xMainIconPositionsLoaded=true;
 				}
-				static bool win3xGroupMinimized[3] = { false, false, false };
-				static bool win3xGroupMaximized[3] = { false, false, false };
-				static bool win3xGroupGeometryInitialized[3] = { false, false, false };
-				static ImVec2 win3xGroupRestoredPos[3] = { ImVec2(0,0), ImVec2(0,0), ImVec2(0,0) };
-				static ImVec2 win3xGroupRestoredSize[3] = { ImVec2(520,360), ImVec2(520,360), ImVec2(520,360) };
-				static bool win3xGroupApplyGeometry[3] = { false, false, false };
 				static bool geometryLoaded = false;
 				static ImVec2 restoredSize(0.0f, 0.0f);
 				static ImVec2 windowPos(14.0f, 58.0f), restoredPos(14.0f, 58.0f);
@@ -6056,8 +6061,8 @@ else if (SofiSkinSelection != 3)
 							ImGui::InvisibleButton(group == 0 ? "##Win3xGroupMain" : (group == 1 ? "##Win3xGroupGames" : "##Win3xGroupInfo"), ImVec2(58.0f, 66.0f));
 							if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 							{
-								win3xGroupOpen[group] = true;
-								win3xGroupMinimized[group] = false;
+								SofiWin3xGroupOpen[group] = true;
+								SofiWin3xGroupMinimized[group] = false;
 							}
 							const ImU32 iconGray = IM_COL32(192,192,192,255), iconDark = IM_COL32(64,64,64,255);
 							const ImVec2 a(iconPos.x + 5.0f, iconPos.y + 1.0f), b(iconPos.x + 49.0f, iconPos.y + 35.0f);
@@ -6086,30 +6091,30 @@ else if (SofiSkinSelection != 3)
 					// MAIN, GAMES and INFO are the first instances of the reusable SOFI Win3x window system.
 					for (int group = 0; group < 3; ++group)
 					{
-						if (!win3xGroupOpen[group] || win3xGroupMinimized[group]) continue;
+						if (!SofiWin3xGroupOpen[group] || SofiWin3xGroupMinimized[group]) continue;
 						const char* windowId = group == 0 ? "##Win3xMainGroupWindow" : (group == 1 ? "##Win3xGamesGroupWindow" : "##Win3xInfoGroupWindow");
 						const ImVec2 initialPos(display.x * 0.5f - 260.0f + group * 36.0f, display.y * 0.5f - 180.0f + group * 30.0f);
-						if (!win3xGroupGeometryInitialized[group])
+						if (!SofiWin3xGroupGeometryInitialized[group])
 						{
 							ImGui::SetNextWindowPos(initialPos, ImGuiCond_Always);
-							ImGui::SetNextWindowSize(win3xGroupRestoredSize[group], ImGuiCond_Always);
-							win3xGroupGeometryInitialized[group] = true;
+							ImGui::SetNextWindowSize(SofiWin3xGroupRestoredSize[group], ImGuiCond_Always);
+							SofiWin3xGroupGeometryInitialized[group] = true;
 						}
-						if (win3xGroupMaximized[group])
+						if (SofiWin3xGroupMaximized[group])
 						{
 							ImGui::SetNextWindowPos(ImVec2(4.0f,4.0f), ImGuiCond_Always);
 							ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-8.0f), ImGuiCond_Always);
 						}
-						else if (win3xGroupApplyGeometry[group])
+						else if (SofiWin3xGroupApplyGeometry[group])
 						{
-							ImGui::SetNextWindowPos(win3xGroupRestoredPos[group], ImGuiCond_Always);
-							ImGui::SetNextWindowSize(win3xGroupRestoredSize[group], ImGuiCond_Always);
-							win3xGroupApplyGeometry[group] = false;
+							ImGui::SetNextWindowPos(SofiWin3xGroupRestoredPos[group], ImGuiCond_Always);
+							ImGui::SetNextWindowSize(SofiWin3xGroupRestoredSize[group], ImGuiCond_Always);
+							SofiWin3xGroupApplyGeometry[group] = false;
 						}
 						ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,240.0f), ImVec2(FLT_MAX,FLT_MAX));
 						ImGuiWindowFlags groupFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
 							ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
-						if (win3xGroupMaximized[group])
+						if (SofiWin3xGroupMaximized[group])
 							groupFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
@@ -6120,32 +6125,32 @@ else if (SofiSkinSelection != 3)
 						{
 							const ImVec2 wp = ImGui::GetWindowPos();
 							const ImVec2 ws = ImGui::GetWindowSize();
-							if (!win3xGroupMaximized[group])
+							if (!SofiWin3xGroupMaximized[group])
 							{
-								win3xGroupRestoredPos[group] = wp;
-								win3xGroupRestoredSize[group] = ws;
+								SofiWin3xGroupRestoredPos[group] = wp;
+								SofiWin3xGroupRestoredSize[group] = ws;
 							}
 							bool minimizeRequested = false;
 							bool maximizeRequested = false;
 							bool closeRequested = false;
-							SofiWin3xDrawWindowChrome(groupTitle,groupTitle,win3xGroupMaximized[group],
+							SofiWin3xDrawWindowChrome(groupTitle,groupTitle,SofiWin3xGroupMaximized[group],
 								minimizeRequested,maximizeRequested,closeRequested);
 							if (minimizeRequested)
-								win3xGroupMinimized[group] = true;
+								SofiWin3xGroupMinimized[group] = true;
 							if (maximizeRequested)
 							{
-								if (!win3xGroupMaximized[group])
+								if (!SofiWin3xGroupMaximized[group])
 								{
-									win3xGroupRestoredPos[group] = wp;
-									win3xGroupRestoredSize[group] = ws;
+									SofiWin3xGroupRestoredPos[group] = wp;
+									SofiWin3xGroupRestoredSize[group] = ws;
 								}
-								win3xGroupMaximized[group] = !win3xGroupMaximized[group];
-								win3xGroupApplyGeometry[group] = true;
+								SofiWin3xGroupMaximized[group] = !SofiWin3xGroupMaximized[group];
+								SofiWin3xGroupApplyGeometry[group] = true;
 							}
 							if (closeRequested)
 							{
-								win3xGroupOpen[group] = false;
-								win3xGroupMinimized[group] = false;
+								SofiWin3xGroupOpen[group] = false;
+								SofiWin3xGroupMinimized[group] = false;
 							}
 							if (group == 0)
 							{
@@ -6156,33 +6161,33 @@ else if (SofiSkinSelection != 3)
 								for (int icon=0; icon<6; ++icon)
 								{
 									const float maxOffsetX=ws.x-114.0f, maxOffsetY=ws.y-162.0f;
-									if(mainIconOffsets[icon].x < -10.0f) mainIconOffsets[icon].x=-10.0f;
-									if(mainIconOffsets[icon].x > maxOffsetX) mainIconOffsets[icon].x=maxOffsetX;
-									if(mainIconOffsets[icon].y < -4.0f) mainIconOffsets[icon].y=-4.0f;
-									if(mainIconOffsets[icon].y > maxOffsetY) mainIconOffsets[icon].y=maxOffsetY;
-									ImVec2 iconPos(wp.x+22.0f+mainIconOffsets[icon].x,wp.y+58.0f+mainIconOffsets[icon].y);
+									if(SofiWin3xMainIconOffsets[icon].x < -10.0f) SofiWin3xMainIconOffsets[icon].x=-10.0f;
+									if(SofiWin3xMainIconOffsets[icon].x > maxOffsetX) SofiWin3xMainIconOffsets[icon].x=maxOffsetX;
+									if(SofiWin3xMainIconOffsets[icon].y < -4.0f) SofiWin3xMainIconOffsets[icon].y=-4.0f;
+									if(SofiWin3xMainIconOffsets[icon].y > maxOffsetY) SofiWin3xMainIconOffsets[icon].y=maxOffsetY;
+									ImVec2 iconPos(wp.x+22.0f+SofiWin3xMainIconOffsets[icon].x,wp.y+58.0f+SofiWin3xMainIconOffsets[icon].y);
 									ImGui::SetCursorScreenPos(iconPos); ImGui::PushID(icon);
 									ImGui::InvisibleButton("##Win3xMainProgramIcon",ImVec2(76.0f,88.0f));
 									const bool hovered=ImGui::IsItemHovered();
-									if(ImGui::IsItemClicked(ImGuiMouseButton_Left)) mainIconSelected=icon;
+									if(ImGui::IsItemClicked(ImGuiMouseButton_Left)) SofiWin3xMainIconSelected=icon;
 									if(ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
 									{
 										const ImVec2 delta=ImGui::GetIO().MouseDelta;
-										mainIconOffsets[icon].x+=delta.x; mainIconOffsets[icon].y+=delta.y; mainIconDragged[icon]=true;
+										SofiWin3xMainIconOffsets[icon].x+=delta.x; SofiWin3xMainIconOffsets[icon].y+=delta.y; SofiWin3xMainIconDragged[icon]=true;
 									}
-									if(ImGui::IsItemDeactivated() && mainIconDragged[icon])
+									if(ImGui::IsItemDeactivated() && SofiWin3xMainIconDragged[icon])
 									{
 										const std::string keyX="win3x_main_icon_"+std::to_string(icon)+"_x";
 										const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
-										ZL_Application::SettingsSet(keyX.c_str(),std::to_string(mainIconOffsets[icon].x).c_str());
-										ZL_Application::SettingsSet(keyY.c_str(),std::to_string(mainIconOffsets[icon].y).c_str());
-										DirtySettings(); mainIconDragged[icon]=false;
+										ZL_Application::SettingsSet(keyX.c_str(),std::to_string(SofiWin3xMainIconOffsets[icon].x).c_str());
+										ZL_Application::SettingsSet(keyY.c_str(),std::to_string(SofiWin3xMainIconOffsets[icon].y).c_str());
+										DirtySettings(); SofiWin3xMainIconDragged[icon]=false;
 									}
 									SofiWin3xDrawMainProgramIcon(mainGroupDrawList,icon,ImVec2(iconPos.x+22.0f,iconPos.y+3.0f));
 									const ImVec2 labelSize=ImGui::CalcTextSize(mainIconNames[icon]);
 									const ImVec2 labelPos(iconPos.x+(76.0f-labelSize.x)*0.5f,iconPos.y+57.0f);
-									if(mainIconSelected==icon) mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x-3,labelPos.y-1),ImVec2(labelPos.x+labelSize.x+3,labelPos.y+labelSize.y+1),mainSelectionBlue);
-									mainGroupDrawList->AddText(labelPos,mainIconSelected==icon?mainSelectedText:IM_COL32(0,0,0,255),mainIconNames[icon]);
+									if(SofiWin3xMainIconSelected==icon) mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x-3,labelPos.y-1),ImVec2(labelPos.x+labelSize.x+3,labelPos.y+labelSize.y+1),mainSelectionBlue);
+									mainGroupDrawList->AddText(labelPos,SofiWin3xMainIconSelected==icon?mainSelectedText:IM_COL32(0,0,0,255),mainIconNames[icon]);
 									if(hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										switch(icon)
