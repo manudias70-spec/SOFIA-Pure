@@ -431,7 +431,7 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 		ImGui::EndPopup();
 	}
 	ImGui::PopStyleColor(7);
-	ImGui::PopStyleVar(4);
+	ImGui::PopStyleVar(3);
 
 	// Group windows intentionally have no menu strip; only Program Manager keeps one.
 
@@ -5697,7 +5697,6 @@ else if (SofiSkinSelection != 3)
 					const ImVec2 cardsViewportPos(hubMin.x + hubPadding + hubArrowWidth + hubArrowGap, hubMin.y + hubPadding);
 					ImGui::SetCursorScreenPos(cardsViewportPos);
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f); // Wider classic Win3x scrollbar, CORE only.
 					ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(cardSpacingX, ImGui::GetStyle().ItemSpacing.y));
 					ImGui::BeginChild("##SofiLauncherCards", ImVec2(cardsViewportWidth, cardHeight), false,
 						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
@@ -6921,6 +6920,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f); // Wider classic Win3x scrollbar, CORE only.
 					// Solid Windows 3.x palette, scoped only to the CORE dialog and its controls.
 					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255, 255, 255, 255));
 					ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255, 255, 255, 255));
@@ -7010,8 +7010,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndChild();
 					}
 					ImGui::End();
-					ImGui::PopStyleColor(23);
-					ImGui::PopStyleVar(3);
+ 					ImGui::PopStyleColor(23);
+					ImGui::PopStyleVar(4);
 				}
 				else
 				{
