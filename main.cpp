@@ -3427,7 +3427,7 @@ static bool SofiSelectCustomBackground()
 	static const wchar_t filter[]=L"JPEG images (*.jpg;*.jpeg)\0*.jpg;*.jpeg\0\0";
 	HWND owner=GetActiveWindow();if(!owner)owner=GetForegroundWindow();
 	OPENFILENAMEW d={};d.lStructSize=sizeof(d);d.hwndOwner=owner;d.lpstrFilter=filter;d.lpstrFile=selected;d.nMaxFile=32768;
-	d.lpstrTitle=L"Select custom background";
+	d.lpstrTitle=(SofiSkinSelection == 2) ? L"Select custom background" : L"Seleccionar fondo personalizado";
 	d.Flags=OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
 	HMODULE lib=LoadLibraryW(L"comdlg32.dll");if(!lib)return false;
 	typedef BOOL(WINAPI*OpenFn)(LPOPENFILENAMEW);OpenFn open=(OpenFn)GetProcAddress(lib,"GetOpenFileNameW");
