@@ -303,6 +303,9 @@ static void SofiLoadNavigationFont()
 }
 
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG
+static int SofiBackgroundSelection = 0; // 0 = Neon Blue, 1 = Retro 90s, 2 = Custom image
+static std::string SofiCustomBackgroundPath;
+static std::map<std::string, unsigned int> SofiBackgroundTextures;
 
 static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags flags = 0)
 {
@@ -3322,6 +3325,90 @@ static bool SofiReadImageBytes(const std::wstring& path, std::vector<unsigned ch
 	DWORD got=0; bool ok=ReadFile(f,bytes.data(),(DWORD)bytes.size(),&got,NULL)&&got==bytes.size(); CloseHandle(f);
 	if(!ok) bytes.clear(); return ok;
 }
+
+static unsigned int SofiCreateBackgroundTexture(const std::vector<unsigned char>& bytes)
+{
+	int width=0,height=0,channels=0;
+	unsigned char* pixels=stbi_load_from_memory(bytes.data(),(int)bytes.size(),&width,&height,&channels,3);
+	if(!pixels||width<=0||height<=0){if(pixels)stbi_image_free(pixels);return 0;}
+	typedef void (APIENTRY *GenFn)(int,unsigned int*);
+	typedef void (APIENTRY *BindFn)(unsigned int,unsigned int);
+	typedef void (APIENTRY *ParamFn)(unsigned int,unsigned int,int);
+	typedef void (APIENTRY *ImageFn)(unsigned int,int,int,int,int,int,unsigned int,unsigned int,const void*);
+	typedef void (APIENTRY *PixelStoreFn)(unsigned int,int);
+	GenFn gen=(GenFn)SDL_GL_GetProcAddress("glGenTextures");
+	BindFn bind=(BindFn)SDL_GL_GetProcAddress("glBindTexture");
+	ParamFn param=(ParamFn)SDL_GL_GetProcAddress("glTexParameteri");
+	ImageFn image=(ImageFn)SDL_GL_GetProcAddress("glTexImage2D");
+	PixelStoreFn pixelStore=(PixelStoreFn)SDL_GL_GetProcAddress("glPixelStorei");
+	if(!gen||!bind||!param||!image||!pixelStore){stbi_image_free(pixels);return 0;}
+	unsigned int texture=0;gen(1,&texture);
+	if(!texture){stbi_image_free(pixels);return 0;}
+	bind(0x0DE1,texture);
+	param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);
+	param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);
+	pixelStore(0x0CF5,1);image(0x0DE1,0,0x1907,width,height,0,0x1907,0x1401,pixels);
+	pixelStore(0x0CF5,4);bind(0x0DE1,0);stbi_image_free(pixels);
+	return texture;
+}
+static unsigned int SofiLoadBackgroundFileTexture(const std::string& path)
+{
+	if(path.empty())return 0;
+	auto cached=SofiBackgroundTextures.find(path);
+	if(cached!=SofiBackgroundTextures.end())return cached->second;
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	std::wstring wide; if(!SofiUtf8ToWide(path,wide))return 0;
+	std::vector<unsigned char> bytes; if(!SofiReadImageBytes(wide,bytes))return 0;
+	unsigned int texture=SofiCreateBackgroundTexture(bytes);
+	if(texture)SofiBackgroundTextures[path]=texture;
+	return texture;
+#else
+	return 0;
+#endif
+}
+static unsigned int SofiLoadRetroBackgroundTexture()
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);
+	if(!n||n>=MAX_PATH)return 0;
+	std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");
+	if(slash==std::wstring::npos)return 0;
+	path.resize(slash+1);path.append(L"retro_90s.png");
+	int len=WideCharToMultiByte(CP_UTF8,0,path.c_str(),-1,NULL,0,NULL,NULL);
+	if(len<=1)return 0;std::vector<char> utf8((size_t)len);
+	if(!WideCharToMultiByte(CP_UTF8,0,path.c_str(),-1,utf8.data(),len,NULL,NULL))return 0;
+	return SofiLoadBackgroundFileTexture(std::string(utf8.data()));
+#else
+	return 0;
+#endif
+}
+static bool SofiSelectCustomBackground()
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	wchar_t selected[32768]={};
+	static const wchar_t filter[]=L"Imágenes (*.png;*.jpg;*.jpeg)\0*.png;*.jpg;*.jpeg\0Todos los archivos (*.*)\0*.*\0\0";
+	HWND owner=GetActiveWindow();if(!owner)owner=GetForegroundWindow();
+	OPENFILENAMEW d={};d.lStructSize=sizeof(d);d.hwndOwner=owner;d.lpstrFilter=filter;d.lpstrFile=selected;d.nMaxFile=32768;
+	d.lpstrTitle=L"Seleccionar fondo personalizado";
+	d.Flags=OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
+	HMODULE lib=LoadLibraryW(L"comdlg32.dll");if(!lib)return false;
+	typedef BOOL(WINAPI*OpenFn)(LPOPENFILENAMEW);OpenFn open=(OpenFn)GetProcAddress(lib,"GetOpenFileNameW");
+	bool accepted=open&&open(&d);FreeLibrary(lib);if(!accepted)return false;
+	int len=WideCharToMultiByte(CP_UTF8,0,selected,-1,NULL,0,NULL,NULL);if(len<=1)return false;
+	std::vector<char> utf8((size_t)len);if(!WideCharToMultiByte(CP_UTF8,0,selected,-1,utf8.data(),len,NULL,NULL))return false;
+	SofiCustomBackgroundPath.assign(utf8.data());
+	SofiBackgroundTextures.erase(SofiCustomBackgroundPath);
+	SofiBackgroundSelection=2;
+	ZL_Application::SettingsSet("space_background","custom");
+	ZL_Application::SettingsSet("space_background_custom",SofiCustomBackgroundPath.c_str());
+	DirtySettings();
+	Sleep(400);if(owner){ShowWindow(owner,SW_RESTORE);BringWindowToTop(owner);SetForegroundWindow(owner);}
+	return true;
+#else
+	return false;
+#endif
+}
+
 static void SofiJpegWrite(void* ctx,void* data,int size)
 {
 	std::vector<unsigned char>* out=(std::vector<unsigned char>*)ctx;
@@ -4270,6 +4357,9 @@ static struct sDOSBoxPure : public ZL_Application
 		SofiConfigFilePath.assign(basePath.c_str()).append(".cfg");
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
 		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : 0);
+		ZL_String savedBackground = ZL_Application::SettingsGet("space_background");
+		SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "retro_90s") ? 1 : (!strcmp(savedBackground.c_str(), "custom") ? 2 : 0);
+		SofiCustomBackgroundPath.assign(ZL_Application::SettingsGet("space_background_custom"));
 		SofiLauncherExePath.assign(ZL_Application::SettingsGet("interface_launcher_exe"));
 					SofiLauncherSetupPath.assign(ZL_Application::SettingsGet("interface_launcher_setup"));
 		SofiLauncherDataPath.assign(basePath.c_str());
@@ -4373,50 +4463,22 @@ static struct sDOSBoxPure : public ZL_Application
 
 			if (SofiUIVisible)
 			{
-			// SOFI Space background: Neon Blue artwork is embedded as JPEG; None keeps the neutral workspace.
+			// SOFI Space background is independent from the selected UI skin.
 			{
 				ImDrawList* bg = ImGui::GetBackgroundDrawList();
-				const float w = io.DisplaySize.x;
-				const float h = io.DisplaySize.y;
-				bool drewSkinBackground = false;
-				if (SofiSkinSelection != 1)
+				const float w = io.DisplaySize.x, h = io.DisplaySize.y;
+				unsigned int texture = 0;
+				if (SofiBackgroundSelection == 0) texture = SofiLoadNeonBlueTexture();
+				else if (SofiBackgroundSelection == 1) texture = SofiLoadRetroBackgroundTexture();
+				else texture = SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath);
+				if (texture)
+					bg->AddImage((ImTextureID)(intptr_t)texture, ImVec2(0.0f, 0.0f), ImVec2(w, h));
+				else if (SofiSkinSelection == 1)
+					bg->AddRectFilled(ImVec2(0, 0), ImVec2(w, h), IM_COL32(8, 24, 48, 255));
+				else
 				{
-					const unsigned int texture = SofiLoadNeonBlueTexture();
-					if (texture)
-					{
-						bg->AddImage((ImTextureID)(intptr_t)texture, ImVec2(0.0f, 0.0f), ImVec2(w, h));
-						drewSkinBackground = true;
-					}
-				}
-				if (!drewSkinBackground)
-				{
-					if (SofiSkinSelection != 1)
-					{
-						const ImU32 space = IM_COL32(5, 10, 24, 245);
-						const ImU32 panel = IM_COL32(8, 18, 38, 250);
-						const ImU32 cyan = IM_COL32(40, 190, 255, 220);
-						const ImU32 muted = IM_COL32(105, 150, 185, 210);
-						bg->AddRectFilled(ImVec2(0, 0), ImVec2(w, h), space);
-						bg->AddRectFilled(ImVec2(0, 0), ImVec2(w, 76), panel);
-						bg->AddRectFilled(ImVec2(0, 76), ImVec2(112, h - 28), panel);
-						bg->AddRectFilled(ImVec2(112, h - 28), ImVec2(w, h), panel);
-						bg->AddLine(ImVec2(0, 76), ImVec2(w, 76), cyan, 1.5f);
-						bg->AddLine(ImVec2(112, 76), ImVec2(112, h - 28), cyan, 1.5f);
-						bg->AddLine(ImVec2(112, h - 28), ImVec2(w, h - 28), muted, 1.0f);
-						for (float x = 132; x < w; x += 32)
-							bg->AddLine(ImVec2(x, 77), ImVec2(x, h - 29), IM_COL32(30, 95, 145, 32), 1.0f);
-						for (float y = 92; y < h - 28; y += 32)
-							bg->AddLine(ImVec2(113, y), ImVec2(w, y), IM_COL32(30, 95, 145, 32), 1.0f);
-						bg->AddCircleFilled(ImVec2(34, 38), 12, IM_COL32(20, 120, 190, 255), 24);
-						bg->AddCircle(ImVec2(34, 38), 17, cyan, 2.0f);
-						bg->AddText(ImVec2(60, 19), IM_COL32(225, 245, 255, 255), "SOFI-PURE");
-						bg->AddText(ImVec2(61, 43), muted, "SPACE INTERFACE");
-						bg->AddText(ImVec2(18, h - 20), muted, "SOFI SPACE // 01");
-					}
-					else
-					{
-						bg->AddRectFilled(ImVec2(0, 0), ImVec2(w, h), IM_COL32(8, 24, 48, 255));
-					}
+					const unsigned int fallback = SofiLoadNeonBlueTexture();
+					if (fallback) bg->AddImage((ImTextureID)(intptr_t)fallback, ImVec2(0, 0), ImVec2(w, h));
 				}
 			}
 
@@ -4570,6 +4632,40 @@ static struct sDOSBoxPure : public ZL_Application
 				ImGui::PopStyleColor(2);
 				ImGui::PopStyleVar(4);
 			}
+
+			// Independent SOFI Space background selector: compact control in the empty upper-left workspace.
+			ImGui::SetNextWindowPos(ImVec2(132.0f, 16.0f), ImGuiCond_Always);
+			ImGui::SetNextWindowSize(ImVec2(330.0f, 44.0f), ImGuiCond_Always);
+			ImGui::Begin("##SofiBackgroundSelectorWindow", NULL,
+				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+				ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+				ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoFocusOnAppearing);
+			ImGui::TextDisabled("FONDO");
+			ImGui::SameLine(0.0f, 8.0f);
+			ImGui::SetNextItemWidth(150.0f);
+			const char* backgroundPreview = SofiBackgroundSelection == 0 ? "Neon Blue" :
+				(SofiBackgroundSelection == 1 ? "Retro 90s" : "Imagen personalizada");
+			if (ImGui::BeginCombo("##SofiBackgroundSelector", backgroundPreview))
+			{
+				if (ImGui::Selectable("Neon Blue", SofiBackgroundSelection == 0))
+				{
+					SofiBackgroundSelection = 0;
+					ZL_Application::SettingsSet("space_background", "neon_blue");
+					DirtySettings();
+				}
+				if (ImGui::Selectable("Retro 90s", SofiBackgroundSelection == 1))
+				{
+					SofiBackgroundSelection = 1;
+					ZL_Application::SettingsSet("space_background", "retro_90s");
+					DirtySettings();
+				}
+				if (ImGui::Selectable("Imagen personalizada", SofiBackgroundSelection == 2))
+					SofiSelectCustomBackground();
+				ImGui::EndCombo();
+			}
+			ImGui::SameLine(0.0f, 6.0f);
+			if (ImGui::SmallButton("Elegir...")) SofiSelectCustomBackground();
+			ImGui::End();
 
 			// Skin selector: anchored at the upper-right, below the application title bar.
 			ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 190.0f, 114.0f), ImGuiCond_Always);
