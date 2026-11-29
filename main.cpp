@@ -6303,18 +6303,18 @@ else if (SofiSkinSelection != 3)
 							if (group == 0)
 							{
 								static const char* mainIconNames[6] = {
-									"CONTROL PANEL", "AUDIO", "VIDEO", "INPUT", "OSD", "MS-DOS COMMANDER"
+									"CONTROL PANEL", "AUDIO", "VIDEO", "INPUT", "OSD", "MS-DOS\nCOMMANDER"
 								};
 								for (int icon = 0; icon < 6; ++icon)
 								{
+									const float maxOffsetX = ws.x - 114.0f;
+									const float maxOffsetY = ws.y - 162.0f;
+									if (mainIconOffsets[icon].x < -10.0f) mainIconOffsets[icon].x = -10.0f;
+									if (mainIconOffsets[icon].x > maxOffsetX) mainIconOffsets[icon].x = maxOffsetX;
+									if (mainIconOffsets[icon].y < -4.0f) mainIconOffsets[icon].y = -4.0f;
+									if (mainIconOffsets[icon].y > maxOffsetY) mainIconOffsets[icon].y = maxOffsetY;
 									ImVec2 iconPos(wp.x + 22.0f + mainIconOffsets[icon].x,
 										wp.y + 58.0f + mainIconOffsets[icon].y);
-									const float maxX = wp.x + ws.x - 92.0f;
-									const float maxY = wp.y + ws.y - 104.0f;
-									if (iconPos.x > maxX) iconPos.x = maxX;
-									if (iconPos.y > maxY) iconPos.y = maxY;
-									if (iconPos.x < wp.x + 12.0f) iconPos.x = wp.x + 12.0f;
-									if (iconPos.y < wp.y + 54.0f) iconPos.y = wp.y + 54.0f;
 									ImGui::SetCursorScreenPos(iconPos);
 									ImGui::PushID(icon);
 									ImGui::InvisibleButton("##Win3xMainProgramIcon", ImVec2(76.0f, 88.0f));
@@ -6337,8 +6337,6 @@ else if (SofiSkinSelection != 3)
 										mainIconDragged[icon] = false;
 									}
 									const ImVec2 iconDrawPos(iconPos.x + 22.0f, iconPos.y + 3.0f);
-									if (mainIconSelected == icon)
-										d->AddRectFilled(ImVec2(iconPos.x+5.0f,iconPos.y+1.0f), ImVec2(iconPos.x+71.0f,iconPos.y+68.0f), IM_COL32(224,232,248,255));
 									SofiWin3xDrawMainProgramIcon(d, icon, iconDrawPos);
 									const ImVec2 labelSize = ImGui::CalcTextSize(mainIconNames[icon]);
 									const ImVec2 labelPos(iconPos.x + (76.0f-labelSize.x)*0.5f, iconPos.y + 57.0f);
