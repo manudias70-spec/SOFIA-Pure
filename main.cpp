@@ -3386,6 +3386,11 @@ static unsigned int SofiCreateBackgroundTexture(const std::vector<unsigned char>
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path)
 {
 	if(path.empty())return 0;
+	const size_t extensionPos = path.find_last_of('.');
+	if (extensionPos == std::string::npos) return 0;
+	std::string extension = path.substr(extensionPos);
+	for (char& c : extension) if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+	if (extension != ".jpg" && extension != ".jpeg") return 0;
 	auto cached=SofiBackgroundTextures.find(path);
 	if(cached!=SofiBackgroundTextures.end())return cached->second;
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
