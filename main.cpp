@@ -3512,6 +3512,9 @@ static bool SofiLauncherSelectImage()
 	return texture!=0;
 }
 #else
+static unsigned int SofiLoadRetroBackgroundTexture(){return 0;}
+static unsigned int SofiLoadBackgroundFileTexture(const std::string&){return 0;}
+static bool SofiSelectCustomBackground(){return false;}
 static bool SofiLauncherSelectImage(){return false;}
 #endif
 static unsigned int SofiLauncherEnsureImageTexture()
