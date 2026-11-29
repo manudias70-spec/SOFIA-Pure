@@ -1257,3 +1257,7 @@ Se trasladó el estado de MAIN y de las ventanas de grupo MAIN, GAMES e INFO a d
 - The CORE panel keeps its content viewport inset from the outer window edges so the gray left, right, and bottom frame remain visible.
 - CORE uses a wider 24 px gray vertical scrollbar with square Win3x styling.
 - This is the first validated-design candidate for the common menu treatment; other panels remain unchanged until CORE is visually approved.
+
+### SOFI Win3x CORE baseline restoration
+- The CORE panel is temporarily routed through the original `None` window appearance as a clean visual baseline. Its existing CORE options and live settings behavior are unchanged.
+- The CORE child area has returned to its original automatic sizing and scrollbar sizing. No AUDIO, VIDEO, OSD, INPUT, Program Manager, Commander, or other panel presentation was changed by this restoration.
