@@ -6713,6 +6713,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiVideoCombo("Swap Stereo Channels", "dosbox_pure_swapstereo", stereoItems, stereoValues, IM_ARRAYSIZE(stereoItems), "false");
 
 					ImGui::EndChild();
+					ImGui::PopStyleVar();
 				}
 				ImGui::End();
 				SofiEndWin3xPanelWindow();
@@ -6927,7 +6928,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
 					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
 					ImGui::Separator();
-					ImGui::BeginChild("##SofiCoreOptions", ImVec2(0.0f, 0.0f), false,
+					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 24.0f);
+					ImGui::BeginChild("##SofiCoreOptions", ImVec2(ImGui::GetWindowWidth() - 28.0f, ImGui::GetWindowHeight() - 74.0f), false,
 						ImGuiWindowFlags_AlwaysVerticalScrollbar);
 
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("HARDWARE"));
