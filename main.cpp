@@ -5737,18 +5737,19 @@ else if (SofiSkinSelection != 3)
 						const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize(), end(p.x+z.x,p.y+z.y);
 						ImDrawList* d=ImGui::GetWindowDrawList();
 						const ImU32 gray=IM_COL32(192,192,192,255), dark=IM_COL32(64,64,64,255), white=IM_COL32(255,255,255,255), blue=IM_COL32(0,0,128,255);
-						// Six-pixel classic raised frame with a clean white client area.
+						// Twelve-pixel classic raised frame with a clean white client area.
 						d->AddRectFilled(p,end,gray);
 						d->AddRect(p,end,dark,0,0,1.0f);
-						d->AddRect(ImVec2(p.x+1,p.y+1),ImVec2(end.x-1,end.y-1),white,0,0,1.0f);
-						d->AddRect(ImVec2(p.x+3,p.y+3),ImVec2(end.x-3,end.y-3),dark,0,0,1.0f);
-						d->AddRect(ImVec2(p.x+5,p.y+5),ImVec2(end.x-5,end.y-5),white,0,0,1.0f);
-						d->AddRectFilled(ImVec2(p.x+6,p.y+30),ImVec2(end.x-6,end.y-6),white);
-						d->AddRectFilled(ImVec2(p.x+6,p.y+6),ImVec2(end.x-6,p.y+30),blue);
+						d->AddRect(ImVec2(p.x+2,p.y+2),ImVec2(end.x-2,end.y-2),white,0,0,1.0f);
+						d->AddRect(ImVec2(p.x+5,p.y+5),ImVec2(end.x-5,end.y-5),dark,0,0,1.0f);
+						d->AddRect(ImVec2(p.x+8,p.y+8),ImVec2(end.x-8,end.y-8),white,0,0,1.0f);
+						d->AddRect(ImVec2(p.x+10,p.y+10),ImVec2(end.x-10,end.y-10),dark,0,0,1.0f);
+						d->AddRectFilled(ImVec2(p.x+12,p.y+36),ImVec2(end.x-12,end.y-12),white);
+						d->AddRectFilled(ImVec2(p.x+12,p.y+12),ImVec2(end.x-12,p.y+36),blue);
 						const char* title="Program Manager"; ImVec2 ts=ImGui::CalcTextSize(title);
-						d->AddText(ImVec2(p.x+(z.x-ts.x)*.5f,p.y+8),white,title);
+						d->AddText(ImVec2(p.x+(z.x-ts.x)*.5f,p.y+14),white,title);
 						// Left system-menu button, exclusive to the Win3x Program Manager.
-						const ImVec2 sysMin(p.x+7,p.y+6), sysMax(p.x+27,p.y+26);
+						const ImVec2 sysMin(p.x+13,p.y+12), sysMax(p.x+33,p.y+32);
 						ImGui::SetCursorScreenPos(sysMin);
 						ImGui::InvisibleButton("##Win3xSystemMenuButton",ImVec2(20,20));
 						const bool systemMenuClicked=ImGui::IsItemClicked(ImGuiMouseButton_Left);
@@ -5757,8 +5758,8 @@ else if (SofiSkinSelection != 3)
 						d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),white);
 						d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dark);
 						d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dark);
-						d->AddRectFilled(ImVec2(p.x+12,p.y+11),ImVec2(p.x+22,p.y+20),blue);
-						d->AddLine(ImVec2(p.x+13,p.y+13),ImVec2(p.x+21,p.y+13),white);
+						d->AddRectFilled(ImVec2(p.x+18,p.y+17),ImVec2(p.x+28,p.y+26),blue);
+						d->AddLine(ImVec2(p.x+19,p.y+19),ImVec2(p.x+27,p.y+19),white);
 						if(systemMenuClicked) ImGui::OpenPopup("##Win3xSystemMenu");
 						if(ImGui::BeginPopup("##Win3xSystemMenu"))
 						{
@@ -5775,11 +5776,11 @@ else if (SofiSkinSelection != 3)
 					}
 						// White classic menu strip below the title bar.
 						const ImU32 menuText=IM_COL32(0,0,0,255);
-						d->AddText(ImVec2(p.x+14,p.y+35),menuText,"File");
-						d->AddText(ImVec2(p.x+62,p.y+35),menuText,"Options");
-						d->AddText(ImVec2(p.x+132,p.y+35),menuText,"Window");
-						d->AddText(ImVec2(p.x+202,p.y+35),menuText,"Help");
-						const ImVec2 mn(end.x-57,p.y+6), mx(end.x-30,p.y+6);
+						d->AddText(ImVec2(p.x+20,p.y+41),menuText,"File");
+						d->AddText(ImVec2(p.x+68,p.y+41),menuText,"Options");
+						d->AddText(ImVec2(p.x+138,p.y+41),menuText,"Window");
+						d->AddText(ImVec2(p.x+208,p.y+41),menuText,"Help");
+						const ImVec2 mn(end.x-63,p.y+12), mx(end.x-36,p.y+12);
 						ImGui::SetCursorScreenPos(mn); ImGui::InvisibleButton("##Win3xMin",ImVec2(24,20)); bool doMin=ImGui::IsItemClicked();
 						ImGui::SetCursorScreenPos(mx); ImGui::InvisibleButton("##Win3xMax",ImVec2(24,20)); bool doMax=ImGui::IsItemClicked();
 						auto control=[&](ImVec2 a,bool restore,bool down)
@@ -5800,7 +5801,7 @@ else if (SofiSkinSelection != 3)
 							applyWindowSize = true;
 						}
 						// Drag only from the title-bar area between the system and window controls.
-						const ImVec2 dragMin(p.x+31,p.y+4), dragMax(end.x-60,p.y+28);
+						const ImVec2 dragMin(p.x+37,p.y+10), dragMax(end.x-66,p.y+34);
 						ImGui::SetCursorScreenPos(dragMin);
 						ImGui::InvisibleButton("##Win3xTitleDrag",ImVec2(dragMax.x-dragMin.x,dragMax.y-dragMin.y));
 						if(!maximized && ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
