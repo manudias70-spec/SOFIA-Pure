@@ -63,7 +63,7 @@ jobs:
           $skinImage.Dispose()
         }
         if (-not (Test-Path $skinJpg)) { throw "Neon Blue JPEG conversion failed" }
-        if (-not (Test-Path "main/retro_90s.png")) { throw "Retro 90s background PNG is missing" }
+        if (-not (Test-Path "main/retro_90s.jpg")) { throw "Retro 90s background JPEG is missing" }
         python main/tools/embed_splash.py
         python main/tools/patch_osd_sidebar.py
         python main/tools/patch_osd_cursor.py
@@ -95,7 +95,7 @@ jobs:
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
-        Copy-Item -LiteralPath "main/retro_90s.png" -Destination "main/dist/retro_90s.png"
+        Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
     - uses: actions/upload-artifact@main
       with:
         name: sofia-space_win64
@@ -178,7 +178,7 @@ jobs:
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
-        Copy-Item -LiteralPath "main/retro_90s.png" -Destination "main/dist/retro_90s.png"
+        Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
     - uses: actions/upload-artifact@main
       with:
         name: sofia-space_win32
