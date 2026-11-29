@@ -5709,6 +5709,7 @@ else if (SofiSkinSelection != 3)
 			if (SofiSkinSelection == 3 && SofiUIVisible)
 			{
 				static bool minimized = false, maximized = false, applyWindowSize = false;
+				static bool win3xGroupOpen[3] = { false, false, false };
 				static bool geometryLoaded = false;
 				static ImVec2 restoredSize(0.0f, 0.0f);
 				static ImVec2 windowPos(14.0f, 58.0f), restoredPos(14.0f, 58.0f);
@@ -5863,10 +5864,75 @@ else if (SofiSkinSelection != 3)
 							windowPos=ImVec2(p.x+delta.x,p.y+delta.y);
 							ImGui::SetWindowPos(windowPos);
 						}
-						// Empty white workspace: real game groups and icons will be added later.
+						// Classic minimized Program Manager groups, anchored to the lower-left workspace edge.
+						const char* groupNames[3] = { "MAIN", "GAMES", "INFO" };
+						for (int group = 0; group < 3; ++group)
+						{
+							const ImVec2 iconPos(p.x + 22.0f + group * 82.0f, end.y - 77.0f);
+							ImGui::SetCursorScreenPos(iconPos);
+							ImGui::InvisibleButton(group == 0 ? "##Win3xGroupMain" : (group == 1 ? "##Win3xGroupGames" : "##Win3xGroupInfo"), ImVec2(58.0f, 66.0f));
+							if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+								win3xGroupOpen[group] = !win3xGroupOpen[group];
+							const ImU32 iconGray = IM_COL32(192,192,192,255), iconDark = IM_COL32(64,64,64,255);
+							const ImVec2 a(iconPos.x + 5.0f, iconPos.y + 1.0f), b(iconPos.x + 49.0f, iconPos.y + 35.0f);
+							d->AddRectFilled(a, b, iconGray);
+							d->AddRect(a, b, iconDark);
+							d->AddLine(ImVec2(a.x+1,a.y+1), ImVec2(b.x-1,a.y+1), white);
+							d->AddLine(ImVec2(a.x+1,a.y+1), ImVec2(a.x+1,b.y-1), white);
+							d->AddLine(ImVec2(a.x+1,b.y-1), ImVec2(b.x-1,b.y-1), iconDark);
+							d->AddRectFilled(ImVec2(a.x+3,a.y+3), ImVec2(b.x-3,a.y+9), blue);
+							for (int mini = 0; mini < 6; ++mini)
+							{
+								const float mx = a.x + 7.0f + (mini % 3) * 11.0f;
+								const float my = a.y + 13.0f + (mini / 3) * 9.0f;
+								d->AddRectFilled(ImVec2(mx,my), ImVec2(mx+7.0f,my+6.0f), IM_COL32(255,255,255,255));
+								d->AddRect(ImVec2(mx,my), ImVec2(mx+7.0f,my+6.0f), iconDark);
+								d->AddRectFilled(ImVec2(mx+1.0f,my+1.0f), ImVec2(mx+6.0f,my+2.5f), mini % 2 ? IM_COL32(0,0,128,255) : IM_COL32(0,128,0,255));
+							}
+							const ImVec2 labelSize = ImGui::CalcTextSize(groupNames[group]);
+							d->AddText(ImVec2(iconPos.x + (58.0f-labelSize.x)*0.5f, iconPos.y+39.0f), IM_COL32(0,0,0,255), groupNames[group]);
+						}
+
 
 					}
 					ImGui::End();
+
+					// Each group is a separate, opaque Windows 3.1-style window.
+					for (int group = 0; group < 3; ++group)
+					{
+						if (!win3xGroupOpen[group]) continue;
+						const char* groupTitle = group == 0 ? "MAIN" : (group == 1 ? "GAMES" : "INFO");
+						const char* windowId = group == 0 ? "##Win3xMainGroupWindow" : (group == 1 ? "##Win3xGamesGroupWindow" : "##Win3xInfoGroupWindow");
+						ImGui::SetNextWindowSize(ImVec2(520.0f, 360.0f), ImGuiCond_FirstUseEver);
+						ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f - 260.0f + group * 24.0f, display.y * 0.5f - 180.0f + group * 20.0f), ImGuiCond_FirstUseEver);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 2.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 10.0f));
+						ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+						ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(0,0,128,255));
+						ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0,0,128,255));
+						ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, IM_COL32(0,0,128,255));
+						if (ImGui::Begin(windowId, NULL, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar))
+						{
+							const ImVec2 wp = ImGui::GetWindowPos(), ws = ImGui::GetWindowSize();
+							ImDrawList* wd = ImGui::GetWindowDrawList();
+							wd->AddRect(wp, ImVec2(wp.x+ws.x,wp.y+ws.y), IM_COL32(64,64,64,255), 0.0f, 0, 1.0f);
+							wd->AddLine(ImVec2(wp.x+1,wp.y+1), ImVec2(wp.x+ws.x-1,wp.y+1), IM_COL32(255,255,255,255));
+							wd->AddLine(ImVec2(wp.x+1,wp.y+1), ImVec2(wp.x+1,wp.y+ws.y-1), IM_COL32(255,255,255,255));
+							if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Right))
+								ImGui::OpenPopup("##Win3xGroupSystemMenu");
+							if (ImGui::BeginPopup("##Win3xGroupSystemMenu"))
+							{
+								if (ImGui::MenuItem("Close")) win3xGroupOpen[group] = false;
+								ImGui::EndPopup();
+							}
+							// Group interiors intentionally remain empty in this structural first step.
+						}
+						ImGui::End();
+						ImGui::PopStyleColor(5);
+						ImGui::PopStyleVar(3);
+					}
 				}
 			}
 
