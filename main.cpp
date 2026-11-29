@@ -523,14 +523,44 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 			r(15,12,9,2,yellow); r(6,16,18,2,white);
 			r(11,24,8,3,shadow); r(8,27,14,2,silver); edge(8,27,14,2);
 			break;
-		case 5: // MS-DOS: classic red Windows 3.1 MS-DOS Prompt label.
-			r(3,5,28,24,shadow); r(1,3,28,24,red); edge(1,3,28,24);
-			r(2,4,26,2,IM_COL32(255,96,96,255)); r(2,25,26,1,darkRed);
-			r(3,6,24,17,IM_COL32(160,0,0,255));
-			r(4,7,22,1,IM_COL32(255,128,128,255));
-			d->AddText(ImGui::GetFont(),7.0f,ImVec2(p.x+3.0f,p.y+11.0f),white,"MS-DOS");
-			r(5,20,3,2,yellow); r(9,20,16,2,white);
+		case 5: // MS-DOS: original Windows 3.1 logo used by the MS-DOS Prompt shortcut.
+		{
+			static const char* glyphM[7] = { "10001","11011","10101","10101","10101","10101","10101" };
+			static const char* glyphS[7] = { "01111","11000","10000","01110","00011","00011","11110" };
+			static const char* glyphD[7] = { "11110","10011","10001","10001","10001","10011","11110" };
+			static const char* glyphO[7] = { "01110","11011","10001","10001","10001","11011","01110" };
+			auto drawLogoGlyph = [&](float gx, float gy, const char* rows[7], int palette)
+			{
+				for (int row = 0; row < 7; ++row)
+					for (int col = 0; col < 5; ++col)
+						if (rows[row][col] == '1')
+							r(gx + col * 2.0f + 1.0f, gy + row * 2.0f + 1.0f, 2.0f, 2.0f, shadow);
+				for (int row = 0; row < 7; ++row)
+					for (int col = 0; col < 5; ++col)
+					{
+						if (rows[row][col] != '1') continue;
+						const float x = gx + col * 2.0f, y = gy + row * 2.0f;
+						ImU32 face = silver, highlight = white, shade = shadow;
+						if (palette == 1) { face = IM_COL32(255,0,0,255); highlight = IM_COL32(255,96,96,255); shade = IM_COL32(128,0,0,255); }
+						else if (palette == 2) {
+							face = ((row + col) & 1) ? IM_COL32(192,0,192,255) : IM_COL32(64,0,128,255);
+							highlight = IM_COL32(255,96,255,255); shade = IM_COL32(32,0,64,255);
+						}
+						else if (palette == 3) { face = IM_COL32(255,224,0,255); highlight = IM_COL32(255,255,128,255); shade = IM_COL32(160,128,0,255); }
+						r(x, y, 2.0f, 2.0f, black);
+						r(x + 0.25f, y + 0.25f, 1.5f, 1.5f, face);
+						r(x + 0.25f, y + 0.25f, 1.5f, 0.45f, highlight);
+						r(x + 1.3f, y + 0.25f, 0.45f, 1.5f, shade);
+					}
+			};
+			// Silver MS above the overlapping red, purple-checkered and yellow DOS letters.
+			drawLogoGlyph(5.0f, 0.0f, glyphM, 0);
+			drawLogoGlyph(17.0f, 0.0f, glyphS, 0);
+			drawLogoGlyph(1.0f, 13.0f, glyphD, 1);
+			drawLogoGlyph(11.0f, 13.0f, glyphO, 2);
+			drawLogoGlyph(21.0f, 13.0f, glyphS, 3);
 			break;
+		}
 	}
 }
 

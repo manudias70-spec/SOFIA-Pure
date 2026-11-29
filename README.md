@@ -1286,3 +1286,7 @@ Las ventanas MAIN, GAMES e INFO recuerdan individualmente su última posición y
 ### SOFI Win3x: iconos clásicos y coloridos en MAIN
 
 Se renovó exclusivamente el dibujo de los seis accesos directos de MAIN con pixel art colorido, biseles y sombras inspirados en Windows 3.1. CONTROL PANEL, AUDIO, VIDEO, INPUT y OSD reciben pictogramas clásicos con volumen y colores; MS-DOS COMMANDER utiliza el distintivo rojo con la inscripción visible **MS-DOS**, inspirado en el acceso MS-DOS Prompt original. Se conservan el orden, los nombres, la selección, el doble clic, el arrastre y las posiciones guardadas. No se modifican Program Manager, GAMES, INFO, CORE, Commander ni otras skins.
+
+### SOFI Win3x: icono auténtico de MS-DOS Prompt en MAIN
+
+Se corrigió únicamente el icono de MS-DOS COMMANDER dentro de MAIN para reproducir el emblema clásico de Windows 3.1: letras **MS** plateadas arriba y **DOS** en rojo, violeta ajedrezado y amarillo, con contorno negro y volumen pixelado. Se conserva el resto de los cinco iconos y todo el comportamiento de MAIN. Program Manager, GAMES, INFO, CORE, Commander y las demás skins permanecen intactos.
