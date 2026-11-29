@@ -5737,22 +5737,22 @@ else if (SofiSkinSelection != 3)
 						const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize(), end(p.x+z.x,p.y+z.y);
 						ImDrawList* d=ImGui::GetWindowDrawList();
 						const ImU32 gray=IM_COL32(192,192,192,255), dark=IM_COL32(64,64,64,255), white=IM_COL32(255,255,255,255), blue=IM_COL32(0,0,128,255);
-						// One twelve-pixel classic frame: a single outer edge with an integrated bevel.
+						// One classic frame reduced by 40%: 7.2 px instead of 12 px, with an integrated bevel.
 						d->AddRectFilled(p,end,gray);
 						d->AddRect(p,end,dark,0,0,1.0f);
-						// Bevel is formed from edge strips, not nested rectangular outlines.
-						d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(end.x-1,p.y+3),white);
-						d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(p.x+3,end.y-1),white);
-						d->AddRectFilled(ImVec2(p.x+1,end.y-3),ImVec2(end.x-1,end.y-1),dark);
-						d->AddRectFilled(ImVec2(end.x-3,p.y+1),ImVec2(end.x-1,end.y-1),dark);
-						d->AddRectFilled(ImVec2(p.x+4,p.y+4),ImVec2(end.x-4,p.y+5),IM_COL32(128,128,128,255));
-						d->AddRectFilled(ImVec2(p.x+4,end.y-5),ImVec2(end.x-4,end.y-4),IM_COL32(128,128,128,255));
-						d->AddRectFilled(ImVec2(p.x+12,p.y+36),ImVec2(end.x-12,end.y-12),white);
-						d->AddRectFilled(ImVec2(p.x+12,p.y+12),ImVec2(end.x-12,p.y+36),blue);
+						// The slimmer bevel remains integrated into the single outer edge.
+						d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(end.x-1,p.y+2.2f),white);
+						d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(p.x+2.2f,end.y-1),white);
+						d->AddRectFilled(ImVec2(p.x+1,end.y-2.2f),ImVec2(end.x-1,end.y-1),dark);
+						d->AddRectFilled(ImVec2(end.x-2.2f,p.y+1),ImVec2(end.x-1,end.y-1),dark);
+						d->AddRectFilled(ImVec2(p.x+2.4f,p.y+2.4f),ImVec2(end.x-2.4f,p.y+3.0f),IM_COL32(128,128,128,255));
+						d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f),ImVec2(end.x-2.4f,end.y-2.4f),IM_COL32(128,128,128,255));
+						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f),ImVec2(end.x-7.2f,end.y-7.2f),white);
+						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f),ImVec2(end.x-7.2f,p.y+31.2f),blue);
 						const char* title="Program Manager"; ImVec2 ts=ImGui::CalcTextSize(title);
-						d->AddText(ImVec2(p.x+(z.x-ts.x)*.5f,p.y+14),white,title);
+						d->AddText(ImVec2(p.x+(z.x-ts.x)*.5f,p.y+9.2f),white,title);
 						// Left system-menu button, exclusive to the Win3x Program Manager.
-						const ImVec2 sysMin(p.x+13,p.y+12), sysMax(p.x+33,p.y+32);
+						const ImVec2 sysMin(p.x+8,p.y+7.2f), sysMax(p.x+28,p.y+27.2f);
 						ImGui::SetCursorScreenPos(sysMin);
 						ImGui::InvisibleButton("##Win3xSystemMenuButton",ImVec2(20,20));
 						const bool systemMenuClicked=ImGui::IsItemClicked(ImGuiMouseButton_Left);
@@ -5761,8 +5761,8 @@ else if (SofiSkinSelection != 3)
 						d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),white);
 						d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dark);
 						d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dark);
-						d->AddRectFilled(ImVec2(p.x+18,p.y+17),ImVec2(p.x+28,p.y+26),blue);
-						d->AddLine(ImVec2(p.x+19,p.y+19),ImVec2(p.x+27,p.y+19),white);
+						d->AddRectFilled(ImVec2(p.x+13,p.y+12),ImVec2(p.x+23,p.y+21),blue);
+						d->AddLine(ImVec2(p.x+14,p.y+14),ImVec2(p.x+22,p.y+14),white);
 						if(systemMenuClicked) ImGui::OpenPopup("##Win3xSystemMenu");
 						if(ImGui::BeginPopup("##Win3xSystemMenu"))
 						{
@@ -5779,11 +5779,11 @@ else if (SofiSkinSelection != 3)
 					}
 						// White classic menu strip below the title bar.
 						const ImU32 menuText=IM_COL32(0,0,0,255);
-						d->AddText(ImVec2(p.x+20,p.y+41),menuText,"File");
-						d->AddText(ImVec2(p.x+68,p.y+41),menuText,"Options");
-						d->AddText(ImVec2(p.x+138,p.y+41),menuText,"Window");
-						d->AddText(ImVec2(p.x+208,p.y+41),menuText,"Help");
-						const ImVec2 mn(end.x-63,p.y+12), mx(end.x-36,p.y+12);
+						d->AddText(ImVec2(p.x+15,p.y+36),menuText,"File");
+						d->AddText(ImVec2(p.x+63,p.y+36),menuText,"Options");
+						d->AddText(ImVec2(p.x+133,p.y+36),menuText,"Window");
+						d->AddText(ImVec2(p.x+203,p.y+36),menuText,"Help");
+						const ImVec2 mn(end.x-58,p.y+7), mx(end.x-31,p.y+7);
 						ImGui::SetCursorScreenPos(mn); ImGui::InvisibleButton("##Win3xMin",ImVec2(24,20)); bool doMin=ImGui::IsItemClicked();
 						ImGui::SetCursorScreenPos(mx); ImGui::InvisibleButton("##Win3xMax",ImVec2(24,20)); bool doMax=ImGui::IsItemClicked();
 						auto control=[&](ImVec2 a,bool restore,bool down)
@@ -5804,7 +5804,7 @@ else if (SofiSkinSelection != 3)
 							applyWindowSize = true;
 						}
 						// Drag only from the title-bar area between the system and window controls.
-						const ImVec2 dragMin(p.x+37,p.y+10), dragMax(end.x-66,p.y+34);
+						const ImVec2 dragMin(p.x+32,p.y+6), dragMax(end.x-61,p.y+29);
 						ImGui::SetCursorScreenPos(dragMin);
 						ImGui::InvisibleButton("##Win3xTitleDrag",ImVec2(dragMax.x-dragMin.x,dragMax.y-dragMin.y));
 						if(!maximized && ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
