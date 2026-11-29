@@ -5737,12 +5737,14 @@ else if (SofiSkinSelection != 3)
 						const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize(), end(p.x+z.x,p.y+z.y);
 						ImDrawList* d=ImGui::GetWindowDrawList();
 						const ImU32 gray=IM_COL32(192,192,192,255), dark=IM_COL32(64,64,64,255), white=IM_COL32(255,255,255,255), blue=IM_COL32(0,0,128,255);
-						// Four-layer raised frame, matching the heavier classic Win3x window border.
+						// Six-pixel classic raised frame with a clean white client area.
 						d->AddRectFilled(p,end,gray);
-						d->AddRect(p,end,dark,0,0,1.5f);
+						d->AddRect(p,end,dark,0,0,1.0f);
 						d->AddRect(ImVec2(p.x+1,p.y+1),ImVec2(end.x-1,end.y-1),white,0,0,1.0f);
 						d->AddRect(ImVec2(p.x+3,p.y+3),ImVec2(end.x-3,end.y-3),dark,0,0,1.0f);
-						d->AddRectFilled(ImVec2(p.x+4,p.y+4),ImVec2(end.x-4,p.y+30),blue);
+						d->AddRect(ImVec2(p.x+5,p.y+5),ImVec2(end.x-5,end.y-5),white,0,0,1.0f);
+						d->AddRectFilled(ImVec2(p.x+6,p.y+30),ImVec2(end.x-6,end.y-6),white);
+						d->AddRectFilled(ImVec2(p.x+6,p.y+6),ImVec2(end.x-6,p.y+30),blue);
 						const char* title="Program Manager"; ImVec2 ts=ImGui::CalcTextSize(title);
 						d->AddText(ImVec2(p.x+(z.x-ts.x)*.5f,p.y+8),white,title);
 						// Left system-menu button, exclusive to the Win3x Program Manager.
@@ -5771,8 +5773,7 @@ else if (SofiSkinSelection != 3)
 						if(ImGui::MenuItem("Close")) ZL_Application::Quit();
 						ImGui::EndPopup();
 					}
-						// Classic menu strip directly below the title bar, with a white work area.
-						d->AddRectFilled(ImVec2(p.x+3,p.y+30),ImVec2(end.x-3,p.y+54),white);
+						// White classic menu strip below the title bar.
 						const ImU32 menuText=IM_COL32(0,0,0,255);
 						d->AddText(ImVec2(p.x+14,p.y+35),menuText,"File");
 						d->AddText(ImVec2(p.x+62,p.y+35),menuText,"Options");
@@ -5808,20 +5809,8 @@ else if (SofiSkinSelection != 3)
 							windowPos=ImVec2(p.x+delta.x,p.y+delta.y);
 							ImGui::SetWindowPos(windowPos);
 						}
-						auto group=[&](const char* name,float x,float y,float w,const char** labels,int n)
-						{
-							ImVec2 a(p.x+x,p.y+y),b(a.x+w,a.y+178); d->AddRectFilled(a,b,white);
-							d->AddLine(a,ImVec2(b.x,a.y),white);d->AddLine(a,ImVec2(a.x,b.y),white);d->AddLine(ImVec2(a.x,b.y),b,dark);d->AddLine(ImVec2(b.x,a.y),b,dark);
-							d->AddText(ImVec2(a.x+10,a.y+7),IM_COL32(0,0,0,255),name);
-							for(int i=0;i<n;i++){float ix=a.x+20+(i%3)*105,iy=a.y+32+(i/3)*72;d->AddRectFilled(ImVec2(ix+18,iy),ImVec2(ix+54,iy+34),white);d->AddRect(ImVec2(ix+18,iy),ImVec2(ix+54,iy+34),dark);d->AddRectFilled(ImVec2(ix+23,iy+5),ImVec2(ix+49,iy+28),blue);d->AddLine(ImVec2(ix+26,iy+10),ImVec2(ix+46,iy+10),white);ImVec2 t=ImGui::CalcTextSize(labels[i]);d->AddText(ImVec2(ix+36-t.x*.5f,iy+38),IM_COL32(0,0,0,255),labels[i]);}
-						};
-						const char* mainIcons[]={"MS-DOS","File Manager","Control Panel"};
-						const char* accessoryIcons[]={"Write","Paintbrush","Calculator"};
-						const char* gameIcons[]={"Game Hub"};
-						const float groupWidth = (z.x - 88.0f) / 3.0f;
-						group("Main",22,46,groupWidth,mainIcons,3);
-						group("Accessories",44.0f + groupWidth,46,groupWidth,accessoryIcons,3);
-						group("Games",66.0f + groupWidth * 2.0f,46,groupWidth,gameIcons,1);
+						// Empty white workspace: real game groups and icons will be added later.
+
 					}
 					ImGui::End();
 				}
