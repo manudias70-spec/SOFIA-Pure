@@ -1195,3 +1195,8 @@ Se duplicó aproximadamente el grosor del marco exterior del Program Manager, pa
 ### SOFI Win3x: marco único del Program Manager
 
 Se simplificó el marco del Program Manager para que se perciba como un solo contorno exterior de 12 píxeles. El relieve clásico queda integrado mediante franjas de luz y sombra en los bordes, sin rectángulos concéntricos ni contornos interiores duplicados. Se conservan el área blanca, la barra azul y los controles existentes. Cambio exclusivo de SOFI Win3x.
+
+
+### SOFI Win3x: reducción del marco del Program Manager
+
+Se redujo un 40% el grosor del marco único del Program Manager, de 12 a 7,2 píxeles. El bisel integrado, la barra azul, el área de trabajo blanca y los controles se ajustaron para acompañar la nueva proporción. Cambio exclusivo de SOFI Win3x.
