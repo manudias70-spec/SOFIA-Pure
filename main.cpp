@@ -3405,7 +3405,7 @@ static unsigned int SofiLoadRetroBackgroundTexture()
 	if(!n||n>=MAX_PATH)return 0;
 	std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");
 	if(slash==std::wstring::npos)return 0;
-	path.resize(slash+1);path.append(L"retro_90s.png");
+	path.resize(slash+1);path.append(L"retro_90s.jpg");
 	int len=WideCharToMultiByte(CP_UTF8,0,path.c_str(),-1,NULL,0,NULL,NULL);
 	if(len<=1)return 0;std::vector<char> utf8((size_t)len);
 	if(!WideCharToMultiByte(CP_UTF8,0,path.c_str(),-1,utf8.data(),len,NULL,NULL))return 0;
@@ -3413,9 +3413,9 @@ static unsigned int SofiLoadRetroBackgroundTexture()
 	if (texture) return texture;
 
 	// Also support development layouts where the asset remains beside the source tree.
-	texture = SofiLoadBackgroundFileTexture("retro_90s.png");
+	texture = SofiLoadBackgroundFileTexture("retro_90s.jpg");
 	if (texture) return texture;
-	return SofiLoadBackgroundFileTexture("main/retro_90s.png");
+	return SofiLoadBackgroundFileTexture("main/retro_90s.jpg");
 #else
 	return 0;
 #endif
@@ -3424,10 +3424,10 @@ static bool SofiSelectCustomBackground()
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 	wchar_t selected[32768]={};
-	static const wchar_t filter[]=L"Imágenes (*.png;*.jpg;*.jpeg)\0*.png;*.jpg;*.jpeg\0Todos los archivos (*.*)\0*.*\0\0";
+	static const wchar_t filter[]=L"JPEG images (*.jpg;*.jpeg)\0*.jpg;*.jpeg\0\0";
 	HWND owner=GetActiveWindow();if(!owner)owner=GetForegroundWindow();
 	OPENFILENAMEW d={};d.lStructSize=sizeof(d);d.hwndOwner=owner;d.lpstrFilter=filter;d.lpstrFile=selected;d.nMaxFile=32768;
-	d.lpstrTitle=L"Seleccionar fondo personalizado";
+	d.lpstrTitle=L"Select custom background";
 	d.Flags=OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
 	HMODULE lib=LoadLibraryW(L"comdlg32.dll");if(!lib)return false;
 	typedef BOOL(WINAPI*OpenFn)(LPOPENFILENAMEW);OpenFn open=(OpenFn)GetProcAddress(lib,"GetOpenFileNameW");
@@ -4680,11 +4680,12 @@ static struct sDOSBoxPure : public ZL_Application
 				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 				ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
 				ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoFocusOnAppearing);
-			ImGui::TextDisabled("FONDO");
+			const bool backgroundEnglish = (SofiSkinSelection == 2);
+			ImGui::TextDisabled(backgroundEnglish ? "BACKGROUND" : "FONDO");
 			ImGui::SameLine(0.0f, 8.0f);
 			ImGui::SetNextItemWidth(150.0f);
 			const char* backgroundPreview = SofiBackgroundSelection == 0 ? "Neon Blue" :
-				(SofiBackgroundSelection == 1 ? "Retro 90s" : "Imagen personalizada");
+				(SofiBackgroundSelection == 1 ? "Retro 90s" : (backgroundEnglish ? "Custom image" : "Imagen personalizada"));
 			if (ImGui::BeginCombo("##SofiBackgroundSelector", backgroundPreview))
 			{
 				if (ImGui::Selectable("Neon Blue", SofiBackgroundSelection == 0))
@@ -4701,12 +4702,12 @@ static struct sDOSBoxPure : public ZL_Application
 					ZL_Application::SettingsSet("space_background", "retro_90s");
 					DirtySettings();
 				}
-				if (ImGui::Selectable("Imagen personalizada", SofiBackgroundSelection == 2))
+				if (ImGui::Selectable(backgroundEnglish ? "Custom image" : "Imagen personalizada", SofiBackgroundSelection == 2))
 					SofiSelectCustomBackground();
 				ImGui::EndCombo();
 			}
 			ImGui::SameLine(0.0f, 6.0f);
-			if (ImGui::SmallButton("Elegir...")) SofiSelectCustomBackground();
+			if (ImGui::SmallButton(backgroundEnglish ? "Browse..." : "Elegir...")) SofiSelectCustomBackground();
 			ImGui::End();
 
 			// Skin selector: anchored at the upper-right, below the application title bar.
