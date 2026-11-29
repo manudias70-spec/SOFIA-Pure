@@ -6940,6 +6940,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
 					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128, 128, 128, 255));
 					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0, 0, 128, 255));
+					// Classic Windows 3.x gray scrollbars, scoped to CORE only.
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128, 128, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160, 160, 160, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96, 96, 96, 255));
 					if (ImGui::Begin("##Win3xCorePanel", NULL, coreFlags))
 					{
 						const ImVec2 wp = ImGui::GetWindowPos();
@@ -7004,7 +7009,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndChild();
 					}
 					ImGui::End();
-					ImGui::PopStyleColor(19);
+					ImGui::PopStyleColor(23);
 					ImGui::PopStyleVar(3);
 				}
 				else
