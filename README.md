@@ -1205,3 +1205,8 @@ Se redujo un 40% el grosor del marco único del Program Manager, de 12 a 7,2 pí
 ### SOFI Win3x: persistencia del Program Manager
 
 El Program Manager guarda de forma independiente su última posición, ancho y alto, además del estado maximizado/restaurado. Al iniciar SOFIA-Pure recupera la geometría anterior; al restaurar una ventana maximizada vuelve a la posición y al tamaño previos. La configuración se almacena mediante las preferencias de la aplicación. Cambio exclusivo de SOFI Win3x.
+
+
+### SOFI Win3x: grupos clásicos del Program Manager
+
+Se incorporaron tres grupos independientes: MAIN, GAMES e INFO. Sus iconos minimizados muestran una pequeña ventana con seis miniaturas y quedan alineados horizontalmente en la esquina inferior izquierda del área blanca del Program Manager. Un doble clic abre la ventana correspondiente. Las ventanas de grupo usan fondo blanco opaco, barra de título azul y marco gris con el mismo grosor visual de 7,2 píxeles establecido para el Program Manager. En esta primera etapa, los interiores de los grupos permanecen vacíos; su contenido se incorporará después. Cambio exclusivo de SOFI Win3x.
