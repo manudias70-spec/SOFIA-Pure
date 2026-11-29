@@ -303,9 +303,41 @@ static void SofiLoadNavigationFont()
 }
 
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG
-static int SofiBackgroundSelection = 0; // 0 = Neon Blue, 1 = Retro 90s, 2 = Custom image
+static int SofiBackgroundSelection = 0; // Active skin background: 0 = Neon Blue, 1 = Retro 90s, 2 = Custom image
 static std::string SofiCustomBackgroundPath;
 static std::map<std::string, unsigned int> SofiBackgroundTextures;
+
+static void SofiSaveBackgroundForSkin(int skin)
+{
+	const std::string backgroundKey = "space_background_skin_" + std::to_string(skin);
+	const std::string customKey = "space_background_custom_skin_" + std::to_string(skin);
+	const char* backgroundValue = SofiBackgroundSelection == 1 ? "retro_90s" :
+		(SofiBackgroundSelection == 2 ? "custom" : "neon_blue");
+	ZL_Application::SettingsSet(backgroundKey.c_str(), backgroundValue);
+	ZL_Application::SettingsSet(customKey.c_str(), SofiCustomBackgroundPath.c_str());
+}
+
+static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false)
+{
+	const std::string backgroundKey = "space_background_skin_" + std::to_string(skin);
+	const std::string customKey = "space_background_custom_skin_" + std::to_string(skin);
+	ZL_String savedBackground = ZL_Application::SettingsGet(backgroundKey.c_str());
+	ZL_String savedCustomPath = ZL_Application::SettingsGet(customKey.c_str());
+	if (!savedBackground.length() && allowLegacyFallback)
+	{
+		savedBackground = ZL_Application::SettingsGet("space_background");
+		savedCustomPath = ZL_Application::SettingsGet("space_background_custom");
+	}
+	SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "retro_90s") ? 1 :
+		(!strcmp(savedBackground.c_str(), "custom") ? 2 : 0);
+	SofiCustomBackgroundPath.assign(savedCustomPath.c_str());
+	if (!savedBackground.length() && !allowLegacyFallback)
+	{
+		SofiBackgroundSelection = 0;
+		SofiCustomBackgroundPath.clear();
+	}
+	SofiSaveBackgroundForSkin(skin);
+}
 
 static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags flags = 0)
 {
@@ -3399,6 +3431,7 @@ static bool SofiSelectCustomBackground()
 	SofiCustomBackgroundPath.assign(utf8.data());
 	SofiBackgroundTextures.erase(SofiCustomBackgroundPath);
 	SofiBackgroundSelection=2;
+	SofiSaveBackgroundForSkin(SofiSkinSelection);
 	ZL_Application::SettingsSet("space_background","custom");
 	ZL_Application::SettingsSet("space_background_custom",SofiCustomBackgroundPath.c_str());
 	DirtySettings();
@@ -4360,9 +4393,7 @@ static struct sDOSBoxPure : public ZL_Application
 		SofiConfigFilePath.assign(basePath.c_str()).append(".cfg");
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
 		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : 0);
-		ZL_String savedBackground = ZL_Application::SettingsGet("space_background");
-		SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "retro_90s") ? 1 : (!strcmp(savedBackground.c_str(), "custom") ? 2 : 0);
-		SofiCustomBackgroundPath.assign(ZL_Application::SettingsGet("space_background_custom"));
+		SofiLoadBackgroundForSkin(SofiSkinSelection, true);
 		SofiLauncherExePath.assign(ZL_Application::SettingsGet("interface_launcher_exe"));
 					SofiLauncherSetupPath.assign(ZL_Application::SettingsGet("interface_launcher_setup"));
 		SofiLauncherDataPath.assign(basePath.c_str());
@@ -4653,12 +4684,14 @@ static struct sDOSBoxPure : public ZL_Application
 				if (ImGui::Selectable("Neon Blue", SofiBackgroundSelection == 0))
 				{
 					SofiBackgroundSelection = 0;
+					SofiSaveBackgroundForSkin(SofiSkinSelection);
 					ZL_Application::SettingsSet("space_background", "neon_blue");
 					DirtySettings();
 				}
 				if (ImGui::Selectable("Retro 90s", SofiBackgroundSelection == 1))
 				{
 					SofiBackgroundSelection = 1;
+					SofiSaveBackgroundForSkin(SofiSkinSelection);
 					ZL_Application::SettingsSet("space_background", "retro_90s");
 					DirtySettings();
 				}
@@ -4687,21 +4720,27 @@ static struct sDOSBoxPure : public ZL_Application
 			{
 				if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
 				{
+					SofiSaveBackgroundForSkin(SofiSkinSelection);
 					SofiSkinSelection = 0;
+					SofiLoadBackgroundForSkin(SofiSkinSelection);
 					ZL_Application::SettingsSet("interface_skin", "neon_blue");
 					DirtySettings();
 				}
 				if (SofiSkinSelection == 0) ImGui::SetItemDefaultFocus();
 				if (ImGui::Selectable("Neon Blue ENG", SofiSkinSelection == 2))
 				{
+					SofiSaveBackgroundForSkin(SofiSkinSelection);
 					SofiSkinSelection = 2;
+					SofiLoadBackgroundForSkin(SofiSkinSelection);
 					ZL_Application::SettingsSet("interface_skin", "neon_blue_eng");
 					DirtySettings();
 				}
 				if (SofiSkinSelection == 2) ImGui::SetItemDefaultFocus();
 				if (ImGui::Selectable("None", SofiSkinSelection == 1))
 				{
+					SofiSaveBackgroundForSkin(SofiSkinSelection);
 					SofiSkinSelection = 1;
+					SofiLoadBackgroundForSkin(SofiSkinSelection);
 					ZL_Application::SettingsSet("interface_skin", "none");
 					DirtySettings();
 				}
