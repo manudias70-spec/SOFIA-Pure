@@ -346,7 +346,7 @@ static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags f
 	// Shared Windows 11 Neon treatment for SOFI Space windows only.
 	// Frame padding is enlarged only while Begin computes the title bar.
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 14.0f);
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 2.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 7.2f);
 	ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 7.0f);
 	ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
 	ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 8.0f);
@@ -5901,8 +5901,7 @@ else if (SofiSkinSelection != 3)
 					for (int group = 0; group < 3; ++group)
 					{
 						if (!win3xGroupOpen[group]) continue;
-						const char* groupTitle = group == 0 ? "MAIN" : (group == 1 ? "GAMES" : "INFO");
-						const char* windowId = group == 0 ? "##Win3xMainGroupWindow" : (group == 1 ? "##Win3xGamesGroupWindow" : "##Win3xInfoGroupWindow");
+						const char* windowId = group == 0 ? "MAIN###Win3xMainGroupWindow" : (group == 1 ? "GAMES###Win3xGamesGroupWindow" : "INFO###Win3xInfoGroupWindow");
 						ImGui::SetNextWindowSize(ImVec2(520.0f, 360.0f), ImGuiCond_FirstUseEver);
 						ImGui::SetNextWindowPos(ImVec2(display.x * 0.5f - 260.0f + group * 24.0f, display.y * 0.5f - 180.0f + group * 20.0f), ImGuiCond_FirstUseEver);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
