@@ -1238,3 +1238,7 @@ Se reemplazó el estilo oscuro predeterminado de ImGui en los menús del botón 
 ### SOFI Win3x: ventanas de grupo sin barra de menús
 
 Las ventanas MAIN, GAMES e INFO dejan de mostrar la franja inferior con las opciones File, Options, Window y Help. Conservan exclusivamente la barra azul de título con el icono del sistema y los controles de ventana. El Program Manager mantiene su barra de menús completa. No se modifican las acciones, el menú clásico blanco del botón del sistema ni el comportamiento de las ventanas.
+
+### SOFI Win3x: ventanas clásicas para los paneles principales
+
+Los paneles AUDIO, VIDEO, OSD, INPUT y CORE pasan a utilizar el molde visual común de SOFI Win3x: marco gris con bisel integrado, barra azul, icono del sistema, título centrado y controles clásicos de minimizar y maximizar/restaurar. Se conserva el contenido y la ruta de configuración existente de cada panel; el cambio afecta su presentación y el manejo de la ventana. Los paneles pueden moverse y redimensionarse de forma independiente. CONFIG de las tarjetas de GAMES, sus propiedades y el explorador Commander quedan fuera de este cambio.
