@@ -381,6 +381,16 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	d->AddRectFilled(ImVec2(p.x+13.0f,p.y+14.25f),ImVec2(p.x+23.0f,p.y+18.75f),blue);
 	d->AddLine(ImVec2(p.x+14.0f,p.y+14.0f),ImVec2(p.x+22.0f,p.y+14.0f),white);
 	if (systemMenuClicked) ImGui::OpenPopup("##Win3xWindowSystemMenu");
+	ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 4.0f));
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+	ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+	ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+	ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+	ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
+	ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
+	ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(160,160,160,255));
+	ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 	if (ImGui::BeginPopup("##Win3xWindowSystemMenu"))
 	{
 		if (ImGui::MenuItem("Minimize")) minimizeRequested = true;
@@ -389,6 +399,8 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 		if (ImGui::MenuItem("Close")) closeRequested = true;
 		ImGui::EndPopup();
 	}
+	ImGui::PopStyleColor(7);
+	ImGui::PopStyleVar(3);
 
 	// Classic menu strip, matching the Program Manager window.
 	d->AddText(ImVec2(p.x+15.0f,p.y+36.0f), IM_COL32(0,0,0,255), "File");
@@ -5920,6 +5932,16 @@ else if (SofiSkinSelection != 3)
 						d->AddRectFilled(ImVec2(p.x+13.0f,p.y+14.25f),ImVec2(p.x+23.0f,p.y+18.75f),blue);
 						d->AddLine(ImVec2(p.x+14.0f,p.y+14.0f),ImVec2(p.x+22.0f,p.y+14.0f),white);
 						if(systemMenuClicked) ImGui::OpenPopup("##Win3xSystemMenu");
+						ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 4.0f));
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+						ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+						ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+						ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
+						ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
+						ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(160,160,160,255));
+						ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 						if(ImGui::BeginPopup("##Win3xSystemMenu"))
 						{
 							if(ImGui::MenuItem("Minimize")) minimized=true;
@@ -5933,6 +5955,8 @@ else if (SofiSkinSelection != 3)
 						if(ImGui::MenuItem("Close")) ZL_Application::Quit();
 						ImGui::EndPopup();
 					}
+						ImGui::PopStyleColor(7);
+						ImGui::PopStyleVar(3);
 						// White classic menu strip below the title bar.
 						const ImU32 menuText=IM_COL32(0,0,0,255);
 						d->AddText(ImVec2(p.x+15,p.y+36),menuText,"File");
