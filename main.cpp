@@ -510,6 +510,13 @@ static bool SofiBeginWin3xPanelWindow(const char* name, bool* open, ImGuiWindowF
 	ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
 	ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 	ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,128,255));
+	ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(224,224,224,255));
+	ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(160,160,160,255));
+	ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(128,128,128,255));
+	ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96,96,96,255));
+	ImGui::PushStyleColor(ImGuiCol_ResizeGrip, IM_COL32(160,160,160,255));
+	ImGui::PushStyleColor(ImGuiCol_ResizeGripHovered, IM_COL32(128,128,128,255));
+	ImGui::PushStyleColor(ImGuiCol_ResizeGripActive, IM_COL32(96,96,96,255));
 
 	ImGuiWindowFlags winFlags = flags | ImGuiWindowFlags_NoTitleBar |
 		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
@@ -552,7 +559,7 @@ static bool SofiBeginWin3xPanelWindow(const char* name, bool* open, ImGuiWindowF
 static void SofiEndWin3xPanelWindow()
 {
 	if (SofiSkinSelection != 3) return;
-	ImGui::PopStyleColor(16);
+	ImGui::PopStyleColor(23);
 	ImGui::PopStyleVar(9);
 }
 
