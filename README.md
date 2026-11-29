@@ -1247,3 +1247,8 @@ Los paneles AUDIO, VIDEO, OSD, INPUT y CORE pasan a utilizar el molde visual com
 ### SOFI Win3x: contenido inicial del grupo MAIN
 
 El grupo MAIN incorpora seis accesos con iconografía pixelada dibujada en la paleta clásica de Windows 3.1: CONTROL PANEL, AUDIO, VIDEO, INPUT, OSD y MS-DOS COMMANDER. CONTROL PANEL abre el panel CORE existente. Los iconos se pueden seleccionar y arrastrar libremente dentro del área de trabajo; sus posiciones se guardan como preferencias y se restauran al reiniciar. El doble clic abre la herramienta correspondiente. No se modifica el contenido ni la configuración de GAMES, INFO o Commander.
+
+
+### SOFI Win3x: propiedad independiente del estado de las ventanas
+
+Se trasladó el estado de MAIN y de las ventanas de grupo MAIN, GAMES e INFO a definiciones propias a nivel de archivo. La apertura, minimización, maximización, geometría y los estados de los iconos de MAIN ya no dependen de variables locales del Program Manager. Cada ventana utiliza su propio contexto de dibujo y el molde común de chrome Win3x; el Program Manager conserva únicamente la administración de los grupos y su propio estado. No se modifica el contenido ni la lógica de GAMES CONFIG, Commander, los paneles del emulador ni el core.
