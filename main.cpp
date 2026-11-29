@@ -163,6 +163,7 @@ static bool SofiWin3xGroupOpen[3] = { false, false, false };
 static bool SofiWin3xGroupMinimized[3] = { false, false, false };
 static bool SofiWin3xGroupMaximized[3] = { false, false, false };
 static bool SofiWin3xGroupGeometryInitialized[3] = { false, false, false };
+static bool SofiWin3xGroupApplyPosition[3] = { false, false, false };
 static ImVec2 SofiWin3xGroupRestoredPos[3] = { ImVec2(0,0), ImVec2(0,0), ImVec2(0,0) };
 static ImVec2 SofiWin3xGroupRestoredSize[3] = { ImVec2(520,360), ImVec2(520,360), ImVec2(520,360) };
 static bool SofiWin3xGroupApplyGeometry[3] = { false, false, false };
@@ -6106,6 +6107,7 @@ else if (SofiSkinSelection != 3)
 							{
 								SofiWin3xGroupOpen[group] = true;
 								SofiWin3xGroupMinimized[group] = false;
+								SofiWin3xGroupApplyPosition[group] = true;
 							}
 							const ImU32 iconGray = IM_COL32(192,192,192,255), iconDark = IM_COL32(64,64,64,255);
 							const ImVec2 a(iconPos.x + 5.0f, iconPos.y + 1.0f), b(iconPos.x + 49.0f, iconPos.y + 35.0f);
@@ -6139,7 +6141,15 @@ else if (SofiSkinSelection != 3)
 						const ImVec2 initialPos(display.x * 0.5f - 260.0f + group * 36.0f, display.y * 0.5f - 180.0f + group * 30.0f);
 						if (!SofiWin3xGroupGeometryInitialized[group])
 						{
-							ImGui::SetNextWindowPos(initialPos, ImGuiCond_Always);
+							const std::string keyX = "win3x_group_" + std::to_string(group) + "_x";
+							const std::string keyY = "win3x_group_" + std::to_string(group) + "_y";
+							ZL_String savedX = ZL_Application::SettingsGet(keyX.c_str());
+							ZL_String savedY = ZL_Application::SettingsGet(keyY.c_str());
+							if (savedX.c_str()[0] && savedY.c_str()[0])
+								SofiWin3xGroupRestoredPos[group] = ImVec2((float)atof(savedX.c_str()), (float)atof(savedY.c_str()));
+							else
+								SofiWin3xGroupRestoredPos[group] = initialPos;
+							ImGui::SetNextWindowPos(SofiWin3xGroupRestoredPos[group], ImGuiCond_Always);
 							ImGui::SetNextWindowSize(SofiWin3xGroupRestoredSize[group], ImGuiCond_Always);
 							SofiWin3xGroupGeometryInitialized[group] = true;
 						}
@@ -6153,6 +6163,11 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetNextWindowPos(SofiWin3xGroupRestoredPos[group], ImGuiCond_Always);
 							ImGui::SetNextWindowSize(SofiWin3xGroupRestoredSize[group], ImGuiCond_Always);
 							SofiWin3xGroupApplyGeometry[group] = false;
+						}
+						if (SofiWin3xGroupApplyPosition[group] && !SofiWin3xGroupMaximized[group])
+						{
+							ImGui::SetNextWindowPos(SofiWin3xGroupRestoredPos[group], ImGuiCond_Always);
+							SofiWin3xGroupApplyPosition[group] = false;
 						}
 						ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,240.0f), ImVec2(FLT_MAX,FLT_MAX));
 						ImGuiWindowFlags groupFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
@@ -6170,7 +6185,15 @@ else if (SofiSkinSelection != 3)
 							const ImVec2 ws = ImGui::GetWindowSize();
 							if (!SofiWin3xGroupMaximized[group])
 							{
-								SofiWin3xGroupRestoredPos[group] = wp;
+								if (wp.x != SofiWin3xGroupRestoredPos[group].x || wp.y != SofiWin3xGroupRestoredPos[group].y)
+								{
+									SofiWin3xGroupRestoredPos[group] = wp;
+									const std::string keyX = "win3x_group_" + std::to_string(group) + "_x";
+									const std::string keyY = "win3x_group_" + std::to_string(group) + "_y";
+									ZL_Application::SettingsSet(keyX.c_str(), std::to_string(wp.x).c_str());
+									ZL_Application::SettingsSet(keyY.c_str(), std::to_string(wp.y).c_str());
+									DirtySettings();
+								}
 								SofiWin3xGroupRestoredSize[group] = ws;
 							}
 							bool minimizeRequested = false;

@@ -1276,3 +1276,8 @@ The MAIN, GAMES and INFO window state is owned by dedicated file-scope Win3x var
 ### Global skin selector: close windows when changing skins
 
 Changing the selected skin now closes all currently open skin-owned windows before the new skin is activated. This includes the shared settings panels, Game Launcher and its dialogs, About, Commander, and SOFI Win3x MAIN/GAMES/INFO group windows. Saved window geometry, icon positions, backgrounds, and emulator settings are preserved; only open/minimized window state and transient interaction state are cleared. Selecting the already-active skin does not trigger the reset.
+
+
+### SOFI Win3x: posición persistente de MAIN, GAMES e INFO
+
+Las ventanas MAIN, GAMES e INFO recuerdan individualmente su última posición y la recuperan al volver a abrirse, incluso después de reiniciar la aplicación. El tamaño continúa con el comportamiento predeterminado existente y no se guarda. No se modifican iconos, contenido, CORE, Commander ni otras skins.
