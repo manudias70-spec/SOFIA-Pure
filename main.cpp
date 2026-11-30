@@ -2063,6 +2063,106 @@ static void SofiDrawWin3xVideoGroup(int group)
 	ImGui::PopID();
 }
 
+static void SofiWin3xAudioCombo(const char* label, const char* key,
+	const char* const* items, const char* const* values, int count, const char* defaultValue)
+{
+	int selected = 0;
+	mtxCoreOptions.Lock();
+	const char* active = GetSetting(key, defaultValue);
+	for (int i = 0; i < count; ++i)
+		if (!strcmp(active ? active : defaultValue, values[i])) { selected = i; break; }
+	mtxCoreOptions.Unlock();
+
+	std::vector<const char*> translatedItems;
+	translatedItems.reserve(count);
+	for (int i = 0; i < count; ++i) translatedItems.push_back(SofiTranslate(items[i]));
+
+	ImGui::PushID(label);
+	if (ImGui::BeginTable("##Win3xAudioOption", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoSavedSettings))
+	{
+		ImGui::TableSetupColumn("Description", ImGuiTableColumnFlags_WidthStretch, 1.15f);
+		ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.85f);
+		ImGui::TableNextRow();
+		ImGui::TableSetColumnIndex(0);
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+		ImGui::TextWrapped("%s", SofiTranslate(label));
+		ImGui::PopStyleColor();
+		ImGui::TableSetColumnIndex(1);
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+		if (ImGui::BeginCombo("##Value", translatedItems[selected], ImGuiComboFlags_HeightLarge))
+		{
+			for (int i = 0; i < count; ++i)
+			{
+				const bool isSelected = (i == selected);
+				if (ImGui::Selectable(translatedItems[i], isSelected)) SofiVideoSetSetting(key, values[i]);
+				if (isSelected) ImGui::SetItemDefaultFocus();
+			}
+			ImGui::EndCombo();
+		}
+		ImGui::PopStyleVar();
+		ImGui::PopStyleColor(3);
+		ImGui::EndTable();
+	}
+	ImGui::PopID();
+}
+
+static void SofiWin3xMidiCombo()
+{
+	const retro_core_option_v2_definition* option = NULL;
+	int selected = 0;
+	const char* preview = "MIDI options unavailable";
+	mtxCoreOptions.Lock();
+	for (const retro_core_option_v2_definition* it = SofiCoreOptionDefinitions; it && it->key; ++it)
+		if (!strcmp(it->key, "dosbox_pure_midi")) { option = it; break; }
+	if (option && option->values && option->values[0].value)
+	{
+		const char* active = GetSetting("dosbox_pure_midi", option->default_value);
+		for (int i = 0; option->values[i].value; ++i)
+			if (!strcmp(active ? active : option->default_value, option->values[i].value)) { selected = i; break; }
+		preview = SofiTranslate(option->values[selected].label ? option->values[selected].label : option->values[selected].value);
+	}
+	mtxCoreOptions.Unlock();
+
+	ImGui::PushID("MIDI Output");
+	if (ImGui::BeginTable("##Win3xAudioOption", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoSavedSettings))
+	{
+		ImGui::TableSetupColumn("Description", ImGuiTableColumnFlags_WidthStretch, 1.15f);
+		ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.85f);
+		ImGui::TableNextRow();
+		ImGui::TableSetColumnIndex(0);
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+		ImGui::TextWrapped("%s", SofiTranslate("MIDI Output"));
+		ImGui::PopStyleColor();
+		ImGui::TableSetColumnIndex(1);
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+		if (option && option->values && option->values[0].value)
+		{
+			if (ImGui::BeginCombo("##Value", preview))
+			{
+				for (int i = 0; option->values[i].value; ++i)
+				{
+					const char* itemLabel = SofiTranslate(option->values[i].label ? option->values[i].label : option->values[i].value);
+					const bool isSelected = (i == selected);
+					if (ImGui::Selectable(itemLabel, isSelected)) SofiVideoSetSetting("dosbox_pure_midi", option->values[i].value);
+					if (isSelected) ImGui::SetItemDefaultFocus();
+				}
+				ImGui::EndCombo();
+			}
+		}
+		else ImGui::TextDisabled("%s", SofiTranslate("MIDI options unavailable."));
+		ImGui::PopStyleVar();
+		ImGui::PopStyleColor(3);
+		ImGui::EndTable();
+	}
+	ImGui::PopID();
+}
+
 static void SofiCoreOptionCombo(const char* label, const char* key)
 {
 	const retro_core_option_v2_definition* option = NULL;
@@ -6824,7 +6924,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("AUDIO"));
 					static const char* latencyItems[] = { "10 ms", "15 ms", "20 ms", "25 ms", "30 ms", "35 ms", "40 ms", "45 ms", "50 ms", "55 ms", "60 ms", "65 ms", "70 ms", "75 ms", "80 ms", "85 ms", "90 ms", "95 ms", "100 ms" };
 					static const char* latencyValues[] = { "10", "15", "20", "25", "30", "35", "40", "45", "50", "55", "60", "65", "70", "75", "80", "85", "90", "95", "100" };
-					SofiVideoCombo("Audio Latency", "interface_audiolatency", latencyItems, latencyValues, IM_ARRAYSIZE(latencyItems), "25");
+					SofiWin3xAudioCombo("Audio Latency", "interface_audiolatency", latencyItems, latencyValues, IM_ARRAYSIZE(latencyItems), "25");
 					ImGui::TextDisabled(SofiText("Versión independiente: la frecuencia de muestreo queda fijada por la compilación; la latencia se puede configurar.", "Standalone build: sample rate is fixed by the build; latency is configurable."));
 
 					ImGui::Spacing();
@@ -6837,22 +6937,22 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"Port 0x280, IRQ 10, 8-Bit DMA 0, 16-bit DMA 6", "Port 0x280, IRQ 5, 8-Bit DMA 1, 16-bit DMA 5"
 					};
 					static const char* sbConfigValues[] = { "A220 I7 D1 H5", "A220 I5 D1 H5", "A240 I7 D1 H5", "A240 I7 D3 H7", "A240 I2 D3 H7", "A240 I5 D3 H5", "A240 I5 D1 H5", "A240 I10 D3 H7", "A280 I10 D0 H6", "A280 I5 D1 H5" };
-					SofiVideoCombo("SoundBlaster Settings", "dosbox_pure_sblaster_conf", sbConfigItems, sbConfigValues, IM_ARRAYSIZE(sbConfigItems), "A220 I7 D1 H5");
+					SofiWin3xAudioCombo("SoundBlaster Settings", "dosbox_pure_sblaster_conf", sbConfigItems, sbConfigValues, IM_ARRAYSIZE(sbConfigItems), "A220 I7 D1 H5");
 
 					ImGui::Spacing();
  					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("MIDI OUTPUT"));
-					SofiMidiCombo();
+					SofiWin3xMidiCombo();
 
 					static const char* volumeItems[] = { "5%", "10%", "15%", "20%", "25%", "30%", "35%", "40%", "45%", "50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "110%", "120%", "130%", "140%", "150%", "160%", "170%", "180%", "190%", "200%", "225%", "250%", "275%", "300%", "325%", "350%", "375%", "400%", "425%", "450%", "475%", "500%" };
 					static const char* volumeValues[] = { "0.05", "0.1", "0.15", "0.2", "0.25", "0.3", "0.35", "0.4", "0.45", "0.5", "0.55", "0.6", "0.65", "0.7", "0.75", "0.8", "0.85", "0.9", "0.95", "1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "2.0", "2.25", "2.5", "2.75", "3.0", "3.25", "3.5", "3.75", "4.0", "4.25", "4.5", "4.75", "5.0" };
 					ImGui::Spacing();
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("VOLUMEN"));
-					SofiVideoCombo("Sound Blaster", "dosbox_pure_volume_sb", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
-					SofiVideoCombo("MIDI Synthesizer", "dosbox_pure_volume_midi", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
-					SofiVideoCombo("Adlib", "dosbox_pure_volume_adlib", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
-					SofiVideoCombo("PC-Speaker", "dosbox_pure_volume_speaker", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
-					SofiVideoCombo("CD-ROM Audio", "dosbox_pure_volume_cdrom", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
-					SofiVideoCombo("Other Devices", "dosbox_pure_volume_other", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
+					SofiWin3xAudioCombo("Sound Blaster", "dosbox_pure_volume_sb", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
+					SofiWin3xAudioCombo("MIDI Synthesizer", "dosbox_pure_volume_midi", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
+					SofiWin3xAudioCombo("Adlib", "dosbox_pure_volume_adlib", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
+					SofiWin3xAudioCombo("PC-Speaker", "dosbox_pure_volume_speaker", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
+					SofiWin3xAudioCombo("CD-ROM Audio", "dosbox_pure_volume_cdrom", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
+					SofiWin3xAudioCombo("Other Devices", "dosbox_pure_volume_other", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
 
 					static const char* sbTypeItems[] = { "SoundBlaster 16 (default)", "SoundBlaster AWE32 / EMU8000", "SoundBlaster Pro 2", "SoundBlaster Pro", "SoundBlaster 2.0", "SoundBlaster 1.0", "GameBlaster", "none" };
 					static const char* sbTypeValues[] = { "sb16", "awe32", "sbpro2", "sbpro1", "sb2", "sb1", "gb", "none" };
@@ -6869,7 +6969,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					ImGui::Spacing();
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("AVANZADO"));
-					SofiVideoCombo("SoundBlaster Type (restart required)", "dosbox_pure_sblaster_type", sbTypeItems, sbTypeValues, IM_ARRAYSIZE(sbTypeItems), "sb16");
+					SofiWin3xAudioCombo("SoundBlaster Type (restart required)", "dosbox_pure_sblaster_type", sbTypeItems, sbTypeValues, IM_ARRAYSIZE(sbTypeItems), "sb16");
 					{
 						mtxCoreOptions.Lock();
 						const char* activeType = GetSetting("dosbox_pure_sblaster_type", "sb16");
@@ -6877,11 +6977,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						mtxCoreOptions.Unlock();
 						if (awe32Active) ImGui::TextDisabled(SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.", "Requires awe32.raw beside DOSBoxPure.exe."));
 					}
-					SofiVideoCombo("SoundBlaster Adlib/FM Mode", "dosbox_pure_sblaster_adlib_mode", fmModeItems, fmModeValues, IM_ARRAYSIZE(fmModeItems), "auto");
-					SofiVideoCombo("SoundBlaster Adlib Provider", "dosbox_pure_sblaster_adlib_emu", adlibProviderItems, adlibProviderValues, IM_ARRAYSIZE(adlibProviderItems), "default");
-					SofiVideoCombo("Enable Gravis Ultrasound (restart required)", "dosbox_pure_gus", gusItems, gusValues, IM_ARRAYSIZE(gusItems), "false");
-					SofiVideoCombo("Enable Tandy Sound Device (restart required)", "dosbox_pure_tandysound", tandyItems, tandyValues, IM_ARRAYSIZE(tandyItems), "auto");
-					SofiVideoCombo("Swap Stereo Channels", "dosbox_pure_swapstereo", stereoItems, stereoValues, IM_ARRAYSIZE(stereoItems), "false");
+					SofiWin3xAudioCombo("SoundBlaster Adlib/FM Mode", "dosbox_pure_sblaster_adlib_mode", fmModeItems, fmModeValues, IM_ARRAYSIZE(fmModeItems), "auto");
+					SofiWin3xAudioCombo("SoundBlaster Adlib Provider", "dosbox_pure_sblaster_adlib_emu", adlibProviderItems, adlibProviderValues, IM_ARRAYSIZE(adlibProviderItems), "default");
+					SofiWin3xAudioCombo("Enable Gravis Ultrasound (restart required)", "dosbox_pure_gus", gusItems, gusValues, IM_ARRAYSIZE(gusItems), "false");
+					SofiWin3xAudioCombo("Enable Tandy Sound Device (restart required)", "dosbox_pure_tandysound", tandyItems, tandyValues, IM_ARRAYSIZE(tandyItems), "auto");
+					SofiWin3xAudioCombo("Swap Stereo Channels", "dosbox_pure_swapstereo", stereoItems, stereoValues, IM_ARRAYSIZE(stereoItems), "false");
 
 
 						}
