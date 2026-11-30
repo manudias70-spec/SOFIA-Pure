@@ -7395,7 +7395,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (closeRequested)
 							SofiOSDPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiOSDOptions", ImVec2(ws.x - 14.0f, ws.y - 53.0f), false,
+						if (ImGui::BeginChild("##SofiOSDOptions", ImVec2(ws.x - 28.0f, ws.y - 53.0f), false,
 							ImGuiWindowFlags_AlwaysVerticalScrollbar))
 						{
 							ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
@@ -7724,7 +7724,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiCorePanelOpen = false;
 
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiCoreOptions", ImVec2(ws.x - 14.0f, ws.y - 53.0f), false,
+						if (ImGui::BeginChild("##SofiCoreOptions", ImVec2(ws.x - 28.0f, ws.y - 53.0f), false,
 							ImGuiWindowFlags_AlwaysVerticalScrollbar))
 						{
 					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
