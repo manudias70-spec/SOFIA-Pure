@@ -102,7 +102,7 @@ static bool ImGuiReady = false;
 static ImFont* SofiNavigationFont = NULL;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
-static int SofiSkinSelection;
+// SofiSkinSelection is declared with the UI scaling state above.
 static float SofiWin3xZoom = 1.0f;
 static float SofiUIScale = 1.0f;
 static int SofiUIOffsetX = 0;
