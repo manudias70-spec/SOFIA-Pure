@@ -102,7 +102,7 @@ static bool ImGuiReady = false;
 static ImFont* SofiNavigationFont = NULL;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
-// SofiSkinSelection is declared with the UI scaling state above.
+static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
 static float SofiWin3xZoom = 1.0f;
 static float SofiUIScale = 1.0f;
 static int SofiUIOffsetX = 0;
@@ -348,7 +348,7 @@ static void SofiLoadNavigationFont()
 #endif
 }
 
-static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
+// SofiSkinSelection is declared with the UI scaling state above.
 
 // CORE's Win3x title bar and frame are isolated from the shared skin window wrapper.
 static void SofiToggleCorePanel()
