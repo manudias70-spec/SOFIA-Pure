@@ -1975,6 +1975,92 @@ static void SofiDrawGlobalVideoGroup(int group)
 			SofiVideoCombo(def.label, def.key, def.items, def.values, def.count, def.defaultValue);
 }
 
+static const char* SofiWin3xVideoDescription(const char* key)
+{
+	const bool en = SofiIsEnglish();
+	if (!strcmp(key, "dosbox_pure_machine")) return en ? "The type of graphics chip that DOSBox will emulate." : "Tipo de chip gráfico que emulará DOSBox.";
+	if (!strcmp(key, "dosbox_pure_svga")) return en ? "The SVGA variation being emulated. Try changing it if you encounter graphical glitches." : "Variante SVGA que se emulará. Prueba a cambiarla si aparecen errores gráficos.";
+	if (!strcmp(key, "dosbox_pure_svgamem")) return en ? "The amount of memory available to the emulated SVGA card." : "Cantidad de memoria disponible para la tarjeta SVGA emulada.";
+	if (!strcmp(key, "dosbox_pure_cga")) return en ? "The CGA variation being emulated." : "Variante CGA que se emulará.";
+	if (!strcmp(key, "dosbox_pure_hercules")) return en ? "The color scheme for Hercules emulation." : "Esquema de color para la emulación Hercules.";
+	if (!strcmp(key, "dosbox_pure_voodoo")) return en ? "Enables games that support the 3Dfx Voodoo accelerator." : "Activa la compatibilidad con juegos que utilizan la aceleradora 3D Voodoo.";
+	if (!strcmp(key, "dosbox_pure_voodoo_perf")) return en ? "Options to adjust the behavior of 3Dfx emulation." : "Opciones para ajustar el comportamiento de la emulación 3dfx.";
+	if (!strcmp(key, "dosbox_pure_voodoo_scale")) return en ? "Increases the native resolution of the rendered image." : "Aumenta la resolución nativa de la imagen renderizada.";
+	if (!strcmp(key, "dosbox_pure_voodoo_gamma")) return en ? "Changes the brightness of rendered 3Dfx output." : "Cambia el brillo de la imagen 3dfx.";
+	if (!strcmp(key, "interface_scaling")) return en ? "Choose how to scale the game image to the window or fullscreen display." : "Elige cómo adaptar la imagen del juego a la ventana o pantalla completa.";
+	if (!strcmp(key, "interface_crtfilter")) return en ? "Enables the CRT filter effect on the displayed image." : "Activa el efecto de filtro CRT en la pantalla.";
+	if (!strcmp(key, "interface_crtscanline")) return en ? "Adjusts the intensity of CRT scanlines." : "Ajusta la intensidad de las líneas de escaneo CRT.";
+	if (!strcmp(key, "interface_crtblur")) return en ? "Adjusts blur and sharpness in the CRT filter." : "Ajusta el desenfoque y la nitidez del filtro CRT.";
+	if (!strcmp(key, "interface_crtmask")) return en ? "Adjusts the strength of the CRT phosphor mask." : "Ajusta la intensidad de la máscara de fósforo del filtro CRT.";
+	if (!strcmp(key, "interface_crtcurvature")) return en ? "Adjusts the curvature of the CRT image." : "Ajusta la curvatura de la imagen CRT.";
+	if (!strcmp(key, "interface_crtcorner")) return en ? "Adjusts the rounded corners of the CRT image." : "Ajusta el redondeo de las esquinas de la imagen CRT.";
+	if (!strcmp(key, "dosbox_pure_aspect_correction")) return en ? "Adjusts the aspect ratio to approximate a CRT display." : "Ajusta la relación de aspecto para aproximar la imagen de un monitor CRT.";
+	if (!strcmp(key, "dosbox_pure_overscan")) return en ? "Shows a border around the image. Some games use its color to convey information." : "Muestra un borde alrededor de la imagen. Algunos juegos utilizan su color para transmitir información.";
+	return "";
+}
+
+static void SofiDrawWin3xVideoCombo(const SofiVideoOptionDef& def)
+{
+	int selected = 0;
+	mtxCoreOptions.Lock();
+	const char* active = GetSetting(def.key, def.defaultValue);
+	for (int i = 0; i < def.count; ++i)
+		if (!strcmp(active ? active : def.defaultValue, def.values[i])) { selected = i; break; }
+	mtxCoreOptions.Unlock();
+
+	std::vector<const char*> translatedItems;
+	translatedItems.reserve(def.count);
+	for (int i = 0; i < def.count; ++i) translatedItems.push_back(SofiTranslate(def.items[i]));
+
+	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+	ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+	ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+	ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.91f, 0.94f, 0.98f, 1.0f));
+	ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.86f, 0.90f, 0.96f, 1.0f));
+	ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+	ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+	ImGui::PushID(def.key);
+	if (ImGui::BeginCombo("##Win3xVideoValue", translatedItems[selected]))
+	{
+		for (int i = 0; i < def.count; ++i)
+		{
+			const bool isSelected = (i == selected);
+			if (ImGui::Selectable(translatedItems[i], isSelected))
+				SofiVideoSetSetting(def.key, def.values[i]);
+			if (isSelected) ImGui::SetItemDefaultFocus();
+		}
+		ImGui::EndCombo();
+	}
+	ImGui::PopID();
+	ImGui::PopStyleVar();
+	ImGui::PopStyleColor(5);
+}
+
+static void SofiDrawWin3xVideoGroup(int group)
+{
+	const char* headings[] = { "ADAPTADORES DE VIDEO", "3DFX VOODOO", "PRESENTACIÓN DE IMAGEN" };
+	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+	ImGui::Text("%s", SofiTranslate(headings[group]));
+	ImGui::PopStyleColor();
+	if (ImGui::BeginTable("##Win3xVideoOptions", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoSavedSettings))
+	{
+		ImGui::TableSetupColumn("Description", ImGuiTableColumnFlags_WidthStretch, 1.15f);
+		ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.85f);
+		for (const SofiVideoOptionDef& def : SofiGetVideoOptionDefs())
+		{
+			if (def.group != group) continue;
+			ImGui::TableNextRow();
+			ImGui::TableSetColumnIndex(0);
+			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+			ImGui::TextWrapped("%s", SofiWin3xVideoDescription(def.key));
+			ImGui::PopStyleColor();
+			ImGui::TableSetColumnIndex(1);
+			SofiDrawWin3xVideoCombo(def);
+		}
+		ImGui::EndTable();
+	}
+}
+
 static void SofiCoreOptionCombo(const char* label, const char* key)
 {
 	const retro_core_option_v2_definition* option = NULL;
@@ -6986,13 +7072,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
 							ImGui::Separator();
-							SofiDrawGlobalVideoGroup(0);
+							SofiDrawWin3xVideoGroup(0);
 							ImGui::Spacing();
 							ImGui::Separator();
-							SofiDrawGlobalVideoGroup(1);
+							SofiDrawWin3xVideoGroup(1);
 							ImGui::Spacing();
 							ImGui::Separator();
-							SofiDrawGlobalVideoGroup(2);
+							SofiDrawWin3xVideoGroup(2);
 						}
 						ImGui::EndChild();
 					}
