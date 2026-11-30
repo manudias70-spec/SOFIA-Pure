@@ -7144,6 +7144,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						SofiWin3xDrawWindowChrome("SOFI Commander", "COMMANDER", SofiCommanderMaximized,
 							commanderMinimizeClicked, commanderRestoreClicked, commanderCloseClicked, false);
+						// Keep the title bar visually joined to Commander's white client area.
+						ImGui::GetWindowDrawList()->AddRectFilled(
+							ImVec2(windowPos.x + 7.2f, windowPos.y + 31.2f),
+							ImVec2(windowPos.x + windowSize.x - 7.2f, windowPos.y + 39.0f),
+							IM_COL32(255, 255, 255, 255));
 					}
 					else
 					{
