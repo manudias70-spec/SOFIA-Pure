@@ -373,7 +373,7 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 // Shared classic Windows 3.1 chrome for every SOFI Win3x window.
 // The caller owns each window's geometry and state; this helper only draws chrome and reports actions.
 static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool maximized,
-	bool& minimizeRequested, bool& maximizeRequested, bool& closeRequested)
+	bool& minimizeRequested, bool& maximizeRequested, bool& closeRequested, bool drawFrame = true)
 {
 	const ImVec2 p = ImGui::GetWindowPos();
 	const ImVec2 z = ImGui::GetWindowSize();
@@ -384,18 +384,24 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	const ImU32 white = IM_COL32(255,255,255,255);
 	const ImU32 blue = IM_COL32(0,0,128,255);
 
-	// One 7.2 px gray frame with the same integrated bevel as Program Manager.
-	d->AddRectFilled(p, end, gray);
-	d->AddRect(p, end, dark, 0.0f, 0, 1.0f);
-	d->AddRectFilled(ImVec2(p.x+1,p.y+1), ImVec2(end.x-1,p.y+2.2f), white);
-	d->AddRectFilled(ImVec2(p.x+1,p.y+1), ImVec2(p.x+2.2f,end.y-1), white);
-	d->AddRectFilled(ImVec2(p.x+1,end.y-2.2f), ImVec2(end.x-1,end.y-1), dark);
-	d->AddRectFilled(ImVec2(end.x-2.2f,p.y+1), ImVec2(end.x-1,end.y-1), dark);
-	d->AddRectFilled(ImVec2(p.x+2.4f,p.y+2.4f), ImVec2(end.x-2.4f,p.y+3.0f), IM_COL32(128,128,128,255));
-	d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f), ImVec2(end.x-2.4f,end.y-2.4f), IM_COL32(128,128,128,255));
-	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f), ImVec2(end.x-7.2f,end.y-7.2f), white);
-	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f), ImVec2(end.x-7.2f,p.y+31.2f), blue);
+	if (drawFrame)
+	{
+		// One 7.2 px gray frame with the same integrated bevel as Program Manager.
+		d->AddRectFilled(p, end, gray);
+		d->AddRect(p, end, dark, 0.0f, 0, 1.0f);
+		d->AddRectFilled(ImVec2(p.x+1,p.y+1), ImVec2(end.x-1,p.y+2.2f), white);
+		d->AddRectFilled(ImVec2(p.x+1,p.y+1), ImVec2(p.x+2.2f,end.y-1), white);
+		d->AddRectFilled(ImVec2(p.x+1,end.y-2.2f), ImVec2(end.x-1,end.y-1), dark);
+		d->AddRectFilled(ImVec2(end.x-2.2f,p.y+1), ImVec2(end.x-1,end.y-1), dark);
+		d->AddRectFilled(ImVec2(p.x+2.4f,p.y+2.4f), ImVec2(end.x-2.4f,p.y+3.0f), IM_COL32(128,128,128,255));
+		d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f), ImVec2(end.x-2.4f,end.y-2.4f), IM_COL32(128,128,128,255));
+		d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f), ImVec2(end.x-7.2f,end.y-7.2f), white);
 
+
+
+	}
+
+	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f), ImVec2(end.x-7.2f,p.y+31.2f), blue);
 	const ImVec2 titleSize = ImGui::CalcTextSize(title);
 	d->AddText(ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+9.2f), white, title);
 
@@ -639,6 +645,7 @@ static bool SofiBeginNeonCommanderWindow(const char* name, ImGuiWindowFlags flag
 	// The style is popped immediately so Commander's original interior remains untouched.
 	if (SofiSkinSelection == 3)
 	{
+		flags |= ImGuiWindowFlags_NoTitleBar;
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
 		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 5.0f));
@@ -7133,84 +7140,93 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiCommanderRestorePos = windowPos;
 					}
 
-					// Compact title-bar controls, aligned to the right like SOFI Space.
-					const float titleBarHeight = ImGui::GetFontSize() + 20.0f;
-					const float buttonSize = 22.0f;
-					const float buttonY = windowPos.y + (titleBarHeight - buttonSize) * 0.5f;
-					const float closeRight = windowPos.x + windowSize.x - 4.0f;
-					const ImVec2 closeMin(closeRight - buttonSize, buttonY);
-					const ImVec2 closeMax(closeRight, buttonY + buttonSize);
-					const ImVec2 restoreMin(closeRight - buttonSize * 2.0f - 2.0f, buttonY);
-					const ImVec2 restoreMax(closeRight - buttonSize - 2.0f, buttonY + buttonSize);
-					const ImVec2 minimizeMin(closeRight - buttonSize * 3.0f - 4.0f, buttonY);
-					const ImVec2 minimizeMax(closeRight - buttonSize * 2.0f - 4.0f, buttonY + buttonSize);
-					ImDrawList* titleDraw = ImGui::GetWindowDrawList();
-					titleDraw->PushClipRect(windowPos, ImVec2(windowPos.x + windowSize.x, windowPos.y + titleBarHeight), false);
-					const bool minimizeHovered = ImGui::IsMouseHoveringRect(minimizeMin, minimizeMax, false);
-					const bool restoreHovered = ImGui::IsMouseHoveringRect(restoreMin, restoreMax, false);
-					const bool closeHovered = ImGui::IsMouseHoveringRect(closeMin, closeMax, false);
-					const float minCx = (minimizeMin.x + minimizeMax.x) * 0.5f;
-					const float minCy = (minimizeMin.y + minimizeMax.y) * 0.5f;
-					const float restoreCx = (restoreMin.x + restoreMax.x) * 0.5f;
-					const float restoreCy = (restoreMin.y + restoreMax.y) * 0.5f;
-					const float closeCx = (closeMin.x + closeMax.x) * 0.5f;
-					const float closeCy = (closeMin.y + closeMax.y) * 0.5f;
 					if (SofiSkinSelection == 3)
 					{
-						const ImU32 face = IM_COL32(192, 192, 192, 255);
-						const ImU32 light = IM_COL32(255, 255, 255, 255);
-						const ImU32 shadow = IM_COL32(64, 64, 64, 255);
-						const ImU32 ink = IM_COL32(0, 0, 0, 255);
-					auto drawClassicButton = [&](const ImVec2& a, const ImVec2& b, bool pressed)
-						{
-							titleDraw->AddRectFilled(a, b, face);
-							const ImU32 top = pressed ? shadow : light;
-							const ImU32 bottom = pressed ? light : shadow;
-							titleDraw->AddLine(a, ImVec2(b.x, a.y), top, 1.0f);
-							titleDraw->AddLine(a, ImVec2(a.x, b.y), top, 1.0f);
-							titleDraw->AddLine(ImVec2(a.x, b.y), b, bottom, 1.0f);
-							titleDraw->AddLine(ImVec2(b.x, a.y), b, bottom, 1.0f);
-						};
-						drawClassicButton(minimizeMin, minimizeMax, minimizeHovered && ImGui::IsMouseDown(ImGuiMouseButton_Left));
-						drawClassicButton(restoreMin, restoreMax, restoreHovered && ImGui::IsMouseDown(ImGuiMouseButton_Left));
-						drawClassicButton(closeMin, closeMax, closeHovered && ImGui::IsMouseDown(ImGuiMouseButton_Left));
-						titleDraw->AddLine(ImVec2(minCx - 5.0f, minCy + 4.0f), ImVec2(minCx + 5.0f, minCy + 4.0f), ink, 2.0f);
-						if (SofiCommanderMaximized)
-						{
-							titleDraw->AddRect(ImVec2(restoreCx - 3.0f, restoreCy - 5.0f), ImVec2(restoreCx + 5.0f, restoreCy + 3.0f), ink, 0.0f, 0, 1.0f);
-							titleDraw->AddRect(ImVec2(restoreCx - 5.0f, restoreCy - 3.0f), ImVec2(restoreCx + 3.0f, restoreCy + 5.0f), ink, 0.0f, 0, 1.0f);
-						}
-						else
-							titleDraw->AddRect(ImVec2(restoreCx - 4.0f, restoreCy - 4.0f), ImVec2(restoreCx + 4.0f, restoreCy + 4.0f), ink, 0.0f, 0, 1.0f);
-						titleDraw->AddLine(ImVec2(closeCx - 4.0f, closeCy - 4.0f), ImVec2(closeCx + 4.0f, closeCy + 4.0f), ink, 1.5f);
-						titleDraw->AddLine(ImVec2(closeCx + 4.0f, closeCy - 4.0f), ImVec2(closeCx - 4.0f, closeCy + 4.0f), ink, 1.5f);
+						SofiWin3xDrawWindowChrome("SOFI Commander", "COMMANDER", SofiCommanderMaximized,
+							commanderMinimizeClicked, commanderRestoreClicked, commanderCloseClicked, false);
 					}
 					else
 					{
-						titleDraw->AddRectFilled(minimizeMin, minimizeMax,
-							minimizeHovered ? IM_COL32(25, 115, 160, 255) : IM_COL32(18, 48, 72, 230), 4.0f);
-						titleDraw->AddRectFilled(restoreMin, restoreMax,
-							restoreHovered ? IM_COL32(25, 115, 160, 255) : IM_COL32(18, 48, 72, 230), 4.0f);
-						titleDraw->AddRectFilled(closeMin, closeMax,
-							closeHovered ? IM_COL32(205, 38, 55, 255) : IM_COL32(110, 35, 48, 230), 4.0f);
-						titleDraw->AddLine(ImVec2(minCx - 5.0f, minCy + 3.0f), ImVec2(minCx + 5.0f, minCy + 3.0f), IM_COL32(235, 248, 255, 255), 2.0f);
-						if (SofiCommanderMaximized)
+						const float titleBarHeight = ImGui::GetFontSize() + 20.0f;
+						const float buttonSize = 22.0f;
+						const float buttonY = windowPos.y + (titleBarHeight - buttonSize) * 0.5f;
+						const float closeRight = windowPos.x + windowSize.x - 4.0f;
+						const ImVec2 closeMin(closeRight - buttonSize, buttonY);
+						const ImVec2 closeMax(closeRight, buttonY + buttonSize);
+						const ImVec2 restoreMin(closeRight - buttonSize * 2.0f - 2.0f, buttonY);
+						const ImVec2 restoreMax(closeRight - buttonSize - 2.0f, buttonY + buttonSize);
+						const ImVec2 minimizeMin(closeRight - buttonSize * 3.0f - 4.0f, buttonY);
+						const ImVec2 minimizeMax(closeRight - buttonSize * 2.0f - 4.0f, buttonY + buttonSize);
+						ImDrawList* titleDraw = ImGui::GetWindowDrawList();
+						titleDraw->PushClipRect(windowPos, ImVec2(windowPos.x + windowSize.x, windowPos.y + titleBarHeight), false);
+						const bool minimizeHovered = ImGui::IsMouseHoveringRect(minimizeMin, minimizeMax, false);
+						const bool restoreHovered = ImGui::IsMouseHoveringRect(restoreMin, restoreMax, false);
+						const bool closeHovered = ImGui::IsMouseHoveringRect(closeMin, closeMax, false);
+						const float minCx = (minimizeMin.x + minimizeMax.x) * 0.5f;
+						const float minCy = (minimizeMin.y + minimizeMax.y) * 0.5f;
+						const float restoreCx = (restoreMin.x + restoreMax.x) * 0.5f;
+						const float restoreCy = (restoreMin.y + restoreMax.y) * 0.5f;
+						const float closeCx = (closeMin.x + closeMax.x) * 0.5f;
+						const float closeCy = (closeMin.y + closeMax.y) * 0.5f;
+						if (SofiSkinSelection == 3)
 						{
-							titleDraw->AddRect(ImVec2(restoreCx - 3.0f, restoreCy - 5.0f), ImVec2(restoreCx + 5.0f, restoreCy + 3.0f), IM_COL32(235, 248, 255, 255), 0.0f, 0, 1.6f);
-							titleDraw->AddRect(ImVec2(restoreCx - 5.0f, restoreCy - 3.0f), ImVec2(restoreCx + 3.0f, restoreCy + 5.0f), IM_COL32(235, 248, 255, 255), 0.0f, 0, 1.6f);
+							const ImU32 face = IM_COL32(192, 192, 192, 255);
+							const ImU32 light = IM_COL32(255, 255, 255, 255);
+							const ImU32 shadow = IM_COL32(64, 64, 64, 255);
+							const ImU32 ink = IM_COL32(0, 0, 0, 255);
+						auto drawClassicButton = [&](const ImVec2& a, const ImVec2& b, bool pressed)
+							{
+								titleDraw->AddRectFilled(a, b, face);
+								const ImU32 top = pressed ? shadow : light;
+								const ImU32 bottom = pressed ? light : shadow;
+								titleDraw->AddLine(a, ImVec2(b.x, a.y), top, 1.0f);
+								titleDraw->AddLine(a, ImVec2(a.x, b.y), top, 1.0f);
+								titleDraw->AddLine(ImVec2(a.x, b.y), b, bottom, 1.0f);
+								titleDraw->AddLine(ImVec2(b.x, a.y), b, bottom, 1.0f);
+							};
+							drawClassicButton(minimizeMin, minimizeMax, minimizeHovered && ImGui::IsMouseDown(ImGuiMouseButton_Left));
+							drawClassicButton(restoreMin, restoreMax, restoreHovered && ImGui::IsMouseDown(ImGuiMouseButton_Left));
+							drawClassicButton(closeMin, closeMax, closeHovered && ImGui::IsMouseDown(ImGuiMouseButton_Left));
+							titleDraw->AddLine(ImVec2(minCx - 5.0f, minCy + 4.0f), ImVec2(minCx + 5.0f, minCy + 4.0f), ink, 2.0f);
+							if (SofiCommanderMaximized)
+							{
+								titleDraw->AddRect(ImVec2(restoreCx - 3.0f, restoreCy - 5.0f), ImVec2(restoreCx + 5.0f, restoreCy + 3.0f), ink, 0.0f, 0, 1.0f);
+								titleDraw->AddRect(ImVec2(restoreCx - 5.0f, restoreCy - 3.0f), ImVec2(restoreCx + 3.0f, restoreCy + 5.0f), ink, 0.0f, 0, 1.0f);
+							}
+							else
+								titleDraw->AddRect(ImVec2(restoreCx - 4.0f, restoreCy - 4.0f), ImVec2(restoreCx + 4.0f, restoreCy + 4.0f), ink, 0.0f, 0, 1.0f);
+							titleDraw->AddLine(ImVec2(closeCx - 4.0f, closeCy - 4.0f), ImVec2(closeCx + 4.0f, closeCy + 4.0f), ink, 1.5f);
+							titleDraw->AddLine(ImVec2(closeCx + 4.0f, closeCy - 4.0f), ImVec2(closeCx - 4.0f, closeCy + 4.0f), ink, 1.5f);
 						}
 						else
-							titleDraw->AddRect(ImVec2(restoreCx - 4.5f, restoreCy - 4.5f), ImVec2(restoreCx + 4.5f, restoreCy + 4.5f), IM_COL32(235, 248, 255, 255), 0.0f, 0, 1.8f);
-						titleDraw->AddLine(ImVec2(closeCx - 4.5f, closeCy - 4.5f), ImVec2(closeCx + 4.5f, closeCy + 4.5f), IM_COL32(255, 245, 245, 255), 2.0f);
-						titleDraw->AddLine(ImVec2(closeCx + 4.5f, closeCy - 4.5f), ImVec2(closeCx - 4.5f, closeCy + 4.5f), IM_COL32(255, 245, 245, 255), 2.0f);
+						{
+							titleDraw->AddRectFilled(minimizeMin, minimizeMax,
+								minimizeHovered ? IM_COL32(25, 115, 160, 255) : IM_COL32(18, 48, 72, 230), 4.0f);
+							titleDraw->AddRectFilled(restoreMin, restoreMax,
+								restoreHovered ? IM_COL32(25, 115, 160, 255) : IM_COL32(18, 48, 72, 230), 4.0f);
+							titleDraw->AddRectFilled(closeMin, closeMax,
+								closeHovered ? IM_COL32(205, 38, 55, 255) : IM_COL32(110, 35, 48, 230), 4.0f);
+							titleDraw->AddLine(ImVec2(minCx - 5.0f, minCy + 3.0f), ImVec2(minCx + 5.0f, minCy + 3.0f), IM_COL32(235, 248, 255, 255), 2.0f);
+							if (SofiCommanderMaximized)
+							{
+								titleDraw->AddRect(ImVec2(restoreCx - 3.0f, restoreCy - 5.0f), ImVec2(restoreCx + 5.0f, restoreCy + 3.0f), IM_COL32(235, 248, 255, 255), 0.0f, 0, 1.6f);
+								titleDraw->AddRect(ImVec2(restoreCx - 5.0f, restoreCy - 3.0f), ImVec2(restoreCx + 3.0f, restoreCy + 5.0f), IM_COL32(235, 248, 255, 255), 0.0f, 0, 1.6f);
+							}
+							else
+								titleDraw->AddRect(ImVec2(restoreCx - 4.5f, restoreCy - 4.5f), ImVec2(restoreCx + 4.5f, restoreCy + 4.5f), IM_COL32(235, 248, 255, 255), 0.0f, 0, 1.8f);
+							titleDraw->AddLine(ImVec2(closeCx - 4.5f, closeCy - 4.5f), ImVec2(closeCx + 4.5f, closeCy + 4.5f), IM_COL32(255, 245, 245, 255), 2.0f);
+							titleDraw->AddLine(ImVec2(closeCx + 4.5f, closeCy - 4.5f), ImVec2(closeCx - 4.5f, closeCy + 4.5f), IM_COL32(255, 245, 245, 255), 2.0f);
+						}
+						commanderMinimizeClicked = minimizeHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+						commanderRestoreClicked = restoreHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+						commanderCloseClicked = closeHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
+						titleDraw->PopClipRect();
 					}
-					commanderMinimizeClicked = minimizeHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
-					commanderRestoreClicked = restoreHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
-					commanderCloseClicked = closeHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left);
-					titleDraw->PopClipRect();
 
 					if (commanderVisible)
 					{
+						if (SofiSkinSelection == 3)
+							ImGui::SetCursorScreenPos(ImVec2(windowPos.x + 8.0f, windowPos.y + 39.0f));
 						const ImVec2 imageSize = ImGui::GetContentRegionAvail();
 						if (imageSize.x > 0.0f && imageSize.y > 0.0f)
 						{
