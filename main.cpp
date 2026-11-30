@@ -103,6 +103,48 @@ static ZL_Shader shdrCore, shdrOSD;
 static bool ImGuiReady = false;
 static ImFont* SofiNavigationFont = NULL;
 static ImFont* SofiWin3xSystemFont = NULL;
+static int SofiWin3xFontChoice = 0; // 0 = original Windows 3.1 System, 1 = Rajdhani alternative
+static float SofiWin3xGeneralFontSize = 16.0f;
+static float SofiWin3xTitleFontSize = 16.0f;
+static float SofiWin3xToolbarFontSize = 14.0f;
+static float SofiWin3xIconFontSize = 12.0f;
+static float SofiWin3xGroupFontSize = 12.0f;
+static bool SofiWin3xFontPanelOpen = false;
+static bool SofiWin3xFontSettingsLoaded = false;
+
+static void SofiWin3xLoadFontSettings()
+{
+	if (SofiWin3xFontSettingsLoaded) return;
+	ZL_String choice = ZL_Application::SettingsGet("win3x_font_choice");
+	ZL_String general = ZL_Application::SettingsGet("win3x_font_general_size");
+	ZL_String title = ZL_Application::SettingsGet("win3x_font_title_size");
+	ZL_String toolbar = ZL_Application::SettingsGet("win3x_font_toolbar_size");
+	ZL_String icon = ZL_Application::SettingsGet("win3x_font_icon_size");
+	ZL_String group = ZL_Application::SettingsGet("win3x_font_group_size");
+	if (choice.c_str()[0]) SofiWin3xFontChoice = atoi(choice.c_str()) == 1 ? 1 : 0;
+	if (general.c_str()[0]) SofiWin3xGeneralFontSize = (float)atof(general.c_str());
+	if (title.c_str()[0]) SofiWin3xTitleFontSize = (float)atof(title.c_str());
+	if (toolbar.c_str()[0]) SofiWin3xToolbarFontSize = (float)atof(toolbar.c_str());
+	if (icon.c_str()[0]) SofiWin3xIconFontSize = (float)atof(icon.c_str());
+	if (group.c_str()[0]) SofiWin3xGroupFontSize = (float)atof(group.c_str());
+	SofiWin3xGeneralFontSize = ImClamp(SofiWin3xGeneralFontSize, 10.0f, 24.0f);
+	SofiWin3xTitleFontSize = ImClamp(SofiWin3xTitleFontSize, 10.0f, 24.0f);
+	SofiWin3xToolbarFontSize = ImClamp(SofiWin3xToolbarFontSize, 10.0f, 24.0f);
+	SofiWin3xIconFontSize = ImClamp(SofiWin3xIconFontSize, 10.0f, 24.0f);
+	SofiWin3xGroupFontSize = ImClamp(SofiWin3xGroupFontSize, 10.0f, 24.0f);
+	SofiWin3xFontSettingsLoaded = true;
+}
+
+static void SofiWin3xSaveFontSettings()
+{
+	ZL_Application::SettingsSet("win3x_font_choice", std::to_string(SofiWin3xFontChoice).c_str());
+	ZL_Application::SettingsSet("win3x_font_general_size", std::to_string(SofiWin3xGeneralFontSize).c_str());
+	ZL_Application::SettingsSet("win3x_font_title_size", std::to_string(SofiWin3xTitleFontSize).c_str());
+	ZL_Application::SettingsSet("win3x_font_toolbar_size", std::to_string(SofiWin3xToolbarFontSize).c_str());
+	ZL_Application::SettingsSet("win3x_font_icon_size", std::to_string(SofiWin3xIconFontSize).c_str());
+	ZL_Application::SettingsSet("win3x_font_group_size", std::to_string(SofiWin3xGroupFontSize).c_str());
+	DirtySettings();
+}
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
@@ -673,10 +715,9 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	}
 
 	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f), ImVec2(end.x-7.2f,p.y+31.2f), blue);
-	// Win3x title captions use a distinct, slightly larger System-font presentation.
-	// Keep the original raster glyph design; only the title context uses 18 px.
+	// The Win3x font panel controls this category independently.
 	ImFont* titleFont = ImGui::GetFont();
-	const float titleFontSize = 16.0f;
+	const float titleFontSize = SofiWin3xTitleFontSize;
 	const ImVec2 titleSize = titleFont->CalcTextSizeA(titleFontSize, FLT_MAX, 0.0f, title);
 	d->AddText(titleFont, titleFontSize,
 		ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+8.2f), white, title);
@@ -5431,9 +5472,13 @@ static struct sDOSBoxPure : public ZL_Application
 				const ImVec2 logicalPos = SofiMapPointerToLogical((float)PointerLockPos.x, (float)(ZLHEIGHT - PointerLockPos.y));
 				io.AddMousePosEvent(logicalPos.x, logicalPos.y);
 			}
+			SofiWin3xLoadFontSettings();
+			const ImFont* selectedWin3xFont = (SofiWin3xFontChoice == 1 && SofiNavigationFont) ? SofiNavigationFont : SofiWin3xSystemFont;
+			io.FontGlobalScale = (SofiSkinSelection == 3 && selectedWin3xFont)
+				? (SofiWin3xGeneralFontSize / selectedWin3xFont->FontSize) : 1.0f;
 			ImGui::NewFrame();
-			const bool win3xFontPushed = (SofiSkinSelection == 3 && SofiWin3xSystemFont != NULL);
-			if (win3xFontPushed) ImGui::PushFont(SofiWin3xSystemFont);
+			const bool win3xFontPushed = (SofiSkinSelection == 3 && selectedWin3xFont != NULL);
+			if (win3xFontPushed) ImGui::PushFont((ImFont*)selectedWin3xFont);
 			// Exactly one software cursor owner: SOFI outside Commander, Pure inside it.
 			io.MouseDrawCursor = SofiUIVisible && !SofiCommanderCaptured;
 
@@ -6787,7 +6832,7 @@ else if (SofiSkinSelection != 3)
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f),ImVec2(end.x-7.2f,p.y+31.2f),blue);
 						const char* title="Program Manager";
 						ImFont* titleFont=ImGui::GetFont();
-						const float titleFontSize=16.0f;
+						const float titleFontSize=SofiWin3xTitleFontSize;
 						const ImVec2 ts=titleFont->CalcTextSizeA(titleFontSize,FLT_MAX,0.0f,title);
 						d->AddText(titleFont,titleFontSize,ImVec2(p.x+(z.x-ts.x)*.5f,p.y+8.2f),white,title);
 						// Left system-menu button, exclusive to the Win3x Program Manager.
@@ -6830,10 +6875,15 @@ else if (SofiSkinSelection != 3)
 						ImGui::PopStyleVar(3);
 						// White classic menu strip below the title bar.
 						const ImU32 menuText=IM_COL32(0,0,0,255);
-						d->AddText(ImVec2(p.x+15,p.y+36),menuText,"File");
-						d->AddText(ImVec2(p.x+63,p.y+36),menuText,"Options");
-						d->AddText(ImVec2(p.x+133,p.y+36),menuText,"Window");
-						d->AddText(ImVec2(p.x+203,p.y+36),menuText,"Help");
+						ImFont* menuFont = ImGui::GetFont();
+						d->AddText(menuFont,SofiWin3xToolbarFontSize,ImVec2(p.x+15,p.y+36),menuText,"File");
+						d->AddText(menuFont,SofiWin3xToolbarFontSize,ImVec2(p.x+63,p.y+36),menuText,"Options");
+						d->AddText(menuFont,SofiWin3xToolbarFontSize,ImVec2(p.x+133,p.y+36),menuText,"Window");
+						d->AddText(menuFont,SofiWin3xToolbarFontSize,ImVec2(p.x+203,p.y+36),menuText,"Help");
+						d->AddText(menuFont,SofiWin3xToolbarFontSize,ImVec2(p.x+260,p.y+36),menuText,"FUENTES");
+						ImGui::SetCursorScreenPos(ImVec2(p.x+255,p.y+33));
+						ImGui::InvisibleButton("##Win3xOpenFontPanel",ImVec2(64.0f,22.0f));
+						if (ImGui::IsItemClicked()) SofiWin3xFontPanelOpen = true;
 						const ImVec2 mn(end.x-58,p.y+7), mx(end.x-31,p.y+7);
 						ImGui::SetCursorScreenPos(mn); ImGui::InvisibleButton("##Win3xMin",ImVec2(24,20)); bool doMin=ImGui::IsItemClicked();
 						ImGui::SetCursorScreenPos(mx); ImGui::InvisibleButton("##Win3xMax",ImVec2(24,20)); bool doMax=ImGui::IsItemClicked();
@@ -6893,8 +6943,9 @@ else if (SofiSkinSelection != 3)
 								d->AddRect(ImVec2(mx,my), ImVec2(mx+7.0f,my+6.0f), iconDark);
 								d->AddRectFilled(ImVec2(mx+1.0f,my+1.0f), ImVec2(mx+6.0f,my+2.5f), mini % 2 ? IM_COL32(0,0,128,255) : IM_COL32(0,128,0,255));
 							}
-							const ImVec2 labelSize = ImGui::CalcTextSize(groupNames[group]);
-							d->AddText(ImVec2(iconPos.x + (58.0f-labelSize.x)*0.5f, iconPos.y+39.0f), IM_COL32(0,0,0,255), groupNames[group]);
+							ImFont* groupFont = ImGui::GetFont();
+							const ImVec2 labelSize = groupFont->CalcTextSizeA(SofiWin3xGroupFontSize, FLT_MAX, 0.0f, groupNames[group]);
+							d->AddText(groupFont,SofiWin3xGroupFontSize,ImVec2(iconPos.x + (58.0f-labelSize.x)*0.5f, iconPos.y+39.0f),IM_COL32(0,0,0,255),groupNames[group]);
 						}
 
 
@@ -7021,10 +7072,11 @@ else if (SofiSkinSelection != 3)
 										DirtySettings(); SofiWin3xMainIconDragged[icon]=false;
 									}
 									SofiWin3xDrawMainProgramIcon(mainGroupDrawList,icon,ImVec2(iconPos.x+22.0f,iconPos.y+3.0f));
-									const ImVec2 labelSize=ImGui::CalcTextSize(mainIconNames[icon]);
+									ImFont* iconLabelFont=ImGui::GetFont();
+									const ImVec2 labelSize=iconLabelFont->CalcTextSizeA(SofiWin3xIconFontSize,FLT_MAX,0.0f,mainIconNames[icon]);
 									const ImVec2 labelPos(iconPos.x+(76.0f-labelSize.x)*0.5f,iconPos.y+57.0f);
 									if(SofiWin3xMainIconSelected==icon) mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x-3,labelPos.y-1),ImVec2(labelPos.x+labelSize.x+3,labelPos.y+labelSize.y+1),mainSelectionBlue);
-									mainGroupDrawList->AddText(labelPos,SofiWin3xMainIconSelected==icon?mainSelectedText:IM_COL32(0,0,0,255),mainIconNames[icon]);
+									mainGroupDrawList->AddText(iconLabelFont,SofiWin3xIconFontSize,labelPos,SofiWin3xMainIconSelected==icon?mainSelectedText:IM_COL32(0,0,0,255),mainIconNames[icon]);
 									if(hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										switch(icon)
@@ -7055,6 +7107,61 @@ else if (SofiSkinSelection != 3)
 						ImGui::PopStyleVar(3);
 					}
 				}
+			}
+
+			// Win3x-only typography control panel. All values persist independently from other skins.
+			if (SofiSkinSelection == 3 && SofiUIVisible && SofiWin3xFontPanelOpen)
+			{
+				ImGui::SetNextWindowSize(ImVec2(390.0f, 0.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowPos(ImVec2(420.0f, 180.0f), ImGuiCond_FirstUseEver);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+				if (ImGui::Begin("FUENTES", &SofiWin3xFontPanelOpen, ImGuiWindowFlags_NoCollapse))
+				{
+					ImGui::TextUnformatted("FUENTE GENERAL");
+					const char* fontChoices[] = { "System (Windows 3.1)", "Rajdhani (alternativa)" };
+					int previousChoice = SofiWin3xFontChoice;
+					if (SofiNavigationFont == NULL) ImGui::BeginDisabled();
+					if (ImGui::Combo("Familia tipográfica", &SofiWin3xFontChoice, fontChoices, 2))
+						SofiWin3xSaveFontSettings();
+					if (SofiNavigationFont == NULL) ImGui::EndDisabled();
+					if (previousChoice != SofiWin3xFontChoice && SofiNavigationFont == NULL)
+						SofiWin3xFontChoice = 0;
+					ImGui::Separator();
+					ImGui::TextUnformatted("TAMAÑOS POR SECCIÓN");
+					bool changed = false;
+					changed |= ImGui::SliderFloat("Texto general y controles", &SofiWin3xGeneralFontSize, 10.0f, 24.0f, "%.0f px");
+					changed |= ImGui::SliderFloat("Títulos de ventanas", &SofiWin3xTitleFontSize, 10.0f, 24.0f, "%.0f px");
+					changed |= ImGui::SliderFloat("Menús y barras", &SofiWin3xToolbarFontSize, 10.0f, 24.0f, "%.0f px");
+					changed |= ImGui::SliderFloat("Nombres de iconos", &SofiWin3xIconFontSize, 10.0f, 24.0f, "%.0f px");
+					changed |= ImGui::SliderFloat("Nombres de grupos", &SofiWin3xGroupFontSize, 10.0f, 24.0f, "%.0f px");
+					if (changed) SofiWin3xSaveFontSettings();
+					ImGui::Separator();
+					ImGui::TextUnformatted("VISTA PREVIA");
+					ImGui::Text("Título: Program Manager");
+					ImGui::Text("Menú: Archivo  Opciones  Ventana");
+					ImGui::Text("Iconos: Control Panel  Audio  Video");
+					ImGui::Text("Grupos: MAIN  GAMES  INFO");
+					if (ImGui::Button("RESTABLECER", ImVec2(130.0f, 0.0f)))
+					{
+						SofiWin3xFontChoice = 0;
+						SofiWin3xGeneralFontSize = 16.0f;
+						SofiWin3xTitleFontSize = 16.0f;
+						SofiWin3xToolbarFontSize = 14.0f;
+						SofiWin3xIconFontSize = 12.0f;
+						SofiWin3xGroupFontSize = 12.0f;
+						SofiWin3xSaveFontSettings();
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(5);
+				ImGui::PopStyleVar(3);
 			}
 
 			// Neon Blue quick actions: centered under the HUB and in the free space above the taskbar.
