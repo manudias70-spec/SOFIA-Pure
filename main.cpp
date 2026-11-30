@@ -102,6 +102,8 @@ static bool ImGuiReady = false;
 static ImFont* SofiNavigationFont = NULL;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
+static int SofiSkinSelection;
+static float SofiWin3xZoom = 1.0f;
 static float SofiUIScale = 1.0f;
 static int SofiUIOffsetX = 0;
 static int SofiUIOffsetY = 0;
@@ -118,6 +120,8 @@ static void SofiUpdateUIScaling(ImGuiIO& io)
 	const float scaleY = (float)displayHeight / SOFI_UI_REFERENCE_HEIGHT;
 	SofiUIScale = (scaleX < scaleY ? scaleX : scaleY);
 	if (SofiUIScale <= 0.0f) SofiUIScale = 1.0f;
+	// The Win3x zoom enlarges only the ImGui/OpenGL skin layer. The game framebuffer is untouched.
+	if (SofiSkinSelection == 3) SofiUIScale *= SofiWin3xZoom;
 
 	const int scaledWidth = (int)(SOFI_UI_REFERENCE_WIDTH * SofiUIScale);
 	const int scaledHeight = (int)(SOFI_UI_REFERENCE_HEIGHT * SofiUIScale);
@@ -4975,6 +4979,13 @@ static struct sDOSBoxPure : public ZL_Application
 		SofiConfigFilePath.assign(basePath.c_str()).append(".cfg");
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
 		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : 0));
+		ZL_String savedWin3xZoom = ZL_Application::SettingsGet("sofi_win3x_zoom");
+		if (savedWin3xZoom.c_str()[0])
+		{
+			SofiWin3xZoom = (float)atof(savedWin3xZoom.c_str());
+			if (SofiWin3xZoom < 1.0f) SofiWin3xZoom = 1.0f;
+			if (SofiWin3xZoom > 1.5f) SofiWin3xZoom = 1.5f;
+		}
 		SofiLoadBackgroundForSkin(SofiSkinSelection, true);
 		SofiLauncherExePath.assign(ZL_Application::SettingsGet("interface_launcher_exe"));
 					SofiLauncherSetupPath.assign(ZL_Application::SettingsGet("interface_launcher_setup"));
@@ -8073,6 +8084,42 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				if (ImGui::Button(SofiTranslate("VOLVER A SOFI UI"), ImVec2(138.0f, 32.0f)))
 					SofiUIVisible = true;
 				ImGui::End();
+			}
+
+			// Win3x-only zoom control, anchored to the visible bottom edge even when the desktop is cropped.
+			if (SofiSkinSelection == 3 && SofiUIVisible)
+			{
+				const float visibleBottom = ((float)ZLHEIGHT - (float)SofiUIOffsetY) / SofiUIScale;
+				const float visibleCenterX = ((float)ZLWIDTH * 0.5f - (float)SofiUIOffsetX) / SofiUIScale;
+				ImGui::SetNextWindowPos(ImVec2(visibleCenterX, visibleBottom - 12.0f), ImGuiCond_Always, ImVec2(0.5f, 1.0f));
+				ImGui::SetNextWindowSize(ImVec2(380.0f, 48.0f), ImGuiCond_Always);
+				ImGui::SetNextWindowBgAlpha(0.94f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 7.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192, 192, 192, 245));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64, 64, 64, 255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
+				if (ImGui::Begin("##SofiWin3xZoomControl", NULL,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+					ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav))
+				{
+					ImGui::AlignTextToFramePadding();
+					ImGui::TextUnformatted("ZOOM");
+					ImGui::SameLine(58.0f);
+					ImGui::SetNextItemWidth(250.0f);
+					if (ImGui::SliderFloat("##SofiWin3xZoom", &SofiWin3xZoom, 1.0f, 1.5f, "%.0f%%", ImGuiSliderFlags_AlwaysClamp))
+					{
+						char zoomValue[16];
+						snprintf(zoomValue, sizeof(zoomValue), "%.3f", (double)SofiWin3xZoom);
+						ZL_Application::SettingsSet("sofi_win3x_zoom", zoomValue);
+						DirtySettings();
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(3);
+				ImGui::PopStyleVar(3);
 			}
 
 			ImGui::Render();
