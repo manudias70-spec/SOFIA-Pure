@@ -197,10 +197,10 @@ static bool SofiWin3xVideoGeometryInitialized = false;
 static ImVec2 SofiWin3xVideoRestorePos(0.0f, 0.0f);
 static ImVec2 SofiWin3xVideoRestoreSize(560.0f, 680.0f);
 static bool SofiWin3xMainIconPositionsLoaded = false;
-// Three centered columns with two rows, using the wider MAIN workspace.
+// Compact classic Program Manager grid: three columns and two rows.
 static ImVec2 SofiWin3xMainIconOffsets[6] = {
-	ImVec2(30.0f,0.0f), ImVec2(240.0f,0.0f), ImVec2(450.0f,0.0f),
-	ImVec2(30.0f,112.0f), ImVec2(240.0f,112.0f), ImVec2(450.0f,112.0f)
+	ImVec2(0.0f,0.0f), ImVec2(104.0f,0.0f), ImVec2(208.0f,0.0f),
+	ImVec2(0.0f,112.0f), ImVec2(104.0f,112.0f), ImVec2(208.0f,112.0f)
 };
 static bool SofiWin3xMainIconDragged[6] = { false, false, false, false, false, false };
 static int SofiWin3xMainIconSelected = -1;
@@ -6487,12 +6487,18 @@ else if (SofiSkinSelection != 3)
 						ZL_String savedY=ZL_Application::SettingsGet(keyY.c_str());
 						if(savedX.c_str()[0] && savedY.c_str()[0])
 						{
-							const float oldDefaultX = (float)(icon % 3) * 104.0f;
-						const float oldDefaultY = (float)(icon / 3) * 112.0f;
-						const float savedOffsetX = (float)atof(savedX.c_str());
+							const float savedOffsetX = (float)atof(savedX.c_str());
 						const float savedOffsetY = (float)atof(savedY.c_str());
-						// Migrate only untouched defaults; preserve every user-customized icon position.
-						if(fabsf(savedOffsetX-oldDefaultX)>0.5f || fabsf(savedOffsetY-oldDefaultY)>0.5f)
+						const float compactDefaultX = (float)(icon % 3) * 104.0f;
+						const float compactDefaultY = (float)(icon / 3) * 112.0f;
+						const float previousWideDefaultX = icon % 3 == 0 ? 30.0f : (icon % 3 == 1 ? 240.0f : 450.0f);
+						const float previousWideDefaultY = (float)(icon / 3) * 112.0f;
+						const bool wasCompactDefault =
+							fabsf(savedOffsetX-compactDefaultX)<=0.5f && fabsf(savedOffsetY-compactDefaultY)<=0.5f;
+						const bool wasPreviousWideDefault =
+							fabsf(savedOffsetX-previousWideDefaultX)<=0.5f && fabsf(savedOffsetY-previousWideDefaultY)<=0.5f;
+						// Migrate either untouched default layout; preserve every user-customized position.
+						if(!wasCompactDefault && !wasPreviousWideDefault)
 							SofiWin3xMainIconOffsets[icon]=ImVec2(savedOffsetX,savedOffsetY);
 					}
 					}
