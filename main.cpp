@@ -197,9 +197,10 @@ static bool SofiWin3xVideoGeometryInitialized = false;
 static ImVec2 SofiWin3xVideoRestorePos(0.0f, 0.0f);
 static ImVec2 SofiWin3xVideoRestoreSize(560.0f, 680.0f);
 static bool SofiWin3xMainIconPositionsLoaded = false;
+// Three centered columns with two rows, using the wider MAIN workspace.
 static ImVec2 SofiWin3xMainIconOffsets[6] = {
-	ImVec2(0.0f,0.0f), ImVec2(104.0f,0.0f), ImVec2(208.0f,0.0f),
-	ImVec2(0.0f,112.0f), ImVec2(104.0f,112.0f), ImVec2(208.0f,112.0f)
+	ImVec2(30.0f,0.0f), ImVec2(240.0f,0.0f), ImVec2(450.0f,0.0f),
+	ImVec2(30.0f,112.0f), ImVec2(240.0f,112.0f), ImVec2(450.0f,112.0f)
 };
 static bool SofiWin3xMainIconDragged[6] = { false, false, false, false, false, false };
 static int SofiWin3xMainIconSelected = -1;
@@ -6484,7 +6485,16 @@ else if (SofiSkinSelection != 3)
 						const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
 						ZL_String savedX=ZL_Application::SettingsGet(keyX.c_str());
 						ZL_String savedY=ZL_Application::SettingsGet(keyY.c_str());
-						if(savedX.c_str()[0] && savedY.c_str()[0]) SofiWin3xMainIconOffsets[icon]=ImVec2((float)atof(savedX.c_str()),(float)atof(savedY.c_str()));
+						if(savedX.c_str()[0] && savedY.c_str()[0])
+						{
+							const float oldDefaultX = (float)(icon % 3) * 104.0f;
+						const float oldDefaultY = (float)(icon / 3) * 112.0f;
+						const float savedOffsetX = (float)atof(savedX.c_str());
+						const float savedOffsetY = (float)atof(savedY.c_str());
+						// Migrate only untouched defaults; preserve every user-customized icon position.
+						if(fabsf(savedOffsetX-oldDefaultX)>0.5f || fabsf(savedOffsetY-oldDefaultY)>0.5f)
+							SofiWin3xMainIconOffsets[icon]=ImVec2(savedOffsetX,savedOffsetY);
+					}
 					}
 					SofiWin3xMainIconPositionsLoaded=true;
 				}
