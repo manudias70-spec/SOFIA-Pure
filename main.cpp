@@ -2042,6 +2042,7 @@ static void SofiDrawWin3xVideoGroup(int group)
 	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
 	ImGui::Text("%s", SofiTranslate(headings[group]));
 	ImGui::PopStyleColor();
+	ImGui::PushID(group);
 	if (ImGui::BeginTable("##Win3xVideoOptions", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoSavedSettings))
 	{
 		ImGui::TableSetupColumn("Description", ImGuiTableColumnFlags_WidthStretch, 1.15f);
@@ -2059,6 +2060,7 @@ static void SofiDrawWin3xVideoGroup(int group)
 		}
 		ImGui::EndTable();
 	}
+	ImGui::PopID();
 }
 
 static void SofiCoreOptionCombo(const char* label, const char* key)
