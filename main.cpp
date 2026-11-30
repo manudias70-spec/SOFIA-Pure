@@ -413,7 +413,7 @@ static void SofiLoadWin3xSystemFont()
 	char executablePath[MAX_PATH] = {};
 	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
 	if (pathLength == 0 || pathLength >= MAX_PATH) return;
-	char* directoryEnd = strrchr(executablePath, '\\\\');
+	char* directoryEnd = strrchr(executablePath, '\\');
 	char* forwardSlash = strrchr(executablePath, '/');
 	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
 	if (!directoryEnd) return;
@@ -556,7 +556,6 @@ static void SofiLoadWin3xSystemFont()
 	{
 		const ImFontAtlasCustomRect* rect = atlas->GetCustomRectByIndex(glyph.rectIndex);
 		if (!rect || rect->X + glyph.width > atlasWidth || rect->Y + glyph.height > atlasHeight) continue;
-		const unsigned int strips = ((unsigned int)glyph.width + 7) / 8;
 		for (int y = 0; y < glyph.height; ++y)
 		{
 			for (int x = 0; x < glyph.width; ++x)
@@ -582,7 +581,7 @@ static void SofiLoadNavigationFont()
 	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
 	if (pathLength > 0 && pathLength < MAX_PATH)
 	{
-		char* directoryEnd = strrchr(executablePath, '\\\\');
+		char* directoryEnd = strrchr(executablePath, '\\');
 		char* forwardSlash = strrchr(executablePath, '/');
 		if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
 		if (directoryEnd)
