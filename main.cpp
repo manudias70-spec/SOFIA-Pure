@@ -101,6 +101,7 @@ static ZL_Mutex mtxCoreOptions;
 static ZL_Font fntOSD;
 static ZL_Shader shdrCore, shdrOSD;
 static bool ImGuiReady = false;
+static inline void DirtySettings();
 static ImFont* SofiNavigationFont = NULL;
 static ImFont* SofiWin3xSystemFont = NULL;
 static int SofiWin3xFontChoice = 0; // 0 = original Windows 3.1 System, 1 = Rajdhani alternative
