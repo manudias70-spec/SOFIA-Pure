@@ -673,8 +673,13 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	}
 
 	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f), ImVec2(end.x-7.2f,p.y+31.2f), blue);
-	const ImVec2 titleSize = ImGui::CalcTextSize(title);
-	d->AddText(ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+9.2f), white, title);
+	// Win3x title captions use a distinct, slightly larger System-font presentation.
+	// Keep the original raster glyph design; only the title context uses 18 px.
+	const ImFont* titleFont = ImGui::GetFont();
+	const float titleFontSize = 18.0f;
+	const ImVec2 titleSize = titleFont->CalcTextSizeA(titleFontSize, FLT_MAX, 0.0f, title);
+	d->AddText(titleFont, titleFontSize,
+		ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+8.2f), white, title);
 
 	ImGui::PushID(id);
 	const ImVec2 sysMin(p.x+8.0f,p.y+7.2f), sysMax(p.x+28.0f,p.y+27.2f);
@@ -6780,8 +6785,11 @@ else if (SofiSkinSelection != 3)
 						d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f),ImVec2(end.x-2.4f,end.y-2.4f),IM_COL32(128,128,128,255));
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f),ImVec2(end.x-7.2f,end.y-7.2f),white);
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f),ImVec2(end.x-7.2f,p.y+31.2f),blue);
-						const char* title="Program Manager"; ImVec2 ts=ImGui::CalcTextSize(title);
-						d->AddText(ImVec2(p.x+(z.x-ts.x)*.5f,p.y+9.2f),white,title);
+						const char* title="Program Manager";
+						const ImFont* titleFont=ImGui::GetFont();
+						const float titleFontSize=18.0f;
+						const ImVec2 ts=titleFont->CalcTextSizeA(titleFontSize,FLT_MAX,0.0f,title);
+						d->AddText(titleFont,titleFontSize,ImVec2(p.x+(z.x-ts.x)*.5f,p.y+8.2f),white,title);
 						// Left system-menu button, exclusive to the Win3x Program Manager.
 						const ImVec2 sysMin(p.x+8,p.y+7.2f), sysMax(p.x+28,p.y+27.2f);
 						ImGui::SetCursorScreenPos(sysMin);
