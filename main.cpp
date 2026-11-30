@@ -2165,6 +2165,61 @@ static void SofiWin3xMidiCombo()
 	ImGui::PopID();
 }
 
+static void SofiWin3xCoreOptionCombo(const char* label, const char* key)
+{
+	const retro_core_option_v2_definition* option = NULL;
+	int selected = 0;
+	const char* preview = "Options unavailable";
+	mtxCoreOptions.Lock();
+	for (const retro_core_option_v2_definition* it = SofiCoreOptionDefinitions; it && it->key; ++it)
+		if (!strcmp(it->key, key)) { option = it; break; }
+	if (option && option->values && option->values[0].value)
+	{
+		const char* active = GetSetting(key, option->default_value);
+		for (int i = 0; option->values[i].value; ++i)
+			if (!strcmp(active ? active : option->default_value, option->values[i].value)) { selected = i; break; }
+		preview = SofiTranslate(option->values[selected].label ? option->values[selected].label : option->values[selected].value);
+	}
+	mtxCoreOptions.Unlock();
+
+	ImGui::PushID(key);
+	if (ImGui::BeginTable("##Win3xInputOption", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoSavedSettings))
+	{
+		ImGui::TableSetupColumn("Description", ImGuiTableColumnFlags_WidthStretch, 1.15f);
+		ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.85f);
+		ImGui::TableNextRow();
+		ImGui::TableSetColumnIndex(0);
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+		ImGui::TextWrapped("%s", SofiTranslate(label));
+		ImGui::PopStyleColor();
+		ImGui::TableSetColumnIndex(1);
+		ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+		ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+		ImGui::SetNextItemWidth(-FLT_MIN);
+		if (option && option->values && option->values[0].value)
+		{
+			if (ImGui::BeginCombo("##Value", preview))
+			{
+				for (int i = 0; option->values[i].value; ++i)
+				{
+					const char* itemLabel = SofiTranslate(option->values[i].label ? option->values[i].label : option->values[i].value);
+					const bool isSelected = (i == selected);
+					if (ImGui::Selectable(itemLabel, isSelected)) SofiVideoSetSetting(key, option->values[i].value);
+					if (isSelected) ImGui::SetItemDefaultFocus();
+				}
+				ImGui::EndCombo();
+			}
+		}
+		else ImGui::TextDisabled("%s", SofiTranslate("unavailable"));
+		ImGui::PopStyleVar();
+		ImGui::PopStyleColor(3);
+		ImGui::EndTable();
+	}
+	ImGui::PopID();
+}
+
 static void SofiCoreOptionCombo(const char* label, const char* key)
 {
 	const retro_core_option_v2_definition* option = NULL;
@@ -7382,17 +7437,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				auto drawInputControls = [&]()
 				{
 
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("MOUSE"));
-					SofiCoreOptionCombo("Mouse Input Mode", "dosbox_pure_mouse_input");
-					SofiCoreOptionCombo("Mouse Sensitivity", "dosbox_pure_mouse_speed_factor");
-					SofiCoreOptionCombo("Horizontal Mouse Sensitivity", "dosbox_pure_mouse_speed_factor_x");
+					ImGui::Text("%s", SofiTranslate("MOUSE"));
+					SofiWin3xCoreOptionCombo("Mouse Input Mode", "dosbox_pure_mouse_input");
+					SofiWin3xCoreOptionCombo("Mouse Sensitivity", "dosbox_pure_mouse_speed_factor");
+					SofiWin3xCoreOptionCombo("Horizontal Mouse Sensitivity", "dosbox_pure_mouse_speed_factor_x");
 
 					ImGui::Spacing();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("GENERAL INPUT"));
-					SofiCoreOptionCombo("Automatic Game Pad Mappings", "dosbox_pure_auto_mapping");
-					SofiCoreOptionCombo("Keyboard Layout", "dosbox_pure_keyboard_layout");
-					SofiCoreOptionCombo("Joystick Analog Deadzone", "dosbox_pure_joystick_analog_deadzone");
-					SofiCoreOptionCombo("Enable Joystick Timed Intervals", "dosbox_pure_joystick_timed");
+					ImGui::Text("%s", SofiTranslate("GENERAL INPUT"));
+					SofiWin3xCoreOptionCombo("Automatic Game Pad Mappings", "dosbox_pure_auto_mapping");
+					SofiWin3xCoreOptionCombo("Keyboard Layout", "dosbox_pure_keyboard_layout");
+					SofiWin3xCoreOptionCombo("Joystick Analog Deadzone", "dosbox_pure_joystick_analog_deadzone");
+					SofiWin3xCoreOptionCombo("Enable Joystick Timed Intervals", "dosbox_pure_joystick_timed");
 
 					// Legacy INPUT MAPPING UI hidden: native DOSBox Pure OSD remains the L3 mapping entry point.
 					// Keep the existing mapping implementation intact; this change only suppresses its presentation.
@@ -7400,7 +7455,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 					ImGui::Spacing();
 					ImGui::Separator();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("INPUT MAPPING"));
+					ImGui::Text("%s", SofiTranslate("INPUT MAPPING"));
 					static int inputMappingPort = 0;
 					static const char* inputPortItems[] = { "Port 1", "Port 2", "Port 3", "Port 4" };
 					ImGui::SetNextItemWidth(180.0f);
