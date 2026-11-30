@@ -29,6 +29,7 @@
 
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 #include <windows.h>
+#pragma comment(lib, "gdi32.lib")
 #include <commdlg.h>
 #if defined(_MSC_VER)
 #include <intrin.h>
@@ -100,6 +101,7 @@ static ZL_Font fntOSD;
 static ZL_Shader shdrCore, shdrOSD;
 static bool ImGuiReady = false;
 static ImFont* SofiNavigationFont = NULL;
+static ImFont* SofiWin3xSystemFont = NULL;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
@@ -395,6 +397,138 @@ static void SofiDrawNavigationButtonBorder(ImU32 color)
 	ImGui::GetWindowDrawList()->AddRect(buttonMin, buttonMax, color, 10.0f, 0, 1.0f);
 }
 
+static void SofiLoadWin3xSystemFont()
+{
+#if defined(_WIN32)
+	char executablePath[MAX_PATH] = {};
+	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
+	if (pathLength == 0 || pathLength >= MAX_PATH) return;
+	char* directoryEnd = strrchr(executablePath, '\\');
+	char* forwardSlash = strrchr(executablePath, '/');
+	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
+	if (!directoryEnd) return;
+	*(directoryEnd + 1) = '\0';
+
+	std::string fontPath = std::string(executablePath) + "VGASYS.FON";
+	float fontPixelSize = 16.0f;
+	if (!AddFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL))
+	{
+		fontPath = std::string(executablePath) + "8514SYS.FON";
+		fontPixelSize = 20.0f;
+		if (!AddFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL)) return;
+	}
+	HDC dc = CreateCompatibleDC(NULL);
+	if (!dc)
+	{
+		RemoveFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL);
+		return;
+	}
+	HFONT gdiFont = CreateFontA(-(int)fontPixelSize, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY,
+		DEFAULT_PITCH | FF_DONTCARE, "System");
+	if (!gdiFont)
+	{
+		DeleteDC(dc);
+		RemoveFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL);
+		return;
+	}
+	HGDIOBJ previousFont = SelectObject(dc, gdiFont);
+	TEXTMETRICA textMetrics = {};
+	if (!GetTextMetricsA(dc, &textMetrics) || textMetrics.tmHeight <= 0 || textMetrics.tmHeight > 32)
+	{
+		SelectObject(dc, previousFont);
+		DeleteObject(gdiFont);
+		DeleteDC(dc);
+		RemoveFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL);
+		return;
+	}
+
+	struct SofiWin3xGlyphBitmap
+	{
+		int rectIndex;
+		int width;
+		int height;
+		int stride;
+		std::vector<unsigned char> bitmap;
+	};
+	std::vector<SofiWin3xGlyphBitmap> glyphs;
+	ImFontConfig fontConfig;
+	fontConfig.SizePixels = fontPixelSize;
+	fontConfig.OversampleH = 1;
+	fontConfig.OversampleV = 1;
+	fontConfig.PixelSnapH = true;
+	ImFont* font = ImGui::GetIO().Fonts->AddFontDefault(&fontConfig);
+	if (font)
+	{
+		MAT2 transform = {};
+		transform.eM11.value = 1;
+		transform.eM22.value = 1;
+		for (unsigned int codepoint = 32; codepoint <= 255; ++codepoint)
+		{
+			GLYPHMETRICS metrics = {};
+			const DWORD byteCount = GetGlyphOutlineW(dc, (WCHAR)codepoint, GGO_BITMAP,
+				&metrics, 0, NULL, &transform);
+			if (byteCount == GDI_ERROR) continue;
+
+			SofiWin3xGlyphBitmap glyph;
+			glyph.width = (int)metrics.gmBlackBoxX;
+			glyph.height = (int)metrics.gmBlackBoxY;
+			glyph.stride = ((glyph.width + 31) / 32) * 4;
+			if (glyph.width > 0 && glyph.height > 0 && byteCount > 0)
+			{
+				glyph.bitmap.resize(byteCount);
+				if (GetGlyphOutlineW(dc, (WCHAR)codepoint, GGO_BITMAP, &metrics,
+					byteCount, glyph.bitmap.data(), &transform) == GDI_ERROR)
+					continue;
+			}
+			else
+			{
+				glyph.width = 1;
+				glyph.height = 1;
+				glyph.stride = 4;
+				glyph.bitmap.assign(4, 0);
+			}
+
+			glyph.rectIndex = ImGui::GetIO().Fonts->AddCustomRectFontGlyph(font,
+				(ImWchar)codepoint, glyph.width, glyph.height,
+				(float)metrics.gmCellIncX,
+				ImVec2((float)metrics.gmptGlyphOrigin.x, (float)-metrics.gmptGlyphOrigin.y));
+			if (glyph.rectIndex >= 0) glyphs.push_back(glyph);
+		}
+
+		if (!glyphs.empty() && ImGui::GetIO().Fonts->Build())
+		{
+			unsigned char* atlasPixels = NULL;
+			int atlasWidth = 0, atlasHeight = 0;
+			ImGui::GetIO().Fonts->GetTexDataAsAlpha8(&atlasPixels, &atlasWidth, &atlasHeight);
+			if (atlasPixels)
+			{
+				for (const SofiWin3xGlyphBitmap& glyph : glyphs)
+				{
+					const ImFontAtlasCustomRect* rect = ImGui::GetIO().Fonts->GetCustomRectByIndex(glyph.rectIndex);
+					if (!rect || rect->X + glyph.width > atlasWidth || rect->Y + glyph.height > atlasHeight) continue;
+					for (int y = 0; y < glyph.height; ++y)
+					{
+						for (int x = 0; x < glyph.width; ++x)
+						{
+							const unsigned char bits = glyph.bitmap[(size_t)y * glyph.stride + (x >> 3)];
+							const bool set = (bits & (0x80 >> (x & 7))) != 0;
+							atlasPixels[(size_t)(rect->Y + y) * atlasWidth + rect->X + x] = set ? 255 : 0;
+						}
+					}
+				}
+				SofiWin3xSystemFont = font;
+			}
+		}
+	}
+
+	SelectObject(dc, previousFont);
+	DeleteObject(gdiFont);
+	DeleteDC(dc);
+	RemoveFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL);
+#endif
+}
+
 static void SofiLoadNavigationFont()
 {
 #if defined(_WIN32)
@@ -409,6 +543,7 @@ static void SofiLoadNavigationFont()
 	const std::string fontPath = std::string(executablePath) + "Rajdhani-SemiBold.ttf";
 	SofiNavigationFont = ImGui::GetIO().Fonts->AddFontFromFileTTF(fontPath.c_str(), 20.0f);
 #endif
+	SofiLoadWin3xSystemFont();
 }
 
 // SofiSkinSelection is declared with the UI scaling state above.
@@ -5243,6 +5378,8 @@ static struct sDOSBoxPure : public ZL_Application
 				io.AddMousePosEvent(logicalPos.x, logicalPos.y);
 			}
 			ImGui::NewFrame();
+			const bool win3xFontPushed = (SofiSkinSelection == 3 && SofiWin3xSystemFont != NULL);
+			if (win3xFontPushed) ImGui::PushFont(SofiWin3xSystemFont);
 			// Exactly one software cursor owner: SOFI outside Commander, Pure inside it.
 			io.MouseDrawCursor = SofiUIVisible && !SofiCommanderCaptured;
 
@@ -8332,6 +8469,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(3);
 			}
 
+			if (win3xFontPushed) ImGui::PopFont();
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 		}

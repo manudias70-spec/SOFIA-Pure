@@ -95,6 +95,8 @@ jobs:
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
+        Copy-Item -LiteralPath "main/VGASYS.FON" -Destination "main/dist/VGASYS.FON"
+        Copy-Item -LiteralPath "main/8514SYS.FON" -Destination "main/dist/8514SYS.FON"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
     - uses: actions/upload-artifact@main
       with:
@@ -178,6 +180,8 @@ jobs:
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
+        Copy-Item -LiteralPath "main/VGASYS.FON" -Destination "main/dist/VGASYS.FON"
+        Copy-Item -LiteralPath "main/8514SYS.FON" -Destination "main/dist/8514SYS.FON"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
     - uses: actions/upload-artifact@main
       with:
