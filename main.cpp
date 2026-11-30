@@ -635,7 +635,25 @@ static bool SofiBeginNeonCommanderWindow(const char* name, ImGuiWindowFlags flag
 {
 	if (SofiSkinSelection == 1) return ImGui::Begin(name, NULL, flags);
 
-	// Style only Commander's outer frame and title bar; pop before its interior is drawn.
+	// SOFI Win3x: classic square outer frame and navy title bar.
+	// The style is popped immediately so Commander's original interior remains untouched.
+	if (SofiSkinSelection == 3)
+	{
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 5.0f));
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255, 255, 255, 255));
+		ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64, 64, 64, 255));
+		ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(0, 0, 128, 255));
+		ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0, 0, 128, 255));
+		ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, IM_COL32(128, 128, 128, 255));
+		const bool visible = ImGui::Begin(name, NULL, flags);
+		ImGui::PopStyleColor(5);
+		ImGui::PopStyleVar(3);
+		return visible;
+	}
+
+	// Existing Neon treatment for the other skins.
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 14.0f);
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 2.0f);
 	ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 5.0f));
