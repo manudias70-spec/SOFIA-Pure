@@ -204,10 +204,61 @@ static ImVec2 SofiWin3xMainIconOffsets[6] = {
 static bool SofiWin3xMainIconDragged[6] = { false, false, false, false, false, false };
 static int SofiWin3xMainIconSelected = -1;
 
-// Main SOFI settings panels are mutually exclusive. Explorer is intentionally independent.
+// Main SOFI panels remain mutually exclusive in legacy skins. Win3x opens
+// independent windows and cascades each panel the first time it is opened.
 static void SofiToggleMainPanel(bool& panelOpen)
 {
 	const bool shouldOpen = !panelOpen;
+	if (SofiSkinSelection == 3)
+	{
+		panelOpen = shouldOpen;
+		if (!shouldOpen) return;
+
+		const int openCount = (SofiVideoPanelOpen ? 1 : 0) + (SofiAudioPanelOpen ? 1 : 0) +
+			(SofiOSDPanelOpen ? 1 : 0) + (SofiInputPanelOpen ? 1 : 0) + (SofiCorePanelOpen ? 1 : 0);
+		const ImVec2 display = ImGui::GetIO().DisplaySize;
+		const float offset = (float)(openCount - 1) * 32.0f;
+		const ImVec2 cascadePos((display.x - 560.0f) * 0.5f + offset,
+			(display.y - 680.0f) * 0.5f + offset);
+
+		if (&panelOpen == &SofiVideoPanelOpen && !SofiWin3xVideoGeometryInitialized)
+		{
+			SofiWin3xVideoRestorePos = cascadePos;
+			SofiWin3xVideoRestoreSize = ImVec2(560.0f, 680.0f);
+			SofiWin3xVideoGeometryInitialized = true;
+			SofiWin3xVideoApplyGeometry = true;
+		}
+		else if (&panelOpen == &SofiAudioPanelOpen && !SofiWin3xAudioGeometryInitialized)
+		{
+			SofiWin3xAudioRestorePos = cascadePos;
+			SofiWin3xAudioRestoreSize = ImVec2(560.0f, 680.0f);
+			SofiWin3xAudioGeometryInitialized = true;
+			SofiWin3xAudioApplyGeometry = true;
+		}
+		else if (&panelOpen == &SofiOSDPanelOpen && !SofiWin3xOSDGeometryInitialized)
+		{
+			SofiWin3xOSDRestorePos = cascadePos;
+			SofiWin3xOSDRestoreSize = ImVec2(560.0f, 680.0f);
+			SofiWin3xOSDGeometryInitialized = true;
+			SofiWin3xOSDApplyGeometry = true;
+		}
+		else if (&panelOpen == &SofiInputPanelOpen && !SofiWin3xInputGeometryInitialized)
+		{
+			SofiWin3xInputRestorePos = cascadePos;
+			SofiWin3xInputRestoreSize = ImVec2(560.0f, 680.0f);
+			SofiWin3xInputGeometryInitialized = true;
+			SofiWin3xInputApplyGeometry = true;
+		}
+		else if (&panelOpen == &SofiCorePanelOpen && !SofiWin3xCoreGeometryInitialized)
+		{
+			SofiWin3xCoreRestorePos = cascadePos;
+			SofiWin3xCoreRestoreSize = ImVec2(560.0f, 680.0f);
+			SofiWin3xCoreGeometryInitialized = true;
+			SofiWin3xCoreApplyGeometry = true;
+		}
+		return;
+	}
+
 	SofiVideoPanelOpen = false;
 	SofiAudioPanelOpen = false;
 	SofiOSDPanelOpen = false;
