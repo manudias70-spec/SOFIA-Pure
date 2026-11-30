@@ -172,6 +172,11 @@ static bool SofiWin3xCoreApplyGeometry = false;
 static bool SofiWin3xCoreGeometryInitialized = false;
 static ImVec2 SofiWin3xCoreRestorePos(0.0f, 0.0f);
 static ImVec2 SofiWin3xCoreRestoreSize(560.0f, 680.0f);
+static bool SofiWin3xVideoMaximized = false;
+static bool SofiWin3xVideoApplyGeometry = false;
+static bool SofiWin3xVideoGeometryInitialized = false;
+static ImVec2 SofiWin3xVideoRestorePos(0.0f, 0.0f);
+static ImVec2 SofiWin3xVideoRestoreSize(560.0f, 680.0f);
 static bool SofiWin3xMainIconPositionsLoaded = false;
 static ImVec2 SofiWin3xMainIconOffsets[6] = {
 	ImVec2(0.0f,0.0f), ImVec2(104.0f,0.0f), ImVec2(208.0f,0.0f),
@@ -6727,33 +6732,134 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// through the same settings path used by the Libretro environment callbacks.
 			if (SofiVideoPanelOpen)
 			{
-				if (SofiSkinSelection != 1)
-					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
-				else
-					ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
-				ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
-				if (SofiBeginNeonWindow("SOFI VIDEO", &SofiVideoPanelOpen,
-					ImGuiWindowFlags_NoCollapse))
+				if (SofiSkinSelection == 3)
 				{
-					SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
-					ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
-					ImGui::Separator();
-					ImGui::BeginChild("##SofiVideoOptions", ImVec2(0.0f, 0.0f), false,
-						ImGuiWindowFlags_AlwaysVerticalScrollbar);
-
-					SofiDrawGlobalVideoGroup(0);
-
-					ImGui::Spacing();
-					SofiDrawGlobalVideoGroup(1);
-
-					ImGui::Spacing();
-					SofiDrawGlobalVideoGroup(2);
-
-					ImGui::EndChild();
+					const ImVec2 display = ImGui::GetIO().DisplaySize;
+					if (!SofiWin3xVideoGeometryInitialized)
+					{
+						SofiWin3xVideoRestorePos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+						SofiWin3xVideoRestoreSize = ImVec2(560.0f, 680.0f);
+						ImGui::SetNextWindowPos(SofiWin3xVideoRestorePos, ImGuiCond_Always);
+						ImGui::SetNextWindowSize(SofiWin3xVideoRestoreSize, ImGuiCond_Always);
+						SofiWin3xVideoGeometryInitialized = true;
+					}
+					if (SofiWin3xVideoMaximized)
+					{
+						ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - 8.0f), ImGuiCond_Always);
+					}
+					else if (SofiWin3xVideoApplyGeometry)
+					{
+						ImGui::SetNextWindowPos(SofiWin3xVideoRestorePos, ImGuiCond_Always);
+						ImGui::SetNextWindowSize(SofiWin3xVideoRestoreSize, ImGuiCond_Always);
+						SofiWin3xVideoApplyGeometry = false;
+					}
+					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 240.0f), ImVec2(FLT_MAX, FLT_MAX));
+					ImGuiWindowFlags videoFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+					if (SofiWin3xVideoMaximized)
+						videoFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f);
+					// Match CORE's classic Windows 3.x palette, scoped only to VIDEO.
+					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255, 255, 255, 255));
+					ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255, 255, 255, 255));
+					ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
+					ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96, 96, 96, 255));
+					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(128, 128, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255, 255, 255, 255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224, 224, 224, 255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224, 224, 224, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
+					ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224, 224, 224, 255));
+					ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128, 128, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128, 128, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0, 0, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128, 128, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160, 160, 160, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96, 96, 96, 255));
+					if (ImGui::Begin("##Win3xVideoPanel", NULL, videoFlags))
+					{
+						const ImVec2 wp = ImGui::GetWindowPos();
+						const ImVec2 ws = ImGui::GetWindowSize();
+						if (!SofiWin3xVideoMaximized)
+						{
+							SofiWin3xVideoRestorePos = wp;
+							SofiWin3xVideoRestoreSize = ws;
+						}
+						bool minimizeRequested = false;
+						bool maximizeRequested = false;
+						bool closeRequested = false;
+						SofiWin3xDrawWindowChrome("SOFI VIDEO", "VIDEO", SofiWin3xVideoMaximized,
+							minimizeRequested, maximizeRequested, closeRequested);
+						if (minimizeRequested)
+							SofiVideoPanelOpen = false;
+						if (maximizeRequested)
+						{
+							if (!SofiWin3xVideoMaximized)
+							{
+								SofiWin3xVideoRestorePos = wp;
+								SofiWin3xVideoRestoreSize = ws;
+							}
+							SofiWin3xVideoMaximized = !SofiWin3xVideoMaximized;
+							SofiWin3xVideoApplyGeometry = true;
+						}
+						if (closeRequested)
+							SofiVideoPanelOpen = false;
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
+						if (ImGui::BeginChild("##SofiVideoOptions", ImVec2(ws.x - 14.0f, ws.y - 53.0f), false,
+							ImGuiWindowFlags_AlwaysVerticalScrollbar))
+						{
+							ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
+							ImGui::Separator();
+							SofiDrawGlobalVideoGroup(0);
+							ImGui::Spacing();
+							ImGui::Separator();
+							SofiDrawGlobalVideoGroup(1);
+							ImGui::Spacing();
+							ImGui::Separator();
+							SofiDrawGlobalVideoGroup(2);
+						}
+						ImGui::EndChild();
+					}
+					ImGui::End();
+					ImGui::PopStyleColor(23);
+					ImGui::PopStyleVar(4);
 				}
-				ImGui::End();
+				else
+				{
+					if (SofiSkinSelection != 1)
+						ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
+					else
+						ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
+					ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
+					if (SofiBeginNeonWindow("SOFI VIDEO", &SofiVideoPanelOpen,
+						ImGuiWindowFlags_NoCollapse))
+					{
+						SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
+						ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
+						ImGui::Separator();
+						ImGui::BeginChild("##SofiVideoOptions", ImVec2(0.0f, 0.0f), false,
+							ImGuiWindowFlags_AlwaysVerticalScrollbar);
+						SofiDrawGlobalVideoGroup(0);
+						ImGui::Spacing();
+						SofiDrawGlobalVideoGroup(1);
+						ImGui::Spacing();
+						SofiDrawGlobalVideoGroup(2);
+						ImGui::EndChild();
+					}
+					ImGui::End();
+				}
 			}
-
 			// SOFI OSD owns the approved GENERAL controls and writes through the
 			// same settings/update path used by the DOSBox Pure core options.
 			if (SofiOSDPanelOpen)
