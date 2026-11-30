@@ -8086,17 +8086,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::End();
 			}
 
-			// Win3x-only zoom control, anchored to the visible bottom edge even when the desktop is cropped.
+			// Win3x-only zoom control. Counter-scale its geometry and font so the
+			// control remains at the normal UI size while the desktop is enlarged.
 			if (SofiSkinSelection == 3 && SofiUIVisible)
 			{
+				const float controlScale = 1.0f / SofiWin3xZoom;
 				const float visibleBottom = ((float)ZLHEIGHT - (float)SofiUIOffsetY) / SofiUIScale;
 				const float visibleCenterX = ((float)ZLWIDTH * 0.5f - (float)SofiUIOffsetX) / SofiUIScale;
-				ImGui::SetNextWindowPos(ImVec2(visibleCenterX, visibleBottom - 12.0f), ImGuiCond_Always, ImVec2(0.5f, 1.0f));
-				ImGui::SetNextWindowSize(ImVec2(380.0f, 48.0f), ImGuiCond_Always);
+				ImGui::SetNextWindowPos(ImVec2(visibleCenterX, visibleBottom - 12.0f * controlScale), ImGuiCond_Always, ImVec2(0.5f, 1.0f));
+				ImGui::SetNextWindowSize(ImVec2(380.0f * controlScale, 48.0f * controlScale), ImGuiCond_Always);
 				ImGui::SetNextWindowBgAlpha(0.94f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 7.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, controlScale);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f * controlScale, 7.0f * controlScale));
 				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192, 192, 192, 245));
 				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64, 64, 64, 255));
 				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
@@ -8105,14 +8107,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
 					ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav))
 				{
+					ImGui::SetWindowFontScale(controlScale);
 					ImGui::AlignTextToFramePadding();
 					ImGui::TextUnformatted("ZOOM");
-					ImGui::SameLine(58.0f);
-					ImGui::SetNextItemWidth(250.0f);
-					if (ImGui::SliderFloat("##SofiWin3xZoom", &SofiWin3xZoom, 1.0f, 1.5f, "%.0f%%", ImGuiSliderFlags_AlwaysClamp))
+					ImGui::SameLine(58.0f * controlScale);
+					ImGui::SetNextItemWidth(250.0f * controlScale);
+					int zoomPercent = (int)(SofiWin3xZoom * 100.0f + 0.5f);
+					if (ImGui::SliderInt("##SofiWin3xZoom", &zoomPercent, 100, 150, "%d%%", ImGuiSliderFlags_AlwaysClamp))
 					{
+						SofiWin3xZoom = (float)zoomPercent / 100.0f;
 						char zoomValue[16];
-						snprintf(zoomValue, sizeof(zoomValue), "%.3f", (double)SofiWin3xZoom);
+						snprintf(zoomValue, sizeof(zoomValue), "%.2f", (double)SofiWin3xZoom);
 						ZL_Application::SettingsSet("sofi_win3x_zoom", zoomValue);
 						DirtySettings();
 					}
