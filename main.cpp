@@ -675,7 +675,7 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f), ImVec2(end.x-7.2f,p.y+31.2f), blue);
 	// Win3x title captions use a distinct, slightly larger System-font presentation.
 	// Keep the original raster glyph design; only the title context uses 18 px.
-	const ImFont* titleFont = ImGui::GetFont();
+	ImFont* titleFont = ImGui::GetFont();
 	const float titleFontSize = 18.0f;
 	const ImVec2 titleSize = titleFont->CalcTextSizeA(titleFontSize, FLT_MAX, 0.0f, title);
 	d->AddText(titleFont, titleFontSize,
@@ -6786,7 +6786,7 @@ else if (SofiSkinSelection != 3)
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f),ImVec2(end.x-7.2f,end.y-7.2f),white);
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f),ImVec2(end.x-7.2f,p.y+31.2f),blue);
 						const char* title="Program Manager";
-						const ImFont* titleFont=ImGui::GetFont();
+						ImFont* titleFont=ImGui::GetFont();
 						const float titleFontSize=18.0f;
 						const ImVec2 ts=titleFont->CalcTextSizeA(titleFontSize,FLT_MAX,0.0f,title);
 						d->AddText(titleFont,titleFontSize,ImVec2(p.x+(z.x-ts.x)*.5f,p.y+8.2f),white,title);
