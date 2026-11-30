@@ -270,46 +270,63 @@ static void SofiToggleMainPanel(bool& panelOpen)
 static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2& center, ImU32 color)
 {
 	const float t = 2.0f;
+	const ImU32 black = IM_COL32(16, 16, 16, 255);
+	const ImU32 shadow = IM_COL32(64, 64, 64, 255);
+	const ImU32 silver = IM_COL32(176, 176, 176, 255);
+	const ImU32 white = IM_COL32(240, 240, 240, 255);
+	const ImU32 navy = IM_COL32(0, 0, 128, 255);
+	const ImU32 blue = IM_COL32(0, 0, 192, 255);
+	const ImU32 cyan = IM_COL32(0, 224, 224, 255);
+	const ImU32 green = IM_COL32(0, 160, 0, 255);
+	const ImU32 yellow = IM_COL32(240, 224, 0, 255);
+	const ImU32 red = IM_COL32(208, 0, 0, 255);
+	auto pixelRect = [&](float x, float y, float w, float h, ImU32 fill)
+	{
+		const ImVec2 p0(center.x - 16.0f + x, center.y - 16.0f + y);
+		drawList->AddRectFilled(p0, ImVec2(p0.x + w, p0.y + h), fill);
+	};
 	switch (icon)
 	{
 		case 0: // CONTROL PANEL: classic Windows-era desktop computer and controls.
-			r(3,3,27,21,black); r(4,4,25,19,silver); r(5,5,23,17,white);
-			r(7,7,19,12,navy); r(9,9,6,2,cyan); r(9,13,12,2,white);
-			r(9,17,4,1,yellow); r(15,17,7,1,green);
-			r(13,24,7,3,shadow); r(10,27,13,2,silver); r(9,29,15,1,black);
-			r(26,8,2,2,red); r(26,13,2,2,green);
+			pixelRect(3,3,27,21,black); pixelRect(4,4,25,19,silver); pixelRect(5,5,23,17,white);
+			pixelRect(7,7,19,12,navy); pixelRect(9,9,6,2,cyan); pixelRect(9,13,12,2,white);
+			pixelRect(9,17,4,1,yellow); pixelRect(15,17,7,1,green);
+			pixelRect(13,24,7,3,shadow); pixelRect(10,27,13,2,silver); pixelRect(9,29,15,1,black);
+			pixelRect(26,8,2,2,red); pixelRect(26,13,2,2,green);
 			break;
 		case 1: // AUDIO: pixel-stepped speaker and blue sound waves.
-			r(2,12,7,10,black); r(3,13,5,8,silver); r(8,10,3,14,black);
-			r(9,11,2,12,blue); r(11,9,3,16,navy); r(12,10,2,14,blue);
-			r(15,7,2,3,cyan); r(17,5,2,3,cyan); r(15,22,2,3,cyan); r(17,24,2,3,cyan);
-			r(20,9,2,2,blue); r(22,7,2,2,blue); r(20,22,2,2,blue); r(22,24,2,2,blue);
-			r(25,12,2,2,navy); r(27,14,2,4,navy); r(25,18,2,2,navy);
+			pixelRect(2,12,7,10,black); pixelRect(3,13,5,8,silver); pixelRect(8,10,3,14,black);
+			pixelRect(9,11,2,12,blue); pixelRect(11,9,3,16,navy); pixelRect(12,10,2,14,blue);
+			pixelRect(15,7,2,3,cyan); pixelRect(17,5,2,3,cyan); pixelRect(15,22,2,3,cyan); pixelRect(17,24,2,3,cyan);
+			pixelRect(20,9,2,2,blue); pixelRect(22,7,2,2,blue); pixelRect(20,22,2,2,blue); pixelRect(22,24,2,2,blue);
+			pixelRect(25,12,2,2,navy); pixelRect(27,14,2,4,navy); pixelRect(25,18,2,2,navy);
 			break;
 		case 2: // VIDEO: square-bezel CRT with phosphor raster.
-			r(2,2,28,22,black); r(3,3,26,20,silver); r(4,4,24,18,white);
-			r(6,6,20,13,black); r(7,7,18,11,navy);
-			r(9,9,14,1,cyan); r(9,12,11,1,green); r(9,15,14,1,cyan);
-			r(13,24,6,3,shadow); r(10,27,12,2,silver); r(8,29,16,1,black);
-			r(5,5,2,1,white); r(27,5,1,1,shadow);
+			pixelRect(2,2,28,22,black); pixelRect(3,3,26,20,silver); pixelRect(4,4,24,18,white);
+			pixelRect(6,6,20,13,black); pixelRect(7,7,18,11,navy);
+			pixelRect(9,9,14,1,cyan); pixelRect(9,12,11,1,green); pixelRect(9,15,14,1,cyan);
+			pixelRect(13,24,6,3,shadow); pixelRect(10,27,12,2,silver); pixelRect(8,29,16,1,black);
+			pixelRect(5,5,2,1,white); pixelRect(27,5,1,1,shadow);
 			break;
 		case 3: // INPUT: compact keyboard with a separate two-button mouse.
-			r(1,8,23,17,black); r(2,9,21,15,silver); r(3,10,19,12,white);
-			for(int row=0;row<3;++row) for(int col=0;col<6;++col)
-			{
-				const float x=4.0f+col*3.0f, y=11.0f+row*3.0f;
-				r(x,y,2,2,(row==0 && col==2)?cyan:((row==2 && col==4)?blue:silver));
-				r(x,y,2,1,white);
-			}
-			r(8,21,9,1,shadow); r(25,11,6,13,black); r(26,12,4,11,silver);
-			r(27,13,1,4,white); r(28,13,1,3,shadow); r(27,18,2,1,blue);
+			pixelRect(1,8,23,17,black); pixelRect(2,9,21,15,silver); pixelRect(3,10,19,12,white);
+			for (int row = 0; row < 3; ++row)
+				for (int col = 0; col < 6; ++col)
+				{
+					const float x = 4.0f + col * 3.0f;
+					const float y = 11.0f + row * 3.0f;
+					pixelRect(x,y,2,2,(row==0 && col==2)?cyan:((row==2 && col==4)?blue:silver));
+					pixelRect(x,y,2,1,white);
+				}
+			pixelRect(8,21,9,1,shadow); pixelRect(25,11,6,13,black); pixelRect(26,12,4,11,silver);
+			pixelRect(27,13,1,4,white); pixelRect(28,13,1,3,shadow); pixelRect(27,18,2,1,blue);
 			break;
 		case 4: // OSD: CRT with a classic overlapping status/dialog panel.
-			r(2,3,28,21,black); r(3,4,26,19,silver); r(5,6,22,14,navy);
-			r(7,8,18,2,cyan); r(7,12,8,1,white); r(7,15,12,1,green);
-			r(13,24,6,3,shadow); r(10,27,12,2,silver); r(8,29,16,1,black);
-			r(15,10,13,9,black); r(16,11,11,7,silver); r(17,12,9,2,blue);
-			r(18,15,3,1,black); r(22,15,3,1,black); r(18,17,7,1,white);
+			pixelRect(2,3,28,21,black); pixelRect(3,4,26,19,silver); pixelRect(5,6,22,14,navy);
+			pixelRect(7,8,18,2,cyan); pixelRect(7,12,8,1,white); pixelRect(7,15,12,1,green);
+			pixelRect(13,24,6,3,shadow); pixelRect(10,27,12,2,silver); pixelRect(8,29,16,1,black);
+			pixelRect(15,10,13,9,black); pixelRect(16,11,11,7,silver); pixelRect(17,12,9,2,blue);
+			pixelRect(18,15,3,1,black); pixelRect(22,15,3,1,black); pixelRect(18,17,7,1,white);
 			break;
 		case 5: // Gamepad / OSD
 			drawList->AddRect(ImVec2(center.x - 12.0f, center.y - 6.0f), ImVec2(center.x + 12.0f, center.y + 7.0f), color, 6.0f, 0, t);
