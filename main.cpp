@@ -177,6 +177,11 @@ static bool SofiWin3xAudioApplyGeometry = false;
 static bool SofiWin3xAudioGeometryInitialized = false;
 static ImVec2 SofiWin3xAudioRestorePos(0.0f, 0.0f);
 static ImVec2 SofiWin3xAudioRestoreSize(560.0f, 680.0f);
+static bool SofiWin3xOSDMaximized = false;
+static bool SofiWin3xOSDApplyGeometry = false;
+static bool SofiWin3xOSDGeometryInitialized = false;
+static ImVec2 SofiWin3xOSDRestorePos(0.0f, 0.0f);
+static ImVec2 SofiWin3xOSDRestoreSize(560.0f, 680.0f);
 static bool SofiWin3xVideoMaximized = false;
 static bool SofiWin3xVideoApplyGeometry = false;
 static bool SofiWin3xVideoGeometryInitialized = false;
@@ -7019,19 +7024,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// same settings/update path used by the DOSBox Pure core options.
 			if (SofiOSDPanelOpen)
 			{
-				if (SofiSkinSelection != 1)
-					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
-				else
-					ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
-				ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
-				if (SofiBeginNeonWindow("SOFI OSD", &SofiOSDPanelOpen,
-					ImGuiWindowFlags_NoCollapse))
+				auto drawOSDControls = [&]()
 				{
-					SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
-					ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
-					ImGui::Separator();
-					ImGui::BeginChild("##SofiOSDOptions", ImVec2(0.0f, 0.0f), false,
-						ImGuiWindowFlags_AlwaysVerticalScrollbar);
 					ImGui::TextDisabled(SofiText("El idioma depende de la skin seleccionada.", "Language follows the selected skin."));
 
 					ImGui::Separator();
@@ -7066,11 +7060,125 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Text("F5  Guardado rápido  |  F7  Pantalla completa  |  F9  Carga rápida");
 					ImGui::Text("MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12");
 					ImGui::TextDisabled("F12 sin modificador se envía al programa DOS.");
-					ImGui::EndChild();
+				};
+				if (SofiSkinSelection == 3)
+				{
+					const ImVec2 display = ImGui::GetIO().DisplaySize;
+					if (!SofiWin3xOSDGeometryInitialized)
+					{
+						SofiWin3xOSDRestorePos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+						SofiWin3xOSDRestoreSize = ImVec2(560.0f, 680.0f);
+						ImGui::SetNextWindowPos(SofiWin3xOSDRestorePos, ImGuiCond_Always);
+						ImGui::SetNextWindowSize(SofiWin3xOSDRestoreSize, ImGuiCond_Always);
+						SofiWin3xOSDGeometryInitialized = true;
+					}
+					if (SofiWin3xOSDMaximized)
+					{
+						ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - 8.0f), ImGuiCond_Always);
+					}
+					else if (SofiWin3xOSDApplyGeometry)
+					{
+						ImGui::SetNextWindowPos(SofiWin3xOSDRestorePos, ImGuiCond_Always);
+						ImGui::SetNextWindowSize(SofiWin3xOSDRestoreSize, ImGuiCond_Always);
+						SofiWin3xOSDApplyGeometry = false;
+					}
+					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 240.0f), ImVec2(FLT_MAX, FLT_MAX));
+					ImGuiWindowFlags osdFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+					if (SofiWin3xOSDMaximized)
+						osdFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f);
+					// Match the classic Windows 3.x palette, scoped only to SOFI OSD.
+					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255, 255, 255, 255));
+					ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255, 255, 255, 255));
+					ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
+					ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96, 96, 96, 255));
+					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(128, 128, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255, 255, 255, 255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224, 224, 224, 255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224, 224, 224, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
+					ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224, 224, 224, 255));
+					ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128, 128, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128, 128, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0, 0, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128, 128, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160, 160, 160, 255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96, 96, 96, 255));
+					if (ImGui::Begin("##Win3xOSDPanel", NULL, osdFlags))
+					{
+						const ImVec2 wp = ImGui::GetWindowPos();
+						const ImVec2 ws = ImGui::GetWindowSize();
+						if (!SofiWin3xOSDMaximized)
+						{
+							SofiWin3xOSDRestorePos = wp;
+							SofiWin3xOSDRestoreSize = ws;
+						}
+						bool minimizeRequested = false;
+						bool maximizeRequested = false;
+						bool closeRequested = false;
+						SofiWin3xDrawWindowChrome("SOFI OSD", "OSD", SofiWin3xOSDMaximized,
+							minimizeRequested, maximizeRequested, closeRequested);
+						if (minimizeRequested)
+							SofiOSDPanelOpen = false;
+						if (maximizeRequested)
+						{
+							if (!SofiWin3xOSDMaximized)
+							{
+								SofiWin3xOSDRestorePos = wp;
+								SofiWin3xOSDRestoreSize = ws;
+							}
+							SofiWin3xOSDMaximized = !SofiWin3xOSDMaximized;
+							SofiWin3xOSDApplyGeometry = true;
+						}
+						if (closeRequested)
+							SofiOSDPanelOpen = false;
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
+						if (ImGui::BeginChild("##SofiOSDOptions", ImVec2(ws.x - 14.0f, ws.y - 53.0f), false,
+							ImGuiWindowFlags_AlwaysVerticalScrollbar))
+						{
+							ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
+							ImGui::Separator();
+							drawOSDControls();
+						}
+						ImGui::EndChild();
+					}
+					ImGui::End();
+					ImGui::PopStyleColor(23);
+					ImGui::PopStyleVar(4);
 				}
-				ImGui::End();
+				else
+				{
+					if (SofiSkinSelection != 1)
+						ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
+					else
+						ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
+					ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
+					if (SofiBeginNeonWindow("SOFI OSD", &SofiOSDPanelOpen,
+						ImGuiWindowFlags_NoCollapse))
+					{
+						SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
+						ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
+						ImGui::Separator();
+						ImGui::BeginChild("##SofiOSDOptions", ImVec2(0.0f, 0.0f), false,
+							ImGuiWindowFlags_AlwaysVerticalScrollbar);
+						drawOSDControls();
+						ImGui::EndChild();
+					}
+					ImGui::End();
+				}
 			}
-
 
 			// INPUT controls use DOSBox Pure's live core-option definitions.
 			// Controller assignments use the existing frontend capture/binding API.
