@@ -6696,9 +6696,12 @@ else if (SofiSkinSelection != 3)
 					{
 						if (!SofiWin3xGroupOpen[group] || SofiWin3xGroupMinimized[group]) continue;
 						const char* windowId = group == 0 ? "##Win3xMainGroupWindow" : (group == 1 ? "##Win3xGamesGroupWindow" : "##Win3xInfoGroupWindow");
-						const ImVec2 initialPos(display.x * 0.5f - 260.0f + group * 36.0f, display.y * 0.5f - 180.0f + group * 30.0f);
+						const ImVec2 initialPos(display.x * 0.5f - (group == 0 ? 300.0f : 260.0f) + group * 36.0f, display.y * 0.5f - (group == 0 ? 200.0f : 180.0f) + group * 30.0f);
 						if (!SofiWin3xGroupGeometryInitialized[group])
 						{
+							// Give MAIN a roomier first-launch workspace, closer to the
+							// generous Program Manager group composition of Windows 3.1.
+							if (group == 0) SofiWin3xGroupRestoredSize[group] = ImVec2(600.0f, 400.0f);
 							const std::string keyX = "win3x_group_" + std::to_string(group) + "_x";
 							const std::string keyY = "win3x_group_" + std::to_string(group) + "_y";
 							ZL_String savedX = ZL_Application::SettingsGet(keyX.c_str());
