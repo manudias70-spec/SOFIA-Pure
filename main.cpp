@@ -41,6 +41,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
+#include <fstream>
 
 #include <libretro-common/include/libretro.h>
 #include <include/cross.h>
@@ -400,132 +401,177 @@ static void SofiDrawNavigationButtonBorder(ImU32 color)
 static void SofiLoadWin3xSystemFont()
 {
 #if defined(_WIN32)
-	char executablePath[MAX_PATH] = {};
-	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
-	if (pathLength == 0 || pathLength >= MAX_PATH) return;
-	char* directoryEnd = strrchr(executablePath, '\\');
-	char* forwardSlash = strrchr(executablePath, '/');
-	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
-	if (!directoryEnd) return;
-	*(directoryEnd + 1) = '\0';
-
-	std::string fontPath = std::string(executablePath) + "VGASYS.FON";
-	float fontPixelSize = 16.0f;
-	if (!AddFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL))
-	{
-		fontPath = std::string(executablePath) + "8514SYS.FON";
-		fontPixelSize = 20.0f;
-		if (!AddFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL)) return;
-	}
-	HDC dc = CreateCompatibleDC(NULL);
-	if (!dc)
-	{
-		RemoveFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL);
-		return;
-	}
-	HFONT gdiFont = CreateFontA(-(int)fontPixelSize, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
-		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY,
-		DEFAULT_PITCH | FF_DONTCARE, "System");
-	if (!gdiFont)
-	{
-		DeleteDC(dc);
-		RemoveFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL);
-		return;
-	}
-	HGDIOBJ previousFont = SelectObject(dc, gdiFont);
-	TEXTMETRICA textMetrics = {};
-	if (!GetTextMetricsA(dc, &textMetrics) || textMetrics.tmHeight <= 0 || textMetrics.tmHeight > 32)
-	{
-		SelectObject(dc, previousFont);
-		DeleteObject(gdiFont);
-		DeleteDC(dc);
-		RemoveFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL);
-		return;
-	}
-
-	struct SofiWin3xGlyphBitmap
+	struct SofiWin3xGlyph
 	{
 		int rectIndex;
 		int width;
 		int height;
-		int stride;
-		std::vector<unsigned char> bitmap;
+		unsigned int bitmapOffset;
+		unsigned int codepoint;
 	};
-	std::vector<SofiWin3xGlyphBitmap> glyphs;
-	ImFontConfig fontConfig;
-	fontConfig.SizePixels = fontPixelSize;
-	fontConfig.OversampleH = 1;
-	fontConfig.OversampleV = 1;
-	fontConfig.PixelSnapH = true;
-	ImFont* font = ImGui::GetIO().Fonts->AddFontDefault(&fontConfig);
-	if (font)
+
+	char executablePath[MAX_PATH] = {};
+	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
+	if (pathLength == 0 || pathLength >= MAX_PATH) return;
+	char* directoryEnd = strrchr(executablePath, '\\\\');
+	char* forwardSlash = strrchr(executablePath, '/');
+	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
+	if (!directoryEnd) return;
+	*(directoryEnd + 1) = '\\0';
+
+	const char* fontFiles[] = { "VGASYS.FON", "8514SYS.FON" };
+	std::vector<unsigned char> fontFile;
+	unsigned int fntStart = 0, fntSize = 0, pixelHeight = 0, ascent = 0;
+	unsigned int firstChar = 0, lastChar = 0, bitsOffset = 0, tableOffset = 118;
+	bool fontFound = false;
+
+	for (int fileIndex = 0; fileIndex < 2 && !fontFound; ++fileIndex)
 	{
-		MAT2 transform = {};
-		transform.eM11.value = 1;
-		transform.eM22.value = 1;
-		for (unsigned int codepoint = 32; codepoint <= 255; ++codepoint)
+		const std::string fontPath = std::string(executablePath) + fontFiles[fileIndex];
+		std::ifstream input(fontPath.c_str(), std::ios::binary);
+		if (!input) continue;
+		input.seekg(0, std::ios::end);
+		const std::streamoff fileLength = input.tellg();
+		if (fileLength < 64 || fileLength > 16 * 1024 * 1024) continue;
+		input.seekg(0, std::ios::beg);
+		fontFile.resize((size_t)fileLength);
+		input.read((char*)fontFile.data(), fileLength);
+		if (!input || fontFile[0] != 'M' || fontFile[1] != 'Z') continue;
+
+		auto read16 = [&](size_t offset) -> unsigned int
 		{
-			GLYPHMETRICS metrics = {};
-			const DWORD byteCount = GetGlyphOutlineW(dc, (WCHAR)codepoint, GGO_BITMAP,
-				&metrics, 0, NULL, &transform);
-			if (byteCount == GDI_ERROR) continue;
-
-			SofiWin3xGlyphBitmap glyph;
-			glyph.width = (int)metrics.gmBlackBoxX;
-			glyph.height = (int)metrics.gmBlackBoxY;
-			glyph.stride = ((glyph.width + 31) / 32) * 4;
-			if (glyph.width > 0 && glyph.height > 0 && byteCount > 0)
-			{
-				glyph.bitmap.resize(byteCount);
-				if (GetGlyphOutlineW(dc, (WCHAR)codepoint, GGO_BITMAP, &metrics,
-					byteCount, glyph.bitmap.data(), &transform) == GDI_ERROR)
-					continue;
-			}
-			else
-			{
-				glyph.width = 1;
-				glyph.height = 1;
-				glyph.stride = 4;
-				glyph.bitmap.assign(4, 0);
-			}
-
-			glyph.rectIndex = ImGui::GetIO().Fonts->AddCustomRectFontGlyph(font,
-				(ImWchar)codepoint, glyph.width, glyph.height,
-				(float)metrics.gmCellIncX,
-				ImVec2((float)metrics.gmptGlyphOrigin.x, (float)-metrics.gmptGlyphOrigin.y));
-			if (glyph.rectIndex >= 0) glyphs.push_back(glyph);
-		}
-
-		if (!glyphs.empty() && ImGui::GetIO().Fonts->Build())
+			if (offset + 2 > fontFile.size()) return 0;
+			return (unsigned int)fontFile[offset] | ((unsigned int)fontFile[offset + 1] << 8);
+		};
+		auto read32 = [&](size_t offset) -> unsigned int
 		{
-			unsigned char* atlasPixels = NULL;
-			int atlasWidth = 0, atlasHeight = 0;
-			ImGui::GetIO().Fonts->GetTexDataAsAlpha8(&atlasPixels, &atlasWidth, &atlasHeight);
-			if (atlasPixels)
+			if (offset + 4 > fontFile.size()) return 0;
+			return (unsigned int)fontFile[offset] | ((unsigned int)fontFile[offset + 1] << 8) |
+				((unsigned int)fontFile[offset + 2] << 16) | ((unsigned int)fontFile[offset + 3] << 24);
+		};
+
+		const unsigned int neOffset = read32(0x3c);
+		if (neOffset + 0x28 > fontFile.size() || fontFile[neOffset] != 'N' || fontFile[neOffset + 1] != 'E') continue;
+		const unsigned int resourceTable = neOffset + read16(neOffset + 0x24);
+		if (resourceTable + 2 > fontFile.size()) continue;
+		const unsigned int alignmentShift = read16(resourceTable);
+		if (alignmentShift > 16) continue;
+
+		size_t cursor = resourceTable + 2;
+		while (cursor + 8 <= fontFile.size())
+		{
+			const unsigned int typeId = read16(cursor);
+			cursor += 2;
+			if (typeId == 0) break;
+			const unsigned int resourceCount = read16(cursor);
+			cursor += 6; // count and reserved DWORD
+			if (resourceCount > 256 || cursor + (size_t)resourceCount * 12 > fontFile.size()) break;
+
+			for (unsigned int resourceIndex = 0; resourceIndex < resourceCount; ++resourceIndex)
 			{
-				for (const SofiWin3xGlyphBitmap& glyph : glyphs)
-				{
-					const ImFontAtlasCustomRect* rect = ImGui::GetIO().Fonts->GetCustomRectByIndex(glyph.rectIndex);
-					if (!rect || rect->X + glyph.width > atlasWidth || rect->Y + glyph.height > atlasHeight) continue;
-					for (int y = 0; y < glyph.height; ++y)
-					{
-						for (int x = 0; x < glyph.width; ++x)
-						{
-							const unsigned char bits = glyph.bitmap[(size_t)y * glyph.stride + (x >> 3)];
-							const bool set = (bits & (0x80 >> (x & 7))) != 0;
-							atlasPixels[(size_t)(rect->Y + y) * atlasWidth + rect->X + x] = set ? 255 : 0;
-						}
-					}
-				}
-				SofiWin3xSystemFont = font;
+				const unsigned int resourceOffset = read16(cursor);
+				const unsigned int resourceLength = read16(cursor + 2);
+				cursor += 12;
+				if ((typeId & 0x7fff) != 8) continue; // NE RT_FONT
+				const unsigned int candidateStart = resourceOffset << alignmentShift;
+				const unsigned int candidateLength = resourceLength << alignmentShift;
+				if (candidateLength < 118 || candidateStart > fontFile.size() ||
+					candidateLength > fontFile.size() - candidateStart) continue;
+
+				const unsigned int version = read16(candidateStart);
+				const unsigned int candidateSize = read32(candidateStart + 2);
+				const unsigned int fontType = read16(candidateStart + 66);
+				const unsigned int candidateHeight = read16(candidateStart + 88);
+				const unsigned int candidateAscent = read16(candidateStart + 74);
+				const unsigned int candidateFirst = fontFile[candidateStart + 95];
+				const unsigned int candidateLast = fontFile[candidateStart + 96];
+				const unsigned int candidateBits = read32(candidateStart + 113);
+				const unsigned int glyphCount = candidateLast - candidateFirst + 2;
+				if (version != 0x0200 || (fontType & 1) != 0 || candidateSize < 118 ||
+					candidateSize > candidateLength || candidateHeight == 0 || candidateHeight > 32 ||
+					candidateAscent > candidateHeight || candidateLast < candidateFirst ||
+					candidateStart + 118 + (size_t)glyphCount * 4 > candidateStart + candidateSize ||
+					candidateBits >= candidateSize) continue;
+
+				fntStart = candidateStart;
+				fntSize = candidateSize;
+				pixelHeight = candidateHeight;
+				ascent = candidateAscent;
+				firstChar = candidateFirst;
+				lastChar = candidateLast;
+				bitsOffset = candidateBits;
+				fontFound = true;
+				break;
 			}
 		}
 	}
 
-	SelectObject(dc, previousFont);
-	DeleteObject(gdiFont);
-	DeleteDC(dc);
-	RemoveFontResourceExA(fontPath.c_str(), FR_PRIVATE, NULL);
+	if (!fontFound) return;
+
+	ImFontAtlas* atlas = ImGui::GetIO().Fonts;
+	ImFontConfig fontConfig;
+	fontConfig.SizePixels = (float)pixelHeight;
+	fontConfig.OversampleH = 1;
+	fontConfig.OversampleV = 1;
+	fontConfig.PixelSnapH = true;
+	ImFont* font = atlas->AddFontDefault(&fontConfig);
+	if (!font) return;
+
+	static const unsigned int cp1252[32] =
+	{
+		0x20ac,0x0081,0x201a,0x0192,0x201e,0x2026,0x2020,0x2021,
+		0x02c6,0x2030,0x0160,0x2039,0x0152,0x008d,0x017d,0x008f,
+		0x0090,0x2018,0x2019,0x201c,0x201d,0x2022,0x2013,0x2014,
+		0x02dc,0x2122,0x0161,0x203a,0x0153,0x009d,0x017e,0x0178
+	};
+
+	std::vector<SofiWin3xGlyph> glyphs;
+	for (unsigned int code = firstChar; code <= lastChar; ++code)
+	{
+		const size_t entry = (size_t)fntStart + tableOffset + (size_t)(code - firstChar) * 4;
+		const unsigned int width = (unsigned int)fontFile[entry] | ((unsigned int)fontFile[entry + 1] << 8);
+		const unsigned int offset = (unsigned int)fontFile[entry + 2] | ((unsigned int)fontFile[entry + 3] << 8);
+		if (width == 0 || width > 64) continue;
+		const unsigned int bitmapBytes = ((width + 7) / 8) * pixelHeight;
+		if (offset < bitsOffset || offset > fntSize || bitmapBytes > fntSize - offset) continue;
+
+		unsigned int codepoint = code;
+		if (code >= 0x80 && code <= 0x9f) codepoint = cp1252[code - 0x80];
+		const int rect = atlas->AddCustomRectFontGlyph(font, (ImWchar)codepoint,
+			(int)width, (int)pixelHeight, (float)width, ImVec2(0.0f, -(float)ascent));
+		if (rect >= 0)
+		{
+			SofiWin3xGlyph glyph = { rect, (int)width, (int)pixelHeight, offset, codepoint };
+			glyphs.push_back(glyph);
+		}
+	}
+
+	if (glyphs.size() < 100 || !atlas->Build()) return;
+	unsigned char* atlasPixels = NULL;
+	int atlasWidth = 0, atlasHeight = 0;
+	atlas->GetTexDataAsAlpha8(&atlasPixels, &atlasWidth, &atlasHeight);
+	if (!atlasPixels || atlasWidth <= 0 || atlasHeight <= 0) return;
+
+	for (const SofiWin3xGlyph& glyph : glyphs)
+	{
+		const ImFontAtlasCustomRect* rect = atlas->GetCustomRectByIndex(glyph.rectIndex);
+		if (!rect || rect->X + glyph.width > atlasWidth || rect->Y + glyph.height > atlasHeight) continue;
+		const unsigned int strips = ((unsigned int)glyph.width + 7) / 8;
+		for (int y = 0; y < glyph.height; ++y)
+		{
+			for (int x = 0; x < glyph.width; ++x)
+			{
+				const size_t source = (size_t)fntStart + glyph.bitmapOffset + (size_t)(x / 8) * glyph.height + y;
+				const unsigned char bits = fontFile[source];
+				const bool set = (bits & (0x80 >> (x & 7))) != 0;
+				atlasPixels[(size_t)(rect->Y + y) * atlasWidth + rect->X + x] = set ? 255 : 0;
+			}
+		}
+	}
+	font->FontSize = (float)pixelHeight;
+	font->Ascent = (float)ascent;
+	font->Descent = -(float)(pixelHeight - ascent);
+	SofiWin3xSystemFont = font;
 #endif
 }
 
@@ -534,14 +580,18 @@ static void SofiLoadNavigationFont()
 #if defined(_WIN32)
 	char executablePath[MAX_PATH] = {};
 	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
-	if (pathLength == 0 || pathLength >= MAX_PATH) return;
-	char* directoryEnd = strrchr(executablePath, '\\');
-	char* forwardSlash = strrchr(executablePath, '/');
-	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
-	if (!directoryEnd) return;
-	*(directoryEnd + 1) = '\0';
-	const std::string fontPath = std::string(executablePath) + "Rajdhani-SemiBold.ttf";
-	SofiNavigationFont = ImGui::GetIO().Fonts->AddFontFromFileTTF(fontPath.c_str(), 20.0f);
+	if (pathLength > 0 && pathLength < MAX_PATH)
+	{
+		char* directoryEnd = strrchr(executablePath, '\\\\');
+		char* forwardSlash = strrchr(executablePath, '/');
+		if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
+		if (directoryEnd)
+		{
+			*(directoryEnd + 1) = '\\0';
+			const std::string fontPath = std::string(executablePath) + "Rajdhani-SemiBold.ttf";
+			SofiNavigationFont = ImGui::GetIO().Fonts->AddFontFromFileTTF(fontPath.c_str(), 20.0f);
+		}
+	}
 #endif
 	SofiLoadWin3xSystemFont();
 }
