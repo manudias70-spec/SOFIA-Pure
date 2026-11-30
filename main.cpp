@@ -5252,7 +5252,31 @@ static struct sDOSBoxPure : public ZL_Application
 				ImDrawList* bg = ImGui::GetBackgroundDrawList();
 				const float w = io.DisplaySize.x, h = io.DisplaySize.y;
 				if (SofiSkinSelection == 3)
-					bg->AddRectFilled(ImVec2(0, 0), ImVec2(w, h), IM_COL32(92, 112, 128, 255));
+				{
+					// Windows 3.1-style tiled desktop pattern: restrained 16-color gray weave.
+					// Draw only the desktop; all Win3x windows and their contents remain untouched.
+					const float tile = 32.0f;
+					const float block = 8.0f;
+					bg->AddRectFilled(ImVec2(0.0f, 0.0f), ImVec2(w, h), IM_COL32(192, 192, 192, 255));
+					for (float y = 0.0f; y < h; y += tile)
+					{
+						for (float x = 0.0f; x < w; x += tile)
+						{
+							for (int row = 0; row < 4; ++row)
+							{
+								for (int col = 0; col < 4; ++col)
+								{
+									if (((row + col) & 1) == 0) continue;
+									const ImU32 shade = ((row & 1) == 0)
+										? IM_COL32(176, 176, 176, 255)
+										: IM_COL32(208, 208, 208, 255);
+									bg->AddRectFilled(ImVec2(x + col * block, y + row * block),
+										ImVec2(x + (col + 1) * block, y + (row + 1) * block), shade);
+								}
+							}
+						}
+					}
+				}
 				else
 				{
 					unsigned int texture = 0;
