@@ -558,6 +558,21 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	ImGui::PopID();
 }
 
+static bool SofiWin3xDrawMainWindowButtons()
+{
+	const ImVec2 p = ImGui::GetWindowPos();
+	const ImVec2 z = ImGui::GetWindowSize();
+	const float buttonY = p.y + z.y - 34.0f;
+	const float buttonX = p.x + z.x - 186.0f;
+	ImGui::SetCursorScreenPos(ImVec2(buttonX, buttonY));
+	ImGui::PushID("Win3xMainWindowFooter");
+	const bool accept = ImGui::Button("ACEPTAR", ImVec2(82.0f, 24.0f));
+	ImGui::SameLine(0.0f, 8.0f);
+	const bool cancel = ImGui::Button("CANCELAR", ImVec2(82.0f, 24.0f));
+	ImGui::PopID();
+	return accept || cancel;
+}
+
 static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& p)
 {
 	// Colorful, beveled 16-bit pixel-art shortcuts, scoped only to the MAIN group.
@@ -7034,7 +7049,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWin3xAudioApplyGeometry = true;
 						}
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiAudioOptions", ImVec2(ws.x - 14.0f, ws.y - 53.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar))
+						if (ImGui::BeginChild("##SofiAudioOptions", ImVec2(ws.x - 14.0f, ws.y - 104.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar))
 						{
 					ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS EN EL EMULADOR"));
 					ImGui::Separator();
@@ -7105,6 +7120,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 						}
 						ImGui::EndChild();
+						if (SofiWin3xDrawMainWindowButtons()) SofiAudioPanelOpen = false;
 					}
 					ImGui::End();
 					ImGui::PopStyleColor(23);
@@ -7288,7 +7304,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (closeRequested)
 							SofiVideoPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiVideoOptions", ImVec2(ws.x - 14.0f, ws.y - 53.0f), false,
+						if (ImGui::BeginChild("##SofiVideoOptions", ImVec2(ws.x - 14.0f, ws.y - 104.0f), false,
 							ImGuiWindowFlags_AlwaysVerticalScrollbar))
 						{
 							ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
@@ -7302,6 +7318,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiDrawWin3xVideoGroup(2);
 						}
 						ImGui::EndChild();
+						if (SofiWin3xDrawMainWindowButtons()) SofiVideoPanelOpen = false;
 					}
 					ImGui::End();
 					ImGui::PopStyleColor(23);
@@ -7457,7 +7474,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (closeRequested)
 							SofiOSDPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiOSDOptions", ImVec2(ws.x - 28.0f, ws.y - 53.0f), false,
+						if (ImGui::BeginChild("##SofiOSDOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false,
 							ImGuiWindowFlags_AlwaysVerticalScrollbar))
 						{
 							ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
@@ -7465,6 +7482,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							drawOSDControls();
 						}
 						ImGui::EndChild();
+						if (SofiWin3xDrawMainWindowButtons()) SofiOSDPanelOpen = false;
 					}
 					ImGui::End();
 					ImGui::PopStyleColor(23);
@@ -7661,7 +7679,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (closeRequested)
 							SofiInputPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiInputOptions", ImVec2(ws.x - 14.0f, ws.y - 53.0f), false,
+						if (ImGui::BeginChild("##SofiInputOptions", ImVec2(ws.x - 14.0f, ws.y - 104.0f), false,
 							ImGuiWindowFlags_AlwaysVerticalScrollbar))
 						{
 							ImGui::TextDisabled("INPUT  //  CONFIGURACIÓN DEL TECLADO, MOUSE Y CONTROLES");
@@ -7669,6 +7687,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							drawInputControls();
 						}
 						ImGui::EndChild();
+						if (SofiWin3xDrawMainWindowButtons()) SofiInputPanelOpen = false;
 					}
 					ImGui::End();
 					ImGui::PopStyleColor(23);
@@ -7786,7 +7805,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiCorePanelOpen = false;
 
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiCoreOptions", ImVec2(ws.x - 28.0f, ws.y - 53.0f), false,
+						if (ImGui::BeginChild("##SofiCoreOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false,
 							ImGuiWindowFlags_AlwaysVerticalScrollbar))
 						{
 					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
@@ -7818,6 +7837,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 						}
 						ImGui::EndChild();
+						if (SofiWin3xDrawMainWindowButtons()) SofiCorePanelOpen = false;
 					}
 					ImGui::End();
  					ImGui::PopStyleColor(23);
