@@ -2092,6 +2092,7 @@ static void SofiWin3xAudioCombo(const char* label, const char* key,
 		ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
 		ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
 		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+		ImGui::SetNextItemWidth(-FLT_MIN);
 		if (ImGui::BeginCombo("##Value", translatedItems[selected], ImGuiComboFlags_HeightLarge))
 		{
 			for (int i = 0; i < count; ++i)
@@ -2141,6 +2142,7 @@ static void SofiWin3xMidiCombo()
 		ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
 		ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
 		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+		ImGui::SetNextItemWidth(-FLT_MIN);
 		if (option && option->values && option->values[0].value)
 		{
 			if (ImGui::BeginCombo("##Value", preview))
@@ -6921,14 +6923,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Separator();
 					
 
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("AUDIO"));
+					ImGui::Text("%s", SofiTranslate("AUDIO"));
 					static const char* latencyItems[] = { "10 ms", "15 ms", "20 ms", "25 ms", "30 ms", "35 ms", "40 ms", "45 ms", "50 ms", "55 ms", "60 ms", "65 ms", "70 ms", "75 ms", "80 ms", "85 ms", "90 ms", "95 ms", "100 ms" };
 					static const char* latencyValues[] = { "10", "15", "20", "25", "30", "35", "40", "45", "50", "55", "60", "65", "70", "75", "80", "85", "90", "95", "100" };
 					SofiWin3xAudioCombo("Audio Latency", "interface_audiolatency", latencyItems, latencyValues, IM_ARRAYSIZE(latencyItems), "25");
 					ImGui::TextDisabled(SofiText("Versión independiente: la frecuencia de muestreo queda fijada por la compilación; la latencia se puede configurar.", "Standalone build: sample rate is fixed by the build; latency is configurable."));
 
 					ImGui::Spacing();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("SOUNDBLASTER"));
+					ImGui::Text("%s", SofiTranslate("SOUNDBLASTER"));
 					static const char* sbConfigItems[] = {
 						"Port 0x220, IRQ 7, 8-Bit DMA 1, 16-bit DMA 5", "Port 0x220, IRQ 5, 8-Bit DMA 1, 16-bit DMA 5",
 						"Port 0x240, IRQ 7, 8-Bit DMA 1, 16-bit DMA 5", "Port 0x240, IRQ 7, 8-Bit DMA 3, 16-bit DMA 7",
@@ -6940,13 +6942,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWin3xAudioCombo("SoundBlaster Settings", "dosbox_pure_sblaster_conf", sbConfigItems, sbConfigValues, IM_ARRAYSIZE(sbConfigItems), "A220 I7 D1 H5");
 
 					ImGui::Spacing();
- 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("MIDI OUTPUT"));
+ 					ImGui::Text("%s", SofiTranslate("MIDI OUTPUT"));
 					SofiWin3xMidiCombo();
 
 					static const char* volumeItems[] = { "5%", "10%", "15%", "20%", "25%", "30%", "35%", "40%", "45%", "50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "110%", "120%", "130%", "140%", "150%", "160%", "170%", "180%", "190%", "200%", "225%", "250%", "275%", "300%", "325%", "350%", "375%", "400%", "425%", "450%", "475%", "500%" };
 					static const char* volumeValues[] = { "0.05", "0.1", "0.15", "0.2", "0.25", "0.3", "0.35", "0.4", "0.45", "0.5", "0.55", "0.6", "0.65", "0.7", "0.75", "0.8", "0.85", "0.9", "0.95", "1.0", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9", "2.0", "2.25", "2.5", "2.75", "3.0", "3.25", "3.5", "3.75", "4.0", "4.25", "4.5", "4.75", "5.0" };
 					ImGui::Spacing();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("VOLUMEN"));
+					ImGui::Text("%s", SofiTranslate("VOLUMEN"));
 					SofiWin3xAudioCombo("Sound Blaster", "dosbox_pure_volume_sb", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
 					SofiWin3xAudioCombo("MIDI Synthesizer", "dosbox_pure_volume_midi", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
 					SofiWin3xAudioCombo("Adlib", "dosbox_pure_volume_adlib", volumeItems, volumeValues, IM_ARRAYSIZE(volumeItems), "1.0");
@@ -6968,7 +6970,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static const char* stereoValues[] = { "false", "true" };
 
 					ImGui::Spacing();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("AVANZADO"));
+					ImGui::Text("%s", SofiTranslate("AVANZADO"));
 					SofiWin3xAudioCombo("SoundBlaster Type (restart required)", "dosbox_pure_sblaster_type", sbTypeItems, sbTypeValues, IM_ARRAYSIZE(sbTypeItems), "sb16");
 					{
 						mtxCoreOptions.Lock();
