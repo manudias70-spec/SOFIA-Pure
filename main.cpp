@@ -163,47 +163,100 @@ static bool SofiLauncherCyclesMaxHadPreviousOverride = false;
 static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
  
-// SOFI Win3x window state is owned independently at file scope, not by Program Manager locals.
-static bool SofiWin3xGroupOpen[3] = { false, false, false };
-static bool SofiWin3xGroupMinimized[3] = { false, false, false };
-static bool SofiWin3xGroupMaximized[3] = { false, false, false };
-static bool SofiWin3xGroupGeometryInitialized[3] = { false, false, false };
-static bool SofiWin3xGroupApplyPosition[3] = { false, false, false };
-static ImVec2 SofiWin3xGroupRestoredPos[3] = { ImVec2(0,0), ImVec2(0,0), ImVec2(0,0) };
-static ImVec2 SofiWin3xGroupRestoredSize[3] = { ImVec2(520,360), ImVec2(520,360), ImVec2(520,360) };
-static bool SofiWin3xGroupApplyGeometry[3] = { false, false, false };
-static bool SofiWin3xCoreMaximized = false;
-static bool SofiWin3xCoreApplyGeometry = false;
-static bool SofiWin3xCoreGeometryInitialized = false;
-static ImVec2 SofiWin3xCoreRestorePos(0.0f, 0.0f);
-static ImVec2 SofiWin3xCoreRestoreSize(560.0f, 680.0f);
-static bool SofiWin3xAudioMaximized = false;
-static bool SofiWin3xAudioApplyGeometry = false;
-static bool SofiWin3xAudioGeometryInitialized = false;
-static ImVec2 SofiWin3xAudioRestorePos(0.0f, 0.0f);
-static ImVec2 SofiWin3xAudioRestoreSize(560.0f, 680.0f);
-static bool SofiWin3xOSDMaximized = false;
-static bool SofiWin3xOSDApplyGeometry = false;
-static bool SofiWin3xOSDGeometryInitialized = false;
-static ImVec2 SofiWin3xOSDRestorePos(0.0f, 0.0f);
-static ImVec2 SofiWin3xOSDRestoreSize(560.0f, 680.0f);
-static bool SofiWin3xInputMaximized = false;
-static bool SofiWin3xInputApplyGeometry = false;
-static bool SofiWin3xInputGeometryInitialized = false;
-static ImVec2 SofiWin3xInputRestorePos(0.0f, 0.0f);
-static ImVec2 SofiWin3xInputRestoreSize(560.0f, 680.0f);
-static bool SofiWin3xVideoMaximized = false;
-static bool SofiWin3xVideoApplyGeometry = false;
-static bool SofiWin3xVideoGeometryInitialized = false;
-static ImVec2 SofiWin3xVideoRestorePos(0.0f, 0.0f);
-static ImVec2 SofiWin3xVideoRestoreSize(560.0f, 680.0f);
-static bool SofiWin3xMainIconPositionsLoaded = false;
-static ImVec2 SofiWin3xMainIconOffsets[6] = {
-	ImVec2(0.0f,0.0f), ImVec2(104.0f,0.0f), ImVec2(208.0f,0.0f),
-	ImVec2(0.0f,112.0f), ImVec2(104.0f,112.0f), ImVec2(208.0f,112.0f)
+// All mutable Win3x desktop state lives in one skin-owned session object.
+// The aliases below preserve existing drawing code while preventing state from
+// being scattered among unrelated skin globals.
+struct SofiWin3xSessionState
+{
+	bool groupOpen[3], groupMinimized[3], groupMaximized[3], groupGeometryInitialized[3];
+	bool groupApplyPosition[3], groupApplyGeometry[3];
+	ImVec2 groupRestoredPos[3], groupRestoredSize[3];
+	bool coreMaximized, coreApplyGeometry, coreGeometryInitialized;
+	ImVec2 coreRestorePos, coreRestoreSize;
+	bool audioMaximized, audioApplyGeometry, audioGeometryInitialized;
+	ImVec2 audioRestorePos, audioRestoreSize;
+	bool osdMaximized, osdApplyGeometry, osdGeometryInitialized;
+	ImVec2 osdRestorePos, osdRestoreSize;
+	bool inputMaximized, inputApplyGeometry, inputGeometryInitialized;
+	ImVec2 inputRestorePos, inputRestoreSize;
+	bool videoMaximized, videoApplyGeometry, videoGeometryInitialized;
+	ImVec2 videoRestorePos, videoRestoreSize;
+	bool mainIconPositionsLoaded, mainIconDragged[6];
+	ImVec2 mainIconOffsets[6];
+	int mainIconSelected;
+	bool pmMinimized, pmMaximized, pmApplyWindowSize, pmGeometryLoaded;
+	ImVec2 pmRestoredSize, pmWindowPos, pmRestoredPos, pmLastSavedPos, pmLastSavedSize;
+	int pmLastSavedMaximized;
+
+	SofiWin3xSessionState()
+		: coreMaximized(false), coreApplyGeometry(false), coreGeometryInitialized(false),
+		  coreRestorePos(0.0f,0.0f), coreRestoreSize(560.0f,680.0f),
+		  audioMaximized(false), audioApplyGeometry(false), audioGeometryInitialized(false),
+		  audioRestorePos(0.0f,0.0f), audioRestoreSize(560.0f,680.0f),
+		  osdMaximized(false), osdApplyGeometry(false), osdGeometryInitialized(false),
+		  osdRestorePos(0.0f,0.0f), osdRestoreSize(560.0f,680.0f),
+		  inputMaximized(false), inputApplyGeometry(false), inputGeometryInitialized(false),
+		  inputRestorePos(0.0f,0.0f), inputRestoreSize(560.0f,680.0f),
+		  videoMaximized(false), videoApplyGeometry(false), videoGeometryInitialized(false),
+		  videoRestorePos(0.0f,0.0f), videoRestoreSize(560.0f,680.0f),
+		  mainIconPositionsLoaded(false), mainIconSelected(-1),
+		  pmMinimized(false), pmMaximized(false), pmApplyWindowSize(false), pmGeometryLoaded(false),
+		  pmRestoredSize(0.0f,0.0f), pmWindowPos(14.0f,58.0f), pmRestoredPos(14.0f,58.0f),
+		  pmLastSavedPos(-1.0f,-1.0f), pmLastSavedSize(-1.0f,-1.0f), pmLastSavedMaximized(-1)
+	{
+		for (int i=0;i<3;++i)
+		{
+			groupOpen[i]=groupMinimized[i]=groupMaximized[i]=groupGeometryInitialized[i]=false;
+			groupApplyPosition[i]=groupApplyGeometry[i]=false;
+			groupRestoredPos[i]=ImVec2(0.0f,0.0f);
+			groupRestoredSize[i]=ImVec2(520.0f,360.0f);
+		}
+		for (int i=0;i<6;++i)
+		{
+			mainIconDragged[i]=false;
+			mainIconOffsets[i]=ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f);
+		}
+	}
 };
-static bool SofiWin3xMainIconDragged[6] = { false, false, false, false, false, false };
-static int SofiWin3xMainIconSelected = -1;
+static SofiWin3xSessionState SofiWin3xSession;
+
+#define SofiWin3xGroupOpen (SofiWin3xSession.groupOpen)
+#define SofiWin3xGroupMinimized (SofiWin3xSession.groupMinimized)
+#define SofiWin3xGroupMaximized (SofiWin3xSession.groupMaximized)
+#define SofiWin3xGroupGeometryInitialized (SofiWin3xSession.groupGeometryInitialized)
+#define SofiWin3xGroupApplyPosition (SofiWin3xSession.groupApplyPosition)
+#define SofiWin3xGroupRestoredPos (SofiWin3xSession.groupRestoredPos)
+#define SofiWin3xGroupRestoredSize (SofiWin3xSession.groupRestoredSize)
+#define SofiWin3xGroupApplyGeometry (SofiWin3xSession.groupApplyGeometry)
+#define SofiWin3xCoreMaximized (SofiWin3xSession.coreMaximized)
+#define SofiWin3xCoreApplyGeometry (SofiWin3xSession.coreApplyGeometry)
+#define SofiWin3xCoreGeometryInitialized (SofiWin3xSession.coreGeometryInitialized)
+#define SofiWin3xCoreRestorePos (SofiWin3xSession.coreRestorePos)
+#define SofiWin3xCoreRestoreSize (SofiWin3xSession.coreRestoreSize)
+#define SofiWin3xAudioMaximized (SofiWin3xSession.audioMaximized)
+#define SofiWin3xAudioApplyGeometry (SofiWin3xSession.audioApplyGeometry)
+#define SofiWin3xAudioGeometryInitialized (SofiWin3xSession.audioGeometryInitialized)
+#define SofiWin3xAudioRestorePos (SofiWin3xSession.audioRestorePos)
+#define SofiWin3xAudioRestoreSize (SofiWin3xSession.audioRestoreSize)
+#define SofiWin3xOSDMaximized (SofiWin3xSession.osdMaximized)
+#define SofiWin3xOSDApplyGeometry (SofiWin3xSession.osdApplyGeometry)
+#define SofiWin3xOSDGeometryInitialized (SofiWin3xSession.osdGeometryInitialized)
+#define SofiWin3xOSDRestorePos (SofiWin3xSession.osdRestorePos)
+#define SofiWin3xOSDRestoreSize (SofiWin3xSession.osdRestoreSize)
+#define SofiWin3xInputMaximized (SofiWin3xSession.inputMaximized)
+#define SofiWin3xInputApplyGeometry (SofiWin3xSession.inputApplyGeometry)
+#define SofiWin3xInputGeometryInitialized (SofiWin3xSession.inputGeometryInitialized)
+#define SofiWin3xInputRestorePos (SofiWin3xSession.inputRestorePos)
+#define SofiWin3xInputRestoreSize (SofiWin3xSession.inputRestoreSize)
+#define SofiWin3xVideoMaximized (SofiWin3xSession.videoMaximized)
+#define SofiWin3xVideoApplyGeometry (SofiWin3xSession.videoApplyGeometry)
+#define SofiWin3xVideoGeometryInitialized (SofiWin3xSession.videoGeometryInitialized)
+#define SofiWin3xVideoRestorePos (SofiWin3xSession.videoRestorePos)
+#define SofiWin3xVideoRestoreSize (SofiWin3xSession.videoRestoreSize)
+#define SofiWin3xMainIconPositionsLoaded (SofiWin3xSession.mainIconPositionsLoaded)
+#define SofiWin3xMainIconOffsets (SofiWin3xSession.mainIconOffsets)
+#define SofiWin3xMainIconDragged (SofiWin3xSession.mainIconDragged)
+#define SofiWin3xMainIconSelected (SofiWin3xSession.mainIconSelected)
 
 // Main SOFI panels remain mutually exclusive in legacy skins. Win3x opens
 // independent windows and cascades each panel the first time it is opened.
@@ -6475,7 +6528,9 @@ else if (SofiSkinSelection != 3)
 			// Initial SOFI Win3x Program Manager shell. Existing skins keep their own drawing paths.
 			if (SofiSkinSelection == 3 && SofiUIVisible)
 			{
-				static bool minimized = false, maximized = false, applyWindowSize = false;
+				bool& minimized = SofiWin3xSession.pmMinimized;
+				bool& maximized = SofiWin3xSession.pmMaximized;
+				bool& applyWindowSize = SofiWin3xSession.pmApplyWindowSize;
 				if (!SofiWin3xMainIconPositionsLoaded)
 				{
 					for(int icon=0;icon<6;++icon)
@@ -6488,10 +6543,12 @@ else if (SofiSkinSelection != 3)
 					}
 					SofiWin3xMainIconPositionsLoaded=true;
 				}
-				static bool geometryLoaded = false;
-				static ImVec2 restoredSize(0.0f, 0.0f);
-				static ImVec2 windowPos(14.0f, 58.0f), restoredPos(14.0f, 58.0f);
-				static ImVec2 lastSavedPos(-1.0f, -1.0f), lastSavedSize(-1.0f, -1.0f);
+				bool& geometryLoaded = SofiWin3xSession.pmGeometryLoaded;
+				ImVec2& restoredSize = SofiWin3xSession.pmRestoredSize;
+				ImVec2& windowPos = SofiWin3xSession.pmWindowPos;
+				ImVec2& restoredPos = SofiWin3xSession.pmRestoredPos;
+				ImVec2& lastSavedPos = SofiWin3xSession.pmLastSavedPos;
+				ImVec2& lastSavedSize = SofiWin3xSession.pmLastSavedSize;
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				if (!geometryLoaded)
 				{
@@ -6520,7 +6577,7 @@ else if (SofiSkinSelection != 3)
 				{
 					const bool positionChanged = fabsf(pos.x - lastSavedPos.x) > 0.5f || fabsf(pos.y - lastSavedPos.y) > 0.5f;
 					const bool sizeChanged = fabsf(size.x - lastSavedSize.x) > 0.5f || fabsf(size.y - lastSavedSize.y) > 0.5f;
-					static int lastSavedMaximized = -1;
+					int& lastSavedMaximized = SofiWin3xSession.pmLastSavedMaximized;
 					if (!positionChanged && !sizeChanged && lastSavedMaximized == (isMaximized ? 1 : 0)) return;
 					ZL_Application::SettingsSet("win3x_pm_x", std::to_string(pos.x).c_str());
 					ZL_Application::SettingsSet("win3x_pm_y", std::to_string(pos.y).c_str());
