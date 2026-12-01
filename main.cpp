@@ -528,8 +528,11 @@ static bool SofiNavigationButton(const char* id, const char* label, int icon, co
 	const ImVec2 iconCenter(buttonMin.x + 30.0f, (buttonMin.y + buttonMax.y) * 0.5f);
 	ImDrawList* drawList = ImGui::GetWindowDrawList();
 	SofiDrawNavigationIcon(drawList, icon, iconCenter, IM_COL32(100, 205, 255, 255));
-	ImFont* labelFont = (useRajdhani && SofiNavigationFont) ? SofiNavigationFont : ImGui::GetFont();
-	const float labelFontSize = (useRajdhani && SofiNavigationFont) ? 20.0f : ImGui::GetFontSize();
+	// Rajdhani is part of the frozen legacy navigation appearance. Win3x
+	// uses only the font selected by its own FUENTES settings.
+	const bool useLegacyNavigationFont = useRajdhani && SofiSkinSelection != 3 && SofiNavigationFont != NULL;
+	ImFont* labelFont = useLegacyNavigationFont ? SofiNavigationFont : ImGui::GetFont();
+	const float labelFontSize = useLegacyNavigationFont ? 20.0f : ImGui::GetFontSize();
 	const ImVec2 textSize = labelFont->CalcTextSizeA(labelFontSize, FLT_MAX, 0.0f, label);
 	const ImVec2 textPos(buttonMin.x + 58.0f, buttonMin.y + (size.y - textSize.y) * 0.5f);
 	drawList->AddText(labelFont, labelFontSize, textPos,
