@@ -5300,12 +5300,14 @@ static void OnLoad(int argc, char *argv[])
 	shdrOSD = ZL_Shader(ZL_SHADER_SOURCE_HEADER(ZL_GLES_PRECISION_LOW) "uniform sampler2D u_texture; varying vec4 v_color; varying vec2 v_texcoord; void main() { gl_FragColor = v_color * texture2D(u_texture, v_texcoord); }");
 	IMGUI_CHECKVERSION();
 	SofiLegacyImGuiContext = ImGui::CreateContext();
+	ImGui::SetCurrentContext(SofiLegacyImGuiContext);
 	ImGui::GetIO().IniFilename = SofiCommanderIniPath.empty() ? NULL : SofiCommanderIniPath.c_str();
 	ImGui::StyleColorsDark();
 	SofiLoadNavigationFont();
 	if (ImGui_ImplOpenGL3_Init("#version 130"))
 	{
 		SofiWin3xImGuiContext = ImGui::CreateContext();
+		ImGui::SetCurrentContext(SofiWin3xImGuiContext);
 		ImGui::GetIO().IniFilename = SofiWin3xIniPath.empty() ? NULL : SofiWin3xIniPath.c_str();
 		ImGui::StyleColorsDark();
 		if (ImGui_ImplOpenGL3_Init("#version 130"))
