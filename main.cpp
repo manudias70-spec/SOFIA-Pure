@@ -987,6 +987,7 @@ static std::string SofiCommanderIniPath, SofiCommanderGeometryPath;
 
 static void SofiCloseSkinWindows()
 {
+	if (SofiSkinSelection == 3) SofiWin3xSaveSession();
 	// Close every skin-owned window without changing saved window geometry or emulator settings.
 	SofiVideoPanelOpen = false;
 	SofiAudioPanelOpen = false;
@@ -1025,6 +1026,109 @@ static void SofiCloseSkinWindows()
 	SofiWin3xMainIconSelected = -1;
 	for (int icon = 0; icon < 6; ++icon)
 		SofiWin3xMainIconDragged[icon] = false;
+}
+
+
+static float SofiWin3xReadFloatSetting(const std::string& key, float fallback)
+{
+	ZL_String value = ZL_Application::SettingsGet(key.c_str());
+	return value.c_str()[0] ? (float)atof(value.c_str()) : fallback;
+}
+
+static bool SofiWin3xReadBoolSetting(const std::string& key, bool fallback)
+{
+	ZL_String value = ZL_Application::SettingsGet(key.c_str());
+	return value.c_str()[0] ? value.c_str()[0] == '1' : fallback;
+}
+
+static void SofiWin3xSaveSession()
+{
+	if (SofiSkinSelection != 3) return;
+
+	for (int group = 0; group < 3; ++group)
+	{
+		const std::string prefix = "win3x_group_" + std::to_string(group) + "_";
+		ZL_Application::SettingsSet((prefix + "x").c_str(), std::to_string(SofiWin3xGroupRestoredPos[group].x).c_str());
+		ZL_Application::SettingsSet((prefix + "y").c_str(), std::to_string(SofiWin3xGroupRestoredPos[group].y).c_str());
+		ZL_Application::SettingsSet((prefix + "width").c_str(), std::to_string(SofiWin3xGroupRestoredSize[group].x).c_str());
+		ZL_Application::SettingsSet((prefix + "height").c_str(), std::to_string(SofiWin3xGroupRestoredSize[group].y).c_str());
+		ZL_Application::SettingsSet((prefix + "open").c_str(), SofiWin3xGroupOpen[group] ? "1" : "0");
+		ZL_Application::SettingsSet((prefix + "minimized").c_str(), SofiWin3xGroupMinimized[group] ? "1" : "0");
+		ZL_Application::SettingsSet((prefix + "maximized").c_str(), SofiWin3xGroupMaximized[group] ? "1" : "0");
+	}
+
+	const char* panelNames[5] = { "audio", "video", "osd", "input", "core" };
+	bool* panelOpen[5] = { &SofiAudioPanelOpen, &SofiVideoPanelOpen, &SofiOSDPanelOpen, &SofiInputPanelOpen, &SofiCorePanelOpen };
+	bool* panelMaximized[5] = { &SofiWin3xAudioMaximized, &SofiWin3xVideoMaximized, &SofiWin3xOSDMaximized, &SofiWin3xInputMaximized, &SofiWin3xCoreMaximized };
+	ImVec2* panelPos[5] = { &SofiWin3xAudioRestorePos, &SofiWin3xVideoRestorePos, &SofiWin3xOSDRestorePos, &SofiWin3xInputRestorePos, &SofiWin3xCoreRestorePos };
+	ImVec2* panelSize[5] = { &SofiWin3xAudioRestoreSize, &SofiWin3xVideoRestoreSize, &SofiWin3xOSDRestoreSize, &SofiWin3xInputRestoreSize, &SofiWin3xCoreRestoreSize };
+	for (int panel = 0; panel < 5; ++panel)
+	{
+		const std::string prefix = std::string("win3x_panel_") + panelNames[panel] + "_";
+		ZL_Application::SettingsSet((prefix + "x").c_str(), std::to_string(panelPos[panel]->x).c_str());
+		ZL_Application::SettingsSet((prefix + "y").c_str(), std::to_string(panelPos[panel]->y).c_str());
+		ZL_Application::SettingsSet((prefix + "width").c_str(), std::to_string(panelSize[panel]->x).c_str());
+		ZL_Application::SettingsSet((prefix + "height").c_str(), std::to_string(panelSize[panel]->y).c_str());
+		ZL_Application::SettingsSet((prefix + "open").c_str(), *panelOpen[panel] ? "1" : "0");
+		ZL_Application::SettingsSet((prefix + "maximized").c_str(), *panelMaximized[panel] ? "1" : "0");
+	}
+
+	ZL_Application::SettingsSet("win3x_pm_minimized", SofiWin3xSession.pmMinimized ? "1" : "0");
+	ZL_Application::SettingsSet("win3x_pm_maximized", SofiWin3xSession.pmMaximized ? "1" : "0");
+	DirtySettings();
+}
+
+static void SofiWin3xLoadSession()
+{
+	for (int group = 0; group < 3; ++group)
+	{
+		const std::string prefix = "win3x_group_" + std::to_string(group) + "_";
+		const std::string keyX = prefix + "x", keyY = prefix + "y";
+		const std::string keyW = prefix + "width", keyH = prefix + "height";
+		ZL_String savedX = ZL_Application::SettingsGet(keyX.c_str());
+		ZL_String savedY = ZL_Application::SettingsGet(keyY.c_str());
+		ZL_String savedW = ZL_Application::SettingsGet(keyW.c_str());
+		ZL_String savedH = ZL_Application::SettingsGet(keyH.c_str());
+		if (savedX.c_str()[0] && savedY.c_str()[0] && savedW.c_str()[0] && savedH.c_str()[0])
+		{
+			SofiWin3xGroupRestoredPos[group] = ImVec2((float)atof(savedX.c_str()), (float)atof(savedY.c_str()));
+			SofiWin3xGroupRestoredSize[group] = ImVec2((float)atof(savedW.c_str()), (float)atof(savedH.c_str()));
+			SofiWin3xGroupGeometryInitialized[group] = true;
+			SofiWin3xGroupApplyGeometry[group] = true;
+		}
+		SofiWin3xGroupOpen[group] = SofiWin3xReadBoolSetting(prefix + "open", false);
+		SofiWin3xGroupMinimized[group] = SofiWin3xReadBoolSetting(prefix + "minimized", false);
+		SofiWin3xGroupMaximized[group] = SofiWin3xReadBoolSetting(prefix + "maximized", false);
+	}
+
+	const char* panelNames[5] = { "audio", "video", "osd", "input", "core" };
+	bool* panelOpen[5] = { &SofiAudioPanelOpen, &SofiVideoPanelOpen, &SofiOSDPanelOpen, &SofiInputPanelOpen, &SofiCorePanelOpen };
+	bool* panelMaximized[5] = { &SofiWin3xAudioMaximized, &SofiWin3xVideoMaximized, &SofiWin3xOSDMaximized, &SofiWin3xInputMaximized, &SofiWin3xCoreMaximized };
+	bool* panelInitialized[5] = { &SofiWin3xAudioGeometryInitialized, &SofiWin3xVideoGeometryInitialized, &SofiWin3xOSDGeometryInitialized, &SofiWin3xInputGeometryInitialized, &SofiWin3xCoreGeometryInitialized };
+	bool* panelApply[5] = { &SofiWin3xAudioApplyGeometry, &SofiWin3xVideoApplyGeometry, &SofiWin3xOSDApplyGeometry, &SofiWin3xInputApplyGeometry, &SofiWin3xCoreApplyGeometry };
+	ImVec2* panelPos[5] = { &SofiWin3xAudioRestorePos, &SofiWin3xVideoRestorePos, &SofiWin3xOSDRestorePos, &SofiWin3xInputRestorePos, &SofiWin3xCoreRestorePos };
+	ImVec2* panelSize[5] = { &SofiWin3xAudioRestoreSize, &SofiWin3xVideoRestoreSize, &SofiWin3xOSDRestoreSize, &SofiWin3xInputRestoreSize, &SofiWin3xCoreRestoreSize };
+	for (int panel = 0; panel < 5; ++panel)
+	{
+		const std::string prefix = std::string("win3x_panel_") + panelNames[panel] + "_";
+		ZL_String savedX = ZL_Application::SettingsGet((prefix + "x").c_str());
+		ZL_String savedY = ZL_Application::SettingsGet((prefix + "y").c_str());
+		ZL_String savedW = ZL_Application::SettingsGet((prefix + "width").c_str());
+		ZL_String savedH = ZL_Application::SettingsGet((prefix + "height").c_str());
+		if (savedX.c_str()[0] && savedY.c_str()[0] && savedW.c_str()[0] && savedH.c_str()[0])
+		{
+			*panelPos[panel] = ImVec2((float)atof(savedX.c_str()), (float)atof(savedY.c_str()));
+			*panelSize[panel] = ImVec2((float)atof(savedW.c_str()), (float)atof(savedH.c_str()));
+			*panelInitialized[panel] = true;
+			*panelApply[panel] = true;
+		}
+		*panelOpen[panel] = SofiWin3xReadBoolSetting(prefix + "open", false);
+		*panelMaximized[panel] = SofiWin3xReadBoolSetting(prefix + "maximized", false);
+	}
+
+	SofiWin3xSession.pmMinimized = SofiWin3xReadBoolSetting("win3x_pm_minimized", false);
+	SofiWin3xSession.pmMaximized = SofiWin3xReadBoolSetting("win3x_pm_maximized", SofiWin3xSession.pmMaximized);
+	SofiWin3xSession.pmGeometryLoaded = false;
 }
 
 static void SofiCommanderLoadGeometry()
@@ -5189,6 +5293,7 @@ static struct sDOSBoxPure : public ZL_Application
 		SofiConfigFilePath.assign(basePath.c_str()).append(".cfg");
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
 		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : 0));
+		if (SofiSkinSelection == 3) SofiWin3xLoadSession();
 		ZL_String savedWin3xZoom = ZL_Application::SettingsGet("sofi_win3x_zoom");
 		if (savedWin3xZoom.c_str()[0])
 		{
@@ -5589,6 +5694,7 @@ static struct sDOSBoxPure : public ZL_Application
 					if (SofiSkinSelection != 3) SofiCloseSkinWindows();
 					SofiSaveBackgroundForSkin(SofiSkinSelection);
 					SofiSkinSelection = 3;
+					SofiWin3xLoadSession();
 					SofiLoadBackgroundForSkin(SofiSkinSelection);
 					ZL_Application::SettingsSet("interface_skin", "sofi_win3x");
 					DirtySettings();
@@ -8382,6 +8488,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 		{
 			// Persist normal geometry and maximize state separately from ImGui's current window rectangle.
 			SofiCommanderSaveGeometry();
+			if (SofiSkinSelection == 3) SofiWin3xSaveSession();
 			SofiReleaseNeonBlueTexture();
 			if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
 			ImGui_ImplOpenGL3_Shutdown();
