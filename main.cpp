@@ -7028,6 +7028,14 @@ else if (SofiSkinSelection != 3)
 						ImGui::SetNextWindowSize(ImVec2(display.x-28,display.y-72), ImGuiCond_FirstUseEver);
 					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,420.0f), ImVec2(display.x-8.0f,display.y-8.0f));
 					static int selectedProgramGroup = 0;
+					static bool minimizeOnUse = false;
+					static bool minimizeOnUseLoaded = false;
+					if (!minimizeOnUseLoaded)
+					{
+						ZL_String savedMinimizeOnUse = ZL_Application::SettingsGet("win3x_pm_minimize_on_use");
+						minimizeOnUse = savedMinimizeOnUse.c_str()[0] == '1';
+						minimizeOnUseLoaded = true;
+					}
 					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBringToFrontOnFocus;
 					if (ImGui::Begin("##Win3xProgramManager",NULL,flags))
 					{
@@ -7100,6 +7108,9 @@ else if (SofiSkinSelection != 3)
 						ImGui::SetCursorScreenPos(ImVec2(p.x+9,p.y+32));
 						const bool fileMenuClicked=ImGui::InvisibleButton("##Win3xFileMenu",ImVec2(43,23));
 						if(fileMenuClicked) ImGui::OpenPopup("##Win3xFilePopup");
+						ImGui::SetCursorScreenPos(ImVec2(p.x+55,p.y+32));
+						const bool optionsMenuClicked=ImGui::InvisibleButton("##Win3xOptionsMenu",ImVec2(65,23));
+						if(optionsMenuClicked) ImGui::OpenPopup("##Win3xOptionsPopup");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+15,p.y+36),menuText,"File");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+63,p.y+36),menuText,"Options");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+133,p.y+36),menuText,"Window");
@@ -7123,6 +7134,15 @@ else if (SofiSkinSelection != 3)
 							}
 							ImGui::Separator();
 							if(ImGui::MenuItem("Quit Windows")) ZL_Application::Quit();
+							ImGui::EndPopup();
+						}
+						if(ImGui::BeginPopup("##Win3xOptionsPopup"))
+						{
+							if(ImGui::MenuItem("Minimize on Use", nullptr, &minimizeOnUse))
+							{
+								ZL_Application::SettingsSet("win3x_pm_minimize_on_use", minimizeOnUse ? "1" : "0");
+								DirtySettings();
+							}
 							ImGui::EndPopup();
 						}
 						ImGui::PopStyleColor(6);
@@ -7170,6 +7190,7 @@ else if (SofiSkinSelection != 3)
 								SofiWin3xGroupOpen[group] = true;
 								SofiWin3xGroupMinimized[group] = false;
 								SofiWin3xGroupApplyPosition[group] = true;
+								if (minimizeOnUse) minimized = true;
 							}
 							const ImU32 iconGray = IM_COL32(192,192,192,255), iconDark = IM_COL32(64,64,64,255);
 							const ImVec2 a(iconPos.x + 5.0f, iconPos.y + 1.0f), b(iconPos.x + 49.0f, iconPos.y + 35.0f);
@@ -7340,6 +7361,7 @@ else if (SofiSkinSelection != 3)
 										SofiWin3xFontsPanelOpen = true;
 											break;
 									}
+									if (minimizeOnUse) minimized = true;
 								}
 									ImGui::PopID();
 								}
