@@ -7112,16 +7112,20 @@ else if (SofiSkinSelection != 3)
 						const ImU32 menuText=IM_COL32(0,0,0,255);
 						ImGui::SetCursorScreenPos(ImVec2(p.x+9,p.y+32));
 						const bool fileMenuClicked=ImGui::InvisibleButton("##Win3xFileMenu",ImVec2(43,23));
+						const ImVec2 fileMenuMin=ImGui::GetItemRectMin(), fileMenuMax=ImGui::GetItemRectMax();
 						ImGui::SetCursorScreenPos(ImVec2(p.x+55,p.y+32));
 						const bool optionsMenuClicked=ImGui::InvisibleButton("##Win3xOptionsMenu",ImVec2(65,23));
+						const ImVec2 optionsMenuMin=ImGui::GetItemRectMin(), optionsMenuMax=ImGui::GetItemRectMax();
 						ImGui::SetCursorScreenPos(ImVec2(p.x+125,p.y+32));
 						const bool windowMenuClicked=ImGui::InvisibleButton("##Win3xWindowMenu",ImVec2(62,23));
+						const ImVec2 windowMenuMin=ImGui::GetItemRectMin(), windowMenuMax=ImGui::GetItemRectMax();
 						ImGui::SetCursorScreenPos(ImVec2(p.x+195,p.y+32));
 						const bool helpMenuClicked=ImGui::InvisibleButton("##Win3xHelpMenu",ImVec2(48,23));
-						if(fileMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+9.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xFilePopup"); }
-						if(optionsMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+55.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xOptionsPopup"); }
-						if(windowMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+125.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xWindowPopup"); }
-						if(helpMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+195.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xHelpPopup"); }
+						const ImVec2 helpMenuMin=ImGui::GetItemRectMin(), helpMenuMax=ImGui::GetItemRectMax();
+						if(fileMenuClicked) ImGui::OpenPopup("##Win3xFilePopup");
+						if(optionsMenuClicked) ImGui::OpenPopup("##Win3xOptionsPopup");
+						if(windowMenuClicked) ImGui::OpenPopup("##Win3xWindowPopup");
+						if(helpMenuClicked) ImGui::OpenPopup("##Win3xHelpPopup");
 						const bool fileMenuActive=ImGui::IsPopupOpen("##Win3xFilePopup");
 						const bool optionsMenuActive=ImGui::IsPopupOpen("##Win3xOptionsPopup");
 						const bool windowMenuActive=ImGui::IsPopupOpen("##Win3xWindowPopup");
@@ -7149,6 +7153,7 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));
 						ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));
 						ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
+						ImGui::SetNextWindowPos(ImVec2(fileMenuMin.x,fileMenuMax.y),ImGuiCond_Always);
 						if(ImGui::BeginPopup("##Win3xFilePopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
@@ -7162,6 +7167,7 @@ else if (SofiSkinSelection != 3)
 							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Quit Windows"))) ZL_Application::Quit();
 							ImGui::EndPopup();
 						}
+						ImGui::SetNextWindowPos(ImVec2(optionsMenuMin.x,optionsMenuMax.y),ImGuiCond_Always);
 						if(ImGui::BeginPopup("##Win3xOptionsPopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
@@ -7172,6 +7178,7 @@ else if (SofiSkinSelection != 3)
 							}
 							ImGui::EndPopup();
 						}
+						ImGui::SetNextWindowPos(ImVec2(windowMenuMin.x,windowMenuMax.y),ImGuiCond_Always);
 						if(ImGui::BeginPopup("##Win3xWindowPopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
@@ -7216,6 +7223,7 @@ else if (SofiSkinSelection != 3)
 								}
 							ImGui::EndPopup();
 						}
+						ImGui::SetNextWindowPos(ImVec2(helpMenuMin.x,helpMenuMax.y),ImGuiCond_Always);
 						if(ImGui::BeginPopup("##Win3xHelpPopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
