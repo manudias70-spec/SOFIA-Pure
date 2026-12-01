@@ -232,6 +232,9 @@ static bool SofiLauncherCyclesMaxHadPreviousOverride = false;
 static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
 static bool SofiWin3xFontsPanelOpen = false;
+static bool SofiWin3xFontsSnapshotValid = false;
+static int SofiWin3xFontsSnapshotFamily = SOFI_WIN3X_FONT_IBM_PLEX;
+static SofiWin3xFontRoleSettings SofiWin3xFontsSnapshotRoles[SOFI_WIN3X_FONT_ROLE_COUNT];
  
 // All mutable Win3x desktop state lives in one skin-owned session object.
 // The aliases below preserve existing drawing code while preventing state from
@@ -1261,6 +1264,32 @@ static void SofiWin3xSaveTypographySettings()
 		ZL_Application::SettingsSet((prefix + "bold").c_str(), SofiWin3xTypography.roles[role].style == SOFI_WIN3X_FONT_BOLD ? "1" : "0");
 		ZL_Application::SettingsSet((prefix + "uppercase").c_str(), SofiWin3xTypography.roles[role].uppercase ? "1" : "0");
 	}
+}
+
+static void SofiWin3xBeginTypographyEdit()
+{
+	if (SofiWin3xFontsSnapshotValid) return;
+	SofiWin3xFontsSnapshotFamily = SofiWin3xTypography.selectedFamily;
+	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
+		SofiWin3xFontsSnapshotRoles[role] = SofiWin3xTypography.roles[role];
+	SofiWin3xFontsSnapshotValid = true;
+}
+
+static void SofiWin3xCancelTypographyEdit()
+{
+	if (!SofiWin3xFontsSnapshotValid) return;
+	SofiWin3xTypography.selectedFamily = SofiWin3xFontsSnapshotFamily;
+	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
+		SofiWin3xTypography.roles[role] = SofiWin3xFontsSnapshotRoles[role];
+	SofiWin3xFontsSnapshotValid = false;
+}
+
+static void SofiWin3xCommitTypographyEdit()
+{
+	if (!SofiWin3xFontsSnapshotValid) return;
+	SofiWin3xSaveTypographySettings();
+	DirtySettings();
+	SofiWin3xFontsSnapshotValid = false;
 }
 
 static void SofiWin3xSaveSession()
@@ -7278,7 +7307,8 @@ else if (SofiSkinSelection != 3)
 												else SofiCommanderFocusRequested=true;
 											break;
 										case 6:
-											SofiWin3xFontsPanelOpen = true;
+											if (!SofiWin3xFontsPanelOpen) SofiWin3xBeginTypographyEdit();
+										SofiWin3xFontsPanelOpen = true;
 											break;
 									}
 								}
@@ -8765,6 +8795,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			if (SofiSkinSelection == 3 && SofiWin3xFontsPanelOpen)
 			{
+				if (!SofiWin3xFontsSnapshotValid) SofiWin3xBeginTypographyEdit();
 				static const char* familyNames[SOFI_WIN3X_FONT_FAMILY_COUNT] = {
 					"IBM Plex Sans", "Work Sans", "VT323"
 				};
@@ -8800,7 +8831,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 					SofiWin3xDrawWindowChrome("FUENTES", "FUENTES", false, minimizeRequested, maximizeRequested, closeRequested);
-					if (minimizeRequested || closeRequested) SofiWin3xFontsPanelOpen = false;
+					if (minimizeRequested || closeRequested)
+					{
+						SofiWin3xCancelTypographyEdit();
+						SofiWin3xFontsPanelOpen = false;
+					}
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 16.0f, wp.y + 43.0f));
 					ImGui::TextUnformatted("FAMILIA TIPOGRÁFICA");
 					ImGui::Separator();
@@ -8816,7 +8851,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							{
 								SofiWin3xTypography.selectedFamily = family;
 								for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role) SofiWin3xTypography.roles[role].family = family;
-								SofiWin3xSaveTypographySettings(); DirtySettings();
+								
 							}
 							if (!available) ImGui::EndDisabled();
 							if (selected == family) ImGui::SetItemDefaultFocus();
@@ -8836,16 +8871,30 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::PushID(role);
 						ImGui::TextUnformatted(roleNames[role]);
 						ImGui::SetNextItemWidth(180.0f);
-						bool changed = ImGui::SliderFloat("Tamaño", &settings.size, 10.0f, 36.0f, "%.0f px");
+						ImGui::SliderFloat("Tamaño", &settings.size, 10.0f, 36.0f, "%.0f px");
 						bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
 						ImGui::SameLine();
-						if (ImGui::Checkbox("Negrita", &bold)) { settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR; changed = true; }
+						if (ImGui::Checkbox("Negrita", &bold))
+							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
 						ImGui::SameLine();
-						if (ImGui::Checkbox("Mayúsculas", &settings.uppercase)) changed = true;
-						if (changed) { SofiWin3xSaveTypographySettings(); DirtySettings(); }
+						ImGui::Checkbox("Mayúsculas", &settings.uppercase);
 						ImGui::PopID();
 					}
 					ImGui::EndChild();
+
+					const float buttonY = ImGui::GetWindowHeight() - 42.0f;
+					ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 204.0f, buttonY));
+					if (ImGui::Button("CANCEL", ImVec2(88.0f, 26.0f)))
+					{
+						SofiWin3xCancelTypographyEdit();
+						SofiWin3xFontsPanelOpen = false;
+					}
+					ImGui::SameLine(0.0f, 8.0f);
+					if (ImGui::Button("OK", ImVec2(88.0f, 26.0f)))
+					{
+						SofiWin3xCommitTypographyEdit();
+						SofiWin3xFontsPanelOpen = false;
+					}
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(18);
