@@ -985,6 +985,8 @@ static ImVec2 SofiCommanderRestorePos(0.0f, 0.0f);
 // Commander keeps its normal geometry separately so maximizing never overwrites it in ImGui's ini.
 static std::string SofiCommanderIniPath, SofiCommanderGeometryPath;
 
+static void SofiWin3xSaveSession();
+
 static void SofiCloseSkinWindows()
 {
 	if (SofiSkinSelection == 3) SofiWin3xSaveSession();
