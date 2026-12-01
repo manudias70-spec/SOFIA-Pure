@@ -5925,7 +5925,7 @@ static struct sDOSBoxPure : public ZL_Application
 				navigationSplitter.Split(navigationDrawList, 2);
 				navigationSplitter.SetCurrentChannel(navigationDrawList, 1);
 				const float navigationButtonHeight = 69.3f;
-				const float navigationButtonCount = 7.0f;
+				const float navigationButtonCount = 8.0f;
 				const float navigationSpacingCount = navigationButtonCount - 1.0f;
 				const float navigationGroupHeight = navigationButtonCount * navigationButtonHeight
 					+ navigationSpacingCount * ImGui::GetStyle().ItemSpacing.y;
