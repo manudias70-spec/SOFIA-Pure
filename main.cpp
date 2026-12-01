@@ -117,6 +117,7 @@ struct SofiWin3xFontRoleSettings
 {
 	int family, style;
 	float size;
+	bool uppercase;
 };
 
 struct SofiWin3xTypographyState
@@ -135,6 +136,7 @@ struct SofiWin3xTypographyState
 			roles[i].family = SOFI_WIN3X_FONT_IBM_PLEX;
 			roles[i].style = SOFI_WIN3X_FONT_REGULAR;
 			roles[i].size = defaultSizes[i];
+			roles[i].uppercase = false;
 		}
 		for (int family = 0; family < SOFI_WIN3X_FONT_FAMILY_COUNT; ++family)
 			for (int style = 0; style < SOFI_WIN3X_FONT_STYLE_COUNT; ++style)
@@ -599,6 +601,53 @@ static ImFont* SofiWin3xGetRoleFont(int role)
 	return selected;
 }
 
+static std::string SofiWin3xUppercaseUtf8(const char* text)
+{
+	std::string result;
+	if (!text) return result;
+	const unsigned char* p = (const unsigned char*)text;
+	while (*p)
+	{
+		unsigned int cp = *p++;
+		if (cp >= 0xC0 && cp < 0xE0 && *p) cp = ((cp & 0x1F) << 6) | (*p++ & 0x3F);
+		else if (cp >= 0xE0 && cp < 0xF0 && p[0] && p[1]) { cp = ((cp & 0x0F) << 12) | ((p[0] & 0x3F) << 6) | (p[1] & 0x3F); p += 2; }
+		else if (cp >= 0xF0 && cp < 0xF8 && p[0] && p[1] && p[2]) { cp = ((cp & 0x07) << 18) | ((p[0] & 0x3F) << 12) | ((p[1] & 0x3F) << 6) | (p[2] & 0x3F); p += 3; }
+		if (cp >= 'a' && cp <= 'z') cp -= 32;
+		else if ((cp >= 0x00E0 && cp <= 0x00F6) || (cp >= 0x00F8 && cp <= 0x00FE)) cp -= 32;
+		else if (cp == 0x00FF) cp = 0x0178;
+		else if (cp == 0x00DF) cp = 0x1E9E;
+		if (cp < 0x80) result.push_back((char)cp);
+		else if (cp < 0x800) { result.push_back((char)(0xC0 | (cp >> 6))); result.push_back((char)(0x80 | (cp & 0x3F))); }
+		else if (cp < 0x10000) { result.push_back((char)(0xE0 | (cp >> 12))); result.push_back((char)(0x80 | ((cp >> 6) & 0x3F))); result.push_back((char)(0x80 | (cp & 0x3F))); }
+		else { result.push_back((char)(0xF0 | (cp >> 18))); result.push_back((char)(0x80 | ((cp >> 12) & 0x3F))); result.push_back((char)(0x80 | ((cp >> 6) & 0x3F))); result.push_back((char)(0x80 | (cp & 0x3F))); }
+	}
+	return result;
+}
+
+static std::string SofiWin3xFormatRoleText(int role, const char* text)
+{
+	if (!text) return std::string();
+	return (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT && SofiWin3xTypography.roles[role].uppercase)
+		? SofiWin3xUppercaseUtf8(text) : std::string(text);
+}
+
+static ImVec2 SofiWin3xRoleTextSize(int role, const char* text)
+{
+	const std::string formatted = SofiWin3xFormatRoleText(role, text);
+	ImFont* font = SofiWin3xGetRoleFont(role);
+	const float size = (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiWin3xTypography.roles[role].size : ImGui::GetFontSize();
+	return font ? font->CalcTextSizeA(size, FLT_MAX, 0.0f, formatted.c_str()) : ImGui::CalcTextSize(formatted.c_str());
+}
+
+static void SofiWin3xDrawRoleText(ImDrawList* drawList, int role, const ImVec2& pos, ImU32 color, const char* text)
+{
+	if (!drawList || !text) return;
+	const std::string formatted = SofiWin3xFormatRoleText(role, text);
+	ImFont* font = SofiWin3xGetRoleFont(role);
+	const float size = (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiWin3xTypography.roles[role].size : ImGui::GetFontSize();
+	drawList->AddText(font ? font : ImGui::GetFont(), size, pos, color, formatted.c_str());
+}
+
 // SofiSkinSelection is declared with the UI scaling state above.
 
 // CORE's Win3x title bar and frame are isolated from the shared skin window wrapper.
@@ -683,8 +732,8 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	}
 
 	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f), ImVec2(end.x-7.2f,p.y+31.2f), blue);
-	const ImVec2 titleSize = ImGui::CalcTextSize(title);
-	d->AddText(ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+9.2f), white, title);
+	const ImVec2 titleSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE, title);
+	SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_TITLE, ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+9.2f), white, title);
 
 	ImGui::PushID(id);
 	const ImVec2 sysMin(p.x+8.0f,p.y+7.2f), sysMax(p.x+28.0f,p.y+27.2f);
@@ -1194,6 +1243,18 @@ static bool SofiWin3xReadBoolSetting(const std::string& key, bool fallback)
 	return value.c_str()[0] ? value.c_str()[0] == '1' : fallback;
 }
 
+static void SofiWin3xSaveTypographySettings()
+{
+	ZL_Application::SettingsSet("win3x_font_family", std::to_string(SofiWin3xTypography.selectedFamily).c_str());
+	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
+	{
+		const std::string prefix = "win3x_font_role_" + std::to_string(role) + "_";
+		ZL_Application::SettingsSet((prefix + "size").c_str(), std::to_string(SofiWin3xTypography.roles[role].size).c_str());
+		ZL_Application::SettingsSet((prefix + "bold").c_str(), SofiWin3xTypography.roles[role].style == SOFI_WIN3X_FONT_BOLD ? "1" : "0");
+		ZL_Application::SettingsSet((prefix + "uppercase").c_str(), SofiWin3xTypography.roles[role].uppercase ? "1" : "0");
+	}
+}
+
 static void SofiWin3xSaveSession()
 {
 	if (SofiSkinSelection != 3) return;
@@ -1237,11 +1298,24 @@ static void SofiWin3xSaveSession()
 
 	ZL_Application::SettingsSet("win3x_pm_minimized", SofiWin3xSession.pmMinimized ? "1" : "0");
 	ZL_Application::SettingsSet("win3x_pm_maximized", SofiWin3xSession.pmMaximized ? "1" : "0");
+	SofiWin3xSaveTypographySettings();
 	DirtySettings();
 }
 
 static void SofiWin3xLoadSession()
 {
+	const std::string savedFontFamily = ZL_Application::SettingsGet("win3x_font_family").c_str();
+	const int savedFamily = savedFontFamily.empty() ? SOFI_WIN3X_FONT_IBM_PLEX : atoi(savedFontFamily.c_str());
+	SofiWin3xTypography.selectedFamily = (savedFamily >= 0 && savedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT) ? savedFamily : SOFI_WIN3X_FONT_IBM_PLEX;
+	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
+	{
+		const std::string prefix = "win3x_font_role_" + std::to_string(role) + "_";
+		const std::string savedSize = ZL_Application::SettingsGet((prefix + "size").c_str()).c_str();
+		if (!savedSize.empty()) { const float size = (float)atof(savedSize.c_str()); if (size >= 10.0f && size <= 36.0f) SofiWin3xTypography.roles[role].size = size; }
+		SofiWin3xTypography.roles[role].family = SofiWin3xTypography.selectedFamily;
+		SofiWin3xTypography.roles[role].style = SofiWin3xReadBoolSetting(prefix + "bold", false) ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
+		SofiWin3xTypography.roles[role].uppercase = SofiWin3xReadBoolSetting(prefix + "uppercase", false);
+	}
 	for (int group = 0; group < 3; ++group)
 	{
 		const std::string prefix = "win3x_group_" + std::to_string(group) + "_";
@@ -1834,7 +1908,11 @@ static bool SofiIsEnglish()
 
 static const char* SofiText(const char* spanish, const char* english)
 {
-	return SofiIsEnglish() ? english : spanish;
+	const char* source = SofiIsEnglish() ? english : spanish;
+	if (SofiSkinSelection != 3 || !SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].uppercase) return source;
+	static std::string buffers[16]; static unsigned int nextBuffer = 0;
+	std::string& buffer = buffers[nextBuffer++ % 16]; buffer = SofiWin3xUppercaseUtf8(source);
+	return buffer.c_str();
 }
 
 static const char* SofiTranslate(const char* text)
@@ -2256,6 +2334,12 @@ static const char* SofiTranslate(const char* text)
 	{
 		if (!strcmp(text, translations[i].spanish)) return SofiIsEnglish() ? translations[i].english : translations[i].spanish;
 		if (!strcmp(text, translations[i].english)) return SofiIsEnglish() ? translations[i].english : translations[i].spanish;
+	}
+	if (SofiSkinSelection == 3 && SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].uppercase)
+	{
+		static std::string buffers[16]; static unsigned int nextBuffer = 0;
+		std::string& buffer = buffers[nextBuffer++ % 16]; buffer = SofiWin3xUppercaseUtf8(text);
+		return buffer.c_str();
 	}
 	return text;
 }
@@ -5615,6 +5699,7 @@ static struct sDOSBoxPure : public ZL_Application
 		if (ImGuiReady && srfOSD.GetGLTexture() && DBPS_IsShowingOSD())
 		{
 			ImGuiIO& io = ImGui::GetIO();
+			io.FontGlobalScale = (SofiSkinSelection == 3) ? SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].size / 18.0f : 1.0f;
 			SofiUpdateUIScaling(io);
 			io.DeltaTime = (float)ZL_Application::Elapsed;
 			if (io.DeltaTime <= 0.0f) io.DeltaTime = 1.0f / 60.0f;
@@ -5626,10 +5711,8 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 			ImGui::NewFrame();
 			ImFont* win3xFrameFont = NULL;
-			if (SofiSkinSelection == 3 &&
-				SofiWin3xTypography.selectedFamily >= 0 &&
-				SofiWin3xTypography.selectedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT)
-				win3xFrameFont = SofiWin3xTypography.library[SofiWin3xTypography.selectedFamily][SOFI_WIN3X_FONT_REGULAR];
+			if (SofiSkinSelection == 3)
+				win3xFrameFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_TEXT);
 			if (win3xFrameFont) ImGui::PushFont(win3xFrameFont);
 			// Exactly one software cursor owner: SOFI outside Commander, Pure inside it.
 			io.MouseDrawCursor = SofiUIVisible && !SofiCommanderCaptured;
@@ -6943,8 +7026,8 @@ else if (SofiSkinSelection != 3)
 						d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f),ImVec2(end.x-2.4f,end.y-2.4f),IM_COL32(128,128,128,255));
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f),ImVec2(end.x-7.2f,end.y-7.2f),white);
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f),ImVec2(end.x-7.2f,p.y+31.2f),blue);
-						const char* title="Program Manager"; ImVec2 ts=ImGui::CalcTextSize(title);
-						d->AddText(ImVec2(p.x+(z.x-ts.x)*.5f,p.y+9.2f),white,title);
+						const char* title="Program Manager"; ImVec2 ts=SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE,title);
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+(z.x-ts.x)*.5f,p.y+9.2f),white,title);
 						// Left system-menu button, exclusive to the Win3x Program Manager.
 						const ImVec2 sysMin(p.x+8,p.y+7.2f), sysMax(p.x+28,p.y+27.2f);
 						ImGui::SetCursorScreenPos(sysMin);
@@ -6985,10 +7068,10 @@ else if (SofiSkinSelection != 3)
 						ImGui::PopStyleVar(3);
 						// White classic menu strip below the title bar.
 						const ImU32 menuText=IM_COL32(0,0,0,255);
-						d->AddText(ImVec2(p.x+15,p.y+36),menuText,"File");
-						d->AddText(ImVec2(p.x+63,p.y+36),menuText,"Options");
-						d->AddText(ImVec2(p.x+133,p.y+36),menuText,"Window");
-						d->AddText(ImVec2(p.x+203,p.y+36),menuText,"Help");
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+15,p.y+36),menuText,"File");
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+63,p.y+36),menuText,"Options");
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+133,p.y+36),menuText,"Window");
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+203,p.y+36),menuText,"Help");
 						const ImVec2 mn(end.x-58,p.y+7), mx(end.x-31,p.y+7);
 						ImGui::SetCursorScreenPos(mn); ImGui::InvisibleButton("##Win3xMin",ImVec2(24,20)); bool doMin=ImGui::IsItemClicked();
 						ImGui::SetCursorScreenPos(mx); ImGui::InvisibleButton("##Win3xMax",ImVec2(24,20)); bool doMax=ImGui::IsItemClicked();
@@ -7048,8 +7131,8 @@ else if (SofiSkinSelection != 3)
 								d->AddRect(ImVec2(mx,my), ImVec2(mx+7.0f,my+6.0f), iconDark);
 								d->AddRectFilled(ImVec2(mx+1.0f,my+1.0f), ImVec2(mx+6.0f,my+2.5f), mini % 2 ? IM_COL32(0,0,128,255) : IM_COL32(0,128,0,255));
 							}
-							const ImVec2 labelSize = ImGui::CalcTextSize(groupNames[group]);
-							d->AddText(ImVec2(iconPos.x + (58.0f-labelSize.x)*0.5f, iconPos.y+39.0f), IM_COL32(0,0,0,255), groupNames[group]);
+							const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_GROUP, groupNames[group]);
+							SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_GROUP, ImVec2(iconPos.x + (58.0f-labelSize.x)*0.5f, iconPos.y+39.0f), IM_COL32(0,0,0,255), groupNames[group]);
 						}
 
 
@@ -7173,10 +7256,10 @@ else if (SofiSkinSelection != 3)
 										DirtySettings(); SofiWin3xMainIconDragged[icon]=false;
 									}
 									SofiWin3xDrawMainProgramIcon(mainGroupDrawList,icon,ImVec2(iconPos.x+22.0f,iconPos.y+3.0f));
-									const ImVec2 labelSize=ImGui::CalcTextSize(mainIconNames[icon]);
+									const ImVec2 labelSize=SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON,mainIconNames[icon]);
 									const ImVec2 labelPos(iconPos.x+(76.0f-labelSize.x)*0.5f,iconPos.y+57.0f);
 									if(SofiWin3xMainIconSelected==icon) mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x-3,labelPos.y-1),ImVec2(labelPos.x+labelSize.x+3,labelPos.y+labelSize.y+1),mainSelectionBlue);
-									mainGroupDrawList->AddText(labelPos,SofiWin3xMainIconSelected==icon?mainSelectedText:IM_COL32(0,0,0,255),mainIconNames[icon]);
+									SofiWin3xDrawRoleText(mainGroupDrawList,SOFI_WIN3X_FONT_ICON,labelPos,SofiWin3xMainIconSelected==icon?mainSelectedText:IM_COL32(0,0,0,255),mainIconNames[icon]);
 									if(hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										switch(icon)
@@ -8690,7 +8773,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWin3xTypography.selectedFamily >= SOFI_WIN3X_FONT_FAMILY_COUNT)
 					SofiWin3xTypography.selectedFamily = SOFI_WIN3X_FONT_IBM_PLEX;
 
-				ImGui::SetNextWindowSize(ImVec2(440.0f, 230.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowSize(ImVec2(560.0f, 470.0f), ImGuiCond_FirstUseEver);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
@@ -8731,7 +8814,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							const bool available = SofiWin3xTypography.library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
 							if (!available) ImGui::BeginDisabled();
 							if (ImGui::Selectable(familyNames[family], selected == family))
+							{
 								SofiWin3xTypography.selectedFamily = family;
+								for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role) SofiWin3xTypography.roles[role].family = family;
+								SofiWin3xSaveTypographySettings(); DirtySettings();
+							}
 							if (!available) ImGui::EndDisabled();
 							if (selected == family) ImGui::SetItemDefaultFocus();
 						}
@@ -8740,6 +8827,26 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const bool selectedAvailable =
 						SofiWin3xTypography.library[SofiWin3xTypography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
 					ImGui::Text("Estado: %s", selectedAvailable ? "FUENTE CARGADA" : "FUENTE NO ENCONTRADA");
+					ImGui::Separator();
+					ImGui::TextUnformatted("AJUSTES POR SECCIÓN");
+					ImGui::BeginChild("##Win3xFontRoleSettings", ImVec2(0.0f, 205.0f), true);
+					static const char* roleNames[SOFI_WIN3X_FONT_ROLE_COUNT] = { "TÍTULOS", "ICONOS", "MENÚS", "GRUPOS", "TEXTO" };
+					for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
+					{
+						SofiWin3xFontRoleSettings& settings = SofiWin3xTypography.roles[role];
+						ImGui::PushID(role);
+						ImGui::TextUnformatted(roleNames[role]);
+						ImGui::SetNextItemWidth(180.0f);
+						bool changed = ImGui::SliderFloat("Tamaño", &settings.size, 10.0f, 36.0f, "%.0f px");
+						bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
+						ImGui::SameLine();
+						if (ImGui::Checkbox("Negrita", &bold)) { settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR; changed = true; }
+						ImGui::SameLine();
+						if (ImGui::Checkbox("Mayúsculas", &settings.uppercase)) changed = true;
+						if (changed) { SofiWin3xSaveTypographySettings(); DirtySettings(); }
+						ImGui::PopID();
+					}
+					ImGui::EndChild();
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(18);
