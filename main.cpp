@@ -6581,6 +6581,12 @@ if (SofiSkinSelection == 1)
 						ImGui::TextDisabled("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
 					}
 				}
+				// Clicking unused workspace clears only the Game Launcher card selection.
+				if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
+				{
+					SofiLauncherCardSelected = false;
+					SofiLauncherSelectedProfileId.clear();
+				}
 				ImGui::End();
 			}
 }
