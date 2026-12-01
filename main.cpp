@@ -6470,6 +6470,7 @@ if (SofiSkinSelection == 1)
 								SofiLauncherDeleteProfileOpen = true;
 								deletePopupRequested = true;
 							}
+							ImGui::SetWindowFontScale(1.0f);
 							ImGui::EndPopup();
 						}
 						ImGui::SetCursorScreenPos(ImVec2(cardPos.x, cardPos.y + 198.0f));
@@ -6525,6 +6526,7 @@ if (SofiSkinSelection == 1)
 								SofiLauncherDeleteProfileId.clear();
 								ImGui::CloseCurrentPopup();
 							}
+							ImGui::SetWindowFontScale(1.0f);
 							ImGui::EndPopup();
 						}
 					}
@@ -6569,6 +6571,7 @@ if (SofiSkinSelection == 1)
 								SofiLauncherCreateProfileOpen = false;
 								ImGui::CloseCurrentPopup();
 							}
+							ImGui::SetWindowFontScale(1.0f);
 							ImGui::EndPopup();
 						}
 					}
@@ -6813,6 +6816,7 @@ else if (SofiSkinSelection != 3)
 								SofiLauncherDeleteProfileOpen = true;
 								deletePopupRequested = true;
 							}
+							ImGui::SetWindowFontScale(1.0f);
 							ImGui::EndPopup();
 						}
 						ImGui::PopStyleColor(7);
@@ -7139,7 +7143,6 @@ else if (SofiSkinSelection != 3)
 						const float menuRoleSize=SofiWin3xTypography.roles[SOFI_WIN3X_FONT_MENU].size;
 						const float menuBaseSize=menuRoleFont ? menuRoleFont->FontSize : ImGui::GetFontSize();
 						if(menuRoleFont) ImGui::PushFont(menuRoleFont);
-						ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
 						ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(255,255,255,255));
 						ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
 						ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
@@ -7148,19 +7151,21 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
 						if(ImGui::BeginPopup("##Win3xFilePopup"))
 						{
-							if(ImGui::MenuItem("Open"))
+							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Open")))
 							{
 								SofiWin3xGroupOpen[selectedProgramGroup]=true;
 								SofiWin3xGroupMinimized[selectedProgramGroup]=false;
 								SofiWin3xGroupApplyPosition[selectedProgramGroup]=true;
 							}
 							ImGui::Separator();
-							if(ImGui::MenuItem("Quit Windows")) ZL_Application::Quit();
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Quit Windows"))) ZL_Application::Quit();
 							ImGui::EndPopup();
 						}
 						if(ImGui::BeginPopup("##Win3xOptionsPopup"))
 						{
-							if(ImGui::MenuItem("Minimize on Use", nullptr, &minimizeOnUse))
+							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Minimize on Use"), nullptr, &minimizeOnUse))
 							{
 								ZL_Application::SettingsSet("win3x_pm_minimize_on_use", minimizeOnUse ? "1" : "0");
 								DirtySettings();
@@ -7169,7 +7174,8 @@ else if (SofiSkinSelection != 3)
 						}
 						if(ImGui::BeginPopup("##Win3xWindowPopup"))
 						{
-							if(ImGui::MenuItem("Cascade"))
+							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Cascade")))
 							{
 								for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group])
 								{
@@ -7180,7 +7186,7 @@ else if (SofiSkinSelection != 3)
 							}
 							int openGroupCount=0; for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group]) ++openGroupCount;
 							const bool canTileVertically=openGroupCount>0 && display.y>=openGroupCount*244.0f+42.0f;
-							if(canTileVertically && ImGui::MenuItem("Tile"))
+							if(canTileVertically && ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Tile")))
 							{
 								int visibleGroups=0; for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group]) ++visibleGroups;
 								if(visibleGroups>0)
@@ -7212,13 +7218,14 @@ else if (SofiSkinSelection != 3)
 						}
 						if(ImGui::BeginPopup("##Win3xHelpPopup"))
 						{
-							if(ImGui::MenuItem("About")) win3xAboutRequested=true;
+							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("About"))) win3xAboutRequested=true;
 							ImGui::EndPopup();
 						}
 						if(win3xAboutRequested) ImGui::OpenPopup("##Win3xAboutPopup");
 						if(ImGui::BeginPopupModal("##Win3xAboutPopup",NULL,ImGuiWindowFlags_AlwaysAutoResize))
 						{
-							ImGui::TextUnformatted("ABOUT SOFIA SPACE");
+							ImGui::TextUnformatted(SofiWin3xMaybeUppercaseText("ABOUT SOFIA SPACE"));
 							ImGui::Separator();
 							ImGui::TextUnformatted("More information coming soon.");
 							ImGui::Spacing();
