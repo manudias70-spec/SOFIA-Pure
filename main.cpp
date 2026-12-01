@@ -5640,7 +5640,8 @@ static struct sDOSBoxPure : public ZL_Application
 			// Win3x selects its own font. Legacy skins retain ImGui's original
 			// default font; Rajdhani remains limited to the navigation labels.
 			io.FontDefault = (SofiSkinSelection == 3 && selectedWin3xFont)
-				? (ImFont*)selectedWin3xFont : NULL;
+				? (ImFont*)selectedWin3xFont
+				: ((SofiSkinSelection == 0 || SofiSkinSelection == 2) ? SofiNavigationFont : NULL);
 			io.FontGlobalScale = (SofiSkinSelection == 3 && selectedWin3xFont)
 				? (SofiWin3xGeneralFontSize / selectedWin3xFont->FontSize) : 1.0f;
 			ImGui::NewFrame();
