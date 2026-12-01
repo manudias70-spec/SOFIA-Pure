@@ -7027,6 +7027,7 @@ else if (SofiSkinSelection != 3)
 					else
 						ImGui::SetNextWindowSize(ImVec2(display.x-28,display.y-72), ImGuiCond_FirstUseEver);
 					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,420.0f), ImVec2(display.x-8.0f,display.y-8.0f));
+					static int selectedProgramGroup = 0;
 					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBringToFrontOnFocus;
 					if (ImGui::Begin("##Win3xProgramManager",NULL,flags))
 					{
@@ -7094,7 +7095,6 @@ else if (SofiSkinSelection != 3)
 					}
 						ImGui::PopStyleColor(7);
 						ImGui::PopStyleVar(3);
-						static int selectedProgramGroup = 0;
 						// Classic Win3x menu strip. File is wired first; other menus are added only with real actions.
 						const ImU32 menuText=IM_COL32(0,0,0,255);
 						ImGui::SetCursorScreenPos(ImVec2(p.x+9,p.y+32));
