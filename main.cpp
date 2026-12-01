@@ -1029,11 +1029,7 @@ static void SofiCloseSkinWindows()
 }
 
 
-static float SofiWin3xReadFloatSetting(const std::string& key, float fallback)
-{
-	ZL_String value = ZL_Application::SettingsGet(key.c_str());
-	return value.c_str()[0] ? (float)atof(value.c_str()) : fallback;
-}
+static inline void DirtySettings();
 
 static bool SofiWin3xReadBoolSetting(const std::string& key, bool fallback)
 {
@@ -1048,10 +1044,13 @@ static void SofiWin3xSaveSession()
 	for (int group = 0; group < 3; ++group)
 	{
 		const std::string prefix = "win3x_group_" + std::to_string(group) + "_";
-		ZL_Application::SettingsSet((prefix + "x").c_str(), std::to_string(SofiWin3xGroupRestoredPos[group].x).c_str());
-		ZL_Application::SettingsSet((prefix + "y").c_str(), std::to_string(SofiWin3xGroupRestoredPos[group].y).c_str());
-		ZL_Application::SettingsSet((prefix + "width").c_str(), std::to_string(SofiWin3xGroupRestoredSize[group].x).c_str());
-		ZL_Application::SettingsSet((prefix + "height").c_str(), std::to_string(SofiWin3xGroupRestoredSize[group].y).c_str());
+		if (SofiWin3xGroupGeometryInitialized[group])
+		{
+			ZL_Application::SettingsSet((prefix + "x").c_str(), std::to_string(SofiWin3xGroupRestoredPos[group].x).c_str());
+			ZL_Application::SettingsSet((prefix + "y").c_str(), std::to_string(SofiWin3xGroupRestoredPos[group].y).c_str());
+			ZL_Application::SettingsSet((prefix + "width").c_str(), std::to_string(SofiWin3xGroupRestoredSize[group].x).c_str());
+			ZL_Application::SettingsSet((prefix + "height").c_str(), std::to_string(SofiWin3xGroupRestoredSize[group].y).c_str());
+		}
 		ZL_Application::SettingsSet((prefix + "open").c_str(), SofiWin3xGroupOpen[group] ? "1" : "0");
 		ZL_Application::SettingsSet((prefix + "minimized").c_str(), SofiWin3xGroupMinimized[group] ? "1" : "0");
 		ZL_Application::SettingsSet((prefix + "maximized").c_str(), SofiWin3xGroupMaximized[group] ? "1" : "0");
@@ -1065,10 +1064,16 @@ static void SofiWin3xSaveSession()
 	for (int panel = 0; panel < 5; ++panel)
 	{
 		const std::string prefix = std::string("win3x_panel_") + panelNames[panel] + "_";
-		ZL_Application::SettingsSet((prefix + "x").c_str(), std::to_string(panelPos[panel]->x).c_str());
-		ZL_Application::SettingsSet((prefix + "y").c_str(), std::to_string(panelPos[panel]->y).c_str());
-		ZL_Application::SettingsSet((prefix + "width").c_str(), std::to_string(panelSize[panel]->x).c_str());
-		ZL_Application::SettingsSet((prefix + "height").c_str(), std::to_string(panelSize[panel]->y).c_str());
+		const bool panelGeometryInitialized = panel == 0 ? SofiWin3xAudioGeometryInitialized :
+			(panel == 1 ? SofiWin3xVideoGeometryInitialized : (panel == 2 ? SofiWin3xOSDGeometryInitialized :
+			(panel == 3 ? SofiWin3xInputGeometryInitialized : SofiWin3xCoreGeometryInitialized)));
+		if (panelGeometryInitialized)
+		{
+			ZL_Application::SettingsSet((prefix + "x").c_str(), std::to_string(panelPos[panel]->x).c_str());
+			ZL_Application::SettingsSet((prefix + "y").c_str(), std::to_string(panelPos[panel]->y).c_str());
+			ZL_Application::SettingsSet((prefix + "width").c_str(), std::to_string(panelSize[panel]->x).c_str());
+			ZL_Application::SettingsSet((prefix + "height").c_str(), std::to_string(panelSize[panel]->y).c_str());
+		}
 		ZL_Application::SettingsSet((prefix + "open").c_str(), *panelOpen[panel] ? "1" : "0");
 		ZL_Application::SettingsSet((prefix + "maximized").c_str(), *panelMaximized[panel] ? "1" : "0");
 	}
