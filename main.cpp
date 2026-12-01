@@ -1335,7 +1335,7 @@ static void SofiWin3xSaveSession()
 
 	ZL_Application::SettingsSet("win3x_pm_minimized", SofiWin3xSession.pmMinimized ? "1" : "0");
 	ZL_Application::SettingsSet("win3x_pm_maximized", SofiWin3xSession.pmMaximized ? "1" : "0");
-	SofiWin3xSaveTypographySettings();
+	if (!SofiWin3xFontsSnapshotValid) SofiWin3xSaveTypographySettings();
 	DirtySettings();
 }
 
