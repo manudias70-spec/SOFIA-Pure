@@ -125,8 +125,9 @@ struct SofiWin3xTypographyState
 	ImFont* library[SOFI_WIN3X_FONT_FAMILY_COUNT][SOFI_WIN3X_FONT_STYLE_COUNT];
 	std::string fontDirectory;
 	bool libraryLoaded;
+	int selectedFamily;
 
-	SofiWin3xTypographyState() : libraryLoaded(false)
+	SofiWin3xTypographyState() : libraryLoaded(false), selectedFamily(SOFI_WIN3X_FONT_IBM_PLEX)
 	{
 		const float defaultSizes[SOFI_WIN3X_FONT_ROLE_COUNT] = { 24.0f, 18.0f, 17.0f, 18.0f, 16.0f };
 		for (int i = 0; i < SOFI_WIN3X_FONT_ROLE_COUNT; ++i)
@@ -228,6 +229,7 @@ static bool SofiLauncherCyclesMaxPreviousOverrideCaptured = false;
 static bool SofiLauncherCyclesMaxHadPreviousOverride = false;
 static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
+static bool SofiWin3xFontsPanelOpen = false;
  
 // All mutable Win3x desktop state lives in one skin-owned session object.
 // The aliases below preserve existing drawing code while preventing state from
@@ -5614,6 +5616,12 @@ static struct sDOSBoxPure : public ZL_Application
 				io.AddMousePosEvent(logicalPos.x, logicalPos.y);
 			}
 			ImGui::NewFrame();
+			ImFont* win3xFrameFont = NULL;
+			if (SofiSkinSelection == 3 &&
+				SofiWin3xTypography.selectedFamily >= 0 &&
+				SofiWin3xTypography.selectedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT)
+				win3xFrameFont = SofiWin3xTypography.library[SofiWin3xTypography.selectedFamily][SOFI_WIN3X_FONT_REGULAR];
+			if (win3xFrameFont) ImGui::PushFont(win3xFrameFont);
 			// Exactly one software cursor owner: SOFI outside Commander, Pure inside it.
 			io.MouseDrawCursor = SofiUIVisible && !SofiCommanderCaptured;
 
@@ -6041,6 +6049,17 @@ const bool osdSelected = SofiOSDPanelOpen;
 			if ((SofiSkinSelection != 1) ? SofiNavigationButton("##SofiNavOSD", "SOFI OSD", 5, ImVec2(198.0f, 69.3f), true) : ImGui::Button("SOFI OSD", ImVec2(88.0f, 44.0f)))
 				SofiToggleMainPanel(SofiOSDPanelOpen);
 			ImGui::PopStyleColor(4);
+			if (SofiSkinSelection == 3)
+			{
+				const bool fontsSelected = SofiWin3xFontsPanelOpen;
+				ImGui::PushStyleColor(ImGuiCol_Button, fontsSelected ? IM_COL32(12, 75, 120, 245) : IM_COL32(10, 28, 48, 225));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(15, 100, 150, 245));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
+				ImGui::PushStyleColor(ImGuiCol_Border, fontsSelected ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
+				if (SofiNavigationButton("##SofiNavFonts", "FUENTES", 7, ImVec2(198.0f, 69.3f), true))
+					SofiWin3xFontsPanelOpen = !SofiWin3xFontsPanelOpen;
+				ImGui::PopStyleColor(4);
+			}
 			if (SofiSkinSelection != 1)
 			{
 				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(10, 28, 48, 225));
@@ -8661,6 +8680,59 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(3);
 			}
 
+			if (SofiSkinSelection == 3 && SofiWin3xFontsPanelOpen)
+			{
+				static const char* familyNames[SOFI_WIN3X_FONT_FAMILY_COUNT] = {
+					"IBM Plex Sans", "Work Sans", "VT323"
+				};
+				if (SofiWin3xTypography.selectedFamily < 0 ||
+					SofiWin3xTypography.selectedFamily >= SOFI_WIN3X_FONT_FAMILY_COUNT)
+					SofiWin3xTypography.selectedFamily = SOFI_WIN3X_FONT_IBM_PLEX;
+
+				ImGui::SetNextWindowSize(ImVec2(440.0f, 230.0f), ImGuiCond_FirstUseEver);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255, 255, 255, 255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
+				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96, 96, 96, 255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64, 64, 64, 255));
+				ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(0, 0, 128, 255));
+				ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0, 0, 128, 255));
+				ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, IM_COL32(0, 0, 128, 255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224, 224, 224, 255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192, 192, 192, 255));
+				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255, 255, 255, 255));
+				if (ImGui::Begin("FUENTES", &SofiWin3xFontsPanelOpen, ImGuiWindowFlags_NoCollapse))
+				{
+					ImGui::TextUnformatted("FAMILIA TIPOGRÁFICA");
+					ImGui::Separator();
+					const int selected = SofiWin3xTypography.selectedFamily;
+					ImGui::SetNextItemWidth(280.0f);
+					if (ImGui::BeginCombo("Familia", familyNames[selected]))
+					{
+						for (int family = 0; family < SOFI_WIN3X_FONT_FAMILY_COUNT; ++family)
+						{
+							const bool available = SofiWin3xTypography.library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
+							if (!available) ImGui::BeginDisabled();
+							if (ImGui::Selectable(familyNames[family], selected == family))
+								SofiWin3xTypography.selectedFamily = family;
+							if (!available) ImGui::EndDisabled();
+							if (selected == family) ImGui::SetItemDefaultFocus();
+						}
+						ImGui::EndCombo();
+					}
+					const bool selectedAvailable =
+						SofiWin3xTypography.library[SofiWin3xTypography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
+					ImGui::Text("Estado: %s", selectedAvailable ? "FUENTE CARGADA" : "FUENTE NO ENCONTRADA");
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(12);
+				ImGui::PopStyleVar(3);
+			}
+
+			if (win3xFrameFont) ImGui::PopFont();
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 			SofiApplyPendingSkinSelection();
