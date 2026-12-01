@@ -135,6 +135,8 @@ static void SofiWin3xLoadFontSettings()
 	SofiWin3xFontSettingsLoaded = true;
 }
 
+static inline void DirtySettings(); // Forward declaration: Win3x font settings are saved before the shared definition.
+
 static void SofiWin3xSaveFontSettings()
 {
 	ZL_Application::SettingsSet("win3x_font_choice", std::to_string(SofiWin3xFontChoice).c_str());
