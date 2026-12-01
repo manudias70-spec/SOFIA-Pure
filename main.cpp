@@ -243,12 +243,13 @@ static bool SofiWin3xVideoGeometryInitialized = false;
 static ImVec2 SofiWin3xVideoRestorePos(0.0f, 0.0f);
 static ImVec2 SofiWin3xVideoRestoreSize(560.0f, 680.0f);
 static bool SofiWin3xMainIconPositionsLoaded = false;
-// Compact classic Program Manager grid: three columns and two rows.
-static ImVec2 SofiWin3xMainIconOffsets[6] = {
+// Classic Program Manager grid with a third row reserved for SOFI utilities.
+static ImVec2 SofiWin3xMainIconOffsets[7] = {
 	ImVec2(0.0f,0.0f), ImVec2(104.0f,0.0f), ImVec2(208.0f,0.0f),
-	ImVec2(0.0f,112.0f), ImVec2(104.0f,112.0f), ImVec2(208.0f,112.0f)
+	ImVec2(0.0f,112.0f), ImVec2(104.0f,112.0f), ImVec2(208.0f,112.0f),
+	ImVec2(0.0f,224.0f)
 };
-static bool SofiWin3xMainIconDragged[6] = { false, false, false, false, false, false };
+static bool SofiWin3xMainIconDragged[7] = { false, false, false, false, false, false, false };
 static int SofiWin3xMainIconSelected = -1;
 
 // Main SOFI panels remain mutually exclusive in legacy skins. Win3x opens
@@ -875,6 +876,12 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 			r(4,5,22,14,navy); r(6,7,18,3,cyan); r(6,12,7,2,green);
 			r(15,12,9,2,yellow); r(6,16,18,2,white);
 			r(11,24,8,3,shadow); r(8,27,14,2,silver); edge(8,27,14,2);
+			break;
+		case 6: // FUENTES: classic font specimen sheet.
+			r(4,3,25,27,shadow); r(2,1,25,27,white); edge(2,1,25,27); bevel(3,2,23,25);
+			r(4,3,21,5,navy); r(6,5,8,1,white); r(6,11,17,1,blue);
+			d->AddText(ImVec2(p.x+5.0f,p.y+12.0f),IM_COL32(0,0,128,255),"Aa");
+			r(6,24,5,1,red); r(13,24,10,1,green);
 			break;
 		case 5: // MS-DOS: original Windows 3.1 logo used by the MS-DOS Prompt shortcut.
 		{
@@ -6716,7 +6723,7 @@ else if (SofiSkinSelection != 3)
 				static bool minimized = false, maximized = false, applyWindowSize = false;
 				if (!SofiWin3xMainIconPositionsLoaded)
 				{
-					for(int icon=0;icon<6;++icon)
+					for(int icon=0;icon<7;++icon)
 					{
 						const std::string keyX="win3x_main_icon_"+std::to_string(icon)+"_x";
 						const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
@@ -6881,10 +6888,6 @@ else if (SofiSkinSelection != 3)
 						d->AddText(menuFont,SofiWin3xToolbarFontSize,ImVec2(p.x+63,p.y+36),menuText,"Options");
 						d->AddText(menuFont,SofiWin3xToolbarFontSize,ImVec2(p.x+133,p.y+36),menuText,"Window");
 						d->AddText(menuFont,SofiWin3xToolbarFontSize,ImVec2(p.x+203,p.y+36),menuText,"Help");
-						d->AddText(menuFont,SofiWin3xToolbarFontSize,ImVec2(p.x+260,p.y+36),menuText,"FUENTES");
-						ImGui::SetCursorScreenPos(ImVec2(p.x+255,p.y+33));
-						ImGui::InvisibleButton("##Win3xOpenFontPanel",ImVec2(64.0f,22.0f));
-						if (ImGui::IsItemClicked()) SofiWin3xFontPanelOpen = true;
 						const ImVec2 mn(end.x-58,p.y+7), mx(end.x-31,p.y+7);
 						ImGui::SetCursorScreenPos(mn); ImGui::InvisibleButton("##Win3xMin",ImVec2(24,20)); bool doMin=ImGui::IsItemClicked();
 						ImGui::SetCursorScreenPos(mx); ImGui::InvisibleButton("##Win3xMax",ImVec2(24,20)); bool doMax=ImGui::IsItemClicked();
@@ -7046,8 +7049,8 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								static const char* mainIconNames[6] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER"};
-								for (int icon=0; icon<6; ++icon)
+								static const char* mainIconNames[7] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER","FUENTES"};
+								for (int icon=0; icon<7; ++icon)
 								{
 									const float maxOffsetX=ws.x-114.0f, maxOffsetY=ws.y-162.0f;
 									if(SofiWin3xMainIconOffsets[icon].x < -10.0f) SofiWin3xMainIconOffsets[icon].x=-10.0f;
@@ -7096,6 +7099,7 @@ else if (SofiSkinSelection != 3)
 												}
 												else SofiCommanderFocusRequested=true;
 												break;
+										case 6: SofiWin3xFontPanelOpen = true; break;
 										}
 									}
 									ImGui::PopID();
@@ -7118,11 +7122,17 @@ else if (SofiSkinSelection != 3)
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
-				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
 				ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(0,0,128,255));
 				ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0,0,128,255));
 				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
 				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
 				if (ImGui::Begin("FUENTES", &SofiWin3xFontPanelOpen, ImGuiWindowFlags_NoCollapse))
 				{
 					ImGui::TextUnformatted("FUENTE GENERAL");
@@ -7161,7 +7171,7 @@ else if (SofiSkinSelection != 3)
 					}
 				}
 				ImGui::End();
-				ImGui::PopStyleColor(5);
+				ImGui::PopStyleColor(11);
 				ImGui::PopStyleVar(3);
 			}
 
