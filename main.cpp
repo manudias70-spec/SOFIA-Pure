@@ -103,6 +103,7 @@ static ImFont* SofiNavigationFont = NULL;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
+static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
 static float SofiWin3xZoom = 1.0f;
 static float SofiUIScale = 1.0f;
 static int SofiUIOffsetX = 0;
@@ -411,7 +412,13 @@ static void SofiToggleCorePanel()
 }
 static int SofiBackgroundSelection = 0; // Active skin background: 0 = Neon Blue, 1 = Retro 90s, 2 = Custom image
 static std::string SofiCustomBackgroundPath;
-static std::map<std::string, unsigned int> SofiBackgroundTextures;
+static std::map<std::string, unsigned int> SofiNeonBackgroundTextures;
+static std::map<std::string, unsigned int> SofiNoneBackgroundTextures;
+
+static std::map<std::string, unsigned int>& SofiGetBackgroundTextureCache(int skin)
+{
+	return (skin == 1) ? SofiNoneBackgroundTextures : SofiNeonBackgroundTextures;
+}
 
 static void SofiSaveBackgroundForSkin(int skin)
 {
@@ -429,7 +436,7 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 	const std::string customKey = "space_background_custom_skin_" + std::to_string(skin);
 	ZL_String savedBackground = ZL_Application::SettingsGet(backgroundKey.c_str());
 	ZL_String savedCustomPath = ZL_Application::SettingsGet(customKey.c_str());
-	if (!savedBackground.c_str()[0] && allowLegacyFallback)
+	if (!savedBackground.c_str()[0] && allowLegacyFallback && skin == 1)
 	{
 		savedBackground = ZL_Application::SettingsGet("space_background");
 		savedCustomPath = ZL_Application::SettingsGet("space_background_custom");
@@ -676,7 +683,7 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 
 static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags flags = 0)
 {
-	if (SofiSkinSelection == 1) return ImGui::Begin(name, open, flags);
+	if (!SofiIsNeonSkin(SofiSkinSelection)) return ImGui::Begin(name, open, flags);
 
 	// Shared Windows 11 Neon treatment for SOFI Space windows only.
 	// Frame padding is enlarged only while Begin computes the title bar.
@@ -4024,7 +4031,7 @@ static unsigned int SofiCreateBackgroundTexture(const std::vector<unsigned char>
 	pixelStore(0x0CF5,4);bind(0x0DE1,0);stbi_image_free(pixels);
 	return texture;
 }
-static unsigned int SofiLoadBackgroundFileTexture(const std::string& path)
+static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin)
 {
 	if(path.empty())return 0;
 	const size_t extensionPos = path.find_last_of('.');
@@ -4032,19 +4039,20 @@ static unsigned int SofiLoadBackgroundFileTexture(const std::string& path)
 	std::string extension = path.substr(extensionPos);
 	for (char& c : extension) if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
 	if (extension != ".jpg" && extension != ".jpeg") return 0;
-	auto cached=SofiBackgroundTextures.find(path);
-	if(cached!=SofiBackgroundTextures.end())return cached->second;
+	std::map<std::string, unsigned int>& textureCache = SofiGetBackgroundTextureCache(skin);
+	auto cached=textureCache.find(path);
+	if(cached!=textureCache.end())return cached->second;
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 	std::wstring wide; if(!SofiUtf8ToWide(path,wide))return 0;
 	std::vector<unsigned char> bytes; if(!SofiReadImageBytes(wide,bytes))return 0;
 	unsigned int texture=SofiCreateBackgroundTexture(bytes);
-	if(texture)SofiBackgroundTextures[path]=texture;
+	if(texture)textureCache[path]=texture;
 	return texture;
 #else
 	return 0;
 #endif
 }
-static unsigned int SofiLoadRetroBackgroundTexture()
+static unsigned int SofiLoadRetroBackgroundTexture(int skin)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 	wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);
@@ -4055,13 +4063,13 @@ static unsigned int SofiLoadRetroBackgroundTexture()
 	int len=WideCharToMultiByte(CP_UTF8,0,path.c_str(),-1,NULL,0,NULL,NULL);
 	if(len<=1)return 0;std::vector<char> utf8((size_t)len);
 	if(!WideCharToMultiByte(CP_UTF8,0,path.c_str(),-1,utf8.data(),len,NULL,NULL))return 0;
-	unsigned int texture = SofiLoadBackgroundFileTexture(std::string(utf8.data()));
+	unsigned int texture = SofiLoadBackgroundFileTexture(std::string(utf8.data()), skin);
 	if (texture) return texture;
 
 	// Also support development layouts where the asset remains beside the source tree.
-	texture = SofiLoadBackgroundFileTexture("retro_90s.jpg");
+	texture = SofiLoadBackgroundFileTexture("retro_90s.jpg", skin);
 	if (texture) return texture;
-	return SofiLoadBackgroundFileTexture("main/retro_90s.jpg");
+	return SofiLoadBackgroundFileTexture("main/retro_90s.jpg", skin);
 #else
 	return 0;
 #endif
@@ -4081,11 +4089,14 @@ static bool SofiSelectCustomBackground()
 	int len=WideCharToMultiByte(CP_UTF8,0,selected,-1,NULL,0,NULL,NULL);if(len<=1)return false;
 	std::vector<char> utf8((size_t)len);if(!WideCharToMultiByte(CP_UTF8,0,selected,-1,utf8.data(),len,NULL,NULL))return false;
 	SofiCustomBackgroundPath.assign(utf8.data());
-	SofiBackgroundTextures.erase(SofiCustomBackgroundPath);
+	SofiGetBackgroundTextureCache(SofiSkinSelection).erase(SofiCustomBackgroundPath);
 	SofiBackgroundSelection=2;
 	SofiSaveBackgroundForSkin(SofiSkinSelection);
-	ZL_Application::SettingsSet("space_background","custom");
-	ZL_Application::SettingsSet("space_background_custom",SofiCustomBackgroundPath.c_str());
+	if (SofiSkinSelection == 1)
+	{
+		ZL_Application::SettingsSet("space_background","custom");
+		ZL_Application::SettingsSet("space_background_custom",SofiCustomBackgroundPath.c_str());
+	}
 	DirtySettings();
 	Sleep(400);if(owner){ShowWindow(owner,SW_RESTORE);BringWindowToTop(owner);SetForegroundWindow(owner);}
 	return true;
@@ -4197,8 +4208,8 @@ static bool SofiLauncherSelectImage()
 	return texture!=0;
 }
 #else
-static unsigned int SofiLoadRetroBackgroundTexture(){return 0;}
-static unsigned int SofiLoadBackgroundFileTexture(const std::string&){return 0;}
+static unsigned int SofiLoadRetroBackgroundTexture(int){return 0;}
+static unsigned int SofiLoadBackgroundFileTexture(const std::string&, int){return 0;}
 static bool SofiSelectCustomBackground(){return false;}
 static bool SofiLauncherSelectImage(){return false;}
 #endif
@@ -5166,8 +5177,8 @@ static struct sDOSBoxPure : public ZL_Application
 				{
 					unsigned int texture = 0;
 					if (SofiBackgroundSelection == 0) texture = SofiLoadNeonBlueTexture();
-					else if (SofiBackgroundSelection == 1) texture = SofiLoadRetroBackgroundTexture();
-					else texture = SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath);
+					else if (SofiBackgroundSelection == 1) texture = SofiLoadRetroBackgroundTexture(SofiSkinSelection);
+					else texture = SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath, SofiSkinSelection);
 					if (texture)
 						bg->AddImage((ImTextureID)(intptr_t)texture, ImVec2(0.0f, 0.0f), ImVec2(w, h));
 					else if (SofiSkinSelection == 1)
@@ -5352,14 +5363,14 @@ static struct sDOSBoxPure : public ZL_Application
 				{
 					SofiBackgroundSelection = 0;
 					SofiSaveBackgroundForSkin(SofiSkinSelection);
-					ZL_Application::SettingsSet("space_background", "neon_blue");
+					if (SofiSkinSelection == 1) ZL_Application::SettingsSet("space_background", "neon_blue");
 					DirtySettings();
 				}
 				if (ImGui::Selectable("Retro 90s", SofiBackgroundSelection == 1))
 				{
 					SofiBackgroundSelection = 1;
 					SofiSaveBackgroundForSkin(SofiSkinSelection);
-					ZL_Application::SettingsSet("space_background", "retro_90s");
+					if (SofiSkinSelection == 1) ZL_Application::SettingsSet("space_background", "retro_90s");
 					DirtySettings();
 				}
 				if (ImGui::Selectable(backgroundEnglish ? "Custom image" : "Imagen personalizada", SofiBackgroundSelection == 2))
