@@ -7104,6 +7104,7 @@ else if (SofiSkinSelection != 3)
 						ImGui::PopStyleColor(7);
 						ImGui::PopStyleVar(3);
 						// Classic Win3x menu strip. File is wired first; other menus are added only with real actions.
+						bool win3xAboutRequested=false;
 						const ImU32 menuText=IM_COL32(0,0,0,255);
 						ImGui::SetCursorScreenPos(ImVec2(p.x+9,p.y+32));
 						const bool fileMenuClicked=ImGui::InvisibleButton("##Win3xFileMenu",ImVec2(43,23));
@@ -7196,11 +7197,17 @@ else if (SofiSkinSelection != 3)
 						}
 						if(ImGui::BeginPopup("##Win3xHelpPopup"))
 						{
-							if(ImGui::MenuItem("About"))
-							{
-								SofiAboutOpen=true;
-								ImGui::OpenPopup("##SofiAbout");
-							}
+							if(ImGui::MenuItem("About")) win3xAboutRequested=true;
+							ImGui::EndPopup();
+						}
+						if(win3xAboutRequested) ImGui::OpenPopup("##Win3xAboutPopup");
+						if(ImGui::BeginPopupModal("##Win3xAboutPopup",NULL,ImGuiWindowFlags_AlwaysAutoResize))
+						{
+							ImGui::TextUnformatted("ABOUT SOFIA SPACE");
+							ImGui::Separator();
+							ImGui::TextUnformatted("More information coming soon.");
+							ImGui::Spacing();
+							if(ImGui::Button("CLOSE",ImVec2(120.0f,30.0f))) ImGui::CloseCurrentPopup();
 							ImGui::EndPopup();
 						}
 						ImGui::PopStyleColor(6);
