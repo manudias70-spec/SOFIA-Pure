@@ -7108,23 +7108,38 @@ else if (SofiSkinSelection != 3)
 						const ImU32 menuText=IM_COL32(0,0,0,255);
 						ImGui::SetCursorScreenPos(ImVec2(p.x+9,p.y+32));
 						const bool fileMenuClicked=ImGui::InvisibleButton("##Win3xFileMenu",ImVec2(43,23));
-						if(fileMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+9.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xFilePopup"); }
 						ImGui::SetCursorScreenPos(ImVec2(p.x+55,p.y+32));
 						const bool optionsMenuClicked=ImGui::InvisibleButton("##Win3xOptionsMenu",ImVec2(65,23));
-						if(optionsMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+55.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xOptionsPopup"); }
 						ImGui::SetCursorScreenPos(ImVec2(p.x+125,p.y+32));
 						const bool windowMenuClicked=ImGui::InvisibleButton("##Win3xWindowMenu",ImVec2(62,23));
-						if(windowMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+125.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xWindowPopup"); }
 						ImGui::SetCursorScreenPos(ImVec2(p.x+195,p.y+32));
 						const bool helpMenuClicked=ImGui::InvisibleButton("##Win3xHelpMenu",ImVec2(48,23));
+						if(fileMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+9.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xFilePopup"); }
+						if(optionsMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+55.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xOptionsPopup"); }
+						if(windowMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+125.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xWindowPopup"); }
 						if(helpMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+195.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xHelpPopup"); }
-						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+15,p.y+36),menuText,"File");
-						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+63,p.y+36),menuText,"Options");
-						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+133,p.y+36),menuText,"Window");
-						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+203,p.y+36),menuText,"Help");
+						const bool fileMenuActive=ImGui::IsPopupOpen("##Win3xFilePopup");
+						const bool optionsMenuActive=ImGui::IsPopupOpen("##Win3xOptionsPopup");
+						const bool windowMenuActive=ImGui::IsPopupOpen("##Win3xWindowPopup");
+						const bool helpMenuActive=ImGui::IsPopupOpen("##Win3xHelpPopup");
+						const ImU32 menuSelectedBg=IM_COL32(0,0,128,255), menuSelectedText=IM_COL32(255,255,255,255);
+						if(fileMenuActive) d->AddRectFilled(ImVec2(p.x+9,p.y+32),ImVec2(p.x+52,p.y+55),menuSelectedBg);
+						if(optionsMenuActive) d->AddRectFilled(ImVec2(p.x+55,p.y+32),ImVec2(p.x+120,p.y+55),menuSelectedBg);
+						if(windowMenuActive) d->AddRectFilled(ImVec2(p.x+125,p.y+32),ImVec2(p.x+187,p.y+55),menuSelectedBg);
+						if(helpMenuActive) d->AddRectFilled(ImVec2(p.x+195,p.y+32),ImVec2(p.x+243,p.y+55),menuSelectedBg);
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+15,p.y+36),fileMenuActive ? menuSelectedText : menuText,"File");
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+63,p.y+36),optionsMenuActive ? menuSelectedText : menuText,"Options");
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+133,p.y+36),windowMenuActive ? menuSelectedText : menuText,"Window");
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+203,p.y+36),helpMenuActive ? menuSelectedText : menuText,"Help");
 						ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5.0f,4.0f));
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
+						ImFont* menuRoleFont=SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_MENU);
+						const float menuRoleSize=SofiWin3xTypography.roles[SOFI_WIN3X_FONT_MENU].size;
+						const float menuBaseSize=menuRoleFont ? menuRoleFont->FontSize : ImGui::GetFontSize();
+						if(menuRoleFont) ImGui::PushFont(menuRoleFont);
+						ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
 						ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(255,255,255,255));
 						ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
 						ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
@@ -7210,8 +7225,10 @@ else if (SofiSkinSelection != 3)
 							if(ImGui::Button("CLOSE",ImVec2(120.0f,30.0f))) ImGui::CloseCurrentPopup();
 							ImGui::EndPopup();
 						}
+						ImGui::SetWindowFontScale(1.0f);
+						if(menuRoleFont) ImGui::PopFont();
 						ImGui::PopStyleColor(6);
-						ImGui::PopStyleVar(3);
+						ImGui::PopStyleVar(4);
 						const ImVec2 mn(end.x-58,p.y+7), mx(end.x-31,p.y+7);
 						ImGui::SetCursorScreenPos(mn); ImGui::InvisibleButton("##Win3xMin",ImVec2(24,20)); bool doMin=ImGui::IsItemClicked();
 						ImGui::SetCursorScreenPos(mx); ImGui::InvisibleButton("##Win3xMax",ImVec2(24,20)); bool doMax=ImGui::IsItemClicked();
