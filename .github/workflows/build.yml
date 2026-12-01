@@ -72,6 +72,11 @@ jobs:
         python main/tools/patch_osd_disable_mouse_joy_tab_navigation.py
         python main/tools/patch_sofi_controller_mapper_hotkey.py
         python main/tools/patch_sofi_shortcuts_bullets.py
+        # Pinned Windows 3.11 FON resources for the Win3x-only System font.
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/21f57dfaed2767592760cc013ed4c7179b5f360f/VGASYS.FON" -OutFile "main/VGASYS.FON"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/21f57dfaed2767592760cc013ed4c7179b5f360f/8514SYS.FON" -OutFile "main/8514SYS.FON"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/21f57dfaed2767592760cc013ed4c7179b5f360f/VGAFIX.FON" -OutFile "main/VGAFIX.FON"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/21f57dfaed2767592760cc013ed4c7179b5f360f/VGAOEM.FON" -OutFile "main/VGAOEM.FON"
         # Rajdhani SemiBold is used only by the Neon Blue sidebar.
         Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/Rajdhani-SemiBold.ttf" -OutFile "main/Rajdhani-SemiBold.ttf"
         Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
@@ -95,6 +100,8 @@ jobs:
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
+        Copy-Item -LiteralPath "main/VGASYS.FON" -Destination "main/dist/VGASYS.FON"
+        Copy-Item -LiteralPath "main/8514SYS.FON" -Destination "main/dist/8514SYS.FON"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
     - uses: actions/upload-artifact@main
       with:
@@ -155,6 +162,11 @@ jobs:
         python main/tools/patch_osd_disable_mouse_joy_tab_navigation.py
         python main/tools/patch_sofi_controller_mapper_hotkey.py
         python main/tools/patch_sofi_shortcuts_bullets.py
+        # Pinned Windows 3.11 FON resources for the Win3x-only System font.
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/21f57dfaed2767592760cc013ed4c7179b5f360f/VGASYS.FON" -OutFile "main/VGASYS.FON"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/21f57dfaed2767592760cc013ed4c7179b5f360f/8514SYS.FON" -OutFile "main/8514SYS.FON"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/21f57dfaed2767592760cc013ed4c7179b5f360f/VGAFIX.FON" -OutFile "main/VGAFIX.FON"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/21f57dfaed2767592760cc013ed4c7179b5f360f/VGAOEM.FON" -OutFile "main/VGAOEM.FON"
         # Rajdhani SemiBold is used only by the Neon Blue sidebar.
         Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/Rajdhani-SemiBold.ttf" -OutFile "main/Rajdhani-SemiBold.ttf"
         Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
@@ -178,6 +190,8 @@ jobs:
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
+        Copy-Item -LiteralPath "main/VGASYS.FON" -Destination "main/dist/VGASYS.FON"
+        Copy-Item -LiteralPath "main/8514SYS.FON" -Destination "main/dist/8514SYS.FON"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
     - uses: actions/upload-artifact@main
       with:
