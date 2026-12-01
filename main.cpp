@@ -256,8 +256,8 @@ struct SofiWin3xSessionState
 	ImVec2 inputRestorePos, inputRestoreSize;
 	bool videoMaximized, videoApplyGeometry, videoGeometryInitialized;
 	ImVec2 videoRestorePos, videoRestoreSize;
-	bool mainIconPositionsLoaded, mainIconDragged[8];
-	ImVec2 mainIconOffsets[8];
+	bool mainIconPositionsLoaded, mainIconDragged[9];
+	ImVec2 mainIconOffsets[9];
 	int mainIconSelected;
 	bool pmMinimized, pmMaximized, pmApplyWindowSize, pmGeometryLoaded;
 	ImVec2 pmRestoredSize, pmWindowPos, pmRestoredPos, pmLastSavedPos, pmLastSavedSize;
@@ -286,10 +286,10 @@ struct SofiWin3xSessionState
 			groupRestoredPos[i]=ImVec2(0.0f,0.0f);
 			groupRestoredSize[i]=ImVec2(520.0f,360.0f);
 		}
-		for (int i=0;i<8;++i)
+		for (int i=0;i<9;++i)
 		{
 			mainIconDragged[i]=false;
-			mainIconOffsets[i]=(i==6) ? ImVec2(312.0f,0.0f) : ((i==7) ? ImVec2(312.0f,112.0f) : ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f));
+			mainIconOffsets[i]=(i==6) ? ImVec2(312.0f,0.0f) : ((i==7) ? ImVec2(312.0f,112.0f) : ((i==8) ? ImVec2(416.0f,0.0f) : ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f)));
 		}
 	}
 };
@@ -922,6 +922,12 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 			r(3,4,29,25,shadow); r(1,2,29,25,silver); edge(1,2,29,25); bevel(2,3,27,23);
 			r(4,5,23,5,navy); r(6,7,8,1,white); r(6,13,8,3,blue); r(17,13,8,3,cyan);
 			r(6,19,8,3,green); r(17,19,8,3,yellow);
+			break;
+		case 8: // FONDOS: Windows image/file selector.
+			r(2,3,29,24,shadow); r(1,2,29,24,silver); edge(1,2,29,24); bevel(2,3,27,22);
+			r(4,5,23,5,navy); r(6,7,8,1,white);
+			r(5,13,21,10,white); edge(5,13,21,10);
+			r(7,19,5,2,yellow); r(13,15,5,3,cyan); r(19,14,5,4,green);
 			break;
 	}
 }
@@ -6945,7 +6951,7 @@ else if (SofiSkinSelection != 3)
 				bool& applyWindowSize = SofiWin3xSession.pmApplyWindowSize;
 				if (!SofiWin3xMainIconPositionsLoaded)
 				{
-					for(int icon=0;icon<8;++icon)
+					for(int icon=0;icon<9;++icon)
 					{
 						const std::string keyX="win3x_main_icon_"+std::to_string(icon)+"_x";
 						const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
@@ -7395,8 +7401,8 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								static const char* mainIconNames[8] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER","FUENTES","THEME"};
-								for (int icon=0; icon<8; ++icon)
+								static const char* mainIconNames[9] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER","FUENTES","THEME","FONDOS"};
+								for (int icon=0; icon<9; ++icon)
 								{
 									const float maxOffsetX=ws.x-114.0f, maxOffsetY=ws.y-162.0f;
 									if(SofiWin3xMainIconOffsets[icon].x < -10.0f) SofiWin3xMainIconOffsets[icon].x=-10.0f;
@@ -7452,6 +7458,9 @@ else if (SofiSkinSelection != 3)
 											SofiWin3xThemePendingSkin = (SofiSkinSelection == 2) ? 2 : 0;
 											SofiWin3xThemePanelOpen = true;
 											break;
+									case 8:
+										SofiSelectCustomBackground();
+										break;
 									}
 									if (minimizeOnUse) minimized = true;
 								}
