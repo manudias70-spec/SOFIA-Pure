@@ -8728,7 +8728,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Text("Estado: %s", selectedAvailable ? "FUENTE CARGADA" : "FUENTE NO ENCONTRADA");
 				}
 				ImGui::End();
-				ImGui::PopStyleColor(12);
+				ImGui::PopStyleColor(11);
 				ImGui::PopStyleVar(3);
 			}
 
