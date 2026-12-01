@@ -5637,6 +5637,10 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 			SofiWin3xLoadFontSettings();
 			const ImFont* selectedWin3xFont = (SofiWin3xFontChoice == 2 && SofiWin3xCustomFont) ? SofiWin3xCustomFont : ((SofiWin3xFontChoice == 1 && SofiNavigationFont) ? SofiNavigationFont : SofiWin3xSystemFont);
+			// Keep the legacy skins on their original navigation font. Win3x alone
+			// selects its own font as the ImGui default for this frame.
+			io.FontDefault = (SofiSkinSelection == 3 && selectedWin3xFont)
+				? (ImFont*)selectedWin3xFont : SofiNavigationFont;
 			io.FontGlobalScale = (SofiSkinSelection == 3 && selectedWin3xFont)
 				? (SofiWin3xGeneralFontSize / selectedWin3xFont->FontSize) : 1.0f;
 			ImGui::NewFrame();
