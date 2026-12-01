@@ -271,6 +271,98 @@ static void SofiToggleMainPanel(bool& panelOpen)
 static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2& center, ImU32 color)
 {
 	const float t = 2.0f;
+	switch (icon)
+	{
+		case 0: // Home
+			drawList->AddLine(ImVec2(center.x - 11.0f, center.y - 1.0f), ImVec2(center.x, center.y - 11.0f), color, t);
+			drawList->AddLine(ImVec2(center.x, center.y - 11.0f), ImVec2(center.x + 11.0f, center.y - 1.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 8.0f, center.y - 3.0f), ImVec2(center.x - 8.0f, center.y + 10.0f), color, t);
+			drawList->AddLine(ImVec2(center.x + 8.0f, center.y - 3.0f), ImVec2(center.x + 8.0f, center.y + 10.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 8.0f, center.y + 10.0f), ImVec2(center.x + 8.0f, center.y + 10.0f), color, t);
+			drawList->AddRect(ImVec2(center.x - 2.5f, center.y + 3.0f), ImVec2(center.x + 2.5f, center.y + 10.0f), color, 1.0f, 0, t);
+			break;
+		case 1: // Explorer folder
+			drawList->AddLine(ImVec2(center.x - 11.0f, center.y - 6.0f), ImVec2(center.x - 3.0f, center.y - 6.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 3.0f, center.y - 6.0f), ImVec2(center.x, center.y - 2.0f), color, t);
+			drawList->AddLine(ImVec2(center.x, center.y - 2.0f), ImVec2(center.x + 10.0f, center.y - 2.0f), color, t);
+			drawList->AddLine(ImVec2(center.x + 10.0f, center.y - 2.0f), ImVec2(center.x + 8.0f, center.y + 9.0f), color, t);
+			drawList->AddLine(ImVec2(center.x + 8.0f, center.y + 9.0f), ImVec2(center.x - 10.0f, center.y + 9.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 10.0f, center.y + 9.0f), ImVec2(center.x - 11.0f, center.y - 6.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 11.0f, center.y - 6.0f), ImVec2(center.x - 11.0f, center.y - 9.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 11.0f, center.y - 9.0f), ImVec2(center.x - 3.0f, center.y - 9.0f), color, t);
+			break;
+		case 2: // Core chip
+			drawList->AddRect(ImVec2(center.x - 8.0f, center.y - 8.0f), ImVec2(center.x + 8.0f, center.y + 8.0f), color, 2.0f, 0, t);
+			drawList->AddRect(ImVec2(center.x - 4.0f, center.y - 4.0f), ImVec2(center.x + 4.0f, center.y + 4.0f), color, 1.0f, 0, t);
+			for (int pin = -1; pin <= 1; ++pin)
+			{
+				const float offset = (float)pin * 6.0f;
+				drawList->AddLine(ImVec2(center.x + offset, center.y - 12.0f), ImVec2(center.x + offset, center.y - 8.0f), color, t);
+				drawList->AddLine(ImVec2(center.x + offset, center.y + 8.0f), ImVec2(center.x + offset, center.y + 12.0f), color, t);
+				drawList->AddLine(ImVec2(center.x - 12.0f, center.y + offset), ImVec2(center.x - 8.0f, center.y + offset), color, t);
+				drawList->AddLine(ImVec2(center.x + 8.0f, center.y + offset), ImVec2(center.x + 12.0f, center.y + offset), color, t);
+			}
+			break;
+		case 3: // Video display
+			drawList->AddRect(ImVec2(center.x - 12.0f, center.y - 9.0f), ImVec2(center.x + 12.0f, center.y + 6.0f), color, 2.0f, 0, t);
+			drawList->AddLine(ImVec2(center.x, center.y + 6.0f), ImVec2(center.x, center.y + 10.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 6.0f, center.y + 10.0f), ImVec2(center.x + 6.0f, center.y + 10.0f), color, t);
+			break;
+		case 4: // Audio speaker
+			drawList->AddLine(ImVec2(center.x - 11.0f, center.y - 4.0f), ImVec2(center.x - 5.0f, center.y - 4.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 5.0f, center.y - 4.0f), ImVec2(center.x + 3.0f, center.y - 10.0f), color, t);
+			drawList->AddLine(ImVec2(center.x + 3.0f, center.y - 10.0f), ImVec2(center.x + 3.0f, center.y + 10.0f), color, t);
+			drawList->AddLine(ImVec2(center.x + 3.0f, center.y + 10.0f), ImVec2(center.x - 5.0f, center.y + 4.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 5.0f, center.y + 4.0f), ImVec2(center.x - 11.0f, center.y + 4.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 11.0f, center.y + 4.0f), ImVec2(center.x - 11.0f, center.y - 4.0f), color, t);
+			drawList->AddLine(ImVec2(center.x + 7.0f, center.y - 5.0f), ImVec2(center.x + 11.0f, center.y), color, t);
+			drawList->AddLine(ImVec2(center.x + 11.0f, center.y), ImVec2(center.x + 7.0f, center.y + 5.0f), color, t);
+			break;
+		case 5: // Gamepad / OSD
+			drawList->AddRect(ImVec2(center.x - 12.0f, center.y - 6.0f), ImVec2(center.x + 12.0f, center.y + 7.0f), color, 6.0f, 0, t);
+			drawList->AddLine(ImVec2(center.x - 7.0f, center.y - 2.0f), ImVec2(center.x - 7.0f, center.y + 4.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 10.0f, center.y + 1.0f), ImVec2(center.x - 4.0f, center.y + 1.0f), color, t);
+			drawList->AddCircle(ImVec2(center.x + 5.0f, center.y - 1.0f), 1.8f, color, 0, t);
+			drawList->AddCircle(ImVec2(center.x + 9.0f, center.y + 3.0f), 1.8f, color, 0, t);
+			break;
+		case 6: // Restore
+			drawList->AddLine(ImVec2(center.x + 8.0f, center.y - 7.0f), ImVec2(center.x + 1.0f, center.y - 10.0f), color, t);
+			drawList->AddLine(ImVec2(center.x + 1.0f, center.y - 10.0f), ImVec2(center.x - 7.0f, center.y - 7.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 7.0f, center.y - 7.0f), ImVec2(center.x - 11.0f, center.y), color, t);
+			drawList->AddLine(ImVec2(center.x - 11.0f, center.y), ImVec2(center.x - 8.0f, center.y + 7.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 8.0f, center.y + 7.0f), ImVec2(center.x - 1.0f, center.y + 10.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 1.0f, center.y + 10.0f), ImVec2(center.x + 7.0f, center.y + 7.0f), color, t);
+			drawList->AddLine(ImVec2(center.x + 7.0f, center.y + 7.0f), ImVec2(center.x + 11.0f, center.y), color, t);
+			drawList->AddLine(ImVec2(center.x + 8.0f, center.y - 7.0f), ImVec2(center.x + 8.0f, center.y - 1.0f), color, t);
+			drawList->AddLine(ImVec2(center.x + 8.0f, center.y - 1.0f), ImVec2(center.x + 2.0f, center.y - 1.0f), color, t);
+			break;
+
+		case 7: // Add game
+			drawList->AddLine(ImVec2(center.x - 8.0f, center.y), ImVec2(center.x + 8.0f, center.y), color, t);
+			drawList->AddLine(ImVec2(center.x, center.y - 8.0f), ImVec2(center.x, center.y + 8.0f), color, t);
+			break;
+		case 8: // Play
+			drawList->AddLine(ImVec2(center.x - 6.0f, center.y - 10.0f), ImVec2(center.x + 9.0f, center.y), color, t);
+			drawList->AddLine(ImVec2(center.x + 9.0f, center.y), ImVec2(center.x - 6.0f, center.y + 10.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 6.0f, center.y + 10.0f), ImVec2(center.x - 6.0f, center.y - 10.0f), color, t);
+			break;
+		case 9: // Input keyboard
+			drawList->AddRect(ImVec2(center.x - 12.0f, center.y - 8.0f), ImVec2(center.x + 12.0f, center.y + 8.0f), color, 2.0f, 0, t);
+			for (int key = -7; key <= 7; key += 7)
+				drawList->AddLine(ImVec2(center.x + (float)key, center.y - 4.0f), ImVec2(center.x + (float)key, center.y - 1.0f), color, t);
+			drawList->AddLine(ImVec2(center.x - 7.0f, center.y + 3.0f), ImVec2(center.x + 7.0f, center.y + 3.0f), color, t);
+			break;
+		case 10: // About information
+			drawList->AddCircle(ImVec2(center.x, center.y), 10.0f, color, 0, t);
+			drawList->AddCircleFilled(ImVec2(center.x, center.y - 5.0f), 1.5f, color);
+			drawList->AddLine(ImVec2(center.x, center.y - 1.0f), ImVec2(center.x, center.y + 6.0f), color, t);
+			break;
+	}
+}
+
+static void SofiDrawWin3xNavigationIcon(ImDrawList* drawList, int icon, const ImVec2& center, ImU32 color)
+{
+	const float t = 2.0f;
 	const ImU32 black = IM_COL32(16, 16, 16, 255);
 	const ImU32 shadow = IM_COL32(64, 64, 64, 255);
 	const ImU32 silver = IM_COL32(176, 176, 176, 255);
@@ -378,7 +470,10 @@ static bool SofiNavigationButton(const char* id, const char* label, int icon, co
 	const ImVec2 buttonMax = ImGui::GetItemRectMax();
 	const ImVec2 iconCenter(buttonMin.x + 30.0f, (buttonMin.y + buttonMax.y) * 0.5f);
 	ImDrawList* drawList = ImGui::GetWindowDrawList();
-	SofiDrawNavigationIcon(drawList, icon, iconCenter, IM_COL32(100, 205, 255, 255));
+	if (SofiSkinSelection == 3)
+		SofiDrawWin3xNavigationIcon(drawList, icon, iconCenter, IM_COL32(100, 205, 255, 255));
+	else
+		SofiDrawNavigationIcon(drawList, icon, iconCenter, IM_COL32(100, 205, 255, 255));
 	ImFont* labelFont = (useRajdhani && SofiNavigationFont) ? SofiNavigationFont : ImGui::GetFont();
 	const float labelFontSize = (useRajdhani && SofiNavigationFont) ? 20.0f : ImGui::GetFontSize();
 	const ImVec2 textSize = labelFont->CalcTextSizeA(labelFontSize, FLT_MAX, 0.0f, label);
