@@ -273,50 +273,44 @@ static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2&
 	const float t = 2.0f;
 	switch (icon)
 	{
-		case 0: // Home
-			drawList->AddLine(ImVec2(center.x - 11.0f, center.y - 1.0f), ImVec2(center.x, center.y - 11.0f), color, t);
-			drawList->AddLine(ImVec2(center.x, center.y - 11.0f), ImVec2(center.x + 11.0f, center.y - 1.0f), color, t);
-			drawList->AddLine(ImVec2(center.x - 8.0f, center.y - 3.0f), ImVec2(center.x - 8.0f, center.y + 10.0f), color, t);
-			drawList->AddLine(ImVec2(center.x + 8.0f, center.y - 3.0f), ImVec2(center.x + 8.0f, center.y + 10.0f), color, t);
-			drawList->AddLine(ImVec2(center.x - 8.0f, center.y + 10.0f), ImVec2(center.x + 8.0f, center.y + 10.0f), color, t);
-			drawList->AddRect(ImVec2(center.x - 2.5f, center.y + 3.0f), ImVec2(center.x + 2.5f, center.y + 10.0f), color, 1.0f, 0, t);
+		case 0: // CONTROL PANEL: classic Windows-era desktop computer and controls.
+			r(3,3,27,21,black); r(4,4,25,19,silver); r(5,5,23,17,white);
+			r(7,7,19,12,navy); r(9,9,6,2,cyan); r(9,13,12,2,white);
+			r(9,17,4,1,yellow); r(15,17,7,1,green);
+			r(13,24,7,3,shadow); r(10,27,13,2,silver); r(9,29,15,1,black);
+			r(26,8,2,2,red); r(26,13,2,2,green);
 			break;
-		case 1: // Explorer folder
-			drawList->AddLine(ImVec2(center.x - 11.0f, center.y - 6.0f), ImVec2(center.x - 3.0f, center.y - 6.0f), color, t);
-			drawList->AddLine(ImVec2(center.x - 3.0f, center.y - 6.0f), ImVec2(center.x, center.y - 2.0f), color, t);
-			drawList->AddLine(ImVec2(center.x, center.y - 2.0f), ImVec2(center.x + 10.0f, center.y - 2.0f), color, t);
-			drawList->AddLine(ImVec2(center.x + 10.0f, center.y - 2.0f), ImVec2(center.x + 8.0f, center.y + 9.0f), color, t);
-			drawList->AddLine(ImVec2(center.x + 8.0f, center.y + 9.0f), ImVec2(center.x - 10.0f, center.y + 9.0f), color, t);
-			drawList->AddLine(ImVec2(center.x - 10.0f, center.y + 9.0f), ImVec2(center.x - 11.0f, center.y - 6.0f), color, t);
-			drawList->AddLine(ImVec2(center.x - 11.0f, center.y - 6.0f), ImVec2(center.x - 11.0f, center.y - 9.0f), color, t);
-			drawList->AddLine(ImVec2(center.x - 11.0f, center.y - 9.0f), ImVec2(center.x - 3.0f, center.y - 9.0f), color, t);
+		case 1: // AUDIO: pixel-stepped speaker and blue sound waves.
+			r(2,12,7,10,black); r(3,13,5,8,silver); r(8,10,3,14,black);
+			r(9,11,2,12,blue); r(11,9,3,16,navy); r(12,10,2,14,blue);
+			r(15,7,2,3,cyan); r(17,5,2,3,cyan); r(15,22,2,3,cyan); r(17,24,2,3,cyan);
+			r(20,9,2,2,blue); r(22,7,2,2,blue); r(20,22,2,2,blue); r(22,24,2,2,blue);
+			r(25,12,2,2,navy); r(27,14,2,4,navy); r(25,18,2,2,navy);
 			break;
-		case 2: // Core chip
-			drawList->AddRect(ImVec2(center.x - 8.0f, center.y - 8.0f), ImVec2(center.x + 8.0f, center.y + 8.0f), color, 2.0f, 0, t);
-			drawList->AddRect(ImVec2(center.x - 4.0f, center.y - 4.0f), ImVec2(center.x + 4.0f, center.y + 4.0f), color, 1.0f, 0, t);
-			for (int pin = -1; pin <= 1; ++pin)
+		case 2: // VIDEO: square-bezel CRT with phosphor raster.
+			r(2,2,28,22,black); r(3,3,26,20,silver); r(4,4,24,18,white);
+			r(6,6,20,13,black); r(7,7,18,11,navy);
+			r(9,9,14,1,cyan); r(9,12,11,1,green); r(9,15,14,1,cyan);
+			r(13,24,6,3,shadow); r(10,27,12,2,silver); r(8,29,16,1,black);
+			r(5,5,2,1,white); r(27,5,1,1,shadow);
+			break;
+		case 3: // INPUT: compact keyboard with a separate two-button mouse.
+			r(1,8,23,17,black); r(2,9,21,15,silver); r(3,10,19,12,white);
+			for(int row=0;row<3;++row) for(int col=0;col<6;++col)
 			{
-				const float offset = (float)pin * 6.0f;
-				drawList->AddLine(ImVec2(center.x + offset, center.y - 12.0f), ImVec2(center.x + offset, center.y - 8.0f), color, t);
-				drawList->AddLine(ImVec2(center.x + offset, center.y + 8.0f), ImVec2(center.x + offset, center.y + 12.0f), color, t);
-				drawList->AddLine(ImVec2(center.x - 12.0f, center.y + offset), ImVec2(center.x - 8.0f, center.y + offset), color, t);
-				drawList->AddLine(ImVec2(center.x + 8.0f, center.y + offset), ImVec2(center.x + 12.0f, center.y + offset), color, t);
+				const float x=4.0f+col*3.0f, y=11.0f+row*3.0f;
+				r(x,y,2,2,(row==0 && col==2)?cyan:((row==2 && col==4)?blue:silver));
+				r(x,y,2,1,white);
 			}
+			r(8,21,9,1,shadow); r(25,11,6,13,black); r(26,12,4,11,silver);
+			r(27,13,1,4,white); r(28,13,1,3,shadow); r(27,18,2,1,blue);
 			break;
-		case 3: // Video display
-			drawList->AddRect(ImVec2(center.x - 12.0f, center.y - 9.0f), ImVec2(center.x + 12.0f, center.y + 6.0f), color, 2.0f, 0, t);
-			drawList->AddLine(ImVec2(center.x, center.y + 6.0f), ImVec2(center.x, center.y + 10.0f), color, t);
-			drawList->AddLine(ImVec2(center.x - 6.0f, center.y + 10.0f), ImVec2(center.x + 6.0f, center.y + 10.0f), color, t);
-			break;
-		case 4: // Audio speaker
-			drawList->AddLine(ImVec2(center.x - 11.0f, center.y - 4.0f), ImVec2(center.x - 5.0f, center.y - 4.0f), color, t);
-			drawList->AddLine(ImVec2(center.x - 5.0f, center.y - 4.0f), ImVec2(center.x + 3.0f, center.y - 10.0f), color, t);
-			drawList->AddLine(ImVec2(center.x + 3.0f, center.y - 10.0f), ImVec2(center.x + 3.0f, center.y + 10.0f), color, t);
-			drawList->AddLine(ImVec2(center.x + 3.0f, center.y + 10.0f), ImVec2(center.x - 5.0f, center.y + 4.0f), color, t);
-			drawList->AddLine(ImVec2(center.x - 5.0f, center.y + 4.0f), ImVec2(center.x - 11.0f, center.y + 4.0f), color, t);
-			drawList->AddLine(ImVec2(center.x - 11.0f, center.y + 4.0f), ImVec2(center.x - 11.0f, center.y - 4.0f), color, t);
-			drawList->AddLine(ImVec2(center.x + 7.0f, center.y - 5.0f), ImVec2(center.x + 11.0f, center.y), color, t);
-			drawList->AddLine(ImVec2(center.x + 11.0f, center.y), ImVec2(center.x + 7.0f, center.y + 5.0f), color, t);
+		case 4: // OSD: CRT with a classic overlapping status/dialog panel.
+			r(2,3,28,21,black); r(3,4,26,19,silver); r(5,6,22,14,navy);
+			r(7,8,18,2,cyan); r(7,12,8,1,white); r(7,15,12,1,green);
+			r(13,24,6,3,shadow); r(10,27,12,2,silver); r(8,29,16,1,black);
+			r(15,10,13,9,black); r(16,11,11,7,silver); r(17,12,9,2,blue);
+			r(18,15,3,1,black); r(22,15,3,1,black); r(18,17,7,1,white);
 			break;
 		case 5: // Gamepad / OSD
 			drawList->AddRect(ImVec2(center.x - 12.0f, center.y - 6.0f), ImVec2(center.x + 12.0f, center.y + 7.0f), color, 6.0f, 0, t);
