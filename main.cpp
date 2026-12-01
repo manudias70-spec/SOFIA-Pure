@@ -7117,11 +7117,11 @@ else if (SofiSkinSelection != 3)
 					ImGui::TextUnformatted("FUENTE GENERAL");
 					const char* fontChoices[] = { "System (Windows 3.1)", "Rajdhani (alternativa)" };
 					int previousChoice = SofiWin3xFontChoice;
-					if (SofiNavigationFont == NULL) ImGui::BeginDisabled();
+					if (SofiWin3xAlternativeFont == NULL) ImGui::BeginDisabled();
 					if (ImGui::Combo("Familia tipográfica", &SofiWin3xFontChoice, fontChoices, 2))
 						SofiWin3xSaveFontSettings();
 					if (SofiNavigationFont == NULL) ImGui::EndDisabled();
-					if (previousChoice != SofiWin3xFontChoice && SofiNavigationFont == NULL)
+					if (previousChoice != SofiWin3xFontChoice && SofiWin3xAlternativeFont == NULL)
 						SofiWin3xFontChoice = 0;
 					ImGui::Separator();
 					ImGui::TextUnformatted("TAMAÑOS POR SECCIÓN");
