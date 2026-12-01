@@ -7120,7 +7120,7 @@ else if (SofiSkinSelection != 3)
 					if (SofiWin3xAlternativeFont == NULL) ImGui::BeginDisabled();
 					if (ImGui::Combo("Familia tipográfica", &SofiWin3xFontChoice, fontChoices, 2))
 						SofiWin3xSaveFontSettings();
-					if (SofiNavigationFont == NULL) ImGui::EndDisabled();
+					if (SofiWin3xAlternativeFont == NULL) ImGui::EndDisabled();
 					if (previousChoice != SofiWin3xFontChoice && SofiWin3xAlternativeFont == NULL)
 						SofiWin3xFontChoice = 0;
 					ImGui::Separator();
