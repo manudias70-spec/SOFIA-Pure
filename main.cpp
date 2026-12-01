@@ -7188,7 +7188,12 @@ else if (SofiSkinSelection != 3)
 				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
 				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
 				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
-				if (ImGui::Begin("FUENTES", &SofiWin3xFontPanelOpen, ImGuiWindowFlags_NoCollapse))
+				// Use the same classic Win3x title-bar treatment as the other windows:
+				// navy title bar with white caption, while the panel contents remain black on white.
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255,255,255,255));
+				const bool fontPanelVisible = ImGui::Begin("FUENTES", &SofiWin3xFontPanelOpen, ImGuiWindowFlags_NoCollapse);
+				ImGui::PopStyleColor();
+				if (fontPanelVisible)
 				{
 					ImGui::TextUnformatted("FUENTE GENERAL");
 					const char* fontChoices[] = { "System (Windows 3.1)", "Rajdhani", "Fuente instalada" };
