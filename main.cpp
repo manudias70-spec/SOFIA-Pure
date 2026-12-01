@@ -39,6 +39,7 @@
 #include <ctime>
 #include <cstdlib>
 #include <cstring>
+#include <cstdio>
 #include <vector>
 
 #include <libretro-common/include/libretro.h>
@@ -105,6 +106,41 @@ static bool SofiImGuiKeyboardCaptured = false;
 static int SofiPendingSkinSelection = -1;
 static std::string SofiWin3xIniPath;
 static ImFont* SofiNavigationFont = NULL;
+
+// Win3x typography is owned by its private ImGui context and font atlas.
+// The legacy skins never read or write this state.
+enum SofiWin3xFontFamily { SOFI_WIN3X_FONT_IBM_PLEX = 0, SOFI_WIN3X_FONT_WORK_SANS, SOFI_WIN3X_FONT_VT323, SOFI_WIN3X_FONT_FAMILY_COUNT };
+enum SofiWin3xFontStyle { SOFI_WIN3X_FONT_REGULAR = 0, SOFI_WIN3X_FONT_BOLD, SOFI_WIN3X_FONT_ITALIC, SOFI_WIN3X_FONT_BOLD_ITALIC, SOFI_WIN3X_FONT_STYLE_COUNT };
+enum SofiWin3xFontRole { SOFI_WIN3X_FONT_TITLE = 0, SOFI_WIN3X_FONT_ICON, SOFI_WIN3X_FONT_MENU, SOFI_WIN3X_FONT_GROUP, SOFI_WIN3X_FONT_TEXT, SOFI_WIN3X_FONT_ROLE_COUNT };
+
+struct SofiWin3xFontRoleSettings
+{
+	int family, style;
+	float size;
+};
+
+struct SofiWin3xTypographyState
+{
+	SofiWin3xFontRoleSettings roles[SOFI_WIN3X_FONT_ROLE_COUNT];
+	ImFont* library[SOFI_WIN3X_FONT_FAMILY_COUNT][SOFI_WIN3X_FONT_STYLE_COUNT];
+	std::string fontDirectory;
+	bool libraryLoaded;
+
+	SofiWin3xTypographyState() : libraryLoaded(false)
+	{
+		const float defaultSizes[SOFI_WIN3X_FONT_ROLE_COUNT] = { 24.0f, 18.0f, 17.0f, 18.0f, 16.0f };
+		for (int i = 0; i < SOFI_WIN3X_FONT_ROLE_COUNT; ++i)
+		{
+			roles[i].family = SOFI_WIN3X_FONT_IBM_PLEX;
+			roles[i].style = SOFI_WIN3X_FONT_REGULAR;
+			roles[i].size = defaultSizes[i];
+		}
+		for (int family = 0; family < SOFI_WIN3X_FONT_FAMILY_COUNT; ++family)
+			for (int style = 0; style < SOFI_WIN3X_FONT_STYLE_COUNT; ++style)
+				library[family][style] = NULL;
+	}
+};
+static SofiWin3xTypographyState SofiWin3xTypography;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
@@ -481,6 +517,84 @@ static void SofiLoadNavigationFont()
 	const std::string fontPath = std::string(executablePath) + "Rajdhani-SemiBold.ttf";
 	SofiNavigationFont = ImGui::GetIO().Fonts->AddFontFromFileTTF(fontPath.c_str(), 20.0f);
 #endif
+}
+
+static const char* SofiWin3xFontFamilyPrefix(int family)
+{
+	switch (family)
+	{
+		case SOFI_WIN3X_FONT_IBM_PLEX: return "IBMPlexSans-";
+		case SOFI_WIN3X_FONT_WORK_SANS: return "WorkSans-";
+		case SOFI_WIN3X_FONT_VT323: return "VT323-";
+		default: return NULL;
+	}
+}
+
+static const char* SofiWin3xFontStyleSuffix(int style)
+{
+	switch (style)
+	{
+		case SOFI_WIN3X_FONT_REGULAR: return "Regular.ttf";
+		case SOFI_WIN3X_FONT_BOLD: return "Bold.ttf";
+		case SOFI_WIN3X_FONT_ITALIC: return "Italic.ttf";
+		case SOFI_WIN3X_FONT_BOLD_ITALIC: return "BoldItalic.ttf";
+		default: return NULL;
+	}
+}
+
+static bool SofiWin3xFontFileExists(const std::string& path)
+{
+	FILE* file = fopen(path.c_str(), "rb");
+	if (!file) return false;
+	fclose(file);
+	return true;
+}
+
+static void SofiWin3xLoadFontLibrary()
+{
+	if (SofiWin3xTypography.libraryLoaded) return;
+
+#if defined(_WIN32)
+	char executablePath[MAX_PATH] = {};
+	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
+	if (pathLength == 0 || pathLength >= MAX_PATH) return;
+	char* directoryEnd = strrchr(executablePath, '\\');
+	char* forwardSlash = strrchr(executablePath, '/');
+	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
+	if (!directoryEnd) return;
+	*(directoryEnd + 1) = '\0';
+	SofiWin3xTypography.fontDirectory = std::string(executablePath) + "SOFI Space\\fonts\\";
+#else
+	SofiWin3xTypography.fontDirectory = "SOFI Space/fonts/";
+#endif
+
+	ImFontAtlas* atlas = ImGui::GetIO().Fonts;
+	for (int family = 0; family < SOFI_WIN3X_FONT_FAMILY_COUNT; ++family)
+	{
+		const char* prefix = SofiWin3xFontFamilyPrefix(family);
+		for (int style = 0; style < SOFI_WIN3X_FONT_STYLE_COUNT; ++style)
+		{
+			// VT323 is intentionally regular-only; unsupported styles stay unavailable.
+			if (family == SOFI_WIN3X_FONT_VT323 && style != SOFI_WIN3X_FONT_REGULAR) continue;
+			const char* suffix = SofiWin3xFontStyleSuffix(style);
+			const std::string path = SofiWin3xTypography.fontDirectory + prefix + suffix;
+			if (SofiWin3xFontFileExists(path))
+				SofiWin3xTypography.library[family][style] = atlas->AddFontFromFileTTF(path.c_str(), 18.0f);
+		}
+	}
+	SofiWin3xTypography.libraryLoaded = true;
+}
+
+static ImFont* SofiWin3xGetRoleFont(int role)
+{
+	if (role < 0 || role >= SOFI_WIN3X_FONT_ROLE_COUNT) return NULL;
+	const SofiWin3xFontRoleSettings& settings = SofiWin3xTypography.roles[role];
+	if (settings.family < 0 || settings.family >= SOFI_WIN3X_FONT_FAMILY_COUNT) return NULL;
+	if (settings.style < 0 || settings.style >= SOFI_WIN3X_FONT_STYLE_COUNT) return NULL;
+	ImFont* selected = SofiWin3xTypography.library[settings.family][settings.style];
+	if (!selected && settings.style != SOFI_WIN3X_FONT_REGULAR)
+		selected = SofiWin3xTypography.library[settings.family][SOFI_WIN3X_FONT_REGULAR];
+	return selected;
 }
 
 // SofiSkinSelection is declared with the UI scaling state above.
@@ -5310,6 +5424,7 @@ static void OnLoad(int argc, char *argv[])
 		ImGui::SetCurrentContext(SofiWin3xImGuiContext);
 		ImGui::GetIO().IniFilename = SofiWin3xIniPath.empty() ? NULL : SofiWin3xIniPath.c_str();
 		ImGui::StyleColorsDark();
+		SofiWin3xLoadFontLibrary();
 		if (ImGui_ImplOpenGL3_Init("#version 130"))
 		{
 			ImGuiReady = true;
