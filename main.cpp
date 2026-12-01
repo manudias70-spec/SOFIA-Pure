@@ -232,6 +232,8 @@ static bool SofiLauncherCyclesMaxHadPreviousOverride = false;
 static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
 static bool SofiWin3xFontsPanelOpen = false;
+static bool SofiWin3xThemePanelOpen = false;
+static int SofiWin3xThemePendingSkin = 0;
 static bool SofiWin3xFontsSnapshotValid = false;
 static int SofiWin3xFontsSnapshotFamily = SOFI_WIN3X_FONT_IBM_PLEX;
 static SofiWin3xFontRoleSettings SofiWin3xFontsSnapshotRoles[SOFI_WIN3X_FONT_ROLE_COUNT];
@@ -254,8 +256,8 @@ struct SofiWin3xSessionState
 	ImVec2 inputRestorePos, inputRestoreSize;
 	bool videoMaximized, videoApplyGeometry, videoGeometryInitialized;
 	ImVec2 videoRestorePos, videoRestoreSize;
-	bool mainIconPositionsLoaded, mainIconDragged[7];
-	ImVec2 mainIconOffsets[7];
+	bool mainIconPositionsLoaded, mainIconDragged[8];
+	ImVec2 mainIconOffsets[8];
 	int mainIconSelected;
 	bool pmMinimized, pmMaximized, pmApplyWindowSize, pmGeometryLoaded;
 	ImVec2 pmRestoredSize, pmWindowPos, pmRestoredPos, pmLastSavedPos, pmLastSavedSize;
@@ -284,10 +286,10 @@ struct SofiWin3xSessionState
 			groupRestoredPos[i]=ImVec2(0.0f,0.0f);
 			groupRestoredSize[i]=ImVec2(520.0f,360.0f);
 		}
-		for (int i=0;i<7;++i)
+		for (int i=0;i<8;++i)
 		{
 			mainIconDragged[i]=false;
-			mainIconOffsets[i]=(i==6) ? ImVec2(312.0f,0.0f) : ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f);
+			mainIconOffsets[i]=(i==6) ? ImVec2(312.0f,0.0f) : ((i==7) ? ImVec2(312.0f,112.0f) : ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f));
 		}
 	}
 };
@@ -782,38 +784,8 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 
 	// Group windows intentionally have no menu strip; only Program Manager keeps one.
 
-	const ImVec2 minPos(end.x-58.0f,p.y+7.0f);
-	const ImVec2 maxPos(end.x-31.0f,p.y+7.0f);
-	ImGui::SetCursorScreenPos(minPos);
-	ImGui::InvisibleButton("##Win3xMinimizeButton",ImVec2(24.0f,20.0f));
-	if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) minimizeRequested = true;
-	ImGui::SetCursorScreenPos(maxPos);
-	ImGui::InvisibleButton("##Win3xMaximizeButton",ImVec2(24.0f,20.0f));
-	if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) maximizeRequested = true;
-
-	auto drawControl = [&](const ImVec2& a, bool restore, bool down)
-	{
-		const ImVec2 b(a.x+24.0f,a.y+20.0f);
-		d->AddRectFilled(a,b,gray);
-		d->AddLine(a,ImVec2(b.x,a.y),white);
-		d->AddLine(a,ImVec2(a.x,b.y),white);
-		d->AddLine(ImVec2(a.x,b.y),b,dark);
-		d->AddLine(ImVec2(b.x,a.y),b,dark);
-		if (restore)
-		{
-			d->AddTriangleFilled(ImVec2(a.x+6,a.y+6),ImVec2(a.x+18,a.y+6),ImVec2(a.x+12,a.y+2),dark);
-			d->AddTriangleFilled(ImVec2(a.x+6,a.y+14),ImVec2(a.x+18,a.y+14),ImVec2(a.x+12,a.y+18),dark);
-		}
-		else if (down)
-			d->AddTriangleFilled(ImVec2(a.x+6,a.y+7),ImVec2(a.x+18,a.y+7),ImVec2(a.x+12,a.y+15),dark);
-		else
-			d->AddTriangleFilled(ImVec2(a.x+6,a.y+13),ImVec2(a.x+18,a.y+13),ImVec2(a.x+12,a.y+5),dark);
-	};
-	drawControl(minPos,false,true);
-	drawControl(maxPos,maximized,false);
-
-	// Drag only from the unobstructed title-bar area. No Program Manager bounds are imposed.
-	const ImVec2 dragMin(p.x+32.0f,p.y+6.0f), dragMax(end.x-61.0f,p.y+29.0f);
+	// Keep the classic system menu; remove upper-right buttons entirely.
+	const ImVec2 dragMin(p.x+32.0f,p.y+6.0f), dragMax(end.x-7.2f,p.y+29.0f);
 	ImGui::SetCursorScreenPos(dragMin);
 	ImGui::InvisibleButton("##Win3xTitleDrag",ImVec2(dragMax.x-dragMin.x,dragMax.y-dragMin.y));
 	if (!maximized && ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
@@ -946,6 +918,11 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 			d->AddLine(ImVec2(p.x+12,p.y+18),ImVec2(p.x+20,p.y+18),blue,2.0f);
 			break;
 		}
+		case 7: // THEME: classic palette window.
+			r(3,4,29,25,shadow); r(1,2,29,25,silver); edge(1,2,29,25); bevel(2,3,27,23);
+			r(4,5,23,5,navy); r(6,7,8,1,white); r(6,13,8,3,blue); r(17,13,8,3,cyan);
+			r(6,19,8,3,green); r(17,19,8,3,yellow);
+			break;
 	}
 }
 
@@ -1206,6 +1183,7 @@ static void SofiCloseSkinWindows()
 {
 	if (SofiSkinSelection == 3) SofiWin3xSaveSession();
 	// Close every skin-owned window without changing saved window geometry or emulator settings.
+	SofiWin3xThemePanelOpen = false;
 	SofiVideoPanelOpen = false;
 	SofiAudioPanelOpen = false;
 	SofiOSDPanelOpen = false;
@@ -5986,36 +5964,41 @@ static struct sDOSBoxPure : public ZL_Application
 			ImGui::End();
 			}
 
-			// Skin selector: anchored at the upper-right, below the application title bar.
-			ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 190.0f, (SofiSkinSelection == 3) ? 8.0f : 114.0f), ImGuiCond_Always);
-			ImGui::SetNextWindowSize(ImVec2(180.0f, 42.0f), ImGuiCond_Always);
-			ImGui::Begin("##SofiSkinSelectorWindow", NULL,
-				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
-				ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
-				ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground |
-				ImGuiWindowFlags_NoFocusOnAppearing);
-			ImGui::TextDisabled("SKIN");
-			ImGui::SameLine(0.0f, 8.0f);
-			ImGui::SetNextItemWidth(112.0f);
-			const char* skinPreview = (SofiSkinSelection == 0) ? "Neon Blue" :
-				((SofiSkinSelection == 2) ? "Neon Blue ENG" : ((SofiSkinSelection == 3) ? "SOFI Win3x" : "None"));
-			if (ImGui::BeginCombo("##SofiSkinSelector", skinPreview))
+			// Global skin selection is handled by THEME while Win3x is active.
+			if (SofiSkinSelection != 3)
 			{
-				if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
-					SofiRequestSkinSelection(0);
-				if (SofiSkinSelection == 0) ImGui::SetItemDefaultFocus();
-				if (ImGui::Selectable("Neon Blue ENG", SofiSkinSelection == 2))
-					SofiRequestSkinSelection(2);
-				if (SofiSkinSelection == 2) ImGui::SetItemDefaultFocus();
-				if (ImGui::Selectable("None", SofiSkinSelection == 1))
-					SofiRequestSkinSelection(1);
-				if (SofiSkinSelection == 1) ImGui::SetItemDefaultFocus();
-				if (ImGui::Selectable("SOFI Win3x", SofiSkinSelection == 3))
-					SofiRequestSkinSelection(3);
-				if (SofiSkinSelection == 3) ImGui::SetItemDefaultFocus();
-				ImGui::EndCombo();
+				// Skin selector: anchored at the upper-right, below the application title bar.
+				ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 190.0f, (SofiSkinSelection == 3) ? 8.0f : 114.0f), ImGuiCond_Always);
+				ImGui::SetNextWindowSize(ImVec2(180.0f, 42.0f), ImGuiCond_Always);
+				ImGui::Begin("##SofiSkinSelectorWindow", NULL,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+					ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
+					ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground |
+					ImGuiWindowFlags_NoFocusOnAppearing);
+				ImGui::TextDisabled("SKIN");
+				ImGui::SameLine(0.0f, 8.0f);
+				ImGui::SetNextItemWidth(112.0f);
+				const char* skinPreview = (SofiSkinSelection == 0) ? "Neon Blue" :
+					((SofiSkinSelection == 2) ? "Neon Blue ENG" : ((SofiSkinSelection == 3) ? "SOFI Win3x" : "None"));
+				if (ImGui::BeginCombo("##SofiSkinSelector", skinPreview))
+				{
+					if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
+						SofiRequestSkinSelection(0);
+					if (SofiSkinSelection == 0) ImGui::SetItemDefaultFocus();
+					if (ImGui::Selectable("Neon Blue ENG", SofiSkinSelection == 2))
+						SofiRequestSkinSelection(2);
+					if (SofiSkinSelection == 2) ImGui::SetItemDefaultFocus();
+					if (ImGui::Selectable("None", SofiSkinSelection == 1))
+						SofiRequestSkinSelection(1);
+					if (SofiSkinSelection == 1) ImGui::SetItemDefaultFocus();
+					if (ImGui::Selectable("SOFI Win3x", SofiSkinSelection == 3))
+						SofiRequestSkinSelection(3);
+					if (SofiSkinSelection == 3) ImGui::SetItemDefaultFocus();
+					ImGui::EndCombo();
+				}
+				ImGui::End();
 			}
-			ImGui::End();
+
 
 			// SOFI Space navigation: center the Neon Blue rail vertically; preserve None geometry.
 			if (SofiSkinSelection != 3)
@@ -6962,7 +6945,7 @@ else if (SofiSkinSelection != 3)
 				bool& applyWindowSize = SofiWin3xSession.pmApplyWindowSize;
 				if (!SofiWin3xMainIconPositionsLoaded)
 				{
-					for(int icon=0;icon<7;++icon)
+					for(int icon=0;icon<8;++icon)
 					{
 						const std::string keyX="win3x_main_icon_"+std::to_string(icon)+"_x";
 						const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
@@ -7412,8 +7395,8 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								static const char* mainIconNames[7] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER","FUENTES"};
-								for (int icon=0; icon<7; ++icon)
+								static const char* mainIconNames[8] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER","FUENTES","THEME"};
+								for (int icon=0; icon<8; ++icon
 								{
 									const float maxOffsetX=ws.x-114.0f, maxOffsetY=ws.y-162.0f;
 									if(SofiWin3xMainIconOffsets[icon].x < -10.0f) SofiWin3xMainIconOffsets[icon].x=-10.0f;
@@ -7464,6 +7447,10 @@ else if (SofiSkinSelection != 3)
 										case 6:
 											if (!SofiWin3xFontsPanelOpen) SofiWin3xBeginTypographyEdit();
 										SofiWin3xFontsPanelOpen = true;
+											break;
+										case 7:
+											SofiWin3xThemePendingSkin = (SofiSkinSelection == 2) ? 2 : 0;
+											SofiWin3xThemePanelOpen = true;
 											break;
 									}
 									if (minimizeOnUse) minimized = true;
@@ -8840,58 +8827,63 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				SofiCommanderApplyMinimized = false;
 			}
 
-			// Native application controls are drawn last so Commander cannot cover their hit targets.
-			ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 132.0f, 18.0f), ImGuiCond_Always);
-			ImGui::SetNextWindowSize(ImVec2(120.0f, 40.0f), ImGuiCond_Always);
-			ImGui::Begin("SOFI Window Controls", NULL,
-				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
-				ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
-				ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground |
-				ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav);
-			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f);
-			ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 5.0f));
-			ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(18, 48, 72, 230));
-			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(30, 105, 150, 255));
-			ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(40, 155, 210, 255));
-			if (ImGui::Button("##SOFIMinimize", ImVec2(34.0f, 28.0f)))
+			// Modern host controls are hidden in the classic Win3x desktop.
+			if (SofiSkinSelection != 3)
 			{
-				if (SDL_Window* window = SDL_GetMouseFocus()) SDL_MinimizeWindow(window);
-			}
-			{
-				const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
-				const float cx = (a.x + b.x) * 0.5f, cy = (a.y + b.y) * 0.5f;
-				ImGui::GetWindowDrawList()->AddLine(ImVec2(cx - 5.0f, cy + 3.0f), ImVec2(cx + 5.0f, cy + 3.0f), IM_COL32(225, 245, 255, 255), 2.0f);
-			}
-			ImGui::SameLine(0.0f, 4.0f);
-			if (ImGui::Button("##SOFIMaximize", ImVec2(34.0f, 28.0f)))
-			{
-				if (SDL_Window* window = SDL_GetMouseFocus())
+				// Native application controls are drawn last so Commander cannot cover their hit targets.
+				ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 132.0f, 18.0f), ImGuiCond_Always);
+				ImGui::SetNextWindowSize(ImVec2(120.0f, 40.0f), ImGuiCond_Always);
+				ImGui::Begin("SOFI Window Controls", NULL,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+					ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
+					ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground |
+					ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 5.0f));
+				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(18, 48, 72, 230));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(30, 105, 150, 255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(40, 155, 210, 255));
+				if (ImGui::Button("##SOFIMinimize", ImVec2(34.0f, 28.0f)))
 				{
-					if (SDL_GetWindowFlags(window) & SOFI_SDL_WINDOW_MAXIMIZED) SDL_RestoreWindow(window);
-					else SDL_MaximizeWindow(window);
+					if (SDL_Window* window = SDL_GetMouseFocus()) SDL_MinimizeWindow(window);
 				}
+				{
+					const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+					const float cx = (a.x + b.x) * 0.5f, cy = (a.y + b.y) * 0.5f;
+					ImGui::GetWindowDrawList()->AddLine(ImVec2(cx - 5.0f, cy + 3.0f), ImVec2(cx + 5.0f, cy + 3.0f), IM_COL32(225, 245, 255, 255), 2.0f);
+				}
+				ImGui::SameLine(0.0f, 4.0f);
+				if (ImGui::Button("##SOFIMaximize", ImVec2(34.0f, 28.0f)))
+				{
+					if (SDL_Window* window = SDL_GetMouseFocus())
+					{
+						if (SDL_GetWindowFlags(window) & SOFI_SDL_WINDOW_MAXIMIZED) SDL_RestoreWindow(window);
+						else SDL_MaximizeWindow(window);
+					}
+				}
+				{
+					const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+					const float cx = (a.x + b.x) * 0.5f, cy = (a.y + b.y) * 0.5f;
+					ImGui::GetWindowDrawList()->AddRect(ImVec2(cx - 5.0f, cy - 5.0f), ImVec2(cx + 5.0f, cy + 5.0f), IM_COL32(225, 245, 255, 255), 0.0f, 0, 1.8f);
+				}
+				ImGui::PopStyleColor(3);
+				ImGui::SameLine(0.0f, 4.0f);
+				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(115, 28, 42, 235));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(205, 38, 55, 255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(245, 55, 65, 255));
+				if (ImGui::Button("##SOFIClose", ImVec2(34.0f, 28.0f))) ZL_Application::Quit();
+				{
+					const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+					const float cx = (a.x + b.x) * 0.5f, cy = (a.y + b.y) * 0.5f;
+					ImDrawList* draw = ImGui::GetWindowDrawList();
+					draw->AddLine(ImVec2(cx - 5.0f, cy - 5.0f), ImVec2(cx + 5.0f, cy + 5.0f), IM_COL32(255, 240, 240, 255), 2.0f);
+					draw->AddLine(ImVec2(cx + 5.0f, cy - 5.0f), ImVec2(cx - 5.0f, cy + 5.0f), IM_COL32(255, 240, 240, 255), 2.0f);
+				}
+				ImGui::PopStyleColor(3);
+				ImGui::PopStyleVar(2);
+				ImGui::End();
 			}
-			{
-				const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
-				const float cx = (a.x + b.x) * 0.5f, cy = (a.y + b.y) * 0.5f;
-				ImGui::GetWindowDrawList()->AddRect(ImVec2(cx - 5.0f, cy - 5.0f), ImVec2(cx + 5.0f, cy + 5.0f), IM_COL32(225, 245, 255, 255), 0.0f, 0, 1.8f);
-			}
-			ImGui::PopStyleColor(3);
-			ImGui::SameLine(0.0f, 4.0f);
-			ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(115, 28, 42, 235));
-			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(205, 38, 55, 255));
-			ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(245, 55, 65, 255));
-			if (ImGui::Button("##SOFIClose", ImVec2(34.0f, 28.0f))) ZL_Application::Quit();
-			{
-				const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
-				const float cx = (a.x + b.x) * 0.5f, cy = (a.y + b.y) * 0.5f;
-				ImDrawList* draw = ImGui::GetWindowDrawList();
-				draw->AddLine(ImVec2(cx - 5.0f, cy - 5.0f), ImVec2(cx + 5.0f, cy + 5.0f), IM_COL32(255, 240, 240, 255), 2.0f);
-				draw->AddLine(ImVec2(cx + 5.0f, cy - 5.0f), ImVec2(cx - 5.0f, cy + 5.0f), IM_COL32(255, 240, 240, 255), 2.0f);
-			}
-			ImGui::PopStyleColor(3);
-			ImGui::PopStyleVar(2);
-			ImGui::End();
+
 
 			}
 			else
@@ -8948,6 +8940,47 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(3);
+				ImGui::PopStyleVar(3);
+			}
+
+			if (SofiSkinSelection == 3 && SofiWin3xThemePanelOpen)
+			{
+				ImGui::SetNextWindowPos(ImVec2(250.0f, 170.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowSize(ImVec2(430.0f, 250.0f), ImGuiCond_FirstUseEver);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192, 192, 192, 255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64, 64, 64, 255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224, 224, 224, 255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192, 192, 192, 255));
+				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
+				if (ImGui::Begin("##Win3xThemePanel", &SofiWin3xThemePanelOpen,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
+				{
+					const ImVec2 wp = ImGui::GetWindowPos();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWin3xDrawWindowChrome("THEME", "THEME", false, minimizeRequested, maximizeRequested, closeRequested);
+					if (closeRequested) SofiWin3xThemePanelOpen = false;
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 58.0f));
+					ImGui::TextUnformatted("SELECT SKIN");
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 91.0f));
+					ImGui::RadioButton("Neon Blue", &SofiWin3xThemePendingSkin, 0);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 124.0f));
+					ImGui::RadioButton("Neon Blue ENG", &SofiWin3xThemePendingSkin, 2);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 202.0f, wp.y + 204.0f));
+					if (ImGui::Button("CANCEL", ImVec2(88.0f, 26.0f))) SofiWin3xThemePanelOpen = false;
+					ImGui::SameLine(0.0f, 8.0f);
+					if (ImGui::Button("OK", ImVec2(88.0f, 26.0f)))
+					{
+						SofiWin3xThemePanelOpen = false;
+						SofiRequestSkinSelection(SofiWin3xThemePendingSkin);
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(7);
 				ImGui::PopStyleVar(3);
 			}
 
