@@ -7094,6 +7094,7 @@ else if (SofiSkinSelection != 3)
 					}
 						ImGui::PopStyleColor(7);
 						ImGui::PopStyleVar(3);
+						static int selectedProgramGroup = 0;
 						// Classic Win3x menu strip. File is wired first; other menus are added only with real actions.
 						const ImU32 menuText=IM_COL32(0,0,0,255);
 						ImGui::SetCursorScreenPos(ImVec2(p.x+9,p.y+32));
@@ -7157,8 +7158,7 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetWindowPos(windowPos);
 						}
 						// Classic minimized Program Manager groups, anchored to the lower-left workspace edge.
- 						static int selectedProgramGroup = 0;
-						const char* groupNames[3] = { "MAIN", "GAMES", "INFO" };
+ 						const char* groupNames[3] = { "MAIN", "GAMES", "INFO" };
 						for (int group = 0; group < 3; ++group)
 						{
 							const ImVec2 iconPos(p.x + 22.0f + group * 82.0f, end.y - 77.0f);
