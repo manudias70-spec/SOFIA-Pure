@@ -7111,6 +7111,12 @@ else if (SofiSkinSelection != 3)
 						ImGui::SetCursorScreenPos(ImVec2(p.x+55,p.y+32));
 						const bool optionsMenuClicked=ImGui::InvisibleButton("##Win3xOptionsMenu",ImVec2(65,23));
 						if(optionsMenuClicked) ImGui::OpenPopup("##Win3xOptionsPopup");
+						ImGui::SetCursorScreenPos(ImVec2(p.x+125,p.y+32));
+						const bool windowMenuClicked=ImGui::InvisibleButton("##Win3xWindowMenu",ImVec2(62,23));
+						if(windowMenuClicked) ImGui::OpenPopup("##Win3xWindowPopup");
+						ImGui::SetCursorScreenPos(ImVec2(p.x+195,p.y+32));
+						const bool helpMenuClicked=ImGui::InvisibleButton("##Win3xHelpMenu",ImVec2(48,23));
+						if(helpMenuClicked) ImGui::OpenPopup("##Win3xHelpPopup");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+15,p.y+36),menuText,"File");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+63,p.y+36),menuText,"Options");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+133,p.y+36),menuText,"Window");
@@ -7142,6 +7148,57 @@ else if (SofiSkinSelection != 3)
 							{
 								ZL_Application::SettingsSet("win3x_pm_minimize_on_use", minimizeOnUse ? "1" : "0");
 								DirtySettings();
+							}
+							ImGui::EndPopup();
+						}
+						if(ImGui::BeginPopup("##Win3xWindowPopup"))
+						{
+							if(ImGui::MenuItem("Cascade"))
+							{
+								for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group])
+								{
+									SofiWin3xGroupMinimized[group]=false;
+									SofiWin3xGroupRestoredPos[group]=ImVec2(36.0f+group*36.0f,52.0f+group*36.0f);
+									SofiWin3xGroupApplyGeometry[group]=true;
+								}
+							}
+							const bool canTileVertically=display.y>=3.0f*244.0f+42.0f;
+							if(canTileVertically && ImGui::MenuItem("Tile"))
+							{
+								int visibleGroups=0; for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group]) ++visibleGroups;
+								if(visibleGroups>0)
+								{
+									const float tileHeight=(display.y-42.0f)/visibleGroups;
+									int slot=0;
+									for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group])
+									{
+										SofiWin3xGroupMinimized[group]=false;
+										SofiWin3xGroupMaximized[group]=false;
+										SofiWin3xGroupRestoredPos[group]=ImVec2(4.0f,4.0f+slot*tileHeight);
+										SofiWin3xGroupRestoredSize[group]=ImVec2(display.x-8.0f,tileHeight-4.0f);
+										SofiWin3xGroupApplyGeometry[group]=true;
+										++slot;
+									}
+								}
+							}
+							ImGui::Separator();
+							const char* groupNames[3]={"MAIN","GAMES","INFO"};
+							for(int group=0;group<3;++group)
+								if(ImGui::MenuItem(groupNames[group],nullptr,selectedProgramGroup==group))
+								{
+									selectedProgramGroup=group;
+									SofiWin3xGroupOpen[group]=true;
+									SofiWin3xGroupMinimized[group]=false;
+									SofiWin3xGroupApplyPosition[group]=true;
+								}
+							ImGui::EndPopup();
+						}
+						if(ImGui::BeginPopup("##Win3xHelpPopup"))
+						{
+							if(ImGui::MenuItem("About"))
+							{
+								SofiAboutOpen=true;
+								ImGui::OpenPopup("##SofiAbout");
 							}
 							ImGui::EndPopup();
 						}
