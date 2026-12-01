@@ -7094,12 +7094,38 @@ else if (SofiSkinSelection != 3)
 					}
 						ImGui::PopStyleColor(7);
 						ImGui::PopStyleVar(3);
-						// White classic menu strip below the title bar.
+						// Classic Win3x menu strip. File is wired first; other menus are added only with real actions.
 						const ImU32 menuText=IM_COL32(0,0,0,255);
+						ImGui::SetCursorScreenPos(ImVec2(p.x+9,p.y+32));
+						const bool fileMenuClicked=ImGui::InvisibleButton("##Win3xFileMenu",ImVec2(43,23));
+						if(fileMenuClicked) ImGui::OpenPopup("##Win3xFilePopup");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+15,p.y+36),menuText,"File");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+63,p.y+36),menuText,"Options");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+133,p.y+36),menuText,"Window");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+203,p.y+36),menuText,"Help");
+						ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5.0f,4.0f));
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
+						ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(255,255,255,255));
+						ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+						ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+						ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));
+						ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));
+						ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
+						if(ImGui::BeginPopup("##Win3xFilePopup"))
+						{
+							if(ImGui::MenuItem("Open"))
+							{
+								SofiWin3xGroupOpen[selectedProgramGroup]=true;
+								SofiWin3xGroupMinimized[selectedProgramGroup]=false;
+								SofiWin3xGroupApplyPosition[selectedProgramGroup]=true;
+							}
+							ImGui::Separator();
+							if(ImGui::MenuItem("Quit Windows")) ZL_Application::Quit();
+							ImGui::EndPopup();
+						}
+						ImGui::PopStyleColor(6);
+						ImGui::PopStyleVar(3);
 						const ImVec2 mn(end.x-58,p.y+7), mx(end.x-31,p.y+7);
 						ImGui::SetCursorScreenPos(mn); ImGui::InvisibleButton("##Win3xMin",ImVec2(24,20)); bool doMin=ImGui::IsItemClicked();
 						ImGui::SetCursorScreenPos(mx); ImGui::InvisibleButton("##Win3xMax",ImVec2(24,20)); bool doMax=ImGui::IsItemClicked();
@@ -7131,12 +7157,14 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetWindowPos(windowPos);
 						}
 						// Classic minimized Program Manager groups, anchored to the lower-left workspace edge.
+ 						static int selectedProgramGroup = 0;
 						const char* groupNames[3] = { "MAIN", "GAMES", "INFO" };
 						for (int group = 0; group < 3; ++group)
 						{
 							const ImVec2 iconPos(p.x + 22.0f + group * 82.0f, end.y - 77.0f);
 							ImGui::SetCursorScreenPos(iconPos);
 							ImGui::InvisibleButton(group == 0 ? "##Win3xGroupMain" : (group == 1 ? "##Win3xGroupGames" : "##Win3xGroupInfo"), ImVec2(58.0f, 66.0f));
+							if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) selectedProgramGroup = group;
 							if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 							{
 								SofiWin3xGroupOpen[group] = true;
@@ -7147,6 +7175,7 @@ else if (SofiSkinSelection != 3)
 							const ImVec2 a(iconPos.x + 5.0f, iconPos.y + 1.0f), b(iconPos.x + 49.0f, iconPos.y + 35.0f);
 							d->AddRectFilled(a, b, iconGray);
 							d->AddRect(a, b, iconDark);
+							if (selectedProgramGroup == group) d->AddRect(ImVec2(iconPos.x+1.0f,iconPos.y),ImVec2(iconPos.x+57.0f,iconPos.y+65.0f),IM_COL32(0,0,128,255),0.0f,0,1.0f);
 							d->AddLine(ImVec2(a.x+1,a.y+1), ImVec2(b.x-1,a.y+1), white);
 							d->AddLine(ImVec2(a.x+1,a.y+1), ImVec2(a.x+1,b.y-1), white);
 							d->AddLine(ImVec2(a.x+1,b.y-1), ImVec2(b.x-1,b.y-1), iconDark);
