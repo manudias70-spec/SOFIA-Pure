@@ -77,6 +77,30 @@ jobs:
         Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
         if (-not (Test-Path "main/Rajdhani-SemiBold.ttf")) { throw "Rajdhani font download failed" }
         if (-not (Test-Path "main/Rajdhani-OFL.txt")) { throw "Rajdhani OFL license download failed" }
+        # SOFI Win3x typography assets: TTF only, with each family's OFL license.
+        $fontDir = "main/SOFI Space/fonts"
+        New-Item -ItemType Directory -Force -Path $fontDir | Out-Null
+        $fontFiles = @(
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf"; Name = "IBMPlexSans-Regular.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Bold.ttf"; Name = "IBMPlexSans-Bold.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Italic.ttf"; Name = "IBMPlexSans-Italic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-BoldItalic.ttf"; Name = "IBMPlexSans-BoldItalic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Regular.ttf"; Name = "WorkSans-Regular.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Bold.ttf"; Name = "WorkSans-Bold.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Italic.ttf"; Name = "WorkSans-Italic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-BoldItalic.ttf"; Name = "WorkSans-BoldItalic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/phoikoi/VT323/master/fonts/ttf/VT323-Regular.ttf"; Name = "VT323-Regular.ttf" }
+        )
+        foreach ($font in $fontFiles) {
+          Invoke-WebRequest -Uri $font.Url -OutFile (Join-Path $fontDir $font.Name)
+          if (-not (Test-Path (Join-Path $fontDir $font.Name))) { throw "Font download failed: $($font.Name)" }
+        }
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/license.txt" -OutFile (Join-Path $fontDir "IBM-Plex-OFL.txt")
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/OFL.txt" -OutFile (Join-Path $fontDir "Work-Sans-OFL.txt")
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/phoikoi/VT323/master/OFL.txt" -OutFile (Join-Path $fontDir "VT323-OFL.txt")
+        foreach ($license in @("IBM-Plex-OFL.txt", "Work-Sans-OFL.txt", "VT323-OFL.txt")) {
+          if (-not (Test-Path (Join-Path $fontDir $license))) { throw "Font license download failed: $license" }
+        }
     - if: ${{ github.event.inputs.versionstring == '' }}
       run: perl -i -pe "s/\"(.*)\"/\"\1-${GITHUB_SHA::7}\"/g" dosbox-pure/dosbox_pure_ver.h
       shell: bash
@@ -96,6 +120,7 @@ jobs:
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
+        Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
     - uses: actions/upload-artifact@main
       with:
         name: sofia-space_win64
@@ -160,6 +185,30 @@ jobs:
         Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
         if (-not (Test-Path "main/Rajdhani-SemiBold.ttf")) { throw "Rajdhani font download failed" }
         if (-not (Test-Path "main/Rajdhani-OFL.txt")) { throw "Rajdhani OFL license download failed" }
+        # SOFI Win3x typography assets: TTF only, with each family's OFL license.
+        $fontDir = "main/SOFI Space/fonts"
+        New-Item -ItemType Directory -Force -Path $fontDir | Out-Null
+        $fontFiles = @(
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf"; Name = "IBMPlexSans-Regular.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Bold.ttf"; Name = "IBMPlexSans-Bold.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Italic.ttf"; Name = "IBMPlexSans-Italic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-BoldItalic.ttf"; Name = "IBMPlexSans-BoldItalic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Regular.ttf"; Name = "WorkSans-Regular.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Bold.ttf"; Name = "WorkSans-Bold.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Italic.ttf"; Name = "WorkSans-Italic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-BoldItalic.ttf"; Name = "WorkSans-BoldItalic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/phoikoi/VT323/master/fonts/ttf/VT323-Regular.ttf"; Name = "VT323-Regular.ttf" }
+        )
+        foreach ($font in $fontFiles) {
+          Invoke-WebRequest -Uri $font.Url -OutFile (Join-Path $fontDir $font.Name)
+          if (-not (Test-Path (Join-Path $fontDir $font.Name))) { throw "Font download failed: $($font.Name)" }
+        }
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/license.txt" -OutFile (Join-Path $fontDir "IBM-Plex-OFL.txt")
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/OFL.txt" -OutFile (Join-Path $fontDir "Work-Sans-OFL.txt")
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/phoikoi/VT323/master/OFL.txt" -OutFile (Join-Path $fontDir "VT323-OFL.txt")
+        foreach ($license in @("IBM-Plex-OFL.txt", "Work-Sans-OFL.txt", "VT323-OFL.txt")) {
+          if (-not (Test-Path (Join-Path $fontDir $license))) { throw "Font license download failed: $license" }
+        }
     - if: ${{ github.event.inputs.versionstring == '' }}
       run: perl -i -pe "s/\"(.*)\"/\"\1-${GITHUB_SHA::7}\"/g" dosbox-pure/dosbox_pure_ver.h
       shell: bash
@@ -179,6 +228,7 @@ jobs:
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
+        Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
     - uses: actions/upload-artifact@main
       with:
         name: sofia-space_win32
