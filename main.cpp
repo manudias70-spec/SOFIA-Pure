@@ -624,6 +624,14 @@ static std::string SofiWin3xUppercaseUtf8(const char* text)
 	return result;
 }
 
+static const char* SofiWin3xMaybeUppercaseText(const char* text)
+{
+	if (!text || SofiSkinSelection != 3 || !SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].uppercase) return text;
+	static std::string buffers[16]; static unsigned int nextBuffer = 0;
+	std::string& buffer = buffers[nextBuffer++ % 16]; buffer = SofiWin3xUppercaseUtf8(text);
+	return buffer.c_str();
+}
+
 static std::string SofiWin3xFormatRoleText(int role, const char* text)
 {
 	if (!text) return std::string();
@@ -1909,10 +1917,7 @@ static bool SofiIsEnglish()
 static const char* SofiText(const char* spanish, const char* english)
 {
 	const char* source = SofiIsEnglish() ? english : spanish;
-	if (SofiSkinSelection != 3 || !SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].uppercase) return source;
-	static std::string buffers[16]; static unsigned int nextBuffer = 0;
-	std::string& buffer = buffers[nextBuffer++ % 16]; buffer = SofiWin3xUppercaseUtf8(source);
-	return buffer.c_str();
+	return SofiWin3xMaybeUppercaseText(source);
 }
 
 static const char* SofiTranslate(const char* text)
@@ -2332,16 +2337,10 @@ static const char* SofiTranslate(const char* text)
 	if (!text) return "";
 	for (int i = 0; i < IM_ARRAYSIZE(translations); ++i)
 	{
-		if (!strcmp(text, translations[i].spanish)) return SofiIsEnglish() ? translations[i].english : translations[i].spanish;
-		if (!strcmp(text, translations[i].english)) return SofiIsEnglish() ? translations[i].english : translations[i].spanish;
+		if (!strcmp(text, translations[i].spanish)) return SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? translations[i].english : translations[i].spanish);
+		if (!strcmp(text, translations[i].english)) return SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? translations[i].english : translations[i].spanish);
 	}
-	if (SofiSkinSelection == 3 && SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].uppercase)
-	{
-		static std::string buffers[16]; static unsigned int nextBuffer = 0;
-		std::string& buffer = buffers[nextBuffer++ % 16]; buffer = SofiWin3xUppercaseUtf8(text);
-		return buffer.c_str();
-	}
-	return text;
+	return SofiWin3xMaybeUppercaseText(text);
 }
 
 static void SofiVideoCombo(const char* label, const char* key,
