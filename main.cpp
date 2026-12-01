@@ -104,7 +104,9 @@ static bool ImGuiReady = false;
 static inline void DirtySettings();
 static ImFont* SofiNavigationFont = NULL;
 static ImFont* SofiWin3xSystemFont = NULL;
-static int SofiWin3xFontChoice = 0; // 0 = original Windows 3.1 System, 1 = Rajdhani alternative
+static ImFont* SofiWin3xCustomFont = NULL;
+static std::string SofiWin3xCustomFontPath;
+static int SofiWin3xFontChoice = 0; // 0 = original Windows 3.1 System, 1 = Rajdhani, 2 = user-installed TTF
 static float SofiWin3xGeneralFontSize = 16.0f;
 static float SofiWin3xTitleFontSize = 16.0f;
 static float SofiWin3xToolbarFontSize = 14.0f;
@@ -122,7 +124,7 @@ static void SofiWin3xLoadFontSettings()
 	ZL_String toolbar = ZL_Application::SettingsGet("win3x_font_toolbar_size");
 	ZL_String icon = ZL_Application::SettingsGet("win3x_font_icon_size");
 	ZL_String group = ZL_Application::SettingsGet("win3x_font_group_size");
-	if (choice.c_str()[0]) SofiWin3xFontChoice = atoi(choice.c_str()) == 1 ? 1 : 0;
+	if (choice.c_str()[0]) SofiWin3xFontChoice = ImClamp(atoi(choice.c_str()), 0, 2);
 	if (general.c_str()[0]) SofiWin3xGeneralFontSize = (float)atof(general.c_str());
 	if (title.c_str()[0]) SofiWin3xTitleFontSize = (float)atof(title.c_str());
 	if (toolbar.c_str()[0]) SofiWin3xToolbarFontSize = (float)atof(toolbar.c_str());
@@ -618,6 +620,53 @@ static void SofiLoadWin3xSystemFont()
 #endif
 }
 
+static bool SofiWin3xSelectCustomFont()
+{
+#if defined(_WIN32)
+	wchar_t selectedPath[32768] = {};
+	static const wchar_t* filter = L"TrueType fonts (*.ttf)\0*.ttf\0\0";
+	HWND owner = GetActiveWindow();
+	if (!owner) owner = GetForegroundWindow();
+	OPENFILENAMEW dialog = {};
+	dialog.lStructSize = sizeof(dialog);
+	dialog.hwndOwner = owner;
+	dialog.lpstrFilter = filter;
+	dialog.lpstrFile = selectedPath;
+	dialog.nMaxFile = (DWORD)(sizeof(selectedPath) / sizeof(selectedPath[0]));
+	dialog.lpstrTitle = L"Seleccionar fuente TrueType para SOFI Win3x";
+	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+	HMODULE commonDialogs = LoadLibraryW(L"comdlg32.dll");
+	if (!commonDialogs) return false;
+	typedef BOOL (WINAPI *SofiGetOpenFileNameW)(LPOPENFILENAMEW);
+	SofiGetOpenFileNameW showOpenDialog = (SofiGetOpenFileNameW)GetProcAddress(commonDialogs, "GetOpenFileNameW");
+	const bool accepted = showOpenDialog && showOpenDialog(&dialog);
+	FreeLibrary(commonDialogs);
+	if (!accepted) return false;
+
+	wchar_t executablePath[MAX_PATH] = {};
+	const DWORD pathLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+	if (pathLength == 0 || pathLength >= MAX_PATH) return false;
+	wchar_t* directoryEnd = wcsrchr(executablePath, L'\\');
+	wchar_t* forwardSlash = wcsrchr(executablePath, L'/');
+	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
+	if (!directoryEnd) return false;
+	*(directoryEnd + 1) = L'\\0';
+	const std::wstring destination = std::wstring(executablePath) + L"SOFI-Win3x-Custom.ttf";
+	if (!CopyFileW(selectedPath, destination.c_str(), FALSE)) return false;
+	const int utf8Length = WideCharToMultiByte(CP_UTF8, 0, destination.c_str(), -1, NULL, 0, NULL, NULL);
+	if (utf8Length <= 1) return false;
+	std::vector<char> utf8Path((size_t)utf8Length);
+	if (!WideCharToMultiByte(CP_UTF8, 0, destination.c_str(), -1, utf8Path.data(), utf8Length, NULL, NULL)) return false;
+	SofiWin3xCustomFontPath.assign(utf8Path.data());
+	ZL_Application::SettingsSet("win3x_custom_font_path", SofiWin3xCustomFontPath.c_str());
+	SofiWin3xFontChoice = 2;
+	SofiWin3xSaveFontSettings();
+	return true;
+#else
+	return false;
+#endif
+}
+
 static void SofiLoadNavigationFont()
 {
 #if defined(_WIN32)
@@ -633,6 +682,12 @@ static void SofiLoadNavigationFont()
 			*(directoryEnd + 1) = '\\0';
 			const std::string fontPath = std::string(executablePath) + "Rajdhani-SemiBold.ttf";
 			SofiNavigationFont = ImGui::GetIO().Fonts->AddFontFromFileTTF(fontPath.c_str(), 20.0f);
+			ZL_String customFontPath = ZL_Application::SettingsGet("win3x_custom_font_path");
+			if (customFontPath.c_str()[0])
+			{
+				SofiWin3xCustomFontPath.assign(customFontPath.c_str());
+				SofiWin3xCustomFont = ImGui::GetIO().Fonts->AddFontFromFileTTF(SofiWin3xCustomFontPath.c_str(), 20.0f);
+			}
 		}
 	}
 #endif
@@ -5481,7 +5536,7 @@ static struct sDOSBoxPure : public ZL_Application
 				io.AddMousePosEvent(logicalPos.x, logicalPos.y);
 			}
 			SofiWin3xLoadFontSettings();
-			const ImFont* selectedWin3xFont = (SofiWin3xFontChoice == 1 && SofiNavigationFont) ? SofiNavigationFont : SofiWin3xSystemFont;
+			const ImFont* selectedWin3xFont = (SofiWin3xFontChoice == 2 && SofiWin3xCustomFont) ? SofiWin3xCustomFont : ((SofiWin3xFontChoice == 1 && SofiNavigationFont) ? SofiNavigationFont : SofiWin3xSystemFont);
 			io.FontGlobalScale = (SofiSkinSelection == 3 && selectedWin3xFont)
 				? (SofiWin3xGeneralFontSize / selectedWin3xFont->FontSize) : 1.0f;
 			ImGui::NewFrame();
@@ -7136,14 +7191,26 @@ else if (SofiSkinSelection != 3)
 				if (ImGui::Begin("FUENTES", &SofiWin3xFontPanelOpen, ImGuiWindowFlags_NoCollapse))
 				{
 					ImGui::TextUnformatted("FUENTE GENERAL");
-					const char* fontChoices[] = { "System (Windows 3.1)", "Rajdhani (alternativa)" };
-					int previousChoice = SofiWin3xFontChoice;
-					if (SofiNavigationFont == NULL) ImGui::BeginDisabled();
-					if (ImGui::Combo("Familia tipográfica", &SofiWin3xFontChoice, fontChoices, 2))
+					const char* fontChoices[] = { "System (Windows 3.1)", "Rajdhani", "Fuente instalada" };
+					if (!SofiNavigationFont) fontChoices[1] = "Rajdhani (no disponible)";
+					if (!SofiWin3xCustomFont) fontChoices[2] = "Fuente instalada (reiniciar para cargar)";
+					if (ImGui::Combo("Familia tipográfica", &SofiWin3xFontChoice, fontChoices, 3))
+					{
+						if ((SofiWin3xFontChoice == 1 && !SofiNavigationFont) || (SofiWin3xFontChoice == 2 && !SofiWin3xCustomFont))
+							SofiWin3xFontChoice = 0;
 						SofiWin3xSaveFontSettings();
-					if (SofiNavigationFont == NULL) ImGui::EndDisabled();
-					if (previousChoice != SofiWin3xFontChoice && SofiNavigationFont == NULL)
-						SofiWin3xFontChoice = 0;
+					}
+					if (ImGui::Button("INSTALAR FUENTE TTF...", ImVec2(210.0f, 0.0f)))
+					{
+						if (SofiWin3xSelectCustomFont())
+							ImGui::OpenPopup("Fuente instalada");
+					}
+					if (ImGui::BeginPopupModal("Fuente instalada", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+					{
+						ImGui::TextWrapped("La fuente se copió a la carpeta de SOFIA-Pure. Reiniciá la aplicación para cargarla y usarla.");
+						if (ImGui::Button("ACEPTAR", ImVec2(100.0f, 0.0f))) ImGui::CloseCurrentPopup();
+						ImGui::EndPopup();
+					}
 					ImGui::Separator();
 					ImGui::TextUnformatted("TAMAÑOS POR SECCIÓN");
 					bool changed = false;
