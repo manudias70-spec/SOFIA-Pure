@@ -249,8 +249,8 @@ struct SofiWin3xSessionState
 	ImVec2 inputRestorePos, inputRestoreSize;
 	bool videoMaximized, videoApplyGeometry, videoGeometryInitialized;
 	ImVec2 videoRestorePos, videoRestoreSize;
-	bool mainIconPositionsLoaded, mainIconDragged[6];
-	ImVec2 mainIconOffsets[6];
+	bool mainIconPositionsLoaded, mainIconDragged[7];
+	ImVec2 mainIconOffsets[7];
 	int mainIconSelected;
 	bool pmMinimized, pmMaximized, pmApplyWindowSize, pmGeometryLoaded;
 	ImVec2 pmRestoredSize, pmWindowPos, pmRestoredPos, pmLastSavedPos, pmLastSavedSize;
@@ -279,10 +279,10 @@ struct SofiWin3xSessionState
 			groupRestoredPos[i]=ImVec2(0.0f,0.0f);
 			groupRestoredSize[i]=ImVec2(520.0f,360.0f);
 		}
-		for (int i=0;i<6;++i)
+		for (int i=0;i<7;++i)
 		{
 			mainIconDragged[i]=false;
-			mainIconOffsets[i]=ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f);
+			mainIconOffsets[i]=(i==6) ? ImVec2(312.0f,0.0f) : ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f);
 		}
 	}
 };
@@ -875,6 +875,15 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 			drawLogoGlyph(1.0f, 13.0f, glyphD, 1);
 			drawLogoGlyph(11.0f, 13.0f, glyphO, 2);
 			drawLogoGlyph(21.0f, 13.0f, glyphS, 3);
+			break;
+		}
+		case 6: // FUENTES: a classic font sheet with a blue letter A.
+		{
+			r(6,3,24,27,shadow); r(4,1,24,27,white); edge(4,1,24,27); bevel(5,2,22,25);
+			r(22,2,5,5,silver); d->AddLine(ImVec2(p.x+22,p.y+2),ImVec2(p.x+27,p.y+7),shadow,1.0f);
+			d->AddLine(ImVec2(p.x+10,p.y+23),ImVec2(p.x+16,p.y+8),navy,2.5f);
+			d->AddLine(ImVec2(p.x+16,p.y+8),ImVec2(p.x+23,p.y+23),navy,2.5f);
+			d->AddLine(ImVec2(p.x+12,p.y+18),ImVec2(p.x+20,p.y+18),blue,2.0f);
 			break;
 		}
 	}
@@ -5925,7 +5934,7 @@ static struct sDOSBoxPure : public ZL_Application
 				navigationSplitter.Split(navigationDrawList, 2);
 				navigationSplitter.SetCurrentChannel(navigationDrawList, 1);
 				const float navigationButtonHeight = 69.3f;
-				const float navigationButtonCount = 8.0f;
+				const float navigationButtonCount = 7.0f;
 				const float navigationSpacingCount = navigationButtonCount - 1.0f;
 				const float navigationGroupHeight = navigationButtonCount * navigationButtonHeight
 					+ navigationSpacingCount * ImGui::GetStyle().ItemSpacing.y;
@@ -6049,17 +6058,6 @@ const bool osdSelected = SofiOSDPanelOpen;
 			if ((SofiSkinSelection != 1) ? SofiNavigationButton("##SofiNavOSD", "SOFI OSD", 5, ImVec2(198.0f, 69.3f), true) : ImGui::Button("SOFI OSD", ImVec2(88.0f, 44.0f)))
 				SofiToggleMainPanel(SofiOSDPanelOpen);
 			ImGui::PopStyleColor(4);
-			if (SofiSkinSelection == 3)
-			{
-				const bool fontsSelected = SofiWin3xFontsPanelOpen;
-				ImGui::PushStyleColor(ImGuiCol_Button, fontsSelected ? IM_COL32(12, 75, 120, 245) : IM_COL32(10, 28, 48, 225));
-				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(15, 100, 150, 245));
-				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(20, 135, 190, 255));
-				ImGui::PushStyleColor(ImGuiCol_Border, fontsSelected ? IM_COL32(50, 205, 255, 255) : IM_COL32(35, 105, 145, 190));
-				if (SofiNavigationButton("##SofiNavFonts", "FUENTES", 7, ImVec2(198.0f, 69.3f), true))
-					SofiWin3xFontsPanelOpen = !SofiWin3xFontsPanelOpen;
-				ImGui::PopStyleColor(4);
-			}
 			if (SofiSkinSelection != 1)
 			{
 				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(10, 28, 48, 225));
@@ -6843,7 +6841,7 @@ else if (SofiSkinSelection != 3)
 				bool& applyWindowSize = SofiWin3xSession.pmApplyWindowSize;
 				if (!SofiWin3xMainIconPositionsLoaded)
 				{
-					for(int icon=0;icon<6;++icon)
+					for(int icon=0;icon<7;++icon)
 					{
 						const std::string keyX="win3x_main_icon_"+std::to_string(icon)+"_x";
 						const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
@@ -7148,8 +7146,8 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								static const char* mainIconNames[6] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER"};
-								for (int icon=0; icon<6; ++icon)
+								static const char* mainIconNames[7] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER","FUENTES"};
+								for (int icon=0; icon<7; ++icon)
 								{
 									const float maxOffsetX=ws.x-114.0f, maxOffsetY=ws.y-162.0f;
 									if(SofiWin3xMainIconOffsets[icon].x < -10.0f) SofiWin3xMainIconOffsets[icon].x=-10.0f;
@@ -7196,9 +7194,12 @@ else if (SofiSkinSelection != 3)
 													SofiCommanderApplyGeometry=(SofiCommanderMaximized || SofiCommanderRestoreSize.x>0.0f);
 												}
 												else SofiCommanderFocusRequested=true;
-												break;
-										}
+											break;
+										case 6:
+											SofiWin3xFontsPanelOpen = true;
+											break;
 									}
+								}
 									ImGui::PopID();
 								}
 							}
