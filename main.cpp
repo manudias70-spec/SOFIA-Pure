@@ -7396,7 +7396,7 @@ else if (SofiSkinSelection != 3)
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
 								static const char* mainIconNames[8] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER","FUENTES","THEME"};
-								for (int icon=0; icon<8; ++icon
+								for (int icon=0; icon<8; ++icon)
 								{
 									const float maxOffsetX=ws.x-114.0f, maxOffsetY=ws.y-162.0f;
 									if(SofiWin3xMainIconOffsets[icon].x < -10.0f) SofiWin3xMainIconOffsets[icon].x=-10.0f;
