@@ -99,6 +99,11 @@ static ZL_Mutex mtxCoreOptions;
 static ZL_Font fntOSD;
 static ZL_Shader shdrCore, shdrOSD;
 static bool ImGuiReady = false;
+static ImGuiContext* SofiLegacyImGuiContext = NULL;
+static ImGuiContext* SofiWin3xImGuiContext = NULL;
+static bool SofiImGuiKeyboardCaptured = false;
+static int SofiPendingSkinSelection = -1;
+static std::string SofiWin3xIniPath;
 static ImFont* SofiNavigationFont = NULL;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
@@ -139,6 +144,31 @@ static ImVec2 SofiMapPointerToLogical(float x, float y)
 	if (SofiUIScale <= 0.0f) return ImVec2(x, y);
 	return ImVec2((x - (float)SofiUIOffsetX) / SofiUIScale,
 		(y - (float)SofiUIOffsetY) / SofiUIScale);
+}
+
+// Each skin family owns a separate ImGui context and font atlas. Switch only
+// between frames, and release pending input in the context being left.
+static void SofiActivateImGuiContextForCurrentSkin()
+{
+	if (!ImGuiReady) return;
+	ImGuiContext* target = (SofiSkinSelection == 3 ? SofiWin3xImGuiContext : SofiLegacyImGuiContext);
+	if (!target || ImGui::GetCurrentContext() == target) return;
+
+	if (ImGuiContext* previous = ImGui::GetCurrentContext())
+	{
+		ImGui::SetCurrentContext(previous);
+		ImGuiIO& previousIO = ImGui::GetIO();
+		previousIO.ClearInputKeys();
+		previousIO.ClearInputMouse();
+	}
+
+	ImGui::SetCurrentContext(target);
+	SofiImGuiKeyboardCaptured = false;
+	ImGuiIO& io = ImGui::GetIO();
+	SofiUpdateUIScaling(io);
+	const ZL_Vector pointer = ZL_Input::Pointer();
+	const ImVec2 logicalPos = SofiMapPointerToLogical((float)pointer.x, (float)(ZLHEIGHT - pointer.y));
+	io.AddMousePosEvent(logicalPos.x, logicalPos.y);
 }
 static bool SofiLauncherOpen = false;
 static bool SofiLauncherPropertiesOpen = false;
@@ -1136,6 +1166,31 @@ static void SofiWin3xLoadSession()
 	SofiWin3xSession.pmMinimized = SofiWin3xReadBoolSetting("win3x_pm_minimized", false);
 	SofiWin3xSession.pmMaximized = SofiWin3xReadBoolSetting("win3x_pm_maximized", SofiWin3xSession.pmMaximized);
 	SofiWin3xSession.pmGeometryLoaded = false;
+}
+
+static void SofiRequestSkinSelection(int skin)
+{
+	SofiPendingSkinSelection = skin;
+}
+
+static void SofiApplyPendingSkinSelection()
+{
+	if (SofiPendingSkinSelection < 0) return;
+	const int nextSkin = SofiPendingSkinSelection;
+	SofiPendingSkinSelection = -1;
+	if (nextSkin == SofiSkinSelection) return;
+
+	SofiCloseSkinWindows();
+	SofiSaveBackgroundForSkin(SofiSkinSelection);
+	SofiSkinSelection = nextSkin;
+	if (SofiSkinSelection == 3) SofiWin3xLoadSession();
+	SofiLoadBackgroundForSkin(SofiSkinSelection);
+
+	const char* skinSetting = (SofiSkinSelection == 0) ? "neon_blue" :
+		((SofiSkinSelection == 2) ? "neon_blue_eng" :
+		((SofiSkinSelection == 3) ? "sofi_win3x" : "none"));
+	ZL_Application::SettingsSet("interface_skin", skinSetting);
+	DirtySettings();
 }
 
 static void SofiCommanderLoadGeometry()
@@ -3558,8 +3613,6 @@ static bool OnKeyUseHotKey(ZL_KeyboardEvent& e)
 	return false;
 }
 
-static bool SofiImGuiKeyboardCaptured = false;
-
 static ImGuiKey SofiImGuiKeyFromZL(int key)
 {
 	if (key >= ZLK_A && key <= ZLK_Z) return (ImGuiKey)(ImGuiKey_A + (key - ZLK_A));
@@ -3633,6 +3686,7 @@ static void SofiImGuiAddTextCharacter(const ZL_KeyboardEvent& e)
 static void OnKeyDown(ZL_KeyboardEvent& e)
 {
 	if (IntroActive && e.is_down) { IntroDismissRequested = true; return; }
+	if (ImGuiReady) SofiActivateImGuiContextForCurrentSkin();
 	if (ImGuiReady && SofiUIVisible && !SofiCommanderCaptured && ImGui::GetIO().WantTextInput)
 	{
 		SofiImGuiKeyboardCaptured = true;
@@ -3663,6 +3717,7 @@ static void OnKeyDown(ZL_KeyboardEvent& e)
 
 static void OnKeyUp(ZL_KeyboardEvent& e)
 {
+	if (ImGuiReady) SofiActivateImGuiContextForCurrentSkin();
 	if (ImGuiReady && SofiUIVisible && !SofiCommanderCaptured &&
 		(SofiImGuiKeyboardCaptured || ImGui::GetIO().WantTextInput))
 	{
@@ -4556,14 +4611,18 @@ static void OnJoyDeviceChange(bool added, int which)
 // origin, while ImGui expects top-left screen coordinates.
 static void OnImGuiPointerMove(ZL_PointerMoveEvent& e)
 {
-	if (e.which != 0 || !ImGuiReady || !SofiUIVisible || SofiCommanderCaptured) return;
+	if (e.which != 0 || !ImGuiReady) return;
+	SofiActivateImGuiContextForCurrentSkin();
+	if (!SofiUIVisible || SofiCommanderCaptured) return;
 	const ImVec2 logicalPos = SofiMapPointerToLogical((float)e.x, (float)(ZLHEIGHT - e.y));
 	ImGui::GetIO().AddMousePosEvent(logicalPos.x, logicalPos.y);
 }
 
 static void OnImGuiPointerDown(ZL_PointerPressEvent& e)
 {
-	if (e.which != 0 || !ImGuiReady || !SofiUIVisible || e.button < ZL_BUTTON_LEFT || e.button > ZL_BUTTON_RIGHT) return;
+	if (e.which != 0 || !ImGuiReady) return;
+	SofiActivateImGuiContextForCurrentSkin();
+	if (!SofiUIVisible || e.button < ZL_BUTTON_LEFT || e.button > ZL_BUTTON_RIGHT) return;
 	ImGuiIO& io = ImGui::GetIO();
 
 	if (SofiCommanderCaptured)
@@ -4603,7 +4662,9 @@ static void OnImGuiPointerDown(ZL_PointerPressEvent& e)
 
 static void OnImGuiPointerUp(ZL_PointerPressEvent& e)
 {
-	if (e.which != 0 || !ImGuiReady || e.button < ZL_BUTTON_LEFT || e.button > ZL_BUTTON_RIGHT) return;
+	if (e.which != 0 || !ImGuiReady) return;
+	SofiActivateImGuiContextForCurrentSkin();
+	if (e.button < ZL_BUTTON_LEFT || e.button > ZL_BUTTON_RIGHT) return;
 	if (e.button == ZL_BUTTON_MIDDLE && SofiSuppressMiddleRelease)
 	{
 		SofiSuppressMiddleRelease = false;
@@ -4620,7 +4681,9 @@ static void OnImGuiPointerUp(ZL_PointerPressEvent& e)
 
 static void OnImGuiMouseWheel(ZL_MouseWheelEvent& e)
 {
-	if (e.which != 0 || !ImGuiReady || !SofiUIVisible || SofiCommanderCaptured) return;
+	if (e.which != 0 || !ImGuiReady) return;
+	SofiActivateImGuiContextForCurrentSkin();
+	if (!SofiUIVisible || SofiCommanderCaptured) return;
 	ImGui::GetIO().AddMouseWheelEvent((float)e.x, (float)e.y);
 }
 
@@ -4628,6 +4691,7 @@ static void OnImGuiWindowActivated(ZL_WindowActivateEvent& e)
 {
 	if (ImGuiReady)
 	{
+		SofiActivateImGuiContextForCurrentSkin();
 		// A focus transition must never turn a held OS button into a fresh ImGui click.
 		// Park the pointer until the next real motion event and clear every supported button.
 		ImGuiIO& io = ImGui::GetIO();
@@ -5235,12 +5299,36 @@ static void OnLoad(int argc, char *argv[])
 	srfOSD = ZL_Surface(DBPS_OSD_WIDTH, DBPS_OSD_HEIGHT, true);
 	shdrOSD = ZL_Shader(ZL_SHADER_SOURCE_HEADER(ZL_GLES_PRECISION_LOW) "uniform sampler2D u_texture; varying vec4 v_color; varying vec2 v_texcoord; void main() { gl_FragColor = v_color * texture2D(u_texture, v_texcoord); }");
 	IMGUI_CHECKVERSION();
-	ImGui::CreateContext();
+	SofiLegacyImGuiContext = ImGui::CreateContext();
 	ImGui::GetIO().IniFilename = SofiCommanderIniPath.empty() ? NULL : SofiCommanderIniPath.c_str();
 	ImGui::StyleColorsDark();
 	SofiLoadNavigationFont();
-	ImGuiReady = ImGui_ImplOpenGL3_Init("#version 130");
-	if (!ImGuiReady) ImGui::DestroyContext();
+	if (ImGui_ImplOpenGL3_Init("#version 130"))
+	{
+		SofiWin3xImGuiContext = ImGui::CreateContext();
+		ImGui::GetIO().IniFilename = SofiWin3xIniPath.empty() ? NULL : SofiWin3xIniPath.c_str();
+		ImGui::StyleColorsDark();
+		if (ImGui_ImplOpenGL3_Init("#version 130"))
+		{
+			ImGuiReady = true;
+			SofiActivateImGuiContextForCurrentSkin();
+		}
+		else
+		{
+			ImGui::SetCurrentContext(SofiLegacyImGuiContext);
+			ImGui::DestroyContext(SofiWin3xImGuiContext);
+			SofiWin3xImGuiContext = NULL;
+			ImGui_ImplOpenGL3_Shutdown();
+			ImGui::DestroyContext(SofiLegacyImGuiContext);
+			SofiLegacyImGuiContext = NULL;
+		}
+	}
+	else
+	{
+		ImGui::DestroyContext(SofiLegacyImGuiContext);
+		SofiLegacyImGuiContext = NULL;
+	}
+	if (!ImGuiReady) ImGui::SetCurrentContext(NULL);
 	DoApplyGeometry = DoApplyInterfaceOptions = true;
 }
 
@@ -5316,6 +5404,7 @@ static struct sDOSBoxPure : public ZL_Application
 		SofiLauncherImagePath.assign(ZL_Application::SettingsGet("interface_launcher_image"));
 		// Keep the Commander layout beside DOSBox Pure's own configuration file.
 		SofiCommanderIniPath.assign(basePath.c_str()).append(".imgui.ini");
+		SofiWin3xIniPath.assign(basePath.c_str()).append(".sofi-win3x.imgui.ini");
 		SofiCommanderGeometryPath.assign(SofiCommanderIniPath).append(".geometry");
 		SofiCommanderLoadGeometry();
 		ZL_String customPathSaves = ZL_Application::SettingsGet("path_saves"), customPathSystem = ZL_Application::SettingsGet("path_system");
@@ -5393,6 +5482,7 @@ static struct sDOSBoxPure : public ZL_Application
 
 	virtual void AfterFrame()
 	{
+		SofiActivateImGuiContextForCurrentSkin();
 		OnDraw();
 		if (ImGuiReady && srfOSD.GetGLTexture() && DBPS_IsShowingOSD())
 		{
@@ -5667,45 +5757,16 @@ static struct sDOSBoxPure : public ZL_Application
 			if (ImGui::BeginCombo("##SofiSkinSelector", skinPreview))
 			{
 				if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
-				{
-					if (SofiSkinSelection != 0) SofiCloseSkinWindows();
-					SofiSaveBackgroundForSkin(SofiSkinSelection);
-					SofiSkinSelection = 0;
-					SofiLoadBackgroundForSkin(SofiSkinSelection);
-					ZL_Application::SettingsSet("interface_skin", "neon_blue");
-					DirtySettings();
-				}
+					SofiRequestSkinSelection(0);
 				if (SofiSkinSelection == 0) ImGui::SetItemDefaultFocus();
 				if (ImGui::Selectable("Neon Blue ENG", SofiSkinSelection == 2))
-				{
-					if (SofiSkinSelection != 2) SofiCloseSkinWindows();
-					SofiSaveBackgroundForSkin(SofiSkinSelection);
-					SofiSkinSelection = 2;
-					SofiLoadBackgroundForSkin(SofiSkinSelection);
-					ZL_Application::SettingsSet("interface_skin", "neon_blue_eng");
-					DirtySettings();
-				}
+					SofiRequestSkinSelection(2);
 				if (SofiSkinSelection == 2) ImGui::SetItemDefaultFocus();
 				if (ImGui::Selectable("None", SofiSkinSelection == 1))
-				{
-					if (SofiSkinSelection != 1) SofiCloseSkinWindows();
-					SofiSaveBackgroundForSkin(SofiSkinSelection);
-					SofiSkinSelection = 1;
-					SofiLoadBackgroundForSkin(SofiSkinSelection);
-					ZL_Application::SettingsSet("interface_skin", "none");
-					DirtySettings();
-				}
+					SofiRequestSkinSelection(1);
 				if (SofiSkinSelection == 1) ImGui::SetItemDefaultFocus();
 				if (ImGui::Selectable("SOFI Win3x", SofiSkinSelection == 3))
-				{
-					if (SofiSkinSelection != 3) SofiCloseSkinWindows();
-					SofiSaveBackgroundForSkin(SofiSkinSelection);
-					SofiSkinSelection = 3;
-					SofiWin3xLoadSession();
-					SofiLoadBackgroundForSkin(SofiSkinSelection);
-					ZL_Application::SettingsSet("interface_skin", "sofi_win3x");
-					DirtySettings();
-				}
+					SofiRequestSkinSelection(3);
 				if (SofiSkinSelection == 3) ImGui::SetItemDefaultFocus();
 				ImGui::EndCombo();
 			}
@@ -8485,6 +8546,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+			SofiApplyPendingSkinSelection();
 		}
 		if (npcb && (server.IsOpened() || my_client_id)) npcb->poll();
 	}
@@ -8493,13 +8555,26 @@ ImGui::SameLine(0.0f, quickButtonGap);
 	{
 		if (ImGuiReady)
 		{
-			// Persist normal geometry and maximize state separately from ImGui's current window rectangle.
+			// Persist skin-specific state and each context's independent ImGui layout.
 			SofiCommanderSaveGeometry();
 			if (SofiSkinSelection == 3) SofiWin3xSaveSession();
-			SofiReleaseNeonBlueTexture();
+
+			ImGui::SetCurrentContext(SofiLegacyImGuiContext);
 			if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+			ImGui::SetCurrentContext(SofiWin3xImGuiContext);
+			if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+
+			ImGui::SetCurrentContext(SofiLegacyImGuiContext);
+			SofiReleaseNeonBlueTexture();
+			ImGui::SetCurrentContext(SofiWin3xImGuiContext);
 			ImGui_ImplOpenGL3_Shutdown();
-			ImGui::DestroyContext();
+			ImGui::DestroyContext(SofiWin3xImGuiContext);
+			SofiWin3xImGuiContext = NULL;
+
+			ImGui::SetCurrentContext(SofiLegacyImGuiContext);
+			ImGui_ImplOpenGL3_Shutdown();
+			ImGui::DestroyContext(SofiLegacyImGuiContext);
+			SofiLegacyImGuiContext = NULL;
 			ImGuiReady = false;
 		}
 		SynchronizeSettings(true);
