@@ -1084,7 +1084,9 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 
 static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags flags = 0)
 {
-	if (SofiSkinSelection == 1) return ImGui::Begin(name, open, flags);
+	// Neon styling is reserved for the two Neon skins. None and Win3x never
+	// enter this style scope, so Win3x cannot inherit Neon visual parameters.
+	if (SofiSkinSelection == 1 || SofiSkinSelection == 3) return ImGui::Begin(name, open, flags);
 
 	// Shared Windows 11 Neon treatment for SOFI Space windows only.
 	// Frame padding is enlarged only while Begin computes the title bar.
