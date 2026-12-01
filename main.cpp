@@ -7107,16 +7107,16 @@ else if (SofiSkinSelection != 3)
 						const ImU32 menuText=IM_COL32(0,0,0,255);
 						ImGui::SetCursorScreenPos(ImVec2(p.x+9,p.y+32));
 						const bool fileMenuClicked=ImGui::InvisibleButton("##Win3xFileMenu",ImVec2(43,23));
-						if(fileMenuClicked) ImGui::OpenPopup("##Win3xFilePopup");
+						if(fileMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+9.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xFilePopup"); }
 						ImGui::SetCursorScreenPos(ImVec2(p.x+55,p.y+32));
 						const bool optionsMenuClicked=ImGui::InvisibleButton("##Win3xOptionsMenu",ImVec2(65,23));
-						if(optionsMenuClicked) ImGui::OpenPopup("##Win3xOptionsPopup");
+						if(optionsMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+55.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xOptionsPopup"); }
 						ImGui::SetCursorScreenPos(ImVec2(p.x+125,p.y+32));
 						const bool windowMenuClicked=ImGui::InvisibleButton("##Win3xWindowMenu",ImVec2(62,23));
-						if(windowMenuClicked) ImGui::OpenPopup("##Win3xWindowPopup");
+						if(windowMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+125.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xWindowPopup"); }
 						ImGui::SetCursorScreenPos(ImVec2(p.x+195,p.y+32));
 						const bool helpMenuClicked=ImGui::InvisibleButton("##Win3xHelpMenu",ImVec2(48,23));
-						if(helpMenuClicked) ImGui::OpenPopup("##Win3xHelpPopup");
+						if(helpMenuClicked) { ImGui::SetNextWindowPos(ImVec2(p.x+195.0f,p.y+55.0f)); ImGui::OpenPopup("##Win3xHelpPopup"); }
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+15,p.y+36),menuText,"File");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+63,p.y+36),menuText,"Options");
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+133,p.y+36),menuText,"Window");
@@ -7162,7 +7162,8 @@ else if (SofiSkinSelection != 3)
 									SofiWin3xGroupApplyGeometry[group]=true;
 								}
 							}
-							const bool canTileVertically=display.y>=3.0f*244.0f+42.0f;
+							int openGroupCount=0; for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group]) ++openGroupCount;
+							const bool canTileVertically=openGroupCount>0 && display.y>=openGroupCount*244.0f+42.0f;
 							if(canTileVertically && ImGui::MenuItem("Tile"))
 							{
 								int visibleGroups=0; for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group]) ++visibleGroups;
