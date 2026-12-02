@@ -7892,7 +7892,6 @@ else if (SofiSkinSelection != 3)
 									{
 										win3xPendingDeleteId = SofiLauncherSelectedProfileId;
 										win3xDeleteConfirmOpen = true;
-										ImGui::OpenPopup("##Win3xGamesDeleteConfirm");
 									}
 									ImGui::Separator();
 									if (ImGui::MenuItem(SofiIsEnglish() ? "Exit" : "Salir"))
