@@ -2373,6 +2373,24 @@ static const char* SofiTranslate(const char* text)
 		{"Activa la emulación del dispositivo de sonido Tandy incluso si no se emula el adaptador gráfico Tandy.", "Enable Tandy Sound Device emulation even when running without Tandy Graphics Adapter emulation."},
 		{"Avanzado > Intercambiar canales estéreo", "Advanced > Swap Stereo Channels"},
 		{"Intercambia los canales de audio izquierdo y derecho.", "Swap the left and the right audio channel."},
+		{"F1  Pausa  |  F2  Cámara lenta  |  F3  Avance rápido", "F1  Pause  |  F2  Slow Motion  |  F3  Fast Forward"},
+		{"F5  Guardado rápido  |  F7  Pantalla completa  |  F9  Carga rápida", "F5  Quick Save  |  F7  Fullscreen  |  F9  Quick Load"},
+		{"MIDI SIGUIENTE: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12"},
+		{"SOFI Win3x Language", "SOFI Win3x Language"},
+		{"Tipo de mouse", "Mouse Type"},
+		{"SoundBlaster 16 (predeterminado)", "SoundBlaster 16 (default)"},
+		{"SoundBlaster AWE32 / EMU8000", "SoundBlaster AWE32 / EMU8000"},
+		{"Auto (based on SoundBlaster type)", "Automático (según el tipo de Sound Blaster)"},
+		{"CMS (Creative Music System / GameBlaster)", "CMS (Creative Music System / GameBlaster)"},
+		{"High quality Nuked OPL3", "Nuked OPL3 de alta calidad"},
+		{"Off (default)", "Desactivado (predeterminado)"},
+		{"On", "Activado"},
+		{"Default", "Predeterminado"},
+		{"Disabled", "Desactivado"},
+		{"Maximum speed", "Velocidad máxima"},
+		{"Toggle", "Alternar"},
+		{"Hold", "Mantener"},
+		{"None", "Ninguno"},
 	};
 	if (!text) return "";
 	for (int i = 0; i < IM_ARRAYSIZE(translations); ++i)
@@ -7978,7 +7996,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 ws = ImGui::GetWindowSize();
 						if (!SofiWin3xAudioMaximized) { SofiWin3xAudioRestorePos = wp; SofiWin3xAudioRestoreSize = ws; }
 						bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-						SofiWin3xDrawWindowChrome("SOFI AUDIO", "AUDIO", SofiWin3xAudioMaximized, minimizeRequested, maximizeRequested, closeRequested);
+						SofiWin3xDrawWindowChrome(SofiText("SOFI SONIDO", "SOFI AUDIO"), SofiText("SONIDO", "AUDIO"), SofiWin3xAudioMaximized, minimizeRequested, maximizeRequested, closeRequested);
 						if (minimizeRequested || closeRequested) SofiAudioPanelOpen = false;
 						if (maximizeRequested)
 						{
@@ -8296,7 +8314,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (SofiSkinSelection == 3)
 					{
 						static const char* win3xLanguages[] = { "Español", "English" };
-						if (ImGui::Combo("Idioma de SOFI Win3x", &SofiWin3xLanguage, win3xLanguages, IM_ARRAYSIZE(win3xLanguages)))
+						if (ImGui::Combo(SofiText("Idioma de SOFI Win3x", "SOFI Win3x Language"), &SofiWin3xLanguage, win3xLanguages, IM_ARRAYSIZE(win3xLanguages)))
 						{
 							ZL_Application::SettingsSet("sofi_win3x_language", SofiWin3xLanguage == 1 ? "english" : "spanish");
 							DirtySettings();
@@ -8306,7 +8324,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::TextDisabled(SofiText("El idioma depende de la skin seleccionada.", "Language follows the selected skin."));
 
 					ImGui::Separator();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), "HOTKEYS");
+					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiText("ATAJOS", "HOTKEYS"));
 					static const char* hotkeyItems[] = { "CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT", "ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None" };
 					static const char* hotkeyValues[] = { "1", "2", "4", "3", "5", "6", "7", "8", "16", "0" };
 					SofiVideoCombo(SofiText("Modificador de atajo", "Hotkey Modifier"), "interface_hotkeymod", hotkeyItems, hotkeyValues, IM_ARRAYSIZE(hotkeyItems), "1", true);
@@ -8333,10 +8351,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					ImGui::Separator();
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), "ATAJOS");
-					ImGui::Text("F1  Pausa  |  F2  Cámara lenta  |  F3  Avance rápido");
-					ImGui::Text("F5  Guardado rápido  |  F7  Pantalla completa  |  F9  Carga rápida");
-					ImGui::Text("MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12");
-					ImGui::TextDisabled("F12 sin modificador se envía al programa DOS.");
+					ImGui::Text("%s", SofiText("F1  Pausa  |  F2  Cámara lenta  |  F3  Avance rápido", "F1  Pause  |  F2  Slow Motion  |  F3  Fast Forward"));
+					ImGui::Text("%s", SofiText("F5  Guardado rápido  |  F7  Pantalla completa  |  F9  Carga rápida", "F5  Quick Save  |  F7  Fullscreen  |  F9  Quick Load"));
+					ImGui::Text("%s", SofiText("MIDI SIGUIENTE: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12"));
+					ImGui::TextDisabled(SofiText("F12 sin modificador se envía al programa DOS.", "F12 without a modifier is sent to the DOS program."));
 				};
 				if (SofiSkinSelection == 3)
 				{
@@ -8609,7 +8627,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool minimizeRequested = false;
 						bool maximizeRequested = false;
 						bool closeRequested = false;
-						SofiWin3xDrawWindowChrome("SOFI INPUT", "INPUT", SofiWin3xInputMaximized,
+						SofiWin3xDrawWindowChrome(SofiText("SOFI ENTRADA", "SOFI INPUT"), SofiText("ENTRADA", "INPUT"), SofiWin3xInputMaximized,
 							minimizeRequested, maximizeRequested, closeRequested);
 						if (minimizeRequested)
 							SofiInputPanelOpen = false;
@@ -8628,7 +8646,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
 						if (ImGui::BeginChild("##SofiInputOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false))
 						{
-							ImGui::TextDisabled("INPUT  //  CONFIGURACIÓN DEL TECLADO, MOUSE Y CONTROLES");
+							ImGui::TextDisabled(SofiText("ENTRADA  //  CONFIGURACIÓN DEL TECLADO, MOUSE Y CONTROLES", "INPUT  //  KEYBOARD, MOUSE AND CONTROLLER SETTINGS"));
 							ImGui::Separator();
 							drawInputControls();
 						}
@@ -8733,7 +8751,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool minimizeRequested = false;
 						bool maximizeRequested = false;
 						bool closeRequested = false;
-						SofiWin3xDrawWindowChrome("SOFI CORE", "CORE", SofiWin3xCoreMaximized,
+						SofiWin3xDrawWindowChrome(SofiText("PANEL DE CONTROL", "CONTROL PANEL"), SofiText("PANEL DE CONTROL", "CONTROL PANEL"), SofiWin3xCoreMaximized,
 							minimizeRequested, maximizeRequested, closeRequested);
 						if (minimizeRequested)
 							SofiCorePanelOpen = false;
