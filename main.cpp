@@ -7908,42 +7908,88 @@ else if (SofiSkinSelection != 3)
 								if (ImGui::BeginPopup("##Win3xGamesConfigPopup")) ImGui::EndPopup();
 								ImGui::PopStyleColor(8);
 								ImGui::PopStyleVar(5);
-								if (win3xAddGameRequested) { ImGui::OpenPopup("##Win3xGamesAddGame"); win3xAddGameRequested = false; }
-								if (ImGui::BeginPopupModal("##Win3xGamesAddGame", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+								if (win3xAddGameRequested) { ImGui::OpenPopup("Win3xGamesAddGame"); win3xAddGameRequested = false; }
+								ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
+								ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 4.0f));
+								ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.0f, 9.0f));
+								ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+								ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+								ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(64,64,64,255));
+								ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0,0,128,255));
+								ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, IM_COL32(128,128,128,255));
+								ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+								ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+								ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255,255,255,255));
+								ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,255));
+								ImGui::PushStyleColor(ImGuiCol_FrameBorder, IM_COL32(0,0,0,255));
+								ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+								ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
+								ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+								ImGui::PushStyleColor(ImGuiCol_BorderShadow, IM_COL32(64,64,64,160));
+								if (ImGui::BeginPopupModal(SofiIsEnglish() ? "Add Game###Win3xGamesAddGame" : "Agregar juego###Win3xGamesAddGame", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 								{
 									ImGui::TextUnformatted(SofiIsEnglish() ? "Game name" : "Nombre del juego");
 									ImGui::SetNextItemWidth(300.0f);
 									ImGui::InputText("##Win3xGamesNewName", win3xNewGameName, sizeof(win3xNewGameName));
 									const bool validName = win3xNewGameName[0] != 0;
 									if (!validName) ImGui::BeginDisabled();
-									if (ImGui::Button(SofiIsEnglish() ? "Create" : "Crear", ImVec2(110.0f, 26.0f)))
+									if (SofiWin3xDrawBeveledButton("##Win3xGamesCreate", SofiIsEnglish() ? "Create" : "Crear", ImVec2(110.0f, 26.0f)))
 									{
 										if (SofiLauncherCreateProfile(win3xNewGameName)) { win3xNewGameName[0] = 0; ImGui::CloseCurrentPopup(); }
 										else SofiLauncherProfileStatus = SofiIsEnglish() ? "Could not save the game profile." : "No se pudo guardar el perfil del juego.";
 									}
 									if (!validName) ImGui::EndDisabled();
 									ImGui::SameLine();
-									if (ImGui::Button(SofiIsEnglish() ? "Cancel" : "Cancelar", ImVec2(110.0f, 26.0f))) ImGui::CloseCurrentPopup();
+									if (SofiWin3xDrawBeveledButton("##Win3xGamesAddCancel", SofiIsEnglish() ? "Cancel" : "Cancelar", ImVec2(110.0f, 26.0f))) ImGui::CloseCurrentPopup();
 									ImGui::EndPopup();
 								}
+								ImGui::PopStyleColor(14);
+								ImGui::PopStyleVar(7);
 								if (win3xDeleteConfirmOpen)
 								{
-									ImGui::OpenPopup("##Win3xGamesDeleteConfirm");
+									ImGui::OpenPopup("Win3xGamesDeleteConfirm");
 									win3xDeleteConfirmOpen = false;
 								}
-								if (ImGui::BeginPopupModal("##Win3xGamesDeleteConfirm", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+								ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
+								ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 4.0f));
+								ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.0f, 9.0f));
+								ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+								ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+								ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(64,64,64,255));
+								ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0,0,128,255));
+								ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, IM_COL32(128,128,128,255));
+								ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+								ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+								ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255,255,255,255));
+								ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,255));
+								ImGui::PushStyleColor(ImGuiCol_FrameBorder, IM_COL32(0,0,0,255));
+								ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+								ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
+								ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+								ImGui::PushStyleColor(ImGuiCol_BorderShadow, IM_COL32(64,64,64,160));
+								if (ImGui::BeginPopupModal(SofiIsEnglish() ? "Delete Game###Win3xGamesDeleteConfirm" : "Eliminar juego###Win3xGamesDeleteConfirm", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 								{
 									ImGui::TextUnformatted(SofiIsEnglish() ? "Delete the selected game?" : "¿Eliminar el juego seleccionado?");
-									if (ImGui::Button(SofiIsEnglish() ? "Delete" : "Eliminar", ImVec2(110.0f, 26.0f)))
+									if (SofiWin3xDrawBeveledButton("##Win3xGamesDelete", SofiIsEnglish() ? "Delete" : "Eliminar", ImVec2(110.0f, 26.0f)))
 									{
 										SofiLauncherDeleteProfile(win3xPendingDeleteId);
 										win3xPendingDeleteId.clear();
 										ImGui::CloseCurrentPopup();
 									}
 									ImGui::SameLine();
-									if (ImGui::Button(SofiIsEnglish() ? "Cancel" : "Cancelar", ImVec2(110.0f, 26.0f))) { win3xPendingDeleteId.clear(); ImGui::CloseCurrentPopup(); }
+									if (SofiWin3xDrawBeveledButton("##Win3xGamesDeleteCancel", SofiIsEnglish() ? "Cancel" : "Cancelar", ImVec2(110.0f, 26.0f))) { win3xPendingDeleteId.clear(); ImGui::CloseCurrentPopup(); }
 									ImGui::EndPopup();
 								}
+								ImGui::PopStyleColor(14);
+								ImGui::PopStyleVar(7);
 								// Win3x GAMES: reuse the existing game library, but present each cover
 								// at classic Program Manager icon scale. This branch is Win3x-only.
 								const float cellWidth = 76.0f;
