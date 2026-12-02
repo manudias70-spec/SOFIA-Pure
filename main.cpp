@@ -148,6 +148,7 @@ static SofiWin3xTypographyState SofiWin3xTypography;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
+static int SofiWin3xLanguage = 0; // 0 = Spanish, 1 = English. Isolated from the other skins.
 static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
 static float SofiWin3xZoom = 1.0f;
 static float SofiUIScale = 1.0f;
@@ -1949,8 +1950,8 @@ static void SofiVideoSetSetting(const char* key, const char* value)
 
 static bool SofiIsEnglish()
 {
-	// Language belongs to the selected skin: Neon Blue is Spanish, Neon Blue ENG is English.
-	return SofiSkinSelection == 2;
+	// Win3x owns an independent language preference; the other skins retain their original language behavior.
+	return SofiSkinSelection == 3 ? SofiWin3xLanguage == 1 : SofiSkinSelection == 2;
 }
 
 static const char* SofiText(const char* spanish, const char* english)
@@ -5784,6 +5785,8 @@ static struct sDOSBoxPure : public ZL_Application
 		#endif
 		ZL_Application::SettingsInit(basePath.c_str());
 		SofiConfigFilePath.assign(basePath.c_str()).append(".cfg");
+		ZL_String savedWin3xLanguage = ZL_Application::SettingsGet("sofi_win3x_language");
+		SofiWin3xLanguage = !strcmp(savedWin3xLanguage.c_str(), "english") ? 1 : 0;
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
 		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : 0));
 		if (SofiSkinSelection == 3) SofiWin3xLoadSession();
@@ -8290,7 +8293,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				auto drawOSDControls = [&]()
 				{
-					ImGui::TextDisabled(SofiText("El idioma depende de la skin seleccionada.", "Language follows the selected skin."));
+					if (SofiSkinSelection == 3)
+					{
+						static const char* win3xLanguages[] = { "Español", "English" };
+						if (ImGui::Combo("Idioma de SOFI Win3x", &SofiWin3xLanguage, win3xLanguages, IM_ARRAYSIZE(win3xLanguages)))
+						{
+							ZL_Application::SettingsSet("sofi_win3x_language", SofiWin3xLanguage == 1 ? "english" : "spanish");
+							DirtySettings();
+						}
+					}
+					else
+						ImGui::TextDisabled(SofiText("El idioma depende de la skin seleccionada.", "Language follows the selected skin."));
 
 					ImGui::Separator();
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), "HOTKEYS");
