@@ -917,6 +917,47 @@ static bool SofiWin3xDrawMainWindowButtons()
 	return accept || cancel;
 }
 
+static bool SofiWin3xDrawBeveledButton(const char* id, const char* label, const ImVec2& size)
+{
+	const ImVec2 a = ImGui::GetCursorScreenPos();
+	const bool clicked = ImGui::InvisibleButton(id, size);
+	const bool pressed = ImGui::IsItemActive();
+	ImDrawList* draw = ImGui::GetWindowDrawList();
+	const ImVec2 b(a.x + size.x, a.y + size.y);
+	const ImU32 black = IM_COL32(0,0,0,255);
+	const ImU32 dark = IM_COL32(64,64,64,255);
+	const ImU32 shadow = IM_COL32(128,128,128,255);
+	const ImU32 face = IM_COL32(192,192,192,255);
+	const ImU32 white = IM_COL32(255,255,255,255);
+
+	draw->AddRectFilled(a, b, face);
+	draw->AddRect(a, b, black, 0.0f, 0, 1.0f);
+	if (pressed)
+	{
+		draw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(b.x-2.0f,a.y+1.0f),dark);
+		draw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(a.x+1.0f,b.y-2.0f),dark);
+		draw->AddLine(ImVec2(a.x+1.0f,b.y-2.0f),ImVec2(b.x-2.0f,b.y-2.0f),white);
+		draw->AddLine(ImVec2(b.x-2.0f,a.y+1.0f),ImVec2(b.x-2.0f,b.y-2.0f),white);
+		draw->AddLine(ImVec2(a.x+2.0f,a.y+2.0f),ImVec2(b.x-3.0f,a.y+2.0f),shadow);
+		draw->AddLine(ImVec2(a.x+2.0f,a.y+2.0f),ImVec2(a.x+2.0f,b.y-3.0f),shadow);
+	}
+	else
+	{
+		draw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(b.x-2.0f,a.y+1.0f),white);
+		draw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(a.x+1.0f,b.y-2.0f),white);
+		draw->AddLine(ImVec2(a.x+1.0f,b.y-2.0f),ImVec2(b.x-2.0f,b.y-2.0f),dark);
+		draw->AddLine(ImVec2(b.x-2.0f,a.y+1.0f),ImVec2(b.x-2.0f,b.y-2.0f),dark);
+		draw->AddLine(ImVec2(a.x+2.0f,b.y-3.0f),ImVec2(b.x-3.0f,b.y-3.0f),shadow);
+		draw->AddLine(ImVec2(b.x-3.0f,a.y+2.0f),ImVec2(b.x-3.0f,b.y-3.0f),shadow);
+	}
+
+	const ImVec2 textSize = ImGui::CalcTextSize(label);
+	const ImVec2 textPos(a.x + (size.x-textSize.x)*0.5f + (pressed ? 1.0f : 0.0f),
+		a.y + (size.y-textSize.y)*0.5f + (pressed ? 1.0f : 0.0f));
+	draw->AddText(textPos, black, label);
+	return clicked;
+}
+
 static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& p)
 {
 	const unsigned int customTexture = SofiWin3xLoadCustomIconTexture(icon);
@@ -9468,9 +9509,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 202.0f, wp.y + 204.0f));
-					if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f))) SofiWin3xThemePanelOpen = false;
+					if (SofiWin3xDrawBeveledButton("##ThemeCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f))) SofiWin3xThemePanelOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
-					if (ImGui::Button(SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##ThemeAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
 					{
 						SofiWin3xThemePanelOpen = false;
 						SofiRequestSkinSelection(SofiWin3xThemePendingSkin);
@@ -9544,17 +9585,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 278.0f));
-					if (ImGui::Button(SofiText("CAMBIAR...", "CHANGE..."), ImVec2(112.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##IconsChange", SofiText("CAMBIAR...", "CHANGE..."), ImVec2(112.0f, 26.0f)))
 						SofiWin3xSelectCustomIcon(SofiWin3xSelectedCustomIcon);
 					ImGui::SameLine(0.0f, 8.0f);
-					if (ImGui::Button(SofiText("RESTAURAR", "RESTORE"), ImVec2(112.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##IconsRestore", SofiText("RESTAURAR", "RESTORE"), ImVec2(112.0f, 26.0f)))
 					{
 						const std::string key = "win3x_custom_icon_" + std::to_string(SofiWin3xSelectedCustomIcon);
 						ZL_Application::SettingsSet(key.c_str(), "");
 						DirtySettings();
 					}
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 392.0f, wp.y + 278.0f));
-					if (ImGui::Button(SofiText("CERRAR", "CLOSE"), ImVec2(110.0f, 26.0f))) SofiWin3xIconsPanelOpen = false;
+					if (SofiWin3xDrawBeveledButton("##IconsClose", SofiText("CERRAR", "CLOSE"), ImVec2(110.0f, 26.0f))) SofiWin3xIconsPanelOpen = false;
 					ImGui::PopStyleColor(3);
 				}
 				ImGui::End();
@@ -9659,13 +9700,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					const float buttonY = ImGui::GetWindowHeight() - 42.0f;
 					ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 204.0f, buttonY));
-					if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##FontsCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f)))
 					{
 						SofiWin3xCancelTypographyEdit();
 						SofiWin3xFontsPanelOpen = false;
 					}
 					ImGui::SameLine(0.0f, 8.0f);
-					if (ImGui::Button(SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##FontsAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
 					{
 						SofiWin3xCommitTypographyEdit();
 						SofiWin3xFontsPanelOpen = false;
