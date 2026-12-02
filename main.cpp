@@ -7924,7 +7924,7 @@ else if (SofiSkinSelection != 3)
 								ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
 								ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255,255,255,255));
 								ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,255));
-								ImGui::PushStyleColor(ImGuiCol_FrameBorder, IM_COL32(0,0,0,255));
+								ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
 								ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
 								ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
 								ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
@@ -7969,7 +7969,7 @@ else if (SofiSkinSelection != 3)
 								ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
 								ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255,255,255,255));
 								ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,255));
-								ImGui::PushStyleColor(ImGuiCol_FrameBorder, IM_COL32(0,0,0,255));
+								ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
 								ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
 								ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
 								ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
