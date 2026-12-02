@@ -4586,7 +4586,7 @@ static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int s
 static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-	if (icon < 0 || icon >= 9) return 0;
+	if (icon < 0 || icon >= 10) return 0;
 	static std::map<int, std::string> loadedPaths;
 	static std::map<int, unsigned int> textures;
 	const std::string key = "win3x_custom_icon_" + std::to_string(icon);
@@ -4611,7 +4611,7 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 static bool SofiWin3xSelectCustomIcon(int icon)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-	if (icon < 0 || icon >= 9) return false;
+	if (icon < 0 || icon >= 10) return false;
 	wchar_t selected[32768] = {};
 	static const wchar_t filter[] = L"Imágenes (*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0Todos los archivos (*.*)\0*.*\0\0";
 	OPENFILENAMEW dialog = {};
@@ -9079,7 +9079,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				static const char* iconNames[9] = {
 					"CONTROL PANEL", "AUDIO", "VIDEO", "INPUT", "OSD",
-					"MS-DOS COMMANDER", "FUENTES", "THEME", "FONDOS"
+					"MS-DOS COMMANDER", "FUENTES", "THEME", "FONDOS", "ICONOS"
 				};
 				if (SofiWin3xSelectedCustomIcon < 0 || SofiWin3xSelectedCustomIcon >= 9)
 					SofiWin3xSelectedCustomIcon = 0;
@@ -9123,7 +9123,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::TextUnformatted("ICONOS DEL SISTEMA");
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 72.0f));
 					ImGui::BeginChild("##Win3xIconList", ImVec2(278.0f, 190.0f), true);
-						for (int icon = 0; icon < 9; ++icon)
+						for (int icon = 0; icon < 10; ++icon)
 							if (ImGui::Selectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon))
 								SofiWin3xSelectedCustomIcon = icon;
 					ImGui::EndChild();
