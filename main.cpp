@@ -4648,9 +4648,11 @@ static bool SofiWin3xSelectCustomIcon(int icon)
 	if (icon < 0 || icon >= 10) return false;
 	wchar_t selected[32768] = {};
 	static const wchar_t filter[] = L"Imágenes (*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0Todos los archivos (*.*)\0*.*\0\0";
+	HWND owner = GetActiveWindow();
+	if (!owner) owner = GetForegroundWindow();
 	OPENFILENAMEW dialog = {};
 	dialog.lStructSize = sizeof(dialog);
-	dialog.hwndOwner = GetActiveWindow();
+	dialog.hwndOwner = owner;
 	dialog.lpstrFilter = filter;
 	dialog.lpstrFile = selected;
 	dialog.nMaxFile = 32768;
@@ -4662,6 +4664,13 @@ static bool SofiWin3xSelectCustomIcon(int icon)
 	OpenFn open = (OpenFn)GetProcAddress(lib, "GetOpenFileNameW");
 	const bool accepted = open && open(&dialog);
 	FreeLibrary(lib);
+	Sleep(400);
+	if (owner)
+	{
+		ShowWindow(owner, SW_RESTORE);
+		BringWindowToTop(owner);
+		SetForegroundWindow(owner);
+	}
 	if (!accepted) return false;
 	const int count = WideCharToMultiByte(CP_UTF8, 0, selected, -1, NULL, 0, NULL, NULL);
 	if (count <= 1) return false;
