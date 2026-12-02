@@ -9615,7 +9615,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 202.0f, wp.y + 204.0f));
+					const ImVec2 themeWindowSize = ImGui::GetWindowSize();
+					ImGui::SetCursorPos(ImVec2(themeWindowSize.x - 204.0f, themeWindowSize.y - 42.0f));
 					if (SofiWin3xDrawBeveledButton("##ThemeAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
 					{
 						SofiWin3xThemePanelOpen = false;
@@ -9691,7 +9692,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 278.0f));
+					const ImVec2 iconsWindowSize = ImGui::GetWindowSize();
+					const float iconsButtonY = iconsWindowSize.y - 42.0f;
+					ImGui::SetCursorPos(ImVec2(18.0f, iconsButtonY));
 					if (SofiWin3xDrawBeveledButton("##IconsChange", SofiText("CAMBIAR...", "CHANGE..."), ImVec2(112.0f, 26.0f)))
 						SofiWin3xSelectCustomIcon(SofiWin3xSelectedCustomIcon);
 					ImGui::SameLine(0.0f, 8.0f);
@@ -9701,7 +9704,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ZL_Application::SettingsSet(key.c_str(), "");
 						DirtySettings();
 					}
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 392.0f, wp.y + 278.0f));
+					ImGui::SetCursorPos(ImVec2(iconsWindowSize.x - 128.0f, iconsButtonY));
 					if (SofiWin3xDrawBeveledButton("##IconsClose", SofiText("CERRAR", "CLOSE"), ImVec2(110.0f, 26.0f))) SofiWin3xIconsPanelOpen = false;
 					ImGui::PopStyleColor(3);
 				}
