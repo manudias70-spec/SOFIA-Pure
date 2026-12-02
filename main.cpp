@@ -7198,7 +7198,7 @@ else if (SofiSkinSelection != 3)
 					ImGui::SetNextWindowPos(ImVec2(12, display.y-40), ImGuiCond_Always);
 					ImGui::SetNextWindowSize(ImVec2(245, 30), ImGuiCond_Always);
 					ImGui::Begin("##Win3xMinimized", NULL, ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings);
-					if (ImGui::Button("Program Manager", ImVec2(225,22))) minimized=false;
+					if (ImGui::Button(SofiIsEnglish() ? "Program Manager" : "Administrador de programas", ImVec2(225,22))) minimized=false;
 					ImGui::End();
 				}
 				else
@@ -7248,7 +7248,7 @@ else if (SofiSkinSelection != 3)
 						d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f),ImVec2(end.x-2.4f,end.y-2.4f),IM_COL32(128,128,128,255));
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f),ImVec2(end.x-7.2f,end.y-7.2f),white);
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f),ImVec2(end.x-7.2f,p.y+31.2f),blue);
-						const char* title="Program Manager"; ImVec2 ts=SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE,title);
+						const char* title=SofiIsEnglish() ? "Program Manager" : "Administrador de programas"; ImVec2 ts=SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE,title);
 						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+(z.x-ts.x)*.5f,p.y+9.2f),white,title);
 						// Left system-menu button, exclusive to the Win3x Program Manager.
 						const ImVec2 sysMin(p.x+8,p.y+7.2f), sysMax(p.x+28,p.y+27.2f);
@@ -7275,15 +7275,15 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 						if(ImGui::BeginPopup("##Win3xSystemMenu"))
 						{
-							if(ImGui::MenuItem("Minimize")) minimized=true;
-							if(ImGui::MenuItem(maximized ? "Restore" : "Maximize"))
+							if(ImGui::MenuItem(SofiIsEnglish() ? "Minimize" : "Minimizar")) minimized=true;
+							if(ImGui::MenuItem(maximized ? (SofiIsEnglish() ? "Restore" : "Restaurar") : (SofiIsEnglish() ? "Maximize" : "Maximizar")))
 							{
 								if(!maximized) { restoredSize=z; restoredPos=p; }
 							else windowPos=restoredPos;
 							maximized=!maximized; applyWindowSize=true;
 						}
 						ImGui::Separator();
-						if(ImGui::MenuItem("Close")) ZL_Application::Quit();
+						if(ImGui::MenuItem(SofiIsEnglish() ? "Close" : "Cerrar")) ZL_Application::Quit();
 						ImGui::EndPopup();
 					}
 						ImGui::PopStyleColor(7);
@@ -7292,16 +7292,16 @@ else if (SofiSkinSelection != 3)
 						bool win3xAboutRequested=false;
 						const ImU32 menuText=IM_COL32(0,0,0,255);
 						ImGui::SetCursorScreenPos(ImVec2(p.x+9,p.y+32));
-						const bool fileMenuClicked=ImGui::InvisibleButton("##Win3xFileMenu",ImVec2(43,23));
+						const bool fileMenuClicked=ImGui::InvisibleButton("##Win3xFileMenu",ImVec2(58,23));
 						const ImVec2 fileMenuMin=ImGui::GetItemRectMin(), fileMenuMax=ImGui::GetItemRectMax();
-						ImGui::SetCursorScreenPos(ImVec2(p.x+55,p.y+32));
-						const bool optionsMenuClicked=ImGui::InvisibleButton("##Win3xOptionsMenu",ImVec2(65,23));
+						ImGui::SetCursorScreenPos(ImVec2(p.x+70,p.y+32));
+						const bool optionsMenuClicked=ImGui::InvisibleButton("##Win3xOptionsMenu",ImVec2(75,23));
 						const ImVec2 optionsMenuMin=ImGui::GetItemRectMin(), optionsMenuMax=ImGui::GetItemRectMax();
-						ImGui::SetCursorScreenPos(ImVec2(p.x+125,p.y+32));
-						const bool windowMenuClicked=ImGui::InvisibleButton("##Win3xWindowMenu",ImVec2(62,23));
+						ImGui::SetCursorScreenPos(ImVec2(p.x+148,p.y+32));
+						const bool windowMenuClicked=ImGui::InvisibleButton("##Win3xWindowMenu",ImVec2(70,23));
 						const ImVec2 windowMenuMin=ImGui::GetItemRectMin(), windowMenuMax=ImGui::GetItemRectMax();
-						ImGui::SetCursorScreenPos(ImVec2(p.x+195,p.y+32));
-						const bool helpMenuClicked=ImGui::InvisibleButton("##Win3xHelpMenu",ImVec2(48,23));
+						ImGui::SetCursorScreenPos(ImVec2(p.x+221,p.y+32));
+						const bool helpMenuClicked=ImGui::InvisibleButton("##Win3xHelpMenu",ImVec2(54,23));
 						const ImVec2 helpMenuMin=ImGui::GetItemRectMin(), helpMenuMax=ImGui::GetItemRectMax();
 						if(fileMenuClicked) ImGui::OpenPopup("##Win3xFilePopup");
 						if(optionsMenuClicked) ImGui::OpenPopup("##Win3xOptionsPopup");
@@ -7312,14 +7312,14 @@ else if (SofiSkinSelection != 3)
 						const bool windowMenuActive=ImGui::IsPopupOpen("##Win3xWindowPopup");
 						const bool helpMenuActive=ImGui::IsPopupOpen("##Win3xHelpPopup");
 						const ImU32 menuSelectedBg=IM_COL32(0,0,128,255), menuSelectedText=IM_COL32(255,255,255,255);
-						if(fileMenuActive) d->AddRectFilled(ImVec2(p.x+9,p.y+32),ImVec2(p.x+52,p.y+55),menuSelectedBg);
-						if(optionsMenuActive) d->AddRectFilled(ImVec2(p.x+55,p.y+32),ImVec2(p.x+120,p.y+55),menuSelectedBg);
-						if(windowMenuActive) d->AddRectFilled(ImVec2(p.x+125,p.y+32),ImVec2(p.x+187,p.y+55),menuSelectedBg);
-						if(helpMenuActive) d->AddRectFilled(ImVec2(p.x+195,p.y+32),ImVec2(p.x+243,p.y+55),menuSelectedBg);
-						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+15,p.y+36),fileMenuActive ? menuSelectedText : menuText,"File");
-						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+63,p.y+36),optionsMenuActive ? menuSelectedText : menuText,"Options");
-						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+133,p.y+36),windowMenuActive ? menuSelectedText : menuText,"Window");
-						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+203,p.y+36),helpMenuActive ? menuSelectedText : menuText,"Help");
+						if(fileMenuActive) d->AddRectFilled(ImVec2(p.x+9,p.y+32),ImVec2(p.x+67,p.y+55),menuSelectedBg);
+						if(optionsMenuActive) d->AddRectFilled(ImVec2(p.x+70,p.y+32),ImVec2(p.x+145,p.y+55),menuSelectedBg);
+						if(windowMenuActive) d->AddRectFilled(ImVec2(p.x+148,p.y+32),ImVec2(p.x+218,p.y+55),menuSelectedBg);
+						if(helpMenuActive) d->AddRectFilled(ImVec2(p.x+221,p.y+32),ImVec2(p.x+275,p.y+55),menuSelectedBg);
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+15,p.y+36),fileMenuActive ? menuSelectedText : menuText,SofiIsEnglish() ? "File" : "Archivo");
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+76,p.y+36),optionsMenuActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Options" : "Opciones");
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+154,p.y+36),windowMenuActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Window" : "Ventana");
+						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+227,p.y+36),helpMenuActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Help" : "Ayuda");
 						ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5.0f,4.0f));
@@ -7338,21 +7338,21 @@ else if (SofiSkinSelection != 3)
 						if(ImGui::BeginPopup("##Win3xFilePopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
-							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Open")))
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Open" : "Abrir")))
 							{
 								SofiWin3xGroupOpen[selectedProgramGroup]=true;
 								SofiWin3xGroupMinimized[selectedProgramGroup]=false;
 								SofiWin3xGroupApplyPosition[selectedProgramGroup]=true;
 							}
 							ImGui::Separator();
-							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Quit Windows"))) ZL_Application::Quit();
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Quit Windows" : "Salir de Windows"))) ZL_Application::Quit();
 							ImGui::EndPopup();
 						}
 						ImGui::SetNextWindowPos(ImVec2(optionsMenuMin.x,optionsMenuMax.y),ImGuiCond_Always);
 						if(ImGui::BeginPopup("##Win3xOptionsPopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
-							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Minimize on Use"), nullptr, &minimizeOnUse))
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Minimize on Use" : "Minimizar al usar"), nullptr, &minimizeOnUse))
 							{
 								ZL_Application::SettingsSet("win3x_pm_minimize_on_use", minimizeOnUse ? "1" : "0");
 								DirtySettings();
@@ -7363,7 +7363,7 @@ else if (SofiSkinSelection != 3)
 						if(ImGui::BeginPopup("##Win3xWindowPopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
-							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Cascade")))
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Cascade" : "Cascada")))
 							{
 								for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group])
 								{
@@ -7374,7 +7374,7 @@ else if (SofiSkinSelection != 3)
 							}
 							int openGroupCount=0; for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group]) ++openGroupCount;
 							const bool canTileVertically=openGroupCount>0 && display.y>=openGroupCount*244.0f+42.0f;
-							if(canTileVertically && ImGui::MenuItem(SofiWin3xMaybeUppercaseText("Tile")))
+							if(canTileVertically && ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Tile" : "Mosaico")))
 							{
 								int visibleGroups=0; for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group]) ++visibleGroups;
 								if(visibleGroups>0)
@@ -7393,7 +7393,7 @@ else if (SofiSkinSelection != 3)
 								}
 							}
 							ImGui::Separator();
-							const char* groupNames[3]={"MAIN","GAMES","INFO"};
+							const char* groupNames[3]={SofiIsEnglish() ? "MAIN" : "PRINCIPAL",SofiIsEnglish() ? "GAMES" : "JUEGOS",SofiIsEnglish() ? "INFO" : "INFORMACIÓN"};
 							for(int group=0;group<3;++group)
 								if(ImGui::MenuItem(groupNames[group],nullptr,selectedProgramGroup==group))
 								{
@@ -7408,17 +7408,17 @@ else if (SofiSkinSelection != 3)
 						if(ImGui::BeginPopup("##Win3xHelpPopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
-							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText("About"))) win3xAboutRequested=true;
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "About" : "Acerca de"))) win3xAboutRequested=true;
 							ImGui::EndPopup();
 						}
 						if(win3xAboutRequested) ImGui::OpenPopup("##Win3xAboutPopup");
 						if(ImGui::BeginPopupModal("##Win3xAboutPopup",NULL,ImGuiWindowFlags_AlwaysAutoResize))
 						{
-							ImGui::TextUnformatted(SofiWin3xMaybeUppercaseText("ABOUT SOFIA SPACE"));
+							ImGui::TextUnformatted(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "ABOUT SOFIA SPACE" : "ACERCA DE SOFIA SPACE"));
 							ImGui::Separator();
-							ImGui::TextUnformatted("More information coming soon.");
+							ImGui::TextUnformatted(SofiIsEnglish() ? "More information coming soon." : "Más información próximamente.");
 							ImGui::Spacing();
-							if(ImGui::Button("CLOSE",ImVec2(120.0f,30.0f))) ImGui::CloseCurrentPopup();
+							if(ImGui::Button(SofiIsEnglish() ? "CLOSE" : "CERRAR",ImVec2(120.0f,30.0f))) ImGui::CloseCurrentPopup();
 							ImGui::EndPopup();
 						}
 						ImGui::SetWindowFontScale(1.0f);
@@ -7456,7 +7456,7 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetWindowPos(windowPos);
 						}
 						// Classic minimized Program Manager groups, anchored to the lower-left workspace edge.
- 						const char* groupNames[3] = { "MAIN", "GAMES", "INFO" };
+ 						const char* groupNames[3] = { SofiIsEnglish() ? "MAIN" : "PRINCIPAL", SofiIsEnglish() ? "GAMES" : "JUEGOS", SofiIsEnglish() ? "INFO" : "INFORMACIÓN" };
 						for (int group = 0; group < 3; ++group)
 						{
 							const ImVec2 iconPos(p.x + 22.0f + group * 82.0f, end.y - 77.0f);
@@ -7542,7 +7542,7 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
 						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
-						const char* groupTitle = group == 0 ? "MAIN" : (group == 1 ? "GAMES" : "INFO");
+						const char* groupTitle = group == 0 ? (SofiIsEnglish() ? "MAIN" : "PRINCIPAL") : (group == 1 ? (SofiIsEnglish() ? "GAMES" : "JUEGOS") : (SofiIsEnglish() ? "INFO" : "INFORMACIÓN"));
 						if (ImGui::Begin(windowId,NULL,groupFlags))
 						{
 							const ImVec2 wp = ImGui::GetWindowPos();
