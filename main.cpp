@@ -9111,30 +9111,36 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 					SofiWin3xDrawWindowChrome("ICONOS", "ICONOS", false, minimizeRequested, maximizeRequested, closeRequested);
 					if (minimizeRequested || closeRequested) SofiWin3xIconsPanelOpen = false;
+
+					ImDrawList* draw = ImGui::GetWindowDrawList();
+					const ImVec2 previewMin(wp.x + 18.0f, wp.y + 72.0f);
+					const ImVec2 previewMax(wp.x + 208.0f, wp.y + 262.0f);
+					const ImVec2 listMin(wp.x + 224.0f, wp.y + 72.0f);
+					const ImVec2 listMax(wp.x + 502.0f, wp.y + 262.0f);
+					draw->AddRectFilled(previewMin, previewMax, IM_COL32(255,255,255,255));
+					draw->AddRect(previewMin, previewMax, IM_COL32(96,96,96,255));
+					draw->AddRectFilled(listMin, listMax, IM_COL32(255,255,255,255));
+				draw->AddRect(listMin, listMax, IM_COL32(96,96,96,255));
+
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 48.0f));
 					ImGui::TextUnformatted("VISTA PREVIA");
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 72.0f));
-					ImGui::BeginChild("##Win3xIconPreview", ImVec2(190.0f, 190.0f), true);
-						const unsigned int texture = SofiWin3xLoadCustomIconTexture(SofiWin3xSelectedCustomIcon);
-						if (texture)
-							ImGui::Image((ImTextureID)(intptr_t)texture, ImVec2(96.0f, 96.0f));
-						else
-						{
-							ImDrawList* preview = ImGui::GetWindowDrawList();
-						const ImVec2 pos = ImGui::GetCursorScreenPos();
-						SofiWin3xDrawMainProgramIcon(preview, SofiWin3xSelectedCustomIcon, ImVec2(pos.x + 26.0f, pos.y + 8.0f));
-							ImGui::Dummy(ImVec2(150.0f, 58.0f));
-						}
+					const unsigned int texture = SofiWin3xLoadCustomIconTexture(SofiWin3xSelectedCustomIcon);
+					if (texture)
+						draw->AddImage((ImTextureID)(intptr_t)texture, ImVec2(wp.x + 65.0f, wp.y + 88.0f), ImVec2(wp.x + 161.0f, wp.y + 184.0f));
+					else
+						SofiWin3xDrawMainProgramIcon(draw, SofiWin3xSelectedCustomIcon, ImVec2(wp.x + 94.0f, wp.y + 112.0f));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 28.0f, wp.y + 210.0f));
 					ImGui::TextWrapped("%s", iconNames[SofiWin3xSelectedCustomIcon]);
-					ImGui::EndChild();
+
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 48.0f));
 					ImGui::TextUnformatted("ICONOS DEL SISTEMA");
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 72.0f));
-					ImGui::BeginChild("##Win3xIconList", ImVec2(278.0f, 190.0f), true);
-						for (int icon = 0; icon < 10; ++icon)
-							if (ImGui::Selectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon))
-								SofiWin3xSelectedCustomIcon = icon;
-					ImGui::EndChild();
+					for (int icon = 0; icon < 10; ++icon)
+					{
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 232.0f, wp.y + 78.0f + icon * 18.0f));
+						if (ImGui::Selectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon, 0, ImVec2(260.0f, 18.0f)))
+							SofiWin3xSelectedCustomIcon = icon;
+					}
+
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 278.0f));
 					if (ImGui::Button("CAMBIAR...", ImVec2(112.0f, 26.0f)))
 						SofiWin3xSelectCustomIcon(SofiWin3xSelectedCustomIcon);
