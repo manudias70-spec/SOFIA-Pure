@@ -9192,10 +9192,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("THEME", "THEME", false, minimizeRequested, maximizeRequested, closeRequested);
+					SofiWin3xDrawWindowChrome("TEMA", "THEME", false, minimizeRequested, maximizeRequested, closeRequested);
 					if (closeRequested) SofiWin3xThemePanelOpen = false;
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 58.0f));
-					ImGui::TextUnformatted("SELECT SKIN");
+					ImGui::TextUnformatted(SofiText("SELECCIONAR TEMA", "SELECT SKIN"));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 91.0f));
 					ImGui::RadioButton("Neon Blue", &SofiWin3xThemePendingSkin, 0);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 124.0f));
@@ -9204,9 +9204,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 202.0f, wp.y + 204.0f));
-					if (ImGui::Button("CANCEL", ImVec2(88.0f, 26.0f))) SofiWin3xThemePanelOpen = false;
+					if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f))) SofiWin3xThemePanelOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
-					if (ImGui::Button("OK", ImVec2(88.0f, 26.0f)))
+					if (ImGui::Button(SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
 					{
 						SofiWin3xThemePanelOpen = false;
 						SofiRequestSkinSelection(SofiWin3xThemePendingSkin);
@@ -9220,9 +9220,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			if (SofiSkinSelection == 3 && SofiWin3xIconsPanelOpen)
 			{
-				static const char* iconNames[10] = {
-					"CONTROL PANEL", "AUDIO", "VIDEO", "INPUT", "OSD",
-					"MS-DOS COMMANDER", "FUENTES", "THEME", "FONDOS", "ICONOS"
+				const char* iconNames[10] = {
+					SofiText("PANEL DE CONTROL", "CONTROL PANEL"), "AUDIO", "VIDEO", SofiText("ENTRADA", "INPUT"), "OSD",
+					"MS-DOS COMMANDER", SofiText("FUENTES", "FONTS"), SofiText("TEMA", "THEME"), SofiText("FONDOS", "BACKGROUNDS"), SofiText("ICONOS", "ICONS")
 				};
 				if (SofiWin3xSelectedCustomIcon < 0 || SofiWin3xSelectedCustomIcon >= 10)
 					SofiWin3xSelectedCustomIcon = 0;
@@ -9244,7 +9244,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("ICONOS", "ICONOS", false, minimizeRequested, maximizeRequested, closeRequested);
+					SofiWin3xDrawWindowChrome("ICONOS", "ICONS", false, minimizeRequested, maximizeRequested, closeRequested);
 					if (minimizeRequested || closeRequested) SofiWin3xIconsPanelOpen = false;
 
 					ImDrawList* draw = ImGui::GetWindowDrawList();
@@ -9258,7 +9258,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				draw->AddRect(listMin, listMax, IM_COL32(96,96,96,255));
 
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 48.0f));
-					ImGui::TextUnformatted("VISTA PREVIA");
+					ImGui::TextUnformatted(SofiText("VISTA PREVIA", "PREVIEW"));
 					const unsigned int texture = SofiWin3xLoadCustomIconTexture(SofiWin3xSelectedCustomIcon);
 					if (texture)
 						draw->AddImage((ImTextureID)(intptr_t)texture, ImVec2(wp.x + 65.0f, wp.y + 88.0f), ImVec2(wp.x + 161.0f, wp.y + 184.0f));
@@ -9268,7 +9268,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::TextWrapped("%s", iconNames[SofiWin3xSelectedCustomIcon]);
 
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 48.0f));
-					ImGui::TextUnformatted("ICONOS DEL SISTEMA");
+					ImGui::TextUnformatted(SofiText("ICONOS DEL SISTEMA", "SYSTEM ICONS"));
 					for (int icon = 0; icon < 10; ++icon)
 					{
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 232.0f, wp.y + 78.0f + icon * 18.0f));
@@ -9280,17 +9280,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 278.0f));
-					if (ImGui::Button("CAMBIAR...", ImVec2(112.0f, 26.0f)))
+					if (ImGui::Button(SofiText("CAMBIAR...", "CHANGE..."), ImVec2(112.0f, 26.0f)))
 						SofiWin3xSelectCustomIcon(SofiWin3xSelectedCustomIcon);
 					ImGui::SameLine(0.0f, 8.0f);
-					if (ImGui::Button("RESTAURAR", ImVec2(112.0f, 26.0f)))
+					if (ImGui::Button(SofiText("RESTAURAR", "RESTORE"), ImVec2(112.0f, 26.0f)))
 					{
 						const std::string key = "win3x_custom_icon_" + std::to_string(SofiWin3xSelectedCustomIcon);
 						ZL_Application::SettingsSet(key.c_str(), "");
 						DirtySettings();
 					}
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 392.0f, wp.y + 278.0f));
-					if (ImGui::Button("CERRAR", ImVec2(110.0f, 26.0f))) SofiWin3xIconsPanelOpen = false;
+					if (ImGui::Button(SofiText("CERRAR", "CLOSE"), ImVec2(110.0f, 26.0f))) SofiWin3xIconsPanelOpen = false;
 					ImGui::PopStyleColor(3);
 				}
 				ImGui::End();
@@ -9301,8 +9301,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (SofiSkinSelection == 3 && SofiWin3xFontsPanelOpen)
 			{
 				if (!SofiWin3xFontsSnapshotValid) SofiWin3xBeginTypographyEdit();
-				static const char* familyNames[SOFI_WIN3X_FONT_FAMILY_COUNT] = {
-					"IBM Plex Sans", "Work Sans", "VT323", "PERSONALIZADA"
+				const char* familyNames[SOFI_WIN3X_FONT_FAMILY_COUNT] = {
+					"IBM Plex Sans", "Work Sans", "VT323", SofiText("PERSONALIZADA", "CUSTOM")
 				};
 				if (SofiWin3xTypography.selectedFamily < 0 ||
 					SofiWin3xTypography.selectedFamily >= SOFI_WIN3X_FONT_FAMILY_COUNT)
@@ -9335,18 +9335,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("FUENTES", "FUENTES", false, minimizeRequested, maximizeRequested, closeRequested);
+					SofiWin3xDrawWindowChrome("FUENTES", "FONTS", false, minimizeRequested, maximizeRequested, closeRequested);
 					if (minimizeRequested || closeRequested)
 					{
 						SofiWin3xCancelTypographyEdit();
 						SofiWin3xFontsPanelOpen = false;
 					}
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 16.0f, wp.y + 43.0f));
-					ImGui::TextUnformatted("FAMILIA TIPOGRÁFICA");
+					ImGui::TextUnformatted(SofiText("FAMILIA TIPOGRÁFICA", "FONT FAMILY"));
 					ImGui::Separator();
 					const int selected = SofiWin3xTypography.selectedFamily;
 					ImGui::SetNextItemWidth(280.0f);
-					if (ImGui::BeginCombo("Familia", familyNames[selected]))
+					if (ImGui::BeginCombo(SofiText("Familia", "Family"), familyNames[selected]))
 					{
 						for (int family = 0; family < SOFI_WIN3X_FONT_FAMILY_COUNT; ++family)
 						{
@@ -9364,28 +9364,28 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndCombo();
 					}
 					ImGui::SameLine(0.0f, 8.0f);
-					if (ImGui::Button("CARGAR TTF...", ImVec2(128.0f, 0.0f)))
+					if (ImGui::Button(SofiText("CARGAR TTF...", "LOAD TTF..."), ImVec2(128.0f, 0.0f)))
 						SofiWin3xSelectCustomFont();
 					const bool selectedAvailable =
 						SofiWin3xTypography.library[SofiWin3xTypography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
-					ImGui::Text("Estado: %s", selectedAvailable ? "FUENTE CARGADA" : "FUENTE NO ENCONTRADA");
+					ImGui::Text(SofiText("Estado: %s", "Status: %s"), selectedAvailable ? SofiText("FUENTE CARGADA", "FONT LOADED") : SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
 					ImGui::Separator();
-					ImGui::TextUnformatted("AJUSTES POR SECCIÓN");
+					ImGui::TextUnformatted(SofiText("AJUSTES POR SECCIÓN", "SECTION SETTINGS"));
 					ImGui::BeginChild("##Win3xFontRoleSettings", ImVec2(0.0f, 205.0f), true);
-					static const char* roleNames[SOFI_WIN3X_FONT_ROLE_COUNT] = { "TÍTULOS", "ICONOS", "MENÚS", "GRUPOS", "TEXTO" };
+					const char* roleNames[SOFI_WIN3X_FONT_ROLE_COUNT] = { SofiText("TÍTULOS", "TITLES"), SofiText("ICONOS", "ICONS"), SofiText("MENÚS", "MENUS"), SofiText("GRUPOS", "GROUPS"), SofiText("TEXTO", "TEXT") };
 					for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 					{
 						SofiWin3xFontRoleSettings& settings = SofiWin3xTypography.roles[role];
 						ImGui::PushID(role);
 						ImGui::TextUnformatted(roleNames[role]);
 						ImGui::SetNextItemWidth(180.0f);
-						ImGui::SliderFloat("Tamaño", &settings.size, 10.0f, 36.0f, "%.0f px");
+						ImGui::SliderFloat(SofiText("Tamaño", "Size"), &settings.size, 10.0f, 36.0f, "%.0f px");
 						bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
 						ImGui::SameLine();
-						if (ImGui::Checkbox("Negrita", &bold))
+						if (ImGui::Checkbox(SofiText("Negrita", "Bold"), &bold))
 							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
 						ImGui::SameLine();
-						ImGui::Checkbox("Mayúsculas", &settings.uppercase);
+						ImGui::Checkbox(SofiText("Mayúsculas", "Uppercase"), &settings.uppercase);
 						ImGui::PopID();
 					}
 					ImGui::EndChild();
