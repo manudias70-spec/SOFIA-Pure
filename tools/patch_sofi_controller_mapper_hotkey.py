@@ -91,9 +91,9 @@ replace_once(
 \t\t\t\t\t\tImGui::Separator();
 \t\t\t\t\t\tImGui::BeginChild("##SofiInputOptions", ImVec2(0.0f, 0.0f), false,
 \t\t\t\t\t\t\tImGuiWindowFlags_AlwaysVerticalScrollbar);""",
-    """\t\t\t\t\t\t\tImGui::TextDisabled("INPUT  //  CONFIGURACIÓN DEL TECLADO, MOUSE Y CONTROLES");
-\t\t\t\t\t\t\tImGui::Separator();
-\t\t\t\t\t\t\tImGui::TextDisabled(SofiText("Durante el juego: presioná L3 para abrir la configuración del control.", "In-game: press L3 to open controller configuration."));
-\t\t\t\t\t\t\tImGui::BeginChild("##SofiInputOptions", ImVec2(0.0f, 0.0f), false,
+    """\t\t\t\t\t\tImGui::TextDisabled("INPUT  //  CONFIGURACIÓN DEL TECLADO, MOUSE Y CONTROLES");
+\t\t\t\t\t\tImGui::Separator();
+\t\t\t\t\t\tImGui::TextDisabled(SofiText("Durante el juego: presioná L3 para abrir la configuración del control.", "In-game: press L3 to open controller configuration."));
+\t\t\t\t\t\tImGui::BeginChild("##SofiInputOptions", ImVec2(0.0f, 0.0f), false,
 \t\t\t\t\t\t\tImGuiWindowFlags_AlwaysVerticalScrollbar);"""
 )
