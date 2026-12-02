@@ -8288,9 +8288,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96,96,96,255));
 				}
-				const bool propertiesWindowVisible = win3xPropertiesWindow
-					? ImGui::Begin("##Win3xGameProperties", &SofiLauncherPropertiesOpen, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings)
-					: SofiBeginNeonWindow(SofiText("PROPIEDADES DEL JUEGO", "GAME PROPERTIES"), &SofiLauncherPropertiesOpen, ImGuiWindowFlags_NoCollapse);
+				const bool propertiesWindowVisible = SofiBeginNeonWindow(
+					SofiText("PROPIEDADES DEL JUEGO", "GAME PROPERTIES"),
+					&SofiLauncherPropertiesOpen,
+					win3xPropertiesWindow ? (ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar) : ImGuiWindowFlags_NoCollapse);
 				if (propertiesWindowVisible)
 				{
 					if (win3xPropertiesWindow)
