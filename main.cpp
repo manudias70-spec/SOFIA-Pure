@@ -233,6 +233,10 @@ static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
 static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
+static bool SofiWin3xIconsPanelOpen = false;
+static int SofiWin3xSelectedCustomIcon = 0;
+static unsigned int SofiWin3xLoadCustomIconTexture(int icon);
+static bool SofiWin3xSelectCustomIcon(int icon);
 static int SofiWin3xThemePendingSkin = 0;
 static bool SofiWin3xFontsSnapshotValid = false;
 static int SofiWin3xFontsSnapshotFamily = SOFI_WIN3X_FONT_IBM_PLEX;
@@ -256,8 +260,8 @@ struct SofiWin3xSessionState
 	ImVec2 inputRestorePos, inputRestoreSize;
 	bool videoMaximized, videoApplyGeometry, videoGeometryInitialized;
 	ImVec2 videoRestorePos, videoRestoreSize;
-	bool mainIconPositionsLoaded, mainIconDragged[9];
-	ImVec2 mainIconOffsets[9];
+	bool mainIconPositionsLoaded, mainIconDragged[10];
+	ImVec2 mainIconOffsets[10];
 	int mainIconSelected;
 	bool pmMinimized, pmMaximized, pmApplyWindowSize, pmGeometryLoaded;
 	ImVec2 pmRestoredSize, pmWindowPos, pmRestoredPos, pmLastSavedPos, pmLastSavedSize;
@@ -286,10 +290,10 @@ struct SofiWin3xSessionState
 			groupRestoredPos[i]=ImVec2(0.0f,0.0f);
 			groupRestoredSize[i]=ImVec2(520.0f,360.0f);
 		}
-		for (int i=0;i<9;++i)
+		for (int i=0;i<10;++i)
 		{
 			mainIconDragged[i]=false;
-			mainIconOffsets[i]=(i==6) ? ImVec2(312.0f,0.0f) : ((i==7) ? ImVec2(312.0f,112.0f) : ((i==8) ? ImVec2(416.0f,0.0f) : ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f)));
+			mainIconOffsets[i]=(i==6) ? ImVec2(312.0f,0.0f) : ((i==7) ? ImVec2(312.0f,112.0f) : ((i==8) ? ImVec2(416.0f,0.0f) : ((i==9) ? ImVec2(416.0f,112.0f) : ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f))));
 		}
 	}
 };
@@ -813,6 +817,12 @@ static bool SofiWin3xDrawMainWindowButtons()
 
 static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& p)
 {
+	const unsigned int customTexture = SofiWin3xLoadCustomIconTexture(icon);
+	if (customTexture)
+	{
+		d->AddImage((ImTextureID)(intptr_t)customTexture, p, ImVec2(p.x+36.0f,p.y+36.0f));
+		return;
+	}
 	// Colorful, beveled 16-bit pixel-art shortcuts, scoped only to the MAIN group.
 	const ImU32 black = IM_COL32(0,0,0,255), shadow = IM_COL32(64,64,64,255);
 	const ImU32 white = IM_COL32(255,255,255,255), silver = IM_COL32(192,192,192,255);
@@ -1188,6 +1198,7 @@ static void SofiWin3xSaveSession();
 static void SofiCloseSkinWindows()
 {
 	if (SofiSkinSelection == 3) SofiWin3xSaveSession();
+	SofiWin3xIconsPanelOpen = false;
 	// Close every skin-owned window without changing saved window geometry or emulator settings.
 	SofiWin3xThemePanelOpen = false;
 	SofiVideoPanelOpen = false;
@@ -4572,6 +4583,65 @@ static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int s
 	return 0;
 #endif
 }
+static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	if (icon < 0 || icon >= 9) return 0;
+	static std::map<int, std::string> loadedPaths;
+	static std::map<int, unsigned int> textures;
+	const std::string key = "win3x_custom_icon_" + std::to_string(icon);
+	ZL_String saved = ZL_Application::SettingsGet(key.c_str());
+	const std::string path(saved.c_str());
+	if (path.empty()) return 0;
+	auto cached = textures.find(icon);
+	if (cached != textures.end() && loadedPaths[icon] == path) return cached->second;
+	std::wstring wide;
+	if (!SofiUtf8ToWide(path, wide)) return 0;
+	std::vector<unsigned char> bytes;
+	if (!SofiReadImageBytes(wide, bytes)) return 0;
+	const unsigned int texture = SofiCreateBackgroundTexture(bytes);
+	if (!texture) return 0;
+	loadedPaths[icon] = path;
+	textures[icon] = texture;
+	return texture;
+#else
+	(void)icon; return 0;
+#endif
+}
+static bool SofiWin3xSelectCustomIcon(int icon)
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	if (icon < 0 || icon >= 9) return false;
+	wchar_t selected[32768] = {};
+	static const wchar_t filter[] = L"Imágenes (*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0Todos los archivos (*.*)\0*.*\0\0";
+	OPENFILENAMEW dialog = {};
+	dialog.lStructSize = sizeof(dialog);
+	dialog.hwndOwner = GetActiveWindow();
+	dialog.lpstrFilter = filter;
+	dialog.lpstrFile = selected;
+	dialog.nMaxFile = 32768;
+	dialog.lpstrTitle = L"Seleccionar icono personalizado";
+	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+	HMODULE lib = LoadLibraryW(L"comdlg32.dll");
+	if (!lib) return false;
+	typedef BOOL (WINAPI *OpenFn)(LPOPENFILENAMEW);
+	OpenFn open = (OpenFn)GetProcAddress(lib, "GetOpenFileNameW");
+	const bool accepted = open && open(&dialog);
+	FreeLibrary(lib);
+	if (!accepted) return false;
+	const int count = WideCharToMultiByte(CP_UTF8, 0, selected, -1, NULL, 0, NULL, NULL);
+	if (count <= 1) return false;
+	std::vector<char> utf8((size_t)count);
+	if (!WideCharToMultiByte(CP_UTF8, 0, selected, -1, utf8.data(), count, NULL, NULL)) return false;
+	const std::string key = "win3x_custom_icon_" + std::to_string(icon);
+	ZL_Application::SettingsSet(key.c_str(), utf8.data());
+	DirtySettings();
+	return true;
+#else
+	(void)icon; return false;
+#endif
+}
+
 static unsigned int SofiLoadRetroBackgroundTexture(int skin)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
@@ -7410,8 +7480,8 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								static const char* mainIconNames[9] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER","FUENTES","THEME","FONDOS"};
-								for (int icon=0; icon<9; ++icon)
+								static const char* mainIconNames[10] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER","FUENTES","THEME","FONDOS","ICONOS"};
+								for (int icon=0; icon<10; ++icon)
 								{
 									const float maxOffsetX=ws.x-114.0f, maxOffsetY=ws.y-162.0f;
 									if(SofiWin3xMainIconOffsets[icon].x < -10.0f) SofiWin3xMainIconOffsets[icon].x=-10.0f;
@@ -7469,6 +7539,9 @@ else if (SofiSkinSelection != 3)
 											break;
 									case 8:
 										SofiSelectCustomBackground();
+										break;
+									case 9:
+										SofiWin3xIconsPanelOpen = true;
 										break;
 									}
 									if (minimizeOnUse) minimized = true;
