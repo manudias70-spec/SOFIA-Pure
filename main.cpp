@@ -565,6 +565,13 @@ static bool SofiWin3xFontFileExists(const std::string& path)
 	return true;
 }
 
+static const ImWchar* SofiWin3xGetGlyphRanges()
+{
+	// Keep Spanish and Western European characters available in every Win3x font.
+	static const ImWchar ranges[] = { 0x0020, 0x00FF, 0x0100, 0x017F, 0 };
+	return ranges;
+}
+
 static void SofiWin3xLoadFontLibrary()
 {
 	if (SofiWin3xTypography.libraryLoaded) return;
@@ -595,14 +602,14 @@ static void SofiWin3xLoadFontLibrary()
 			const char* suffix = SofiWin3xFontStyleSuffix(style);
 			const std::string path = SofiWin3xTypography.fontDirectory + prefix + suffix;
 			if (SofiWin3xFontFileExists(path))
-				SofiWin3xTypography.library[family][style] = atlas->AddFontFromFileTTF(path.c_str(), 18.0f);
+				SofiWin3xTypography.library[family][style] = atlas->AddFontFromFileTTF(path.c_str(), 18.0f, NULL, SofiWin3xGetGlyphRanges());
 		}
 	}
 	ZL_String customFontPathValue = ZL_Application::SettingsGet("win3x_custom_font_path");
 	const std::string customFontPath = customFontPathValue.c_str();
 	if (!customFontPath.empty() && SofiWin3xFontFileExists(customFontPath))
 		SofiWin3xTypography.library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] =
-			atlas->AddFontFromFileTTF(customFontPath.c_str(), 18.0f);
+			atlas->AddFontFromFileTTF(customFontPath.c_str(), 18.0f, NULL, SofiWin3xGetGlyphRanges());
 	SofiWin3xTypography.libraryLoaded = true;
 }
 
@@ -4707,7 +4714,7 @@ static bool SofiWin3xSelectCustomFont()
 	if (utf8Length <= 1) return false;
 	std::vector<char> utf8Path((size_t)utf8Length);
 	if (!WideCharToMultiByte(CP_UTF8, 0, destination.c_str(), -1, utf8Path.data(), utf8Length, NULL, NULL)) return false;
-	ImFont* font = ImGui::GetIO().Fonts->AddFontFromFileTTF(utf8Path.data(), 18.0f);
+	ImFont* font = ImGui::GetIO().Fonts->AddFontFromFileTTF(utf8Path.data(), 18.0f, NULL, SofiWin3xGetGlyphRanges());
 	if (!font) return false;
 	ZL_Application::SettingsSet("win3x_custom_font_path", utf8Path.data());
 	SofiWin3xTypography.library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] = font;
