@@ -7929,8 +7929,12 @@ else if (SofiSkinSelection != 3)
 								ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
 								ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
 								ImGui::PushStyleColor(ImGuiCol_BorderShadow, IM_COL32(64,64,64,160));
-								if (ImGui::BeginPopupModal(SofiIsEnglish() ? "Add Game###Win3xGamesAddGame" : "Agregar juego###Win3xGamesAddGame", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+								if (ImGui::BeginPopupModal(SofiIsEnglish() ? "Add Game###Win3xGamesAddGame" : "Agregar juego###Win3xGamesAddGame", NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar))
 								{
+									bool addMinimizeRequested = false, addMaximizeRequested = false, addCloseRequested = false;
+									SofiWin3xDrawWindowChrome(SofiIsEnglish() ? "Add Game" : "Agregar juego", "Win3xGamesAddGameWindow", false, addMinimizeRequested, addMaximizeRequested, addCloseRequested);
+									if (addCloseRequested) ImGui::CloseCurrentPopup();
+									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x + 24.0f, ImGui::GetWindowPos().y + 48.0f));
 									ImGui::TextUnformatted(SofiIsEnglish() ? "Game name" : "Nombre del juego");
 									ImGui::SetNextItemWidth(300.0f);
 									ImGui::InputText("##Win3xGamesNewName", win3xNewGameName, sizeof(win3xNewGameName));
@@ -7974,8 +7978,12 @@ else if (SofiSkinSelection != 3)
 								ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
 								ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
 								ImGui::PushStyleColor(ImGuiCol_BorderShadow, IM_COL32(64,64,64,160));
-								if (ImGui::BeginPopupModal(SofiIsEnglish() ? "Delete Game###Win3xGamesDeleteConfirm" : "Eliminar juego###Win3xGamesDeleteConfirm", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+								if (ImGui::BeginPopupModal(SofiIsEnglish() ? "Delete Game###Win3xGamesDeleteConfirm" : "Eliminar juego###Win3xGamesDeleteConfirm", NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar))
 								{
+									bool deleteMinimizeRequested = false, deleteMaximizeRequested = false, deleteCloseRequested = false;
+									SofiWin3xDrawWindowChrome(SofiIsEnglish() ? "Delete Game" : "Eliminar juego", "Win3xGamesDeleteWindow", false, deleteMinimizeRequested, deleteMaximizeRequested, deleteCloseRequested);
+									if (deleteCloseRequested) { win3xPendingDeleteId.clear(); ImGui::CloseCurrentPopup(); }
+									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x + 24.0f, ImGui::GetWindowPos().y + 48.0f));
 									ImGui::TextUnformatted(SofiIsEnglish() ? "Delete the selected game?" : "¿Eliminar el juego seleccionado?");
 									if (SofiWin3xDrawBeveledButton("##Win3xGamesDelete", SofiIsEnglish() ? "Delete" : "Eliminar", ImVec2(110.0f, 26.0f)))
 									{
