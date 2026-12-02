@@ -867,9 +867,52 @@ static bool SofiWin3xDrawMainWindowButtons()
 	const float buttonX = p.x + z.x - 186.0f;
 	ImGui::SetCursorScreenPos(ImVec2(buttonX, buttonY));
 	ImGui::PushID("Win3xMainWindowFooter");
-	const bool accept = ImGui::Button("ACEPTAR", ImVec2(82.0f, 24.0f));
+
+	auto drawButton = [](const char* label) -> bool
+	{
+		const ImVec2 size(82.0f, 24.0f);
+		const ImVec2 a = ImGui::GetCursorScreenPos();
+		const bool clicked = ImGui::InvisibleButton(label, size);
+		const bool pressed = ImGui::IsItemActive();
+		ImDrawList* draw = ImGui::GetWindowDrawList();
+		const ImVec2 b(a.x + size.x, a.y + size.y);
+		const ImU32 black = IM_COL32(0,0,0,255);
+		const ImU32 dark = IM_COL32(64,64,64,255);
+		const ImU32 shadow = IM_COL32(128,128,128,255);
+		const ImU32 face = IM_COL32(192,192,192,255);
+		const ImU32 white = IM_COL32(255,255,255,255);
+
+		draw->AddRectFilled(a, b, face);
+		draw->AddRect(a, b, black, 0.0f, 0, 1.0f);
+		if (pressed)
+		{
+			draw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(b.x-2.0f,a.y+1.0f),dark);
+			draw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(a.x+1.0f,b.y-2.0f),dark);
+			draw->AddLine(ImVec2(a.x+1.0f,b.y-2.0f),ImVec2(b.x-2.0f,b.y-2.0f),white);
+			draw->AddLine(ImVec2(b.x-2.0f,a.y+1.0f),ImVec2(b.x-2.0f,b.y-2.0f),white);
+			draw->AddLine(ImVec2(a.x+2.0f,a.y+2.0f),ImVec2(b.x-3.0f,a.y+2.0f),shadow);
+			draw->AddLine(ImVec2(a.x+2.0f,a.y+2.0f),ImVec2(a.x+2.0f,b.y-3.0f),shadow);
+		}
+		else
+		{
+			draw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(b.x-2.0f,a.y+1.0f),white);
+			draw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(a.x+1.0f,b.y-2.0f),white);
+			draw->AddLine(ImVec2(a.x+1.0f,b.y-2.0f),ImVec2(b.x-2.0f,b.y-2.0f),dark);
+			draw->AddLine(ImVec2(b.x-2.0f,a.y+1.0f),ImVec2(b.x-2.0f,b.y-2.0f),dark);
+			draw->AddLine(ImVec2(a.x+2.0f,b.y-3.0f),ImVec2(b.x-3.0f,b.y-3.0f),shadow);
+			draw->AddLine(ImVec2(b.x-3.0f,a.y+2.0f),ImVec2(b.x-3.0f,b.y-3.0f),shadow);
+		}
+
+		const ImVec2 textSize = ImGui::CalcTextSize(label);
+		const ImVec2 textPos(a.x + (size.x-textSize.x)*0.5f + (pressed ? 1.0f : 0.0f),
+			a.y + (size.y-textSize.y)*0.5f + (pressed ? 1.0f : 0.0f));
+		draw->AddText(textPos, black, label);
+		return clicked;
+	};
+
+	const bool accept = drawButton("ACEPTAR");
 	ImGui::SameLine(0.0f, 8.0f);
-	const bool cancel = ImGui::Button("CANCELAR", ImVec2(82.0f, 24.0f));
+	const bool cancel = drawButton("CANCELAR");
 	ImGui::PopID();
 	return accept || cancel;
 }
