@@ -7030,7 +7030,7 @@ else if (SofiSkinSelection != 3)
 				bool& applyWindowSize = SofiWin3xSession.pmApplyWindowSize;
 				if (!SofiWin3xMainIconPositionsLoaded)
 				{
-					for(int icon=0;icon<9;++icon)
+					for(int icon=0;icon<10;++icon)
 					{
 						const std::string keyX="win3x_main_icon_"+std::to_string(icon)+"_x";
 						const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
@@ -9072,6 +9072,76 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(7);
+				ImGui::PopStyleVar(3);
+			}
+
+			if (SofiSkinSelection == 3 && SofiWin3xIconsPanelOpen)
+			{
+				static const char* iconNames[9] = {
+					"CONTROL PANEL", "AUDIO", "VIDEO", "INPUT", "OSD",
+					"MS-DOS COMMANDER", "FUENTES", "THEME", "FONDOS"
+				};
+				if (SofiWin3xSelectedCustomIcon < 0 || SofiWin3xSelectedCustomIcon >= 9)
+					SofiWin3xSelectedCustomIcon = 0;
+				ImGui::SetNextWindowSize(ImVec2(520.0f, 360.0f), ImGuiCond_FirstUseEver);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(64,64,160,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+				if (ImGui::Begin("##Win3xIconsPanel", &SofiWin3xIconsPanelOpen,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
+				{
+					const ImVec2 wp = ImGui::GetWindowPos();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWin3xDrawWindowChrome("ICONOS", "ICONOS", false, minimizeRequested, maximizeRequested, closeRequested);
+					if (minimizeRequested || closeRequested) SofiWin3xIconsPanelOpen = false;
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 48.0f));
+					ImGui::TextUnformatted("VISTA PREVIA");
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 72.0f));
+					ImGui::BeginChild("##Win3xIconPreview", ImVec2(190.0f, 190.0f), true);
+						const unsigned int texture = SofiWin3xLoadCustomIconTexture(SofiWin3xSelectedCustomIcon);
+						if (texture)
+							ImGui::Image((ImTextureID)(intptr_t)texture, ImVec2(96.0f, 96.0f));
+						else
+						{
+							ImDrawList* preview = ImGui::GetWindowDrawList();
+						const ImVec2 pos = ImGui::GetCursorScreenPos();
+						SofiWin3xDrawMainProgramIcon(preview, SofiWin3xSelectedCustomIcon, ImVec2(pos.x + 26.0f, pos.y + 8.0f));
+							ImGui::Dummy(ImVec2(150.0f, 58.0f));
+						}
+					ImGui::TextWrapped("%s", iconNames[SofiWin3xSelectedCustomIcon]);
+					ImGui::EndChild();
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 48.0f));
+					ImGui::TextUnformatted("ICONOS DEL SISTEMA");
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 72.0f));
+					ImGui::BeginChild("##Win3xIconList", ImVec2(278.0f, 190.0f), true);
+						for (int icon = 0; icon < 9; ++icon)
+							if (ImGui::Selectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon))
+								SofiWin3xSelectedCustomIcon = icon;
+					ImGui::EndChild();
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 278.0f));
+					if (ImGui::Button("CAMBIAR...", ImVec2(112.0f, 26.0f)))
+						SofiWin3xSelectCustomIcon(SofiWin3xSelectedCustomIcon);
+					ImGui::SameLine(0.0f, 8.0f);
+					if (ImGui::Button("RESTAURAR", ImVec2(112.0f, 26.0f)))
+					{
+						const std::string key = "win3x_custom_icon_" + std::to_string(SofiWin3xSelectedCustomIcon);
+						ZL_Application::SettingsSet(key.c_str(), "");
+						DirtySettings();
+					}
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 392.0f, wp.y + 278.0f));
+					if (ImGui::Button("CERRAR", ImVec2(110.0f, 26.0f))) SofiWin3xIconsPanelOpen = false;
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(10);
 				ImGui::PopStyleVar(3);
 			}
 
