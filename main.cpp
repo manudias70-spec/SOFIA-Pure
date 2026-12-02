@@ -7784,6 +7784,67 @@ else if (SofiSkinSelection != 3)
 								if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
 									SofiWin3xMainIconSelected = -1;
 							}
+							else if (group == 1)
+							{
+								// Win3x GAMES: reuse the existing game library, but present each cover
+								// at classic Program Manager icon scale. This branch is Win3x-only.
+								const float cellWidth = 76.0f;
+								const float coverWidth = 44.0f;
+								const float coverHeight = 57.0f;
+								const float cellHeight = 88.0f;
+								const float gapX = 12.0f;
+								const float gapY = 8.0f;
+								const float startX = wp.x + 22.0f;
+								const float startY = wp.y + 62.0f;
+								const float availableWidth = ws.x - 44.0f;
+								int columns = (int)((availableWidth + gapX) / (cellWidth + gapX));
+								if (columns < 1) columns = 1;
+								ImDrawList* gamesDraw = ImGui::GetWindowDrawList();
+								for (size_t gameIndex = 0; gameIndex < SofiLauncherProfiles.size(); ++gameIndex)
+								{
+									SofiGameProfileTemplate& game = SofiLauncherProfiles[gameIndex];
+									const int column = (int)(gameIndex % (size_t)columns);
+									const int row = (int)(gameIndex / (size_t)columns);
+									const ImVec2 cell(startX + column * (cellWidth + gapX), startY + row * (cellHeight + gapY));
+									const ImVec2 imageMin(cell.x + (cellWidth-coverWidth)*0.5f, cell.y);
+									const ImVec2 imageMax(imageMin.x + coverWidth, imageMin.y + coverHeight);
+									const ImVec2 hitMax(cell.x + cellWidth, cell.y + cellHeight);
+									ImGui::SetCursorScreenPos(cell);
+									ImGui::PushID((int)gameIndex);
+									ImGui::InvisibleButton("##Win3xGameEntry", ImVec2(cellWidth, cellHeight));
+									const bool hovered = ImGui::IsItemHovered();
+									const bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+									const bool doubleClicked = hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+									const bool selected = SofiLauncherSelectedProfileId == game.Id();
+									if (clicked)
+									{
+										SofiLauncherSelectedProfileId = game.Id();
+										SofiLauncherCardSelected = true;
+										SofiLauncherExePath = game.exePath;
+										SofiLauncherSetupPath = game.setupPath;
+										SofiLauncherImagePath = game.imagePath;
+									}
+									if (doubleClicked && !game.exePath.empty())
+										SofiLauncherActivateProfile(game, false);
+									if (selected)
+										gamesDraw->AddRectFilled(ImVec2(cell.x-2.0f,cell.y-2.0f),ImVec2(hitMax.x+2.0f,hitMax.y),IM_COL32(0,0,128,255));
+									if (!game.imagePath.empty())
+									{
+										const unsigned int texture = SofiLauncherLoadImageTexture(game.imagePath);
+										if (texture) gamesDraw->AddImage((ImTextureID)(intptr_t)texture,imageMin,imageMax);
+										else gamesDraw->AddRectFilled(imageMin,imageMax,IM_COL32(192,192,192,255));
+									}
+									else
+									{
+										gamesDraw->AddRectFilled(imageMin,imageMax,IM_COL32(192,192,192,255));
+										gamesDraw->AddRect(imageMin,imageMax,IM_COL32(64,64,64,255));
+									}
+									const ImVec2 nameSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, game.Name().c_str());
+									const ImVec2 namePos(cell.x + (cellWidth-nameSize.x)*0.5f, cell.y + coverHeight + 5.0f);
+									SofiWin3xDrawRoleText(gamesDraw,SOFI_WIN3X_FONT_ICON,namePos,selected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),game.Name().c_str());
+									ImGui::PopID();
+								}
+							}
 							ImGui::SetCursorScreenPos(ImVec2(wp.x+14.0f,wp.y+60.0f));
 						}
 						ImGui::End();
