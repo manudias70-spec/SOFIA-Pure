@@ -9740,8 +9740,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 128, 255));
 				ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128, 128, 128, 255));
 				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
-				ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128, 128, 128, 255));
-				ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0, 0, 128, 255));
 				if (ImGui::Begin("##Win3xFontsPanel", &SofiWin3xFontsPanelOpen,
 					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
 				{
@@ -9783,24 +9781,39 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Text(SofiText("Estado: %s", "Status: %s"), selectedAvailable ? SofiText("FUENTE CARGADA", "FONT LOADED") : SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
 					ImGui::Separator();
 					ImGui::TextUnformatted(SofiText("AJUSTES POR SECCIÓN", "SECTION SETTINGS"));
-					ImGui::BeginChild("##Win3xFontRoleSettings", ImVec2(0.0f, 205.0f), true);
+					ImGui::Separator();
 					const char* roleNames[SOFI_WIN3X_FONT_ROLE_COUNT] = { SofiText("TÍTULOS", "TITLES"), SofiText("ICONOS", "ICONS"), SofiText("MENÚS", "MENUS"), SofiText("GRUPOS", "GROUPS"), SofiText("TEXTO", "TEXT") };
+					const float fontSizes[] = { 10.0f, 12.0f, 14.0f, 16.0f, 18.0f, 20.0f, 22.0f, 24.0f, 28.0f, 32.0f, 36.0f };
 					for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 					{
 						SofiWin3xFontRoleSettings& settings = SofiWin3xTypography.roles[role];
 						ImGui::PushID(role);
 						ImGui::TextUnformatted(roleNames[role]);
-						ImGui::SetNextItemWidth(180.0f);
-						ImGui::SliderFloat(SofiText("Tamaño", "Size"), &settings.size, 10.0f, 36.0f, "%.0f px");
+						ImGui::SameLine(112.0f);
+						char sizeLabel[16];
+						snprintf(sizeLabel, sizeof(sizeLabel), "%.0f px", settings.size);
+						ImGui::SetNextItemWidth(88.0f);
+						if (ImGui::BeginCombo("##FontRoleSize", sizeLabel))
+						{
+							for (int sizeIndex = 0; sizeIndex < (int)(sizeof(fontSizes) / sizeof(fontSizes[0])); ++sizeIndex)
+							{
+								char sizeOption[16];
+								snprintf(sizeOption, sizeof(sizeOption), "%.0f px", fontSizes[sizeIndex]);
+								if (ImGui::Selectable(sizeOption, settings.size == fontSizes[sizeIndex]))
+									settings.size = fontSizes[sizeIndex];
+								if (settings.size == fontSizes[sizeIndex]) ImGui::SetItemDefaultFocus();
+							}
+							ImGui::EndCombo();
+						}
 						bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
-						ImGui::SameLine();
+						ImGui::SameLine(0.0f, 10.0f);
 						if (ImGui::Checkbox(SofiText("Negrita", "Bold"), &bold))
 							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
-						ImGui::SameLine();
+						ImGui::SameLine(0.0f, 8.0f);
 						ImGui::Checkbox(SofiText("Mayúsculas", "Uppercase"), &settings.uppercase);
 						ImGui::PopID();
+						ImGui::Spacing();
 					}
-					ImGui::EndChild();
 
 					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
@@ -9821,7 +9834,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PopStyleColor(3);
 				}
 				ImGui::End();
-				ImGui::PopStyleColor(18);
+				ImGui::PopStyleColor(16);
 				ImGui::PopStyleVar(3);
 			}
 
