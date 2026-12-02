@@ -4762,6 +4762,20 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 	(void)icon; return 0;
 #endif
 }
+static void SofiRestoreAfterNativeFileDialog(HWND owner)
+{
+#if defined(_WIN32)
+	if (owner && IsWindow(owner))
+	{
+		if (IsIconic(owner)) ShowWindow(owner, SW_RESTORE);
+		BringWindowToTop(owner);
+		SetForegroundWindow(owner);
+	}
+#else
+	(void)owner;
+#endif
+}
+
 static bool SofiWin3xSelectCustomFont()
 {
 #if defined(_WIN32)
@@ -4783,13 +4797,7 @@ static bool SofiWin3xSelectCustomFont()
 	OpenFn open = (OpenFn)GetProcAddress(lib, "GetOpenFileNameW");
 	const bool accepted = open && open(&dialog);
 	FreeLibrary(lib);
-	Sleep(400);
-	if (owner)
-	{
-		ShowWindow(owner, SW_RESTORE);
-		BringWindowToTop(owner);
-		SetForegroundWindow(owner);
-	}
+	SofiRestoreAfterNativeFileDialog(owner);
 	if (!accepted) return false;
 	std::wstring destination;
 	if (!SofiUtf8ToWide(SofiWin3xTypography.fontDirectory, destination)) return false;
@@ -4838,13 +4846,7 @@ static bool SofiWin3xSelectCustomIcon(int icon)
 	OpenFn open = (OpenFn)GetProcAddress(lib, "GetOpenFileNameW");
 	const bool accepted = open && open(&dialog);
 	FreeLibrary(lib);
-	Sleep(400);
-	if (owner)
-	{
-		ShowWindow(owner, SW_RESTORE);
-		BringWindowToTop(owner);
-		SetForegroundWindow(owner);
-	}
+	SofiRestoreAfterNativeFileDialog(owner);
 	if (!accepted) return false;
 	const int count = WideCharToMultiByte(CP_UTF8, 0, selected, -1, NULL, 0, NULL, NULL);
 	if (count <= 1) return false;
@@ -4892,7 +4894,9 @@ static bool SofiSelectCustomBackground()
 	d.Flags=OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
 	HMODULE lib=LoadLibraryW(L"comdlg32.dll");if(!lib)return false;
 	typedef BOOL(WINAPI*OpenFn)(LPOPENFILENAMEW);OpenFn open=(OpenFn)GetProcAddress(lib,"GetOpenFileNameW");
-	bool accepted=open&&open(&d);FreeLibrary(lib);if(!accepted)return false;
+	bool accepted=open&&open(&d);FreeLibrary(lib);
+	SofiRestoreAfterNativeFileDialog(owner);
+	if(!accepted)return false;
 	int len=WideCharToMultiByte(CP_UTF8,0,selected,-1,NULL,0,NULL,NULL);if(len<=1)return false;
 	std::vector<char> utf8((size_t)len);if(!WideCharToMultiByte(CP_UTF8,0,selected,-1,utf8.data(),len,NULL,NULL))return false;
 	SofiCustomBackgroundPath.assign(utf8.data());
@@ -4905,7 +4909,6 @@ static bool SofiSelectCustomBackground()
 		ZL_Application::SettingsSet("space_background_custom",SofiCustomBackgroundPath.c_str());
 	}
 	DirtySettings();
-	Sleep(400);if(owner){ShowWindow(owner,SW_RESTORE);BringWindowToTop(owner);SetForegroundWindow(owner);}
 	return true;
 #else
 	return false;
