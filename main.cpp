@@ -9165,6 +9165,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::RadioButton("Neon Blue", &SofiWin3xThemePendingSkin, 0);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 124.0f));
 					ImGui::RadioButton("Neon Blue ENG", &SofiWin3xThemePendingSkin, 2);
+					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 202.0f, wp.y + 204.0f));
 					if (ImGui::Button("CANCEL", ImVec2(88.0f, 26.0f))) SofiWin3xThemePanelOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
@@ -9173,6 +9176,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWin3xThemePanelOpen = false;
 						SofiRequestSkinSelection(SofiWin3xThemePendingSkin);
 					}
+					ImGui::PopStyleColor(3);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(7);
@@ -9237,6 +9241,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWin3xSelectedCustomIcon = icon;
 					}
 
+					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 278.0f));
 					if (ImGui::Button("CAMBIAR...", ImVec2(112.0f, 26.0f)))
 						SofiWin3xSelectCustomIcon(SofiWin3xSelectedCustomIcon);
@@ -9249,6 +9256,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 392.0f, wp.y + 278.0f));
 					if (ImGui::Button("CERRAR", ImVec2(110.0f, 26.0f))) SofiWin3xIconsPanelOpen = false;
+					ImGui::PopStyleColor(3);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(9);
@@ -9347,6 +9355,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::EndChild();
 
+					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					const float buttonY = ImGui::GetWindowHeight() - 42.0f;
 					ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 204.0f, buttonY));
 					if (ImGui::Button("CANCEL", ImVec2(88.0f, 26.0f)))
@@ -9360,6 +9371,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWin3xCommitTypographyEdit();
 						SofiWin3xFontsPanelOpen = false;
 					}
+					ImGui::PopStyleColor(3);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(18);
