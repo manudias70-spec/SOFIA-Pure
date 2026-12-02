@@ -7451,17 +7451,28 @@ else if (SofiSkinSelection != 3)
 						ImGui::PopStyleColor(6);
 						ImGui::PopStyleVar(4);
 						const ImVec2 mn(end.x-58,p.y+7), mx(end.x-31,p.y+7);
-						ImGui::SetCursorScreenPos(mn); ImGui::InvisibleButton("##Win3xMin",ImVec2(24,20)); bool doMin=ImGui::IsItemClicked();
-						ImGui::SetCursorScreenPos(mx); ImGui::InvisibleButton("##Win3xMax",ImVec2(24,20)); bool doMax=ImGui::IsItemClicked();
+						ImGui::SetCursorScreenPos(mn); ImGui::InvisibleButton("##Win3xMin",ImVec2(24,20)); bool doMin=ImGui::IsItemClicked(); const bool minDown=ImGui::IsItemActive();
+						ImGui::SetCursorScreenPos(mx); ImGui::InvisibleButton("##Win3xMax",ImVec2(24,20)); bool doMax=ImGui::IsItemClicked(); const bool maxDown=ImGui::IsItemActive();
 						auto control=[&](ImVec2 a,bool restore,bool down)
 						{
-							ImVec2 b(a.x+24,a.y+20); d->AddRectFilled(a,b,gray);
-							d->AddLine(a,ImVec2(b.x,a.y),white); d->AddLine(a,ImVec2(a.x,b.y),white); d->AddLine(ImVec2(a.x,b.y),b,dark); d->AddLine(ImVec2(b.x,a.y),b,dark);
+							ImVec2 b(a.x+24,a.y+20);
+							if(!down) d->AddRectFilled(ImVec2(a.x+2,a.y+2),ImVec2(b.x+2,b.y+2),dark);
+							d->AddRectFilled(a,b,gray);
+							if(down)
+							{
+								d->AddLine(a,ImVec2(b.x,a.y),dark); d->AddLine(a,ImVec2(a.x,b.y),dark);
+								d->AddLine(ImVec2(a.x,b.y),b,white); d->AddLine(ImVec2(b.x,a.y),b,white);
+							}
+							else
+							{
+								d->AddLine(a,ImVec2(b.x,a.y),white); d->AddLine(a,ImVec2(a.x,b.y),white);
+								d->AddLine(ImVec2(a.x,b.y),b,dark); d->AddLine(ImVec2(b.x,a.y),b,dark);
+							}
 							if(restore){d->AddTriangleFilled(ImVec2(a.x+6,a.y+6),ImVec2(a.x+18,a.y+6),ImVec2(a.x+12,a.y+2),dark);d->AddTriangleFilled(ImVec2(a.x+6,a.y+14),ImVec2(a.x+18,a.y+14),ImVec2(a.x+12,a.y+18),dark);}
 							else if(down)d->AddTriangleFilled(ImVec2(a.x+6,a.y+7),ImVec2(a.x+18,a.y+7),ImVec2(a.x+12,a.y+15),dark);
 							else d->AddTriangleFilled(ImVec2(a.x+6,a.y+13),ImVec2(a.x+18,a.y+13),ImVec2(a.x+12,a.y+5),dark);
 						};
-						control(mn,false,true); control(mx,maximized,false);
+						control(mn,false,minDown); control(mx,maximized,maxDown);
 						if(doMin)minimized=true;
 						if(doMax)
 						{
