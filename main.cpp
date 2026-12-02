@@ -9077,11 +9077,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			if (SofiSkinSelection == 3 && SofiWin3xIconsPanelOpen)
 			{
-				static const char* iconNames[9] = {
+				static const char* iconNames[10] = {
 					"CONTROL PANEL", "AUDIO", "VIDEO", "INPUT", "OSD",
 					"MS-DOS COMMANDER", "FUENTES", "THEME", "FONDOS", "ICONOS"
 				};
-				if (SofiWin3xSelectedCustomIcon < 0 || SofiWin3xSelectedCustomIcon >= 9)
+				if (SofiWin3xSelectedCustomIcon < 0 || SofiWin3xSelectedCustomIcon >= 10)
 					SofiWin3xSelectedCustomIcon = 0;
 				ImGui::SetNextWindowSize(ImVec2(520.0f, 360.0f), ImGuiCond_FirstUseEver);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
