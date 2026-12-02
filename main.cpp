@@ -7787,7 +7787,9 @@ else if (SofiSkinSelection != 3)
 							else if (group == 1)
 							{
 								// Win3x GAMES menu: reuse the existing library actions without changing other skins.
+								ImDrawList* gamesDraw = ImGui::GetWindowDrawList();
 								static char win3xNewGameName[128] = {};
+								static bool win3xAddGameRequested = false;
 								static std::string win3xPendingDeleteId;
 								static bool win3xDeleteConfirmOpen = false;
 								SofiGameProfileTemplate* selectedGame = SofiLauncherFindProfile(SofiLauncherSelectedProfileId);
@@ -7829,7 +7831,7 @@ else if (SofiSkinSelection != 3)
 									if (ImGui::MenuItem(SofiIsEnglish() ? "Add Game" : "Agregar juego"))
 									{
 										win3xNewGameName[0] = 0;
-										ImGui::OpenPopup("##Win3xGamesAddGame");
+										win3xAddGameRequested = true;
 									}
 									if (ImGui::MenuItem(SofiIsEnglish() ? "Delete Game" : "Eliminar juego", NULL, false, selectedGame != NULL))
 									{
@@ -7851,6 +7853,7 @@ else if (SofiSkinSelection != 3)
 								if (ImGui::BeginPopup("##Win3xGamesConfigPopup")) ImGui::EndPopup();
 								ImGui::PopStyleColor(6);
 								ImGui::PopStyleVar(3);
+								if (win3xAddGameRequested) { ImGui::OpenPopup("##Win3xGamesAddGame"); win3xAddGameRequested = false; }
 								if (ImGui::BeginPopupModal("##Win3xGamesAddGame", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 								{
 									ImGui::TextUnformatted(SofiIsEnglish() ? "Game name" : "Nombre del juego");
@@ -7899,7 +7902,6 @@ else if (SofiSkinSelection != 3)
 								const float availableWidth = ws.x - 44.0f;
 								int columns = (int)((availableWidth + gapX) / (cellWidth + gapX));
 								if (columns < 1) columns = 1;
-								ImDrawList* gamesDraw = ImGui::GetWindowDrawList();
 								for (size_t gameIndex = 0; gameIndex < SofiLauncherProfiles.size(); ++gameIndex)
 								{
 									SofiGameProfileTemplate& game = SofiLauncherProfiles[gameIndex];
