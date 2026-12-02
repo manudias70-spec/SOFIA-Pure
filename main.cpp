@@ -7857,18 +7857,32 @@ else if (SofiSkinSelection != 3)
 								SofiWin3xDrawRoleText(gamesDraw, SOFI_WIN3X_FONT_MENU, ImVec2(wp.x + 20.0f, wp.y + 36.0f), gamesFileActive ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), SofiIsEnglish() ? "File" : "Archivo");
 								SofiWin3xDrawRoleText(gamesDraw, SOFI_WIN3X_FONT_MENU, ImVec2(wp.x + 86.0f, wp.y + 36.0f), gamesEditActive ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), SofiIsEnglish() ? "Edit" : "Editar");
 								SofiWin3xDrawRoleText(gamesDraw, SOFI_WIN3X_FONT_MENU, ImVec2(wp.x + 154.0f, wp.y + 36.0f), gamesConfigActive ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), SofiIsEnglish() ? "Configure" : "Configurar");
+								// Classic Windows 3.x drop-down: square white panel, black frame,
+								// raised top/left edges and a restrained dark lower/right edge.
 								ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 0.0f);
-								ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 4.0f));
+								ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 5.0f));
 								ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 1.0f));
+								ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 3.0f));
 								ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
-								ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+								ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+								ImGui::PushStyleColor(ImGuiCol_BorderShadow, IM_COL32(64,64,64,180));
 								ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
 								ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
 								ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,128,255));
 								ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
+								ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 								ImGui::SetNextWindowPos(ImVec2(gamesFileMin.x, gamesFileMax.y), ImGuiCond_Always);
 								if (ImGui::BeginPopup("##Win3xGamesFilePopup"))
 								{
+									ImDrawList* gamesPopupDraw = ImGui::GetWindowDrawList();
+									const ImVec2 gamesPopupMin = ImGui::GetWindowPos();
+									const ImVec2 gamesPopupMax(gamesPopupMin.x + ImGui::GetWindowSize().x, gamesPopupMin.y + ImGui::GetWindowSize().y);
+									gamesPopupDraw->AddRect(gamesPopupMin, gamesPopupMax, IM_COL32(0,0,0,255));
+									gamesPopupDraw->AddLine(ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMin.y + 1.0f), ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMin.y + 1.0f), IM_COL32(255,255,255,255));
+									gamesPopupDraw->AddLine(ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMin.y + 1.0f), ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMax.y - 2.0f), IM_COL32(255,255,255,255));
+									gamesPopupDraw->AddLine(ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMax.y - 2.0f), ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMax.y - 2.0f), IM_COL32(96,96,96,255));
+									gamesPopupDraw->AddLine(ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMin.y + 1.0f), ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMax.y - 2.0f), IM_COL32(96,96,96,255));
 									if (ImGui::MenuItem(SofiIsEnglish() ? "Add Game" : "Agregar juego"))
 									{
 										win3xNewGameName[0] = 0;
@@ -7892,8 +7906,8 @@ else if (SofiSkinSelection != 3)
 								if (ImGui::BeginPopup("##Win3xGamesEditPopup")) ImGui::EndPopup();
 								ImGui::SetNextWindowPos(ImVec2(gamesConfigMin.x, gamesConfigMax.y), ImGuiCond_Always);
 								if (ImGui::BeginPopup("##Win3xGamesConfigPopup")) ImGui::EndPopup();
-								ImGui::PopStyleColor(6);
-								ImGui::PopStyleVar(3);
+								ImGui::PopStyleColor(8);
+								ImGui::PopStyleVar(5);
 								if (win3xAddGameRequested) { ImGui::OpenPopup("##Win3xGamesAddGame"); win3xAddGameRequested = false; }
 								if (ImGui::BeginPopupModal("##Win3xGamesAddGame", NULL, ImGuiWindowFlags_AlwaysAutoResize))
 								{
