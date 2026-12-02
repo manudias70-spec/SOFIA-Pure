@@ -7935,7 +7935,6 @@ else if (SofiSkinSelection != 3)
 								const float cellWidth = 76.0f;
 								const float coverWidth = 44.0f;
 								const float coverHeight = 57.0f;
-								const float cellHeight = 88.0f;
 								const float gapX = 12.0f;
 								const float gapY = 8.0f;
 								const float startX = wp.x + 22.0f;
@@ -7943,12 +7942,45 @@ else if (SofiSkinSelection != 3)
 								const float availableWidth = ws.x - 44.0f;
 								int columns = (int)((availableWidth + gapX) / (cellWidth + gapX));
 								if (columns < 1) columns = 1;
+								ImFont* gameNameFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_ICON);
+								const float gameNameSize = SofiWin3xTypography.roles[SOFI_WIN3X_FONT_ICON].size;
+								const float gameNameLineHeight = gameNameSize + 2.0f;
+								std::vector<std::vector<std::string> > wrappedGameNames(SofiLauncherProfiles.size());
+								std::vector<int> gameRowLineCounts((SofiLauncherProfiles.size() + (size_t)columns - 1) / (size_t)columns, 1);
+								for (size_t i = 0; i < SofiLauncherProfiles.size(); ++i)
+								{
+									const std::string formattedName = SofiWin3xFormatRoleText(SOFI_WIN3X_FONT_ICON, SofiLauncherProfiles[i].Name().c_str());
+									std::string currentLine, word;
+									for (size_t ch = 0; ch <= formattedName.size(); ++ch)
+									{
+										const char c = ch < formattedName.size() ? formattedName[ch] : ' ';
+										if (c != ' ') { word.push_back(c); continue; }
+										if (word.empty()) continue;
+										const std::string candidate = currentLine.empty() ? word : currentLine + " " + word;
+										const float candidateWidth = gameNameFont ? gameNameFont->CalcTextSizeA(gameNameSize, FLT_MAX, 0.0f, candidate.c_str()).x : ImGui::CalcTextSize(candidate.c_str()).x;
+										if (!currentLine.empty() && candidateWidth > cellWidth - 4.0f)
+										{
+											wrappedGameNames[i].push_back(currentLine);
+											currentLine = word;
+										}
+										else currentLine = candidate;
+										word.clear();
+									}
+									if (!currentLine.empty()) wrappedGameNames[i].push_back(currentLine);
+									if (wrappedGameNames[i].empty()) wrappedGameNames[i].push_back("");
+									const size_t row = i / (size_t)columns;
+									gameRowLineCounts[row] = (std::max)(gameRowLineCounts[row], (int)wrappedGameNames[i].size());
+								}
+								std::vector<float> gameRowOffsets(gameRowLineCounts.size(), 0.0f);
+								for (size_t row = 1; row < gameRowOffsets.size(); ++row)
+									gameRowOffsets[row] = gameRowOffsets[row - 1] + coverHeight + 5.0f + gameRowLineCounts[row - 1] * gameNameLineHeight + gapY;
 								for (size_t gameIndex = 0; gameIndex < SofiLauncherProfiles.size(); ++gameIndex)
 								{
 									SofiGameProfileTemplate& game = SofiLauncherProfiles[gameIndex];
 									const int column = (int)(gameIndex % (size_t)columns);
 									const int row = (int)(gameIndex / (size_t)columns);
-									const ImVec2 cell(startX + column * (cellWidth + gapX), startY + row * (cellHeight + gapY));
+									const float cellHeight = coverHeight + 5.0f + gameRowLineCounts[(size_t)row] * gameNameLineHeight;
+									const ImVec2 cell(startX + column * (cellWidth + gapX), startY + gameRowOffsets[(size_t)row]);
 									const ImVec2 imageMin(cell.x + (cellWidth-coverWidth)*0.5f, cell.y);
 									const ImVec2 imageMax(imageMin.x + coverWidth, imageMin.y + coverHeight);
 									const ImVec2 hitMax(cell.x + cellWidth, cell.y + cellHeight);
@@ -7982,9 +8014,13 @@ else if (SofiSkinSelection != 3)
 										gamesDraw->AddRectFilled(imageMin,imageMax,IM_COL32(192,192,192,255));
 										gamesDraw->AddRect(imageMin,imageMax,IM_COL32(64,64,64,255));
 									}
-									const ImVec2 nameSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, game.Name().c_str());
-									const ImVec2 namePos(cell.x + (cellWidth-nameSize.x)*0.5f, cell.y + coverHeight + 5.0f);
-									SofiWin3xDrawRoleText(gamesDraw,SOFI_WIN3X_FONT_ICON,namePos,selected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),game.Name().c_str());
+									for (size_t line = 0; line < wrappedGameNames[gameIndex].size(); ++line)
+									{
+										const std::string& label = wrappedGameNames[gameIndex][line];
+										const float labelWidth = gameNameFont ? gameNameFont->CalcTextSizeA(gameNameSize, FLT_MAX, 0.0f, label.c_str()).x : ImGui::CalcTextSize(label.c_str()).x;
+										const ImVec2 namePos(cell.x + (cellWidth-labelWidth)*0.5f, cell.y + coverHeight + 5.0f + line * gameNameLineHeight);
+										gamesDraw->AddText(gameNameFont ? gameNameFont : ImGui::GetFont(), gameNameSize, namePos, selected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), label.c_str());
+									}
 									ImGui::PopID();
 								}
 							}
