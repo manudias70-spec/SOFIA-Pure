@@ -9616,13 +9616,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 202.0f, wp.y + 204.0f));
-					if (SofiWin3xDrawBeveledButton("##ThemeCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f))) SofiWin3xThemePanelOpen = false;
-					ImGui::SameLine(0.0f, 8.0f);
 					if (SofiWin3xDrawBeveledButton("##ThemeAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
 					{
 						SofiWin3xThemePanelOpen = false;
 						SofiRequestSkinSelection(SofiWin3xThemePendingSkin);
 					}
+					ImGui::SameLine(0.0f, 8.0f);
+					if (SofiWin3xDrawBeveledButton("##ThemeCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f))) SofiWin3xThemePanelOpen = false;
 					ImGui::PopStyleColor(3);
 				}
 				ImGui::End();
@@ -9807,15 +9807,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					const float buttonY = ImGui::GetWindowHeight() - 42.0f;
 					ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 204.0f, buttonY));
-					if (SofiWin3xDrawBeveledButton("##FontsCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f)))
-					{
-						SofiWin3xCancelTypographyEdit();
-						SofiWin3xFontsPanelOpen = false;
-					}
-					ImGui::SameLine(0.0f, 8.0f);
 					if (SofiWin3xDrawBeveledButton("##FontsAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
 					{
 						SofiWin3xCommitTypographyEdit();
+						SofiWin3xFontsPanelOpen = false;
+					}
+					ImGui::SameLine(0.0f, 8.0f);
+					if (SofiWin3xDrawBeveledButton("##FontsCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f)))
+					{
+						SofiWin3xCancelTypographyEdit();
 						SofiWin3xFontsPanelOpen = false;
 					}
 					ImGui::PopStyleColor(3);
