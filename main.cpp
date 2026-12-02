@@ -9155,7 +9155,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (ImGui::Button("CERRAR", ImVec2(110.0f, 26.0f))) SofiWin3xIconsPanelOpen = false;
 				}
 				ImGui::End();
-				ImGui::PopStyleColor(10);
+				ImGui::PopStyleColor(9);
 				ImGui::PopStyleVar(3);
 			}
 
