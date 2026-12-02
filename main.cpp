@@ -7941,6 +7941,7 @@ else if (SofiSkinSelection != 3)
 									ImGui::InputText("##Win3xGamesNewName", win3xNewGameName, sizeof(win3xNewGameName));
 									const bool validName = win3xNewGameName[0] != 0;
 									if (!validName) ImGui::BeginDisabled();
+									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x - 252.0f, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y - 42.0f));
 									if (SofiWin3xDrawBeveledButton("##Win3xGamesCreate", SofiIsEnglish() ? "Create" : "Crear", ImVec2(110.0f, 26.0f)))
 									{
 										if (SofiLauncherCreateProfile(win3xNewGameName)) { win3xNewGameName[0] = 0; ImGui::CloseCurrentPopup(); }
@@ -7987,6 +7988,7 @@ else if (SofiSkinSelection != 3)
 									if (deleteCloseRequested) { win3xPendingDeleteId.clear(); ImGui::CloseCurrentPopup(); }
 									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x + 24.0f, ImGui::GetWindowPos().y + 48.0f));
 									ImGui::TextUnformatted(SofiIsEnglish() ? "Delete the selected game?" : "¿Eliminar el juego seleccionado?");
+									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x - 252.0f, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y - 42.0f));
 									if (SofiWin3xDrawBeveledButton("##Win3xGamesDelete", SofiIsEnglish() ? "Delete" : "Eliminar", ImVec2(110.0f, 26.0f)))
 									{
 										SofiLauncherDeleteProfile(win3xPendingDeleteId);
