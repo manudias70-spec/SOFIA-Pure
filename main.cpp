@@ -8409,8 +8409,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (closeRequested)
 							SofiOSDPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiOSDOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false,
-							ImGuiWindowFlags_AlwaysVerticalScrollbar))
+						if (ImGui::BeginChild("##SofiOSDOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false))
 						{
 							ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
 							ImGui::Separator();
@@ -8614,8 +8613,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (closeRequested)
 							SofiInputPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiInputOptions", ImVec2(ws.x - 14.0f, ws.y - 104.0f), false,
-							ImGuiWindowFlags_AlwaysVerticalScrollbar))
+						if (ImGui::BeginChild("##SofiInputOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false))
 						{
 							ImGui::TextDisabled("INPUT  //  CONFIGURACIÓN DEL TECLADO, MOUSE Y CONTROLES");
 							ImGui::Separator();
@@ -8740,8 +8738,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiCorePanelOpen = false;
 
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiCoreOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false,
-							ImGuiWindowFlags_AlwaysVerticalScrollbar))
+						if (ImGui::BeginChild("##SofiCoreOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false))
 						{
 					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
 					ImGui::Separator();
