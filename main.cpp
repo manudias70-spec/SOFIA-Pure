@@ -939,6 +939,14 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 			r(5,13,21,10,white); edge(5,13,21,10);
 			r(7,19,5,2,yellow); r(13,15,5,3,cyan); r(19,14,5,4,green);
 			break;
+		case 9: // ICONOS: classic Windows icon sheet with a selected colorful tile.
+			r(3,3,29,26,shadow); r(1,1,29,26,silver); edge(1,1,29,26); bevel(2,2,27,24);
+			r(4,4,23,5,navy); r(6,6,9,1,white);
+			r(5,12,8,7,white); edge(5,12,8,7); r(7,14,4,3,blue);
+			r(16,12,8,7,white); edge(16,12,8,7); r(18,14,4,3,red);
+			r(5,21,8,3,white); edge(5,21,8,3); r(7,22,4,1,green);
+			r(16,21,8,3,white); edge(16,21,8,3); r(18,22,4,1,yellow);
+			break;
 	}
 }
 
