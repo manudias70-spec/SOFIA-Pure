@@ -63,4 +63,5 @@ replace_once(
 \t\t\t\t\t\tImGui::Text(SofiText("R3: Abrir teclado en pantalla durante el juego.", "R3: Open the on-screen keyboard while in-game."));
 \t\t\t\t\t\tImGui::Text(SofiText("TECLADO:", "KEYBOARD:"));
 \t\t\t\t\t\tImGui::Text(SofiText("Modificador de atajo + F11: Abrir Controller Mapper.", "Hotkey Modifier + F11: Open Controller Mapper."));"""
+)
 
