@@ -9395,13 +9395,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
 					const float buttonY = ImGui::GetWindowHeight() - 42.0f;
 					ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 204.0f, buttonY));
-					if (ImGui::Button("CANCEL", ImVec2(88.0f, 26.0f)))
+					if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f)))
 					{
 						SofiWin3xCancelTypographyEdit();
 						SofiWin3xFontsPanelOpen = false;
 					}
 					ImGui::SameLine(0.0f, 8.0f);
-					if (ImGui::Button("OK", ImVec2(88.0f, 26.0f)))
+					if (ImGui::Button(SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
 					{
 						SofiWin3xCommitTypographyEdit();
 						SofiWin3xFontsPanelOpen = false;
