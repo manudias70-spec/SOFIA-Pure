@@ -735,7 +735,7 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 // Shared classic Windows 3.1 chrome for every SOFI Win3x window.
 // The caller owns each window's geometry and state; this helper only draws chrome and reports actions.
 static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool maximized,
-	bool& minimizeRequested, bool& maximizeRequested, bool& closeRequested, bool drawFrame = true)
+	bool& minimizeRequested, bool& maximizeRequested, bool& closeRequested, bool drawFrame = true, bool drawWindowControls = false)
 {
 	const ImVec2 p = ImGui::GetWindowPos();
 	const ImVec2 z = ImGui::GetWindowSize();
@@ -803,8 +803,52 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 
 	// Group windows intentionally have no menu strip; only Program Manager keeps one.
 
-	// Keep the classic system menu; remove upper-right buttons entirely.
-	const ImVec2 dragMin(p.x+32.0f,p.y+6.0f), dragMax(end.x-7.2f,p.y+29.0f);
+	// Optional upper-right controls share the Program Manager bevel and glyph treatment.
+	float dragRight = end.x - 7.2f;
+	if (drawWindowControls)
+	{
+		const ImVec2 minMin(end.x-58.0f,p.y+7.0f), maxMin(end.x-31.0f,p.y+7.0f);
+		ImGui::SetCursorScreenPos(minMin);
+		ImGui::InvisibleButton("##Win3xMin",ImVec2(24.0f,20.0f));
+		const bool doMin = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+		const bool minDown = ImGui::IsItemActive();
+		ImGui::SetCursorScreenPos(maxMin);
+		ImGui::InvisibleButton("##Win3xMax",ImVec2(24.0f,20.0f));
+		const bool doMax = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+		const bool maxDown = ImGui::IsItemActive();
+		auto drawControl = [&](ImVec2 a, bool restore, bool down, bool minimize)
+		{
+			const ImVec2 b(a.x+24.0f,a.y+20.0f);
+			if (!down) d->AddRectFilled(ImVec2(a.x+2.0f,a.y+2.0f),ImVec2(b.x+2.0f,b.y+2.0f),dark);
+			d->AddRectFilled(a,b,gray);
+			if (down)
+			{
+				d->AddLine(a,ImVec2(b.x,a.y),dark); d->AddLine(a,ImVec2(a.x,b.y),dark);
+				d->AddLine(ImVec2(a.x,b.y),b,white); d->AddLine(ImVec2(b.x,a.y),b,white);
+			}
+			else
+			{
+				d->AddLine(a,ImVec2(b.x,a.y),white); d->AddLine(a,ImVec2(a.x,b.y),white);
+				d->AddLine(ImVec2(a.x,b.y),b,dark); d->AddLine(ImVec2(b.x,a.y),b,dark);
+			}
+			if (restore)
+			{
+				d->AddTriangleFilled(ImVec2(a.x+6.0f,a.y+6.0f),ImVec2(a.x+18.0f,a.y+6.0f),ImVec2(a.x+12.0f,a.y+2.0f),dark);
+				d->AddTriangleFilled(ImVec2(a.x+6.0f,a.y+14.0f),ImVec2(a.x+18.0f,a.y+14.0f),ImVec2(a.x+12.0f,a.y+18.0f),dark);
+			}
+			else if (minimize)
+				d->AddTriangleFilled(ImVec2(a.x+6.0f,a.y+7.0f),ImVec2(a.x+18.0f,a.y+7.0f),ImVec2(a.x+12.0f,a.y+15.0f),dark);
+			else
+				d->AddTriangleFilled(ImVec2(a.x+6.0f,a.y+13.0f),ImVec2(a.x+18.0f,a.y+13.0f),ImVec2(a.x+12.0f,a.y+5.0f),dark);
+		};
+		drawControl(minMin,false,minDown,true);
+		drawControl(maxMin,maximized,maxDown,false);
+		if (doMin) minimizeRequested = true;
+		if (doMax) maximizeRequested = true;
+		dragRight = end.x - 61.0f;
+	}
+	// Keep title dragging between the system menu and the right-side controls.
+	const ImVec2 dragMin(p.x+32.0f,p.y+6.0f), dragMax(dragRight,p.y+29.0f);
 	ImGui::SetCursorScreenPos(dragMin);
 	ImGui::InvisibleButton("##Win3xTitleDrag",ImVec2(dragMax.x-dragMin.x,dragMax.y-dragMin.y));
 	if (!maximized && ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
@@ -7600,7 +7644,7 @@ else if (SofiSkinSelection != 3)
 							bool maximizeRequested = false;
 							bool closeRequested = false;
 							SofiWin3xDrawWindowChrome(groupTitle,groupTitle,SofiWin3xGroupMaximized[group],
-								minimizeRequested,maximizeRequested,closeRequested);
+								minimizeRequested,maximizeRequested,closeRequested,true);
 							if (minimizeRequested)
 								SofiWin3xGroupMinimized[group] = true;
 							if (maximizeRequested)
@@ -8014,7 +8058,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 ws = ImGui::GetWindowSize();
 						if (!SofiWin3xAudioMaximized) { SofiWin3xAudioRestorePos = wp; SofiWin3xAudioRestoreSize = ws; }
 						bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-						SofiWin3xDrawWindowChrome(SofiText("SOFI SONIDO", "SOFI AUDIO"), SofiText("SONIDO", "AUDIO"), SofiWin3xAudioMaximized, minimizeRequested, maximizeRequested, closeRequested);
+						SofiWin3xDrawWindowChrome(SofiText("SOFI SONIDO", "SOFI AUDIO"), SofiText("SONIDO", "AUDIO"), SofiWin3xAudioMaximized, minimizeRequested, maximizeRequested, closeRequested, true);
 						if (minimizeRequested || closeRequested) SofiAudioPanelOpen = false;
 						if (maximizeRequested)
 						{
@@ -8262,7 +8306,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool maximizeRequested = false;
 						bool closeRequested = false;
 						SofiWin3xDrawWindowChrome("SOFI VIDEO", "VIDEO", SofiWin3xVideoMaximized,
-							minimizeRequested, maximizeRequested, closeRequested);
+							minimizeRequested, maximizeRequested, closeRequested, true);
 						if (minimizeRequested)
 							SofiVideoPanelOpen = false;
 						if (maximizeRequested)
@@ -8442,7 +8486,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool maximizeRequested = false;
 						bool closeRequested = false;
 						SofiWin3xDrawWindowChrome("SOFI OSD", "OSD", SofiWin3xOSDMaximized,
-							minimizeRequested, maximizeRequested, closeRequested);
+							minimizeRequested, maximizeRequested, closeRequested, true);
 						if (minimizeRequested)
 							SofiOSDPanelOpen = false;
 						if (maximizeRequested)
@@ -8646,7 +8690,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool maximizeRequested = false;
 						bool closeRequested = false;
 						SofiWin3xDrawWindowChrome(SofiText("SOFI ENTRADA", "SOFI INPUT"), SofiText("ENTRADA", "INPUT"), SofiWin3xInputMaximized,
-							minimizeRequested, maximizeRequested, closeRequested);
+							minimizeRequested, maximizeRequested, closeRequested, true);
 						if (minimizeRequested)
 							SofiInputPanelOpen = false;
 						if (maximizeRequested)
@@ -8770,7 +8814,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool maximizeRequested = false;
 						bool closeRequested = false;
 						SofiWin3xDrawWindowChrome(SofiText("PANEL DE CONTROL", "CONTROL PANEL"), SofiText("PANEL DE CONTROL", "CONTROL PANEL"), SofiWin3xCoreMaximized,
-							minimizeRequested, maximizeRequested, closeRequested);
+							minimizeRequested, maximizeRequested, closeRequested, true);
 						if (minimizeRequested)
 							SofiCorePanelOpen = false;
 						if (maximizeRequested)
