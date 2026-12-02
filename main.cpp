@@ -7929,7 +7929,8 @@ else if (SofiSkinSelection != 3)
 								ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
 								ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
 								ImGui::PushStyleColor(ImGuiCol_BorderShadow, IM_COL32(64,64,64,160));
-								if (ImGui::BeginPopupModal(SofiIsEnglish() ? "Add Game###Win3xGamesAddGame" : "Agregar juego###Win3xGamesAddGame", NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar))
+								ImGui::SetNextWindowSize(ImVec2(390.0f, 190.0f), ImGuiCond_Always);
+				if (ImGui::BeginPopupModal(SofiIsEnglish() ? "Add Game###Win3xGamesAddGame" : "Agregar juego###Win3xGamesAddGame", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoTitleBar))
 								{
 									bool addMinimizeRequested = false, addMaximizeRequested = false, addCloseRequested = false;
 									SofiWin3xDrawWindowChrome(SofiIsEnglish() ? "Add Game" : "Agregar juego", "Win3xGamesAddGameWindow", false, addMinimizeRequested, addMaximizeRequested, addCloseRequested);
@@ -7978,7 +7979,8 @@ else if (SofiSkinSelection != 3)
 								ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
 								ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
 								ImGui::PushStyleColor(ImGuiCol_BorderShadow, IM_COL32(64,64,64,160));
-								if (ImGui::BeginPopupModal(SofiIsEnglish() ? "Delete Game###Win3xGamesDeleteConfirm" : "Eliminar juego###Win3xGamesDeleteConfirm", NULL, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar))
+								ImGui::SetNextWindowSize(ImVec2(390.0f, 160.0f), ImGuiCond_Always);
+				if (ImGui::BeginPopupModal(SofiIsEnglish() ? "Delete Game###Win3xGamesDeleteConfirm" : "Eliminar juego###Win3xGamesDeleteConfirm", NULL, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoTitleBar))
 								{
 									bool deleteMinimizeRequested = false, deleteMaximizeRequested = false, deleteCloseRequested = false;
 									SofiWin3xDrawWindowChrome(SofiIsEnglish() ? "Delete Game" : "Eliminar juego", "Win3xGamesDeleteWindow", false, deleteMinimizeRequested, deleteMaximizeRequested, deleteCloseRequested);
