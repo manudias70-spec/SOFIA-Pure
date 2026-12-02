@@ -106,10 +106,11 @@ static bool SofiImGuiKeyboardCaptured = false;
 static int SofiPendingSkinSelection = -1;
 static std::string SofiWin3xIniPath;
 static ImFont* SofiNavigationFont = NULL;
+static bool SofiWin3xFontAtlasRebuildPending = false;
 
 // Win3x typography is owned by its private ImGui context and font atlas.
 // The legacy skins never read or write this state.
-enum SofiWin3xFontFamily { SOFI_WIN3X_FONT_IBM_PLEX = 0, SOFI_WIN3X_FONT_WORK_SANS, SOFI_WIN3X_FONT_VT323, SOFI_WIN3X_FONT_FAMILY_COUNT };
+enum SofiWin3xFontFamily { SOFI_WIN3X_FONT_IBM_PLEX = 0, SOFI_WIN3X_FONT_WORK_SANS, SOFI_WIN3X_FONT_VT323, SOFI_WIN3X_FONT_CUSTOM, SOFI_WIN3X_FONT_FAMILY_COUNT };
 enum SofiWin3xFontStyle { SOFI_WIN3X_FONT_REGULAR = 0, SOFI_WIN3X_FONT_BOLD, SOFI_WIN3X_FONT_ITALIC, SOFI_WIN3X_FONT_BOLD_ITALIC, SOFI_WIN3X_FONT_STYLE_COUNT };
 enum SofiWin3xFontRole { SOFI_WIN3X_FONT_TITLE = 0, SOFI_WIN3X_FONT_ICON, SOFI_WIN3X_FONT_MENU, SOFI_WIN3X_FONT_GROUP, SOFI_WIN3X_FONT_TEXT, SOFI_WIN3X_FONT_ROLE_COUNT };
 
@@ -585,6 +586,7 @@ static void SofiWin3xLoadFontLibrary()
 	for (int family = 0; family < SOFI_WIN3X_FONT_FAMILY_COUNT; ++family)
 	{
 		const char* prefix = SofiWin3xFontFamilyPrefix(family);
+		if (!prefix) continue;
 		for (int style = 0; style < SOFI_WIN3X_FONT_STYLE_COUNT; ++style)
 		{
 			// VT323 is intentionally regular-only; unsupported styles stay unavailable.
@@ -595,6 +597,11 @@ static void SofiWin3xLoadFontLibrary()
 				SofiWin3xTypography.library[family][style] = atlas->AddFontFromFileTTF(path.c_str(), 18.0f);
 		}
 	}
+	ZL_String customFontPathValue = ZL_Application::SettingsGet("win3x_custom_font_path");
+	const std::string customFontPath = customFontPathValue.c_str();
+	if (!customFontPath.empty() && SofiWin3xFontFileExists(customFontPath))
+		SofiWin3xTypography.library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] =
+			atlas->AddFontFromFileTTF(customFontPath.c_str(), 18.0f);
 	SofiWin3xTypography.libraryLoaded = true;
 }
 
@@ -4642,6 +4649,60 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 	(void)icon; return 0;
 #endif
 }
+static bool SofiWin3xSelectCustomFont()
+{
+#if defined(_WIN32)
+	wchar_t selected[32768] = {};
+	static const wchar_t filter[] = L"Fuentes TrueType (*.ttf)\0*.ttf\0\0";
+	HWND owner = GetActiveWindow();
+	if (!owner) owner = GetForegroundWindow();
+	OPENFILENAMEW dialog = {};
+	dialog.lStructSize = sizeof(dialog);
+	dialog.hwndOwner = owner;
+	dialog.lpstrFilter = filter;
+	dialog.lpstrFile = selected;
+	dialog.nMaxFile = 32768;
+	dialog.lpstrTitle = L"Instalar fuente TrueType para SOFI Win3x";
+	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+	HMODULE lib = LoadLibraryW(L"comdlg32.dll");
+	if (!lib) return false;
+	typedef BOOL (WINAPI *OpenFn)(LPOPENFILENAMEW);
+	OpenFn open = (OpenFn)GetProcAddress(lib, "GetOpenFileNameW");
+	const bool accepted = open && open(&dialog);
+	FreeLibrary(lib);
+	Sleep(400);
+	if (owner)
+	{
+		ShowWindow(owner, SW_RESTORE);
+		BringWindowToTop(owner);
+		SetForegroundWindow(owner);
+	}
+	if (!accepted) return false;
+	std::wstring destination;
+	if (!SofiUtf8ToWide(SofiWin3xTypography.fontDirectory, destination)) return false;
+	if (!CreateDirectoryW(destination.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
+	if (destination.empty() || (destination.back() != L'\\' && destination.back() != L'/')) destination += L"\\";
+	destination += L"Custom.ttf";
+	if (!CopyFileW(selected, destination.c_str(), FALSE)) return false;
+	const int utf8Length = WideCharToMultiByte(CP_UTF8, 0, destination.c_str(), -1, NULL, 0, NULL, NULL);
+	if (utf8Length <= 1) return false;
+	std::vector<char> utf8Path((size_t)utf8Length);
+	if (!WideCharToMultiByte(CP_UTF8, 0, destination.c_str(), -1, utf8Path.data(), utf8Length, NULL, NULL)) return false;
+	ImFont* font = ImGui::GetIO().Fonts->AddFontFromFileTTF(utf8Path.data(), 18.0f);
+	if (!font) return false;
+	ZL_Application::SettingsSet("win3x_custom_font_path", utf8Path.data());
+	SofiWin3xTypography.library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] = font;
+	SofiWin3xTypography.selectedFamily = SOFI_WIN3X_FONT_CUSTOM;
+	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
+		SofiWin3xTypography.roles[role].family = SOFI_WIN3X_FONT_CUSTOM;
+	SofiWin3xFontAtlasRebuildPending = true;
+	DirtySettings();
+	return true;
+#else
+	return false;
+#endif
+}
+
 static bool SofiWin3xSelectCustomIcon(int icon)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
@@ -9198,7 +9259,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				if (!SofiWin3xFontsSnapshotValid) SofiWin3xBeginTypographyEdit();
 				static const char* familyNames[SOFI_WIN3X_FONT_FAMILY_COUNT] = {
-					"IBM Plex Sans", "Work Sans", "VT323"
+					"IBM Plex Sans", "Work Sans", "VT323", "PERSONALIZADA"
 				};
 				if (SofiWin3xTypography.selectedFamily < 0 ||
 					SofiWin3xTypography.selectedFamily >= SOFI_WIN3X_FONT_FAMILY_COUNT)
@@ -9259,6 +9320,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						ImGui::EndCombo();
 					}
+					ImGui::SameLine(0.0f, 8.0f);
+					if (ImGui::Button("CARGAR TTF...", ImVec2(128.0f, 0.0f)))
+						SofiWin3xSelectCustomFont();
 					const bool selectedAvailable =
 						SofiWin3xTypography.library[SofiWin3xTypography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
 					ImGui::Text("Estado: %s", selectedAvailable ? "FUENTE CARGADA" : "FUENTE NO ENCONTRADA");
@@ -9305,6 +9369,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (win3xFrameFont) ImGui::PopFont();
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+			if (SofiSkinSelection == 3 && SofiWin3xFontAtlasRebuildPending)
+			{
+				ImGui_ImplOpenGL3_DestroyFontsTexture();
+				ImGui::GetIO().Fonts->Build();
+				ImGui_ImplOpenGL3_CreateFontsTexture();
+				SofiWin3xFontAtlasRebuildPending = false;
+			}
 			SofiApplyPendingSkinSelection();
 		}
 		if (npcb && (server.IsOpened() || my_client_id)) npcb->poll();
