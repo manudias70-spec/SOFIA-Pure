@@ -7907,7 +7907,7 @@ else if (SofiSkinSelection != 3)
 								if (ImGui::BeginPopup("##Win3xGamesConfigPopup")) ImGui::EndPopup();
 								ImGui::PopStyleColor(8);
 								ImGui::PopStyleVar(5);
-								if (win3xAddGameRequested) { ImGui::OpenPopup("Win3xGamesAddGame"); win3xAddGameRequested = false; }
+								if (win3xAddGameRequested) { ImGui::OpenPopup("###Win3xGamesAddGame"); win3xAddGameRequested = false; }
 								ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 								ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
 								ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
@@ -7950,7 +7950,7 @@ else if (SofiSkinSelection != 3)
 								ImGui::PopStyleVar(7);
 								if (win3xDeleteConfirmOpen)
 								{
-									ImGui::OpenPopup("Win3xGamesDeleteConfirm");
+									ImGui::OpenPopup("###Win3xGamesDeleteConfirm");
 									win3xDeleteConfirmOpen = false;
 								}
 								ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
