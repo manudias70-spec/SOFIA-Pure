@@ -12,10 +12,10 @@ main = Path("main/main.cpp")
 # SOFI OSD: present all shortcuts as a compact list, including Controller Mapper.
 replace_once(
     main,
-    """\t\t\t\t\tImGui::Text("F1  Pausa  |  F2  Cámara lenta  |  F3  Avance rápido");
-\t\t\t\t\tImGui::Text("F5  Guardado rápido  |  F7  Pantalla completa  |  F9  Carga rápida");
-\t\t\t\t\tImGui::Text(SofiText("MIDI NEXT: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12"));
-\t\t\t\t\tImGui::Text(SofiText("Controller Mapper: Modificador de atajo + F11", "Controller Mapper: Hotkey Modifier + F11"));
+    """\t\t\t\t\tImGui::Text("%s", SofiText("F1  Pausa  |  F2  Cámara lenta  |  F3  Avance rápido", "F1  Pause  |  F2  Slow Motion  |  F3  Fast Forward"));
+\t\t\t\t\tImGui::Text("%s", SofiText("F5  Guardado rápido  |  F7  Pantalla completa  |  F9  Carga rápida", "F5  Quick Save  |  F7  Fullscreen  |  F9  Quick Load"));
+\t\t\t\t\tImGui::Text("%s", SofiText("MIDI SIGUIENTE: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12"));
+\t\t\t\t\tImGui::Text("%s", SofiText("Controller Mapper: Modificador de atajo + F11", "Controller Mapper: Hotkey Modifier + F11"));
 \t\t\t\t\tImGui::TextDisabled(SofiText("F11 y F12 sin modificador se envían al programa DOS.", "F11 and F12 without a modifier are sent to the DOS program."));""",
     """\t\t\t\t\tImGui::BulletText(SofiText("F1: Pausa", "F1: Pause"));
 \t\t\t\t\tImGui::BulletText(SofiText("F2: Cámara lenta", "F2: Slow motion"));
@@ -48,7 +48,7 @@ translated_shortcut_section = shortcut_section.replace(
 replace_once(main, shortcut_section, "")
 replace_once(
     main,
-    """\t\t\t\t\tImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), "HOTKEYS");""",
+    """\t\t\t\t\tImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiText("ATAJOS", "HOTKEYS"));""",
     translated_shortcut_section + """
 \t\t\t\t\tImGui::Separator();
 \t\t\t\t\tImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiText("CONFIGURACIÓN DE ATAJOS", "HOTKEY SETTINGS"));"""
