@@ -7587,7 +7587,7 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								static const char* mainIconNames[10] = {"CONTROL PANEL","AUDIO","VIDEO","INPUT","OSD","MS-DOS\nCOMMANDER","FUENTES","THEME","FONDOS","ICONOS"};
+								const char* mainIconNames[10] = {SofiIsEnglish() ? "CONTROL PANEL" : "PANEL DE CONTROL","AUDIO","VIDEO",SofiIsEnglish() ? "INPUT" : "ENTRADA","OSD","MS-DOS\nCOMMANDER","FUENTES",SofiIsEnglish() ? "THEME" : "TEMA","FONDOS","ICONOS"};
 								for (int icon=0; icon<10; ++icon)
 								{
 									const float maxOffsetX=ws.x-114.0f, maxOffsetY=ws.y-162.0f;
