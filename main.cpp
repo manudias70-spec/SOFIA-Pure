@@ -7984,7 +7984,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWin3xAudioApplyGeometry = true;
 						}
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiAudioOptions", ImVec2(ws.x - 14.0f, ws.y - 104.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar))
+						if (ImGui::BeginChild("##SofiAudioOptions", ImVec2(ws.x - 14.0f, ws.y - 104.0f), false))
 						{
 					ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS EN EL EMULADOR"));
 					ImGui::Separator();
@@ -8240,7 +8240,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiVideoPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
 						if (ImGui::BeginChild("##SofiVideoOptions", ImVec2(ws.x - 14.0f, ws.y - 104.0f), false,
-							ImGuiWindowFlags_AlwaysVerticalScrollbar))
+							0))
 						{
 							ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
 							ImGui::Separator();
