@@ -7644,7 +7644,7 @@ else if (SofiSkinSelection != 3)
 							bool maximizeRequested = false;
 							bool closeRequested = false;
 							SofiWin3xDrawWindowChrome(groupTitle,groupTitle,SofiWin3xGroupMaximized[group],
-								minimizeRequested,maximizeRequested,closeRequested,true);
+								minimizeRequested,maximizeRequested,closeRequested,true,true);
 							if (minimizeRequested)
 								SofiWin3xGroupMinimized[group] = true;
 							if (maximizeRequested)
@@ -8058,7 +8058,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 ws = ImGui::GetWindowSize();
 						if (!SofiWin3xAudioMaximized) { SofiWin3xAudioRestorePos = wp; SofiWin3xAudioRestoreSize = ws; }
 						bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-						SofiWin3xDrawWindowChrome(SofiText("SOFI SONIDO", "SOFI AUDIO"), SofiText("SONIDO", "AUDIO"), SofiWin3xAudioMaximized, minimizeRequested, maximizeRequested, closeRequested, true);
+						SofiWin3xDrawWindowChrome(SofiText("SOFI SONIDO", "SOFI AUDIO"), SofiText("SONIDO", "AUDIO"), SofiWin3xAudioMaximized, minimizeRequested, maximizeRequested, closeRequested, true, true);
 						if (minimizeRequested || closeRequested) SofiAudioPanelOpen = false;
 						if (maximizeRequested)
 						{
@@ -8306,7 +8306,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool maximizeRequested = false;
 						bool closeRequested = false;
 						SofiWin3xDrawWindowChrome("SOFI VIDEO", "VIDEO", SofiWin3xVideoMaximized,
-							minimizeRequested, maximizeRequested, closeRequested, true);
+							minimizeRequested, maximizeRequested, closeRequested, true, true);
 						if (minimizeRequested)
 							SofiVideoPanelOpen = false;
 						if (maximizeRequested)
@@ -8486,7 +8486,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool maximizeRequested = false;
 						bool closeRequested = false;
 						SofiWin3xDrawWindowChrome("SOFI OSD", "OSD", SofiWin3xOSDMaximized,
-							minimizeRequested, maximizeRequested, closeRequested, true);
+							minimizeRequested, maximizeRequested, closeRequested, true, true);
 						if (minimizeRequested)
 							SofiOSDPanelOpen = false;
 						if (maximizeRequested)
@@ -8690,7 +8690,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool maximizeRequested = false;
 						bool closeRequested = false;
 						SofiWin3xDrawWindowChrome(SofiText("SOFI ENTRADA", "SOFI INPUT"), SofiText("ENTRADA", "INPUT"), SofiWin3xInputMaximized,
-							minimizeRequested, maximizeRequested, closeRequested, true);
+							minimizeRequested, maximizeRequested, closeRequested, true, true);
 						if (minimizeRequested)
 							SofiInputPanelOpen = false;
 						if (maximizeRequested)
@@ -8814,7 +8814,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool maximizeRequested = false;
 						bool closeRequested = false;
 						SofiWin3xDrawWindowChrome(SofiText("PANEL DE CONTROL", "CONTROL PANEL"), SofiText("PANEL DE CONTROL", "CONTROL PANEL"), SofiWin3xCoreMaximized,
-							minimizeRequested, maximizeRequested, closeRequested, true);
+							minimizeRequested, maximizeRequested, closeRequested, true, true);
 						if (minimizeRequested)
 							SofiCorePanelOpen = false;
 						if (maximizeRequested)
