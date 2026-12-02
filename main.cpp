@@ -8249,7 +8249,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				}
 			}
 
-			// Empty per-game properties window: only the two requested tabs for this first step.
 			if (SofiLauncherPropertiesOpen)
 			{
 				if (SofiSkinSelection != 1)
@@ -8257,53 +8256,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				else
 					ImGui::SetNextWindowPos(ImVec2(180.0f, 150.0f), ImGuiCond_FirstUseEver);
 				ImGui::SetNextWindowSize(ImVec2(620.0f, 700.0f), ImGuiCond_FirstUseEver);
-				const bool win3xPropertiesWindow = SofiSkinSelection == 3;
-				if (win3xPropertiesWindow)
+				if (SofiBeginNeonWindow(SofiText("PROPIEDADES DEL JUEGO", "GAME PROPERTIES"), &SofiLauncherPropertiesOpen, ImGuiWindowFlags_NoCollapse))
 				{
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f);
-					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
-					ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
-					ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
-					ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
-					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(128,128,128,255));
-					ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
-					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
-					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
-					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
-					ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
-					ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
-					ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
-					ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
-					ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,128,255));
-					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128,128,128,255));
-					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0,0,128,255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192,192,192,255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128,128,128,255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96,96,96,255));
-				}
-				const bool propertiesWindowVisible = SofiBeginNeonWindow(
-					SofiText("PROPIEDADES DEL JUEGO", "GAME PROPERTIES"),
-					&SofiLauncherPropertiesOpen,
-					win3xPropertiesWindow ? (ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar) : ImGuiWindowFlags_NoCollapse);
-				if (propertiesWindowVisible)
-				{
-					if (win3xPropertiesWindow)
-					{
-						const ImVec2 propertiesPos = ImGui::GetWindowPos();
-						bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-						SofiWin3xDrawWindowChrome(SofiText("CONFIGURAR JUEGO", "CONFIGURE GAME"), "Win3xGameProperties", false,
-							minimizeRequested, maximizeRequested, closeRequested);
-						if (closeRequested) SofiLauncherPropertiesOpen = false;
-						ImGui::SetCursorScreenPos(ImVec2(propertiesPos.x + 14.0f, propertiesPos.y + 39.0f));
-					}
-					else SofiCenterWindowIfAtLegacyDefault(ImVec2(180.0f, 150.0f));
+					SofiCenterWindowIfAtLegacyDefault(ImVec2(180.0f, 150.0f));
 					if (!SofiLauncherPropertiesWasOpen || SofiLauncherVideoDraftExe != SofiLauncherExePath || SofiLauncherAudioDraftExe != SofiLauncherExePath || SofiLauncherCoreDraftExe != SofiLauncherExePath)
 						SofiLauncherInitializePropertiesDrafts(SofiLauncherExePath);
 					if (ImGui::BeginTabBar("##SofiGamePropertiesTabs"))
@@ -8428,11 +8383,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 				}
 				ImGui::End();
-				if (win3xPropertiesWindow)
-				{
-					ImGui::PopStyleColor(23);
-					ImGui::PopStyleVar(4);
-				}
 			}
 			if (!SofiLauncherPropertiesOpen) SofiLauncherDiscardPropertiesDrafts();
 
