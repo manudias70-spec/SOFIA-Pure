@@ -8081,6 +8081,7 @@ else if (SofiSkinSelection != 3)
 								std::vector<float> gameRowOffsets(gameRowLineCounts.size(), 0.0f);
 								for (size_t row = 1; row < gameRowOffsets.size(); ++row)
 									gameRowOffsets[row] = gameRowOffsets[row - 1] + coverHeight + 5.0f + gameRowLineCounts[row - 1] * gameNameLineHeight + gapY;
+								bool gamesEntryClicked = false;
 								for (size_t gameIndex = 0; gameIndex < SofiLauncherProfiles.size(); ++gameIndex)
 								{
 									SofiGameProfileTemplate& game = SofiLauncherProfiles[gameIndex];
@@ -8100,6 +8101,7 @@ else if (SofiSkinSelection != 3)
 									const bool selected = SofiLauncherSelectedProfileId == game.Id();
 									if (clicked)
 									{
+										gamesEntryClicked = true;
 										SofiLauncherSelectedProfileId = game.Id();
 										SofiLauncherCardSelected = true;
 										SofiLauncherExePath = game.exePath;
@@ -8129,6 +8131,16 @@ else if (SofiSkinSelection != 3)
 										gamesDraw->AddText(gameNameFont ? gameNameFont : ImGui::GetFont(), gameNameSize, namePos, selected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), label.c_str());
 									}
 									ImGui::PopID();
+								}
+								const ImVec2 gamesMousePos = ImGui::GetIO().MousePos;
+								const ImVec2 gamesContentMin(wp.x, wp.y + 60.0f);
+								const ImVec2 gamesContentMax(wp.x + ws.x, wp.y + ws.y);
+								if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !gamesEntryClicked &&
+									gamesMousePos.x >= gamesContentMin.x && gamesMousePos.y >= gamesContentMin.y &&
+									gamesMousePos.x < gamesContentMax.x && gamesMousePos.y < gamesContentMax.y)
+								{
+									SofiLauncherSelectedProfileId.clear();
+									SofiLauncherCardSelected = false;
 								}
 							}
 							ImGui::SetCursorScreenPos(ImVec2(wp.x+14.0f,wp.y+60.0f));
