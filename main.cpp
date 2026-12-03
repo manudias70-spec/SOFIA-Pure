@@ -7668,6 +7668,10 @@ else if (SofiSkinSelection != 3)
 					}
 					ImGui::End();
 
+					// State owned only by the Win3x INFORMATION group and its child windows.
+					static int win3xInformationShortcutSelected = -1;
+					static bool win3xInformationDetailsOpen = false;
+					static bool win3xAboutReadmeOpen = false;
 					// MAIN, GAMES and INFO are the first instances of the reusable SOFI Win3x window system.
 					for (int group = 0; group < 3; ++group)
 					{
@@ -8152,7 +8156,190 @@ else if (SofiSkinSelection != 3)
 									SofiLauncherCardSelected = false;
 								}
 							}
+							else if (group == 2)
+							{
+								// Two classic Program Manager shortcuts, scoped to Win3x INFORMATION only.
+								ImDrawList* infoGroupDraw = ImGui::GetWindowDrawList();
+								const ImU32 selectionBlue = IM_COL32(0,0,128,255);
+								const char* informationLabels[2] = {
+									"Info",
+									SofiIsEnglish() ? "About" : "Acerca de"
+								};
+								bool informationShortcutClicked = false;
+								for (int shortcut = 0; shortcut < 2; ++shortcut)
+								{
+									const ImVec2 iconPos(wp.x + 22.0f + shortcut * 112.0f, wp.y + 58.0f);
+									ImGui::SetCursorScreenPos(iconPos);
+									ImGui::PushID(220 + shortcut);
+									ImGui::InvisibleButton("##Win3xInformationShortcut", ImVec2(76.0f, 88.0f));
+									const bool hovered = ImGui::IsItemHovered();
+									const bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+									const bool doubleClicked = hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+									if (clicked)
+									{
+										win3xInformationShortcutSelected = shortcut;
+										informationShortcutClicked = true;
+									}
+									if (doubleClicked)
+									{
+										if (shortcut == 0) win3xInformationDetailsOpen = true;
+										else win3xAboutReadmeOpen = true;
+									}
+									const ImVec2 iconMin(iconPos.x + 18.0f, iconPos.y + 3.0f);
+									const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 42.0f);
+									infoGroupDraw->AddRectFilled(iconMin, iconMax, IM_COL32(192,192,192,255));
+									infoGroupDraw->AddRect(iconMin, iconMax, IM_COL32(0,0,0,255));
+									infoGroupDraw->AddLine(ImVec2(iconMin.x+1.0f,iconMin.y+1.0f), ImVec2(iconMax.x-2.0f,iconMin.y+1.0f), IM_COL32(255,255,255,255));
+									if (shortcut == 0)
+									{
+										infoGroupDraw->AddRectFilled(ImVec2(iconMin.x+5.0f,iconMin.y+5.0f), ImVec2(iconMax.x-5.0f,iconMax.y-5.0f), IM_COL32(0,0,128,255));
+										SofiWin3xDrawRoleText(infoGroupDraw, SOFI_WIN3X_FONT_ICON, ImVec2(iconMin.x+16.0f,iconMin.y+7.0f), IM_COL32(255,255,255,255), "i");
+									}
+									else
+									{
+										infoGroupDraw->AddRectFilled(ImVec2(iconMin.x+7.0f,iconMin.y+5.0f), ImVec2(iconMax.x-7.0f,iconMax.y-5.0f), IM_COL32(255,255,255,255));
+										infoGroupDraw->AddRectFilled(ImVec2(iconMin.x+7.0f,iconMin.y+5.0f), ImVec2(iconMax.x-7.0f,iconMin.y+12.0f), IM_COL32(0,0,128,255));
+										infoGroupDraw->AddLine(ImVec2(iconMin.x+12.0f,iconMin.y+19.0f), ImVec2(iconMax.x-12.0f,iconMin.y+19.0f), IM_COL32(64,64,64,255));
+										infoGroupDraw->AddLine(ImVec2(iconMin.x+12.0f,iconMin.y+26.0f), ImVec2(iconMax.x-12.0f,iconMin.y+26.0f), IM_COL32(64,64,64,255));
+										infoGroupDraw->AddLine(ImVec2(iconMin.x+12.0f,iconMin.y+33.0f), ImVec2(iconMax.x-12.0f,iconMin.y+33.0f), IM_COL32(64,64,64,255));
+									}
+									const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, informationLabels[shortcut]);
+									const ImVec2 labelPos(iconPos.x + (76.0f-labelSize.x)*0.5f, iconPos.y + 57.0f);
+									if (win3xInformationShortcutSelected == shortcut)
+										infoGroupDraw->AddRectFilled(ImVec2(labelPos.x-3.0f,labelPos.y-1.0f), ImVec2(labelPos.x+labelSize.x+3.0f,labelPos.y+labelSize.y+1.0f), selectionBlue);
+									SofiWin3xDrawRoleText(infoGroupDraw, SOFI_WIN3X_FONT_ICON, labelPos,
+										win3xInformationShortcutSelected == shortcut ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255),
+										informationLabels[shortcut]);
+									ImGui::PopID();
+								}
+								if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
+									!informationShortcutClicked && !ImGui::IsAnyItemHovered())
+									win3xInformationShortcutSelected = -1;
+							}
 							ImGui::SetCursorScreenPos(ImVec2(wp.x+14.0f,wp.y+60.0f));
+						}
+						ImGui::End();
+						ImGui::PopStyleColor();
+						ImGui::PopStyleVar(3);
+					}
+
+					// Independent Win3x INFO application window. Reuses system data, never Neon presentation.
+					if (win3xInformationDetailsOpen)
+					{
+						ImGui::SetNextWindowSize(ImVec2(520.0f, 410.0f), ImGuiCond_FirstUseEver);
+						ImGui::SetNextWindowPos(ImVec2(display.x*0.5f-260.0f, display.y*0.5f-205.0f), ImGuiCond_FirstUseEver);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f,0.0f));
+						ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+						if (ImGui::Begin("##Win3xInformationDetailsWindow", &win3xInformationDetailsOpen,
+							ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
+						{
+							bool minimizeRequested=false, maximizeRequested=false, closeRequested=false;
+							SofiWin3xDrawWindowChrome(SofiIsEnglish() ? "SOFIA SPACE INFORMATION" : "INFORMACIÓN DE SOFIA SPACE",
+								"Win3xInformationDetails", false, minimizeRequested, maximizeRequested, closeRequested);
+							if (closeRequested) win3xInformationDetailsOpen = false;
+							const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize();
+							ImGui::SetCursorScreenPos(ImVec2(p.x+18.0f,p.y+42.0f));
+							ImGui::BeginChild("##Win3xInformationDetailsContent",ImVec2(z.x-36.0f,z.y-58.0f),false);
+							SYSTEM_INFO systemInfo = {};
+							GetSystemInfo(&systemInfo);
+							MEMORYSTATUSEX memoryStatus = {};
+							memoryStatus.dwLength = sizeof(memoryStatus);
+							const bool memoryAvailable = GlobalMemoryStatusEx(&memoryStatus) != 0;
+							const unsigned long long memoryGB = memoryAvailable ?
+								(unsigned long long)((memoryStatus.ullTotalPhys + (1024ULL*1024ULL*512ULL))/(1024ULL*1024ULL*1024ULL)) : 0ULL;
+							const char* architecture = "Unknown";
+							switch(systemInfo.wProcessorArchitecture)
+							{
+								case PROCESSOR_ARCHITECTURE_AMD64: architecture="x64"; break;
+								case PROCESSOR_ARCHITECTURE_INTEL: architecture="x86"; break;
+#ifdef PROCESSOR_ARCHITECTURE_ARM64
+								case PROCESSOR_ARCHITECTURE_ARM64: architecture="ARM64"; break;
+#endif
+							}
+							char cpuName[64]={}, gpuName[64]={};
+							SofiGetCpuBrand(cpuName,sizeof(cpuName));
+							SofiGetGpuName(gpuName,sizeof(gpuName));
+							const unsigned int physicalCores=SofiGetPhysicalCoreCount();
+							const int screenWidth=GetSystemMetrics(SM_CXSCREEN), screenHeight=GetSystemMetrics(SM_CYSCREEN);
+							ImGui::TextColored(ImVec4(0.0f,0.0f,0.5f,1.0f),"%s",SofiIsEnglish() ? "SOFIA SPACE" : "SOFIA SPACE");
+							ImGui::Separator();
+							auto infoRow = [&](const char* label,const std::string& value)
+							{
+								ImGui::Text("%s",label);
+								ImGui::SameLine(176.0f);
+								ImGui::TextUnformatted(value.c_str());
+							};
+							infoRow(SofiIsEnglish() ? "Skin:" : "Tema:", "Win3x");
+							infoRow(SofiIsEnglish() ? "Platform:" : "Plataforma:", "Windows");
+							infoRow(SofiIsEnglish() ? "Engine:" : "Motor:", "DOSBox Pure Unleashed");
+							infoRow(SofiIsEnglish() ? "Resolution:" : "Resolución:",
+								(screenWidth>0 && screenHeight>0) ? std::to_string(screenWidth)+" x "+std::to_string(screenHeight) : "N/D");
+							ImGui::Spacing();
+							ImGui::Separator();
+							ImGui::TextColored(ImVec4(0.0f,0.0f,0.5f,1.0f),"%s",SofiIsEnglish() ? "SYSTEM" : "SISTEMA");
+							ImGui::Separator();
+							infoRow("CPU:",cpuName);
+							infoRow(SofiIsEnglish() ? "CORES / THREADS:" : "NÚCLEOS / HILOS:",
+								std::to_string(physicalCores)+" / "+std::to_string((unsigned int)systemInfo.dwNumberOfProcessors));
+							infoRow("GPU:",gpuName);
+							infoRow(SofiIsEnglish() ? "MEMORY:" : "MEMORIA RAM:",
+								memoryAvailable ? std::to_string(memoryGB)+" GB" : "N/D");
+							infoRow(SofiIsEnglish() ? "Architecture:" : "Arquitectura:",architecture);
+							infoRow("BUILD:",std::string("#") + SOFI_STRINGIZE(SOFIA_SPACE_BUILD));
+							ImGui::EndChild();
+						}
+						ImGui::End();
+						ImGui::PopStyleColor();
+						ImGui::PopStyleVar(3);
+					}
+
+					// README is embedded as a Windows RCDATA resource; About never depends on a sidecar file.
+					if (win3xAboutReadmeOpen)
+					{
+						ImGui::SetNextWindowSize(ImVec2(760.0f, 560.0f), ImGuiCond_FirstUseEver);
+						ImGui::SetNextWindowPos(ImVec2(display.x*0.5f-380.0f, display.y*0.5f-280.0f), ImGuiCond_FirstUseEver);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+						if (ImGui::Begin("##Win3xAboutReadmeWindow",&win3xAboutReadmeOpen,
+							ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
+						{
+							bool minimizeRequested=false, maximizeRequested=false, closeRequested=false;
+							SofiWin3xDrawWindowChrome(SofiIsEnglish() ? "ABOUT SOFIA SPACE" : "ACERCA DE SOFIA SPACE",
+								"Win3xAboutReadme",false,minimizeRequested,maximizeRequested,closeRequested);
+							if (closeRequested) win3xAboutReadmeOpen=false;
+							const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize();
+							ImGui::SetCursorScreenPos(ImVec2(p.x+16.0f,p.y+40.0f));
+							ImGui::BeginChild("##Win3xAboutReadmeScroll",ImVec2(z.x-32.0f,z.y-88.0f),true,ImGuiWindowFlags_HorizontalScrollbar);
+							static std::string embeddedReadme;
+							static bool embeddedReadmeLoaded=false;
+							if (!embeddedReadmeLoaded)
+							{
+								embeddedReadmeLoaded=true;
+								HMODULE appModule=GetModuleHandleA(NULL);
+								HRSRC readmeResource=FindResourceA(appModule,MAKEINTRESOURCEA(201),RT_RCDATA);
+								if (readmeResource)
+								{
+									HGLOBAL readmeHandle=LoadResource(appModule,readmeResource);
+									const DWORD readmeSize=SizeofResource(appModule,readmeResource);
+									const char* readmeData=readmeHandle ? (const char*)LockResource(readmeHandle) : NULL;
+									if (readmeData && readmeSize) embeddedReadme.assign(readmeData,readmeSize);
+								}
+							}
+							if (!embeddedReadme.empty())
+							{
+								ImGui::PushTextWrapPos(0.0f);
+								ImGui::TextUnformatted(embeddedReadme.c_str(),embeddedReadme.c_str()+embeddedReadme.size());
+								ImGui::PopTextWrapPos();
+							}
+							else ImGui::TextUnformatted(SofiIsEnglish() ? "The embedded README resource could not be loaded." : "No se pudo cargar el README integrado.");
+							ImGui::EndChild();
+							ImGui::SetCursorScreenPos(ImVec2(p.x+z.x-132.0f,p.y+z.y-39.0f));
+							if (SofiWin3xDrawBeveledButton("##Win3xAboutReadmeClose",SofiIsEnglish() ? "Close" : "Cerrar",ImVec2(108.0f,26.0f)))
+								win3xAboutReadmeOpen=false;
 						}
 						ImGui::End();
 						ImGui::PopStyleColor();
