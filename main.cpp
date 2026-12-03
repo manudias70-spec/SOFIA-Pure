@@ -8253,14 +8253,104 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			if (SofiLauncherPropertiesOpen)
 			{
-				if (SofiSkinSelection != 1)
-					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
-				else
-					ImGui::SetNextWindowPos(ImVec2(180.0f, 150.0f), ImGuiCond_FirstUseEver);
-				ImGui::SetNextWindowSize(ImVec2(620.0f, 700.0f), ImGuiCond_FirstUseEver);
-				if (SofiBeginNeonWindow(SofiText("PROPIEDADES DEL JUEGO", "GAME PROPERTIES"), &SofiLauncherPropertiesOpen, ImGuiWindowFlags_NoCollapse))
+				const bool win3xProperties = (SofiSkinSelection == 3);
+				static bool win3xPropertiesGeometryInitialized = false;
+				static bool win3xPropertiesMaximized = false;
+				static bool win3xPropertiesApplyGeometry = false;
+				static ImVec2 win3xPropertiesRestorePos(180.0f, 90.0f);
+				static ImVec2 win3xPropertiesRestoreSize(620.0f, 700.0f);
+				const ImVec2 propertiesDisplay = ImGui::GetIO().DisplaySize;
+				if (win3xProperties)
 				{
-					SofiCenterWindowIfAtLegacyDefault(ImVec2(180.0f, 150.0f));
+					if (!win3xPropertiesGeometryInitialized)
+					{
+						win3xPropertiesRestorePos = ImVec2((propertiesDisplay.x - 620.0f) * 0.5f, (propertiesDisplay.y - 700.0f) * 0.5f);
+						ImGui::SetNextWindowPos(win3xPropertiesRestorePos, ImGuiCond_Always);
+						ImGui::SetNextWindowSize(win3xPropertiesRestoreSize, ImGuiCond_Always);
+						win3xPropertiesGeometryInitialized = true;
+					}
+					if (win3xPropertiesMaximized)
+					{
+						ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(propertiesDisplay.x - 8.0f, propertiesDisplay.y - 8.0f), ImGuiCond_Always);
+					}
+					else if (win3xPropertiesApplyGeometry)
+					{
+						ImGui::SetNextWindowPos(win3xPropertiesRestorePos, ImGuiCond_Always);
+						ImGui::SetNextWindowSize(win3xPropertiesRestoreSize, ImGuiCond_Always);
+						win3xPropertiesApplyGeometry = false;
+					}
+					ImGui::SetNextWindowSizeConstraints(ImVec2(420.0f, 360.0f), ImVec2(FLT_MAX, FLT_MAX));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f);
+					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+					ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
+					ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+					ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
+					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(128,128,128,255));
+					ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+					ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
+					ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+					ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
+					ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,128,255));
+					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128,128,128,255));
+					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0,0,128,255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128,128,128,255));
+					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
+				}
+				else
+				{
+					if (SofiSkinSelection != 1)
+						ImGui::SetNextWindowPos(ImVec2(propertiesDisplay.x * 0.5f, propertiesDisplay.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
+					else
+						ImGui::SetNextWindowPos(ImVec2(180.0f, 150.0f), ImGuiCond_FirstUseEver);
+					ImGui::SetNextWindowSize(ImVec2(620.0f, 700.0f), ImGuiCond_FirstUseEver);
+				}
+				const ImGuiWindowFlags propertiesFlags = win3xProperties
+					? (ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings)
+					: ImGuiWindowFlags_NoCollapse;
+				const bool propertiesWindowBegun = win3xProperties
+					? ImGui::Begin("##Win3xGameProperties", NULL, propertiesFlags)
+					: SofiBeginNeonWindow(SofiText("PROPIEDADES DEL JUEGO", "GAME PROPERTIES"), &SofiLauncherPropertiesOpen, propertiesFlags);
+				if (propertiesWindowBegun)
+				{
+					if (win3xProperties)
+					{
+						const ImVec2 propertiesPos = ImGui::GetWindowPos();
+						const ImVec2 propertiesSize = ImGui::GetWindowSize();
+						if (!win3xPropertiesMaximized)
+						{
+							win3xPropertiesRestorePos = propertiesPos;
+							win3xPropertiesRestoreSize = propertiesSize;
+						}
+						bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+						SofiWin3xDrawWindowChrome(SofiText("PROPIEDADES DEL JUEGO", "GAME PROPERTIES"), "Win3xGameProperties",
+							win3xPropertiesMaximized, minimizeRequested, maximizeRequested, closeRequested, true, true);
+						if (minimizeRequested || closeRequested) SofiLauncherPropertiesOpen = false;
+						if (maximizeRequested)
+						{
+							if (!win3xPropertiesMaximized)
+						{
+							win3xPropertiesRestorePos = propertiesPos;
+							win3xPropertiesRestoreSize = propertiesSize;
+						}
+						win3xPropertiesMaximized = !win3xPropertiesMaximized;
+						win3xPropertiesApplyGeometry = true;
+					}
+						ImGui::SetCursorScreenPos(ImVec2(propertiesPos.x + 14.0f, propertiesPos.y + 39.0f));
+					}
+					else
+						SofiCenterWindowIfAtLegacyDefault(ImVec2(180.0f, 150.0f));
 					if (!SofiLauncherPropertiesWasOpen || SofiLauncherVideoDraftExe != SofiLauncherExePath || SofiLauncherAudioDraftExe != SofiLauncherExePath || SofiLauncherCoreDraftExe != SofiLauncherExePath)
 						SofiLauncherInitializePropertiesDrafts(SofiLauncherExePath);
 					if (ImGui::BeginTabBar("##SofiGamePropertiesTabs"))
@@ -8385,6 +8475,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 				}
 				ImGui::End();
+				if (win3xProperties)
+				{
+					ImGui::PopStyleColor(23);
+					ImGui::PopStyleVar(4);
+				}
 			}
 			if (!SofiLauncherPropertiesOpen) SofiLauncherDiscardPropertiesDrafts();
 
