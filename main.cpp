@@ -8353,9 +8353,23 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiCenterWindowIfAtLegacyDefault(ImVec2(180.0f, 150.0f));
 					if (!SofiLauncherPropertiesWasOpen || SofiLauncherVideoDraftExe != SofiLauncherExePath || SofiLauncherAudioDraftExe != SofiLauncherExePath || SofiLauncherCoreDraftExe != SofiLauncherExePath)
 						SofiLauncherInitializePropertiesDrafts(SofiLauncherExePath);
-					if (ImGui::BeginTabBar("##SofiGamePropertiesTabs"))
+					static int selectedPropertiesSection = 0;
+					bool propertiesTabBarOpen = false;
+					if (win3xProperties)
 					{
-						if (ImGui::BeginTabItem(SofiText("IMAGEN", "IMAGE")))
+						ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
+						ImGui::RadioButton(SofiText("IMAGEN", "IMAGE"), &selectedPropertiesSection, 0); ImGui::SameLine(0.0f, 22.0f);
+						ImGui::RadioButton(SofiText("VIDEO", "VIDEO"), &selectedPropertiesSection, 1); ImGui::SameLine(0.0f, 22.0f);
+						ImGui::RadioButton(SofiText("SONIDO", "AUDIO"), &selectedPropertiesSection, 2); ImGui::SameLine(0.0f, 22.0f);
+						ImGui::RadioButton("CORE", &selectedPropertiesSection, 3);
+						ImGui::PopStyleColor();
+						ImGui::Separator();
+					}
+					else
+						propertiesTabBarOpen = ImGui::BeginTabBar("##SofiGamePropertiesTabs");
+					if (win3xProperties || propertiesTabBarOpen)
+					{
+						if (win3xProperties ? selectedPropertiesSection == 0 : ImGui::BeginTabItem(SofiText("IMAGEN", "IMAGE")))
 						{
 							ImGui::TextDisabled(SofiText("IMAGEN DE LA TARJETA  //  153 x 198", "CARD IMAGE  //  153 x 198"));
 							if (ImGui::Button(SofiText("SELECCIONAR IMAGEN", "SELECT IMAGE"), ImVec2(220.0f, 36.0f))) SofiLauncherSelectImage();
@@ -8368,10 +8382,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							}
 							else ImGui::TextDisabled(SofiText("Todavía no hay una imagen seleccionada.", "No image selected yet."));
 							if(!SofiLauncherImageStatus.empty())ImGui::TextWrapped("%s",SofiTranslate(SofiLauncherImageStatus.c_str()));
-							ImGui::EndTabItem();
+							if (!win3xProperties) ImGui::EndTabItem();
 						}
 
-						if (ImGui::BeginTabItem(SofiText("VIDEO", "VIDEO")))
+						if (win3xProperties ? selectedPropertiesSection == 1 : ImGui::BeginTabItem(SofiText("VIDEO", "VIDEO")))
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
@@ -8399,10 +8413,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								}
 							}
 							ImGui::EndChild();
-						ImGui::EndTabItem();
+						if (!win3xProperties) ImGui::EndTabItem();
 						}
 
-						if (ImGui::BeginTabItem(SofiText("SONIDO", "AUDIO")))
+						if (win3xProperties ? selectedPropertiesSection == 2 : ImGui::BeginTabItem(SofiText("SONIDO", "AUDIO")))
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
@@ -8412,10 +8426,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								for(const SofiAudioOptionDef& d:SofiGetAudioOptionDefs())if(d.group==group){std::string& v=SofiLauncherAudioDraft[d.key];int selected=0;for(int i=0;i<d.count;++i)if(v==d.values[i]){selected=i;break;}std::vector<const char*> labels;for(int i=0;i<d.count;++i)labels.push_back(SofiTranslate(d.items[i]));ImGui::SetNextItemWidth(300.0f);if(ImGui::Combo(SofiTranslate(d.label),&selected,labels.data(),d.count)){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}if(!strcmp(d.key,"dosbox_pure_sblaster_type")&&v=="awe32")ImGui::TextDisabled(SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.","Requires awe32.raw beside DOSBoxPure.exe."));}
 								if(group==1){const retro_core_option_v2_definition* o=NULL;int selected=0;const char* preview=NULL;mtxCoreOptions.Lock();o=SofiLauncherFindCoreOption("dosbox_pure_midi");if(o&&o->values&&o->values[0].value){const char* active=SofiLauncherAudioDraft.count("dosbox_pure_midi")?SofiLauncherAudioDraft["dosbox_pure_midi"].c_str():o->default_value;for(int i=0;o->values[i].value;++i)if(!strcmp(active,o->values[i].value)){selected=i;break;}preview=o->values[selected].label?o->values[selected].label:o->values[selected].value;}mtxCoreOptions.Unlock();if(o&&o->values&&o->values[0].value){ImGui::SetNextItemWidth(300.0f);if(ImGui::BeginCombo(SofiTranslate("MIDI Output"),SofiTranslate(preview))){for(int i=0;o->values[i].value;++i){const char* label=SofiTranslate(o->values[i].label?o->values[i].label:o->values[i].value);if(ImGui::Selectable(label,i==selected)){SofiLauncherAudioDraft["dosbox_pure_midi"]=o->values[i].value;SofiLauncherAudioDraftDirty=true;}if(i==selected)ImGui::SetItemDefaultFocus();}ImGui::EndCombo();}}else ImGui::TextDisabled("%s",SofiTranslate("MIDI options unavailable."));}
 							}
-							ImGui::EndChild();ImGui::EndTabItem();
+							ImGui::EndChild();if (!win3xProperties) ImGui::EndTabItem();
 						}
 
-						if(ImGui::BeginTabItem(SofiText("CORE", "CORE")))
+						if (win3xProperties ? selectedPropertiesSection == 3 : ImGui::BeginTabItem(SofiText("CORE", "CORE")))
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
@@ -8440,9 +8454,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								}
 							}
 							ImGui::EndChild();
-							ImGui::EndTabItem();
+							if (!win3xProperties) ImGui::EndTabItem();
 						}
-						ImGui::EndTabBar();
+						if (!win3xProperties) ImGui::EndTabBar();
 					}
 					ImGui::Separator();
 					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
