@@ -8372,6 +8372,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						if (win3xProperties ? selectedPropertiesSection == 0 : ImGui::BeginTabItem(SofiText("IMAGEN", "IMAGE")))
 						{
+							if (win3xProperties)
+								ImGui::BeginChild("##SofiGameImageOptions", ImVec2(0.0f, -104.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar | ImGuiWindowFlags_NoBackground);
 							ImGui::TextDisabled(SofiText("IMAGEN DE LA TARJETA  //  153 x 198", "CARD IMAGE  //  153 x 198"));
 							if (ImGui::Button(SofiText("SELECCIONAR IMAGEN", "SELECT IMAGE"), ImVec2(220.0f, 36.0f))) SofiLauncherSelectImage();
 							const unsigned int previewTexture = SofiLauncherEnsureImageTexture();
@@ -8383,6 +8385,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							}
 							else ImGui::TextDisabled(SofiText("Todavía no hay una imagen seleccionada.", "No image selected yet."));
 							if(!SofiLauncherImageStatus.empty())ImGui::TextWrapped("%s",SofiTranslate(SofiLauncherImageStatus.c_str()));
+							if (win3xProperties) ImGui::EndChild();
 							if (!win3xProperties) ImGui::EndTabItem();
 						}
 
@@ -8500,6 +8503,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								draw->AddLine(ImVec2(buttonPos.x + buttonSize.x - 1.0f, buttonPos.y + 1.0f), ImVec2(buttonPos.x + buttonSize.x - 1.0f, buttonPos.y + buttonSize.y - 1.0f), dark);
 								draw->AddLine(ImVec2(buttonPos.x + 1.0f, buttonPos.y + 1.0f), ImVec2(buttonPos.x + buttonSize.x - 2.0f, buttonPos.y + 1.0f), shadow);
 								draw->AddLine(ImVec2(buttonPos.x + 1.0f, buttonPos.y + 1.0f), ImVec2(buttonPos.x + 1.0f, buttonPos.y + buttonSize.y - 2.0f), shadow);
+								draw->AddLine(ImVec2(buttonPos.x + 1.0f, buttonPos.y + buttonSize.y), ImVec2(buttonPos.x + buttonSize.x, buttonPos.y + buttonSize.y), shadow);
+								draw->AddLine(ImVec2(buttonPos.x + buttonSize.x, buttonPos.y + 1.0f), ImVec2(buttonPos.x + buttonSize.x, buttonPos.y + buttonSize.y), shadow);
 							}
 							const ImVec2 textSize = ImGui::CalcTextSize(label);
 							const ImVec2 textPos(buttonPos.x + (buttonSize.x - textSize.x) * 0.5f + (active ? 1.0f : 0.0f),
