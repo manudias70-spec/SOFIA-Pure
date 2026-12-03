@@ -8481,7 +8481,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
 					if (SofiLauncherVideoDraftDirty || SofiLauncherAudioDraftDirty || SofiLauncherCoreDraftDirty) ImGui::TextDisabled(SofiText("CAMBIOS SIN GUARDAR", "UNSAVED CHANGES"));
 					bool saveProperties = false, resetProperties = false, cancelProperties = false;
-					const float footerButtonsWidth = 82.0f * 3.0f + 8.0f * 2.0f;
+					const float footerButtonsWidth = win3xProperties ? (82.0f * 3.0f + 8.0f * 2.0f) : (140.0f * 3.0f + ImGui::GetStyle().ItemSpacing.x * 2.0f);
 					if (win3xProperties)
 					{
 						const float footerRightMargin = 24.0f, footerBottomMargin = 22.0f;
