@@ -8477,7 +8477,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::End();
 				if (win3xProperties)
 				{
-					ImGui::PopStyleColor(23);
+					ImGui::PopStyleColor(22);
 					ImGui::PopStyleVar(4);
 				}
 			}
