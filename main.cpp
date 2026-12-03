@@ -7888,7 +7888,7 @@ else if (SofiSkinSelection != 3)
 										win3xNewGameName[0] = 0;
 										win3xAddGameRequested = true;
 									}
-									if (ImGui::MenuItem(SofiIsEnglish() ? "Delete Game" : "Eliminar juego", NULL, false, selectedGame != NULL))
+									if (ImGui::MenuItem(SofiIsEnglish() ? "Delete Game" : "Eliminar juego", NULL, false, SofiLauncherCardSelected && selectedGame != NULL))
 									{
 										win3xPendingDeleteId = SofiLauncherSelectedProfileId;
 										win3xDeleteConfirmOpen = true;
@@ -7904,7 +7904,7 @@ else if (SofiSkinSelection != 3)
 								ImGui::SetNextWindowPos(ImVec2(gamesEditMin.x, gamesEditMax.y), ImGuiCond_Always);
 								if (ImGui::BeginPopup("##Win3xGamesEditPopup"))
 								{
-									if (ImGui::MenuItem(SofiIsEnglish() ? "Add executable..." : "Agregar ejecutable...", NULL, false, selectedGame != NULL))
+									if (ImGui::MenuItem(SofiIsEnglish() ? "Add executable..." : "Agregar ejecutable...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL))
 									{
 										SofiLauncherExePath = selectedGame->exePath;
 										if (SofiLauncherSelectExe())
@@ -7914,7 +7914,7 @@ else if (SofiSkinSelection != 3)
 											SofiLauncherSaveProfileLibraryEntry(*selectedGame);
 										}
 									}
-									if (ImGui::MenuItem(SofiIsEnglish() ? "Add SETUP..." : "Agregar SETUP...", NULL, false, selectedGame != NULL))
+									if (ImGui::MenuItem(SofiIsEnglish() ? "Add SETUP..." : "Agregar SETUP...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL))
 									{
 										SofiLauncherSetupPath = selectedGame->setupPath;
 										if (SofiLauncherSelectSetup())
@@ -7929,7 +7929,7 @@ else if (SofiSkinSelection != 3)
 								ImGui::SetNextWindowPos(ImVec2(gamesConfigMin.x, gamesConfigMax.y), ImGuiCond_Always);
 								if (ImGui::BeginPopup("##Win3xGamesConfigPopup"))
 								{
-									if (ImGui::MenuItem(SofiIsEnglish() ? "Configure game..." : "Configurar juego...", NULL, false, selectedGame != NULL && !selectedGame->exePath.empty()))
+									if (ImGui::MenuItem(SofiIsEnglish() ? "Configure game..." : "Configurar juego...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL && !selectedGame->exePath.empty()))
 									{
 										SofiLauncherSelectedProfileId = selectedGame->Id();
 										SofiLauncherExePath = selectedGame->exePath;
