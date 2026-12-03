@@ -8232,6 +8232,7 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f,0.0f));
 						ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+						ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
 						if (ImGui::Begin("##Win3xInformationDetailsWindow", &win3xInformationDetailsOpen,
 							ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
 						{
@@ -8291,7 +8292,7 @@ else if (SofiSkinSelection != 3)
 							ImGui::EndChild();
 						}
 						ImGui::End();
-						ImGui::PopStyleColor();
+						ImGui::PopStyleColor(2);
 						ImGui::PopStyleVar(3);
 					}
 
@@ -8304,6 +8305,7 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
 						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+						ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
 						if (ImGui::Begin("##Win3xAboutReadmeWindow",&win3xAboutReadmeOpen,
 							ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
 						{
