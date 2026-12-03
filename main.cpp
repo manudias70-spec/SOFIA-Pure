@@ -301,6 +301,14 @@ struct SofiWin3xSessionState
 };
 static SofiWin3xSessionState SofiWin3xSession;
 
+// Sofi Chibi is a Win3x-only desktop resident. Its artwork and animation
+// player are added in a later, separately testable step.
+static bool SofiWin3xChibiVisible = true;
+static bool SofiWin3xChibiMinimized = false;
+static bool SofiWin3xChibiGeometryLoaded = false;
+static ImVec2 SofiWin3xChibiPosition(-1.0f, -1.0f);
+static ImVec2 SofiWin3xChibiSize(380.0f, 310.0f);
+
 #define SofiWin3xGroupOpen (SofiWin3xSession.groupOpen)
 #define SofiWin3xGroupMinimized (SofiWin3xSession.groupMinimized)
 #define SofiWin3xGroupMaximized (SofiWin3xSession.groupMaximized)
@@ -1441,6 +1449,13 @@ static void SofiWin3xCommitTypographyEdit()
 static void SofiWin3xSaveSession()
 {
 	if (SofiSkinSelection != 3) return;
+
+	ZL_Application::SettingsSet("win3x_chibi_visible", SofiWin3xChibiVisible ? "1" : "0");
+	ZL_Application::SettingsSet("win3x_chibi_minimized", SofiWin3xChibiMinimized ? "1" : "0");
+	ZL_Application::SettingsSet("win3x_chibi_x", std::to_string(SofiWin3xChibiPosition.x).c_str());
+	ZL_Application::SettingsSet("win3x_chibi_y", std::to_string(SofiWin3xChibiPosition.y).c_str());
+	ZL_Application::SettingsSet("win3x_chibi_width", std::to_string(SofiWin3xChibiSize.x).c_str());
+	ZL_Application::SettingsSet("win3x_chibi_height", std::to_string(SofiWin3xChibiSize.y).c_str());
 
 	for (int group = 0; group < 3; ++group)
 	{
@@ -7549,7 +7564,12 @@ else if (SofiSkinSelection != 3)
 								}
 							}
 							ImGui::Separator();
-							const char* groupNames[3]={SofiIsEnglish() ? "MAIN" : "PRINCIPAL",SofiIsEnglish() ? "GAMES" : "JUEGOS",SofiIsEnglish() ? "INFO" : "INFORMACIÓN"};
+							if (ImGui::MenuItem(SofiIsEnglish() ? "Show Sofi Chibi" : "Mostrar Sofi Chibi"))
+						{
+							SofiWin3xChibiVisible = true;
+							SofiWin3xChibiMinimized = false;
+						}
+						const char* groupNames[3]={SofiIsEnglish() ? "MAIN" : "PRINCIPAL",SofiIsEnglish() ? "GAMES" : "JUEGOS",SofiIsEnglish() ? "INFO" : "INFORMACIÓN"};
 							for(int group=0;group<3;++group)
 								if(ImGui::MenuItem(groupNames[group],nullptr,selectedProgramGroup==group))
 								{
@@ -10259,6 +10279,81 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(3);
 			}
 
+			// Sofi Chibi desktop window. This block is rendered only in the
+			// private Win3x ImGui context and does not affect legacy skins.
+			if (SofiSkinSelection == 3 && SofiWin3xChibiVisible)
+			{
+				if (!SofiWin3xChibiGeometryLoaded)
+				{
+					ZL_String sx = ZL_Application::SettingsGet("win3x_chibi_x");
+					ZL_String sy = ZL_Application::SettingsGet("win3x_chibi_y");
+					ZL_String sw = ZL_Application::SettingsGet("win3x_chibi_width");
+					ZL_String sh = ZL_Application::SettingsGet("win3x_chibi_height");
+					ZL_String visible = ZL_Application::SettingsGet("win3x_chibi_visible");
+					ZL_String minimized = ZL_Application::SettingsGet("win3x_chibi_minimized");
+					if (sx.c_str()[0] && sy.c_str()[0])
+						SofiWin3xChibiPosition = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
+				else
+					SofiWin3xChibiPosition = ImVec2(display.x - 402.0f, display.y - 342.0f);
+					if (sw.c_str()[0] && sh.c_str()[0])
+						SofiWin3xChibiSize = ImVec2((float)atof(sw.c_str()), (float)atof(sh.c_str()));
+					if (visible.c_str()[0]) SofiWin3xChibiVisible = visible.c_str()[0] == '1';
+					if (minimized.c_str()[0]) SofiWin3xChibiMinimized = minimized.c_str()[0] == '1';
+					SofiWin3xChibiGeometryLoaded = true;
+				}
+				if (SofiWin3xChibiVisible)
+				{
+					SofiWin3xChibiSize.x = ImMax(300.0f, ImMin(SofiWin3xChibiSize.x, display.x - 24.0f));
+					SofiWin3xChibiSize.y = ImMax(190.0f, ImMin(SofiWin3xChibiSize.y, display.y - 24.0f));
+					SofiWin3xChibiPosition.x = ImMax(0.0f, ImMin(SofiWin3xChibiPosition.x, display.x - SofiWin3xChibiSize.x));
+					SofiWin3xChibiPosition.y = ImMax(0.0f, ImMin(SofiWin3xChibiPosition.y, display.y - (SofiWin3xChibiMinimized ? 34.0f : SofiWin3xChibiSize.y)));
+					ImGui::SetNextWindowPos(SofiWin3xChibiPosition, ImGuiCond_Always);
+					ImGui::SetNextWindowSize(SofiWin3xChibiMinimized ? ImVec2(SofiWin3xChibiSize.x, 34.0f) : SofiWin3xChibiSize, ImGuiCond_Always);
+					ImGui::SetNextWindowSizeConstraints(ImVec2(300.0f, 190.0f), ImVec2(display.x - 16.0f, display.y - 16.0f));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(5.0f, 5.0f));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+					const ImGuiWindowFlags chibiFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+						ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar;
+					if (ImGui::Begin("##Win3xSofiChibiWindow", NULL, chibiFlags))
+					{
+						const ImVec2 wp = ImGui::GetWindowPos();
+						const ImVec2 ws = ImGui::GetWindowSize();
+						ImDrawList* draw = ImGui::GetWindowDrawList();
+						const ImVec2 titleMin(wp.x, wp.y), titleMax(wp.x + ws.x, wp.y + 27.0f);
+						draw->AddRectFilled(titleMin, titleMax, IM_COL32(0,0,128,255));
+						draw->AddText(ImVec2(wp.x + 9.0f, wp.y + 6.0f), IM_COL32(255,255,255,255), "Sofi Chibi");
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + ws.x - 57.0f, wp.y + 3.0f));
+						if (ImGui::Button("_", ImVec2(23.0f, 21.0f))) SofiWin3xChibiMinimized = true;
+						ImGui::SameLine(0.0f, 3.0f);
+						if (ImGui::Button("x", ImVec2(23.0f, 21.0f))) SofiWin3xChibiVisible = false;
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 7.0f, wp.y + 29.0f));
+						ImGui::InvisibleButton("##Win3xChibiTitleDrag", ImVec2(ImMax(80.0f, ws.x - 72.0f), 1.0f));
+						if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+						{
+							const ImVec2 delta = ImGui::GetIO().MouseDelta;
+						SofiWin3xChibiPosition = ImVec2(wp.x + delta.x, wp.y + delta.y);
+						}
+					if (!SofiWin3xChibiMinimized)
+					{
+						const ImVec2 contentMin(wp.x + 6.0f, wp.y + 31.0f);
+						const ImVec2 contentMax(wp.x + ws.x - 6.0f, wp.y + ws.y - 6.0f);
+						draw->AddRectFilled(contentMin, contentMax, IM_COL32(24,32,56,255));
+						draw->AddRect(contentMin, contentMax, IM_COL32(64,64,96,255));
+						const char* placeholder = SofiIsEnglish() ? "Sofi's little space is being prepared" : "Estamos preparando el pequeño mundo de Sofi";
+						const ImVec2 textSize = ImGui::CalcTextSize(placeholder);
+						draw->AddText(ImVec2(contentMin.x + (contentMax.x-contentMin.x-textSize.x)*0.5f, contentMin.y + 18.0f),
+							IM_COL32(255,255,255,255), placeholder);
+					}
+					SofiWin3xChibiPosition = ImGui::GetWindowPos();
+					if (!SofiWin3xChibiMinimized) SofiWin3xChibiSize = ImGui::GetWindowSize();
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(2);
+				ImGui::PopStyleVar(3);
+			}
 			if (win3xFrameFont) ImGui::PopFont();
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
