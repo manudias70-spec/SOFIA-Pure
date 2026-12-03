@@ -8367,6 +8367,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					else
 						propertiesTabBarOpen = ImGui::BeginTabBar("##SofiGamePropertiesTabs");
+					if (win3xProperties) ImGui::Indent(19.0f); // 0.5 cm: shift Win3x section content only.
 					if (win3xProperties || propertiesTabBarOpen)
 					{
 						if (win3xProperties ? selectedPropertiesSection == 0 : ImGui::BeginTabItem(SofiText("IMAGEN", "IMAGE")))
@@ -8458,6 +8459,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						if (!win3xProperties) ImGui::EndTabBar();
 					}
+					if (win3xProperties) ImGui::Unindent(19.0f);
 					ImGui::Separator();
 					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
 					if (SofiLauncherVideoDraftDirty || SofiLauncherAudioDraftDirty || SofiLauncherCoreDraftDirty) ImGui::TextDisabled(SofiText("CAMBIOS SIN GUARDAR", "UNSAVED CHANGES"));
