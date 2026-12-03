@@ -10354,6 +10354,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleColor(2);
 				ImGui::PopStyleVar(3);
 			}
+			}
 			if (win3xFrameFont) ImGui::PopFont();
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
