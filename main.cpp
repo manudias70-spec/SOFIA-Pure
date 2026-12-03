@@ -7658,7 +7658,11 @@ else if (SofiSkinSelection != 3)
 							SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_GROUP, ImVec2(iconPos.x + (58.0f-labelSize.x)*0.5f, iconPos.y+39.0f), IM_COL32(0,0,0,255), groupNames[group]);
 						}
 						if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
+						{
 							selectedProgramGroup = -1;
+							SofiLauncherSelectedProfileId.clear();
+							SofiLauncherCardSelected = false;
+						}
 
 
 					}
@@ -7714,6 +7718,11 @@ else if (SofiSkinSelection != 3)
 						{
 							const ImVec2 wp = ImGui::GetWindowPos();
 							const ImVec2 ws = ImGui::GetWindowSize();
+							if (group != 1 && ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+							{
+								SofiLauncherSelectedProfileId.clear();
+								SofiLauncherCardSelected = false;
+							}
 							if (!SofiWin3xGroupMaximized[group])
 							{
 								if (wp.x != SofiWin3xGroupRestoredPos[group].x || wp.y != SofiWin3xGroupRestoredPos[group].y)
