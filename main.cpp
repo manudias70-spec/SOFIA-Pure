@@ -280,24 +280,9 @@ static unsigned int SofiWin3xLoadChibiRestFrame(int frame)
 
 static int SofiWin3xChibiRestFrame()
 {
-	// Keep the approved nine-frame sequence intact, but subtly vary the two
-	// neutral holds on each loop so the idle animation does not feel clockwork.
-	static const double fixedDurations[9] = { 0.0, 0.18, 0.20, 0.0, 0.18, 0.24, 0.22, 0.18, 0.24 };
+	static const double durations[9] = { 2.20, 0.18, 0.20, 1.80, 0.18, 0.24, 0.22, 0.18, 0.24 };
 	const double cycle = 5.44;
-	const double now = ImGui::GetTime();
-	const unsigned int loop = (unsigned int)floor(now / cycle);
-	// A tiny integer hash gives each loop a repeatable, non-uniform rhythm.
-	unsigned int hash = loop * 747796405u + 2891336453u;
-	hash = ((hash >> ((hash >> 28) + 4)) ^ hash) * 277803737u;
-	hash = (hash >> 22) ^ hash;
-	const double firstHold = 1.70 + (double)(hash % 101u) / 100.0;
-	const double middleHold = 4.00 - firstHold;
-	double durations[9] = {
-		firstHold, fixedDurations[1], fixedDurations[2], middleHold,
-		fixedDurations[4], fixedDurations[5], fixedDurations[6],
-		fixedDurations[7], fixedDurations[8]
-	};
-	double t = fmod(now, cycle);
+	double t = fmod(ImGui::GetTime(), cycle);
 	for (int i = 0; i < 9; ++i)
 	{
 		if (t < durations[i]) return i;
