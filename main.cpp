@@ -10335,12 +10335,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const ImVec2 contentMin(wp.x + 6.0f, wp.y + 31.0f);
 						const ImVec2 contentMax(wp.x + ws.x - 6.0f, wp.y + ws.y - 6.0f);
-						draw->AddRectFilled(contentMin, contentMax, IM_COL32(24,32,56,255));
+						const unsigned int chibiTexture = SofiLoadBackgroundFileTexture("images/sofi_chibi_residence.jpg", 3);
+						if (chibiTexture)
+							draw->AddImage((ImTextureID)(intptr_t)chibiTexture, contentMin, contentMax);
+						else
+							draw->AddRectFilled(contentMin, contentMax, IM_COL32(24,32,56,255));
 						draw->AddRect(contentMin, contentMax, IM_COL32(64,64,96,255));
-						const char* placeholder = SofiIsEnglish() ? "Sofi's little space is being prepared" : "Estamos preparando el pequeño mundo de Sofi";
-						const ImVec2 textSize = ImGui::CalcTextSize(placeholder);
-						draw->AddText(ImVec2(contentMin.x + (contentMax.x-contentMin.x-textSize.x)*0.5f, contentMin.y + 18.0f),
-							IM_COL32(255,255,255,255), placeholder);
 					}
 					SofiWin3xChibiPosition = ImGui::GetWindowPos();
 					if (!SofiWin3xChibiMinimized) SofiWin3xChibiSize = ImGui::GetWindowSize();
