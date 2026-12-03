@@ -8373,7 +8373,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (win3xProperties ? selectedPropertiesSection == 0 : ImGui::BeginTabItem(SofiText("IMAGEN", "IMAGE")))
 						{
 							if (win3xProperties)
-								ImGui::BeginChild("##SofiGameImageOptions", ImVec2(0.0f, -104.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar | ImGuiWindowFlags_NoBackground);
+								ImGui::BeginChild("##SofiGameImageOptions", ImVec2(0.0f, -104.0f), false, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground);
 							ImGui::TextDisabled(SofiText("IMAGEN DE LA TARJETA  //  153 x 198", "CARD IMAGE  //  153 x 198"));
 							if (ImGui::Button(SofiText("SELECCIONAR IMAGEN", "SELECT IMAGE"), ImVec2(220.0f, 36.0f))) SofiLauncherSelectImage();
 							const unsigned int previewTexture = SofiLauncherEnsureImageTexture();
@@ -8393,7 +8393,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameVideoOptions", ImVec2(0.0f, -104.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0));
+							ImGui::BeginChild("##SofiGameVideoOptions", ImVec2(0.0f, -104.0f), false, (win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* headings[] = { "ADAPTADORES DE VIDEO", "3DFX VOODOO", "PRESENTACIÓN DE IMAGEN" };
 							for (int group = 0; group < 3; ++group)
 							{
@@ -8425,7 +8425,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameAudioOptions",ImVec2(0.0f,-104.0f),false,ImGuiWindowFlags_AlwaysVerticalScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0));
+							ImGui::BeginChild("##SofiGameAudioOptions",ImVec2(0.0f,-104.0f),false,(win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* groups[]={"AUDIO","SOUNDBLASTER","VOLUMEN","AVANZADO"};
 							for(int group=0;group<4;++group){if(group)ImGui::Spacing();ImGui::TextColored(ImVec4(0.25f,0.75f,1.0f,1.0f),SofiTranslate(groups[group]));
 								for(const SofiAudioOptionDef& d:SofiGetAudioOptionDefs())if(d.group==group){std::string& v=SofiLauncherAudioDraft[d.key];int selected=0;for(int i=0;i<d.count;++i)if(v==d.values[i]){selected=i;break;}std::vector<const char*> labels;for(int i=0;i<d.count;++i)labels.push_back(SofiTranslate(d.items[i]));ImGui::SetNextItemWidth(300.0f);if(ImGui::Combo(SofiTranslate(d.label),&selected,labels.data(),d.count)){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}if(!strcmp(d.key,"dosbox_pure_sblaster_type")&&v=="awe32")ImGui::TextDisabled(SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.","Requires awe32.raw beside DOSBoxPure.exe."));}
@@ -8438,7 +8438,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,-104.0f),false,ImGuiWindowFlags_AlwaysVerticalScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0));
+							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,-104.0f),false,(win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* groupNames[]={"HARDWARE","OTROS SO","ESTADÍSTICAS"};
 							for(int group=0;group<3;++group)
 							{
@@ -8465,7 +8465,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (!win3xProperties) ImGui::EndTabBar();
 					}
 					if (win3xProperties) ImGui::Unindent(19.0f);
-					ImGui::Separator();
+					if (!win3xProperties) ImGui::Separator();
 					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
 					if (SofiLauncherVideoDraftDirty || SofiLauncherAudioDraftDirty || SofiLauncherCoreDraftDirty) ImGui::TextDisabled(SofiText("CAMBIOS SIN GUARDAR", "UNSAVED CHANGES"));
 					bool saveProperties = false, resetProperties = false, cancelProperties = false;
