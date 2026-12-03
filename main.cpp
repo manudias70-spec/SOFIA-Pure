@@ -10283,6 +10283,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// private Win3x ImGui context and does not affect legacy skins.
 			if (SofiSkinSelection == 3)
 			{
+				const ImVec2 chibiDisplay = ImGui::GetIO().DisplaySize;
 				if (!SofiWin3xChibiGeometryLoaded)
 				{
 					ZL_String sx = ZL_Application::SettingsGet("win3x_chibi_x");
@@ -10294,7 +10295,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (sx.c_str()[0] && sy.c_str()[0])
 						SofiWin3xChibiPosition = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
 				else
-					SofiWin3xChibiPosition = ImVec2(display.x - 402.0f, display.y - 342.0f);
+					SofiWin3xChibiPosition = ImVec2(chibiDisplay.x - 402.0f, chibiDisplay.y - 342.0f);
 					if (sw.c_str()[0] && sh.c_str()[0])
 						SofiWin3xChibiSize = ImVec2((float)atof(sw.c_str()), (float)atof(sh.c_str()));
 					if (visible.c_str()[0]) SofiWin3xChibiVisible = visible.c_str()[0] == '1';
@@ -10303,13 +10304,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				}
 				if (SofiWin3xChibiVisible)
 				{
-					SofiWin3xChibiSize.x = ImMax(300.0f, ImMin(SofiWin3xChibiSize.x, display.x - 24.0f));
-					SofiWin3xChibiSize.y = ImMax(190.0f, ImMin(SofiWin3xChibiSize.y, display.y - 24.0f));
-					SofiWin3xChibiPosition.x = ImMax(0.0f, ImMin(SofiWin3xChibiPosition.x, display.x - SofiWin3xChibiSize.x));
-					SofiWin3xChibiPosition.y = ImMax(0.0f, ImMin(SofiWin3xChibiPosition.y, display.y - (SofiWin3xChibiMinimized ? 34.0f : SofiWin3xChibiSize.y)));
+					SofiWin3xChibiSize.x = ImMax(300.0f, ImMin(SofiWin3xChibiSize.x, chibiDisplay.x - 24.0f));
+					SofiWin3xChibiSize.y = ImMax(190.0f, ImMin(SofiWin3xChibiSize.y, chibiDisplay.y - 24.0f));
+					SofiWin3xChibiPosition.x = ImMax(0.0f, ImMin(SofiWin3xChibiPosition.x, chibiDisplay.x - SofiWin3xChibiSize.x));
+					SofiWin3xChibiPosition.y = ImMax(0.0f, ImMin(SofiWin3xChibiPosition.y, chibiDisplay.y - (SofiWin3xChibiMinimized ? 34.0f : SofiWin3xChibiSize.y)));
 					ImGui::SetNextWindowPos(SofiWin3xChibiPosition, ImGuiCond_Always);
 					ImGui::SetNextWindowSize(SofiWin3xChibiMinimized ? ImVec2(SofiWin3xChibiSize.x, 34.0f) : SofiWin3xChibiSize, ImGuiCond_Always);
-					ImGui::SetNextWindowSizeConstraints(ImVec2(300.0f, 190.0f), ImVec2(display.x - 16.0f, display.y - 16.0f));
+					ImGui::SetNextWindowSizeConstraints(ImVec2(300.0f, 190.0f), ImVec2(chibiDisplay.x - 16.0f, chibiDisplay.y - 16.0f));
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(5.0f, 5.0f));
