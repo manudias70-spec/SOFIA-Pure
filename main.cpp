@@ -10281,7 +10281,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// Sofi Chibi desktop window. This block is rendered only in the
 			// private Win3x ImGui context and does not affect legacy skins.
-			if (SofiSkinSelection == 3 && SofiWin3xChibiVisible)
+			if (SofiSkinSelection == 3)
 			{
 				if (!SofiWin3xChibiGeometryLoaded)
 				{
@@ -10326,7 +10326,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						draw->AddRectFilled(titleMin, titleMax, IM_COL32(0,0,128,255));
 						draw->AddText(ImVec2(wp.x + 9.0f, wp.y + 6.0f), IM_COL32(255,255,255,255), "Sofi Chibi");
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + ws.x - 57.0f, wp.y + 3.0f));
-						if (ImGui::Button("_", ImVec2(23.0f, 21.0f))) SofiWin3xChibiMinimized = true;
+						if (ImGui::Button(SofiWin3xChibiMinimized ? "+" : "_", ImVec2(23.0f, 21.0f))) SofiWin3xChibiMinimized = !SofiWin3xChibiMinimized;
 						ImGui::SameLine(0.0f, 3.0f);
 						if (ImGui::Button("x", ImVec2(23.0f, 21.0f))) SofiWin3xChibiVisible = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 7.0f, wp.y + 29.0f));
