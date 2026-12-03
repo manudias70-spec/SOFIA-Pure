@@ -7864,7 +7864,7 @@ else if (SofiSkinSelection != 3)
 								ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
 								ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 1.0f));
 								ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 3.0f));
-				ImGui::PushStyleVar(ImGuiStyleVar_DisabledAlpha, 0.20f);
+				ImGui::PushStyleVar(ImGuiStyleVar_DisabledAlpha, 0.35f);
 								ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
 								ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
 								ImGui::PushStyleColor(ImGuiCol_BorderShadow, IM_COL32(64,64,64,180));
