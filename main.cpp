@@ -8516,7 +8516,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						};
 						saveProperties = drawWin3xButton("##Win3xSaveProperties", SofiText("GUARDAR", "SAVE"));
 						ImGui::SameLine(0.0f, 8.0f);
-						resetProperties = drawWin3xButton("##Win3xResetProperties", SofiText("RESTABLECER", "RESET"));
+						resetProperties = drawWin3xButton("##Win3xResetProperties", SofiText("RESTAURAR", "RESET"));
 						ImGui::SameLine(0.0f, 8.0f);
 						cancelProperties = drawWin3xButton("##Win3xCancelProperties", SofiText("CANCELAR", "CANCEL"));
 					}
