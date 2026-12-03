@@ -10323,20 +10323,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 wp = ImGui::GetWindowPos();
 						const ImVec2 ws = ImGui::GetWindowSize();
 						ImDrawList* draw = ImGui::GetWindowDrawList();
-						const ImVec2 titleMin(wp.x, wp.y), titleMax(wp.x + ws.x, wp.y + 27.0f);
-						draw->AddRectFilled(titleMin, titleMax, IM_COL32(0,0,128,255));
-						draw->AddText(ImVec2(wp.x + 9.0f, wp.y + 6.0f), IM_COL32(255,255,255,255), "Sofi Chibi");
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + ws.x - 57.0f, wp.y + 3.0f));
-						if (ImGui::Button(SofiWin3xChibiMinimized ? "+" : "_", ImVec2(23.0f, 21.0f))) SofiWin3xChibiMinimized = !SofiWin3xChibiMinimized;
-						ImGui::SameLine(0.0f, 3.0f);
-						if (ImGui::Button("x", ImVec2(23.0f, 21.0f))) SofiWin3xChibiVisible = false;
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + 7.0f, wp.y + 29.0f));
-						ImGui::InvisibleButton("##Win3xChibiTitleDrag", ImVec2(ImMax(80.0f, ws.x - 72.0f), 1.0f));
-						if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-						{
-							const ImVec2 delta = ImGui::GetIO().MouseDelta;
-						SofiWin3xChibiPosition = ImVec2(wp.x + delta.x, wp.y + delta.y);
-						}
+						bool minimizeRequested = false;
+						bool maximizeRequested = false;
+						bool closeRequested = false;
+						// Reuse the exact Win3x window chrome used by Video in Main.
+						SofiWin3xDrawWindowChrome("SOFI CHIBI", "SofiWin3xChibi", false,
+							minimizeRequested, maximizeRequested, closeRequested, true, false);
+						if (minimizeRequested) SofiWin3xChibiMinimized = true;
+						if (closeRequested) SofiWin3xChibiVisible = false;
 					if (!SofiWin3xChibiMinimized)
 					{
 						const ImVec2 contentMin(wp.x + 6.0f, wp.y + 31.0f);
