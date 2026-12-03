@@ -8463,10 +8463,65 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Separator();
 					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
 					if (SofiLauncherVideoDraftDirty || SofiLauncherAudioDraftDirty || SofiLauncherCoreDraftDirty) ImGui::TextDisabled(SofiText("CAMBIOS SIN GUARDAR", "UNSAVED CHANGES"));
+					bool saveProperties = false, resetProperties = false, cancelProperties = false;
 					const float footerButtonsWidth = 140.0f * 3.0f + ImGui::GetStyle().ItemSpacing.x * 2.0f;
-					ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ImGui::GetStyle().WindowPadding.y - 36.0f);
-					ImGui::SetCursorPosX(ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x - footerButtonsWidth);
-					if (ImGui::Button(SofiText("GUARDAR", "SAVE"), ImVec2(140.0f, 36.0f)))
+					if (win3xProperties)
+					{
+						const float footerRightMargin = 24.0f, footerBottomMargin = 22.0f;
+						ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ImGui::GetStyle().WindowPadding.y - 36.0f - footerBottomMargin);
+						ImGui::SetCursorPosX(ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x - footerRightMargin - footerButtonsWidth);
+						auto drawWin3xButton = [&](const char* id, const char* label) -> bool
+						{
+							const ImVec2 buttonSize(140.0f, 36.0f);
+							const ImVec2 buttonPos = ImGui::GetCursorScreenPos();
+							const bool pressed = ImGui::InvisibleButton(id, buttonSize);
+							const bool hovered = ImGui::IsItemHovered();
+							const bool active = ImGui::IsItemActive();
+							ImDrawList* draw = ImGui::GetWindowDrawList();
+							const ImU32 face = IM_COL32(192, 192, 192, 255);
+							const ImU32 light = IM_COL32(255, 255, 255, 255);
+							const ImU32 dark = IM_COL32(64, 64, 64, 255);
+							const ImU32 shadow = IM_COL32(128, 128, 128, 255);
+							draw->AddRectFilled(buttonPos, ImVec2(buttonPos.x + buttonSize.x, buttonPos.y + buttonSize.y), face);
+							if (active)
+							{
+								draw->AddLine(ImVec2(buttonPos.x, buttonPos.y), ImVec2(buttonPos.x + buttonSize.x - 1.0f, buttonPos.y), dark);
+								draw->AddLine(ImVec2(buttonPos.x, buttonPos.y), ImVec2(buttonPos.x, buttonPos.y + buttonSize.y - 1.0f), dark);
+								draw->AddLine(ImVec2(buttonPos.x + 1.0f, buttonPos.y + buttonSize.y - 1.0f), ImVec2(buttonPos.x + buttonSize.x - 1.0f, buttonPos.y + buttonSize.y - 1.0f), light);
+								draw->AddLine(ImVec2(buttonPos.x + buttonSize.x - 1.0f, buttonPos.y + 1.0f), ImVec2(buttonPos.x + buttonSize.x - 1.0f, buttonPos.y + buttonSize.y - 1.0f), light);
+							}
+							else
+							{
+								draw->AddLine(ImVec2(buttonPos.x, buttonPos.y), ImVec2(buttonPos.x + buttonSize.x - 1.0f, buttonPos.y), light);
+								draw->AddLine(ImVec2(buttonPos.x, buttonPos.y), ImVec2(buttonPos.x, buttonPos.y + buttonSize.y - 1.0f), light);
+								draw->AddLine(ImVec2(buttonPos.x + 1.0f, buttonPos.y + buttonSize.y - 1.0f), ImVec2(buttonPos.x + buttonSize.x - 1.0f, buttonPos.y + buttonSize.y - 1.0f), dark);
+								draw->AddLine(ImVec2(buttonPos.x + buttonSize.x - 1.0f, buttonPos.y + 1.0f), ImVec2(buttonPos.x + buttonSize.x - 1.0f, buttonPos.y + buttonSize.y - 1.0f), dark);
+								draw->AddLine(ImVec2(buttonPos.x + 1.0f, buttonPos.y + 1.0f), ImVec2(buttonPos.x + buttonSize.x - 2.0f, buttonPos.y + 1.0f), shadow);
+								draw->AddLine(ImVec2(buttonPos.x + 1.0f, buttonPos.y + 1.0f), ImVec2(buttonPos.x + 1.0f, buttonPos.y + buttonSize.y - 2.0f), shadow);
+							}
+							const ImVec2 textSize = ImGui::CalcTextSize(label);
+							const ImVec2 textPos(buttonPos.x + (buttonSize.x - textSize.x) * 0.5f + (active ? 1.0f : 0.0f),
+								buttonPos.y + (buttonSize.y - textSize.y) * 0.5f + (active ? 1.0f : 0.0f));
+							draw->AddText(textPos, hovered ? IM_COL32(0, 0, 0, 255) : IM_COL32(0, 0, 0, 255), label);
+							return pressed;
+						};
+						saveProperties = drawWin3xButton("##Win3xSaveProperties", SofiText("GUARDAR", "SAVE"));
+						ImGui::SameLine();
+						resetProperties = drawWin3xButton("##Win3xResetProperties", SofiText("RESTABLECER", "RESET"));
+						ImGui::SameLine();
+						cancelProperties = drawWin3xButton("##Win3xCancelProperties", SofiText("CANCELAR", "CANCEL"));
+					}
+					else
+					{
+						ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ImGui::GetStyle().WindowPadding.y - 36.0f);
+						ImGui::SetCursorPosX(ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x - footerButtonsWidth);
+						saveProperties = ImGui::Button(SofiText("GUARDAR", "SAVE"), ImVec2(140.0f, 36.0f));
+						ImGui::SameLine();
+						resetProperties = ImGui::Button(SofiText("RESTABLECER", "RESET"), ImVec2(140.0f, 36.0f));
+						ImGui::SameLine();
+						cancelProperties = ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(140.0f, 36.0f));
+					}
+					if (saveProperties)
 					{
 						const std::string filterValue = SofiLauncherVideoDraft["interface_crtfilter"];
 						const int filter = filterValue == "false" ? 0 : atoi(filterValue.c_str());
@@ -8481,10 +8536,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						else SofiLauncherProfileStatus = "No se pudo guardar el perfil del juego.";
 					}
-					ImGui::SameLine();
-					if (ImGui::Button(SofiText("RESTABLECER", "RESET"), ImVec2(140.0f, 36.0f))) SofiLauncherResetPropertiesDraftsToDefaults();
-					ImGui::SameLine();
-					if (ImGui::Button(SofiText("CANCELAR", "CANCEL"), ImVec2(140.0f, 36.0f)))
+					if (resetProperties) SofiLauncherResetPropertiesDraftsToDefaults();
+					if (cancelProperties)
 					{
 						SofiLauncherDiscardPropertiesDrafts();
 						SofiLauncherPropertiesOpen = false;
