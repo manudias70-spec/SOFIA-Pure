@@ -237,6 +237,8 @@ static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
 static bool SofiWin3xIconsPanelOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
+static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin);
+
 static unsigned int SofiWin3xLoadChibiResidenceTexture()
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
