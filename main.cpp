@@ -237,6 +237,37 @@ static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
 static bool SofiWin3xIconsPanelOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
+static unsigned int SofiWin3xLoadChibiResidenceTexture()
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	wchar_t exe[MAX_PATH] = {};
+	DWORD length = GetModuleFileNameW(NULL, exe, MAX_PATH);
+	if (length && length < MAX_PATH)
+	{
+		std::wstring path(exe, length);
+		const size_t slash = path.find_last_of(L"\\/");
+		if (slash != std::wstring::npos)
+		{
+			path.resize(slash + 1);
+			path.append(L"SOFI CHIBI\\sofi_chibi_residence.jpg");
+			int utf8Length = WideCharToMultiByte(CP_UTF8, 0, path.c_str(), -1, NULL, 0, NULL, NULL);
+			if (utf8Length > 1)
+			{
+				std::vector<char> utf8((size_t)utf8Length);
+				if (WideCharToMultiByte(CP_UTF8, 0, path.c_str(), -1, utf8.data(), utf8Length, NULL, NULL))
+				{
+					unsigned int texture = SofiLoadBackgroundFileTexture(std::string(utf8.data()), 3);
+					if (texture) return texture;
+				}
+			}
+		}
+	}
+	return SofiLoadBackgroundFileTexture("SOFI CHIBI/sofi_chibi_residence.jpg", 3);
+#else
+	return 0;
+#endif
+}
+
 static unsigned int SofiWin3xLoadCustomIconTexture(int icon);
 static bool SofiWin3xSelectCustomIcon(int icon);
 static int SofiWin3xThemePendingSkin = 0;
@@ -10335,7 +10366,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const ImVec2 contentMin(wp.x + 6.0f, wp.y + 31.0f);
 						const ImVec2 contentMax(wp.x + ws.x - 6.0f, wp.y + ws.y - 6.0f);
-						const unsigned int chibiTexture = SofiLoadBackgroundFileTexture("images/sofi_chibi_residence.jpg", 3);
+						const unsigned int chibiTexture = SofiWin3xLoadChibiResidenceTexture();
 						if (chibiTexture)
 							draw->AddImage((ImTextureID)(intptr_t)chibiTexture, contentMin, contentMax);
 						else
