@@ -8485,7 +8485,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (win3xProperties)
 					{
 						const float footerRightMargin = 24.0f, footerBottomMargin = 22.0f;
-						ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ImGui::GetStyle().WindowPadding.y - 36.0f - footerBottomMargin);
+						ImGui::SetCursorPosY(ImGui::GetWindowHeight() - 34.0f);
 						ImGui::SetCursorPosX(ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x - footerRightMargin - footerButtonsWidth);
 						auto drawWin3xButton = [&](const char* id, const char* label) -> bool
 						{
