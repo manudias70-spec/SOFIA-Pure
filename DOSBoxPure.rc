@@ -1,8 +1,7 @@
 #include <windows.h>
 #include <dosbox_pure_ver.h>
 LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
-ZL ICON "DOSBoxPure.ico"
-201 RCDATA "README.md"
+ZL ICON "DOSBoxPure.ico"\r\n201 RCDATA "README.md"
 1 VERSIONINFO
 	FILEVERSION     1,0,0,0
 	PRODUCTVERSION  1,0,0,0
