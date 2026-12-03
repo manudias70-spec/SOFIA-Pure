@@ -115,6 +115,27 @@ jobs:
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=x64
     - run: |
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
+        # Prepare the approved SOFI CHIBI idle frames for the Win3x runtime.
+        Expand-Archive -LiteralPath "main/SOFI CHIBI/SOFI_CHIBI_REPOSO_recursos.zip" -DestinationPath "main/SOFI CHIBI" -Force
+        Add-Type -AssemblyName System.Drawing
+        $chibiDir = "main/SOFI CHIBI/SOFI_CHIBI_REPOSO"
+        $jpegEncoder = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" } | Select-Object -First 1
+        if (-not $jpegEncoder) { throw "JPEG encoder is unavailable for SOFI CHIBI" }
+        foreach ($frame in 1..9) {
+          $png = Join-Path $chibiDir ("frame_{0:D2}.png" -f $frame)
+          $jpg = Join-Path $chibiDir ("frame_{0:D2}.jpg" -f $frame)
+          if (-not (Test-Path $png)) { throw "SOFI CHIBI frame is missing: $png" }
+          $image = [System.Drawing.Image]::FromFile($png)
+          $params = [System.Drawing.Imaging.EncoderParameters]::new(1)
+          try {
+            $params.Param[0] = [System.Drawing.Imaging.EncoderParameter]::new([System.Drawing.Imaging.Encoder]::Quality, [long]92)
+            $image.Save($jpg, $jpegEncoder, $params)
+          } finally {
+            $params.Dispose()
+            $image.Dispose()
+          }
+          if (-not (Test-Path $jpg)) { throw "SOFI CHIBI JPEG conversion failed: $jpg" }
+        }
         Copy-Item -LiteralPath "main/Release-vs2026x64/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
@@ -224,6 +245,27 @@ jobs:
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=Win32
     - run: |
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
+        # Prepare the approved SOFI CHIBI idle frames for the Win3x runtime.
+        Expand-Archive -LiteralPath "main/SOFI CHIBI/SOFI_CHIBI_REPOSO_recursos.zip" -DestinationPath "main/SOFI CHIBI" -Force
+        Add-Type -AssemblyName System.Drawing
+        $chibiDir = "main/SOFI CHIBI/SOFI_CHIBI_REPOSO"
+        $jpegEncoder = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" } | Select-Object -First 1
+        if (-not $jpegEncoder) { throw "JPEG encoder is unavailable for SOFI CHIBI" }
+        foreach ($frame in 1..9) {
+          $png = Join-Path $chibiDir ("frame_{0:D2}.png" -f $frame)
+          $jpg = Join-Path $chibiDir ("frame_{0:D2}.jpg" -f $frame)
+          if (-not (Test-Path $png)) { throw "SOFI CHIBI frame is missing: $png" }
+          $image = [System.Drawing.Image]::FromFile($png)
+          $params = [System.Drawing.Imaging.EncoderParameters]::new(1)
+          try {
+            $params.Param[0] = [System.Drawing.Imaging.EncoderParameter]::new([System.Drawing.Imaging.Encoder]::Quality, [long]92)
+            $image.Save($jpg, $jpegEncoder, $params)
+          } finally {
+            $params.Dispose()
+            $image.Dispose()
+          }
+          if (-not (Test-Path $jpg)) { throw "SOFI CHIBI JPEG conversion failed: $jpg" }
+        }
         Copy-Item -LiteralPath "main/Release-vs2026/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
