@@ -7872,7 +7872,7 @@ else if (SofiSkinSelection != 3)
 								ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,128,255));
 								ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
 								ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
-				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(215,215,215,255));
+				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(242,242,242,255));
 								ImGui::SetNextWindowPos(ImVec2(gamesFileMin.x, gamesFileMax.y), ImGuiCond_Always);
 								if (ImGui::BeginPopup("##Win3xGamesFilePopup"))
 								{
