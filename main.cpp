@@ -239,58 +239,6 @@ static bool SofiWin3xIconsPanelOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin);
 
-static unsigned int SofiWin3xLoadChibiRestFrame(int frame)
-{
-#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-	static const wchar_t* frameFiles[9] = {
-		L"frame_01.jpg", L"frame_02.jpg", L"frame_03.jpg",
-		L"frame_04.jpg", L"frame_05.jpg", L"frame_06.jpg",
-		L"frame_07.jpg", L"frame_08.jpg", L"frame_09.jpg"
-	};
-	if (frame < 0 || frame >= 9) frame = 0;
-	wchar_t exe[MAX_PATH] = {};
-	DWORD length = GetModuleFileNameW(NULL, exe, MAX_PATH);
-	if (length && length < MAX_PATH)
-	{
-		std::wstring path(exe, length);
-		const size_t slash = path.find_last_of(L"\\/");
-		if (slash != std::wstring::npos)
-		{
-			path.resize(slash + 1);
-			path.append(L"SOFI CHIBI\\SOFI_CHIBI_REPOSO\\");
-			path.append(frameFiles[frame]);
-			int utf8Length = WideCharToMultiByte(CP_UTF8, 0, path.c_str(), -1, NULL, 0, NULL, NULL);
-			if (utf8Length > 1)
-			{
-				std::vector<char> utf8((size_t)utf8Length);
-				if (WideCharToMultiByte(CP_UTF8, 0, path.c_str(), -1, utf8.data(), utf8Length, NULL, NULL))
-				{
-					unsigned int texture = SofiLoadBackgroundFileTexture(std::string(utf8.data()), 3);
-					if (texture) return texture;
-				}
-			}
-		}
-	}
-	return 0;
-#else
-	(void)frame;
-	return 0;
-#endif
-}
-
-static int SofiWin3xChibiRestFrame()
-{
-	static const double durations[9] = { 2.20, 0.18, 0.20, 1.80, 0.18, 0.24, 0.22, 0.18, 0.24 };
-	const double cycle = 5.44;
-	double t = fmod(ImGui::GetTime(), cycle);
-	for (int i = 0; i < 9; ++i)
-	{
-		if (t < durations[i]) return i;
-		t -= durations[i];
-	}
-	return 0;
-}
-
 static unsigned int SofiWin3xLoadCustomIconTexture(int icon);
 static bool SofiWin3xSelectCustomIcon(int icon);
 static int SofiWin3xThemePendingSkin = 0;
@@ -10389,11 +10337,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const ImVec2 contentMin(wp.x + 6.0f, wp.y + 31.0f);
 						const ImVec2 contentMax(wp.x + ws.x - 6.0f, wp.y + ws.y - 6.0f);
-						const unsigned int chibiTexture = SofiWin3xLoadChibiRestFrame(SofiWin3xChibiRestFrame());
-						if (chibiTexture)
-							draw->AddImage((ImTextureID)(intptr_t)chibiTexture, contentMin, contentMax);
-						else
-							draw->AddRectFilled(contentMin, contentMax, IM_COL32(24,32,56,255));
+						// Clean playback area: the legacy nine-JPG idle animation has been removed.
+						draw->AddRectFilled(contentMin, contentMax, IM_COL32(8,12,24,255));
 						draw->AddRect(contentMin, contentMax, IM_COL32(64,64,96,255));
 					}
 					SofiWin3xChibiPosition = ImGui::GetWindowPos();
