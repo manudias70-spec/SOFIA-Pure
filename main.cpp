@@ -1380,7 +1380,9 @@ static void SofiWin3xChibiMaintainPlayback()
 			{
 				directory.resize(slash);
 				directory += L"\\Video";
-				SofiWin3xChibiPlayer.OpenFirstVideoInDirectory(directory);
+				// Keep media portable: resolve Video beside the executable, never from the process working directory.
+				if (CreateDirectoryW(directory.c_str(), NULL) || GetLastError() == ERROR_ALREADY_EXISTS)
+					SofiWin3xChibiPlayer.OpenFirstVideoInDirectory(directory);
 			}
 		}
 	}
