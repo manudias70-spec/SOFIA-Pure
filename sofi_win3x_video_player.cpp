@@ -701,7 +701,16 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
 
         ready.store(false, std::memory_order_release);
         DestroyAudio();
+
+        // Release every Media Foundation interface before MFShutdown and COM teardown.
         reader.Reset();
+        decodedAudioType.Reset();
+        nativeAudioType.Reset();
+        decodedVideoType.Reset();
+        videoOutputType.Reset();
+        nativeVideoType.Reset();
+        sourceReader.Reset();
+        attributes.Reset();
 
         if (SUCCEEDED(hr) && failed.load(std::memory_order_acquire))
             hr = E_FAIL;
