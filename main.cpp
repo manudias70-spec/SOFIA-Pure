@@ -41,6 +41,7 @@
 #include <cstring>
 #include <cstdio>
 #include <vector>
+#include "sofi_win3x_video_player.h"
 
 #include <libretro-common/include/libretro.h>
 #include <include/cross.h>
@@ -310,6 +311,12 @@ static bool SofiWin3xChibiMinimized = false;
 static bool SofiWin3xChibiGeometryLoaded = false;
 static ImVec2 SofiWin3xChibiPosition(-1.0f, -1.0f);
 static ImVec2 SofiWin3xChibiSize(380.0f, 310.0f);
+static SofiWin3xVideoPlayer SofiWin3xChibiPlayer;
+static unsigned int SofiWin3xChibiTexture = 0;
+static int SofiWin3xChibiTextureWidth = 0;
+static int SofiWin3xChibiTextureHeight = 0;
+static float SofiWin3xChibiVolume = 0.70f;
+static DWORD SofiWin3xChibiNextVideoScan = 0;
 
 #define SofiWin3xGroupOpen (SofiWin3xSession.groupOpen)
 #define SofiWin3xGroupMinimized (SofiWin3xSession.groupMinimized)
@@ -1283,6 +1290,110 @@ static unsigned int SofiNeonBlueTexture = 0;
 static bool SofiNeonBlueTextureAttempted = false;
 extern "C" { void* SDL_GL_GetProcAddress(const char *proc); }
 
+static void SofiWin3xChibiReleaseTexture()
+{
+	if (!SofiWin3xChibiTexture) return;
+	typedef void (APIENTRY *DeleteFn)(int, const unsigned int*);
+	DeleteFn remove = (DeleteFn)SDL_GL_GetProcAddress("glDeleteTextures");
+	if (remove) remove(1, &SofiWin3xChibiTexture);
+	SofiWin3xChibiTexture = 0;
+	SofiWin3xChibiTextureWidth = 0;
+	SofiWin3xChibiTextureHeight = 0;
+}
+
+static bool SofiWin3xChibiUploadFrame(const SofiWin3xVideoFrame& frame)
+{
+	if (frame.width <= 0 || frame.height <= 0 ||
+		frame.rgba.size() != (size_t)frame.width * (size_t)frame.height * 4)
+		return false;
+
+	typedef void (APIENTRY *GenFn)(int, unsigned int*);
+	typedef void (APIENTRY *BindFn)(unsigned int, unsigned int);
+	typedef void (APIENTRY *ParamFn)(unsigned int, unsigned int, int);
+	typedef void (APIENTRY *ImageFn)(unsigned int, int, int, int, int, int, unsigned int, unsigned int, const void*);
+	typedef void (APIENTRY *SubImageFn)(unsigned int, int, int, int, int, int, unsigned int, unsigned int, const void*);
+	typedef void (APIENTRY *PixelStoreFn)(unsigned int, int);
+	GenFn gen = (GenFn)SDL_GL_GetProcAddress("glGenTextures");
+	BindFn bind = (BindFn)SDL_GL_GetProcAddress("glBindTexture");
+	ParamFn param = (ParamFn)SDL_GL_GetProcAddress("glTexParameteri");
+	ImageFn image = (ImageFn)SDL_GL_GetProcAddress("glTexImage2D");
+	SubImageFn subImage = (SubImageFn)SDL_GL_GetProcAddress("glTexSubImage2D");
+	PixelStoreFn pixelStore = (PixelStoreFn)SDL_GL_GetProcAddress("glPixelStorei");
+	if (!gen || !bind || !param || !image || !subImage || !pixelStore) return false;
+
+	if (!SofiWin3xChibiTexture)
+	{
+		gen(1, &SofiWin3xChibiTexture);
+		if (!SofiWin3xChibiTexture) return false;
+		bind(0x0DE1, SofiWin3xChibiTexture);
+		param(0x0DE1, 0x2801, 0x2601);
+		param(0x0DE1, 0x2800, 0x2601);
+		param(0x0DE1, 0x2802, 0x812F);
+		param(0x0DE1, 0x2803, 0x812F);
+	}
+
+	bind(0x0DE1, SofiWin3xChibiTexture);
+	pixelStore(0x0CF5, 1);
+	if (SofiWin3xChibiTextureWidth != frame.width || SofiWin3xChibiTextureHeight != frame.height)
+	{
+		image(0x0DE1, 0, 0x1908, frame.width, frame.height, 0, 0x1908, 0x1401, frame.rgba.data());
+		SofiWin3xChibiTextureWidth = frame.width;
+		SofiWin3xChibiTextureHeight = frame.height;
+	}
+	else
+	{
+		subImage(0x0DE1, 0, 0, 0, frame.width, frame.height, 0x1908, 0x1401, frame.rgba.data());
+	}
+	pixelStore(0x0CF5, 4);
+	bind(0x0DE1, 0);
+	return true;
+}
+
+static void SofiWin3xChibiStopPlayback()
+{
+	SofiWin3xChibiPlayer.Close();
+	SofiWin3xChibiReleaseTexture();
+	SofiWin3xChibiNextVideoScan = 0;
+}
+
+static void SofiWin3xChibiMaintainPlayback()
+{
+#if defined(_WIN32)
+	if (SofiSkinSelection != 3 || !SofiWin3xChibiVisible || SofiWin3xChibiMinimized)
+	{
+		if (SofiWin3xChibiPlayer.IsWorkerActive() || SofiWin3xChibiTexture)
+			SofiWin3xChibiStopPlayback();
+		return;
+	}
+
+	const DWORD now = GetTickCount();
+	if (!SofiWin3xChibiPlayer.IsWorkerActive() && (LONG)(now - SofiWin3xChibiNextVideoScan) >= 0)
+	{
+		SofiWin3xChibiNextVideoScan = now + 2500;
+		wchar_t executablePath[MAX_PATH] = {};
+		const DWORD length = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+		if (length > 0 && length < MAX_PATH)
+		{
+			std::wstring directory(executablePath, length);
+			const size_t slash = directory.find_last_of(L"\\/");
+			if (slash != std::wstring::npos)
+			{
+				directory.resize(slash);
+				directory += L"\\Video";
+				SofiWin3xChibiPlayer.OpenFirstVideoInDirectory(directory);
+			}
+		}
+	}
+
+	if (SofiWin3xChibiPlayer.IsReady())
+	{
+		SofiWin3xVideoFrame frame;
+		if (SofiWin3xChibiPlayer.TakeDueFrame(SofiWin3xChibiPlayer.GetPlaybackTimeSeconds(), frame))
+			SofiWin3xChibiUploadFrame(frame);
+	}
+#endif
+}
+
 static unsigned int SofiLoadNeonBlueTexture()
 {
 	if (SofiNeonBlueTexture) return SofiNeonBlueTexture;
@@ -1579,6 +1690,7 @@ static void SofiApplyPendingSkinSelection()
 	SofiPendingSkinSelection = -1;
 	if (nextSkin == SofiSkinSelection) return;
 
+	if (SofiSkinSelection == 3) SofiWin3xChibiStopPlayback();
 	SofiCloseSkinWindows();
 	SofiSaveBackgroundForSkin(SofiSkinSelection);
 	SofiSkinSelection = nextSkin;
@@ -10331,15 +10443,39 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						// Reuse the exact Win3x window chrome used by Video in Main.
 						SofiWin3xDrawWindowChrome("SOFI CHIBI", "SofiWin3xChibi", false,
 							minimizeRequested, maximizeRequested, closeRequested, true, false);
-						if (minimizeRequested) SofiWin3xChibiMinimized = true;
-						if (closeRequested) SofiWin3xChibiVisible = false;
-					if (!SofiWin3xChibiMinimized)
+						if (minimizeRequested)
+						{
+							SofiWin3xChibiMinimized = true;
+							SofiWin3xChibiStopPlayback();
+						}
+						if (closeRequested)
+						{
+							SofiWin3xChibiVisible = false;
+							SofiWin3xChibiStopPlayback();
+						}
+					if (!SofiWin3xChibiMinimized && SofiWin3xChibiVisible)
 					{
+						SofiWin3xChibiMaintainPlayback();
 						const ImVec2 contentMin(wp.x + 6.0f, wp.y + 31.0f);
 						const ImVec2 contentMax(wp.x + ws.x - 6.0f, wp.y + ws.y - 6.0f);
-						// Clean playback area: the legacy nine-JPG idle animation has been removed.
 						draw->AddRectFilled(contentMin, contentMax, IM_COL32(8,12,24,255));
+						if (SofiWin3xChibiTexture)
+							draw->AddImage((ImTextureID)(intptr_t)SofiWin3xChibiTexture, contentMin, contentMax);
 						draw->AddRect(contentMin, contentMax, IM_COL32(64,64,96,255));
+
+						const ImVec2 volumePos(contentMax.x - 124.0f, contentMax.y - 24.0f);
+						draw->AddText(ImVec2(volumePos.x - 34.0f, volumePos.y + 3.0f),
+							IM_COL32(255,255,255,230), "VOL");
+						ImGui::SetCursorScreenPos(volumePos);
+						ImGui::SetNextItemWidth(116.0f);
+						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(20,20,20,210));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(45,45,45,230));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(55,55,55,240));
+						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(192,192,192,255));
+						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(255,255,255,255));
+						if (ImGui::SliderFloat("##SofiChibiVolume", &SofiWin3xChibiVolume, 0.0f, 1.0f, "%.0f%%"))
+							SofiWin3xChibiPlayer.SetVolume(SofiWin3xChibiVolume);
+						ImGui::PopStyleColor(5);
 					}
 					SofiWin3xChibiPosition = ImGui::GetWindowPos();
 					if (!SofiWin3xChibiMinimized) SofiWin3xChibiSize = ImGui::GetWindowSize();
@@ -10366,6 +10502,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 	virtual void OnQuit()
 	{
+		SofiWin3xChibiStopPlayback();
 		if (ImGuiReady)
 		{
 			// Persist skin-specific state and each context's independent ImGui layout.
