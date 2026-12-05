@@ -600,11 +600,26 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
 
         bool videoEnded = false;
         bool audioEnded = !hasAudio;
+        bool audioStreamEnded = !hasAudio;
 
         while (SUCCEEDED(hr) && !stopRequested.load(std::memory_order_acquire) &&
             !failed.load(std::memory_order_acquire))
         {
             CollectFinishedAudio();
+
+            // If the audio stream ends before video, keep the video clock moving
+            // after XAudio2 has consumed its final submitted buffer.
+            if (audioStreamEnded && !videoEnded &&
+                pendingAudio.load(std::memory_order_acquire) == 0 &&
+                audioClockReady.load(std::memory_order_acquire))
+            {
+                const double handoffTime = GetPlaybackTimeSeconds();
+                audioClockReady.store(false, std::memory_order_release);
+                std::lock_guard<std::mutex> lock(frameMutex);
+                wallClockBaseSeconds = handoffTime;
+                wallClockStart = std::chrono::steady_clock::now();
+                wallClockReady = true;
+            }
 
             if (pendingAudio.load(std::memory_order_acquire) >= SOFI_MAX_AUDIO_QUEUE)
             {
@@ -633,8 +648,17 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
                     streamType->GetGUID(MF_MT_MAJOR_TYPE, &majorType);
 
                 if (majorType == MFMediaType_Video) videoEnded = true;
-                else if (majorType == MFMediaType_Audio) audioEnded = true;
-                else { videoEnded = true; audioEnded = true; }
+                else if (majorType == MFMediaType_Audio)
+                {
+                    audioEnded = true;
+                    audioStreamEnded = true;
+                }
+                else
+                {
+                    videoEnded = true;
+                    audioEnded = true;
+                    audioStreamEnded = true;
+                }
             }
 
             if (sample)
@@ -670,6 +694,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
 
                 videoEnded = false;
                 audioEnded = !hasAudio;
+                audioStreamEnded = !hasAudio;
                 ResetPlaybackClock();
             }
         }
