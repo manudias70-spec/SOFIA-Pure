@@ -121,6 +121,7 @@ jobs:
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
         Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
+        Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
         Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
     - uses: actions/upload-artifact@main
       with:
@@ -230,6 +231,7 @@ jobs:
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
         Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
+        Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
         Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
     - uses: actions/upload-artifact@main
       with:
