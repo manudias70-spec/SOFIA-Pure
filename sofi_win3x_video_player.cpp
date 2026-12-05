@@ -36,6 +36,44 @@ using Microsoft::WRL::ComPtr;
 
 namespace
 {
+    static std::mutex& SofiVideoLogMutex()
+    {
+        static std::mutex value;
+        return value;
+    }
+
+    static void SofiVideoLog(const wchar_t* message)
+    {
+        wchar_t modulePath[MAX_PATH] = {};
+        DWORD length = GetModuleFileNameW(NULL, modulePath, MAX_PATH);
+        if (!length || length >= MAX_PATH) return;
+        std::wstring base(modulePath, length);
+        const size_t slash = base.find_last_of(L"\\/");
+        if (slash == std::wstring::npos) return;
+        base.resize(slash + 1);
+        const std::wstring folder = base + L"Video";
+        CreateDirectoryW(folder.c_str(), NULL);
+        const std::wstring logPath = folder + L"\\sofi_video_debug.log";
+        SYSTEMTIME now = {};
+        GetLocalTime(&now);
+        wchar_t line[2048] = {};
+        _snwprintf_s(line, _countof(line), _TRUNCATE,
+            L"[%04u-%02u-%02u %02u:%02u:%02u.%03u] %s\\r\\n",
+            now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute,
+            now.wSecond, now.wMilliseconds, message ? message : L"(null)");
+        OutputDebugStringW(line);
+        std::lock_guard<std::mutex> lock(SofiVideoLogMutex());
+        HANDLE file = CreateFileW(logPath.c_str(), FILE_APPEND_DATA,
+            FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS,
+            FILE_ATTRIBUTE_NORMAL, NULL);
+        if (file != INVALID_HANDLE_VALUE)
+        {
+            DWORD written = 0;
+            WriteFile(file, line, (DWORD)(wcslen(line) * sizeof(wchar_t)), &written, NULL);
+            CloseHandle(file);
+        }
+    }
+
     const LONGLONG SOFI_HNS_PER_SECOND = 10000000LL;
     const size_t SOFI_MAX_VIDEO_QUEUE = 12;
     const size_t SOFI_MAX_VIDEO_QUEUE_BYTES = 64u * 1024u * 1024u;
@@ -519,6 +557,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
     {
         workerActive.store(true, std::memory_order_release);
 
+        SofiVideoLog(L"PLAYER_WORKER_START");
         const HRESULT comResult = CoInitializeEx(NULL, COINIT_MULTITHREADED);
         const bool comInitialized = SUCCEEDED(comResult);
         HRESULT hr = comInitialized ? MFStartup(MF_VERSION) : comResult;
@@ -753,7 +792,18 @@ bool SofiWin3xVideoPlayer::OpenFirstVideoInDirectory(const std::wstring& directo
 {
     std::vector<std::wstring> files;
     FindMp4Files(directory, files, 0);
-    if (files.empty()) return false;
+    if (files.empty())
+    {
+        wchar_t msg[MAX_PATH + 64]; _snwprintf_s(msg, _countof(msg), _TRUNCATE,
+            L"NO_MP4_FOUND_IN_DIRECTORY: %s", directory.c_str());
+        SofiVideoLog(msg);
+        return false;
+    }
+    {
+        wchar_t msg[128]; _snwprintf_s(msg, _countof(msg), _TRUNCATE,
+            L"MP4_SCAN_COMPLETE: found=%u", (unsigned)files.size());
+        SofiVideoLog(msg);
+    }
 
     std::sort(files.begin(), files.end(), [](const std::wstring& a, const std::wstring& b)
     {
