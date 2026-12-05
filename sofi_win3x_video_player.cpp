@@ -37,6 +37,7 @@ namespace
 {
     const LONGLONG SOFI_HNS_PER_SECOND = 10000000LL;
     const size_t SOFI_MAX_VIDEO_QUEUE = 12;
+    const size_t SOFI_MAX_VIDEO_QUEUE_BYTES = 64u * 1024u * 1024u;
     const unsigned int SOFI_MAX_AUDIO_QUEUE = 80;
 
     static bool IsMp4Path(const std::wstring& path)
@@ -102,6 +103,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
     mutable std::mutex frameMutex;
     std::condition_variable wake;
     std::deque<SofiWin3xVideoFrame> frames;
+    size_t queuedVideoBytes;
     bool wallClockReady;
     std::chrono::steady_clock::time_point wallClockStart;
     double wallClockBaseSeconds;
@@ -123,7 +125,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
 
     Impl()
         : stopRequested(false), workerActive(false), ready(false), failed(false), volume(0.70f),
-          wallClockReady(false), wallClockBaseSeconds(0.0),
+          queuedVideoBytes(0), wallClockReady(false), wallClockBaseSeconds(0.0),
           audioEngine(NULL), masteringVoice(NULL), sourceVoice(NULL), audioStarted(false),
           audioSampleRate(0), pendingAudio(0), finishedAudio(NULL),
           audioClockReady(false), audioBaseTime(0), audioBaseSamples(0), audioClockRate(0)
@@ -347,7 +349,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
         int width, int height, LONG stride)
     {
         if (!sample || width <= 0 || height <= 0) return false;
-        if (width > 8192 || height > 4320) return false;
+        if (width > 3840 || height > 2160) return false;
 
         ComPtr<IMFMediaBuffer> mediaBuffer;
         HRESULT hr = sample->ConvertToContiguousBuffer(&mediaBuffer);
@@ -372,7 +374,21 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
         frame.width = width;
         frame.height = height;
         frame.timestampSeconds = (double)timestamp / (double)SOFI_HNS_PER_SECOND;
-        frame.rgba.resize((size_t)width * (size_t)height * 4);
+        const size_t frameBytes = (size_t)width * (size_t)height * 4;
+        if (frameBytes > SOFI_MAX_VIDEO_QUEUE_BYTES)
+        {
+            mediaBuffer->Unlock();
+            return false;
+        }
+        try
+        {
+            frame.rgba.resize(frameBytes);
+        }
+        catch (...)
+        {
+            mediaBuffer->Unlock();
+            return false;
+        }
 
         for (int y = 0; y < height; ++y)
         {
@@ -399,9 +415,15 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
                 wallClockStart = std::chrono::steady_clock::now();
                 wallClockReady = true;
             }
-            while (frames.size() >= SOFI_MAX_VIDEO_QUEUE)
+            while (!frames.empty() &&
+                (frames.size() >= SOFI_MAX_VIDEO_QUEUE ||
+                 queuedVideoBytes + frameBytes > SOFI_MAX_VIDEO_QUEUE_BYTES))
+            {
+                queuedVideoBytes -= frames.front().rgba.size();
                 frames.pop_front();
+            }
             frames.push_back(std::move(frame));
+            queuedVideoBytes += frameBytes;
         }
         wake.notify_one();
         return true;
@@ -437,6 +459,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
         bool found = false;
         while (!frames.empty() && frames.front().timestampSeconds <= playbackTimeSeconds + 0.008)
         {
+            queuedVideoBytes -= frames.front().rgba.size();
             frame = std::move(frames.front());
             frames.pop_front();
             found = true;
@@ -450,6 +473,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
         audioClockReady.store(false, std::memory_order_release);
         std::lock_guard<std::mutex> lock(frameMutex);
         frames.clear();
+        queuedVideoBytes = 0;
         wallClockReady = false;
     }
 
@@ -460,6 +484,12 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
         if (worker.joinable()) worker.join();
         workerActive.store(false, std::memory_order_release);
         ready.store(false, std::memory_order_release);
+        {
+            std::lock_guard<std::mutex> lock(frameMutex);
+            frames.clear();
+            queuedVideoBytes = 0;
+            wallClockReady = false;
+        }
         CollectFinishedAudio();
     }
 
