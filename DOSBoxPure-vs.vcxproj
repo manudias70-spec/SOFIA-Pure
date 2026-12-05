@@ -68,7 +68,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="sofi_win3x_video_player.cpp" />
+    <ClCompile Include="sofi_win3x_video_player.cpp">
+      <ExceptionHandling>Sync</ExceptionHandling>
+    </ClCompile>
     <ClInclude Include="sofi_win3x_video_player.h" />
     <ClCompile Include="$(ImguiDir)imgui.cpp" />
     <ClCompile Include="$(ImguiDir)imgui_draw.cpp" />
