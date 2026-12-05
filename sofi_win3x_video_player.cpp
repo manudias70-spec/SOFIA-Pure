@@ -511,7 +511,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
         ComPtr<IMFAttributes> attributes;
         hr = MFCreateAttributes(&attributes, 2);
         if (SUCCEEDED(hr))
-            hr = attributes->SetUINT32(MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING, TRUE);
+            hr = attributes->SetUINT32(MF_SOURCE_READER_ENABLE_ADVANCED_VIDEO_PROCESSING, TRUE);
 
         ComPtr<IMFSourceReader> sourceReader;
         if (SUCCEEDED(hr))
@@ -527,6 +527,9 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
 
         if (SUCCEEDED(hr))
             hr = reader->SetStreamSelection(MF_SOURCE_READER_ALL_STREAMS, FALSE);
+
+        if (SUCCEEDED(hr))
+            hr = reader->SetStreamSelection(MF_SOURCE_READER_FIRST_VIDEO_STREAM, TRUE);
 
         if (SUCCEEDED(hr))
         {
