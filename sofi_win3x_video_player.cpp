@@ -22,6 +22,7 @@
 #include <cwctype>
 #include <deque>
 #include <mutex>
+#include <new>
 #include <thread>
 #include <vector>
 
@@ -301,8 +302,22 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
             return true;
         }
 
-        AudioBuffer* buffer = new AudioBuffer();
-        buffer->bytes.assign(sourceBytes, sourceBytes + currentLength);
+        AudioBuffer* buffer = new (std::nothrow) AudioBuffer();
+        if (!buffer)
+        {
+            mediaBuffer->Unlock();
+            return false;
+        }
+        try
+        {
+            buffer->bytes.assign(sourceBytes, sourceBytes + currentLength);
+        }
+        catch (...)
+        {
+            mediaBuffer->Unlock();
+            delete buffer;
+            return false;
+        }
         mediaBuffer->Unlock();
 
         bool submitted = false;
@@ -422,8 +437,15 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
                 queuedVideoBytes -= frames.front().rgba.size();
                 frames.pop_front();
             }
-            frames.push_back(std::move(frame));
-            queuedVideoBytes += frameBytes;
+            try
+            {
+                frames.push_back(std::move(frame));
+                queuedVideoBytes += frameBytes;
+            }
+            catch (...)
+            {
+                return false;
+            }
         }
         wake.notify_one();
         return true;
