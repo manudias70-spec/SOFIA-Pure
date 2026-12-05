@@ -99,14 +99,14 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
     std::atomic<bool> failed;
     std::atomic<float> volume;
 
-    std::mutex frameMutex;
+    mutable std::mutex frameMutex;
     std::condition_variable wake;
     std::deque<SofiWin3xVideoFrame> frames;
     bool wallClockReady;
     std::chrono::steady_clock::time_point wallClockStart;
     double wallClockBaseSeconds;
 
-    std::mutex audioMutex;
+    mutable std::mutex audioMutex;
     IXAudio2* audioEngine;
     IXAudio2MasteringVoice* masteringVoice;
     IXAudio2SourceVoice* sourceVoice;
