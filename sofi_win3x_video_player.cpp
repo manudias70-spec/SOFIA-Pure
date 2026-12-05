@@ -208,7 +208,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
 
         WAVEFORMATEX* waveFormat = NULL;
         UINT32 waveFormatSize = 0;
-        hr = MFCreateWaveFormatExFromMFMediaType(decodedAudioType.Get(), &waveFormat, &waveFormatSize);
+        hr = MFCreateWaveFormatExFromMFMediaType(decodedAudioType.Get(), &waveFormat, &waveFormatSize, MFWaveFormatExConvertFlag_Normal);
         if (FAILED(hr) || !waveFormat) return false;
 
         {
