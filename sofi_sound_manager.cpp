@@ -214,8 +214,6 @@ void SofiSoundManager::SetVolume(float value)
     volume = (std::max)(0.0f, (std::min)(1.0f, value));
     const float effectiveVolume = enabled ? volume : 0.0f;
     if (masteringVoice) masteringVoice->SetVolume(effectiveVolume);
-    for (std::map<std::string, Sound>::iterator it = sounds.begin(); it != sounds.end(); ++it)
-        if (it->second.voice) it->second.voice->SetVolume(effectiveVolume);
 }
 
 SofiSoundManager& SofiSystemSounds()
