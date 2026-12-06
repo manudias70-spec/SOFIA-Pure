@@ -1836,8 +1836,10 @@ static const char* SofiText(const char* spanish, const char* english);
 static void SofiDrawWin3xSystemVolumeControl()
 {
 #if defined(_WIN32)
-	if (SofiSkinSelection != 3 || !SofiSystemSounds().IsInitialized()) return;
+	if (SofiSkinSelection != 3) return;
 
+	if (SofiSystemSounds().IsInitialized())
+	{
 	const float scale = SofiUIScale > 0.0f ? SofiUIScale : 1.0f;
 	const float anchorX = ((float)ZLWIDTH - 16.0f - (float)SofiUIOffsetX) / scale;
 	const float anchorY = ((float)ZLHEIGHT - 14.0f - (float)SofiUIOffsetY) / scale;
@@ -1908,11 +1910,31 @@ static void SofiDrawWin3xSystemVolumeControl()
 	ImGui::End();
 	ImGui::PopStyleColor(2);
 	ImGui::PopStyleVar(3);
+	}
 
 	// Keep the configuration window independent from the tiny volume dock and its popup stack.
 	if (SofiWin3xSoundSelectorOpen)
 	{
 		ImGui::SetNextWindowSize(ImVec2(560.0f, 0.0f), ImGuiCond_Appearing);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 4.0f));
+		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.0f, 8.0f));
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+		ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+		ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(128,128,128,255));
+		ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0,0,128,255));
+		ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, IM_COL32(128,128,128,255));
+		ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+		ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+		ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(240,240,240,255));
+		ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(224,224,224,255));
+		ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
 		if (ImGui::Begin(SofiText("SONIDOS DEL SISTEMA###Win3xSoundSelector", "SYSTEM SOUNDS###Win3xSoundSelector"), &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_AlwaysAutoResize))
 		{
 			ImGui::TextWrapped(SofiText("Asigná un archivo WAV a cada evento. Los archivos se guardan en la configuración y no se copian a la carpeta del programa.", "Assign a WAV file to each event. Paths are saved in settings and files are not copied into the program folder."));
@@ -1942,6 +1964,8 @@ static void SofiDrawWin3xSystemVolumeControl()
 				SofiWin3xSoundSelectorOpen = false;
 		}
 		ImGui::End();
+		ImGui::PopStyleColor(13);
+		ImGui::PopStyleVar(7);
 	}
 #endif
 }
@@ -8293,6 +8317,29 @@ else if (SofiSkinSelection != 3)
 								}
 									ImGui::PopID();
 								}
+								// Dedicated Win3x shortcut for system sound configuration.
+								const ImVec2 soundIconPos(wp.x + ws.x - 94.0f, wp.y + ws.y - 98.0f);
+								ImGui::SetCursorScreenPos(soundIconPos);
+								ImGui::InvisibleButton("##Win3xMainSoundSettingsIcon", ImVec2(76.0f, 88.0f));
+								const bool soundIconHovered = ImGui::IsItemHovered();
+								if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
+								{
+									SofiWin3xMainIconSelected = 10;
+									SofiPlaySystemSound("select");
+								}
+								if (soundIconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+								{
+									SofiPlaySystemSound("enter");
+									SofiWin3xSoundSelectorOpen = true;
+								}
+								const ImVec2 soundGlyphPos(soundIconPos.x + 20.0f, soundIconPos.y + 4.0f);
+								SofiWin3xDrawMainProgramIcon(mainGroupDrawList, 1, soundGlyphPos);
+								const char* soundIconLabel = SofiIsEnglish() ? "SYSTEM SOUNDS" : "SONIDOS";
+								const ImVec2 soundLabelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, soundIconLabel);
+								const ImVec2 soundLabelPos(soundIconPos.x + (76.0f - soundLabelSize.x) * 0.5f, soundIconPos.y + 57.0f);
+								if (SofiWin3xMainIconSelected == 10)
+									mainGroupDrawList->AddRectFilled(ImVec2(soundLabelPos.x - 3.0f, soundLabelPos.y - 1.0f), ImVec2(soundLabelPos.x + soundLabelSize.x + 3.0f, soundLabelPos.y + soundLabelSize.y + 1.0f), mainSelectionBlue);
+								SofiWin3xDrawRoleText(mainGroupDrawList, SOFI_WIN3X_FONT_ICON, soundLabelPos, SofiWin3xMainIconSelected == 10 ? mainSelectedText : IM_COL32(0,0,0,255), soundIconLabel);
 								if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
 									SofiWin3xMainIconSelected = -1;
 							}
