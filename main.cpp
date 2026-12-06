@@ -8732,7 +8732,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							}
 						}
 						ImGui::End();
-						ImGui::PopStyleColor();
+						ImGui::PopStyleColor(2);
 						ImGui::PopStyleVar(3);
 					}
 				}
