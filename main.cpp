@@ -2778,6 +2778,7 @@ static void SofiVideoCombo(const char* label, const char* key,
 			if (ImGui::BeginCombo("##Value", translatedItems[selected]))
 			{
 				SofiWin3xComboOpened();
+				SofiWin3xComboOpened();
 				for (int i = 0; i < count; ++i)
 				{
 					const bool isSelected = (i == selected);
