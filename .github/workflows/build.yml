@@ -198,7 +198,7 @@ jobs:
         name: sofia-space_win64
         path: main/dist/*
 
-  build-win32-msvc:  build-win32-msvc:
+  build-win32-msvc:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@main
