@@ -1,0 +1,422 @@
+#pragma once
+
+// SOFI CHIBI video output. libVLC decodes on its own worker threads;
+// OpenGL texture creation and updates happen only on the ImGui/UI thread.
+#include <windows.h>
+#include <stdint.h>
+#include <string>
+#include <vector>
+#include <array>
+#include <mutex>
+#include <algorithm>
+#include <cstring>
+
+extern "C" { void* SDL_GL_GetProcAddress(const char* proc); }
+
+class SofiChibiLibVlcPlayer
+{
+private:
+	struct libvlc_instance_t;
+	struct libvlc_media_t;
+	struct libvlc_media_player_t;
+
+	typedef libvlc_instance_t* (__cdecl *FnLibVlcNew)(int, const char* const*);
+	typedef void (__cdecl *FnLibVlcRelease)(libvlc_instance_t*);
+	typedef libvlc_media_t* (__cdecl *FnMediaNewPath)(libvlc_instance_t*, const char*);
+	typedef void (__cdecl *FnMediaAddOption)(libvlc_media_t*, const char*);
+	typedef void (__cdecl *FnMediaRelease)(libvlc_media_t*);
+	typedef libvlc_media_player_t* (__cdecl *FnPlayerNewFromMedia)(libvlc_media_t*);
+	typedef void (__cdecl *FnPlayerRelease)(libvlc_media_player_t*);
+	typedef int (__cdecl *FnPlayerPlay)(libvlc_media_player_t*);
+	typedef void (__cdecl *FnPlayerStop)(libvlc_media_player_t*);
+	typedef void (__cdecl *FnVideoSetCallbacks)(libvlc_media_player_t*, void* (__cdecl *)(void*, void**), void (__cdecl *)(void*, void*, void* const*), void (__cdecl *)(void*, void*), void*);
+	typedef void (__cdecl *FnVideoSetFormatCallbacks)(libvlc_media_player_t*, unsigned (__cdecl *)(void**, char*, unsigned*, unsigned*, unsigned*, unsigned*), void (__cdecl *)(void*));
+
+	typedef void (APIENTRY *FnGlGenTextures)(int, unsigned int*);
+	typedef void (APIENTRY *FnGlDeleteTextures)(int, const unsigned int*);
+	typedef void (APIENTRY *FnGlBindTexture)(unsigned int, unsigned int);
+	typedef void (APIENTRY *FnGlTexParameteri)(unsigned int, unsigned int, int);
+	typedef void (APIENTRY *FnGlTexImage2D)(unsigned int, int, int, int, int, int, unsigned int, unsigned int, const void*);
+	typedef void (APIENTRY *FnGlTexSubImage2D)(unsigned int, int, int, int, int, int, unsigned int, unsigned int, const void*);
+	typedef void (APIENTRY *FnGlPixelStorei)(unsigned int, int);
+
+	struct FrameSlot
+	{
+		std::vector<unsigned char> pixels;
+		bool writing;
+		uint64_t sequence;
+		FrameSlot() : writing(false), sequence(0) {}
+	};
+
+	HMODULE mDll;
+	libvlc_instance_t* mInstance;
+	libvlc_media_player_t* mPlayer;
+	FnLibVlcRelease mInstanceRelease;
+	FnMediaNewPath mMediaNewPath;
+	FnMediaAddOption mMediaAddOption;
+	FnMediaRelease mMediaRelease;
+	FnPlayerNewFromMedia mPlayerNewFromMedia;
+	FnPlayerRelease mPlayerRelease;
+	FnPlayerPlay mPlayerPlay;
+	FnPlayerStop mPlayerStop;
+	FnVideoSetCallbacks mVideoSetCallbacks;
+	FnVideoSetFormatCallbacks mVideoSetFormatCallbacks;
+
+	FnGlGenTextures mGlGenTextures;
+	FnGlDeleteTextures mGlDeleteTextures;
+	FnGlBindTexture mGlBindTexture;
+	FnGlTexParameteri mGlTexParameteri;
+	FnGlTexImage2D mGlTexImage2D;
+	FnGlTexSubImage2D mGlTexSubImage2D;
+	FnGlPixelStorei mGlPixelStorei;
+	bool mGlFunctionsLoaded;
+
+	std::array<FrameSlot, 4> mFrames;
+	std::mutex mFrameMutex;
+	int mLatestFrame;
+	int mNextFrame;
+	uint64_t mFrameSequence;
+	uint64_t mLastUploadedSequence;
+	unsigned int mFrameWidth;
+	unsigned int mFrameHeight;
+	std::vector<unsigned char> mUploadBuffer;
+
+	unsigned int mTexture;
+	unsigned int mTextureWidth;
+	unsigned int mTextureHeight;
+	bool mAttempted;
+	bool mStarted;
+	std::string mStatus;
+
+	static bool ToUtf8(const std::wstring& input, std::string& output)
+	{
+		const int needed = WideCharToMultiByte(CP_UTF8, 0, input.c_str(), -1, NULL, 0, NULL, NULL);
+		if (needed <= 1) return false;
+		std::vector<char> buffer((size_t)needed);
+		if (!WideCharToMultiByte(CP_UTF8, 0, input.c_str(), -1, buffer.data(), needed, NULL, NULL)) return false;
+		output.assign(buffer.data());
+		return true;
+	}
+
+	static bool GetExecutableDirectory(std::wstring& directory)
+	{
+		wchar_t path[32768] = {};
+		const DWORD length = GetModuleFileNameW(NULL, path, (DWORD)(sizeof(path) / sizeof(path[0])));
+		if (!length || length >= sizeof(path) / sizeof(path[0])) return false;
+		std::wstring fullPath(path, length);
+		const size_t slash = fullPath.find_last_of(L"\\/");
+		if (slash == std::wstring::npos) return false;
+		directory.assign(fullPath, 0, slash);
+		return true;
+	}
+
+	template <typename T>
+	bool LoadVlcFunction(T& function, const char* name)
+	{
+		function = reinterpret_cast<T>(GetProcAddress(mDll, name));
+		return function != NULL;
+	}
+
+	bool LoadVlc()
+	{
+		std::wstring base;
+		if (!GetExecutableDirectory(base))
+		{
+			mStatus = "No se pudo localizar la carpeta del programa.";
+			return false;
+		}
+
+		const std::wstring videoPath = base + L"\\Video\\01_Reposo.mp4";
+		const std::wstring vlcDirectory = base + L"\\Video\\VLC";
+		const std::wstring dllPath = vlcDirectory + L"\\libvlc.dll";
+		const std::wstring pluginsPath = vlcDirectory + L"\\plugins";
+		if (GetFileAttributesW(videoPath.c_str()) == INVALID_FILE_ATTRIBUTES)
+		{
+			mStatus = "Falta Video\\01_Reposo.mp4";
+			return false;
+		}
+		if (GetFileAttributesW(dllPath.c_str()) == INVALID_FILE_ATTRIBUTES)
+		{
+			mStatus = "Falta Video\\VLC\\libvlc.dll";
+			return false;
+		}
+
+		std::string videoUtf8, pluginsUtf8;
+		if (!ToUtf8(videoPath, videoUtf8) || !ToUtf8(pluginsPath, pluginsUtf8))
+		{
+			mStatus = "No se pudieron preparar las rutas de VLC.";
+			return false;
+		}
+
+		mDll = LoadLibraryExW(dllPath.c_str(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
+		if (!mDll)
+		{
+			mStatus = "No se pudo cargar libvlc.dll.";
+			return false;
+		}
+
+		FnLibVlcNew createInstance = NULL;
+		if (!LoadVlcFunction(createInstance, "libvlc_new") ||
+			!LoadVlcFunction(mInstanceRelease, "libvlc_release") ||
+			!LoadVlcFunction(mMediaNewPath, "libvlc_media_new_path") ||
+			!LoadVlcFunction(mMediaAddOption, "libvlc_media_add_option") ||
+			!LoadVlcFunction(mMediaRelease, "libvlc_media_release") ||
+			!LoadVlcFunction(mPlayerNewFromMedia, "libvlc_media_player_new_from_media") ||
+			!LoadVlcFunction(mPlayerRelease, "libvlc_media_player_release") ||
+			!LoadVlcFunction(mPlayerPlay, "libvlc_media_player_play") ||
+			!LoadVlcFunction(mPlayerStop, "libvlc_media_player_stop") ||
+			!LoadVlcFunction(mVideoSetCallbacks, "libvlc_video_set_callbacks") ||
+			!LoadVlcFunction(mVideoSetFormatCallbacks, "libvlc_video_set_format_callbacks"))
+		{
+			mStatus = "La DLL de VLC no contiene todas las funciones necesarias.";
+			return false;
+		}
+
+		const std::string pluginOption = "--plugin-path=" + pluginsUtf8;
+		const char* arguments[] = { "--no-video-title-show", "--no-audio", pluginOption.c_str() };
+		mInstance = createInstance(3, arguments);
+		if (!mInstance)
+		{
+			mStatus = "libVLC no pudo inicializarse. Revisá Video\\VLC\\plugins.";
+			return false;
+		}
+
+		libvlc_media_t* media = mMediaNewPath(mInstance, videoUtf8.c_str());
+		if (!media)
+		{
+			mStatus = "libVLC no pudo abrir 01_Reposo.mp4.";
+			return false;
+		}
+		mMediaAddOption(media, ":input-repeat=65535");
+		libvlc_media_player_t* player = mPlayerNewFromMedia(media);
+		mMediaRelease(media);
+		if (!player)
+		{
+			mStatus = "libVLC no pudo crear el reproductor.";
+			return false;
+		}
+
+		mPlayer = player;
+		mVideoSetCallbacks(mPlayer, &LockFrame, &UnlockFrame, &DisplayFrame, this);
+		mVideoSetFormatCallbacks(mPlayer, &SetupVideoFormat, &CleanupVideoFormat);
+		if (mPlayerPlay(mPlayer) != 0)
+		{
+			mStatus = "libVLC no pudo iniciar la reproducción.";
+			return false;
+		}
+		mStarted = true;
+		mStatus = "Reproduciendo 01_Reposo.mp4 (audio desactivado).";
+		return true;
+	}
+
+	bool LoadGlFunctions()
+	{
+		mGlGenTextures = reinterpret_cast<FnGlGenTextures>(SDL_GL_GetProcAddress("glGenTextures"));
+		mGlDeleteTextures = reinterpret_cast<FnGlDeleteTextures>(SDL_GL_GetProcAddress("glDeleteTextures"));
+		mGlBindTexture = reinterpret_cast<FnGlBindTexture>(SDL_GL_GetProcAddress("glBindTexture"));
+		mGlTexParameteri = reinterpret_cast<FnGlTexParameteri>(SDL_GL_GetProcAddress("glTexParameteri"));
+		mGlTexImage2D = reinterpret_cast<FnGlTexImage2D>(SDL_GL_GetProcAddress("glTexImage2D"));
+		mGlTexSubImage2D = reinterpret_cast<FnGlTexSubImage2D>(SDL_GL_GetProcAddress("glTexSubImage2D"));
+		mGlPixelStorei = reinterpret_cast<FnGlPixelStorei>(SDL_GL_GetProcAddress("glPixelStorei"));
+		mGlFunctionsLoaded = mGlGenTextures && mGlDeleteTextures && mGlBindTexture &&
+			mGlTexParameteri && mGlTexImage2D && mGlTexSubImage2D && mGlPixelStorei;
+		return mGlFunctionsLoaded;
+	}
+
+	void InitializeFrameBuffers(unsigned int width, unsigned int height)
+	{
+		std::lock_guard<std::mutex> lock(mFrameMutex);
+		mFrameWidth = width;
+		mFrameHeight = height;
+		const size_t bytes = (size_t)width * (size_t)height * 4;
+		for (size_t i = 0; i < mFrames.size(); ++i)
+		{
+			mFrames[i].pixels.assign(bytes, 0);
+			mFrames[i].writing = false;
+			mFrames[i].sequence = 0;
+		}
+		mLatestFrame = -1;
+		mNextFrame = 0;
+		mFrameSequence = 0;
+		mLastUploadedSequence = 0;
+	}
+
+	void ClearFrameBuffers()
+	{
+		std::lock_guard<std::mutex> lock(mFrameMutex);
+		for (size_t i = 0; i < mFrames.size(); ++i)
+		{
+			mFrames[i].pixels.clear();
+			mFrames[i].writing = false;
+			mFrames[i].sequence = 0;
+		}
+		mLatestFrame = -1;
+		mFrameWidth = 0;
+		mFrameHeight = 0;
+		mLastUploadedSequence = 0;
+	}
+
+	static unsigned __cdecl SetupVideoFormat(void** opaque, char* chroma, unsigned* width,
+		unsigned* height, unsigned* pitches, unsigned* lines)
+	{
+		if (!opaque || !*opaque || !chroma || !width || !height || !pitches || !lines) return 0;
+		SofiChibiLibVlcPlayer* self = static_cast<SofiChibiLibVlcPlayer*>(*opaque);
+		if (!*width || !*height || *width > 8192 || *height > 8192) return 0;
+		memcpy(chroma, "RV32", 4);
+		*pitches = (*width) * 4;
+		*lines = *height;
+		self->InitializeFrameBuffers(*width, *height);
+		return 1;
+	}
+
+	static void __cdecl CleanupVideoFormat(void* opaque)
+	{
+		SofiChibiLibVlcPlayer* self = static_cast<SofiChibiLibVlcPlayer*>(opaque);
+		if (self) self->ClearFrameBuffers();
+	}
+
+	static void* __cdecl LockFrame(void* opaque, void** planes)
+	{
+		SofiChibiLibVlcPlayer* self = static_cast<SofiChibiLibVlcPlayer*>(opaque);
+		if (!self || !planes) return NULL;
+		std::lock_guard<std::mutex> lock(self->mFrameMutex);
+		for (size_t attempt = 0; attempt < self->mFrames.size(); ++attempt)
+		{
+			const int index = (self->mNextFrame + (int)attempt) % (int)self->mFrames.size();
+			FrameSlot& slot = self->mFrames[(size_t)index];
+			if (index == self->mLatestFrame || slot.writing || slot.pixels.empty()) continue;
+			slot.writing = true;
+			self->mNextFrame = (index + 1) % (int)self->mFrames.size();
+			planes[0] = slot.pixels.data();
+			return &slot;
+		}
+		planes[0] = NULL;
+		return NULL;
+	}
+
+	static void __cdecl UnlockFrame(void* opaque, void* picture, void* const*)
+	{
+		SofiChibiLibVlcPlayer* self = static_cast<SofiChibiLibVlcPlayer*>(opaque);
+		FrameSlot* slot = static_cast<FrameSlot*>(picture);
+		if (!self || !slot) return;
+		std::lock_guard<std::mutex> lock(self->mFrameMutex);
+		slot->writing = false;
+		slot->sequence = ++self->mFrameSequence;
+		self->mLatestFrame = (int)(slot - &self->mFrames[0]);
+	}
+
+	static void __cdecl DisplayFrame(void*, void*) {}
+
+	bool CopyLatestFrame()
+	{
+		std::lock_guard<std::mutex> lock(mFrameMutex);
+		if (mLatestFrame < 0 || mFrameWidth == 0 || mFrameHeight == 0) return false;
+		const FrameSlot& slot = mFrames[(size_t)mLatestFrame];
+		if (slot.sequence == mLastUploadedSequence || slot.pixels.empty()) return false;
+		mUploadBuffer.resize(slot.pixels.size());
+		memcpy(mUploadBuffer.data(), slot.pixels.data(), slot.pixels.size());
+		mLastUploadedSequence = slot.sequence;
+		return true;
+	}
+
+	void ReleaseTexture()
+	{
+		if (mTexture && mGlFunctionsLoaded && mGlDeleteTextures)
+			mGlDeleteTextures(1, &mTexture);
+		mTexture = 0;
+		mTextureWidth = 0;
+		mTextureHeight = 0;
+	}
+
+public:
+	SofiChibiLibVlcPlayer()
+		: mDll(NULL), mInstance(NULL), mPlayer(NULL), mInstanceRelease(NULL),
+		  mMediaNewPath(NULL), mMediaAddOption(NULL), mMediaRelease(NULL),
+		  mPlayerNewFromMedia(NULL), mPlayerRelease(NULL), mPlayerPlay(NULL), mPlayerStop(NULL),
+		  mVideoSetCallbacks(NULL), mVideoSetFormatCallbacks(NULL),
+		  mGlGenTextures(NULL), mGlDeleteTextures(NULL), mGlBindTexture(NULL),
+		  mGlTexParameteri(NULL), mGlTexImage2D(NULL), mGlTexSubImage2D(NULL),
+		  mGlPixelStorei(NULL), mGlFunctionsLoaded(false), mLatestFrame(-1),
+		  mNextFrame(0), mFrameSequence(0), mLastUploadedSequence(0),
+		  mFrameWidth(0), mFrameHeight(0), mTexture(0), mTextureWidth(0),
+		  mTextureHeight(0), mAttempted(false), mStarted(false), mStatus("Esperando reproducción.")
+	{
+	}
+
+	~SofiChibiLibVlcPlayer()
+	{
+		Stop(false);
+	}
+
+	bool Start()
+	{
+		if (mStarted && mPlayer) return true;
+		if (mAttempted) return false;
+		mAttempted = true;
+		if (!LoadVlc())
+		{
+			const std::string error = mStatus;
+			Stop(false);
+			mAttempted = true;
+			mStatus = error;
+			return false;
+		}
+		return true;
+	}
+
+	unsigned int UpdateTexture()
+	{
+		if (!mStarted || !mPlayer) return 0;
+		if (!CopyLatestFrame()) return mTexture;
+		if (!mGlFunctionsLoaded && !LoadGlFunctions()) return 0;
+		if (!mTexture)
+		{
+			mGlGenTextures(1, &mTexture);
+			if (!mTexture) return 0;
+			mGlBindTexture(0x0DE1, mTexture);
+			mGlTexParameteri(0x0DE1, 0x2801, 0x2601);
+			mGlTexParameteri(0x0DE1, 0x2800, 0x2601);
+			mGlTexParameteri(0x0DE1, 0x2802, 0x812F);
+			mGlTexParameteri(0x0DE1, 0x2803, 0x812F);
+		}
+		mGlBindTexture(0x0DE1, mTexture);
+		mGlPixelStorei(0x0CF5, 1);
+		if (mTextureWidth != mFrameWidth || mTextureHeight != mFrameHeight)
+		{
+			mGlTexImage2D(0x0DE1, 0, 0x8058, (int)mFrameWidth, (int)mFrameHeight,
+				0, 0x80E1, 0x1401, mUploadBuffer.data());
+			mTextureWidth = mFrameWidth;
+			mTextureHeight = mFrameHeight;
+		}
+		else
+		{
+			mGlTexSubImage2D(0x0DE1, 0, 0, 0, (int)mFrameWidth, (int)mFrameHeight,
+				0x80E1, 0x1401, mUploadBuffer.data());
+		}
+		mGlPixelStorei(0x0CF5, 4);
+		mGlBindTexture(0x0DE1, 0);
+		return mTexture;
+	}
+
+	unsigned int GetWidth() const { return mFrameWidth; }
+	unsigned int GetHeight() const { return mFrameHeight; }
+	const char* GetStatus() const { return mStatus.c_str(); }
+
+	void Stop(bool releaseGlTexture = true)
+	{
+		if (mPlayer && mPlayerStop) mPlayerStop(mPlayer);
+		if (mPlayer && mPlayerRelease) mPlayerRelease(mPlayer);
+		mPlayer = NULL;
+		mStarted = false;
+		if (mInstance && mInstanceRelease) mInstanceRelease(mInstance);
+		mInstance = NULL;
+		if (mDll) FreeLibrary(mDll);
+		mDll = NULL;
+		if (releaseGlTexture) ReleaseTexture();
+		else { mTexture = 0; mTextureWidth = 0; mTextureHeight = 0; }
+		ClearFrameBuffers();
+		mUploadBuffer.clear();
+		mAttempted = false;
+		mStatus = "Detenido.";
+	}
+};
