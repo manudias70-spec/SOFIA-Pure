@@ -242,6 +242,7 @@ static bool SofiWin3xThemeVideoActive = false;
 static bool SofiWin3xOSDVideoActive = false;
 static bool SofiWin3xAudioVideoActive = false;
 static bool SofiWin3xVideoVideoActive = false;
+static bool SofiWin3xCommanderVideoActive = false;
 static bool SofiWin3xFontsVideoActive = false;
 static bool SofiWin3xControlPanelVideoActive = false;
 static bool SofiWin3xProgramInfoVideoActive = false;
@@ -9998,6 +9999,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				SofiCommanderFocused = false;
 				SofiCommanderMinimized = false;
 				SofiCommanderApplyMinimized = false;
+			}
+
+			// The Commander action stays active only while its window is visible.
+			// Minimize, close, or returning to the desktop restores the idle playlist.
+			const bool commanderVisible = (SofiSkinSelection == 3 && SofiCommanderOpen && !SofiCommanderMinimized);
+			if (commanderVisible && !SofiWin3xCommanderVideoActive)
+				SofiWin3xCommanderVideoActive = SofiWin3xChibiVideo.PlayAction(L"08_MSDOS_commander.mp4");
+			else if (!commanderVisible && SofiWin3xCommanderVideoActive)
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xCommanderVideoActive = false;
 			}
 
 			// Modern host controls are hidden in the classic Win3x desktop.
