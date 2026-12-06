@@ -840,7 +840,8 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	ImGui::SetCursorScreenPos(sysMin);
 	ImGui::InvisibleButton("##Win3xSystemMenuButton", ImVec2(20.0f,20.0f));
 	const bool systemMenuClicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
-	if (systemMenuClicked && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+	const bool systemMenuActivated = ImGui::IsItemActivated();
+	if (systemMenuActivated && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
 	d->AddRectFilled(sysMin,sysMax,gray);
 	d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),white);
 	d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),white);
@@ -880,10 +881,12 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 		ImGui::SetCursorScreenPos(minMin);
 		ImGui::InvisibleButton("##Win3xMin",ImVec2(24.0f,20.0f));
 		const bool doMin = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+		const bool minActivated = ImGui::IsItemActivated();
 		const bool minDown = ImGui::IsItemActive();
 		ImGui::SetCursorScreenPos(maxMin);
 		ImGui::InvisibleButton("##Win3xMax",ImVec2(24.0f,20.0f));
 		const bool doMax = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+		const bool maxActivated = ImGui::IsItemActivated();
 		const bool maxDown = ImGui::IsItemActive();
 		auto drawControl = [&](ImVec2 a, bool restore, bool down, bool minimize)
 		{
@@ -912,8 +915,10 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 		};
 		drawControl(minMin,false,minDown,true);
 		drawControl(maxMin,maximized,maxDown,false);
-		if (doMin) { minimizeRequested = true; if (SofiSkinSelection == 3) SofiPlaySystemSound("SELECT"); }
-		if (doMax) { maximizeRequested = true; if (SofiSkinSelection == 3) SofiPlaySystemSound("SELECT"); }
+		if (minActivated && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+		if (maxActivated && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+		if (doMin) minimizeRequested = true;
+		if (doMax) maximizeRequested = true;
 		dragRight = end.x - 61.0f;
 	}
 	// Keep title dragging between the system menu and the right-side controls.
@@ -942,6 +947,8 @@ static bool SofiWin3xDrawMainWindowButtons()
 		const ImVec2 size(82.0f, 24.0f);
 		const ImVec2 a = ImGui::GetCursorScreenPos();
 		const bool clicked = ImGui::InvisibleButton(label, size);
+		const bool activated = ImGui::IsItemActivated();
+		if (activated && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
 		const bool pressed = ImGui::IsItemActive();
 		ImDrawList* draw = ImGui::GetWindowDrawList();
 		const ImVec2 b(a.x + size.x, a.y + size.y);
@@ -980,10 +987,8 @@ static bool SofiWin3xDrawMainWindowButtons()
 	};
 
 	const bool accept = drawButton("ACEPTAR");
-	if (accept && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
 	ImGui::SameLine(0.0f, 8.0f);
 	const bool cancel = drawButton("CANCELAR");
-	if (cancel && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
 	ImGui::PopID();
 	return accept || cancel;
 }
@@ -992,7 +997,8 @@ static bool SofiWin3xDrawBeveledButton(const char* id, const char* label, const 
 {
 	const ImVec2 a = ImGui::GetCursorScreenPos();
 	const bool clicked = ImGui::InvisibleButton(id, size);
-	if (clicked && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+	const bool activated = ImGui::IsItemActivated();
+	if (activated && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
 	const bool pressed = ImGui::IsItemActive();
 	ImDrawList* draw = ImGui::GetWindowDrawList();
 	const ImVec2 b(a.x + size.x, a.y + size.y);
