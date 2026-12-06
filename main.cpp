@@ -553,6 +553,10 @@ static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2&
 
 static float SofiWin3xSystemSoundVolume = 0.65f;
 static bool SofiWin3xExitSoundPlayed = false;
+static bool SofiWin3xSoundSelectorOpen = false;
+static const char* SofiWin3xSoundIds[] = { "select", "enter", "confirm", "error", "notification" };
+static const char* SofiWin3xSoundLabels[] = { "Selección", "Aceptar / Enter", "Confirmación", "Error", "Notificación" };
+static std::string SofiWin3xSoundPaths[5];
 
 static bool SofiPlaySystemSound(const char* id);
 static void SofiSystemSoundLog(const std::string& message);
@@ -1699,6 +1703,57 @@ static bool SofiPlaySystemSound(const char* id)
 #endif
 }
 
+#if defined(_WIN32)
+static bool SofiBrowseWin3xSoundFile(std::string& selectedPath)
+{
+	wchar_t selected[32768] = {};
+	static const wchar_t* filter = L"Archivos WAV (*.wav)\0*.wav\0Todos los archivos (*.*)\0*.*\0\0";
+	HWND owner = GetActiveWindow();
+	if (!owner) owner = GetForegroundWindow();
+	OPENFILENAMEW dialog = {};
+	dialog.lStructSize = sizeof(dialog);
+	dialog.hwndOwner = owner;
+	dialog.lpstrFilter = filter;
+	dialog.lpstrFile = selected;
+	dialog.nMaxFile = (DWORD)(sizeof(selected) / sizeof(selected[0]));
+	dialog.lpstrTitle = L"Seleccionar sonido del sistema";
+	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+	HMODULE commonDialogs = LoadLibraryW(L"comdlg32.dll");
+	if (!commonDialogs) return false;
+	typedef BOOL (WINAPI *SofiGetOpenFileNameW)(LPOPENFILENAMEW);
+	SofiGetOpenFileNameW showOpenDialog = (SofiGetOpenFileNameW)GetProcAddress(commonDialogs, "GetOpenFileNameW");
+	const bool accepted = showOpenDialog && showOpenDialog(&dialog);
+	FreeLibrary(commonDialogs);
+	if (!accepted) return false;
+	const int length = WideCharToMultiByte(CP_UTF8, 0, selected, -1, NULL, 0, NULL, NULL);
+	if (length <= 1) return false;
+	std::vector<char> utf8((size_t)length);
+	if (!WideCharToMultiByte(CP_UTF8, 0, selected, -1, utf8.data(), length, NULL, NULL)) return false;
+	selectedPath.assign(utf8.data());
+	return true;
+}
+
+static bool SofiAssignWin3xSound(int index)
+{
+	if (index < 0 || index >= 5) return false;
+	std::string selectedPath;
+	if (!SofiBrowseWin3xSoundFile(selectedPath)) return false;
+	const char* id = SofiWin3xSoundIds[index];
+	if (!SofiSystemSounds().LoadWav(id, selectedPath))
+	{
+		SofiSystemSoundLog(std::string("SELECT FILE rejected id=") + id + " path=" + selectedPath);
+		return false;
+	}
+	SofiWin3xSoundPaths[index] = selectedPath;
+	const std::string settingKey = std::string("win3x_system_sound_") + id;
+	ZL_Application::SettingsSet(settingKey.c_str(), selectedPath.c_str());
+	DirtySettings();
+	SofiSystemSoundLog(std::string("SELECT FILE loaded id=") + id + " path=" + selectedPath);
+	SofiPlaySystemSound(id);
+	return true;
+}
+#endif
+
 static void SofiWin3xComboOpened()
 {
 	if (SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
@@ -1755,8 +1810,17 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 
 	// Rebuild the sound table on re-entry so missing files cannot leave stale samples loaded.
 	sounds.UnloadAll();
-	SofiLoadSystemSound(sounds, "confirm", soundDirectory + "TADA.WAV");
-	SofiLoadSystemSound(sounds, "notification", soundDirectory + "CHIMES.WAV");
+	for (int i = 0; i < 5; ++i)
+	{
+		const char* id = SofiWin3xSoundIds[i];
+		const std::string settingKey = std::string("win3x_system_sound_") + id;
+		ZL_String savedPath = ZL_Application::SettingsGet(settingKey.c_str());
+		std::string soundPath = savedPath.c_str()[0] ? savedPath.c_str() : "";
+		if (soundPath.empty() && i == 2) soundPath = soundDirectory + "TADA.WAV";
+		if (soundPath.empty() && i == 4) soundPath = soundDirectory + "CHIMES.WAV";
+		SofiWin3xSoundPaths[i] = soundPath;
+		if (!soundPath.empty()) SofiLoadSystemSound(sounds, id, soundPath);
+	}
 	SofiSystemSoundLog("CONFIG complete");
 	SofiWin3xExitSoundPlayed = false;
 	SofiSystemSoundLog("STARTUP event: play TADA");
@@ -1829,6 +1893,40 @@ static void SofiDrawWin3xSystemVolumeControl()
 				ZL_Application::SettingsSet("win3x_system_sound_volume", volumeValue);
 				DirtySettings();
 			}
+			ImGui::Separator();
+			if (ImGui::MenuItem(SofiText("Configurar sonidos...", "Configure sounds...")))
+				SofiWin3xSoundSelectorOpen = true;
+			ImGui::EndPopup();
+		}
+		if (SofiWin3xSoundSelectorOpen) ImGui::OpenPopup("##Win3xSoundSelector");
+		ImGui::SetNextWindowSize(ImVec2(560.0f, 0.0f), ImGuiCond_Appearing);
+		if (ImGui::BeginPopupModal(SofiText("SONIDOS DEL SISTEMA###Win3xSoundSelector", "SYSTEM SOUNDS###Win3xSoundSelector"), &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_AlwaysAutoResize))
+		{
+			ImGui::TextWrapped(SofiText("Asigná un archivo WAV a cada evento. Los archivos se guardan en la configuración y no se copian a la carpeta del programa.", "Assign a WAV file to each event. Paths are saved in settings and files are not copied into the program folder."));
+			ImGui::Separator();
+			for (int i = 0; i < 5; ++i)
+			{
+				ImGui::PushID(i);
+				ImGui::TextUnformatted(SofiWin3xSoundLabels[i]);
+				ImGui::SameLine(175.0f);
+				std::string displayPath = SofiWin3xSoundPaths[i];
+				const size_t slash = displayPath.find_last_of("\\/");
+				if (slash != std::string::npos) displayPath = displayPath.substr(slash + 1);
+				if (displayPath.empty()) displayPath = SofiText("Sin asignar", "Not assigned");
+				ImGui::TextDisabled("%s", displayPath.c_str());
+				if (ImGui::Button(SofiText("Examinar...", "Browse..."), ImVec2(112.0f, 0.0f)))
+				{
+					if (!SofiAssignWin3xSound(i))
+						SofiSystemSoundLog(std::string("SELECT FILE failed id=") + SofiWin3xSoundIds[i]);
+				}
+				ImGui::SameLine();
+				if (ImGui::Button(SofiText("Probar", "Test"), ImVec2(78.0f, 0.0f)))
+					SofiPlaySystemSound(SofiWin3xSoundIds[i]);
+				ImGui::Separator();
+				ImGui::PopID();
+			}
+			if (ImGui::Button(SofiText("Cerrar", "Close"), ImVec2(100.0f, 0.0f)))
+				ImGui::CloseCurrentPopup();
 			ImGui::EndPopup();
 		}
 	}
