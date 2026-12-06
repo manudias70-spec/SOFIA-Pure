@@ -10443,9 +10443,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 58.0f));
 					ImGui::TextUnformatted(SofiText("SELECCIONAR TEMA", "SELECT SKIN"));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 91.0f));
-					ImGui::RadioButton("Neon Blue", &SofiWin3xThemePendingSkin, 0);
+					if (ImGui::RadioButton("Neon Blue", &SofiWin3xThemePendingSkin, 0)) SofiPlaySystemSound("ENTER");
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 124.0f));
-					ImGui::RadioButton("Neon Blue ENG", &SofiWin3xThemePendingSkin, 2);
+					if (ImGui::RadioButton("Neon Blue ENG", &SofiWin3xThemePendingSkin, 2)) SofiPlaySystemSound("ENTER");
 					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
@@ -10536,7 +10536,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					for (int icon = 0; icon < 10; ++icon)
 					{
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 232.0f, wp.y + 78.0f + icon * 18.0f));
-						if (ImGui::Selectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon, 0, ImVec2(260.0f, 18.0f)))
+						if (SofiWin3xSoundSelectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon))
 							SofiWin3xSelectedCustomIcon = icon;
 					}
 
@@ -10612,11 +10612,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetNextItemWidth(280.0f);
 					if (ImGui::BeginCombo(SofiText("Familia", "Family"), familyNames[selected]))
 					{
+						SofiWin3xComboOpened();
 						for (int family = 0; family < SOFI_WIN3X_FONT_FAMILY_COUNT; ++family)
 						{
 							const bool available = SofiWin3xTypography.library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
 							if (!available) ImGui::BeginDisabled();
-							if (ImGui::Selectable(familyNames[family], selected == family))
+							if (SofiWin3xSoundSelectable(familyNames[family], selected == family))
 							{
 								SofiWin3xTypography.selectedFamily = family;
 								for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role) SofiWin3xTypography.roles[role].family = family;
@@ -10649,11 +10650,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetNextItemWidth(88.0f);
 						if (ImGui::BeginCombo("##FontRoleSize", sizeLabel))
 						{
+							SofiWin3xComboOpened();
 							for (int sizeIndex = 0; sizeIndex < (int)(sizeof(fontSizes) / sizeof(fontSizes[0])); ++sizeIndex)
 							{
 								char sizeOption[16];
 								snprintf(sizeOption, sizeof(sizeOption), "%.0f px", fontSizes[sizeIndex]);
-								if (ImGui::Selectable(sizeOption, settings.size == fontSizes[sizeIndex]))
+								if (SofiWin3xSoundSelectable(sizeOption, settings.size == fontSizes[sizeIndex]))
 									settings.size = fontSizes[sizeIndex];
 								if (settings.size == fontSizes[sizeIndex]) ImGui::SetItemDefaultFocus();
 							}
@@ -10662,9 +10664,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
 						ImGui::SameLine(0.0f, 10.0f);
 						if (ImGui::Checkbox(SofiText("Negrita", "Bold"), &bold))
+						{
 							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
+							SofiPlaySystemSound("ENTER");
+						}
 						ImGui::SameLine(0.0f, 8.0f);
-						ImGui::Checkbox(SofiText("Mayúsculas", "Uppercase"), &settings.uppercase);
+						if (ImGui::Checkbox(SofiText("Mayúsculas", "Uppercase"), &settings.uppercase)) SofiPlaySystemSound("ENTER");
 						ImGui::PopID();
 						ImGui::Spacing();
 					}
