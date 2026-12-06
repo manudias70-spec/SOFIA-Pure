@@ -10356,7 +10356,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								contentMin.y + (areaHeight - imageSize.y) * 0.5f);
 							draw->AddImage((ImTextureID)(intptr_t)videoTexture, imageMin,
 								ImVec2(imageMin.x + imageSize.x, imageMin.y + imageSize.y),
-								ImVec2(0.0f, 1.0f), ImVec2(1.0f, 0.0f));
+								ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f));
 						}
 						else
 						{
