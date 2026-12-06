@@ -10374,12 +10374,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetWindowFontScale(controlScale);
 					if (!zoomExpanded)
 					{
-						if (ImGui::Button("ZOOM", ImVec2(36.0f * controlScale, 27.0f * controlScale)))
+						const ImVec2 iconPos = ImGui::GetCursorScreenPos();
+						if (ImGui::Button("##SofiWin3xZoomIcon", ImVec2(36.0f * controlScale, 27.0f * controlScale)))
 						{
 							zoomExpanded = true;
-						zoomLastInteraction = ImGui::GetTime();
-						SofiPlaySystemSound("SELECT");
+							zoomLastInteraction = ImGui::GetTime();
+							SofiPlaySystemSound("SELECT");
 						}
+						const float iconScale = controlScale;
+						const ImVec2 lens(iconPos.x + 14.0f * iconScale, iconPos.y + 10.0f * iconScale);
+						ImDrawList* iconDraw = ImGui::GetWindowDrawList();
+						iconDraw->AddCircle(lens, 5.0f * iconScale, IM_COL32(0, 0, 0, 255), 16, 2.0f * iconScale);
+						iconDraw->AddLine(ImVec2(lens.x + 4.0f * iconScale, lens.y + 4.0f * iconScale),
+							ImVec2(lens.x + 9.0f * iconScale, lens.y + 9.0f * iconScale), IM_COL32(0, 0, 0, 255), 2.5f * iconScale);
 					}
 					else
 					{
