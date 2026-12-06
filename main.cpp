@@ -554,6 +554,7 @@ static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2&
 static float SofiWin3xSystemSoundVolume = 0.65f;
 static bool SofiWin3xExitSoundPlayed = false;
 static bool SofiWin3xSoundSelectorOpen = false;
+static bool SofiWin3xSoundSelectorRequested = false;
 static const char* SofiWin3xSoundIds[] = { "select", "enter", "confirm", "error", "notification" };
 static const char* SofiWin3xSoundLabels[] = { "Selección", "Aceptar / Enter", "Confirmación", "Error", "Notificación" };
 static std::string SofiWin3xSoundPaths[5];
@@ -1895,10 +1896,15 @@ static void SofiDrawWin3xSystemVolumeControl()
 			}
 			ImGui::Separator();
 			if (ImGui::MenuItem(SofiText("Configurar sonidos...", "Configure sounds...")))
-				SofiWin3xSoundSelectorOpen = true;
+				SofiWin3xSoundSelectorRequested = true;
 			ImGui::EndPopup();
 		}
-		if (SofiWin3xSoundSelectorOpen) ImGui::OpenPopup("Win3xSoundSelector");
+		if (SofiWin3xSoundSelectorRequested)
+		{
+			SofiWin3xSoundSelectorRequested = false;
+			SofiWin3xSoundSelectorOpen = true;
+			ImGui::OpenPopup("Win3xSoundSelector");
+		}
 		ImGui::SetNextWindowSize(ImVec2(560.0f, 0.0f), ImGuiCond_Appearing);
 		if (ImGui::BeginPopupModal(SofiText("SONIDOS DEL SISTEMA###Win3xSoundSelector", "SYSTEM SOUNDS###Win3xSoundSelector"), &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_AlwaysAutoResize))
 		{
