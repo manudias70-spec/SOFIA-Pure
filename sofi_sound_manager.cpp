@@ -149,8 +149,6 @@ bool SofiSoundManager::LoadWav(const std::string& id, const std::string& filePat
     HRESULT hr = engine->CreateSourceVoice(&sound.voice, &sound.format);
     if (FAILED(hr) || !sound.voice) return false;
 
-    sound.voice->SetVolume(enabled ? volume : 0.0f);
-
     std::map<std::string, Sound>::iterator existing = sounds.find(id);
     if (existing != sounds.end())
     {
@@ -209,8 +207,6 @@ void SofiSoundManager::SetEnabled(bool value)
     enabled = value;
     const float effectiveVolume = enabled ? volume : 0.0f;
     if (masteringVoice) masteringVoice->SetVolume(effectiveVolume);
-    for (std::map<std::string, Sound>::iterator it = sounds.begin(); it != sounds.end(); ++it)
-        if (it->second.voice) it->second.voice->SetVolume(effectiveVolume);
 }
 
 void SofiSoundManager::SetVolume(float value)
