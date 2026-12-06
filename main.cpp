@@ -1691,41 +1691,15 @@ static void SofiWin3xComboOpened()
 
 static void SofiWin3xSoundItemFeedback(bool activated)
 {
-	if (SofiSkinSelection != 3) return;
-	if (activated) { SofiPlaySystemSound("ENTER"); return; }
-	if (ImGui::IsItemHovered() || ImGui::IsItemFocused())
-	{
-		static ImGuiID lastItem = 0;
-		static int lastActiveFrame = -1;
-		const ImGuiID item = ImGui::GetItemID();
-		const int frame = ImGui::GetFrameCount();
-		if (item != lastItem || frame > lastActiveFrame + 1) SofiPlaySystemSound("SELECT");
-		lastItem = item;
-		lastActiveFrame = frame;
-	}
+	if (SofiSkinSelection != 3 || !activated) return;
+	SofiPlaySystemSound("ENTER");
 }
 
 static bool SofiWin3xSoundSelectable(const char* label, bool selected)
 {
 	const bool activated = ImGui::Selectable(label, selected);
-	if (SofiSkinSelection == 3)
-	{
-		if (activated)
-		{
-			SofiPlaySystemSound("ENTER");
-		}
-		else if (ImGui::IsItemHovered() || ImGui::IsItemFocused())
-		{
-			static ImGuiID lastItem = 0;
-			static int lastActiveFrame = -1;
-			const ImGuiID item = ImGui::GetItemID();
-			const int frame = ImGui::GetFrameCount();
-			if (item != lastItem || frame > lastActiveFrame + 1)
-				SofiPlaySystemSound("SELECT");
-			lastItem = item;
-			lastActiveFrame = frame;
-		}
-	}
+	if (SofiSkinSelection == 3 && activated)
+		SofiPlaySystemSound("ENTER");
 	return activated;
 }
 
