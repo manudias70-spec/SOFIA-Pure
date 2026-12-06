@@ -247,6 +247,7 @@ static bool SofiWin3xInputVideoActive = false;
 static bool SofiWin3xFontsVideoActive = false;
 static bool SofiWin3xControlPanelVideoActive = false;
 static bool SofiWin3xProgramInfoVideoActive = false;
+static bool SofiWin3xIconsVideoActive = false;
 static bool SofiWin3xIconsPanelOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin);
@@ -7917,6 +7918,7 @@ else if (SofiSkinSelection != 3)
 										break;
 									case 9:
 										SofiWin3xIconsPanelOpen = true;
+										SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
 										break;
 									}
 									if (minimizeOnUse) minimized = true;
@@ -10197,6 +10199,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xControlPanelVideoActive = false;
+			}
+
+			if (SofiWin3xIconsVideoActive && (SofiSkinSelection != 3 || !SofiWin3xIconsPanelOpen))
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xIconsVideoActive = false;
 			}
 
 			if (SofiSkinSelection == 3 && SofiWin3xIconsPanelOpen)
