@@ -30,6 +30,7 @@
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 #include <windows.h>
 #include <commdlg.h>
+#include "xaudio2redist.h"
 #if defined(_MSC_VER)
 #include <intrin.h>
 #endif
