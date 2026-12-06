@@ -555,6 +555,7 @@ static float SofiWin3xSystemSoundVolume = 0.65f;
 static bool SofiWin3xExitSoundPlayed = false;
 
 static bool SofiPlaySystemSound(const char* id);
+static void SofiSystemSoundLog(const std::string& message);
 
 static bool SofiPlayWin3xExitSound()
 {
