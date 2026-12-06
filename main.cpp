@@ -41,6 +41,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cstdio>
+#include <fstream>
 #include <vector>
 
 #include <libretro-common/include/libretro.h>
@@ -1621,18 +1622,66 @@ static void SofiWin3xLoadSession()
 	SofiWin3xSession.pmGeometryLoaded = false;
 }
 
+static void SofiSystemSoundLog(const std::string& message)
+{
+#if defined(_WIN32)
+	char executablePath[MAX_PATH] = { 0 };
+	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
+	if (!pathLength || pathLength >= MAX_PATH) return;
+	char* lastSeparator = strrchr(executablePath, '\\\\');
+	if (!lastSeparator) lastSeparator = strrchr(executablePath, '/');
+	if (!lastSeparator) return;
+	*(lastSeparator + 1) = '\\0';
+	std::ofstream log((std::string(executablePath) + "sofi_system_sounds.log").c_str(), std::ios::out | std::ios::app);
+	if (log) log << message << std::endl;
+#else
+	(void)message;
+#endif
+}
+
+static bool SofiLoadSystemSound(SofiSoundManager& sounds, const char* id, const std::string& path)
+{
+#if defined(_WIN32)
+	const DWORD attributes = GetFileAttributesA(path.c_str());
+	const bool exists = attributes != INVALID_FILE_ATTRIBUTES && !(attributes & FILE_ATTRIBUTE_DIRECTORY);
+	const bool loaded = sounds.LoadWav(id, path);
+	SofiSystemSoundLog(std::string("LOAD id=") + id + " exists=" + (exists ? "1" : "0") +
+		" result=" + (loaded ? "1" : "0") + " path=" + path);
+	return loaded;
+#else
+	(void)sounds; (void)id; (void)path;
+	return false;
+#endif
+}
+
+static bool SofiPlaySystemSound(const char* id)
+{
+#if defined(_WIN32)
+	const bool played = SofiSystemSounds().Play(id);
+	SofiSystemSoundLog(std::string("PLAY id=") + id + " result=" + (played ? "1" : "0"));
+	return played;
+#else
+	(void)id;
+	return false;
+#endif
+}
+
 static void SofiConfigureSystemSoundsForSkin(int skin)
 {
 #if defined(_WIN32)
 	SofiSoundManager& sounds = SofiSystemSounds();
+	SofiSystemSoundLog(std::string("CONFIG skin=") + std::to_string(skin));
 	if (skin != 3)
 	{
 		sounds.SetEnabled(false);
 		sounds.Shutdown();
+		SofiSystemSoundLog("SOUND_ENGINE disabled for non-Win3x skin");
 		return;
 	}
 
-	if (!sounds.Initialize()) return;
+	const bool initialized = sounds.Initialize();
+	SofiSystemSoundLog(std::string("ENGINE initialize=") + (initialized ? "1" : "0"));
+	if (!initialized) return;
 	sounds.SetEnabled(true);
 
 	char executablePath[MAX_PATH] = { 0 };
@@ -1652,13 +1701,14 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 
 	// Rebuild the sound table on re-entry so missing files cannot leave stale samples loaded.
 	sounds.UnloadAll();
-	sounds.LoadWav("select", soundDirectory + "SELECT.WAV");
-	sounds.LoadWav("enter", soundDirectory + "ENTER.WAV");
-	sounds.LoadWav("error", soundDirectory + "CHORD.WAV");
-	sounds.LoadWav("confirm", soundDirectory + "TADA.WAV");
-	sounds.LoadWav("notification", soundDirectory + "CHIMES.WAV");
-	sounds.LoadWav("special_in", soundDirectory + "RINGIN.WAV");
-	sounds.LoadWav("special_out", soundDirectory + "RINGOUT.WAV");
+	SofiLoadSystemSound(sounds, "select", soundDirectory + "SELECT.WAV");
+	SofiLoadSystemSound(sounds, "enter", soundDirectory + "ENTER.WAV");
+	SofiLoadSystemSound(sounds, "error", soundDirectory + "CHORD.WAV");
+	SofiLoadSystemSound(sounds, "confirm", soundDirectory + "TADA.WAV");
+	SofiLoadSystemSound(sounds, "notification", soundDirectory + "CHIMES.WAV");
+	SofiLoadSystemSound(sounds, "special_in", soundDirectory + "RINGIN.WAV");
+	SofiLoadSystemSound(sounds, "special_out", soundDirectory + "RINGOUT.WAV");
+	SofiSystemSoundLog("CONFIG complete");
 #else
 	(void)skin;
 #endif
@@ -7767,11 +7817,11 @@ else if (SofiSkinSelection != 3)
 							if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && selectedProgramGroup != group)
 							{
 								selectedProgramGroup = group;
-								SofiSystemSounds().Play("select");
+								SofiPlaySystemSound("select");
 							}
 							if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 							{
-								SofiSystemSounds().Play("enter");
+								SofiPlaySystemSound("enter");
 								SofiWin3xGroupOpen[group] = true;
 									if (group == 2) SofiWin3xProgramInfoVideoActive = SofiWin3xChibiVideo.PlayAction(L"05_program_manager_informacion.mp4");
 								if (group == 1) SofiWin3xGamesVideoActive = SofiWin3xChibiVideo.PlayAction(L"11_program_manager_juegos.mp4");
@@ -7924,7 +7974,7 @@ else if (SofiSkinSelection != 3)
 									if(ImGui::IsItemClicked(ImGuiMouseButton_Left) && SofiWin3xMainIconSelected!=icon)
 									{
 										SofiWin3xMainIconSelected=icon;
-										SofiSystemSounds().Play("select");
+										SofiPlaySystemSound("select");
 									}
 									if(ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
 									{
@@ -7946,7 +7996,7 @@ else if (SofiSkinSelection != 3)
 									SofiWin3xDrawRoleText(mainGroupDrawList,SOFI_WIN3X_FONT_ICON,labelPos,SofiWin3xMainIconSelected==icon?mainSelectedText:IM_COL32(0,0,0,255),mainIconNames[icon]);
 									if(hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
-										SofiSystemSounds().Play("enter");
+										SofiPlaySystemSound("enter");
 										switch(icon)
 										{
 											case 0: SofiToggleCorePanel(); break;
