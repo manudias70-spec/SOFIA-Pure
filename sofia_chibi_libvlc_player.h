@@ -404,7 +404,7 @@ public:
 		  mGlPixelStorei(NULL), mGlFunctionsLoaded(false), mLatestFrame(-1),
 		  mNextFrame(0), mFrameSequence(0), mLastUploadedSequence(0),
 		  mFrameWidth(0), mFrameHeight(0), mTexture(0), mTextureWidth(0),
-		  mTextureHeight(0), mAttempted(false), mStarted(false), mVolume(70), mPaused(false), mStatus("Esperando reproducción.")
+		  mTextureHeight(0), mAttempted(false), mStarted(false), mPlayerSetPause(NULL), mVolume(70), mPaused(false), mStatus("Esperando reproducción.")
 	{
 	}
 
