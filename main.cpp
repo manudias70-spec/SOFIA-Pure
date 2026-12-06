@@ -7860,6 +7860,8 @@ else if (SofiSkinSelection != 3)
 										case 7:
 											SofiWin3xThemePendingSkin = (SofiSkinSelection == 2) ? 2 : 0;
 											SofiWin3xThemePanelOpen = true;
+											SofiWin3xChibiVideo.PlayAction(L"01_temas.mp4");
+											SofiWin3xThemeVideoActive = true;
 											break;
 									case 8:
 										SofiSelectCustomBackground();
