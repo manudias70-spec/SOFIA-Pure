@@ -239,6 +239,7 @@ static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanel
 static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
 static bool SofiWin3xThemeVideoActive = false;
+static bool SofiWin3xOSDVideoActive = false;
 static bool SofiWin3xIconsPanelOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin);
@@ -361,6 +362,16 @@ static void SofiToggleMainPanel(bool& panelOpen)
 	if (SofiSkinSelection == 3)
 	{
 		panelOpen = shouldOpen;
+		if (&panelOpen == &SofiOSDPanelOpen)
+		{
+			if (shouldOpen)
+				SofiWin3xOSDVideoActive = SofiWin3xChibiVideo.PlayAction(L"02_osd.mp4");
+			else if (SofiWin3xOSDVideoActive)
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xOSDVideoActive = false;
+			}
+		}
 		if (!shouldOpen) return;
 
 		const int openCount = (SofiVideoPanelOpen ? 1 : 0) + (SofiAudioPanelOpen ? 1 : 0) +
@@ -9349,6 +9360,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::End();
 				}
+			}
+			if (SofiWin3xOSDVideoActive && !SofiOSDPanelOpen)
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xOSDVideoActive = false;
 			}
 
 			// INPUT controls use DOSBox Pure's live core-option definitions.
