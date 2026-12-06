@@ -58,7 +58,7 @@ namespace
         GetLocalTime(&now);
         wchar_t line[2048] = {};
         _snwprintf_s(line, _countof(line), _TRUNCATE,
-            L"[%04u-%02u-%02u %02u:%02u:%02u.%03u] %s\\r\\n",
+            L"[%04u-%02u-%02u %02u:%02u:%02u.%03u] %s\r\n",
             now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute,
             now.wSecond, now.wMilliseconds, message ? message : L"(null)");
         OutputDebugStringW(line);
@@ -562,8 +562,11 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
         const bool comInitialized = SUCCEEDED(comResult);
         HRESULT hr = comInitialized ? MFStartup(MF_VERSION) : comResult;
 
+        { wchar_t msg[160]; _snwprintf_s(msg, _countof(msg), _TRUNCATE, L"COM_INIT hr=0x%08X initialized=%d", (unsigned)comResult, comInitialized ? 1 : 0); SofiVideoLog(msg); }
+        { wchar_t msg[160]; _snwprintf_s(msg, _countof(msg), _TRUNCATE, L"MFSTARTUP hr=0x%08X", (unsigned)hr); SofiVideoLog(msg); }
         if (FAILED(hr))
         {
+            wchar_t msg[128]; _snwprintf_s(msg, _countof(msg), _TRUNCATE, L"WORKER_ABORT_MFSTARTUP hr=0x%08X", (unsigned)hr); SofiVideoLog(msg);
             workerActive.store(false, std::memory_order_release);
             if (comInitialized) CoUninitialize();
             return;
@@ -577,6 +580,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
         ComPtr<IMFSourceReader> sourceReader;
         if (SUCCEEDED(hr))
             hr = MFCreateSourceReaderFromURL(filePath.c_str(), attributes.Get(), &sourceReader);
+        { wchar_t msg[1200]; _snwprintf_s(msg, _countof(msg), _TRUNCATE, L"SOURCE_READER_OPEN hr=0x%08X path=%s", (unsigned)hr, filePath.c_str()); SofiVideoLog(msg); }
 
         reader = sourceReader;
         ComPtr<IMFMediaType> nativeVideoType;
@@ -632,11 +636,21 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
         if (SUCCEEDED(hr))
             reader->SetStreamSelection(MF_SOURCE_READER_FIRST_VIDEO_STREAM, TRUE);
 
+        { wchar_t msg[256]; _snwprintf_s(msg, _countof(msg), _TRUNCATE, L"VIDEO_CONFIG hr=0x%08X width=%u height=%u stride=%ld audio=%d", (unsigned)hr, width, height, stride, hasAudio ? 1 : 0); SofiVideoLog(msg); }
         if (SUCCEEDED(hr) && width > 0 && height > 0)
+        {
             ready.store(true, std::memory_order_release);
+            SofiVideoLog(L"VIDEO_READY");
+        }
         else
+        {
             failed.store(true, std::memory_order_release);
+            SofiVideoLog(L"VIDEO_CONFIG_FAILED");
+        }
 
+        UINT64 readSamples = 0;
+        UINT64 videoSamples = 0;
+        UINT64 queuedFrames = 0;
         bool videoEnded = false;
         bool audioEnded = !hasAudio;
         bool audioStreamEnded = !hasAudio;
@@ -677,7 +691,16 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
             ComPtr<IMFSample> sample;
             hr = reader->ReadSample(MF_SOURCE_READER_ANY_STREAM, 0,
                 &actualStream, &flags, &timestamp, &sample);
-            if (FAILED(hr)) break;
+            ++readSamples;
+            if (FAILED(hr))
+            {
+                wchar_t msg[160]; _snwprintf_s(msg, _countof(msg), _TRUNCATE, L"READ_SAMPLE_FAILED hr=0x%08X reads=%llu", (unsigned)hr, (unsigned long long)readSamples); SofiVideoLog(msg);
+                break;
+            }
+            if (readSamples <= 12 || (readSamples % 300) == 0)
+            {
+                wchar_t msg[256]; _snwprintf_s(msg, _countof(msg), _TRUNCATE, L"READ_SAMPLE n=%llu stream=%u flags=0x%08X timestamp=%lld sample=%d", (unsigned long long)readSamples, actualStream, flags, timestamp, sample ? 1 : 0); SofiVideoLog(msg);
+            }
 
             if (flags & MF_SOURCE_READERF_ENDOFSTREAM)
             {
@@ -708,7 +731,15 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
                     streamType->GetGUID(MF_MT_MAJOR_TYPE, &majorType);
 
                 if (majorType == MFMediaType_Video)
-                    QueueVideoSample(sample.Get(), timestamp, (int)width, (int)height, stride);
+                {
+                    ++videoSamples;
+                    const bool queued = QueueVideoSample(sample.Get(), timestamp, (int)width, (int)height, stride);
+                    if (queued) ++queuedFrames;
+                    if (videoSamples <= 12 || !queued || (videoSamples % 300) == 0)
+                    {
+                        wchar_t msg[256]; _snwprintf_s(msg, _countof(msg), _TRUNCATE, L"VIDEO_SAMPLE n=%llu queued=%d framesQueued=%llu timestamp=%lld", (unsigned long long)videoSamples, queued ? 1 : 0, (unsigned long long)queuedFrames, timestamp); SofiVideoLog(msg);
+                    }
+                }
                 else if (majorType == MFMediaType_Audio && hasAudio)
                     SubmitAudioSample(sample.Get(), timestamp);
             }
@@ -738,6 +769,7 @@ struct SofiWin3xVideoPlayer::Impl : public IXAudio2VoiceCallback
             }
         }
 
+        { wchar_t msg[256]; _snwprintf_s(msg, _countof(msg), _TRUNCATE, L"WORKER_EXIT hr=0x%08X reads=%llu videoSamples=%llu queuedFrames=%llu failed=%d", (unsigned)hr, (unsigned long long)readSamples, (unsigned long long)videoSamples, (unsigned long long)queuedFrames, failed.load() ? 1 : 0); SofiVideoLog(msg); }
         ready.store(false, std::memory_order_release);
         DestroyAudio();
 
