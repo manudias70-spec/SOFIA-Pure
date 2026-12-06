@@ -1964,7 +1964,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 				SofiWin3xSoundSelectorOpen = false;
 		}
 		ImGui::End();
-		ImGui::PopStyleColor(13);
+		ImGui::PopStyleColor(12);
 		ImGui::PopStyleVar(7);
 	}
 #endif
