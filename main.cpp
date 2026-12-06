@@ -2962,7 +2962,7 @@ static void SofiDrawWin3xVideoCombo(const SofiVideoOptionDef& def)
 	ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
 	ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
 	ImGui::PushID(def.key);
-	if (ImGui::BeginCombo("##Win3xVideoValue", translatedItems[selected])) { SofiWin3xComboOpened();
+	if (ImGui::BeginCombo("##Win3xVideoValue", translatedItems[selected]))
 	{
 				SofiWin3xComboOpened();
 		for (int i = 0; i < def.count; ++i)
@@ -3036,7 +3036,7 @@ static void SofiWin3xAudioCombo(const char* label, const char* key,
 		ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
 		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
 		ImGui::SetNextItemWidth(-FLT_MIN);
-		if (ImGui::BeginCombo("##Value", translatedItems[selected], ImGuiComboFlags_HeightLarge)) { SofiWin3xComboOpened();
+		if (ImGui::BeginCombo("##Value", translatedItems[selected], ImGuiComboFlags_HeightLarge))
 		{
 				SofiWin3xComboOpened();
 			for (int i = 0; i < count; ++i)
@@ -3089,7 +3089,7 @@ static void SofiWin3xMidiCombo()
 		ImGui::SetNextItemWidth(-FLT_MIN);
 		if (option && option->values && option->values[0].value)
 		{
-			if (ImGui::BeginCombo("##Value", preview)) { SofiWin3xComboOpened();
+			if (ImGui::BeginCombo("##Value", preview))
 			{
 				SofiWin3xComboOpened();
 				for (int i = 0; option->values[i].value; ++i)
@@ -3145,7 +3145,7 @@ static void SofiWin3xCoreOptionCombo(const char* label, const char* key)
 		ImGui::SetNextItemWidth(-FLT_MIN);
 		if (option && option->values && option->values[0].value)
 		{
-			if (ImGui::BeginCombo("##Value", preview)) { SofiWin3xComboOpened();
+			if (ImGui::BeginCombo("##Value", preview))
 			{
 				SofiWin3xComboOpened();
 				for (int i = 0; option->values[i].value; ++i)
@@ -3204,7 +3204,7 @@ static void SofiCoreOptionCombo(const char* label, const char* key)
 				ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
 				ImGui::SetNextItemWidth(-FLT_MIN);
-				if (ImGui::BeginCombo("##Value", preview)) { SofiWin3xComboOpened();
+				if (ImGui::BeginCombo("##Value", preview))
 				{
 				SofiWin3xComboOpened();
 					for (int i = 0; option->values[i].value; ++i)
@@ -3230,7 +3230,7 @@ static void SofiCoreOptionCombo(const char* label, const char* key)
 		ImGui::TextDisabled("%s: %s", SofiTranslate(label), SofiTranslate("unavailable"));
 		return;
 	}
-	if (ImGui::BeginCombo(SofiTranslate(label), preview)) { SofiWin3xComboOpened();
+	if (ImGui::BeginCombo(SofiTranslate(label), preview))
 	{
 				SofiWin3xComboOpened();
 		for (int i = 0; option->values[i].value; ++i)
