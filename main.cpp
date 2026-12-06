@@ -314,7 +314,12 @@ struct SofiWin3xSessionState
 		for (int i=0;i<11;++i)
 		{
 			mainIconDragged[i]=false;
-			mainIconOffsets[i]=(i==10) ? ImVec2(0.0f,224.0f) : ((i==6) ? ImVec2(312.0f,0.0f) : ((i==7) ? ImVec2(312.0f,112.0f) : ((i==8) ? ImVec2(416.0f,0.0f) : ((i==9) ? ImVec2(416.0f,112.0f) : ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f))));
+			if (i==10) mainIconOffsets[i]=ImVec2(0.0f,224.0f);
+			else if (i==6) mainIconOffsets[i]=ImVec2(312.0f,0.0f);
+			else if (i==7) mainIconOffsets[i]=ImVec2(312.0f,112.0f);
+			else if (i==8) mainIconOffsets[i]=ImVec2(416.0f,0.0f);
+			else if (i==9) mainIconOffsets[i]=ImVec2(416.0f,112.0f);
+			else mainIconOffsets[i]=ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f);
 		}
 	}
 };
