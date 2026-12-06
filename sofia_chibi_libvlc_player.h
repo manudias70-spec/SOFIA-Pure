@@ -30,6 +30,7 @@ private:
 	typedef int (__cdecl *FnPlayerPlay)(libvlc_media_player_t*);
 	typedef void (__cdecl *FnPlayerStop)(libvlc_media_player_t*);
 	typedef int (__cdecl *FnAudioSetVolume)(libvlc_media_player_t*, int);
+	typedef void (__cdecl *FnPlayerSetPause)(libvlc_media_player_t*, int);
 	typedef void (__cdecl *FnVideoSetCallbacks)(libvlc_media_player_t*, void* (__cdecl *)(void*, void**), void (__cdecl *)(void*, void*, void* const*), void (__cdecl *)(void*, void*), void*);
 	typedef void (__cdecl *FnVideoSetFormatCallbacks)(libvlc_media_player_t*, unsigned (__cdecl *)(void**, char*, unsigned*, unsigned*, unsigned*, unsigned*), void (__cdecl *)(void*));
 
@@ -61,7 +62,9 @@ private:
 	FnPlayerPlay mPlayerPlay;
 	FnPlayerStop mPlayerStop;
 	FnAudioSetVolume mAudioSetVolume;
+	FnPlayerSetPause mPlayerSetPause;
 	int mVolume;
+	bool mPaused;
 	FnVideoSetCallbacks mVideoSetCallbacks;
 	FnVideoSetFormatCallbacks mVideoSetFormatCallbacks;
 
@@ -225,6 +228,7 @@ private:
 			!LoadVlcFunction(mPlayerPlay, "libvlc_media_player_play") ||
 			!LoadVlcFunction(mPlayerStop, "libvlc_media_player_stop") ||
 			!LoadVlcFunction(mAudioSetVolume, "libvlc_audio_set_volume") ||
+			!LoadVlcFunction(mPlayerSetPause, "libvlc_media_player_set_pause") ||
 			!LoadVlcFunction(mVideoSetCallbacks, "libvlc_video_set_callbacks") ||
 			!LoadVlcFunction(mVideoSetFormatCallbacks, "libvlc_video_set_format_callbacks"))
 		{
@@ -400,7 +404,7 @@ public:
 		  mGlPixelStorei(NULL), mGlFunctionsLoaded(false), mLatestFrame(-1),
 		  mNextFrame(0), mFrameSequence(0), mLastUploadedSequence(0),
 		  mFrameWidth(0), mFrameHeight(0), mTexture(0), mTextureWidth(0),
-		  mTextureHeight(0), mAttempted(false), mStarted(false), mVolume(70), mStatus("Esperando reproducción.")
+		  mTextureHeight(0), mAttempted(false), mStarted(false), mVolume(70), mPaused(false), mStatus("Esperando reproducción.")
 	{
 	}
 
@@ -466,6 +470,16 @@ public:
 	}
 	int GetVolume() const { return mVolume; }
 
+	void SetPaused(bool paused)
+	{
+		if (!mPlayer || !mStarted || !mPlayerSetPause || mPaused == paused) return;
+		mPlayerSetPause(mPlayer, paused ? 1 : 0);
+		mPaused = paused;
+		mStatus = paused ? "En pausa." : "Reproduciendo 01_Reposo.mp4.";
+	}
+
+	bool IsPaused() const { return mPaused; }
+
 	unsigned int GetWidth() const { return mFrameWidth; }
 	unsigned int GetHeight() const { return mFrameHeight; }
 	const char* GetStatus() const { return mStatus.c_str(); }
@@ -477,6 +491,7 @@ public:
 		if (mPlayer && mPlayerRelease) mPlayerRelease(mPlayer);
 		mPlayer = NULL;
 		mStarted = false;
+		mPaused = false;
 		if (mInstance && mInstanceRelease) mInstanceRelease(mInstance);
 		mInstance = NULL;
 		if (mDll) FreeLibrary(mDll);
