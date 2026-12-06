@@ -7615,6 +7615,7 @@ else if (SofiSkinSelection != 3)
 								{
 									selectedProgramGroup=group;
 									SofiWin3xGroupOpen[group]=true;
+									if (group == 2) SofiWin3xProgramInfoVideoActive = SofiWin3xChibiVideo.PlayAction(L"05_program_manager_informacion.mp4");
 									SofiWin3xGroupMinimized[group]=false;
 									SofiWin3xGroupApplyPosition[group]=true;
 								}
@@ -7693,6 +7694,7 @@ else if (SofiSkinSelection != 3)
 							if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 							{
 								SofiWin3xGroupOpen[group] = true;
+									if (group == 2) SofiWin3xProgramInfoVideoActive = SofiWin3xChibiVideo.PlayAction(L"05_program_manager_informacion.mp4");
 								SofiWin3xGroupMinimized[group] = false;
 								SofiWin3xGroupApplyPosition[group] = true;
 								if (minimizeOnUse) minimized = true;
@@ -8244,11 +8246,7 @@ else if (SofiSkinSelection != 3)
 									}
 									if (doubleClicked)
 									{
-										if (shortcut == 0)
-									{
-										win3xInformationDetailsOpen = true;
-										SofiWin3xProgramInfoVideoActive = SofiWin3xChibiVideo.PlayAction(L"05_program_manager_informacion.mp4");
-									}
+										if (shortcut == 0) win3xInformationDetailsOpen = true;
 										else win3xAboutReadmeOpen = true;
 									}
 									const ImVec2 iconMin(iconPos.x + 18.0f, iconPos.y + 3.0f);
@@ -8287,6 +8285,12 @@ else if (SofiSkinSelection != 3)
 						ImGui::End();
 						ImGui::PopStyleColor();
 						ImGui::PopStyleVar(3);
+					}
+
+if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroupMinimized[2]))
+					{
+						SofiWin3xChibiVideo.ReturnToRest();
+						SofiWin3xProgramInfoVideoActive = false;
 					}
 
 					// Independent Win3x INFO application window. Reuses system data, never Neon presentation.
