@@ -1751,6 +1751,7 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	SofiLoadSystemSound(sounds, "special_in", soundDirectory + "RINGIN.WAV");
 	SofiLoadSystemSound(sounds, "special_out", soundDirectory + "RINGOUT.WAV");
 	SofiSystemSoundLog("CONFIG complete");
+	SofiPlaySystemSound("special_in");
 #else
 	(void)skin;
 #endif
@@ -10884,6 +10885,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 	virtual void OnQuit()
 	{
 #if defined(_WIN32)
+		if (SofiSkinSelection == 3 && SofiSystemSounds().IsInitialized())
+		{
+			SofiSystemSoundLog("SHUTDOWN play special_out");
+			SofiSystemSounds().PlayAndWait("special_out", 5000);
+		}
 		SofiSystemSounds().Shutdown();
 #endif
 		if (ImGuiReady)
