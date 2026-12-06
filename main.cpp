@@ -551,6 +551,8 @@ static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2&
 	}
 }
 
+static float SofiWin3xSystemSoundVolume = 0.65f;
+
 static bool SofiPlaySystemSound(const char* id);
 
 static bool SofiNavigationButton(const char* id, const char* label, int icon, const ImVec2& size, bool useRajdhani = false)
@@ -1728,6 +1730,11 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	SofiSystemSoundLog(std::string("ENGINE initialize=") + (initialized ? "1" : "0"));
 	if (!initialized) return;
 	sounds.SetEnabled(true);
+	ZL_String savedSystemSoundVolume = ZL_Application::SettingsGet("win3x_system_sound_volume");
+	if (savedSystemSoundVolume.c_str()[0])
+		SofiWin3xSystemSoundVolume = (float)atof(savedSystemSoundVolume.c_str());
+	SofiWin3xSystemSoundVolume = (std::max)(0.0f, (std::min)(1.0f, SofiWin3xSystemSoundVolume));
+	sounds.SetVolume(SofiWin3xSystemSoundVolume);
 
 	char executablePath[MAX_PATH] = { 0 };
 	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
@@ -1757,6 +1764,72 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 #else
 	(void)skin;
 #endif
+}
+
+static void SofiDrawWin3xSystemVolumeControl()
+{
+	if (SofiSkinSelection != 3 || !SofiSystemSounds().IsInitialized()) return;
+
+	const float scale = SofiUIScale > 0.0f ? SofiUIScale : 1.0f;
+	const float anchorX = ((float)ZLWIDTH - 16.0f - (float)SofiUIOffsetX) / scale;
+	const float anchorY = ((float)ZLHEIGHT - 14.0f - (float)SofiUIOffsetY) / scale;
+	ImGui::SetNextWindowPos(ImVec2(anchorX, anchorY), ImGuiCond_Always, ImVec2(1.0f, 1.0f));
+	ImGui::SetNextWindowSize(ImVec2(46.0f, 36.0f), ImGuiCond_Always);
+	ImGui::SetNextWindowBgAlpha(1.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(5.0f, 4.0f));
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+	ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192, 192, 192, 255));
+	ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64, 64, 64, 255));
+	const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+		ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNavFocus;
+	if (ImGui::Begin("##Win3xSystemVolumeDock", NULL, flags))
+	{
+		const ImVec2 buttonPos = ImGui::GetCursorScreenPos();
+		ImGui::InvisibleButton("##Win3xSystemVolumeButton", ImVec2(34.0f, 27.0f));
+		const bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+		ImDrawList* draw = ImGui::GetWindowDrawList();
+		const ImVec2 c(buttonPos.x + 16.0f, buttonPos.y + 13.5f);
+		const ImU32 ink = IM_COL32(0, 0, 0, 255);
+		draw->AddRectFilled(ImVec2(c.x - 10.0f, c.y - 4.0f), ImVec2(c.x - 5.0f, c.y + 4.0f), ink);
+		draw->AddLine(ImVec2(c.x - 5.0f, c.y - 4.0f), ImVec2(c.x + 1.0f, c.y - 9.0f), ink, 2.0f);
+		draw->AddLine(ImVec2(c.x + 1.0f, c.y - 9.0f), ImVec2(c.x + 1.0f, c.y + 9.0f), ink, 2.0f);
+		draw->AddLine(ImVec2(c.x + 1.0f, c.y + 9.0f), ImVec2(c.x - 5.0f, c.y + 4.0f), ink, 2.0f);
+		if (SofiWin3xSystemSoundVolume > 0.001f)
+		{
+			draw->AddLine(ImVec2(c.x + 5.0f, c.y - 5.0f), ImVec2(c.x + 8.0f, c.y - 2.0f), ink, 1.5f);
+			draw->AddLine(ImVec2(c.x + 8.0f, c.y - 2.0f), ImVec2(c.x + 8.0f, c.y + 2.0f), ink, 1.5f);
+			draw->AddLine(ImVec2(c.x + 8.0f, c.y + 2.0f), ImVec2(c.x + 5.0f, c.y + 5.0f), ink, 1.5f);
+		}
+		else
+		{
+			draw->AddLine(ImVec2(c.x + 5.0f, c.y - 4.0f), ImVec2(c.x + 10.0f, c.y + 4.0f), IM_COL32(128, 0, 0, 255), 2.0f);
+			draw->AddLine(ImVec2(c.x + 10.0f, c.y - 4.0f), ImVec2(c.x + 5.0f, c.y + 4.0f), IM_COL32(128, 0, 0, 255), 2.0f);
+		}
+		if (clicked)
+		{
+			SofiPlaySystemSound("SELECT");
+			ImGui::OpenPopup("##Win3xSystemVolumePopup");
+		}
+		if (ImGui::BeginPopup("##Win3xSystemVolumePopup"))
+		{
+			ImGui::TextUnformatted(SofiText("VOLUMEN DE SONIDOS DEL SISTEMA", "SYSTEM SOUND VOLUME"));
+			ImGui::SetNextItemWidth(190.0f);
+			if (ImGui::SliderFloat("##Win3xSystemSoundVolume", &SofiWin3xSystemSoundVolume, 0.0f, 1.0f, "%.0f%%"))
+			{
+				SofiSystemSounds().SetVolume(SofiWin3xSystemSoundVolume);
+				char volumeValue[16];
+				snprintf(volumeValue, sizeof(volumeValue), "%.3f", (double)SofiWin3xSystemSoundVolume);
+				ZL_Application::SettingsSet("win3x_system_sound_volume", volumeValue);
+				DirtySettings();
+			}
+			ImGui::EndPopup();
+		}
+	}
+	ImGui::End();
+	ImGui::PopStyleColor(2);
+	ImGui::PopStyleVar(3);
 }
 
 static void SofiRequestSkinSelection(int skin)
@@ -10718,6 +10791,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 			else if (SofiWin3xChibiVideo.IsActive())
 				SofiWin3xChibiVideo.Stop();
+			SofiDrawWin3xSystemVolumeControl();
 			if (win3xFrameFont) ImGui::PopFont();
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
