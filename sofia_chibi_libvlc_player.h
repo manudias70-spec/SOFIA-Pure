@@ -401,6 +401,7 @@ public:
 	unsigned int GetWidth() const { return mFrameWidth; }
 	unsigned int GetHeight() const { return mFrameHeight; }
 	const char* GetStatus() const { return mStatus.c_str(); }
+	bool IsActive() const { return mAttempted || mStarted || mPlayer || mInstance || mDll || mTexture; }
 
 	void Stop(bool releaseGlTexture = true)
 	{
