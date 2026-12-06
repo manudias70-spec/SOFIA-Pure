@@ -1819,8 +1819,10 @@ static void SofiDrawWin3xSystemVolumeControl()
 		{
 			ImGui::TextUnformatted(SofiText("VOLUMEN DE SONIDOS DEL SISTEMA", "SYSTEM SOUND VOLUME"));
 			ImGui::SetNextItemWidth(190.0f);
-			if (ImGui::SliderFloat("##Win3xSystemSoundVolume", &SofiWin3xSystemSoundVolume, 0.0f, 1.0f, "%.0f%%"))
+			int systemSoundVolumePercent = (int)(SofiWin3xSystemSoundVolume * 100.0f + 0.5f);
+			if (ImGui::SliderInt("##Win3xSystemSoundVolume", &systemSoundVolumePercent, 0, 100, "%d%%"))
 			{
+				SofiWin3xSystemSoundVolume = (float)systemSoundVolumePercent / 100.0f;
 				SofiSystemSounds().SetVolume(SofiWin3xSystemSoundVolume);
 				char volumeValue[16];
 				snprintf(volumeValue, sizeof(volumeValue), "%.3f", (double)SofiWin3xSystemSoundVolume);
