@@ -10062,7 +10062,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 					SofiWin3xDrawWindowChrome("TEMA", "THEME", false, minimizeRequested, maximizeRequested, closeRequested);
-					if (closeRequested) SofiWin3xThemePanelOpen = false;
+					if (closeRequested)
+					{
+						SofiWin3xThemePanelOpen = false;
+						if (SofiWin3xThemeVideoActive) { SofiWin3xChibiVideo.ReturnToRest(); SofiWin3xThemeVideoActive = false; }
+					}
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 58.0f));
 					ImGui::TextUnformatted(SofiText("SELECCIONAR TEMA", "SELECT SKIN"));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 91.0f));
@@ -10077,10 +10081,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (SofiWin3xDrawBeveledButton("##ThemeAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
 					{
 						SofiWin3xThemePanelOpen = false;
+						if (SofiWin3xThemeVideoActive) { SofiWin3xChibiVideo.ReturnToRest(); SofiWin3xThemeVideoActive = false; }
 						SofiRequestSkinSelection(SofiWin3xThemePendingSkin);
 					}
 					ImGui::SameLine(0.0f, 8.0f);
-					if (SofiWin3xDrawBeveledButton("##ThemeCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f))) SofiWin3xThemePanelOpen = false;
+					if (SofiWin3xDrawBeveledButton("##ThemeCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f)))
+					{
+						SofiWin3xThemePanelOpen = false;
+						if (SofiWin3xThemeVideoActive) { SofiWin3xChibiVideo.ReturnToRest(); SofiWin3xThemeVideoActive = false; }
+					}
 					ImGui::PopStyleColor(3);
 				}
 				ImGui::End();
