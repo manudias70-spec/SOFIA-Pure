@@ -7,6 +7,8 @@
     <DBPDir>../dosbox-pure/</DBPDir>
     <ImguiDir>../imgui/</ImguiDir>
     <ProjectGuid>{4BD8F2DE-13A1-D8E3-52DC-B32FF52F7483}</ProjectGuid>
+    <XAudio2Arch Condition="'$(Platform)'=='Win32'">x86</XAudio2Arch>
+    <XAudio2Arch Condition="'$(Platform)'=='x64'">x64</XAudio2Arch>
     <DBPOptimize Condition="'$(Configuration)'=='Debug' or '$(Configuration)'=='DebugGLCORE'">No</DBPOptimize>
     <DBPOptimize Condition="'$(Configuration)'=='Release' or '$(Configuration)'=='ReleaseGLCORE'">Yes</DBPOptimize>
   </PropertyGroup>
@@ -49,7 +51,7 @@
     <ClCompile>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <PreprocessorDefinitions>__LIBRETRO__;DBP_STANDALONE;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>$(DBPDir);$(DBPDir)include;$(ImguiDir);$(ImguiDir)backends;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)third_party\xaudio2\include;$(DBPDir);$(DBPDir)include;$(ImguiDir);$(ImguiDir)backends;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WholeProgramOptimization Condition="'$(DBPOptimize)'=='Yes'">true</WholeProgramOptimization>
       <FavorSizeOrSpeed Condition="'$(DBPOptimize)'=='Yes'">Speed</FavorSizeOrSpeed>
     </ClCompile>
@@ -64,6 +66,8 @@
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)third_party\xaudio2\lib\$(XAudio2Arch);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>xaudio2_9redist.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
