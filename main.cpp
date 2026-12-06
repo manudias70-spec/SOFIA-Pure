@@ -8553,9 +8553,12 @@ else if (SofiSkinSelection != 3)
 									}
 									if (doubleClicked)
 									{
+										SofiPlaySystemSound("ENTER");
 										if (shortcut == 0) win3xInformationDetailsOpen = true;
 										else win3xAboutReadmeOpen = true;
 									}
+									else if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+										SofiPlaySystemSound("SELECT");
 									const ImVec2 iconMin(iconPos.x + 18.0f, iconPos.y + 3.0f);
 									const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 42.0f);
 									infoGroupDraw->AddRectFilled(iconMin, iconMax, IM_COL32(192,192,192,255));
@@ -8697,7 +8700,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							if (closeRequested) win3xAboutReadmeOpen=false;
 							const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize();
 							ImGui::SetCursorScreenPos(ImVec2(p.x+16.0f,p.y+40.0f));
-							ImGui::BeginChild("##Win3xAboutReadmeScroll",ImVec2(z.x-32.0f,z.y-88.0f),true,ImGuiWindowFlags_HorizontalScrollbar);
+							ImGui::BeginChild("##Win3xAboutReadmeScroll",ImVec2(z.x-32.0f,z.y-88.0f),true);
 							static std::string embeddedReadme;
 							static bool embeddedReadmeLoaded=false;
 							if (!embeddedReadmeLoaded)
@@ -8723,7 +8726,10 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							ImGui::EndChild();
 							ImGui::SetCursorScreenPos(ImVec2(p.x+z.x-132.0f,p.y+z.y-39.0f));
 							if (SofiWin3xDrawBeveledButton("##Win3xAboutReadmeClose",SofiIsEnglish() ? "Close" : "Cerrar",ImVec2(108.0f,26.0f)))
+							{
+								SofiPlaySystemSound("ENTER");
 								win3xAboutReadmeOpen=false;
+							}
 						}
 						ImGui::End();
 						ImGui::PopStyleColor();
