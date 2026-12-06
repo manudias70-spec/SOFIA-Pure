@@ -6073,18 +6073,15 @@ static void OnDraw()
 	for (size_t i = vecNotify.size(); i--;)
 	{
 		SNotify& n = vecNotify[i];
-		if (!n.ticks)
-		{
-			n.ticks = ZLTICKS; // fix notifications fired during startup
-			if (SofiSkinSelection == 3)
-				SofiPlaySystemSound(n.level == RETRO_LOG_ERROR ? "error" : "notification");
-		}
+		if (!n.ticks) n.ticks = ZLTICKS; // fix notifications fired during startup
 		int since = ZLSINCE(n.ticks), duration = (int)n.duration;
 		if (since >= duration + 500) { vecNotify.erase(vecNotify.begin() + i); continue; }
 
 		if (!n.y)
 		{
 			n.y = 10;
+			if (SofiSkinSelection == 3)
+				SofiPlaySystemSound(n.level == RETRO_LOG_ERROR ? "error" : "notification");
 			restart: for (SNotify& nn : vecNotify)
 				if (&n != &nn && nn.y && n.y > (nn.y - 5) && n.y < nn.y + nn.txt.GetHeight() + 30)
 					{ n.y = nn.y + nn.txt.GetHeight() + 30; goto restart; }
