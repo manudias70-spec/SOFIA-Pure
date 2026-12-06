@@ -1643,7 +1643,7 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	if (!lastSeparator) return;
 	*(lastSeparator + 1) = '\0';
 
-	// User-provided Win3x sounds live beside the executable. Never bundle these files.
+	// Default Win3x system sounds are bundled by the Windows packaging workflow.
 	const std::string audioRoot = std::string(executablePath) + "audio";
 	const std::string soundFolder = audioRoot + "\\win3x";
 	CreateDirectoryA(audioRoot.c_str(), NULL);
