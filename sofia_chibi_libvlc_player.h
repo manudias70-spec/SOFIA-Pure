@@ -122,7 +122,7 @@ private:
 		std::wstring escaped;
 		for (size_t i = 0; i < value.size(); ++i)
 		{
-			if (value[i] == L'\\'') escaped += L"''";
+			if (value[i] == (wchar_t)0x27) escaped += L"''";
 			else escaped += value[i];
 		}
 		return escaped;
@@ -139,7 +139,7 @@ private:
 			EscapePowerShellLiteral(destinationPath + L"\\libvlc.dll") + L"')) { exit 3 }";
 		std::wstring command = L"powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script + L"\"";
 		std::vector<wchar_t> mutableCommand(command.begin(), command.end());
-		mutableCommand.push_back(L'\\0');
+		mutableCommand.push_back(0);
 
 		STARTUPINFOW startup = {};
 		startup.cb = sizeof(startup);
