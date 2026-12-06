@@ -8212,11 +8212,11 @@ else if (SofiSkinSelection != 3)
 								ImGui::SetCursorScreenPos(ImVec2(wp.x + 148.0f, wp.y + 32.0f));
 								const bool gamesConfigClicked = ImGui::InvisibleButton("##Win3xGamesConfigMenu", ImVec2(88.0f, 23.0f));
 								const ImVec2 gamesConfigMin = ImGui::GetItemRectMin(), gamesConfigMax = ImGui::GetItemRectMax();
-								SofiWin3xSoundItemFeedback(gamesFileClicked);
+								if (gamesFileClicked) SofiPlaySystemSound("SELECT");
 								if (gamesFileClicked) ImGui::OpenPopup("##Win3xGamesFilePopup");
-								SofiWin3xSoundItemFeedback(gamesEditClicked);
+								if (gamesEditClicked) SofiPlaySystemSound("SELECT");
 								if (gamesEditClicked) ImGui::OpenPopup("##Win3xGamesEditPopup");
-								SofiWin3xSoundItemFeedback(gamesConfigClicked);
+								if (gamesConfigClicked) SofiPlaySystemSound("SELECT");
 								if (gamesConfigClicked) ImGui::OpenPopup("##Win3xGamesConfigPopup");
 								const bool gamesFileActive = ImGui::IsPopupOpen("##Win3xGamesFilePopup");
 								const bool gamesEditActive = ImGui::IsPopupOpen("##Win3xGamesEditPopup");
