@@ -1931,6 +1931,7 @@ static std::vector<Bit8u> pktmem;
 extern "C" { unsigned int SDL_GetTicks(void); }
 extern "C" { int SDL_ShowCursor(int toggle); }
 extern "C" { struct SDL_Window* SDL_GetMouseFocus(void); }
+extern "C" { struct SDL_Window* SDL_GetKeyboardFocus(void); }
 extern "C" { void SDL_MinimizeWindow(struct SDL_Window* window); }
 extern "C" { void SDL_MaximizeWindow(struct SDL_Window* window); }
 extern "C" { void SDL_RestoreWindow(struct SDL_Window* window); }
@@ -5643,6 +5644,17 @@ static bool DrawIntro()
 static void OnDraw()
 {
 	SynchronizeSettings(false);
+
+	// SOFI CHIBI watchdog: libVLC must yield whenever DOSBox owns the session,
+	// the Win3x UI is hidden, the Chibi window is closed/minimized, or the app
+	// itself has lost keyboard focus. This is UI-side only; the core is untouched.
+	if (SofiSkinSelection == 3)
+	{
+		const bool appHasFocus = SDL_GetKeyboardFocus() != NULL;
+		const bool chibiShouldPlay = SofiWin3xChibiVisible && !SofiWin3xChibiMinimized &&
+			SofiUIVisible && !SofiCommanderCaptured && !DBPS_IsGameRunning() && appHasFocus;
+		SofiWin3xChibiVideo.SetPaused(!chibiShouldPlay);
+	}
 
 	if (SofiSuppressMiddleMenu) SofiSuppressMiddleMenu = false;
 	else if (!SofiCommanderCaptured && UseMiddleMouseMenu && ZL_Input::Down(ZL_BUTTON_MIDDLE)) DBPS_ToggleOSD();
