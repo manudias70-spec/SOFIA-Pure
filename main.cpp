@@ -1903,10 +1903,17 @@ static void SofiDrawWin3xSystemVolumeControl()
 		{
 			SofiWin3xSoundSelectorRequested = false;
 			SofiWin3xSoundSelectorOpen = true;
-			ImGui::OpenPopup("Win3xSoundSelector");
 		}
+	}
+	ImGui::End();
+	ImGui::PopStyleColor(2);
+	ImGui::PopStyleVar(3);
+
+	// Keep the configuration window independent from the tiny volume dock and its popup stack.
+	if (SofiWin3xSoundSelectorOpen)
+	{
 		ImGui::SetNextWindowSize(ImVec2(560.0f, 0.0f), ImGuiCond_Appearing);
-		if (ImGui::BeginPopupModal(SofiText("SONIDOS DEL SISTEMA###Win3xSoundSelector", "SYSTEM SOUNDS###Win3xSoundSelector"), &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_AlwaysAutoResize))
+		if (ImGui::Begin(SofiText("SONIDOS DEL SISTEMA###Win3xSoundSelector", "SYSTEM SOUNDS###Win3xSoundSelector"), &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_AlwaysAutoResize))
 		{
 			ImGui::TextWrapped(SofiText("Asigná un archivo WAV a cada evento. Los archivos se guardan en la configuración y no se copian a la carpeta del programa.", "Assign a WAV file to each event. Paths are saved in settings and files are not copied into the program folder."));
 			ImGui::Separator();
@@ -1932,13 +1939,10 @@ static void SofiDrawWin3xSystemVolumeControl()
 				ImGui::PopID();
 			}
 			if (ImGui::Button(SofiText("Cerrar", "Close"), ImVec2(100.0f, 0.0f)))
-				ImGui::CloseCurrentPopup();
-			ImGui::EndPopup();
+				SofiWin3xSoundSelectorOpen = false;
 		}
+		ImGui::End();
 	}
-	ImGui::End();
-	ImGui::PopStyleColor(2);
-	ImGui::PopStyleVar(3);
 #endif
 }
 
