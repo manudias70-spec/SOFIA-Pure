@@ -194,6 +194,26 @@ bool SofiSoundManager::Play(const std::string& id)
     return SUCCEEDED(voice->Start(0));
 }
 
+bool SofiSoundManager::PlayAndWait(const std::string& id, DWORD timeoutMs)
+{
+    if (!Play(id)) return false;
+
+    std::map<std::string, Sound>::iterator it = sounds.find(id);
+    if (it == sounds.end() || !it->second.voice) return false;
+
+    const DWORD start = GetTickCount();
+    XAUDIO2_VOICE_STATE state;
+    do
+    {
+        it->second.voice->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+        if (state.BuffersQueued == 0) return true;
+        Sleep(10);
+    } while ((DWORD)(GetTickCount() - start) < timeoutMs);
+
+    Stop(id);
+    return false;
+}
+
 void SofiSoundManager::Stop(const std::string& id)
 {
     std::map<std::string, Sound>::iterator it = sounds.find(id);
