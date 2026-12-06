@@ -247,6 +247,7 @@ static bool SofiWin3xInputVideoActive = false;
 static bool SofiWin3xFontsVideoActive = false;
 static bool SofiWin3xControlPanelVideoActive = false;
 static bool SofiWin3xProgramInfoVideoActive = false;
+static bool SofiWin3xGamesVideoActive = false;
 static bool SofiWin3xIconsVideoActive = false;
 static bool SofiWin3xIconsPanelOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
@@ -7641,6 +7642,7 @@ else if (SofiSkinSelection != 3)
 									selectedProgramGroup=group;
 									SofiWin3xGroupOpen[group]=true;
 									if (group == 2) SofiWin3xProgramInfoVideoActive = SofiWin3xChibiVideo.PlayAction(L"05_program_manager_informacion.mp4");
+								if (group == 1) SofiWin3xGamesVideoActive = SofiWin3xChibiVideo.PlayAction(L"11_program_manager_juegos.mp4");
 									SofiWin3xGroupMinimized[group]=false;
 									SofiWin3xGroupApplyPosition[group]=true;
 								}
@@ -7720,6 +7722,7 @@ else if (SofiSkinSelection != 3)
 							{
 								SofiWin3xGroupOpen[group] = true;
 									if (group == 2) SofiWin3xProgramInfoVideoActive = SofiWin3xChibiVideo.PlayAction(L"05_program_manager_informacion.mp4");
+								if (group == 1) SofiWin3xGamesVideoActive = SofiWin3xChibiVideo.PlayAction(L"11_program_manager_juegos.mp4");
 								SofiWin3xGroupMinimized[group] = false;
 								SofiWin3xGroupApplyPosition[group] = true;
 								if (minimizeOnUse) minimized = true;
@@ -9640,6 +9643,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xInputVideoActive = false;
+			}
+
+			if (SofiWin3xGamesVideoActive && (SofiSkinSelection != 3 || !SofiWin3xGroupOpen[1] || SofiWin3xGroupMinimized[1]))
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xGamesVideoActive = false;
 			}
 
 			// CORE keeps its original options and live-setting path. Only SOFI Win3x
