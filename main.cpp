@@ -1898,7 +1898,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 				SofiWin3xSoundSelectorOpen = true;
 			ImGui::EndPopup();
 		}
-		if (SofiWin3xSoundSelectorOpen) ImGui::OpenPopup("##Win3xSoundSelector");
+		if (SofiWin3xSoundSelectorOpen) ImGui::OpenPopup("Win3xSoundSelector");
 		ImGui::SetNextWindowSize(ImVec2(560.0f, 0.0f), ImGuiCond_Appearing);
 		if (ImGui::BeginPopupModal(SofiText("SONIDOS DEL SISTEMA###Win3xSoundSelector", "SYSTEM SOUNDS###Win3xSoundSelector"), &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_AlwaysAutoResize))
 		{
