@@ -1768,6 +1768,7 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 
 static void SofiDrawWin3xSystemVolumeControl()
 {
+#if defined(_WIN32)
 	if (SofiSkinSelection != 3 || !SofiSystemSounds().IsInitialized()) return;
 
 	const float scale = SofiUIScale > 0.0f ? SofiUIScale : 1.0f;
@@ -1830,6 +1831,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 	ImGui::End();
 	ImGui::PopStyleColor(2);
 	ImGui::PopStyleVar(3);
+#endif
 }
 
 static void SofiRequestSkinSelection(int skin)
