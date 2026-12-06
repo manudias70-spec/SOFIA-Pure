@@ -1643,7 +1643,15 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	if (!lastSeparator) return;
 	*(lastSeparator + 1) = '\0';
 
-	const std::string soundDirectory = std::string(executablePath) + "SOFI Space\\sounds\\Win3x\\";
+	// User-provided Win3x sounds live beside the executable. Never bundle these files.
+	const std::string audioRoot = std::string(executablePath) + "audio";
+	const std::string soundFolder = audioRoot + "\\win3x";
+	CreateDirectoryA(audioRoot.c_str(), NULL);
+	CreateDirectoryA(soundFolder.c_str(), NULL);
+	const std::string soundDirectory = soundFolder + "\\";
+
+	// Rebuild the sound table on re-entry so missing files cannot leave stale samples loaded.
+	sounds.UnloadAll();
 	sounds.LoadWav("select", soundDirectory + "DING.WAV");
 	sounds.LoadWav("error", soundDirectory + "CHORD.WAV");
 	sounds.LoadWav("confirm", soundDirectory + "TADA.WAV");
