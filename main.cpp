@@ -10620,8 +10620,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						// Show the volume control only while the pointer is moving over the video.
 						static int chibiVolume = 70;
+						static bool chibiVolumeLoaded = false;
 						static bool chibiVolumeVisible = false;
 						static unsigned int chibiVolumeLastActivity = 0;
+						if (!chibiVolumeLoaded)
+						{
+							ZL_String savedChibiVolume = ZL_Application::SettingsGet("win3x_chibi_volume");
+							if (savedChibiVolume.c_str()[0])
+								chibiVolume = (std::max)(0, (std::min)(100, atoi(savedChibiVolume.c_str())));
+							SofiWin3xChibiVideo.SetVolume(chibiVolume);
+							chibiVolumeLoaded = true;
+						}
 						const ImGuiIO& chibiIO = ImGui::GetIO();
 						const bool chibiMouseOverVideo = ImGui::IsMouseHoveringRect(contentMin, contentMax, true);
 						const bool chibiMouseMoved = (chibiIO.MouseDelta.x != 0.0f || chibiIO.MouseDelta.y != 0.0f);
@@ -10639,7 +10648,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::SetCursorScreenPos(ImVec2(contentMin.x + 14.0f, contentMax.y - 27.0f));
 							ImGui::SetNextItemWidth(194.0f);
 							if (ImGui::SliderInt("##ChibiVolume", &chibiVolume, 0, 100, "Volumen %d%%"))
+							{
 								SofiWin3xChibiVideo.SetVolume(chibiVolume);
+								ZL_Application::SettingsSet("win3x_chibi_volume", std::to_string(chibiVolume).c_str());
+							}
 							if (ImGui::IsItemActive())
 								chibiVolumeLastActivity = chibiNow;
 							else if (chibiNow - chibiVolumeLastActivity >= 2200u)
