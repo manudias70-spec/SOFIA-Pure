@@ -1673,6 +1673,35 @@ static bool SofiPlaySystemSound(const char* id)
 #endif
 }
 
+static void SofiWin3xComboOpened()
+{
+	if (SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+}
+
+static bool SofiWin3xSoundSelectable(const char* label, bool selected)
+{
+	const bool activated = ImGui::Selectable(label, selected);
+	if (SofiSkinSelection == 3)
+	{
+		if (activated)
+		{
+			SofiPlaySystemSound("ENTER");
+		}
+		else if (ImGui::IsItemHovered() || ImGui::IsItemFocused())
+		{
+			static ImGuiID lastItem = 0;
+			static int lastActiveFrame = -1;
+			const ImGuiID item = ImGui::GetItemID();
+			const int frame = ImGui::GetFrameCount();
+			if (item != lastItem || frame > lastActiveFrame + 1)
+				SofiPlaySystemSound("SELECT");
+			lastItem = item;
+			lastActiveFrame = frame;
+		}
+	}
+	return activated;
+}
+
 static void SofiConfigureSystemSoundsForSkin(int skin)
 {
 #if defined(_WIN32)
@@ -2745,10 +2774,11 @@ static void SofiVideoCombo(const char* label, const char* key,
 			ImGui::SetNextItemWidth(-FLT_MIN);
 			if (ImGui::BeginCombo("##Value", translatedItems[selected]))
 			{
+				SofiWin3xComboOpened();
 				for (int i = 0; i < count; ++i)
 				{
 					const bool isSelected = (i == selected);
-					if (ImGui::Selectable(translatedItems[i], isSelected))
+					if (SofiWin3xSoundSelectable(translatedItems[i], isSelected))
 						SofiVideoSetSetting(key, values[i]);
 					if (isSelected) ImGui::SetItemDefaultFocus();
 				}
@@ -2931,10 +2961,11 @@ static void SofiDrawWin3xVideoCombo(const SofiVideoOptionDef& def)
 	ImGui::PushID(def.key);
 	if (ImGui::BeginCombo("##Win3xVideoValue", translatedItems[selected]))
 	{
+				SofiWin3xComboOpened();
 		for (int i = 0; i < def.count; ++i)
 		{
 			const bool isSelected = (i == selected);
-			if (ImGui::Selectable(translatedItems[i], isSelected))
+			if (SofiWin3xSoundSelectable(translatedItems[i], isSelected))
 				SofiVideoSetSetting(def.key, def.values[i]);
 			if (isSelected) ImGui::SetItemDefaultFocus();
 		}
@@ -3004,10 +3035,11 @@ static void SofiWin3xAudioCombo(const char* label, const char* key,
 		ImGui::SetNextItemWidth(-FLT_MIN);
 		if (ImGui::BeginCombo("##Value", translatedItems[selected], ImGuiComboFlags_HeightLarge))
 		{
+				SofiWin3xComboOpened();
 			for (int i = 0; i < count; ++i)
 			{
 				const bool isSelected = (i == selected);
-				if (ImGui::Selectable(translatedItems[i], isSelected)) SofiVideoSetSetting(key, values[i]);
+				if (SofiWin3xSoundSelectable(translatedItems[i], isSelected)) SofiVideoSetSetting(key, values[i]);
 				if (isSelected) ImGui::SetItemDefaultFocus();
 			}
 			ImGui::EndCombo();
@@ -3056,11 +3088,12 @@ static void SofiWin3xMidiCombo()
 		{
 			if (ImGui::BeginCombo("##Value", preview))
 			{
+				SofiWin3xComboOpened();
 				for (int i = 0; option->values[i].value; ++i)
 				{
 					const char* itemLabel = SofiTranslate(option->values[i].label ? option->values[i].label : option->values[i].value);
 					const bool isSelected = (i == selected);
-					if (ImGui::Selectable(itemLabel, isSelected)) SofiVideoSetSetting("dosbox_pure_midi", option->values[i].value);
+					if (SofiWin3xSoundSelectable(itemLabel, isSelected)) SofiVideoSetSetting("dosbox_pure_midi", option->values[i].value);
 					if (isSelected) ImGui::SetItemDefaultFocus();
 				}
 				ImGui::EndCombo();
@@ -3111,11 +3144,12 @@ static void SofiWin3xCoreOptionCombo(const char* label, const char* key)
 		{
 			if (ImGui::BeginCombo("##Value", preview))
 			{
+				SofiWin3xComboOpened();
 				for (int i = 0; option->values[i].value; ++i)
 				{
 					const char* itemLabel = SofiTranslate(option->values[i].label ? option->values[i].label : option->values[i].value);
 					const bool isSelected = (i == selected);
-					if (ImGui::Selectable(itemLabel, isSelected)) SofiVideoSetSetting(key, option->values[i].value);
+					if (SofiWin3xSoundSelectable(itemLabel, isSelected)) SofiVideoSetSetting(key, option->values[i].value);
 					if (isSelected) ImGui::SetItemDefaultFocus();
 				}
 				ImGui::EndCombo();
@@ -3169,11 +3203,12 @@ static void SofiCoreOptionCombo(const char* label, const char* key)
 				ImGui::SetNextItemWidth(-FLT_MIN);
 				if (ImGui::BeginCombo("##Value", preview))
 				{
+				SofiWin3xComboOpened();
 					for (int i = 0; option->values[i].value; ++i)
 					{
 						const char* itemLabel = SofiTranslate(option->values[i].label ? option->values[i].label : option->values[i].value);
 						const bool isSelected = (i == selected);
-						if (ImGui::Selectable(itemLabel, isSelected)) SofiVideoSetSetting(key, option->values[i].value);
+						if (SofiWin3xSoundSelectable(itemLabel, isSelected)) SofiVideoSetSetting(key, option->values[i].value);
 						if (isSelected) ImGui::SetItemDefaultFocus();
 					}
 					ImGui::EndCombo();
@@ -3194,11 +3229,12 @@ static void SofiCoreOptionCombo(const char* label, const char* key)
 	}
 	if (ImGui::BeginCombo(SofiTranslate(label), preview))
 	{
+				SofiWin3xComboOpened();
 		for (int i = 0; option->values[i].value; ++i)
 		{
 			const char* itemLabel = SofiTranslate(option->values[i].label ? option->values[i].label : option->values[i].value);
 			const bool isSelected = (i == selected);
-			if (ImGui::Selectable(itemLabel, isSelected)) SofiVideoSetSetting(key, option->values[i].value);
+			if (SofiWin3xSoundSelectable(itemLabel, isSelected)) SofiVideoSetSetting(key, option->values[i].value);
 			if (isSelected) ImGui::SetItemDefaultFocus();
 		}
 		ImGui::EndCombo();
