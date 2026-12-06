@@ -57,6 +57,7 @@
 #include <string>
 #include <map>
 #include <cmath>
+#include "sofi_sound_manager.h"
 #define STBI_NO_STDIO
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
@@ -1620,6 +1621,40 @@ static void SofiWin3xLoadSession()
 	SofiWin3xSession.pmGeometryLoaded = false;
 }
 
+static void SofiConfigureSystemSoundsForSkin(int skin)
+{
+#if defined(_WIN32)
+	SofiSoundManager& sounds = SofiSystemSounds();
+	if (skin != 3)
+	{
+		sounds.SetEnabled(false);
+		sounds.Shutdown();
+		return;
+	}
+
+	if (!sounds.Initialize()) return;
+	sounds.SetEnabled(true);
+
+	char executablePath[MAX_PATH] = { 0 };
+	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
+	if (!pathLength || pathLength >= MAX_PATH) return;
+	char* lastSeparator = strrchr(executablePath, '\\\\');
+	if (!lastSeparator) lastSeparator = strrchr(executablePath, '/');
+	if (!lastSeparator) return;
+	*(lastSeparator + 1) = '\\0';
+
+	const std::string soundDirectory = std::string(executablePath) + "SOFI Space\\\\sounds\\\\Win3x\\\\";
+	sounds.LoadWav("select", soundDirectory + "DING.WAV");
+	sounds.LoadWav("error", soundDirectory + "CHORD.WAV");
+	sounds.LoadWav("confirm", soundDirectory + "TADA.WAV");
+	sounds.LoadWav("notification", soundDirectory + "CHIMES.WAV");
+	sounds.LoadWav("special_in", soundDirectory + "RINGIN.WAV");
+	sounds.LoadWav("special_out", soundDirectory + "RINGOUT.WAV");
+#else
+	(void)skin;
+#endif
+}
+
 static void SofiRequestSkinSelection(int skin)
 {
 	SofiPendingSkinSelection = skin;
@@ -1635,6 +1670,7 @@ static void SofiApplyPendingSkinSelection()
 	SofiCloseSkinWindows();
 	SofiSaveBackgroundForSkin(SofiSkinSelection);
 	SofiSkinSelection = nextSkin;
+	SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
 	if (SofiSkinSelection == 3) SofiWin3xLoadSession();
 	SofiLoadBackgroundForSkin(SofiSkinSelection);
 
@@ -6114,6 +6150,7 @@ static struct sDOSBoxPure : public ZL_Application
 			DBPS_NetworkConnect(!arg_connect, (arg_connect ? arg_connect : (*arg_host ? arg_host : NULL)));
 
 		OnLoad(argc, argv);
+		SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
 
 		ZL_Audio::HookAudioMix(AudioMix);
 		ZL_Audio::Init(AudioLatency * 44100 / 1000);
@@ -10565,6 +10602,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 	virtual void OnQuit()
 	{
+#if defined(_WIN32)
+		SofiSystemSounds().Shutdown();
+#endif
 		if (ImGuiReady)
 		{
 			// Persist skin-specific state and each context's independent ImGui layout.
