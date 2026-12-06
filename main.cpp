@@ -554,6 +554,7 @@ static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2&
 static bool SofiNavigationButton(const char* id, const char* label, int icon, const ImVec2& size, bool useRajdhani = false)
 {
 	const bool pressed = ImGui::Button(id, size);
+	if (pressed && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
 	const ImVec2 buttonMin = ImGui::GetItemRectMin();
 	const ImVec2 buttonMax = ImGui::GetItemRectMax();
 	const ImVec2 iconCenter(buttonMin.x + 30.0f, (buttonMin.y + buttonMax.y) * 0.5f);
