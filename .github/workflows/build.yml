@@ -108,7 +108,7 @@ jobs:
         try {
           $vlcZip = Join-Path $env:RUNNER_TEMP "vlc-win64.zip"
           $vlcExtract = Join-Path $env:RUNNER_TEMP "vlc-win64"
-          Invoke-WebRequest -Uri "https://get.videolan.org/vlc/3.0.24/win64/vlc-3.0.24-win64.zip" -OutFile $vlcZip
+          Invoke-WebRequest -Uri "https://downloads.videolan.org/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.zip" -OutFile $vlcZip
           Expand-Archive -LiteralPath $vlcZip -DestinationPath $vlcExtract -Force
           $libvlc = Get-ChildItem -Path $vlcExtract -Filter "libvlc.dll" -Recurse | Select-Object -First 1
           if (-not $libvlc) { throw "libvlc.dll was not found in the official VLC archive" }
@@ -143,7 +143,7 @@ jobs:
         try {
           $vlcZip = Join-Path $env:RUNNER_TEMP "vlc-win32.zip"
           $vlcExtract = Join-Path $env:RUNNER_TEMP "vlc-win32"
-          Invoke-WebRequest -Uri "https://get.videolan.org/vlc/3.0.24/win32/vlc-3.0.24-win32.zip" -OutFile $vlcZip
+          Invoke-WebRequest -Uri "https://downloads.videolan.org/videolan/vlc/3.0.24/win32/vlc-3.0.24-win32.zip" -OutFile $vlcZip
           Expand-Archive -LiteralPath $vlcZip -DestinationPath $vlcExtract -Force
           $libvlc = Get-ChildItem -Path $vlcExtract -Filter "libvlc.dll" -Recurse | Select-Object -First 1
           if (-not $libvlc) { throw "libvlc.dll was not found in the official VLC archive" }
