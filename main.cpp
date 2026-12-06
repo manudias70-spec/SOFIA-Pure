@@ -240,6 +240,7 @@ static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
 static bool SofiWin3xThemeVideoActive = false;
 static bool SofiWin3xOSDVideoActive = false;
+static bool SofiWin3xAudioVideoActive = false;
 static bool SofiWin3xFontsVideoActive = false;
 static bool SofiWin3xControlPanelVideoActive = false;
 static bool SofiWin3xProgramInfoVideoActive = false;
@@ -373,6 +374,16 @@ static void SofiToggleMainPanel(bool& panelOpen)
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xOSDVideoActive = false;
+			}
+		}
+		if (&panelOpen == &SofiAudioPanelOpen)
+		{
+			if (shouldOpen)
+				SofiWin3xAudioVideoActive = SofiWin3xChibiVideo.PlayAction(L"06_audio.mp4");
+			else if (SofiWin3xAudioVideoActive)
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xAudioVideoActive = false;
 			}
 		}
 		if (!shouldOpen) return;
@@ -9083,6 +9094,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 			if (sofiAudioPanelWasOpen && !SofiAudioPanelOpen) SynchronizeSettings(true);
 			sofiAudioPanelWasOpen = SofiAudioPanelOpen;
+
+			if (SofiWin3xAudioVideoActive && !SofiAudioPanelOpen)
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xAudioVideoActive = false;
+			}
 
 			// VIDEO controls read the active DOSBox Pure settings and write changes back
 			// through the same settings path used by the Libretro environment callbacks.
