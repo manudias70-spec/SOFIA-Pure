@@ -72,6 +72,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="sofi_sound_manager.cpp" />
+    <ClInclude Include="sofi_sound_manager.h" />
     <ClCompile Include="$(ImguiDir)imgui.cpp" />
     <ClCompile Include="$(ImguiDir)imgui_draw.cpp" />
     <ClCompile Include="$(ImguiDir)imgui_tables.cpp" />
