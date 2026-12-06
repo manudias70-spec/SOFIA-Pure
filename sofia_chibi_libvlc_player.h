@@ -70,6 +70,9 @@ private:
 	int mVolume;
 	bool mPaused;
 	std::wstring mTransitionPath;
+	std::wstring mActionsDirectory;
+	std::wstring mActionPath;
+	bool mActionMode;
 	std::vector<std::wstring> mRestVideos;
 	size_t mRestVideoIndex;
 	bool mPlayingTransition;
@@ -190,6 +193,7 @@ private:
 			? nestedRoot : extractedRoot;
 		const std::wstring transitionDirectory = liveRoot + L"\\00_INTRO_COMUN";
 		const std::wstring restDirectory = liveRoot + L"\\01_REPOSO_STANDBY_Y_TRANSICIONES";
+		mActionsDirectory = liveRoot + L"\\02_ACCIONES_PM";
 		mTransitionPath = transitionDirectory + L"\\02_Transicion_VHS.mp4";
 		const std::wstring dllPath = vlcDirectory + L"\\libvlc.dll";
 		const std::wstring coreDllPath = vlcDirectory + L"\\libvlccore.dll";
@@ -351,13 +355,15 @@ private:
 
 		if (mPlayingTransition)
 		{
-			if (mRestVideoIndex >= mRestVideos.size()) mRestVideoIndex = 0;
-			PlayClip(mRestVideos[mRestVideoIndex++], false);
+			if (mActionMode) PlayClip(mActionPath, false);
+			else
+			{
+				if (mRestVideoIndex >= mRestVideos.size()) mRestVideoIndex = 0;
+				PlayClip(mRestVideos[mRestVideoIndex++], false);
+			}
 		}
-		else
-		{
-			PlayClip(mTransitionPath, true);
-		}
+		else if (mActionMode) PlayClip(mActionPath, false);
+		else PlayClip(mTransitionPath, true);
 	}
 
 	bool LoadGlFunctions()
@@ -485,7 +491,7 @@ public:
 		  mMediaNewPath(NULL), mMediaAddOption(NULL), mMediaRelease(NULL),
 		  mPlayerNewFromMedia(NULL), mPlayerRelease(NULL), mPlayerPlay(NULL), mPlayerStop(NULL),
 		  mPlayerSetMedia(NULL), mPlayerGetState(NULL), mVideoSetCallbacks(NULL), mVideoSetFormatCallbacks(NULL),
-		  mRestVideoIndex(0), mPlayingTransition(true),
+		  mRestVideoIndex(0), mPlayingTransition(true), mActionMode(false),
 		  mGlGenTextures(NULL), mGlDeleteTextures(NULL), mGlBindTexture(NULL),
 		  mGlTexParameteri(NULL), mGlTexImage2D(NULL), mGlTexSubImage2D(NULL),
 		  mGlPixelStorei(NULL), mGlFunctionsLoaded(false), mLatestFrame(-1),
@@ -551,6 +557,29 @@ public:
 		return mTexture;
 	}
 
+	bool PlayAction(const wchar_t* fileName)
+	{
+		if (!fileName || !*fileName) return false;
+		if (!mStarted && !Start()) return false;
+		const std::wstring actionPath = mActionsDirectory + L"\\" + fileName;
+		if (GetFileAttributesW(actionPath.c_str()) == INVALID_FILE_ATTRIBUTES)
+		{
+			mStatus = "No se encontró el vídeo de acción del Program Manager.";
+			return false;
+		}
+		mActionPath = actionPath;
+		mActionMode = true;
+		return PlayClip(mTransitionPath, true);
+	}
+
+	void ReturnToRest()
+	{
+		if (!mStarted || !mActionMode) return;
+		mActionMode = false;
+		mActionPath.clear();
+		PlayClip(mTransitionPath, true);
+	}
+
 	void SetVolume(int volume)
 	{
 		mVolume = (std::max)(0, (std::min)(100, volume));
@@ -583,6 +612,9 @@ public:
 		mCurrentClip.clear();
 		mRestVideos.clear();
 		mTransitionPath.clear();
+		mActionsDirectory.clear();
+		mActionPath.clear();
+		mActionMode = false;
 		mRestVideoIndex = 0;
 		mPlayingTransition = true;
 		if (mInstance && mInstanceRelease) mInstanceRelease(mInstance);
