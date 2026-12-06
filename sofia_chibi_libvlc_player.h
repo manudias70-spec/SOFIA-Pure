@@ -29,6 +29,7 @@ private:
 	typedef void (__cdecl *FnPlayerRelease)(libvlc_media_player_t*);
 	typedef int (__cdecl *FnPlayerPlay)(libvlc_media_player_t*);
 	typedef void (__cdecl *FnPlayerStop)(libvlc_media_player_t*);
+	typedef int (__cdecl *FnAudioSetVolume)(libvlc_media_player_t*, int);
 	typedef void (__cdecl *FnVideoSetCallbacks)(libvlc_media_player_t*, void* (__cdecl *)(void*, void**), void (__cdecl *)(void*, void*, void* const*), void (__cdecl *)(void*, void*), void*);
 	typedef void (__cdecl *FnVideoSetFormatCallbacks)(libvlc_media_player_t*, unsigned (__cdecl *)(void**, char*, unsigned*, unsigned*, unsigned*, unsigned*), void (__cdecl *)(void*));
 
@@ -59,6 +60,8 @@ private:
 	FnPlayerRelease mPlayerRelease;
 	FnPlayerPlay mPlayerPlay;
 	FnPlayerStop mPlayerStop;
+	FnAudioSetVolume mAudioSetVolume;
+	int mVolume;
 	FnVideoSetCallbacks mVideoSetCallbacks;
 	FnVideoSetFormatCallbacks mVideoSetFormatCallbacks;
 
@@ -221,6 +224,7 @@ private:
 			!LoadVlcFunction(mPlayerRelease, "libvlc_media_player_release") ||
 			!LoadVlcFunction(mPlayerPlay, "libvlc_media_player_play") ||
 			!LoadVlcFunction(mPlayerStop, "libvlc_media_player_stop") ||
+			!LoadVlcFunction(mAudioSetVolume, "libvlc_audio_set_volume") ||
 			!LoadVlcFunction(mVideoSetCallbacks, "libvlc_video_set_callbacks") ||
 			!LoadVlcFunction(mVideoSetFormatCallbacks, "libvlc_video_set_format_callbacks"))
 		{
@@ -229,8 +233,8 @@ private:
 		}
 
 		const std::string pluginOption = "--plugin-path=" + pluginsUtf8;
-		const char* arguments[] = { "--no-video-title-show", "--no-audio", pluginOption.c_str() };
-		mInstance = createInstance(3, arguments);
+		const char* arguments[] = { "--no-video-title-show", pluginOption.c_str() };
+		mInstance = createInstance(2, arguments);
 		if (!mInstance)
 		{
 			mStatus = "libVLC no pudo inicializarse. Revisá Video\\VLC\\plugins.";
@@ -261,7 +265,8 @@ private:
 			return false;
 		}
 		mStarted = true;
-		mStatus = "Reproduciendo 01_Reposo.mp4 (audio desactivado).";
+		mAudioSetVolume(mPlayer, mVolume);
+		mStatus = "Reproduciendo 01_Reposo.mp4.";
 		return true;
 	}
 
@@ -395,7 +400,7 @@ public:
 		  mGlPixelStorei(NULL), mGlFunctionsLoaded(false), mLatestFrame(-1),
 		  mNextFrame(0), mFrameSequence(0), mLastUploadedSequence(0),
 		  mFrameWidth(0), mFrameHeight(0), mTexture(0), mTextureWidth(0),
-		  mTextureHeight(0), mAttempted(false), mStarted(false), mStatus("Esperando reproducción.")
+		  mTextureHeight(0), mAttempted(false), mStarted(false), mVolume(70), mStatus("Esperando reproducción.")
 	{
 	}
 
@@ -453,6 +458,13 @@ public:
 		mGlBindTexture(0x0DE1, 0);
 		return mTexture;
 	}
+
+	void SetVolume(int volume)
+	{
+		mVolume = (std::max)(0, (std::min)(100, volume));
+		if (mPlayer && mAudioSetVolume) mAudioSetVolume(mPlayer, mVolume);
+	}
+	int GetVolume() const { return mVolume; }
 
 	unsigned int GetWidth() const { return mFrameWidth; }
 	unsigned int GetHeight() const { return mFrameHeight; }
