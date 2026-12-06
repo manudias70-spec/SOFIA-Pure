@@ -1689,6 +1689,22 @@ static void SofiWin3xComboOpened()
 	if (SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
 }
 
+static void SofiWin3xSoundItemFeedback(bool activated)
+{
+	if (SofiSkinSelection != 3) return;
+	if (activated) { SofiPlaySystemSound("ENTER"); return; }
+	if (ImGui::IsItemHovered() || ImGui::IsItemFocused())
+	{
+		static ImGuiID lastItem = 0;
+		static int lastActiveFrame = -1;
+		const ImGuiID item = ImGui::GetItemID();
+		const int frame = ImGui::GetFrameCount();
+		if (item != lastItem || frame > lastActiveFrame + 1) SofiPlaySystemSound("SELECT");
+		lastItem = item;
+		lastActiveFrame = frame;
+	}
+}
+
 static bool SofiWin3xSoundSelectable(const char* label, bool selected)
 {
 	const bool activated = ImGui::Selectable(label, selected);
@@ -8196,8 +8212,11 @@ else if (SofiSkinSelection != 3)
 								ImGui::SetCursorScreenPos(ImVec2(wp.x + 148.0f, wp.y + 32.0f));
 								const bool gamesConfigClicked = ImGui::InvisibleButton("##Win3xGamesConfigMenu", ImVec2(88.0f, 23.0f));
 								const ImVec2 gamesConfigMin = ImGui::GetItemRectMin(), gamesConfigMax = ImGui::GetItemRectMax();
+								SofiWin3xSoundItemFeedback(gamesFileClicked);
 								if (gamesFileClicked) ImGui::OpenPopup("##Win3xGamesFilePopup");
+								SofiWin3xSoundItemFeedback(gamesEditClicked);
 								if (gamesEditClicked) ImGui::OpenPopup("##Win3xGamesEditPopup");
+								SofiWin3xSoundItemFeedback(gamesConfigClicked);
 								if (gamesConfigClicked) ImGui::OpenPopup("##Win3xGamesConfigPopup");
 								const bool gamesFileActive = ImGui::IsPopupOpen("##Win3xGamesFilePopup");
 								const bool gamesEditActive = ImGui::IsPopupOpen("##Win3xGamesEditPopup");
@@ -8237,18 +8256,24 @@ else if (SofiSkinSelection != 3)
 									gamesPopupDraw->AddLine(ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMin.y + 1.0f), ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMax.y - 2.0f), IM_COL32(255,255,255,255));
 									gamesPopupDraw->AddLine(ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMax.y - 2.0f), ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMax.y - 2.0f), IM_COL32(96,96,96,255));
 									gamesPopupDraw->AddLine(ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMin.y + 1.0f), ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMax.y - 2.0f), IM_COL32(96,96,96,255));
-									if (ImGui::MenuItem(SofiIsEnglish() ? "Add Game" : "Agregar juego"))
+									const bool addGameMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Add Game" : "Agregar juego");
+									SofiWin3xSoundItemFeedback(addGameMenuSelected);
+									if (addGameMenuSelected)
 									{
 										win3xNewGameName[0] = 0;
 										win3xAddGameRequested = true;
 									}
-									if (ImGui::MenuItem(SofiIsEnglish() ? "Delete Game" : "Eliminar juego", NULL, false, SofiLauncherCardSelected && selectedGame != NULL))
+									const bool deleteGameMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Delete Game" : "Eliminar juego", NULL, false, SofiLauncherCardSelected && selectedGame != NULL);
+									SofiWin3xSoundItemFeedback(deleteGameMenuSelected);
+									if (deleteGameMenuSelected)
 									{
 										win3xPendingDeleteId = SofiLauncherSelectedProfileId;
 										win3xDeleteConfirmOpen = true;
 									}
 									ImGui::Separator();
-									if (ImGui::MenuItem(SofiIsEnglish() ? "Exit" : "Salir"))
+									const bool exitGamesMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Exit" : "Salir");
+									SofiWin3xSoundItemFeedback(exitGamesMenuSelected);
+									if (exitGamesMenuSelected)
 									{
 										SofiWin3xGroupOpen[group] = false;
 										SofiWin3xGroupMinimized[group] = false;
@@ -8258,7 +8283,9 @@ else if (SofiSkinSelection != 3)
 								ImGui::SetNextWindowPos(ImVec2(gamesEditMin.x, gamesEditMax.y), ImGuiCond_Always);
 								if (ImGui::BeginPopup("##Win3xGamesEditPopup"))
 								{
-									if (ImGui::MenuItem(SofiIsEnglish() ? "Add executable..." : "Agregar ejecutable...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL))
+									const bool addExeMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Add executable..." : "Agregar ejecutable...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL);
+									SofiWin3xSoundItemFeedback(addExeMenuSelected);
+									if (addExeMenuSelected)
 									{
 										SofiLauncherExePath = selectedGame->exePath;
 										if (SofiLauncherSelectExe())
@@ -8268,7 +8295,9 @@ else if (SofiSkinSelection != 3)
 											SofiLauncherSaveProfileLibraryEntry(*selectedGame);
 										}
 									}
-									if (ImGui::MenuItem(SofiIsEnglish() ? "Add SETUP..." : "Agregar SETUP...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL))
+									const bool addSetupMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Add SETUP..." : "Agregar SETUP...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL);
+									SofiWin3xSoundItemFeedback(addSetupMenuSelected);
+									if (addSetupMenuSelected)
 									{
 										SofiLauncherSetupPath = selectedGame->setupPath;
 										if (SofiLauncherSelectSetup())
@@ -8283,7 +8312,9 @@ else if (SofiSkinSelection != 3)
 								ImGui::SetNextWindowPos(ImVec2(gamesConfigMin.x, gamesConfigMax.y), ImGuiCond_Always);
 								if (ImGui::BeginPopup("##Win3xGamesConfigPopup"))
 								{
-									if (ImGui::MenuItem(SofiIsEnglish() ? "Configure game..." : "Configurar juego...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL && !selectedGame->exePath.empty()))
+									const bool configureGameMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Configure game..." : "Configurar juego...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL && !selectedGame->exePath.empty());
+									SofiWin3xSoundItemFeedback(configureGameMenuSelected);
+									if (configureGameMenuSelected)
 									{
 										SofiLauncherSelectedProfileId = selectedGame->Id();
 										SofiLauncherExePath = selectedGame->exePath;
@@ -8449,6 +8480,7 @@ else if (SofiSkinSelection != 3)
 									ImGui::InvisibleButton("##Win3xGameEntry", ImVec2(cellWidth, cellHeight));
 									const bool hovered = ImGui::IsItemHovered();
 									const bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+									SofiWin3xSoundItemFeedback(clicked);
 									const bool doubleClicked = hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
 									const bool selected = SofiLauncherSelectedProfileId == game.Id();
 									if (clicked)
