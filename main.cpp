@@ -10348,14 +10348,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const unsigned int videoHeight = SofiWin3xChibiVideo.GetHeight();
 						if (videoTexture && videoWidth && videoHeight)
 						{
-							const float areaWidth = contentMax.x - contentMin.x;
-							const float areaHeight = contentMax.y - contentMin.y;
-							const float scale = ImMin(areaWidth / (float)videoWidth, areaHeight / (float)videoHeight);
-							const ImVec2 imageSize((float)videoWidth * scale, (float)videoHeight * scale);
-							const ImVec2 imageMin(contentMin.x + (areaWidth - imageSize.x) * 0.5f,
-								contentMin.y + (areaHeight - imageSize.y) * 0.5f);
-							draw->AddImage((ImTextureID)(intptr_t)videoTexture, imageMin,
-								ImVec2(imageMin.x + imageSize.x, imageMin.y + imageSize.y),
+							// Fill the complete client area; intentional non-uniform scaling.
+							draw->AddImage((ImTextureID)(intptr_t)videoTexture, contentMin, contentMax,
 								ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f));
 						}
 						else
