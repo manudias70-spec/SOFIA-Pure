@@ -194,24 +194,22 @@ bool SofiSoundManager::Play(const std::string& id)
     return SUCCEEDED(voice->Start(0));
 }
 
-bool SofiSoundManager::PlayAndWait(const std::string& id, DWORD timeoutMs)
+bool SofiSoundManager::PlayAndWait(const std::string& id)
 {
     if (!Play(id)) return false;
 
     std::map<std::string, Sound>::iterator it = sounds.find(id);
     if (it == sounds.end() || !it->second.voice) return false;
 
-    const DWORD start = GetTickCount();
+    // Keep the audio engine alive until XAudio2 has consumed the complete WAV buffer.
+    // There is deliberately no timeout: shutdown must never truncate the exit sound.
     XAUDIO2_VOICE_STATE state;
     do
     {
         it->second.voice->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
         if (state.BuffersQueued == 0) return true;
         Sleep(10);
-    } while ((DWORD)(GetTickCount() - start) < timeoutMs);
-
-    Stop(id);
-    return false;
+    } while (true);
 }
 
 void SofiSoundManager::Stop(const std::string& id)
