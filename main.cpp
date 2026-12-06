@@ -61,6 +61,9 @@
 #include "stb_image.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
+#include "sofia_chibi_libvlc_player.h"
+
+static SofiChibiLibVlcPlayer SofiWin3xChibiVideo;
 
 #include <dosbox_pure_sta.h>
 int DBPS_SaveSlotIndex;
@@ -10337,18 +10340,45 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const ImVec2 contentMin(wp.x + 6.0f, wp.y + 31.0f);
 						const ImVec2 contentMax(wp.x + ws.x - 6.0f, wp.y + ws.y - 6.0f);
-						// Clean playback area: the legacy nine-JPG idle animation has been removed.
+						// libVLC decodes the MP4; this ImGui draw list owns presentation.
 						draw->AddRectFilled(contentMin, contentMax, IM_COL32(8,12,24,255));
+						SofiWin3xChibiVideo.Start();
+						const unsigned int videoTexture = SofiWin3xChibiVideo.UpdateTexture();
+						const unsigned int videoWidth = SofiWin3xChibiVideo.GetWidth();
+						const unsigned int videoHeight = SofiWin3xChibiVideo.GetHeight();
+						if (videoTexture && videoWidth && videoHeight)
+						{
+							const float areaWidth = contentMax.x - contentMin.x;
+							const float areaHeight = contentMax.y - contentMin.y;
+							const float scale = ImMin(areaWidth / (float)videoWidth, areaHeight / (float)videoHeight);
+							const ImVec2 imageSize((float)videoWidth * scale, (float)videoHeight * scale);
+							const ImVec2 imageMin(contentMin.x + (areaWidth - imageSize.x) * 0.5f,
+								contentMin.y + (areaHeight - imageSize.y) * 0.5f);
+							draw->AddImage((ImTextureID)(intptr_t)videoTexture, imageMin,
+								ImVec2(imageMin.x + imageSize.x, imageMin.y + imageSize.y),
+								ImVec2(0.0f, 1.0f), ImVec2(1.0f, 0.0f));
+						}
+						else
+						{
+							draw->AddText(ImVec2(contentMin.x + 12.0f, contentMin.y + 12.0f),
+								IM_COL32(220,220,232,255), SofiWin3xChibiVideo.GetStatus());
+						}
 						draw->AddRect(contentMin, contentMax, IM_COL32(64,64,96,255));
 					}
 					SofiWin3xChibiPosition = ImGui::GetWindowPos();
 					if (!SofiWin3xChibiMinimized) SofiWin3xChibiSize = ImGui::GetWindowSize();
 				}
 				ImGui::End();
+				if (!SofiWin3xChibiVisible && SofiWin3xChibiVideo.IsActive())
+					SofiWin3xChibiVideo.Stop();
 				ImGui::PopStyleColor(2);
 				ImGui::PopStyleVar(3);
 			}
+			else if (SofiWin3xChibiVideo.IsActive())
+				SofiWin3xChibiVideo.Stop();
 			}
+			else if (SofiWin3xChibiVideo.IsActive())
+				SofiWin3xChibiVideo.Stop();
 			if (win3xFrameFont) ImGui::PopFont();
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
