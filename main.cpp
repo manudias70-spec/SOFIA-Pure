@@ -1487,7 +1487,7 @@ static void SofiCloseSkinWindows()
 	SofiWin3xCoreApplyGeometry = false;
 	SofiWin3xCoreGeometryInitialized = false;
 	SofiWin3xMainIconSelected = -1;
-	for (int icon = 0; icon < 6; ++icon)
+	for (int icon = 0; icon < 11; ++icon)
 		SofiWin3xMainIconDragged[icon] = false;
 }
 
