@@ -1638,12 +1638,12 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	char executablePath[MAX_PATH] = { 0 };
 	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
 	if (!pathLength || pathLength >= MAX_PATH) return;
-	char* lastSeparator = strrchr(executablePath, '\\\\');
+	char* lastSeparator = strrchr(executablePath, '\\');
 	if (!lastSeparator) lastSeparator = strrchr(executablePath, '/');
 	if (!lastSeparator) return;
-	*(lastSeparator + 1) = '\\0';
+	*(lastSeparator + 1) = '\0';
 
-	const std::string soundDirectory = std::string(executablePath) + "SOFI Space\\\\sounds\\\\Win3x\\\\";
+	const std::string soundDirectory = std::string(executablePath) + "SOFI Space\\sounds\\Win3x\\";
 	sounds.LoadWav("select", soundDirectory + "DING.WAV");
 	sounds.LoadWav("error", soundDirectory + "CHORD.WAV");
 	sounds.LoadWav("confirm", soundDirectory + "TADA.WAV");
