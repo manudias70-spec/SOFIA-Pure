@@ -1652,7 +1652,8 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 
 	// Rebuild the sound table on re-entry so missing files cannot leave stale samples loaded.
 	sounds.UnloadAll();
-	sounds.LoadWav("select", soundDirectory + "DING.WAV");
+	sounds.LoadWav("select", soundDirectory + "SELECT.WAV");
+	sounds.LoadWav("enter", soundDirectory + "ENTER.WAV");
 	sounds.LoadWav("error", soundDirectory + "CHORD.WAV");
 	sounds.LoadWav("confirm", soundDirectory + "TADA.WAV");
 	sounds.LoadWav("notification", soundDirectory + "CHIMES.WAV");
@@ -7763,9 +7764,14 @@ else if (SofiSkinSelection != 3)
 							const ImVec2 iconPos(p.x + 22.0f + group * 82.0f, end.y - 77.0f);
 							ImGui::SetCursorScreenPos(iconPos);
 							ImGui::InvisibleButton(group == 0 ? "##Win3xGroupMain" : (group == 1 ? "##Win3xGroupGames" : "##Win3xGroupInfo"), ImVec2(58.0f, 66.0f));
-							if (ImGui::IsItemClicked(ImGuiMouseButton_Left)) selectedProgramGroup = group;
+							if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && selectedProgramGroup != group)
+							{
+								selectedProgramGroup = group;
+								SofiSystemSounds().Play("select");
+							}
 							if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 							{
+								SofiSystemSounds().Play("enter");
 								SofiWin3xGroupOpen[group] = true;
 									if (group == 2) SofiWin3xProgramInfoVideoActive = SofiWin3xChibiVideo.PlayAction(L"05_program_manager_informacion.mp4");
 								if (group == 1) SofiWin3xGamesVideoActive = SofiWin3xChibiVideo.PlayAction(L"11_program_manager_juegos.mp4");
@@ -7915,7 +7921,11 @@ else if (SofiSkinSelection != 3)
 									ImGui::SetCursorScreenPos(iconPos); ImGui::PushID(icon);
 									ImGui::InvisibleButton("##Win3xMainProgramIcon",ImVec2(76.0f,88.0f));
 									const bool hovered=ImGui::IsItemHovered();
-									if(ImGui::IsItemClicked(ImGuiMouseButton_Left)) SofiWin3xMainIconSelected=icon;
+									if(ImGui::IsItemClicked(ImGuiMouseButton_Left) && SofiWin3xMainIconSelected!=icon)
+									{
+										SofiWin3xMainIconSelected=icon;
+										SofiSystemSounds().Play("select");
+									}
 									if(ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
 									{
 										const ImVec2 delta=ImGui::GetIO().MouseDelta;
@@ -7936,6 +7946,7 @@ else if (SofiSkinSelection != 3)
 									SofiWin3xDrawRoleText(mainGroupDrawList,SOFI_WIN3X_FONT_ICON,labelPos,SofiWin3xMainIconSelected==icon?mainSelectedText:IM_COL32(0,0,0,255),mainIconNames[icon]);
 									if(hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
+										SofiSystemSounds().Play("enter");
 										switch(icon)
 										{
 											case 0: SofiToggleCorePanel(); break;
