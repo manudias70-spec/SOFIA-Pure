@@ -3,7 +3,7 @@ name: Build
 # Commander without maximize state
 on:
   push:
-    branches: [ "rc2-background-selector", "experiment/sofi-win3x", "experiment/sofi-nav-buttons-auto-build", "main", "experiment/sofi-osd-button", "experiment/l3-controller-mapper-direct", "experiment/osd-keyboard-tab-lock", "experiment/osd-mouse-joy-tab-lock", "experiment/hotkey-f11-controller-mapper", "experiment/sofi-shortcuts-bullets", "experiment/osk-half-right-anchor", "experiment/ui-language-switch", "feature/sofia-awe32-build9-test", "optimize/windows-tested-2026-11-14", "experiment/osd-left-rail-layout", "experiment/sofia-16x9-canvas", "experiment/video-options-layout", "experiment/commander-outer-frame", "experiment/commander-font-clean-234", "experiment/commander-move-up", "experiment/imgui-commander-view", "experiment/imgui-commander-resizable", "experiment/sofi-space-ui", "experiment/game-screen-takeover", "experiment/game-takeover-plus-alt178", "experiment/commander-window-persistence", "experiment/commander-explorer-autominimize", "experiment/commander-window-controls", "experiment/explorer-three-state-toggle", "experiment/commander-titlebar-controls", "experiment/commander-window-state-controls", "experiment/commander-maximize-735x980", "experiment/sofi-ui-clear-navigation", "experiment/commander-focus-independent-ui", "experiment/video-panel-visual", "diagnostic/midi-logging", "diagnostic/midi-no-splash", "experiment/game-launcher", "branding/sofia-space-windows", "experiment/automatic-pure-reset", "experiment/neon-blue-background-656", "feature/sofi-info-panel-root-zip", "feature/sofi-info-expanded", "feature/info-two-sections", "experiment/neon-skin-isolation-873", "experiment/sofi-win3x-900-first4", "experiment/sofi-win3x-font-controls", "experiment/sofi-win3x-font-dialog", "experiment/sofi-win3x-program-manager-menus" ]
+    branches: [ "rc2-background-selector", "experiment/sofi-win3x", "experiment/sofi-nav-buttons-auto-build", "main", "experiment/sofi-osd-button", "experiment/l3-controller-mapper-direct", "experiment/osd-keyboard-tab-lock", "experiment/osd-mouse-joy-tab-lock", "experiment/hotkey-f11-controller-mapper", "experiment/sofi-shortcuts-bullets", "experiment/osk-half-right-anchor", "experiment/ui-language-switch", "feature/sofia-awe32-build9-test", "optimize/windows-tested-2026-11-14", "experiment/osd-left-rail-layout", "experiment/sofia-16x9-canvas", "experiment/video-options-layout", "experiment/commander-outer-frame", "experiment/commander-font-clean-234", "experiment/commander-move-up", "experiment/imgui-commander-view", "experiment/imgui-commander-resizable", "experiment/sofi-space-ui", "experiment/game-screen-takeover", "experiment/game-takeover-plus-alt178", "experiment/commander-window-persistence", "experiment/commander-explorer-autominimize", "experiment/commander-window-controls", "experiment/explorer-three-state-toggle", "experiment/commander-titlebar-controls", "experiment/commander-window-state-controls", "experiment/commander-maximize-735x980", "experiment/sofi-ui-clear-navigation", "experiment/commander-focus-independent-ui", "experiment/video-panel-visual", "diagnostic/midi-logging", "diagnostic/midi-no-splash", "experiment/game-launcher", "branding/sofia-space-windows", "experiment/automatic-pure-reset", "experiment/neon-blue-background-656", "feature/sofi-info-panel-root-zip", "feature/sofi-info-expanded", "feature/info-two-sections", "experiment/neon-skin-isolation-873", "experiment/sofi-win3x-900-first4", "experiment/sofi-win3x-font-controls", "experiment/sofi-win3x-font-dialog", "experiment/sofi-win3x-program-manager-menus", "video-reproductor" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
@@ -101,6 +101,42 @@ jobs:
         foreach ($license in @("IBM-Plex-OFL.txt", "Work-Sans-OFL.txt", "VT323-OFL.txt")) {
           if (-not (Test-Path (Join-Path $fontDir $license))) { throw "Font license download failed: $license" }
         }
+    - name: Prepare libVLC runtime (Win64)
+      shell: pwsh
+      run: |
+        $vlcZip = Join-Path $env:RUNNER_TEMP "vlc-win64.zip"
+        $vlcExtract = Join-Path $env:RUNNER_TEMP "vlc-win64"
+        Invoke-WebRequest -Uri "https://get.videolan.org/vlc/3.0.24/win64/vlc-3.0.24-win64.zip" -OutFile $vlcZip
+        Expand-Archive -LiteralPath $vlcZip -DestinationPath $vlcExtract -Force
+        $libvlc = Get-ChildItem -Path $vlcExtract -Filter "libvlc.dll" -Recurse | Select-Object -First 1
+        if (-not $libvlc) { throw "libvlc.dll was not found in the official VLC archive" }
+        $vlcRoot = $libvlc.Directory.FullName
+        $videoRuntime = "main/Video/VLC"
+        New-Item -ItemType Directory -Force -Path $videoRuntime | Out-Null
+        Copy-Item -Path (Join-Path $vlcRoot "*.dll") -Destination $videoRuntime -Force
+        $plugins = Join-Path $vlcRoot "plugins"
+        if (-not (Test-Path $plugins)) { throw "VLC plugins directory is missing" }
+        Copy-Item -LiteralPath $plugins -Destination (Join-Path $videoRuntime "plugins") -Recurse -Force
+        if (-not (Test-Path (Join-Path $videoRuntime "libvlccore.dll"))) { throw "libvlccore.dll was not packaged" }
+        if (-not (Test-Path (Join-Path $videoRuntime "plugins"))) { throw "VLC plugins were not packaged" }
+    - name: Prepare libVLC runtime (Win32)
+      shell: pwsh
+      run: |
+        $vlcZip = Join-Path $env:RUNNER_TEMP "vlc-win32.zip"
+        $vlcExtract = Join-Path $env:RUNNER_TEMP "vlc-win32"
+        Invoke-WebRequest -Uri "https://get.videolan.org/vlc/3.0.24/win32/vlc-3.0.24-win32.zip" -OutFile $vlcZip
+        Expand-Archive -LiteralPath $vlcZip -DestinationPath $vlcExtract -Force
+        $libvlc = Get-ChildItem -Path $vlcExtract -Filter "libvlc.dll" -Recurse | Select-Object -First 1
+        if (-not $libvlc) { throw "libvlc.dll was not found in the official VLC archive" }
+        $vlcRoot = $libvlc.Directory.FullName
+        $videoRuntime = "main/Video/VLC"
+        New-Item -ItemType Directory -Force -Path $videoRuntime | Out-Null
+        Copy-Item -Path (Join-Path $vlcRoot "*.dll") -Destination $videoRuntime -Force
+        $plugins = Join-Path $vlcRoot "plugins"
+        if (-not (Test-Path $plugins)) { throw "VLC plugins directory is missing" }
+        Copy-Item -LiteralPath $plugins -Destination (Join-Path $videoRuntime "plugins") -Recurse -Force
+        if (-not (Test-Path (Join-Path $videoRuntime "libvlccore.dll"))) { throw "libvlccore.dll was not packaged" }
+        if (-not (Test-Path (Join-Path $videoRuntime "plugins"))) { throw "VLC plugins were not packaged" }
     - if: ${{ github.event.inputs.versionstring == '' }}
       run: perl -i -pe "s/\"(.*)\"/\"\1-${GITHUB_SHA::7}\"/g" dosbox-pure/dosbox_pure_ver.h
       shell: bash
@@ -121,6 +157,7 @@ jobs:
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
         Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
+        Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
         Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
     - uses: actions/upload-artifact@main
       with:
@@ -230,6 +267,7 @@ jobs:
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
         Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
+        Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
         Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
     - uses: actions/upload-artifact@main
       with:
