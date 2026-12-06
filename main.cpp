@@ -243,6 +243,7 @@ static bool SofiWin3xOSDVideoActive = false;
 static bool SofiWin3xAudioVideoActive = false;
 static bool SofiWin3xVideoVideoActive = false;
 static bool SofiWin3xCommanderVideoActive = false;
+static bool SofiWin3xInputVideoActive = false;
 static bool SofiWin3xFontsVideoActive = false;
 static bool SofiWin3xControlPanelVideoActive = false;
 static bool SofiWin3xProgramInfoVideoActive = false;
@@ -9628,6 +9629,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::End();
 				}
+			}
+
+			// INPUT panel owns the Win3x entry animation while its window is visible.
+			if (SofiSkinSelection == 3 && SofiInputPanelOpen && !SofiWin3xInputVideoActive)
+				SofiWin3xInputVideoActive = SofiWin3xChibiVideo.PlayAction(L"09_entrada.mp4");
+			else if (SofiWin3xInputVideoActive && (SofiSkinSelection != 3 || !SofiInputPanelOpen))
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xInputVideoActive = false;
 			}
 
 			// CORE keeps its original options and live-setting path. Only SOFI Win3x
