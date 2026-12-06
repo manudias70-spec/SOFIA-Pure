@@ -551,6 +551,8 @@ static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2&
 	}
 }
 
+static bool SofiPlaySystemSound(const char* id);
+
 static bool SofiNavigationButton(const char* id, const char* label, int icon, const ImVec2& size, bool useRajdhani = false)
 {
 	const bool pressed = ImGui::Button(id, size);
