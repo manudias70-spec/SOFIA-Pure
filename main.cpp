@@ -242,6 +242,7 @@ static bool SofiWin3xThemeVideoActive = false;
 static bool SofiWin3xOSDVideoActive = false;
 static bool SofiWin3xFontsVideoActive = false;
 static bool SofiWin3xControlPanelVideoActive = false;
+static bool SofiWin3xProgramInfoVideoActive = false;
 static bool SofiWin3xIconsPanelOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin);
@@ -8243,7 +8244,11 @@ else if (SofiSkinSelection != 3)
 									}
 									if (doubleClicked)
 									{
-										if (shortcut == 0) win3xInformationDetailsOpen = true;
+										if (shortcut == 0)
+									{
+										win3xInformationDetailsOpen = true;
+										SofiWin3xProgramInfoVideoActive = SofiWin3xChibiVideo.PlayAction(L"05_program_manager_informacion.mp4");
+									}
 										else win3xAboutReadmeOpen = true;
 									}
 									const ImVec2 iconMin(iconPos.x + 18.0f, iconPos.y + 3.0f);
@@ -8355,6 +8360,11 @@ else if (SofiSkinSelection != 3)
 						ImGui::End();
 						ImGui::PopStyleColor(2);
 						ImGui::PopStyleVar(3);
+					}
+					if (SofiWin3xProgramInfoVideoActive && !win3xInformationDetailsOpen)
+					{
+						SofiWin3xChibiVideo.ReturnToRest();
+						SofiWin3xProgramInfoVideoActive = false;
 					}
 
 					// README is embedded as a Windows RCDATA resource; About never depends on a sidecar file.
