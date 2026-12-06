@@ -552,8 +552,22 @@ static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2&
 }
 
 static float SofiWin3xSystemSoundVolume = 0.65f;
+static bool SofiWin3xExitSoundPlayed = false;
 
 static bool SofiPlaySystemSound(const char* id);
+
+static bool SofiPlayWin3xExitSound()
+{
+#if defined(_WIN32)
+	if (SofiSkinSelection != 3 || SofiWin3xExitSoundPlayed || !SofiSystemSounds().IsInitialized())
+		return false;
+	SofiWin3xExitSoundPlayed = true;
+	SofiSystemSoundLog("EXIT event: play CHIMES");
+	return SofiSystemSounds().PlayAndWait("notification");
+#else
+	return false;
+#endif
+}
 
 static bool SofiNavigationButton(const char* id, const char* label, int icon, const ImVec2& size, bool useRajdhani = false)
 {
@@ -1743,7 +1757,9 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	SofiLoadSystemSound(sounds, "confirm", soundDirectory + "TADA.WAV");
 	SofiLoadSystemSound(sounds, "notification", soundDirectory + "CHIMES.WAV");
 	SofiSystemSoundLog("CONFIG complete");
-	SofiPlaySystemSound("confirm");
+	SofiWin3xExitSoundPlayed = false;
+	SofiSystemSoundLog("STARTUP event: play TADA");
+	SofiSystemSounds().PlayAndWait("confirm");
 #else
 	(void)skin;
 #endif
@@ -1833,6 +1849,8 @@ static void SofiApplyPendingSkinSelection()
 	SofiPendingSkinSelection = -1;
 	if (nextSkin == SofiSkinSelection) return;
 
+	if (SofiSkinSelection == 3 && nextSkin != 3)
+		SofiPlayWin3xExitSound();
 	SofiCloseSkinWindows();
 	SofiSaveBackgroundForSkin(SofiSkinSelection);
 	SofiSkinSelection = nextSkin;
@@ -6325,10 +6343,11 @@ static struct sDOSBoxPure : public ZL_Application
 			DBPS_NetworkConnect(!arg_connect, (arg_connect ? arg_connect : (*arg_host ? arg_host : NULL)));
 
 		OnLoad(argc, argv);
-		SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
 
 		ZL_Audio::HookAudioMix(AudioMix);
 		ZL_Audio::Init(AudioLatency * 44100 / 1000);
+		// Initialize Win3x system sounds only after the application audio subsystem is ready.
+		SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
 	}
 
 	virtual void AfterFrame()
@@ -10888,11 +10907,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 	virtual void OnQuit()
 	{
 #if defined(_WIN32)
-		if (SofiSkinSelection == 3 && SofiSystemSounds().IsInitialized())
-		{
-			SofiSystemSoundLog("SHUTDOWN play notification");
-			SofiSystemSounds().PlayAndWait("notification");
-		}
+		SofiPlayWin3xExitSound();
 		SofiSystemSounds().Shutdown();
 #endif
 		if (ImGuiReady)
