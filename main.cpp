@@ -8271,7 +8271,7 @@ else if (SofiSkinSelection != 3)
 										ZL_Application::SettingsSet(keyY.c_str(),std::to_string(SofiWin3xMainIconOffsets[icon].y).c_str());
 										DirtySettings(); SofiWin3xMainIconDragged[icon]=false;
 									}
-									SofiWin3xDrawMainProgramIcon(mainGroupDrawList,icon,ImVec2(iconPos.x+22.0f,iconPos.y+3.0f));
+									SofiWin3xDrawMainProgramIcon(mainGroupDrawList,icon == 10 ? 1 : icon,ImVec2(iconPos.x+22.0f,iconPos.y+3.0f));
 									const ImVec2 labelSize=SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON,mainIconNames[icon]);
 									const ImVec2 labelPos(iconPos.x+(76.0f-labelSize.x)*0.5f,iconPos.y+57.0f);
 									if(SofiWin3xMainIconSelected==icon) mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x-3,labelPos.y-1),ImVec2(labelPos.x+labelSize.x+3,labelPos.y+labelSize.y+1),mainSelectionBlue);
