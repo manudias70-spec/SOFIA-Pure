@@ -241,6 +241,7 @@ static bool SofiWin3xThemePanelOpen = false;
 static bool SofiWin3xThemeVideoActive = false;
 static bool SofiWin3xOSDVideoActive = false;
 static bool SofiWin3xFontsVideoActive = false;
+static bool SofiWin3xControlPanelVideoActive = false;
 static bool SofiWin3xIconsPanelOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin);
@@ -714,7 +715,15 @@ static void SofiToggleCorePanel()
 	const bool wasOpen = SofiCorePanelOpen;
 	SofiToggleMainPanel(SofiCorePanelOpen);
 	if (SofiSkinSelection == 3 && !wasOpen && SofiCorePanelOpen)
+	{
 		SofiWin3xCoreApplyGeometry = true;
+		SofiWin3xControlPanelVideoActive = SofiWin3xChibiVideo.PlayAction(L"04_panel_de_control.mp4");
+	}
+	if (SofiSkinSelection == 3 && wasOpen && !SofiCorePanelOpen && SofiWin3xControlPanelVideoActive)
+	{
+		SofiWin3xChibiVideo.ReturnToRest();
+		SofiWin3xControlPanelVideoActive = false;
+	}
 }
 static int SofiBackgroundSelection = 0; // Active skin background: 0 = Neon Blue, 1 = Retro 90s, 2 = Custom image
 static std::string SofiCustomBackgroundPath;
@@ -10113,6 +10122,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::End();
 				ImGui::PopStyleColor(7);
 				ImGui::PopStyleVar(3);
+			}
+
+			if (SofiWin3xControlPanelVideoActive && !SofiCorePanelOpen)
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xControlPanelVideoActive = false;
 			}
 
 			if (SofiSkinSelection == 3 && SofiWin3xIconsPanelOpen)
