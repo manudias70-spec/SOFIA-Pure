@@ -148,6 +148,46 @@ jobs:
       run: perl -i -pe "s/\".*\"/\"${{ github.event.inputs.versionstring }}\"/g" dosbox-pure/dosbox_pure_ver.h
       shell: bash
     - run: echo "::add-matcher::main/.github/workflows/msvc-problem-matcher.json"
+    - name: Prepare XAudio2 2.9 redistributable (Win64)
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = "Stop"
+        $package = Join-Path $env:RUNNER_TEMP "Microsoft.XAudio2.Redist.1.2.13.nupkg"
+        $root = "main/third_party/xaudio2/package"
+        Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.XAudio2.Redist/1.2.13" -OutFile $package
+        New-Item -ItemType Directory -Force -Path $root | Out-Null
+        Expand-Archive -LiteralPath $package -DestinationPath $root -Force
+        $native = Join-Path $root "build/native"
+        $include = Join-Path $native "include"
+        $lib = Get-ChildItem -Path $native -Filter "xaudio2_9redist.lib" -Recurse | Where-Object { $_.FullName -match '\\x64\\' -and $_.FullName -notmatch '\\debug\\' } | Select-Object -First 1
+        $dll = Get-ChildItem -Path $native -Filter "xaudio2_9redist.dll" -Recurse | Where-Object { $_.FullName -match '\\x64\\' -and $_.FullName -notmatch '\\debug\\' } | Select-Object -First 1
+        if (-not (Test-Path (Join-Path $include "xaudio2redist.h"))) { throw "XAudio2 redistributable header missing" }
+        if (-not $lib) { throw "XAudio2 x64 import library missing" }
+        if (-not $dll) { throw "XAudio2 x64 runtime missing" }
+        New-Item -ItemType Directory -Force -Path "main/third_party/xaudio2/include","main/third_party/xaudio2/lib/x64","main/third_party/xaudio2/bin" | Out-Null
+        Copy-Item -Path (Join-Path $include "*") -Destination "main/third_party/xaudio2/include" -Recurse -Force
+        Copy-Item -LiteralPath $lib.FullName -Destination "main/third_party/xaudio2/lib/x64/xaudio2_9redist.lib" -Force
+        Copy-Item -LiteralPath $dll.FullName -Destination "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Force
+    - name: Prepare XAudio2 2.9 redistributable (Win32)
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = "Stop"
+        $package = Join-Path $env:RUNNER_TEMP "Microsoft.XAudio2.Redist.1.2.13.nupkg"
+        $root = "main/third_party/xaudio2/package"
+        Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.XAudio2.Redist/1.2.13" -OutFile $package
+        New-Item -ItemType Directory -Force -Path $root | Out-Null
+        Expand-Archive -LiteralPath $package -DestinationPath $root -Force
+        $native = Join-Path $root "build/native"
+        $include = Join-Path $native "include"
+        $lib = Get-ChildItem -Path $native -Filter "xaudio2_9redist.lib" -Recurse | Where-Object { $_.FullName -match '\\x86\\' -and $_.FullName -notmatch '\\debug\\' } | Select-Object -First 1
+        $dll = Get-ChildItem -Path $native -Filter "xaudio2_9redist.dll" -Recurse | Where-Object { $_.FullName -match '\\x86\\' -and $_.FullName -notmatch '\\debug\\' } | Select-Object -First 1
+        if (-not (Test-Path (Join-Path $include "xaudio2redist.h"))) { throw "XAudio2 redistributable header missing" }
+        if (-not $lib) { throw "XAudio2 x86 import library missing" }
+        if (-not $dll) { throw "XAudio2 x86 runtime missing" }
+        New-Item -ItemType Directory -Force -Path "main/third_party/xaudio2/include","main/third_party/xaudio2/lib/x86","main/third_party/xaudio2/bin" | Out-Null
+        Copy-Item -Path (Join-Path $include "*") -Destination "main/third_party/xaudio2/include" -Recurse -Force
+        Copy-Item -LiteralPath $lib.FullName -Destination "main/third_party/xaudio2/lib/x86/xaudio2_9redist.lib" -Force
+        Copy-Item -LiteralPath $dll.FullName -Destination "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Force
     - name: Build
       run: |
         $env:CL = "/DSOFIA_SPACE_BUILD=$env:GITHUB_RUN_NUMBER"
@@ -164,6 +204,7 @@ jobs:
         if ($liveMp4Count -ne 21) { throw "Expected 21 SOFI CHIBI MP4 files, found $liveMp4Count" }
         Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
         Copy-Item -LiteralPath "main/Release-vs2026x64/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
+        Copy-Item -LiteralPath "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Destination "main/dist/xaudio2_9redist.dll"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
@@ -323,6 +364,7 @@ jobs:
         if ($liveMp4Count -ne 21) { throw "Expected 21 SOFI CHIBI MP4 files, found $liveMp4Count" }
         Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
         Copy-Item -LiteralPath "main/Release-vs2026/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
+        Copy-Item -LiteralPath "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Destination "main/dist/xaudio2_9redist.dll"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
