@@ -10369,15 +10369,33 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							draw->AddText(ImVec2(contentMin.x + 12.0f, contentMin.y + 12.0f),
 								IM_COL32(220,220,232,255), SofiWin3xChibiVideo.GetStatus());
 						}
-						// Compact volume control over the lower edge of the video.
+						// Show the volume control only while the pointer is moving over the video.
 						static int chibiVolume = 70;
-						const ImVec2 volumeMin(contentMin.x + 8.0f, contentMax.y - 30.0f);
-						const ImVec2 volumeMax(contentMin.x + 218.0f, contentMax.y - 4.0f);
-						draw->AddRectFilled(volumeMin, volumeMax, IM_COL32(8,12,24,190), 3.0f);
-						ImGui::SetCursorScreenPos(ImVec2(contentMin.x + 14.0f, contentMax.y - 27.0f));
-						ImGui::SetNextItemWidth(194.0f);
-						if (ImGui::SliderInt("##ChibiVolume", &chibiVolume, 0, 100, "Volumen %d%%"))
-							SofiWin3xChibiVideo.SetVolume(chibiVolume);
+						static bool chibiVolumeVisible = false;
+						static unsigned int chibiVolumeLastActivity = 0;
+						const ImGuiIO& chibiIO = ImGui::GetIO();
+						const bool chibiMouseOverVideo = ImGui::IsMouseHoveringRect(contentMin, contentMax, true);
+						const bool chibiMouseMoved = (chibiIO.MouseDelta.x != 0.0f || chibiIO.MouseDelta.y != 0.0f);
+						const unsigned int chibiNow = SDL_GetTicks();
+						if (chibiMouseOverVideo && chibiMouseMoved)
+						{
+							chibiVolumeVisible = true;
+							chibiVolumeLastActivity = chibiNow;
+						}
+						if (chibiVolumeVisible)
+						{
+							const ImVec2 volumeMin(contentMin.x + 8.0f, contentMax.y - 30.0f);
+							const ImVec2 volumeMax(contentMin.x + 218.0f, contentMax.y - 4.0f);
+							draw->AddRectFilled(volumeMin, volumeMax, IM_COL32(8,12,24,190), 3.0f);
+							ImGui::SetCursorScreenPos(ImVec2(contentMin.x + 14.0f, contentMax.y - 27.0f));
+							ImGui::SetNextItemWidth(194.0f);
+							if (ImGui::SliderInt("##ChibiVolume", &chibiVolume, 0, 100, "Volumen %d%%"))
+								SofiWin3xChibiVideo.SetVolume(chibiVolume);
+							if (ImGui::IsItemActive())
+								chibiVolumeLastActivity = chibiNow;
+							else if (chibiNow - chibiVolumeLastActivity >= 2200u)
+								chibiVolumeVisible = false;
+						}
 						draw->AddRect(contentMin, contentMax, IM_COL32(64,64,96,255));
 					}
 					SofiWin3xChibiPosition = ImGui::GetWindowPos();
