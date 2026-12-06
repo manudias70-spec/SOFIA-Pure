@@ -155,12 +155,21 @@ jobs:
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=x64
     - run: |
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
+        $liveZip = "main/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip"
+        $liveVideoDestination = "main/Video/SOFI_STATION_LIVE_VIDEOS"
+        if (-not (Test-Path -LiteralPath $liveZip)) { throw "Missing SOFI CHIBI live video archive: $liveZip" }
+        New-Item -ItemType Directory -Force -Path $liveVideoDestination | Out-Null
+        Expand-Archive -LiteralPath $liveZip -DestinationPath $liveVideoDestination -Force
+        $liveMp4Count = @(Get-ChildItem -LiteralPath $liveVideoDestination -Filter "*.mp4" -File -Recurse).Count
+        if ($liveMp4Count -ne 21) { throw "Expected 21 SOFI CHIBI MP4 files, found $liveMp4Count" }
+        Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
         Copy-Item -LiteralPath "main/Release-vs2026x64/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
         Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
+        Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
         Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
         Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
     - uses: actions/upload-artifact@main
@@ -305,12 +314,21 @@ jobs:
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=Win32
     - run: |
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
+        $liveZip = "main/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip"
+        $liveVideoDestination = "main/Video/SOFI_STATION_LIVE_VIDEOS"
+        if (-not (Test-Path -LiteralPath $liveZip)) { throw "Missing SOFI CHIBI live video archive: $liveZip" }
+        New-Item -ItemType Directory -Force -Path $liveVideoDestination | Out-Null
+        Expand-Archive -LiteralPath $liveZip -DestinationPath $liveVideoDestination -Force
+        $liveMp4Count = @(Get-ChildItem -LiteralPath $liveVideoDestination -Filter "*.mp4" -File -Recurse).Count
+        if ($liveMp4Count -ne 21) { throw "Expected 21 SOFI CHIBI MP4 files, found $liveMp4Count" }
+        Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
         Copy-Item -LiteralPath "main/Release-vs2026/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
         Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
         Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
+        Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
         Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
         Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
     - uses: actions/upload-artifact@main
