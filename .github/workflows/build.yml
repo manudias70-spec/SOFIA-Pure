@@ -185,6 +185,14 @@ jobs:
         Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
         Copy-Item -LiteralPath "main/Release-vs2026x64/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
         Copy-Item -LiteralPath "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Destination "main/dist/xaudio2_9redist.dll"
+        foreach ($soundName in @("SELECT.WAV", "ENTER.WAV")) {
+          $soundSource = Join-Path "main" $soundName
+          if (-not (Test-Path -LiteralPath $soundSource -PathType Leaf)) { throw "Missing default Win3x system sound: $soundSource" }
+        }
+        $systemSoundDestination = "main/dist/audio/win3x"
+        New-Item -ItemType Directory -Force -Path $systemSoundDestination | Out-Null
+        Copy-Item -LiteralPath "main/SELECT.WAV" -Destination (Join-Path $systemSoundDestination "SELECT.WAV")
+        Copy-Item -LiteralPath "main/ENTER.WAV" -Destination (Join-Path $systemSoundDestination "ENTER.WAV")
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
@@ -365,6 +373,14 @@ jobs:
         Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
         Copy-Item -LiteralPath "main/Release-vs2026/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
         Copy-Item -LiteralPath "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Destination "main/dist/xaudio2_9redist.dll"
+        foreach ($soundName in @("SELECT.WAV", "ENTER.WAV")) {
+          $soundSource = Join-Path "main" $soundName
+          if (-not (Test-Path -LiteralPath $soundSource -PathType Leaf)) { throw "Missing default Win3x system sound: $soundSource" }
+        }
+        $systemSoundDestination = "main/dist/audio/win3x"
+        New-Item -ItemType Directory -Force -Path $systemSoundDestination | Out-Null
+        Copy-Item -LiteralPath "main/SELECT.WAV" -Destination (Join-Path $systemSoundDestination "SELECT.WAV")
+        Copy-Item -LiteralPath "main/ENTER.WAV" -Destination (Join-Path $systemSoundDestination "ENTER.WAV")
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
         Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
