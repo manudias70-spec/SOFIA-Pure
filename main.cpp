@@ -1734,12 +1734,9 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	if (!lastSeparator) return;
 	*(lastSeparator + 1) = '\0';
 
-	// Default Win3x system sounds are bundled by the Windows packaging workflow.
-	const std::string audioRoot = std::string(executablePath) + "audio";
-	const std::string soundFolder = audioRoot + "\\win3x";
-	CreateDirectoryA(audioRoot.c_str(), NULL);
-	CreateDirectoryA(soundFolder.c_str(), NULL);
-	const std::string soundDirectory = soundFolder + "\\";
+	// Optional Win3x system sounds live beside the executable in audio\\win3x.
+	// Missing files are simply skipped; the application never creates or packages them.
+	const std::string soundDirectory = std::string(executablePath) + "audio\\\\win3x\\\\";
 
 	// Rebuild the sound table on re-entry so missing files cannot leave stale samples loaded.
 	sounds.UnloadAll();
