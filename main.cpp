@@ -240,6 +240,7 @@ static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
 static bool SofiWin3xThemeVideoActive = false;
 static bool SofiWin3xOSDVideoActive = false;
+static bool SofiWin3xFontsVideoActive = false;
 static bool SofiWin3xIconsPanelOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin);
@@ -7868,6 +7869,7 @@ else if (SofiSkinSelection != 3)
 										case 6:
 											if (!SofiWin3xFontsPanelOpen) SofiWin3xBeginTypographyEdit();
 										SofiWin3xFontsPanelOpen = true;
+						SofiWin3xFontsVideoActive = SofiWin3xChibiVideo.PlayAction(L"03_fuentes.mp4");
 											break;
 										case 7:
 											SofiWin3xThemePendingSkin = (SofiSkinSelection == 2) ? 2 : 0;
@@ -10321,6 +10323,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::End();
 				ImGui::PopStyleColor(16);
 				ImGui::PopStyleVar(3);
+			}
+			if (SofiWin3xFontsVideoActive && !SofiWin3xFontsPanelOpen)
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xFontsVideoActive = false;
 			}
 
 			// Sofi Chibi desktop window. This block is rendered only in the
