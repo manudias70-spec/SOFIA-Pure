@@ -31,6 +31,8 @@ private:
 	typedef void (__cdecl *FnPlayerStop)(libvlc_media_player_t*);
 	typedef int (__cdecl *FnAudioSetVolume)(libvlc_media_player_t*, int);
 	typedef void (__cdecl *FnPlayerSetPause)(libvlc_media_player_t*, int);
+	typedef void (__cdecl *FnPlayerSetMedia)(libvlc_media_player_t*, libvlc_media_t*);
+	typedef int (__cdecl *FnPlayerGetState)(libvlc_media_player_t*);
 	typedef void (__cdecl *FnVideoSetCallbacks)(libvlc_media_player_t*, void* (__cdecl *)(void*, void**), void (__cdecl *)(void*, void*, void* const*), void (__cdecl *)(void*, void*), void*);
 	typedef void (__cdecl *FnVideoSetFormatCallbacks)(libvlc_media_player_t*, unsigned (__cdecl *)(void**, char*, unsigned*, unsigned*, unsigned*, unsigned*), void (__cdecl *)(void*));
 
@@ -63,8 +65,15 @@ private:
 	FnPlayerStop mPlayerStop;
 	FnAudioSetVolume mAudioSetVolume;
 	FnPlayerSetPause mPlayerSetPause;
+	FnPlayerSetMedia mPlayerSetMedia;
+	FnPlayerGetState mPlayerGetState;
 	int mVolume;
 	bool mPaused;
+	std::wstring mTransitionPath;
+	std::vector<std::wstring> mRestVideos;
+	size_t mRestVideoIndex;
+	bool mPlayingTransition;
+	std::wstring mCurrentClip;
 	FnVideoSetCallbacks mVideoSetCallbacks;
 	FnVideoSetFormatCallbacks mVideoSetFormatCallbacks;
 
@@ -171,18 +180,47 @@ private:
 			return false;
 		}
 
-		const std::wstring videoPath = base + L"\\Video\\01_Reposo.mp4";
 		const std::wstring videoDirectory = base + L"\\Video";
 		const std::wstring vlcDirectory = videoDirectory + L"\\VLC";
+		// The source ZIP contains its own SOFI_STATION_LIVE_VIDEOS root folder.
+		// Prefer the extracted nested layout, but also accept a flattened folder.
+		const std::wstring extractedRoot = videoDirectory + L"\\SOFI_STATION_LIVE_VIDEOS";
+		const std::wstring nestedRoot = extractedRoot + L"\\SOFI_STATION_LIVE_VIDEOS";
+		const std::wstring liveRoot = (GetFileAttributesW(nestedRoot.c_str()) != INVALID_FILE_ATTRIBUTES)
+			? nestedRoot : extractedRoot;
+		const std::wstring transitionDirectory = liveRoot + L"\\00_INTRO_COMUN";
+		const std::wstring restDirectory = liveRoot + L"\\01_REPOSO_STANDBY_Y_TRANSICIONES";
+		mTransitionPath = transitionDirectory + L"\\02_Transicion_VHS.mp4";
 		const std::wstring dllPath = vlcDirectory + L"\\libvlc.dll";
 		const std::wstring coreDllPath = vlcDirectory + L"\\libvlccore.dll";
 		const std::wstring pluginsPath = vlcDirectory + L"\\plugins";
 		const std::wstring runtimeArchive = videoDirectory + L"\\VLC-runtime.zip";
-		if (GetFileAttributesW(videoPath.c_str()) == INVALID_FILE_ATTRIBUTES)
+		if (GetFileAttributesW(mTransitionPath.c_str()) == INVALID_FILE_ATTRIBUTES)
 		{
-			mStatus = "Falta Video\\01_Reposo.mp4";
+			mStatus = "Falta 00_INTRO_COMUN\\02_Transicion_VHS.mp4.";
 			return false;
 		}
+		mRestVideos.clear();
+		WIN32_FIND_DATAW findData = {};
+		const std::wstring searchPattern = restDirectory + L"\\*.mp4";
+		HANDLE findHandle = FindFirstFileW(searchPattern.c_str(), &findData);
+		if (findHandle != INVALID_HANDLE_VALUE)
+		{
+			do
+			{
+				if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+					mRestVideos.push_back(restDirectory + L"\\" + findData.cFileName);
+			} while (FindNextFileW(findHandle, &findData));
+			FindClose(findHandle);
+		}
+		std::sort(mRestVideos.begin(), mRestVideos.end());
+		if (mRestVideos.empty())
+		{
+			mStatus = "No se encontraron MP4 en 01_REPOSO_STANDBY_Y_TRANSICIONES.";
+			return false;
+		}
+		mRestVideoIndex = 0;
+		mPlayingTransition = true;
 		if (GetFileAttributesW(dllPath.c_str()) == INVALID_FILE_ATTRIBUTES ||
 			GetFileAttributesW(coreDllPath.c_str()) == INVALID_FILE_ATTRIBUTES ||
 			GetFileAttributesW(pluginsPath.c_str()) == INVALID_FILE_ATTRIBUTES)
@@ -203,8 +241,8 @@ private:
 			}
 		}
 
-		std::string videoUtf8, pluginsUtf8;
-		if (!ToUtf8(videoPath, videoUtf8) || !ToUtf8(pluginsPath, pluginsUtf8))
+		std::string pluginsUtf8;
+		if (!ToUtf8(pluginsPath, pluginsUtf8))
 		{
 			mStatus = "No se pudieron preparar las rutas de VLC.";
 			return false;
@@ -229,6 +267,8 @@ private:
 			!LoadVlcFunction(mPlayerStop, "libvlc_media_player_stop") ||
 			!LoadVlcFunction(mAudioSetVolume, "libvlc_audio_set_volume") ||
 			!LoadVlcFunction(mPlayerSetPause, "libvlc_media_player_set_pause") ||
+			!LoadVlcFunction(mPlayerSetMedia, "libvlc_media_player_set_media") ||
+			!LoadVlcFunction(mPlayerGetState, "libvlc_media_player_get_state") ||
 			!LoadVlcFunction(mVideoSetCallbacks, "libvlc_video_set_callbacks") ||
 			!LoadVlcFunction(mVideoSetFormatCallbacks, "libvlc_video_set_format_callbacks"))
 		{
@@ -245,33 +285,79 @@ private:
 			return false;
 		}
 
-		libvlc_media_t* media = mMediaNewPath(mInstance, videoUtf8.c_str());
-		if (!media)
+		if (!PlayClip(mTransitionPath, true))
+			return false;
+		return true;
+	}
+
+	bool PlayClip(const std::wstring& clipPath, bool isTransition)
+	{
+		std::string clipUtf8;
+		if (!ToUtf8(clipPath, clipUtf8))
 		{
-			mStatus = "libVLC no pudo abrir 01_Reposo.mp4.";
+			mStatus = "No se pudo preparar la ruta del vídeo.";
 			return false;
 		}
-		mMediaAddOption(media, ":input-repeat=65535");
-		libvlc_media_player_t* player = mPlayerNewFromMedia(media);
-		mMediaRelease(media);
-		if (!player)
+		libvlc_media_t* media = mMediaNewPath(mInstance, clipUtf8.c_str());
+		if (!media)
 		{
-			mStatus = "libVLC no pudo crear el reproductor.";
+			mStatus = "libVLC no pudo abrir el siguiente MP4.";
 			return false;
 		}
 
-		mPlayer = player;
-		mVideoSetCallbacks(mPlayer, &LockFrame, &UnlockFrame, &DisplayFrame, this);
-		mVideoSetFormatCallbacks(mPlayer, &SetupVideoFormat, &CleanupVideoFormat);
+		if (!mPlayer)
+		{
+			mPlayer = mPlayerNewFromMedia(media);
+			mMediaRelease(media);
+			if (!mPlayer)
+			{
+				mStatus = "libVLC no pudo crear el reproductor.";
+				return false;
+			}
+			mVideoSetCallbacks(mPlayer, &LockFrame, &UnlockFrame, &DisplayFrame, this);
+			mVideoSetFormatCallbacks(mPlayer, &SetupVideoFormat, &CleanupVideoFormat);
+		}
+		else
+		{
+			mPlayerStop(mPlayer);
+			mPlayerSetMedia(mPlayer, media);
+			mMediaRelease(media);
+		}
+
 		if (mPlayerPlay(mPlayer) != 0)
 		{
-			mStatus = "libVLC no pudo iniciar la reproducción.";
+			mStatus = "libVLC no pudo iniciar el siguiente vídeo.";
 			return false;
 		}
 		mStarted = true;
+		mPaused = false;
+		mPlayingTransition = isTransition;
+		mCurrentClip = clipPath;
 		mAudioSetVolume(mPlayer, mVolume);
-		mStatus = "Reproduciendo 01_Reposo.mp4.";
+		const size_t slash = clipPath.find_last_of(L"\\/");
+		const std::wstring fileName = (slash == std::wstring::npos) ? clipPath : clipPath.substr(slash + 1);
+		std::string displayName;
+		ToUtf8(fileName, displayName);
+		mStatus = "Reproduciendo " + displayName + ".";
 		return true;
+	}
+
+	void AdvancePlaylistIfEnded()
+	{
+		if (!mPlayer || !mStarted || mPaused || !mPlayerGetState) return;
+		// libvlc_state_t: Ended=6, Error=7.
+		const int state = mPlayerGetState(mPlayer);
+		if (state != 6 && state != 7) return;
+
+		if (mPlayingTransition)
+		{
+			if (mRestVideoIndex >= mRestVideos.size()) mRestVideoIndex = 0;
+			PlayClip(mRestVideos[mRestVideoIndex++], false);
+		}
+		else
+		{
+			PlayClip(mTransitionPath, true);
+		}
 	}
 
 	bool LoadGlFunctions()
@@ -398,7 +484,8 @@ public:
 		: mDll(NULL), mInstance(NULL), mPlayer(NULL), mInstanceRelease(NULL),
 		  mMediaNewPath(NULL), mMediaAddOption(NULL), mMediaRelease(NULL),
 		  mPlayerNewFromMedia(NULL), mPlayerRelease(NULL), mPlayerPlay(NULL), mPlayerStop(NULL),
-		  mVideoSetCallbacks(NULL), mVideoSetFormatCallbacks(NULL),
+		  mPlayerSetMedia(NULL), mPlayerGetState(NULL), mVideoSetCallbacks(NULL), mVideoSetFormatCallbacks(NULL),
+		  mRestVideoIndex(0), mPlayingTransition(true),
 		  mGlGenTextures(NULL), mGlDeleteTextures(NULL), mGlBindTexture(NULL),
 		  mGlTexParameteri(NULL), mGlTexImage2D(NULL), mGlTexSubImage2D(NULL),
 		  mGlPixelStorei(NULL), mGlFunctionsLoaded(false), mLatestFrame(-1),
@@ -432,6 +519,7 @@ public:
 	unsigned int UpdateTexture()
 	{
 		if (!mStarted || !mPlayer) return 0;
+		AdvancePlaylistIfEnded();
 		if (!CopyLatestFrame()) return mTexture;
 		if (!mGlFunctionsLoaded && !LoadGlFunctions()) return 0;
 		if (!mTexture)
@@ -475,7 +563,7 @@ public:
 		if (!mPlayer || !mStarted || !mPlayerSetPause || mPaused == paused) return;
 		mPlayerSetPause(mPlayer, paused ? 1 : 0);
 		mPaused = paused;
-		mStatus = paused ? "En pausa." : "Reproduciendo 01_Reposo.mp4.";
+		mStatus = paused ? "En pausa." : "Reproduciendo vídeo.";
 	}
 
 	bool IsPaused() const { return mPaused; }
@@ -492,6 +580,11 @@ public:
 		mPlayer = NULL;
 		mStarted = false;
 		mPaused = false;
+		mCurrentClip.clear();
+		mRestVideos.clear();
+		mTransitionPath.clear();
+		mRestVideoIndex = 0;
+		mPlayingTransition = true;
 		if (mInstance && mInstanceRelease) mInstanceRelease(mInstance);
 		mInstance = NULL;
 		if (mDll) FreeLibrary(mDll);
