@@ -241,6 +241,7 @@ static bool SofiWin3xThemePanelOpen = false;
 static bool SofiWin3xThemeVideoActive = false;
 static bool SofiWin3xOSDVideoActive = false;
 static bool SofiWin3xAudioVideoActive = false;
+static bool SofiWin3xVideoVideoActive = false;
 static bool SofiWin3xFontsVideoActive = false;
 static bool SofiWin3xControlPanelVideoActive = false;
 static bool SofiWin3xProgramInfoVideoActive = false;
@@ -384,6 +385,16 @@ static void SofiToggleMainPanel(bool& panelOpen)
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xAudioVideoActive = false;
+			}
+		}
+		if (&panelOpen == &SofiVideoPanelOpen)
+		{
+			if (shouldOpen)
+				SofiWin3xVideoVideoActive = SofiWin3xChibiVideo.PlayAction(L"07_video.mp4");
+			else if (SofiWin3xVideoVideoActive)
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xVideoVideoActive = false;
 			}
 		}
 		if (!shouldOpen) return;
@@ -9099,6 +9110,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xAudioVideoActive = false;
+			}
+			if (SofiWin3xVideoVideoActive && !SofiVideoPanelOpen)
+			{
+				SofiWin3xChibiVideo.ReturnToRest();
+				SofiWin3xVideoVideoActive = false;
 			}
 
 			// VIDEO controls read the active DOSBox Pure settings and write changes back
