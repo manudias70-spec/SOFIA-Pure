@@ -1736,17 +1736,12 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 
 	// Optional Win3x system sounds live beside the executable in audio\\win3x.
 	// Missing files are simply skipped; the application never creates or packages them.
-	const std::string soundDirectory = std::string(executablePath) + "audio\\\\win3x\\\\";
+	const std::string soundDirectory = std::string(executablePath) + "audio\\win3x\\";
 
 	// Rebuild the sound table on re-entry so missing files cannot leave stale samples loaded.
 	sounds.UnloadAll();
-	SofiLoadSystemSound(sounds, "select", soundDirectory + "SELECT.WAV");
-	SofiLoadSystemSound(sounds, "enter", soundDirectory + "ENTER.WAV");
-	SofiLoadSystemSound(sounds, "error", soundDirectory + "CHORD.WAV");
 	SofiLoadSystemSound(sounds, "confirm", soundDirectory + "TADA.WAV");
 	SofiLoadSystemSound(sounds, "notification", soundDirectory + "CHIMES.WAV");
-	SofiLoadSystemSound(sounds, "special_in", soundDirectory + "RINGIN.WAV");
-	SofiLoadSystemSound(sounds, "special_out", soundDirectory + "RINGOUT.WAV");
 	SofiSystemSoundLog("CONFIG complete");
 	SofiPlaySystemSound("confirm");
 #else
