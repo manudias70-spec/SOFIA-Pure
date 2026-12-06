@@ -198,7 +198,7 @@ jobs:
         name: sofia-space_win64
         path: main/dist/*
 
-  build-win32-msvc:
+  build-win32-msvc:  build-win32-msvc:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@main
@@ -280,6 +280,41 @@ jobs:
         Invoke-WebRequest -Uri "https://raw.githubusercontent.com/phoikoi/VT323/master/OFL.txt" -OutFile (Join-Path $fontDir "VT323-OFL.txt")
         foreach ($license in @("IBM-Plex-OFL.txt", "Work-Sans-OFL.txt", "VT323-OFL.txt")) {
           if (-not (Test-Path (Join-Path $fontDir $license))) { throw "Font license download failed: $license" }
+        }
+    - name: Prepare libVLC runtime (Win32)
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = "Stop"
+        try {
+          $vlcZip = Join-Path $env:RUNNER_TEMP "vlc-win32.zip"
+          $vlcExtract = Join-Path $env:RUNNER_TEMP "vlc-win32"
+          Invoke-WebRequest -Uri "https://downloads.videolan.org/videolan/vlc/3.0.24/win32/vlc-3.0.24-win32.zip" -OutFile $vlcZip
+          Expand-Archive -LiteralPath $vlcZip -DestinationPath $vlcExtract -Force
+          $libvlc = Get-ChildItem -Path $vlcExtract -Filter "libvlc.dll" -Recurse | Select-Object -First 1
+          if (-not $libvlc) { throw "libvlc.dll was not found in the official VLC archive" }
+          $vlcRoot = $libvlc.Directory.FullName
+          Write-Host "Using VLC runtime directory: $vlcRoot"
+          $videoRuntime = "main/Video/VLC"
+          New-Item -ItemType Directory -Force -Path $videoRuntime | Out-Null
+          $runtimeDlls = @(Get-ChildItem -Path $vlcRoot -File -Filter "*.dll")
+          if ($runtimeDlls.Count -eq 0) { throw "No VLC runtime DLLs were found" }
+          foreach ($runtimeDll in $runtimeDlls) {
+            Copy-Item -LiteralPath $runtimeDll.FullName -Destination $videoRuntime -Force
+          }
+          $plugins = Join-Path $vlcRoot "plugins"
+          if (-not (Test-Path -LiteralPath $plugins -PathType Container)) { throw "VLC plugins directory is missing: $plugins" }
+          $pluginsDestination = Join-Path $videoRuntime "plugins"
+          New-Item -ItemType Directory -Force -Path $pluginsDestination | Out-Null
+          Get-ChildItem -LiteralPath $plugins -Force | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination $pluginsDestination -Recurse -Force
+          }
+          if (-not (Test-Path (Join-Path $videoRuntime "libvlc.dll"))) { throw "libvlc.dll was not packaged" }
+          if (-not (Test-Path (Join-Path $videoRuntime "libvlccore.dll"))) { throw "libvlccore.dll was not packaged" }
+          if (-not (Test-Path (Join-Path $pluginsDestination "access"))) { throw "VLC access plugins were not packaged" }
+          Write-Host "Packaged $($runtimeDlls.Count) VLC DLLs and plugins."
+        } catch {
+          Write-Host "libVLC packaging failed: $($_.Exception.ToString())"
+          throw
         }
     - if: ${{ github.event.inputs.versionstring == '' }}
       run: perl -i -pe "s/\"(.*)\"/\"\1-${GITHUB_SHA::7}\"/g" dosbox-pure/dosbox_pure_ver.h
