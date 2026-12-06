@@ -7727,7 +7727,7 @@ else if (SofiSkinSelection != 3)
 						d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dark);
 						d->AddRectFilled(ImVec2(p.x+13.0f,p.y+14.25f),ImVec2(p.x+23.0f,p.y+18.75f),blue);
 						d->AddLine(ImVec2(p.x+14.0f,p.y+14.0f),ImVec2(p.x+22.0f,p.y+14.0f),white);
-						if(systemMenuClicked) ImGui::OpenPopup("##Win3xSystemMenu");
+						if(systemMenuClicked) { SofiPlaySystemSound("SELECT"); ImGui::OpenPopup("##Win3xSystemMenu"); }
 						ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 4.0f));
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
@@ -7740,15 +7740,16 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 						if(ImGui::BeginPopup("##Win3xSystemMenu"))
 						{
-							if(ImGui::MenuItem(SofiIsEnglish() ? "Minimize" : "Minimizar")) minimized=true;
+							if(ImGui::MenuItem(SofiIsEnglish() ? "Minimize" : "Minimizar")) { SofiPlaySystemSound("ENTER"); minimized=true; }
 							if(ImGui::MenuItem(maximized ? (SofiIsEnglish() ? "Restore" : "Restaurar") : (SofiIsEnglish() ? "Maximize" : "Maximizar")))
 							{
+								SofiPlaySystemSound("ENTER");
 								if(!maximized) { restoredSize=z; restoredPos=p; }
 							else windowPos=restoredPos;
 							maximized=!maximized; applyWindowSize=true;
 						}
 						ImGui::Separator();
-						if(ImGui::MenuItem(SofiIsEnglish() ? "Close" : "Cerrar")) ZL_Application::Quit();
+						if(ImGui::MenuItem(SofiIsEnglish() ? "Close" : "Cerrar")) { SofiPlaySystemSound("ENTER"); ZL_Application::Quit(); }
 						ImGui::EndPopup();
 					}
 						ImGui::PopStyleColor(7);
@@ -7768,10 +7769,10 @@ else if (SofiSkinSelection != 3)
 						ImGui::SetCursorScreenPos(ImVec2(p.x+221,p.y+32));
 						const bool helpMenuClicked=ImGui::InvisibleButton("##Win3xHelpMenu",ImVec2(54,23));
 						const ImVec2 helpMenuMin=ImGui::GetItemRectMin(), helpMenuMax=ImGui::GetItemRectMax();
-						if(fileMenuClicked) ImGui::OpenPopup("##Win3xFilePopup");
-						if(optionsMenuClicked) ImGui::OpenPopup("##Win3xOptionsPopup");
-						if(windowMenuClicked) ImGui::OpenPopup("##Win3xWindowPopup");
-						if(helpMenuClicked) ImGui::OpenPopup("##Win3xHelpPopup");
+						if(fileMenuClicked) { SofiPlaySystemSound("SELECT"); ImGui::OpenPopup("##Win3xFilePopup"); }
+						if(optionsMenuClicked) { SofiPlaySystemSound("SELECT"); ImGui::OpenPopup("##Win3xOptionsPopup"); }
+						if(windowMenuClicked) { SofiPlaySystemSound("SELECT"); ImGui::OpenPopup("##Win3xWindowPopup"); }
+						if(helpMenuClicked) { SofiPlaySystemSound("SELECT"); ImGui::OpenPopup("##Win3xHelpPopup"); }
 						const bool fileMenuActive=ImGui::IsPopupOpen("##Win3xFilePopup");
 						const bool optionsMenuActive=ImGui::IsPopupOpen("##Win3xOptionsPopup");
 						const bool windowMenuActive=ImGui::IsPopupOpen("##Win3xWindowPopup");
@@ -7805,12 +7806,13 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
 							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Open" : "Abrir")))
 							{
+								SofiPlaySystemSound("ENTER");
 								SofiWin3xGroupOpen[selectedProgramGroup]=true;
 								SofiWin3xGroupMinimized[selectedProgramGroup]=false;
 								SofiWin3xGroupApplyPosition[selectedProgramGroup]=true;
 							}
 							ImGui::Separator();
-							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Quit Windows" : "Salir de Windows"))) ZL_Application::Quit();
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Quit Windows" : "Salir de Windows"))) { SofiPlaySystemSound("ENTER"); ZL_Application::Quit(); }
 							ImGui::EndPopup();
 						}
 						ImGui::SetNextWindowPos(ImVec2(optionsMenuMin.x,optionsMenuMax.y),ImGuiCond_Always);
@@ -7819,6 +7821,7 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
 							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Minimize on Use" : "Minimizar al usar"), nullptr, &minimizeOnUse))
 							{
+								SofiPlaySystemSound("ENTER");
 								ZL_Application::SettingsSet("win3x_pm_minimize_on_use", minimizeOnUse ? "1" : "0");
 								DirtySettings();
 							}
@@ -7830,6 +7833,7 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
 							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Cascade" : "Cascada")))
 							{
+								SofiPlaySystemSound("ENTER");
 								for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group])
 								{
 									SofiWin3xGroupMinimized[group]=false;
@@ -7841,6 +7845,7 @@ else if (SofiSkinSelection != 3)
 							const bool canTileVertically=openGroupCount>0 && display.y>=openGroupCount*244.0f+42.0f;
 							if(canTileVertically && ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Tile" : "Mosaico")))
 							{
+								SofiPlaySystemSound("ENTER");
 								int visibleGroups=0; for(int group=0;group<3;++group) if(SofiWin3xGroupOpen[group]) ++visibleGroups;
 								if(visibleGroups>0)
 								{
@@ -7860,6 +7865,7 @@ else if (SofiSkinSelection != 3)
 							ImGui::Separator();
 							if (ImGui::MenuItem(SofiIsEnglish() ? "Show Sofi Chibi" : "Mostrar Sofi Chibi"))
 						{
+							SofiPlaySystemSound("ENTER");
 							SofiWin3xChibiVisible = true;
 							SofiWin3xChibiMinimized = false;
 						}
@@ -7867,6 +7873,7 @@ else if (SofiSkinSelection != 3)
 							for(int group=0;group<3;++group)
 								if(ImGui::MenuItem(groupNames[group],nullptr,selectedProgramGroup==group))
 								{
+									SofiPlaySystemSound("ENTER");
 									selectedProgramGroup=group;
 									SofiWin3xGroupOpen[group]=true;
 									if (group == 2) SofiWin3xProgramInfoVideoActive = SofiWin3xChibiVideo.PlayAction(L"05_program_manager_informacion.mp4");
@@ -7880,7 +7887,7 @@ else if (SofiSkinSelection != 3)
 						if(ImGui::BeginPopup("##Win3xHelpPopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
-							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "About" : "Acerca de"))) win3xAboutRequested=true;
+							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "About" : "Acerca de"))) { SofiPlaySystemSound("ENTER"); win3xAboutRequested=true; }
 							ImGui::EndPopup();
 						}
 						if(win3xAboutRequested) ImGui::OpenPopup("##Win3xAboutPopup");
@@ -7890,7 +7897,7 @@ else if (SofiSkinSelection != 3)
 							ImGui::Separator();
 							ImGui::TextUnformatted(SofiIsEnglish() ? "More information coming soon." : "Más información próximamente.");
 							ImGui::Spacing();
-							if(ImGui::Button(SofiIsEnglish() ? "CLOSE" : "CERRAR",ImVec2(120.0f,30.0f))) ImGui::CloseCurrentPopup();
+							if(ImGui::Button(SofiIsEnglish() ? "CLOSE" : "CERRAR",ImVec2(120.0f,30.0f))) { SofiPlaySystemSound("ENTER"); ImGui::CloseCurrentPopup(); }
 							ImGui::EndPopup();
 						}
 						ImGui::SetWindowFontScale(1.0f);
@@ -7920,9 +7927,10 @@ else if (SofiSkinSelection != 3)
 							else d->AddTriangleFilled(ImVec2(a.x+6,a.y+13),ImVec2(a.x+18,a.y+13),ImVec2(a.x+12,a.y+5),dark);
 						};
 						control(mn,false,minDown,true); control(mx,maximized,maxDown,false);
-						if(doMin)minimized=true;
+						if(doMin) { SofiPlaySystemSound("SELECT"); minimized=true; }
 						if(doMax)
 						{
+							SofiPlaySystemSound("SELECT");
 							if (!maximized) { restoredSize = z; restoredPos = p; }
 							else windowPos = restoredPos;
 							maximized = !maximized;
