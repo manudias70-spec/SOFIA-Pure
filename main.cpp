@@ -281,8 +281,8 @@ struct SofiWin3xSessionState
 	ImVec2 inputRestorePos, inputRestoreSize;
 	bool videoMaximized, videoApplyGeometry, videoGeometryInitialized;
 	ImVec2 videoRestorePos, videoRestoreSize;
-	bool mainIconPositionsLoaded, mainIconDragged[10];
-	ImVec2 mainIconOffsets[10];
+	bool mainIconPositionsLoaded, mainIconDragged[11];
+	ImVec2 mainIconOffsets[11];
 	int mainIconSelected;
 	bool pmMinimized, pmMaximized, pmApplyWindowSize, pmGeometryLoaded;
 	ImVec2 pmRestoredSize, pmWindowPos, pmRestoredPos, pmLastSavedPos, pmLastSavedSize;
@@ -311,10 +311,10 @@ struct SofiWin3xSessionState
 			groupRestoredPos[i]=ImVec2(0.0f,0.0f);
 			groupRestoredSize[i]=ImVec2(520.0f,360.0f);
 		}
-		for (int i=0;i<10;++i)
+		for (int i=0;i<11;++i)
 		{
 			mainIconDragged[i]=false;
-			mainIconOffsets[i]=(i==6) ? ImVec2(312.0f,0.0f) : ((i==7) ? ImVec2(312.0f,112.0f) : ((i==8) ? ImVec2(416.0f,0.0f) : ((i==9) ? ImVec2(416.0f,112.0f) : ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f))));
+			mainIconOffsets[i]=(i==10) ? ImVec2(0.0f,224.0f) : ((i==6) ? ImVec2(312.0f,0.0f) : ((i==7) ? ImVec2(312.0f,112.0f) : ((i==8) ? ImVec2(416.0f,0.0f) : ((i==9) ? ImVec2(416.0f,112.0f) : ImVec2((float)(i%3)*104.0f,(float)(i/3)*112.0f))));
 		}
 	}
 };
@@ -7745,7 +7745,7 @@ else if (SofiSkinSelection != 3)
 				bool& applyWindowSize = SofiWin3xSession.pmApplyWindowSize;
 				if (!SofiWin3xMainIconPositionsLoaded)
 				{
-					for(int icon=0;icon<10;++icon)
+					for(int icon=0;icon<11;++icon)
 					{
 						const std::string keyX="win3x_main_icon_"+std::to_string(icon)+"_x";
 						const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
@@ -8241,8 +8241,8 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								const char* mainIconNames[10] = {SofiIsEnglish() ? "CONTROL PANEL" : "PANEL DE CONTROL","AUDIO","VIDEO",SofiIsEnglish() ? "INPUT" : "ENTRADA","OSD","MS-DOS\nCOMMANDER","FUENTES",SofiIsEnglish() ? "THEME" : "TEMA","FONDOS","ICONOS"};
-								for (int icon=0; icon<10; ++icon)
+								const char* mainIconNames[11] = {SofiIsEnglish() ? "CONTROL PANEL" : "PANEL DE CONTROL","AUDIO","VIDEO",SofiIsEnglish() ? "INPUT" : "ENTRADA","OSD","MS-DOS\nCOMMANDER","FUENTES",SofiIsEnglish() ? "THEME" : "TEMA","FONDOS","ICONOS",SofiIsEnglish() ? "SYSTEM SOUNDS" : "SONIDOS"};
+								for (int icon=0; icon<11; ++icon)
 								{
 									const float maxOffsetX=ws.x-114.0f, maxOffsetY=ws.y-162.0f;
 									if(SofiWin3xMainIconOffsets[icon].x < -10.0f) SofiWin3xMainIconOffsets[icon].x=-10.0f;
@@ -8312,34 +8312,14 @@ else if (SofiSkinSelection != 3)
 										SofiWin3xIconsPanelOpen = true;
 										SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
 										break;
+									case 10:
+										SofiWin3xSoundSelectorOpen = true;
+										break;
 									}
 									if (minimizeOnUse) minimized = true;
 								}
 									ImGui::PopID();
 								}
-								// Dedicated Win3x shortcut for system sound configuration.
-								const ImVec2 soundIconPos(wp.x + ws.x - 94.0f, wp.y + ws.y - 98.0f);
-								ImGui::SetCursorScreenPos(soundIconPos);
-								ImGui::InvisibleButton("##Win3xMainSoundSettingsIcon", ImVec2(76.0f, 88.0f));
-								const bool soundIconHovered = ImGui::IsItemHovered();
-								if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
-								{
-									SofiWin3xMainIconSelected = 10;
-									SofiPlaySystemSound("select");
-								}
-								if (soundIconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-								{
-									SofiPlaySystemSound("enter");
-									SofiWin3xSoundSelectorOpen = true;
-								}
-								const ImVec2 soundGlyphPos(soundIconPos.x + 20.0f, soundIconPos.y + 4.0f);
-								SofiWin3xDrawMainProgramIcon(mainGroupDrawList, 1, soundGlyphPos);
-								const char* soundIconLabel = SofiIsEnglish() ? "SYSTEM SOUNDS" : "SONIDOS";
-								const ImVec2 soundLabelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, soundIconLabel);
-								const ImVec2 soundLabelPos(soundIconPos.x + (76.0f - soundLabelSize.x) * 0.5f, soundIconPos.y + 57.0f);
-								if (SofiWin3xMainIconSelected == 10)
-									mainGroupDrawList->AddRectFilled(ImVec2(soundLabelPos.x - 3.0f, soundLabelPos.y - 1.0f), ImVec2(soundLabelPos.x + soundLabelSize.x + 3.0f, soundLabelPos.y + soundLabelSize.y + 1.0f), mainSelectionBlue);
-								SofiWin3xDrawRoleText(mainGroupDrawList, SOFI_WIN3X_FONT_ICON, soundLabelPos, SofiWin3xMainIconSelected == 10 ? mainSelectedText : IM_COL32(0,0,0,255), soundIconLabel);
 								if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
 									SofiWin3xMainIconSelected = -1;
 							}
