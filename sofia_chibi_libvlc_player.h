@@ -117,6 +117,45 @@ private:
 		return function != NULL;
 	}
 
+	static std::wstring EscapePowerShellLiteral(const std::wstring& value)
+	{
+		std::wstring escaped;
+		for (size_t i = 0; i < value.size(); ++i)
+		{
+			if (value[i] == L'\\'') escaped += L"''";
+			else escaped += value[i];
+		}
+		return escaped;
+	}
+
+	static bool InstallVlcRuntime(const std::wstring& archivePath, const std::wstring& destinationPath)
+	{
+		if (!CreateDirectoryW(destinationPath.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
+			return false;
+
+		const std::wstring script = L"$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath '" +
+			EscapePowerShellLiteral(archivePath) + L"' -DestinationPath '" +
+			EscapePowerShellLiteral(destinationPath) + L"' -Force; if (!(Test-Path -LiteralPath '" +
+			EscapePowerShellLiteral(destinationPath + L"\\libvlc.dll") + L"')) { exit 3 }";
+		std::wstring command = L"powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script + L"\"";
+		std::vector<wchar_t> mutableCommand(command.begin(), command.end());
+		mutableCommand.push_back(L'\\0');
+
+		STARTUPINFOW startup = {};
+		startup.cb = sizeof(startup);
+		PROCESS_INFORMATION process = {};
+		if (!CreateProcessW(NULL, mutableCommand.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW,
+			NULL, NULL, &startup, &process))
+			return false;
+
+		WaitForSingleObject(process.hProcess, INFINITE);
+		DWORD exitCode = 1;
+		GetExitCodeProcess(process.hProcess, &exitCode);
+		CloseHandle(process.hThread);
+		CloseHandle(process.hProcess);
+		return exitCode == 0;
+	}
+
 	bool LoadVlc()
 	{
 		std::wstring base;
@@ -127,18 +166,35 @@ private:
 		}
 
 		const std::wstring videoPath = base + L"\\Video\\01_Reposo.mp4";
-		const std::wstring vlcDirectory = base + L"\\Video\\VLC";
+		const std::wstring videoDirectory = base + L"\\Video";
+		const std::wstring vlcDirectory = videoDirectory + L"\\VLC";
 		const std::wstring dllPath = vlcDirectory + L"\\libvlc.dll";
+		const std::wstring coreDllPath = vlcDirectory + L"\\libvlccore.dll";
 		const std::wstring pluginsPath = vlcDirectory + L"\\plugins";
+		const std::wstring runtimeArchive = videoDirectory + L"\\VLC-runtime.zip";
 		if (GetFileAttributesW(videoPath.c_str()) == INVALID_FILE_ATTRIBUTES)
 		{
 			mStatus = "Falta Video\\01_Reposo.mp4";
 			return false;
 		}
-		if (GetFileAttributesW(dllPath.c_str()) == INVALID_FILE_ATTRIBUTES)
+		if (GetFileAttributesW(dllPath.c_str()) == INVALID_FILE_ATTRIBUTES ||
+			GetFileAttributesW(coreDllPath.c_str()) == INVALID_FILE_ATTRIBUTES ||
+			GetFileAttributesW(pluginsPath.c_str()) == INVALID_FILE_ATTRIBUTES)
 		{
-			mStatus = "Falta Video\\VLC\\libvlc.dll";
-			return false;
+			if (GetFileAttributesW(runtimeArchive.c_str()) == INVALID_FILE_ATTRIBUTES)
+			{
+				mStatus = "Falta Video\\VLC-runtime.zip";
+				return false;
+			}
+			mStatus = "Instalando bibliotecas de video...";
+			if (!InstallVlcRuntime(runtimeArchive, vlcDirectory) ||
+				GetFileAttributesW(dllPath.c_str()) == INVALID_FILE_ATTRIBUTES ||
+				GetFileAttributesW(coreDllPath.c_str()) == INVALID_FILE_ATTRIBUTES ||
+				GetFileAttributesW(pluginsPath.c_str()) == INVALID_FILE_ATTRIBUTES)
+			{
+				mStatus = "No se pudo instalar el runtime de VLC.";
+				return false;
+			}
 		}
 
 		std::string videoUtf8, pluginsUtf8;
