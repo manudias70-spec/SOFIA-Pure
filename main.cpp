@@ -6073,7 +6073,12 @@ static void OnDraw()
 	for (size_t i = vecNotify.size(); i--;)
 	{
 		SNotify& n = vecNotify[i];
-		if (!n.ticks) n.ticks = ZLTICKS; // fix notifications fired during startup
+		if (!n.ticks)
+		{
+			n.ticks = ZLTICKS; // fix notifications fired during startup
+			if (SofiSkinSelection == 3)
+				SofiPlaySystemSound(n.level == RETRO_LOG_ERROR ? "error" : "notification");
+		}
 		int since = ZLSINCE(n.ticks), duration = (int)n.duration;
 		if (since >= duration + 500) { vecNotify.erase(vecNotify.begin() + i); continue; }
 
@@ -6843,9 +6848,15 @@ const bool osdSelected = SofiOSDPanelOpen;
 						// The settings backend writes <prefix>.cfg. Clear the pending save timer before deleting it.
 						dirtySettingsTick = 0;
 						if (!SofiConfigFilePath.empty() && remove(SofiConfigFilePath.c_str()) == 0)
+						{
 							SofiConfigResetDialog = 3;
+							if (SofiSkinSelection == 3) SofiPlaySystemSound("confirm");
+						}
 						else
+						{
 							SofiConfigResetDialog = 5;
+							if (SofiSkinSelection == 3) SofiPlaySystemSound("error");
+						}
 					}
 					ImGui::SameLine();
 					if (ImGui::Button("NO", ImVec2(120.0f, 0.0f))) SofiConfigResetDialog = 4;
@@ -8385,7 +8396,10 @@ else if (SofiSkinSelection != 3)
 									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x + ImGui::GetWindowSize().x - 252.0f, ImGui::GetWindowPos().y + ImGui::GetWindowSize().y - 42.0f));
 									if (SofiWin3xDrawBeveledButton("##Win3xGamesDelete", SofiIsEnglish() ? "Delete" : "Eliminar", ImVec2(110.0f, 26.0f)))
 									{
-										SofiLauncherDeleteProfile(win3xPendingDeleteId);
+										if (SofiLauncherDeleteProfile(win3xPendingDeleteId))
+											SofiPlaySystemSound("confirm");
+										else
+											SofiPlaySystemSound("error");
 										win3xPendingDeleteId.clear();
 										ImGui::CloseCurrentPopup();
 									}
