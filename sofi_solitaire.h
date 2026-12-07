@@ -37,8 +37,9 @@ static void NewGame(State& s){s=State();std::vector<Card>d;for(int u=0;u<4;++u)f
 static bool ValidTableau(const Card& c,const std::vector<Card>& p){if(p.empty())return c.rank==13;const Card&t=p.back();return t.faceUp&&Red(t)!=Red(c)&&t.rank==c.rank+1;}
 static bool ValidFoundation(const Card& c,const std::vector<Card>& p){return p.empty()?c.rank==1:(p.back().suit==c.suit&&p.back().rank+1==c.rank);}
 static void CheckWin(State&s){int n=0;for(int i=0;i<4;++i)n+=(int)s.foundation[i].size();s.won=n==52;}
-inline void Render(bool* open,bool english){
- static State game;static bool initialized=false;static std::vector<State>undo;static double started=0;static bool timerRunning=false;
+using WindowChromeFn = void(*)(const char*,const char*,bool,bool&,bool&,bool&,bool,bool);
+inline void Render(bool* open,bool english,WindowChromeFn drawChrome){
+ static State game;static bool initialized=false;static std::vector<State>undo;static double started=0;static bool timerRunning=false;static bool maximized=false;
  if(!initialized){std::srand((unsigned int)std::time(NULL));NewGame(game);initialized=true;}
  const char*title=english?"SOFI SOLITAIRE":"SOFI SOLITARIO";
  ImGui::SetNextWindowSize(ImVec2(760,560),ImGuiCond_FirstUseEver);ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x*.5f-380,ImGui::GetIO().DisplaySize.y*.5f-280),ImGuiCond_FirstUseEver);
@@ -52,16 +53,11 @@ inline void Render(bool* open,bool english){
  if(ImGui::Begin("##SofiSolitaireWindow",open,ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoTitleBar)){
   ImDrawList*dl=ImGui::GetWindowDrawList();ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
   const ImU32 winGray=IM_COL32(192,192,192,255),winDark=IM_COL32(0,0,0,255),winWhite=IM_COL32(255,255,255,255),winBlue=IM_COL32(0,0,128,255),winMid=IM_COL32(128,128,128,255);
-  // Classic Win3x frame and title strip, matching SOFI Win3x window chrome.
-  dl->AddRectFilled(p,ImVec2(p.x+z.x,p.y+z.y),winGray);
-  dl->AddRect(p,ImVec2(p.x+z.x,p.y+z.y),winDark,0,0,1);
-  dl->AddLine(ImVec2(p.x+1,p.y+1),ImVec2(p.x+z.x-2,p.y+1),winWhite);
-  dl->AddLine(ImVec2(p.x+1,p.y+1),ImVec2(p.x+1,p.y+z.y-2),winWhite);
-  dl->AddLine(ImVec2(p.x+1,p.y+z.y-2),ImVec2(p.x+z.x-2,p.y+z.y-2),winDark);
-  dl->AddLine(ImVec2(p.x+z.x-2,p.y+1),ImVec2(p.x+z.x-2,p.y+z.y-2),winDark);
-  dl->AddRectFilled(ImVec2(p.x+3,p.y+3),ImVec2(p.x+z.x-3,p.y+31),winBlue);
-  dl->AddText(ImVec2(p.x+10,p.y+9),winWhite,title);
-  auto drawClassicButton=[&](const char* id,const char* label,ImVec2 pos,ImVec2 size,bool enabled)->bool{
+   bool minimizeRequested=false,maximizeRequested=false,closeRequested=false;
+   drawChrome(title,"SofiSolitaire",maximized,minimizeRequested,maximizeRequested,closeRequested,true,true);
+   if(minimizeRequested||closeRequested)*open=false;
+   if(maximizeRequested)maximized=!maximized;
+   auto drawClassicButton=[&](const char* id,const char* label,ImVec2 pos,ImVec2 size,bool enabled)->bool{
    ImGui::SetCursorScreenPos(pos);ImGui::InvisibleButton(id,size);
    const bool clicked=ImGui::IsItemClicked(ImGuiMouseButton_Left)&&enabled;
    const bool down=ImGui::IsItemActive()&&ImGui::IsMouseDown(ImGuiMouseButton_Left);
@@ -77,9 +73,6 @@ inline void Render(bool* open,bool english){
    if(label&&label[0]){const ImVec2 ts=ImGui::CalcTextSize(label);dl->AddText(ImVec2(a.x+(size.x-ts.x)*.5f+(down?1:0),a.y+(size.y-ts.y)*.5f+(down?1:0)),enabled?IM_COL32(0,0,0,255):winMid,label);}
    return clicked;
   };
-  if(drawClassicButton("##SolClose","",ImVec2(p.x+z.x-27,p.y+6),ImVec2(20,20),true)){
-   dl->AddText(ImVec2(p.x+z.x-22,p.y+7),winDark,"X");*open=false;
-  } else dl->AddText(ImVec2(p.x+z.x-22,p.y+7),winDark,"X");
   if(drawClassicButton("##SolNewGame",english?"New game":"Nueva partida",ImVec2(p.x+12,p.y+40),ImVec2(148,34),true)){
    undo.clear();NewGame(game);started=ImGui::GetTime();timerRunning=true;
   }
