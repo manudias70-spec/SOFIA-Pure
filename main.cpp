@@ -63,6 +63,7 @@
 #define STBI_NO_STDIO
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
+#include "sofi_solitaire_chibi_assets.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 #include "sofia_chibi_libvlc_player.h"
@@ -1617,6 +1618,53 @@ static void SofiReleaseNeonBlueTexture()
 	DeleteFn remove = (DeleteFn)SDL_GL_GetProcAddress("glDeleteTextures");
 	if (remove) remove(1, &SofiNeonBlueTexture);
 	SofiNeonBlueTexture = 0;
+}
+
+
+static unsigned int SofiSolitaireChibiTextures[3] = { 0, 0, 0 };
+
+static void SofiLoadSolitaireChibiTextures()
+{
+	const unsigned char* data[3] = { SofiSolitaireChibiJackPng, SofiSolitaireChibiQueenPng, SofiSolitaireChibiKingPng };
+	const unsigned int sizes[3] = { SofiSolitaireChibiJackPngSize, SofiSolitaireChibiQueenPngSize, SofiSolitaireChibiKingPngSize };
+	typedef void (APIENTRY *GenFn)(int, unsigned int*);
+	typedef void (APIENTRY *BindFn)(unsigned int, unsigned int);
+	typedef void (APIENTRY *ParamFn)(unsigned int, unsigned int, int);
+	typedef void (APIENTRY *ImageFn)(unsigned int, int, int, int, int, int, unsigned int, unsigned int, const void*);
+	typedef void (APIENTRY *PixelStoreFn)(unsigned int, int);
+	GenFn gen = (GenFn)SDL_GL_GetProcAddress("glGenTextures");
+	BindFn bind = (BindFn)SDL_GL_GetProcAddress("glBindTexture");
+	ParamFn param = (ParamFn)SDL_GL_GetProcAddress("glTexParameteri");
+	ImageFn image = (ImageFn)SDL_GL_GetProcAddress("glTexImage2D");
+	PixelStoreFn pixelStore = (PixelStoreFn)SDL_GL_GetProcAddress("glPixelStorei");
+	if (!gen || !bind || !param || !image || !pixelStore) return;
+	for (int i = 0; i < 3; ++i)
+	{
+		if (SofiSolitaireChibiTextures[i]) continue;
+		int width = 0, height = 0, channels = 0;
+		unsigned char* pixels = stbi_load_from_memory(data[i], (int)sizes[i], &width, &height, &channels, 4);
+		if (!pixels || width <= 0 || height <= 0)
+		{
+			if (pixels) stbi_image_free(pixels);
+			continue;
+		}
+		unsigned int texture = 0;
+		gen(1, &texture);
+		if (texture)
+		{
+			bind(0x0DE1, texture);
+			param(0x0DE1, 0x2801, 0x2601);
+			param(0x0DE1, 0x2800, 0x2601);
+			param(0x0DE1, 0x2802, 0x812F);
+			param(0x0DE1, 0x2803, 0x812F);
+			pixelStore(0x0CF5, 1);
+			image(0x0DE1, 0, 0x1908, width, height, 0, 0x1908, 0x1401, pixels);
+			pixelStore(0x0CF5, 4);
+			SofiSolitaireChibiTextures[i] = texture;
+		}
+		bind(0x0DE1, 0);
+		stbi_image_free(pixels);
+	}
 }
 
 static bool SofiUIVisible = true;
@@ -9437,7 +9485,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::PopStyleVar(3);
 					}
 					if (win3xSolitaireOpen)
-						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome);
+						SofiLoadSolitaireChibiTextures();
+						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiSolitaireChibiTextures);
 				}
 			}
 
