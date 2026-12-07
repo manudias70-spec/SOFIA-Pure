@@ -168,6 +168,8 @@ jobs:
         Copy-Item -Path (Join-Path $include "*") -Destination "main/third_party/xaudio2/include" -Recurse -Force
         Copy-Item -LiteralPath $lib.FullName -Destination "main/third_party/xaudio2/lib/x64/xaudio2_9redist.lib" -Force
         Copy-Item -LiteralPath $dll.FullName -Destination "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Force
+    - name: Embed Solitaire Chibi card art
+      run: python main/tools/embed_solitaire_chibi.py
     - name: Build
       run: |
         $env:CL = "/DSOFIA_SPACE_BUILD=$env:GITHUB_RUN_NUMBER"
