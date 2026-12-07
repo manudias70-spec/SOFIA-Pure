@@ -2055,9 +2055,6 @@ static void SofiDrawWin3xSystemVolumeControl()
 				{
 					bool fileDialogCancelled = false;
 					const bool assigned = SofiAssignWin3xSound(i, fileDialogCancelled);
-					// The native file picker temporarily takes focus from SDL. Restore
-					// Sofi Station's idle playlist as soon as the picker returns.
-					SofiWin3xChibiVideo.ReturnToRest();
 					if (assigned)
 					{
 						SofiWin3xAvailableSounds.clear();
@@ -2073,7 +2070,12 @@ static void SofiDrawWin3xSystemVolumeControl()
 					else if (fileDialogCancelled)
 						SofiWin3xSoundSelectorOpen = false;
 					else
+					{
+						// Keep the selector available after a real loading/copy error,
+						// but restore Sofi Station after the native picker relinquishes focus.
+						SofiWin3xChibiVideo.ReturnToRest();
 						SofiSystemSoundLog(std::string("SELECT FILE failed id=") + SofiWin3xSoundIds[i]);
+					}
 				}
 				ImGui::SameLine();
 				if (ImGui::Button(SofiText("Probar", "Test"), ImVec2(78.0f, 0.0f)))
