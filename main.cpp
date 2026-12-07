@@ -186,6 +186,20 @@ static void SofiUpdateUIScaling(ImGuiIO& io)
 	ImGui_ImplOpenGL3_SetViewportOffset(SofiUIOffsetX, SofiUIOffsetY);
 }
 
+
+// Small Win3x drop-down motion: move each popup down 12 px over 140 ms.
+// This is isolated to the Win3x ImGui context and does not alter popup contents.
+static float SofiWin3xPopupSlideOffset(const char* popupId, bool isOpen)
+{
+	struct PopupSlideState { float progress; bool wasOpen; PopupSlideState() : progress(0.0f), wasOpen(false) {} };
+	static std::map<std::string, PopupSlideState> states;
+	PopupSlideState& state = states[popupId];
+	if (!isOpen) { state.wasOpen = false; state.progress = 0.0f; return 0.0f; }
+	if (!state.wasOpen) { state.progress = 0.0f; state.wasOpen = true; }
+	state.progress = ImMin(1.0f, state.progress + ImGui::GetIO().DeltaTime / 0.14f);
+	return 12.0f * (1.0f - state.progress);
+}
+
 static ImVec2 SofiMapPointerToLogical(float x, float y)
 {
 	if (SofiUIScale <= 0.0f) return ImVec2(x, y);
@@ -8188,7 +8202,7 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));
 						ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));
 						ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
-						ImGui::SetNextWindowPos(ImVec2(fileMenuMin.x,fileMenuMax.y),ImGuiCond_Always);
+						ImGui::SetNextWindowPos(ImVec2(fileMenuMin.x,fileMenuMax.y-SofiWin3xPopupSlideOffset("pm-file",ImGui::IsPopupOpen("##Win3xFilePopup"))),ImGuiCond_Always);
 						if(ImGui::BeginPopup("##Win3xFilePopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
@@ -8203,7 +8217,7 @@ else if (SofiSkinSelection != 3)
 							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Quit Windows" : "Salir de Windows"))) { SofiPlaySystemSound("ENTER"); ZL_Application::Quit(); }
 							ImGui::EndPopup();
 						}
-						ImGui::SetNextWindowPos(ImVec2(optionsMenuMin.x,optionsMenuMax.y),ImGuiCond_Always);
+						ImGui::SetNextWindowPos(ImVec2(optionsMenuMin.x,optionsMenuMax.y-SofiWin3xPopupSlideOffset("pm-options",ImGui::IsPopupOpen("##Win3xOptionsPopup"))),ImGuiCond_Always);
 						if(ImGui::BeginPopup("##Win3xOptionsPopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
@@ -8215,7 +8229,7 @@ else if (SofiSkinSelection != 3)
 							}
 							ImGui::EndPopup();
 						}
-						ImGui::SetNextWindowPos(ImVec2(windowMenuMin.x,windowMenuMax.y),ImGuiCond_Always);
+						ImGui::SetNextWindowPos(ImVec2(windowMenuMin.x,windowMenuMax.y-SofiWin3xPopupSlideOffset("pm-window",ImGui::IsPopupOpen("##Win3xWindowPopup"))),ImGuiCond_Always);
 						if(ImGui::BeginPopup("##Win3xWindowPopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
@@ -8271,7 +8285,7 @@ else if (SofiSkinSelection != 3)
 								}
 							ImGui::EndPopup();
 						}
-						ImGui::SetNextWindowPos(ImVec2(helpMenuMin.x,helpMenuMax.y),ImGuiCond_Always);
+						ImGui::SetNextWindowPos(ImVec2(helpMenuMin.x,helpMenuMax.y-SofiWin3xPopupSlideOffset("pm-help",ImGui::IsPopupOpen("##Win3xHelpPopup"))),ImGuiCond_Always);
 						if(ImGui::BeginPopup("##Win3xHelpPopup"))
 						{
 							ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
@@ -8707,7 +8721,7 @@ else if (SofiSkinSelection != 3)
 								ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
 								ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(242,242,242,255));
-								ImGui::SetNextWindowPos(ImVec2(gamesFileMin.x, gamesFileMax.y), ImGuiCond_Always);
+								ImGui::SetNextWindowPos(ImVec2(gamesFileMin.x, gamesFileMax.y - SofiWin3xPopupSlideOffset("games-file", ImGui::IsPopupOpen("##Win3xGamesFilePopup"))), ImGuiCond_Always);
 								if (ImGui::BeginPopup("##Win3xGamesFilePopup"))
 								{
 									ImDrawList* gamesPopupDraw = ImGui::GetWindowDrawList();
@@ -8742,7 +8756,7 @@ else if (SofiSkinSelection != 3)
 									}
 									ImGui::EndPopup();
 								}
-								ImGui::SetNextWindowPos(ImVec2(gamesEditMin.x, gamesEditMax.y), ImGuiCond_Always);
+								ImGui::SetNextWindowPos(ImVec2(gamesEditMin.x, gamesEditMax.y - SofiWin3xPopupSlideOffset("games-edit", ImGui::IsPopupOpen("##Win3xGamesEditPopup"))), ImGuiCond_Always);
 								if (ImGui::BeginPopup("##Win3xGamesEditPopup"))
 								{
 									const bool addExeMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Add executable..." : "Agregar ejecutable...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL);
@@ -8771,7 +8785,7 @@ else if (SofiSkinSelection != 3)
 									}
 									ImGui::EndPopup();
 								}
-								ImGui::SetNextWindowPos(ImVec2(gamesConfigMin.x, gamesConfigMax.y), ImGuiCond_Always);
+								ImGui::SetNextWindowPos(ImVec2(gamesConfigMin.x, gamesConfigMax.y - SofiWin3xPopupSlideOffset("games-config", ImGui::IsPopupOpen("##Win3xGamesConfigPopup"))), ImGuiCond_Always);
 								if (ImGui::BeginPopup("##Win3xGamesConfigPopup"))
 								{
 									const bool configureGameMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Configure game..." : "Configurar juego...", NULL, false, SofiLauncherCardSelected && selectedGame != NULL && !selectedGame->exePath.empty());
