@@ -290,6 +290,9 @@ struct SofiWin3xSessionState
 	ImVec2 mainIconOffsets[11];
 	int mainIconSelected;
 	bool pmMinimized, pmMaximized, pmApplyWindowSize, pmGeometryLoaded;
+	int pmAnimationMode;
+	float pmAnimationTime;
+	ImVec2 pmAnimationStartPos, pmAnimationStartSize, pmAnimationTargetPos, pmAnimationTargetSize;
 	ImVec2 pmRestoredSize, pmWindowPos, pmRestoredPos, pmLastSavedPos, pmLastSavedSize;
 	int pmLastSavedMaximized;
 
@@ -306,6 +309,9 @@ struct SofiWin3xSessionState
 		  videoRestorePos(0.0f,0.0f), videoRestoreSize(560.0f,680.0f),
 		  mainIconPositionsLoaded(false), mainIconSelected(-1),
 		  pmMinimized(false), pmMaximized(false), pmApplyWindowSize(false), pmGeometryLoaded(false),
+		  pmAnimationMode(0), pmAnimationTime(0.0f),
+		  pmAnimationStartPos(0.0f,0.0f), pmAnimationStartSize(245.0f,30.0f),
+		  pmAnimationTargetPos(0.0f,0.0f), pmAnimationTargetSize(245.0f,30.0f),
 		  pmRestoredSize(0.0f,0.0f), pmWindowPos(14.0f,58.0f), pmRestoredPos(14.0f,58.0f),
 		  pmLastSavedPos(-1.0f,-1.0f), pmLastSavedSize(-1.0f,-1.0f), pmLastSavedMaximized(-1)
 	{
@@ -7926,6 +7932,12 @@ else if (SofiSkinSelection != 3)
 			{
 				bool& minimized = SofiWin3xSession.pmMinimized;
 				bool& maximized = SofiWin3xSession.pmMaximized;
+				int& pmAnimationMode = SofiWin3xSession.pmAnimationMode;
+				float& pmAnimationTime = SofiWin3xSession.pmAnimationTime;
+				ImVec2& pmAnimationStartPos = SofiWin3xSession.pmAnimationStartPos;
+				ImVec2& pmAnimationStartSize = SofiWin3xSession.pmAnimationStartSize;
+				ImVec2& pmAnimationTargetPos = SofiWin3xSession.pmAnimationTargetPos;
+				ImVec2& pmAnimationTargetSize = SofiWin3xSession.pmAnimationTargetSize;
 				bool& applyWindowSize = SofiWin3xSession.pmApplyWindowSize;
 				bool& geometryLoaded = SofiWin3xSession.pmGeometryLoaded;
 				ImVec2& restoredSize = SofiWin3xSession.pmRestoredSize;
@@ -7973,13 +7985,62 @@ else if (SofiSkinSelection != 3)
 					lastSavedMaximized = isMaximized ? 1 : 0;
 					DirtySettings();
 				};
-				if (minimized)
+				if (minimized || pmAnimationMode != 0)
 				{
-					ImGui::SetNextWindowPos(ImVec2(12, display.y-40), ImGuiCond_Always);
-					ImGui::SetNextWindowSize(ImVec2(245, 30), ImGuiCond_Always);
-					ImGui::Begin("##Win3xMinimized", NULL, ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings);
-					if (ImGui::Button(SofiIsEnglish() ? "Program Manager" : "Administrador de programas", ImVec2(225,22))) minimized=false;
-					ImGui::End();
+					if (pmAnimationMode == 0)
+					{
+						ImGui::SetNextWindowPos(ImVec2(12, display.y-40), ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(245, 30), ImGuiCond_Always);
+						ImGui::Begin("##Win3xMinimized", NULL, ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings);
+						if (ImGui::Button(SofiIsEnglish() ? "Program Manager" : "Administrador de programas", ImVec2(225,22)))
+						{
+							pmAnimationMode = 1;
+							pmAnimationTime = 0.0f;
+							pmAnimationStartPos = ImVec2(12.0f,display.y-40.0f);
+							pmAnimationStartSize = ImVec2(245.0f,30.0f);
+							pmAnimationTargetPos = maximized ? ImVec2(4.0f,4.0f) : restoredPos;
+							pmAnimationTargetSize = maximized ? ImVec2(display.x-8.0f,display.y-8.0f) : restoredSize;
+						}
+						ImGui::End();
+					}
+					else
+					{
+						pmAnimationTime += ImGui::GetIO().DeltaTime;
+						const float linear = ImMin(pmAnimationTime / 0.24f,1.0f);
+						const float eased = linear*linear*(3.0f-2.0f*linear);
+						const ImVec2 animatedPos(pmAnimationStartPos.x+(pmAnimationTargetPos.x-pmAnimationStartPos.x)*eased,
+							pmAnimationStartPos.y+(pmAnimationTargetPos.y-pmAnimationStartPos.y)*eased);
+						const ImVec2 animatedSize(pmAnimationStartSize.x+(pmAnimationTargetSize.x-pmAnimationStartSize.x)*eased,
+							pmAnimationStartSize.y+(pmAnimationTargetSize.y-pmAnimationStartSize.y)*eased);
+						ImGui::SetNextWindowPos(animatedPos,ImGuiCond_Always);
+						ImGui::SetNextWindowSize(animatedSize,ImGuiCond_Always);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+						if(ImGui::Begin("##Win3xPMTransition",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoInputs))
+						{
+							ImDrawList* transitionDraw=ImGui::GetWindowDrawList();
+							const ImVec2 transitionMin=ImGui::GetWindowPos();
+							const ImVec2 transitionMax(transitionMin.x+ImGui::GetWindowSize().x,transitionMin.y+ImGui::GetWindowSize().y);
+							transitionDraw->AddRectFilled(transitionMin,transitionMax,IM_COL32(192,192,192,255));
+							transitionDraw->AddRect(transitionMin,transitionMax,IM_COL32(64,64,64,255));
+							if(animatedSize.y>24.0f)
+								transitionDraw->AddRectFilled(ImVec2(transitionMin.x+2.0f,transitionMin.y+2.0f),ImVec2(transitionMax.x-2.0f,transitionMin.y+23.0f),IM_COL32(0,0,128,255));
+						}
+						ImGui::End();
+						ImGui::PopStyleColor();
+						ImGui::PopStyleVar(3);
+						if(linear>=1.0f)
+						{
+							const int completedMode=pmAnimationMode;
+							pmAnimationMode=0;
+							pmAnimationTime=0.0f;
+							if(completedMode==2) minimized=true;
+							else if(completedMode==1) minimized=false;
+							else if(completedMode==4) applyWindowSize=true;
+						}
+					}
 				}
 				else
 				{
@@ -8055,14 +8116,26 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 						if(ImGui::BeginPopup("##Win3xSystemMenu"))
 						{
-							if(ImGui::MenuItem(SofiIsEnglish() ? "Minimize" : "Minimizar")) { SofiPlaySystemSound("ENTER"); minimized=true; }
+							if(ImGui::MenuItem(SofiIsEnglish() ? "Minimize" : "Minimizar"))
+							{
+								SofiPlaySystemSound("ENTER");
+								pmAnimationMode=2; pmAnimationTime=0.0f;
+								pmAnimationStartPos=p; pmAnimationStartSize=z;
+								pmAnimationTargetPos=ImVec2(12.0f,display.y-40.0f);
+								pmAnimationTargetSize=ImVec2(245.0f,30.0f);
+							}
 							if(ImGui::MenuItem(maximized ? (SofiIsEnglish() ? "Restore" : "Restaurar") : (SofiIsEnglish() ? "Maximize" : "Maximizar")))
 							{
 								SofiPlaySystemSound("ENTER");
 								if(!maximized) { restoredSize=z; restoredPos=p; }
-							else windowPos=restoredPos;
-							maximized=!maximized; applyWindowSize=true;
-						}
+								else windowPos=restoredPos;
+								maximized=!maximized;
+								pmAnimationMode=4; pmAnimationTime=0.0f;
+								pmAnimationStartPos=p; pmAnimationStartSize=z;
+								pmAnimationTargetPos=maximized ? ImVec2(4.0f,4.0f) : restoredPos;
+								pmAnimationTargetSize=maximized ? ImVec2(display.x-8.0f,display.y-8.0f) : restoredSize;
+								applyWindowSize=false;
+							}
 						ImGui::Separator();
 						if(ImGui::MenuItem(SofiIsEnglish() ? "Close" : "Cerrar")) { SofiPlaySystemSound("ENTER"); ZL_Application::Quit(); }
 						ImGui::EndPopup();
@@ -8242,14 +8315,25 @@ else if (SofiSkinSelection != 3)
 							else d->AddTriangleFilled(ImVec2(a.x+6,a.y+13),ImVec2(a.x+18,a.y+13),ImVec2(a.x+12,a.y+5),dark);
 						};
 						control(mn,false,minDown,true); control(mx,maximized,maxDown,false);
-						if(doMin) { SofiPlaySystemSound("SELECT"); minimized=true; }
+						if(doMin)
+						{
+							SofiPlaySystemSound("SELECT");
+							pmAnimationMode=2; pmAnimationTime=0.0f;
+							pmAnimationStartPos=p; pmAnimationStartSize=z;
+							pmAnimationTargetPos=ImVec2(12.0f,display.y-40.0f);
+							pmAnimationTargetSize=ImVec2(245.0f,30.0f);
+						}
 						if(doMax)
 						{
 							SofiPlaySystemSound("SELECT");
-							if (!maximized) { restoredSize = z; restoredPos = p; }
-							else windowPos = restoredPos;
-							maximized = !maximized;
-							applyWindowSize = true;
+							if(!maximized) { restoredSize=z; restoredPos=p; }
+							else windowPos=restoredPos;
+							maximized=!maximized;
+							pmAnimationMode=4; pmAnimationTime=0.0f;
+							pmAnimationStartPos=p; pmAnimationStartSize=z;
+							pmAnimationTargetPos=maximized ? ImVec2(4.0f,4.0f) : restoredPos;
+							pmAnimationTargetSize=maximized ? ImVec2(display.x-8.0f,display.y-8.0f) : restoredSize;
+							applyWindowSize=false;
 						}
 						// Drag only from the title-bar area between the system and window controls.
 						const ImVec2 dragMin(p.x+32,p.y+6), dragMax(end.x-61,p.y+29);
