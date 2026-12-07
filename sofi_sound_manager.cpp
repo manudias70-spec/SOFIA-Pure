@@ -178,6 +178,28 @@ bool SofiSoundManager::Play(const std::string& id)
 {
     if (!enabled || !IsInitialized()) return false;
     std::map<std::string, Sound>::iterator it = sounds.find(id);
+
+    // Fresh Win3x installations have no saved sound preferences yet.
+    // Load the packaged defaults lazily, without overriding a user-selected WAV.
+    if (it == sounds.end() && (id == "select" || id == "enter"))
+    {
+        char executablePath[MAX_PATH] = {};
+        const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
+        if (pathLength > 0 && pathLength < MAX_PATH)
+        {
+            char* lastSeparator = strrchr(executablePath, '\\\\');
+            if (!lastSeparator) lastSeparator = strrchr(executablePath, '/');
+            if (lastSeparator)
+            {
+                *(lastSeparator + 1) = '\\0';
+                const std::string fileName = (id == "select") ? "SELECT.WAV" : "ENTER.WAV";
+                const std::string defaultPath = std::string(executablePath) + "audio\\\\win3x\\" + fileName;
+                LoadWav(id, defaultPath);
+                it = sounds.find(id);
+            }
+        }
+    }
+
     if (it == sounds.end() || !it->second.voice || it->second.samples.empty()) return false;
 
     IXAudio2SourceVoice* voice = it->second.voice;
