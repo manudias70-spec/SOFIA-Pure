@@ -39,7 +39,7 @@ static bool ValidFoundation(const Card& c,const std::vector<Card>& p){return p.e
 static void CheckWin(State&s){int n=0;for(int i=0;i<4;++i)n+=(int)s.foundation[i].size();s.won=n==52;}
 using WindowChromeFn = void(*)(const char*,const char*,bool,bool&,bool&,bool&,bool,bool);
 inline void Render(bool* open,bool english,WindowChromeFn drawChrome){
- static State game;static bool initialized=false;static std::vector<State>undo;static double started=0;static bool timerRunning=false;static bool maximized=false;
+ static State game;static bool initialized=false;static std::vector<State>undo;static double started=0;static bool timerRunning=false;static bool maximized=false;static bool chibiSkin=false;
  if(!initialized){std::srand((unsigned int)std::time(NULL));NewGame(game);initialized=true;}
  const char*title=english?"SOFI SOLITAIRE":"SOFI SOLITARIO";
  static ImVec2 restoredPos(0,0),restoredSize(760,560);
@@ -65,7 +65,7 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome){
    drawChrome(title,"SofiSolitaire",maximized,minimizeRequested,maximizeRequested,closeRequested,true,true);
    if(minimizeRequested||closeRequested)*open=false;
    if(maximizeRequested)maximized=!maximized;
-   auto drawClassicButton=[&](const char* id,const char* label,ImVec2 pos,ImVec2 size,bool enabled)->bool{
+   auto drawClassicButton=[&](const char* id,const char* label,ImVec2 pos,ImVec2 size,bool enabled,bool selected=false)->bool{
    size.x*=0.75f; size.y*=0.75f;
    ImGui::SetCursorScreenPos(pos);ImGui::InvisibleButton(id,size);
    const bool clicked=ImGui::IsItemClicked(ImGuiMouseButton_Left)&&enabled;
@@ -74,7 +74,7 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome){
    const ImU32 black=IM_COL32(0,0,0,255),dark=IM_COL32(64,64,64,255),shadow=IM_COL32(128,128,128,255),face=winGray,white=winWhite;
    dl->AddRectFilled(a,b,face);
    dl->AddRect(a,b,black,0.0f,0,1.0f);
-   if(pressed){
+   if(pressed||selected){
     dl->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(b.x-2,a.y+1),dark);
     dl->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(a.x+1,b.y-2),dark);
     dl->AddLine(ImVec2(a.x+1,b.y-2),ImVec2(b.x-2,b.y-2),white);
@@ -96,6 +96,8 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome){
    undo.clear();NewGame(game);started=ImGui::GetTime();timerRunning=true;
   }
   if(drawClassicButton("##SolUndo",english?"Undo":"Deshacer",ImVec2(X(132),Y(44)),ImVec2(112*scale,34*scale),!undo.empty())&&!undo.empty()){game=undo.back();undo.pop_back();}
+  if(drawClassicButton("##SolClassic","Classic",ImVec2(X(520),Y(44)),ImVec2(80*scale,34*scale),true,!chibiSkin))chibiSkin=false;
+  if(drawClassicButton("##SolChibi","Chibi",ImVec2(X(608),Y(44)),ImVec2(80*scale,34*scale),true,chibiSkin))chibiSkin=true;
   int secs=timerRunning?(int)(ImGui::GetTime()-started):0;char status[96];sprintf_s(status,sizeof(status),english?"Moves: %d    Time: %02d:%02d":"Movimientos: %d    Tiempo: %02d:%02d",game.moves,secs/60,secs%60);dl->AddText(ImGui::GetFont(),ImGui::GetFontSize()*scale,ImVec2(X(296),Y(51)),IM_COL32(0,0,0,255),status);
   const float top=Y(82), cw=72*scale,ch=94*scale;const ImU32 green=IM_COL32(0,105,48,255),white=IM_COL32(255,255,255,255),black=IM_COL32(20,20,20,255),red=IM_COL32(190,0,0,255),edge=IM_COL32(20,55,30,255);
   dl->AddRectFilled(ImVec2(p.x+8.0f,top-7.0f*scale),ImVec2(p.x+z.x-8.0f,p.y+z.y-10.0f),green);
