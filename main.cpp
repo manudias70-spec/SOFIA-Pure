@@ -9437,7 +9437,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::PopStyleVar(3);
 					}
 					if (win3xSolitaireOpen)
-						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish());
+						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome);
 				}
 			}
 
