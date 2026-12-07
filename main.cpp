@@ -563,6 +563,8 @@ static bool SofiWin3xSoundSelectorRequested = false;
 static const char* SofiWin3xSoundIds[] = { "select", "enter", "confirm", "error", "notification" };
 static const char* SofiWin3xSoundLabels[] = { "Selección", "Aceptar / Enter", "Confirmación", "Error", "Notificación" };
 static std::string SofiWin3xSoundPaths[5];
+static std::vector<std::string> SofiWin3xAvailableSounds;
+static std::string SofiWin3xSoundDirectory;
 
 static bool SofiPlaySystemSound(const char* id);
 static void SofiSystemSoundLog(const std::string& message);
@@ -573,8 +575,7 @@ static bool SofiPlayWin3xExitSound()
 	if (SofiSkinSelection != 3 || SofiWin3xExitSoundPlayed || !SofiSystemSounds().IsInitialized())
 		return false;
 	SofiWin3xExitSoundPlayed = true;
-	SofiSystemSoundLog("EXIT event: play CHIMES");
-	return SofiSystemSounds().PlayAndWait("notification");
+remove exit fixed log	return SofiSystemSounds().PlayAndWait("notification");
 #else
 	return false;
 #endif
@@ -1745,16 +1746,26 @@ static bool SofiAssignWin3xSound(int index)
 	std::string selectedPath;
 	if (!SofiBrowseWin3xSoundFile(selectedPath)) return false;
 	const char* id = SofiWin3xSoundIds[index];
-	if (!SofiSystemSounds().LoadWav(id, selectedPath))
+	const size_t slash = selectedPath.find_last_of("\\/");
+	const std::string fileName = slash == std::string::npos ? selectedPath : selectedPath.substr(slash + 1);
+	const std::string destination = SofiWin3xSoundDirectory + fileName;
+	if (_stricmp(selectedPath.c_str(), destination.c_str()) != 0 &&
+		!CopyFileA(selectedPath.c_str(), destination.c_str(), TRUE))
 	{
-		SofiSystemSoundLog(std::string("SELECT FILE rejected id=") + id + " path=" + selectedPath);
+		// Never replace a user-owned WAV already present in the library.
+		SofiSystemSoundLog(std::string("SELECT FILE copy refused or failed id=") + id + " source=" + selectedPath + " destination=" + destination);
 		return false;
 	}
-	SofiWin3xSoundPaths[index] = selectedPath;
+	if (!SofiSystemSounds().LoadWav(id, destination))
+	{
+		SofiSystemSoundLog(std::string("SELECT FILE rejected id=") + id + " path=" + destination);
+		return false;
+	}
+	SofiWin3xSoundPaths[index] = destination;
 	const std::string settingKey = std::string("win3x_system_sound_") + id;
-	ZL_Application::SettingsSet(settingKey.c_str(), selectedPath.c_str());
+	ZL_Application::SettingsSet(settingKey.c_str(), fileName.c_str());
 	DirtySettings();
-	SofiSystemSoundLog(std::string("SELECT FILE loaded id=") + id + " path=" + selectedPath);
+	SofiSystemSoundLog(std::string("SELECT FILE loaded id=") + id + " path=" + destination);
 	SofiPlaySystemSound(id);
 	return true;
 }
@@ -1810,27 +1821,54 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	if (!lastSeparator) return;
 	*(lastSeparator + 1) = '\0';
 
-	// Optional Win3x system sounds live beside the executable in audio\\win3x.
-	// Missing files are simply skipped; the application never creates or packages them.
-	const std::string soundDirectory = std::string(executablePath) + "audio\\win3x\\";
-
-	// Rebuild the sound table on re-entry so missing files cannot leave stale samples loaded.
+	// User-owned Win3x WAV library. The project package supplies only SELECT.WAV and ENTER.WAV.
+	SofiWin3xSoundDirectory = std::string(executablePath) + "audio\\win3x\\";
+	CreateDirectoryA((std::string(executablePath) + "audio").c_str(), NULL);
+	CreateDirectoryA(SofiWin3xSoundDirectory.c_str(), NULL);
 	sounds.UnloadAll();
+	SofiWin3xAvailableSounds.clear();
+	WIN32_FIND_DATAA findData = {};
+	HANDLE search = FindFirstFileA((SofiWin3xSoundDirectory + "*.wav").c_str(), &findData);
+	if (search != INVALID_HANDLE_VALUE)
+	{
+		do
+		{
+			if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+				SofiWin3xAvailableSounds.push_back(findData.cFileName);
+		} while (FindNextFileA(search, &findData));
+		FindClose(search);
+	}
 	for (int i = 0; i < 5; ++i)
 	{
 		const char* id = SofiWin3xSoundIds[i];
 		const std::string settingKey = std::string("win3x_system_sound_") + id;
 		ZL_String savedPath = ZL_Application::SettingsGet(settingKey.c_str());
-		std::string soundPath = savedPath.c_str()[0] ? savedPath.c_str() : "";
-		if (soundPath.empty() && i == 2) soundPath = soundDirectory + "TADA.WAV";
-		if (soundPath.empty() && i == 4) soundPath = soundDirectory + "CHIMES.WAV";
+		std::string savedValue = savedPath.c_str()[0] ? savedPath.c_str() : "";
+		std::string soundPath;
+		if (!savedValue.empty())
+		{
+			// Migrate older absolute-path preferences into the version-independent
+			// audio/win3x library, without replacing an existing user file.
+			const size_t oldSlash = savedValue.find_last_of("\\/");
+			const bool wasAbsolute = oldSlash != std::string::npos;
+			const std::string fileName = wasAbsolute ? savedValue.substr(oldSlash + 1) : savedValue;
+			const std::string libraryPath = SofiWin3xSoundDirectory + fileName;
+			if (wasAbsolute && _stricmp(savedValue.c_str(), libraryPath.c_str()) != 0)
+			{
+				const DWORD oldAttributes = GetFileAttributesA(savedValue.c_str());
+				const DWORD newAttributes = GetFileAttributesA(libraryPath.c_str());
+				if (oldAttributes != INVALID_FILE_ATTRIBUTES && newAttributes == INVALID_FILE_ATTRIBUTES)
+					CopyFileA(savedValue.c_str(), libraryPath.c_str(), TRUE);
+				ZL_Application::SettingsSet(settingKey.c_str(), fileName.c_str());
+				DirtySettings();
+			}
+			soundPath = libraryPath;
+		}
 		SofiWin3xSoundPaths[i] = soundPath;
 		if (!soundPath.empty()) SofiLoadSystemSound(sounds, id, soundPath);
 	}
 	SofiSystemSoundLog("CONFIG complete");
 	SofiWin3xExitSoundPlayed = false;
-	SofiSystemSoundLog("STARTUP event: play TADA");
-	SofiSystemSounds().PlayAndWait("confirm");
 #else
 	(void)skin;
 #endif
@@ -1942,22 +1980,66 @@ static void SofiDrawWin3xSystemVolumeControl()
 		ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
 		if (ImGui::Begin(SofiText("SONIDOS DEL SISTEMA###Win3xSoundSelector", "SYSTEM SOUNDS###Win3xSoundSelector"), &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_AlwaysAutoResize))
 		{
-			ImGui::TextWrapped(SofiText("Asigná un archivo WAV a cada evento. Los archivos se guardan en la configuración y no se copian a la carpeta del programa.", "Assign a WAV file to each event. Paths are saved in settings and files are not copied into the program folder."));
+			ImGui::TextWrapped(SofiText("La biblioteca está en audio/win3x. Agregá tus WAV allí; las asignaciones se conservan al actualizar SOFIA Space.", "The library is in audio/win3x. Add your WAV files there; assignments are preserved when SOFIA Space is updated."));
 			ImGui::Separator();
 			for (int i = 0; i < 5; ++i)
 			{
 				ImGui::PushID(i);
 				ImGui::TextUnformatted(SofiWin3xSoundLabels[i]);
 				ImGui::SameLine(175.0f);
-				std::string displayPath = SofiWin3xSoundPaths[i];
-				const size_t slash = displayPath.find_last_of("\\/");
-				if (slash != std::string::npos) displayPath = displayPath.substr(slash + 1);
-				if (displayPath.empty()) displayPath = SofiText("Sin asignar", "Not assigned");
-				ImGui::TextDisabled("%s", displayPath.c_str());
-				if (ImGui::Button(SofiText("Examinar...", "Browse..."), ImVec2(112.0f, 0.0f)))
+				const size_t currentSlash = SofiWin3xSoundPaths[i].find_last_of("\\/");
+				const std::string currentName = SofiWin3xSoundPaths[i].empty() ? "" : SofiWin3xSoundPaths[i].substr(currentSlash == std::string::npos ? 0 : currentSlash + 1);
+				ImGui::SetNextItemWidth(220.0f);
+				std::vector<const char*> soundOptions;
+				soundOptions.push_back(SofiText("(Sin asignar)", "(Unassigned)"));
+				int selectedSound = 0;
+				for (size_t sound = 0; sound < SofiWin3xAvailableSounds.size(); ++sound)
+				{
+					soundOptions.push_back(SofiWin3xAvailableSounds[sound].c_str());
+					if (!currentName.empty() && _stricmp(currentName.c_str(), SofiWin3xAvailableSounds[sound].c_str()) == 0)
+						selectedSound = (int)sound + 1;
+				}
+				if (ImGui::Combo("##AssignedSound", &selectedSound, soundOptions.data(), (int)soundOptions.size()))
+				{
+					const char* id = SofiWin3xSoundIds[i];
+					const std::string settingKey = std::string("win3x_system_sound_") + id;
+					SofiSystemSounds().Stop(id);
+					if (selectedSound == 0)
+					{
+						SofiWin3xSoundPaths[i].clear();
+						ZL_Application::SettingsSet(settingKey.c_str(), "");
+						SofiSystemSounds().UnloadAll();
+						for (int reload = 0; reload < 5; ++reload)
+							if (!SofiWin3xSoundPaths[reload].empty()) SofiSystemSounds().LoadWav(SofiWin3xSoundIds[reload], SofiWin3xSoundPaths[reload]);
+					}
+					else
+					{
+						const std::string chosen = SofiWin3xAvailableSounds[selectedSound - 1];
+						const std::string chosenPath = SofiWin3xSoundDirectory + chosen;
+						if (SofiSystemSounds().LoadWav(id, chosenPath))
+						{
+							SofiWin3xSoundPaths[i] = chosenPath;
+							ZL_Application::SettingsSet(settingKey.c_str(), chosen.c_str());
+						}
+					}
+					DirtySettings();
+				}
+				ImGui::SameLine();
+				if (ImGui::Button(SofiText("Agregar WAV...", "Add WAV..."), ImVec2(112.0f, 0.0f)))
 				{
 					if (!SofiAssignWin3xSound(i))
 						SofiSystemSoundLog(std::string("SELECT FILE failed id=") + SofiWin3xSoundIds[i]);
+					else
+					{
+						SofiWin3xAvailableSounds.clear();
+						WIN32_FIND_DATAA findData = {};
+						HANDLE search = FindFirstFileA((SofiWin3xSoundDirectory + "*.wav").c_str(), &findData);
+						if (search != INVALID_HANDLE_VALUE)
+						{
+							do { if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) SofiWin3xAvailableSounds.push_back(findData.cFileName); } while (FindNextFileA(search, &findData));
+							FindClose(search);
+						}
+					}
 				}
 				ImGui::SameLine();
 				if (ImGui::Button(SofiText("Probar", "Test"), ImVec2(78.0f, 0.0f)))
