@@ -575,7 +575,7 @@ static bool SofiPlayWin3xExitSound()
 	if (SofiSkinSelection != 3 || SofiWin3xExitSoundPlayed || !SofiSystemSounds().IsInitialized())
 		return false;
 	SofiWin3xExitSoundPlayed = true;
-remove exit fixed log	return SofiSystemSounds().PlayAndWait("notification");
+	return SofiSystemSounds().PlayAndWait("notification");
 #else
 	return false;
 #endif
@@ -6205,6 +6205,38 @@ static void OnDraw()
 		if (ThrottleMode == RETRO_THROTTLE_FAST_FORWARD && !FastRate)
 			for (retro_time_t rt = dbp_cpu_features_get_time_usec(), rtMax = rt + ((retro_time_t)1200000 / (retro_time_t)av.timing.fps); rt < rtMax; rt = dbp_cpu_features_get_time_usec())
 				retro_run();
+	}
+
+	// Reset DOSBox Pure after its shared post-game finish path, without waiting for a key.
+	if (DBPS_ConsumePostGameReset())
+	{
+		DBPS_ForceResetToMenu();
+		if (SofiLauncherWaitingForGameExit)
+		{
+			SofiLauncherWaitingForGameExit = false;
+			SofiLauncherGameWasRunning = false;
+			SofiLauncherProfileFilterActive = false;
+			SofiLauncherProfileCyclesMaxActive = false;
+			SofiLauncherProfileCyclesMax.clear();
+			SofiLauncherRestoreProfileCyclesMax();
+			SofiLauncherRestoreProfileVideoOverrides();
+			SofiLauncherRestoreProfileAudioOverrides();
+			SofiLauncherRestoreProfileCoreOverrides();
+		}
+		DoApplyInterfaceOptions = true;
+		if (ImGuiReady)
+		{
+			ImGuiIO& io = ImGui::GetIO();
+			io.AddMouseButtonEvent(0, false);
+			io.AddMouseButtonEvent(1, false);
+			io.AddMouseButtonEvent(2, false);
+			ImGui::ClearActiveID();
+			ImGui::GetCurrentContext()->MovingWindow = NULL;
+		}
+		SofiCommanderCaptured = false;
+		ZL_Display::SetPointerLock(false);
+		SofiUIVisible = true;
+		showOSD = DBPS_IsShowingOSD();
 	}
 
 	// Restore SOFI Space only after the launched DOS program has actually run and then exited.
