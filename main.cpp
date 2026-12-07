@@ -7927,18 +7927,6 @@ else if (SofiSkinSelection != 3)
 				bool& minimized = SofiWin3xSession.pmMinimized;
 				bool& maximized = SofiWin3xSession.pmMaximized;
 				bool& applyWindowSize = SofiWin3xSession.pmApplyWindowSize;
-				if (!SofiWin3xMainIconPositionsLoaded)
-				{
-					for(int icon=0;icon<11;++icon)
-					{
-						const std::string keyX="win3x_main_icon_"+std::to_string(icon)+"_x";
-						const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
-						ZL_String savedX=ZL_Application::SettingsGet(keyX.c_str());
-						ZL_String savedY=ZL_Application::SettingsGet(keyY.c_str());
-						if(savedX.c_str()[0] && savedY.c_str()[0]) SofiWin3xMainIconOffsets[icon]=ImVec2((float)atof(savedX.c_str()),(float)atof(savedY.c_str()));
-					}
-					SofiWin3xMainIconPositionsLoaded=true;
-				}
 				bool& geometryLoaded = SofiWin3xSession.pmGeometryLoaded;
 				ImVec2& restoredSize = SofiWin3xSession.pmRestoredSize;
 				ImVec2& windowPos = SofiWin3xSession.pmWindowPos;
@@ -8501,44 +8489,40 @@ else if (SofiSkinSelection != 3)
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
 								const char* mainIconNames[11] = {SofiIsEnglish() ? "CONTROL PANEL" : "PANEL DE CONTROL","AUDIO","VIDEO",SofiIsEnglish() ? "INPUT" : "ENTRADA","OSD","MS-DOS\nCOMMANDER","FUENTES",SofiIsEnglish() ? "THEME" : "TEMA","FONDOS","ICONOS",SofiIsEnglish() ? "SYSTEM SOUNDS" : "SONIDOS"};
-								for (int icon=0; icon<11; ++icon)
+								// Main uses the same automatic grid principle as Games. Keep the
+								// requested first-row order without storing per-icon coordinates.
+								const int mainIconDisplayOrder[11] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10};
+								const float cellWidth = 76.0f, cellHeight = 88.0f;
+								const float gapX = 12.0f, gapY = 12.0f;
+								const float startX = wp.x + 22.0f, startY = wp.y + 58.0f;
+								const float availableWidth = ws.x - 44.0f;
+								int columns = (int)((availableWidth + gapX) / (cellWidth + gapX));
+								if (columns < 1) columns = 1;
+								for (int slot = 0; slot < 11; ++slot)
 								{
-									const float maxOffsetX=ws.x-114.0f, maxOffsetY=ws.y-162.0f;
-									if(SofiWin3xMainIconOffsets[icon].x < -10.0f) SofiWin3xMainIconOffsets[icon].x=-10.0f;
-									if(SofiWin3xMainIconOffsets[icon].x > maxOffsetX) SofiWin3xMainIconOffsets[icon].x=maxOffsetX;
-									if(SofiWin3xMainIconOffsets[icon].y < -4.0f) SofiWin3xMainIconOffsets[icon].y=-4.0f;
-									if(SofiWin3xMainIconOffsets[icon].y > maxOffsetY) SofiWin3xMainIconOffsets[icon].y=maxOffsetY;
-									ImVec2 iconPos(wp.x+22.0f+SofiWin3xMainIconOffsets[icon].x,wp.y+58.0f+SofiWin3xMainIconOffsets[icon].y);
-									ImGui::SetCursorScreenPos(iconPos); ImGui::PushID(icon);
-									ImGui::InvisibleButton("##Win3xMainProgramIcon",ImVec2(76.0f,88.0f));
-									const bool hovered=ImGui::IsItemHovered();
-									if(ImGui::IsItemClicked(ImGuiMouseButton_Left) && SofiWin3xMainIconSelected!=icon)
+									const int icon = mainIconDisplayOrder[slot];
+									const int column = slot % columns;
+									const int row = slot / columns;
+									const ImVec2 iconPos(startX + column * (cellWidth + gapX), startY + row * (cellHeight + gapY));
+									ImGui::SetCursorScreenPos(iconPos);
+									ImGui::PushID(icon);
+									ImGui::InvisibleButton("##Win3xMainProgramIcon", ImVec2(cellWidth, cellHeight));
+									const bool hovered = ImGui::IsItemHovered();
+									if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && SofiWin3xMainIconSelected != icon)
 									{
-										SofiWin3xMainIconSelected=icon;
+										SofiWin3xMainIconSelected = icon;
 										SofiPlaySystemSound("select");
 									}
-									if(ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-									{
-										const ImVec2 delta=ImGui::GetIO().MouseDelta;
-										SofiWin3xMainIconOffsets[icon].x+=delta.x; SofiWin3xMainIconOffsets[icon].y+=delta.y; SofiWin3xMainIconDragged[icon]=true;
-									}
-									if(ImGui::IsItemDeactivated() && SofiWin3xMainIconDragged[icon])
-									{
-										const std::string keyX="win3x_main_icon_"+std::to_string(icon)+"_x";
-										const std::string keyY="win3x_main_icon_"+std::to_string(icon)+"_y";
-										ZL_Application::SettingsSet(keyX.c_str(),std::to_string(SofiWin3xMainIconOffsets[icon].x).c_str());
-										ZL_Application::SettingsSet(keyY.c_str(),std::to_string(SofiWin3xMainIconOffsets[icon].y).c_str());
-										DirtySettings(); SofiWin3xMainIconDragged[icon]=false;
-									}
-									SofiWin3xDrawMainProgramIcon(mainGroupDrawList,icon == 10 ? 1 : icon,ImVec2(iconPos.x+22.0f,iconPos.y+3.0f));
-									const ImVec2 labelSize=SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON,mainIconNames[icon]);
-									const ImVec2 labelPos(iconPos.x+(76.0f-labelSize.x)*0.5f,iconPos.y+57.0f);
-									if(SofiWin3xMainIconSelected==icon) mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x-3,labelPos.y-1),ImVec2(labelPos.x+labelSize.x+3,labelPos.y+labelSize.y+1),mainSelectionBlue);
-									SofiWin3xDrawRoleText(mainGroupDrawList,SOFI_WIN3X_FONT_ICON,labelPos,SofiWin3xMainIconSelected==icon?mainSelectedText:IM_COL32(0,0,0,255),mainIconNames[icon]);
-									if(hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+									SofiWin3xDrawMainProgramIcon(mainGroupDrawList, icon == 10 ? 1 : icon, ImVec2(iconPos.x + 22.0f, iconPos.y + 3.0f));
+									const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, mainIconNames[icon]);
+									const ImVec2 labelPos(iconPos.x + (cellWidth - labelSize.x) * 0.5f, iconPos.y + 57.0f);
+									if (SofiWin3xMainIconSelected == icon)
+										mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x - 3, labelPos.y - 1), ImVec2(labelPos.x + labelSize.x + 3, labelPos.y + labelSize.y + 1), mainSelectionBlue);
+									SofiWin3xDrawRoleText(mainGroupDrawList, SOFI_WIN3X_FONT_ICON, labelPos, SofiWin3xMainIconSelected == icon ? mainSelectedText : IM_COL32(0,0,0,255), mainIconNames[icon]);
+									if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										SofiPlaySystemSound("enter");
-										switch(icon)
+										switch (icon)
 										{
 											case 0: SofiToggleCorePanel(); break;
 											case 1: SofiToggleMainPanel(SofiAudioPanelOpen); break;
@@ -8546,37 +8530,33 @@ else if (SofiSkinSelection != 3)
 											case 3: SofiToggleMainPanel(SofiInputPanelOpen); break;
 											case 4: SofiToggleMainPanel(SofiOSDPanelOpen); break;
 											case 5:
-												if(!SofiCommanderOpen || SofiCommanderMinimized)
+												if (!SofiCommanderOpen || SofiCommanderMinimized)
 												{
-													SofiCommanderOpen=true; SofiCommanderMinimized=false;
-													SofiCommanderFocusRequested=true; SofiCommanderApplyMinimized=true;
-													SofiCommanderApplyGeometry=(SofiCommanderMaximized || SofiCommanderRestoreSize.x>0.0f);
+													SofiCommanderOpen = true; SofiCommanderMinimized = false;
+													SofiCommanderFocusRequested = true; SofiCommanderApplyMinimized = true;
+													SofiCommanderApplyGeometry = (SofiCommanderMaximized || SofiCommanderRestoreSize.x > 0.0f);
 												}
-												else SofiCommanderFocusRequested=true;
-											break;
-										case 6:
-											if (!SofiWin3xFontsPanelOpen) SofiWin3xBeginTypographyEdit();
-										SofiWin3xFontsPanelOpen = true;
-						SofiWin3xFontsVideoActive = SofiWin3xChibiVideo.PlayAction(L"03_fuentes.mp4");
-											break;
-										case 7:
-											SofiWin3xThemePendingSkin = (SofiSkinSelection == 2) ? 2 : 0;
-											SofiWin3xThemePanelOpen = true;
-											SofiWin3xThemeVideoActive = SofiWin3xChibiVideo.PlayAction(L"01_temas.mp4");
-											break;
-									case 8:
-										SofiSelectCustomBackground();
-										break;
-									case 9:
-										SofiWin3xIconsPanelOpen = true;
-										SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
-										break;
-									case 10:
-										SofiWin3xSoundSelectorOpen = true;
-										break;
+												else SofiCommanderFocusRequested = true;
+												break;
+											case 6:
+												if (!SofiWin3xFontsPanelOpen) SofiWin3xBeginTypographyEdit();
+												SofiWin3xFontsPanelOpen = true;
+												SofiWin3xFontsVideoActive = SofiWin3xChibiVideo.PlayAction(L"03_fuentes.mp4");
+												break;
+											case 7:
+												SofiWin3xThemePendingSkin = (SofiSkinSelection == 2) ? 2 : 0;
+												SofiWin3xThemePanelOpen = true;
+												SofiWin3xThemeVideoActive = SofiWin3xChibiVideo.PlayAction(L"01_temas.mp4");
+												break;
+											case 8: SofiSelectCustomBackground(); break;
+											case 9:
+												SofiWin3xIconsPanelOpen = true;
+												SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
+												break;
+											case 10: SofiWin3xSoundSelectorOpen = true; break;
+										}
+										if (minimizeOnUse) minimized = true;
 									}
-									if (minimizeOnUse) minimized = true;
-								}
 									ImGui::PopID();
 								}
 								if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
