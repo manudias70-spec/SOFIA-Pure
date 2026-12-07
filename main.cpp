@@ -1958,7 +1958,10 @@ static void SofiDrawWin3xSystemVolumeControl()
 	// Keep the configuration window independent from the tiny volume dock and its popup stack.
 	if (SofiWin3xSoundSelectorOpen)
 	{
-		ImGui::SetNextWindowSize(ImVec2(560.0f, 0.0f), ImGuiCond_Appearing);
+		// The custom Win3x chrome places invisible title-bar hit targets. Keep this
+		// window at a fixed initial size so ImGui cannot include those targets in
+		// an AlwaysAutoResize calculation and stretch the right edge indefinitely.
+		ImGui::SetNextWindowSize(ImVec2(700.0f, 390.0f), ImGuiCond_Appearing);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
@@ -1989,7 +1992,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128,128,128,255));
 		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
 		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96,96,96,255));
-		if (ImGui::Begin("##Win3xSoundSelector", &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
+		if (ImGui::Begin("##Win3xSoundSelector", &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
 		{
 			const ImVec2 soundWindowPos = ImGui::GetWindowPos();
 			bool soundMinimizeRequested = false, soundMaximizeRequested = false, soundCloseRequested = false;
