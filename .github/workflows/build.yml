@@ -174,6 +174,29 @@ jobs:
         cd main
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=x64
     - run: |
+        $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
+        $backgroundDirectory = "main/SOFI Space/backgrounds"
+        if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
+        Expand-Archive -LiteralPath $backgroundArchive -DestinationPath "main" -Force
+        Add-Type -AssemblyName System.Drawing
+        $expectedBackgrounds = @(
+          @{ Name = "SOFI_Win3x_Sofi_Chibi_1080p.jpg"; Width = 1920; Height = 1080 },
+          @{ Name = "SOFI_Win3x_Modern_1080p.jpg"; Width = 1920; Height = 1080 },
+          @{ Name = "SOFI_Win3x_Classic_1080p.jpg"; Width = 1920; Height = 1080 }
+        )
+        foreach ($background in $expectedBackgrounds) {
+          $backgroundPath = Join-Path $backgroundDirectory $background.Name
+          if (-not (Test-Path -LiteralPath $backgroundPath)) { throw "Official Win3x background missing from archive: $($background.Name)" }
+          $backgroundImage = [System.Drawing.Image]::FromFile($backgroundPath)
+          try {
+            if ($backgroundImage.Width -ne $background.Width -or $backgroundImage.Height -ne $background.Height) {
+              throw "Unexpected resolution for $($background.Name): $($backgroundImage.Width)x$($backgroundImage.Height)"
+            }
+            Write-Host "Verified $($background.Name): $($backgroundImage.Width)x$($backgroundImage.Height)"
+          } finally {
+            $backgroundImage.Dispose()
+          }
+        }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
         $liveZip = "main/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip"
         $liveVideoDestination = "main/Video/SOFI_STATION_LIVE_VIDEOS"
@@ -197,6 +220,7 @@ jobs:
         Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
         Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
         Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
+        Remove-Item -LiteralPath "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip" -Force
     - uses: actions/upload-artifact@main
       with:
         name: sofia-space_win64
@@ -358,6 +382,29 @@ jobs:
         cd main
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=Win32
     - run: |
+        $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
+        $backgroundDirectory = "main/SOFI Space/backgrounds"
+        if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
+        Expand-Archive -LiteralPath $backgroundArchive -DestinationPath "main" -Force
+        Add-Type -AssemblyName System.Drawing
+        $expectedBackgrounds = @(
+          @{ Name = "SOFI_Win3x_Sofi_Chibi_1080p.jpg"; Width = 1920; Height = 1080 },
+          @{ Name = "SOFI_Win3x_Modern_1080p.jpg"; Width = 1920; Height = 1080 },
+          @{ Name = "SOFI_Win3x_Classic_1080p.jpg"; Width = 1920; Height = 1080 }
+        )
+        foreach ($background in $expectedBackgrounds) {
+          $backgroundPath = Join-Path $backgroundDirectory $background.Name
+          if (-not (Test-Path -LiteralPath $backgroundPath)) { throw "Official Win3x background missing from archive: $($background.Name)" }
+          $backgroundImage = [System.Drawing.Image]::FromFile($backgroundPath)
+          try {
+            if ($backgroundImage.Width -ne $background.Width -or $backgroundImage.Height -ne $background.Height) {
+              throw "Unexpected resolution for $($background.Name): $($backgroundImage.Width)x$($backgroundImage.Height)"
+            }
+            Write-Host "Verified $($background.Name): $($backgroundImage.Width)x$($backgroundImage.Height)"
+          } finally {
+            $backgroundImage.Dispose()
+          }
+        }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
         $liveZip = "main/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip"
         $liveVideoDestination = "main/Video/SOFI_STATION_LIVE_VIDEOS"
@@ -381,6 +428,7 @@ jobs:
         Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
         Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
         Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
+        Remove-Item -LiteralPath "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip" -Force
     - uses: actions/upload-artifact@main
       with:
         name: sofia-space_win32
