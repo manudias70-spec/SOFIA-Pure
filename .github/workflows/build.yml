@@ -3,7 +3,7 @@ name: Build
 # Commander without maximize state
 on:
   push:
-    branches: [ "rc2-background-selector", "experiment/sofi-win3x", "experiment/sofi-nav-buttons-auto-build", "main", "experiment/sofi-osd-button", "experiment/l3-controller-mapper-direct", "experiment/osd-keyboard-tab-lock", "experiment/osd-mouse-joy-tab-lock", "experiment/hotkey-f11-controller-mapper", "experiment/sofi-shortcuts-bullets", "experiment/osk-half-right-anchor", "experiment/ui-language-switch", "feature/sofia-awe32-build9-test", "optimize/windows-tested-2026-11-14", "experiment/osd-left-rail-layout", "experiment/sofia-16x9-canvas", "experiment/video-options-layout", "experiment/commander-outer-frame", "experiment/commander-font-clean-234", "experiment/commander-move-up", "experiment/imgui-commander-view", "experiment/imgui-commander-resizable", "experiment/sofi-space-ui", "experiment/game-screen-takeover", "experiment/game-takeover-plus-alt178", "experiment/commander-window-persistence", "experiment/commander-explorer-autominimize", "experiment/commander-window-controls", "experiment/explorer-three-state-toggle", "experiment/commander-titlebar-controls", "experiment/commander-window-state-controls", "experiment/commander-maximize-735x980", "experiment/sofi-ui-clear-navigation", "experiment/commander-focus-independent-ui", "experiment/video-panel-visual", "diagnostic/midi-logging", "diagnostic/midi-no-splash", "experiment/game-launcher", "branding/sofia-space-windows", "experiment/automatic-pure-reset", "experiment/neon-blue-background-656", "feature/sofi-info-panel-root-zip", "feature/sofi-info-expanded", "feature/info-two-sections", "experiment/neon-skin-isolation-873", "experiment/sofi-win3x-900-first4", "experiment/sofi-win3x-font-controls", "experiment/sofi-win3x-font-dialog", "experiment/sofi-win3x-program-manager-menus", "video-reproductor", "feature/sofi-xaudio2-system-sounds" ]
+    branches: [ "rc2-background-selector", "experiment/sofi-win3x", "experiment/sofi-nav-buttons-auto-build", "main", "experiment/sofi-osd-button", "experiment/l3-controller-mapper-direct", "experiment/osd-keyboard-tab-lock", "experiment/osd-mouse-joy-tab-lock", "experiment/hotkey-f11-controller-mapper", "experiment/sofi-shortcuts-bullets", "experiment/osk-half-right-anchor", "experiment/ui-language-switch", "feature/sofia-awe32-build9-test", "optimize/windows-tested-2026-11-14", "experiment/osd-left-rail-layout", "experiment/sofia-16x9-canvas", "experiment/video-options-layout", "experiment/commander-outer-frame", "experiment/commander-font-clean-234", "experiment/commander-move-up", "experiment/imgui-commander-view", "experiment/imgui-commander-resizable", "experiment/sofi-space-ui", "experiment/game-screen-takeover", "experiment/game-takeover-plus-alt178", "experiment/commander-window-persistence", "experiment/commander-explorer-autominimize", "experiment/commander-window-controls", "experiment/explorer-three-state-toggle", "experiment/commander-titlebar-controls", "experiment/commander-window-state-controls", "experiment/commander-maximize-735x980", "experiment/sofi-ui-clear-navigation", "experiment/commander-focus-independent-ui", "experiment/video-panel-visual", "diagnostic/midi-logging", "diagnostic/midi-no-splash", "experiment/game-launcher", "branding/sofia-space-windows", "experiment/automatic-pure-reset", "experiment/neon-blue-background-656", "feature/sofi-info-panel-root-zip", "feature/sofi-info-expanded", "feature/info-two-sections", "experiment/neon-skin-isolation-873", "experiment/sofi-win3x-900-first4", "experiment/sofi-win3x-font-controls", "experiment/sofi-win3x-font-dialog", "experiment/sofi-win3x-program-manager-menus", "video-reproductor", "feature/sofi-xaudio2-system-sounds", "feature/solitaire-chibi-decks" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
@@ -65,6 +65,38 @@ jobs:
         if (-not (Test-Path $skinJpg)) { throw "Neon Blue JPEG conversion failed" }
         if (-not (Test-Path "main/retro_90s.jpg")) { throw "Retro 90s background JPEG is missing" }
         python main/tools/embed_splash.py
+        # Convert the transparent source portraits to JPEG with a white matte for classic card faces.
+        $solitaireAssets = "main/assets/solitaire/chibi"
+        $jpegEncoder = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" } | Select-Object -First 1
+        if (-not $jpegEncoder) { throw "JPEG encoder is unavailable for Solitaire portraits" }
+        $portraitFiles = @(
+          @{ Source = "SOFI_J_Aventurera_sin_palo.png"; Destination = "SOFI_J_Aventurera_sin_palo.jpg" },
+          @{ Source = "SOFI_Q_Cientifica_sin_palo.png"; Destination = "SOFI_Q_Cientifica_sin_palo.jpg" },
+          @{ Source = "Gatito_K_Rey_sin_palo.png"; Destination = "Gatito_K_Rey_sin_palo.jpg" }
+        )
+        foreach ($portrait in $portraitFiles) {
+          $sourcePath = Join-Path $solitaireAssets $portrait.Source
+          $destinationPath = Join-Path $solitaireAssets $portrait.Destination
+          if (-not (Test-Path -LiteralPath $sourcePath)) { throw "Missing Solitaire portrait source: $sourcePath" }
+          $sourceImage = [System.Drawing.Image]::FromFile($sourcePath)
+          $bitmap = [System.Drawing.Bitmap]::new($sourceImage.Width, $sourceImage.Height)
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $jpegParams = [System.Drawing.Imaging.EncoderParameters]::new(1)
+          try {
+            $graphics.Clear([System.Drawing.Color]::White)
+            $graphics.DrawImage($sourceImage, 0, 0, $sourceImage.Width, $sourceImage.Height)
+            $jpegParams.Param[0] = [System.Drawing.Imaging.EncoderParameter]::new([System.Drawing.Imaging.Encoder]::Quality, [long]92)
+            $bitmap.Save($destinationPath, $jpegEncoder, $jpegParams)
+          } finally {
+            $jpegParams.Dispose()
+            $graphics.Dispose()
+            $bitmap.Dispose()
+            $sourceImage.Dispose()
+          }
+          if (-not (Test-Path -LiteralPath $destinationPath)) { throw "Solitaire JPEG conversion failed: $destinationPath" }
+        }
+        python main/tools/embed_solitaire_chibi.py
+        if ($LASTEXITCODE -ne 0) { throw "Failed to embed Solitaire JPEG portraits" }
         python main/tools/patch_osd_sidebar.py
         python main/tools/patch_osd_cursor.py
         python main/tools/patch_dosbox_pure_controller_mapper.py
@@ -273,6 +305,38 @@ jobs:
         }
         if (-not (Test-Path $skinJpg)) { throw "Neon Blue JPEG conversion failed" }
         python main/tools/embed_splash.py
+        # Convert the transparent source portraits to JPEG with a white matte for classic card faces.
+        $solitaireAssets = "main/assets/solitaire/chibi"
+        $jpegEncoder = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" } | Select-Object -First 1
+        if (-not $jpegEncoder) { throw "JPEG encoder is unavailable for Solitaire portraits" }
+        $portraitFiles = @(
+          @{ Source = "SOFI_J_Aventurera_sin_palo.png"; Destination = "SOFI_J_Aventurera_sin_palo.jpg" },
+          @{ Source = "SOFI_Q_Cientifica_sin_palo.png"; Destination = "SOFI_Q_Cientifica_sin_palo.jpg" },
+          @{ Source = "Gatito_K_Rey_sin_palo.png"; Destination = "Gatito_K_Rey_sin_palo.jpg" }
+        )
+        foreach ($portrait in $portraitFiles) {
+          $sourcePath = Join-Path $solitaireAssets $portrait.Source
+          $destinationPath = Join-Path $solitaireAssets $portrait.Destination
+          if (-not (Test-Path -LiteralPath $sourcePath)) { throw "Missing Solitaire portrait source: $sourcePath" }
+          $sourceImage = [System.Drawing.Image]::FromFile($sourcePath)
+          $bitmap = [System.Drawing.Bitmap]::new($sourceImage.Width, $sourceImage.Height)
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $jpegParams = [System.Drawing.Imaging.EncoderParameters]::new(1)
+          try {
+            $graphics.Clear([System.Drawing.Color]::White)
+            $graphics.DrawImage($sourceImage, 0, 0, $sourceImage.Width, $sourceImage.Height)
+            $jpegParams.Param[0] = [System.Drawing.Imaging.EncoderParameter]::new([System.Drawing.Imaging.Encoder]::Quality, [long]92)
+            $bitmap.Save($destinationPath, $jpegEncoder, $jpegParams)
+          } finally {
+            $jpegParams.Dispose()
+            $graphics.Dispose()
+            $bitmap.Dispose()
+            $sourceImage.Dispose()
+          }
+          if (-not (Test-Path -LiteralPath $destinationPath)) { throw "Solitaire JPEG conversion failed: $destinationPath" }
+        }
+        python main/tools/embed_solitaire_chibi.py
+        if ($LASTEXITCODE -ne 0) { throw "Failed to embed Solitaire JPEG portraits" }
         python main/tools/patch_osd_sidebar.py
         python main/tools/patch_osd_cursor.py
         python main/tools/patch_dosbox_pure_controller_mapper.py
