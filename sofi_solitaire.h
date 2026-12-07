@@ -58,25 +58,36 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome){
    if(minimizeRequested||closeRequested)*open=false;
    if(maximizeRequested)maximized=!maximized;
    auto drawClassicButton=[&](const char* id,const char* label,ImVec2 pos,ImVec2 size,bool enabled)->bool{
+   size.x*=0.75f; size.y*=0.75f;
    ImGui::SetCursorScreenPos(pos);ImGui::InvisibleButton(id,size);
    const bool clicked=ImGui::IsItemClicked(ImGuiMouseButton_Left)&&enabled;
-   const bool down=ImGui::IsItemActive()&&ImGui::IsMouseDown(ImGuiMouseButton_Left);
+   const bool pressed=ImGui::IsItemActive()&&ImGui::IsMouseDown(ImGuiMouseButton_Left);
    const ImVec2 a=pos,b(pos.x+size.x,pos.y+size.y);
-   const ImU32 light=down?winDark:winWhite,dark=down?winWhite:winDark,face=winGray;
+   const ImU32 black=IM_COL32(0,0,0,255),dark=IM_COL32(64,64,64,255),shadow=IM_COL32(128,128,128,255),face=winGray,white=winWhite;
    dl->AddRectFilled(a,b,face);
-   dl->AddLine(ImVec2(a.x,a.y),ImVec2(b.x-1,a.y),light);
-   dl->AddLine(ImVec2(a.x,a.y),ImVec2(a.x,b.y-1),light);
-   dl->AddLine(ImVec2(a.x,b.y-1),ImVec2(b.x-1,b.y-1),dark);
-   dl->AddLine(ImVec2(b.x-1,a.y),ImVec2(b.x-1,b.y-1),dark);
-   dl->AddLine(ImVec2(a.x+2,a.y+2),ImVec2(b.x-3,a.y+2),down?winMid:winWhite);
-   dl->AddLine(ImVec2(a.x+2,a.y+2),ImVec2(a.x+2,b.y-3),down?winMid:winWhite);
-   if(label&&label[0]){const ImVec2 ts=ImGui::CalcTextSize(label);dl->AddText(ImVec2(a.x+(size.x-ts.x)*.5f+(down?1:0),a.y+(size.y-ts.y)*.5f+(down?1:0)),enabled?IM_COL32(0,0,0,255):winMid,label);}
+   dl->AddRect(a,b,black,0.0f,0,1.0f);
+   if(pressed){
+    dl->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(b.x-2,a.y+1),dark);
+    dl->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(a.x+1,b.y-2),dark);
+    dl->AddLine(ImVec2(a.x+1,b.y-2),ImVec2(b.x-2,b.y-2),white);
+    dl->AddLine(ImVec2(b.x-2,a.y+1),ImVec2(b.x-2,b.y-2),white);
+    dl->AddLine(ImVec2(a.x+2,a.y+2),ImVec2(b.x-3,a.y+2),shadow);
+    dl->AddLine(ImVec2(a.x+2,a.y+2),ImVec2(a.x+2,b.y-3),shadow);
+   }else{
+    dl->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(b.x-2,a.y+1),white);
+    dl->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(a.x+1,b.y-2),white);
+    dl->AddLine(ImVec2(a.x+1,b.y-2),ImVec2(b.x-2,b.y-2),dark);
+    dl->AddLine(ImVec2(b.x-2,a.y+1),ImVec2(b.x-2,b.y-2),dark);
+    dl->AddLine(ImVec2(a.x+2,b.y-3),ImVec2(b.x-3,b.y-3),shadow);
+    dl->AddLine(ImVec2(b.x-3,a.y+2),ImVec2(b.x-3,b.y-3),shadow);
+   }
+   if(label&&label[0]){const ImVec2 ts=ImGui::CalcTextSize(label);dl->AddText(ImVec2(a.x+(size.x-ts.x)*.5f+(pressed?1:0),a.y+(size.y-ts.y)*.5f+(pressed?1:0)),enabled?black:winMid,label);}
    return clicked;
   };
-  if(drawClassicButton("##SolNewGame",english?"New game":"Nueva partida",ImVec2(p.x+12,p.y+40),ImVec2(148,34),true)){
+  if(drawClassicButton("##SolNewGame",english?"New game":"Nueva partida",ImVec2(p.x+12,p.y+44),ImVec2(148,34),true)){
    undo.clear();NewGame(game);started=ImGui::GetTime();timerRunning=true;
   }
-  if(drawClassicButton("##SolUndo",english?"Undo":"Deshacer",ImVec2(p.x+168,p.y+40),ImVec2(112,34),!undo.empty())&&!undo.empty()){game=undo.back();undo.pop_back();}
+  if(drawClassicButton("##SolUndo",english?"Undo":"Deshacer",ImVec2(p.x+132,p.y+44),ImVec2(112,34),!undo.empty())&&!undo.empty()){game=undo.back();undo.pop_back();}
   int secs=timerRunning?(int)(ImGui::GetTime()-started):0;char status[96];sprintf_s(status,sizeof(status),english?"Moves: %d    Time: %02d:%02d":"Movimientos: %d    Tiempo: %02d:%02d",game.moves,secs/60,secs%60);dl->AddText(ImVec2(p.x+296,p.y+51),IM_COL32(0,0,0,255),status);
   const float top=p.y+82, cw=72,ch=94;const ImU32 green=IM_COL32(0,105,48,255),white=IM_COL32(255,255,255,255),black=IM_COL32(20,20,20,255),red=IM_COL32(190,0,0,255),edge=IM_COL32(20,55,30,255);
   dl->AddRectFilled(ImVec2(p.x+8,top-7),ImVec2(p.x+z.x-8,p.y+z.y-10),green);
