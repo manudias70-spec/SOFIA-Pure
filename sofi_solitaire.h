@@ -50,11 +50,41 @@ inline void Render(bool* open,bool english){
  ImGui::PushStyleColor(ImGuiCol_ButtonActive,IM_COL32(160,160,160,255));
  ImGui::PushStyleColor(ImGuiCol_BorderShadow,IM_COL32(255,255,255,255));
  if(ImGui::Begin("##SofiSolitaireWindow",open,ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoTitleBar)){
-  ImDrawList*dl=ImGui::GetWindowDrawList();ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();dl->AddRectFilled(p,ImVec2(p.x+z.x,p.y+30),IM_COL32(0,0,128,255));dl->AddText(ImVec2(p.x+9,p.y+8),IM_COL32(255,255,255,255),title);
-  ImGui::SetCursorScreenPos(ImVec2(p.x+z.x-27,p.y+3));if(ImGui::Button("X##SolClose",ImVec2(22,22)))*open=false;
-  ImGui::SetCursorScreenPos(ImVec2(p.x+12,p.y+39));if(ImGui::Button(english?"New game":"Nueva partida",ImVec2(104,25))){undo.clear();NewGame(game);started=ImGui::GetTime();timerRunning=true;}
-  ImGui::SameLine();if(ImGui::Button(english?"Undo":"Deshacer",ImVec2(88,25))&&!undo.empty()){game=undo.back();undo.pop_back();}
-  ImGui::SameLine(0,22);int secs=timerRunning?(int)(ImGui::GetTime()-started):0;char status[96];sprintf_s(status,sizeof(status),english?"Moves: %d    Time: %02d:%02d":"Movimientos: %d    Tiempo: %02d:%02d",game.moves,secs/60,secs%60);ImGui::TextUnformatted(status);
+  ImDrawList*dl=ImGui::GetWindowDrawList();ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
+  const ImU32 winGray=IM_COL32(192,192,192,255),winDark=IM_COL32(0,0,0,255),winWhite=IM_COL32(255,255,255,255),winBlue=IM_COL32(0,0,128,255),winMid=IM_COL32(128,128,128,255);
+  // Classic Win3x frame and title strip, matching SOFI Win3x window chrome.
+  dl->AddRectFilled(p,ImVec2(p.x+z.x,p.y+z.y),winGray);
+  dl->AddRect(p,ImVec2(p.x+z.x,p.y+z.y),winDark,0,0,1);
+  dl->AddLine(ImVec2(p.x+1,p.y+1),ImVec2(p.x+z.x-2,p.y+1),winWhite);
+  dl->AddLine(ImVec2(p.x+1,p.y+1),ImVec2(p.x+1,p.y+z.y-2),winWhite);
+  dl->AddLine(ImVec2(p.x+1,p.y+z.y-2),ImVec2(p.x+z.x-2,p.y+z.y-2),winDark);
+  dl->AddLine(ImVec2(p.x+z.x-2,p.y+1),ImVec2(p.x+z.x-2,p.y+z.y-2),winDark);
+  dl->AddRectFilled(ImVec2(p.x+3,p.y+3),ImVec2(p.x+z.x-3,p.y+31),winBlue);
+  dl->AddText(ImVec2(p.x+10,p.y+9),winWhite,title);
+  auto drawClassicButton=[&](const char* id,const char* label,ImVec2 pos,ImVec2 size,bool enabled)->bool{
+   ImGui::SetCursorScreenPos(pos);ImGui::InvisibleButton(id,size);
+   const bool clicked=ImGui::IsItemClicked(ImGuiMouseButton_Left)&&enabled;
+   const bool down=ImGui::IsItemActive()&&ImGui::IsMouseDown(ImGuiMouseButton_Left);
+   const ImVec2 a=pos,b(pos.x+size.x,pos.y+size.y);
+   const ImU32 light=down?winDark:winWhite,dark=down?winWhite:winDark,face=winGray;
+   dl->AddRectFilled(a,b,face);
+   dl->AddLine(ImVec2(a.x,a.y),ImVec2(b.x-1,a.y),light);
+   dl->AddLine(ImVec2(a.x,a.y),ImVec2(a.x,b.y-1),light);
+   dl->AddLine(ImVec2(a.x,b.y-1),ImVec2(b.x-1,b.y-1),dark);
+   dl->AddLine(ImVec2(b.x-1,a.y),ImVec2(b.x-1,b.y-1),dark);
+   dl->AddLine(ImVec2(a.x+2,a.y+2),ImVec2(b.x-3,a.y+2),down?winMid:winWhite);
+   dl->AddLine(ImVec2(a.x+2,a.y+2),ImVec2(a.x+2,b.y-3),down?winMid:winWhite);
+   if(label&&label[0]){const ImVec2 ts=ImGui::CalcTextSize(label);dl->AddText(ImVec2(a.x+(size.x-ts.x)*.5f+(down?1:0),a.y+(size.y-ts.y)*.5f+(down?1:0)),enabled?IM_COL32(0,0,0,255):winMid,label);}
+   return clicked;
+  };
+  if(drawClassicButton("##SolClose","",ImVec2(p.x+z.x-27,p.y+6),ImVec2(20,20),true)){
+   dl->AddText(ImVec2(p.x+z.x-22,p.y+7),winDark,"X");*open=false;
+  } else dl->AddText(ImVec2(p.x+z.x-22,p.y+7),winDark,"X");
+  if(drawClassicButton("##SolNewGame",english?"New game":"Nueva partida",ImVec2(p.x+12,p.y+40),ImVec2(148,34),true)){
+   undo.clear();NewGame(game);started=ImGui::GetTime();timerRunning=true;
+  }
+  if(drawClassicButton("##SolUndo",english?"Undo":"Deshacer",ImVec2(p.x+168,p.y+40),ImVec2(112,34),!undo.empty())&&!undo.empty()){game=undo.back();undo.pop_back();}
+  int secs=timerRunning?(int)(ImGui::GetTime()-started):0;char status[96];sprintf_s(status,sizeof(status),english?"Moves: %d    Time: %02d:%02d":"Movimientos: %d    Tiempo: %02d:%02d",game.moves,secs/60,secs%60);dl->AddText(ImVec2(p.x+296,p.y+51),IM_COL32(0,0,0,255),status);
   const float top=p.y+82, cw=72,ch=94;const ImU32 green=IM_COL32(0,105,48,255),white=IM_COL32(255,255,255,255),black=IM_COL32(20,20,20,255),red=IM_COL32(190,0,0,255),edge=IM_COL32(20,55,30,255);
   dl->AddRectFilled(ImVec2(p.x+8,top-7),ImVec2(p.x+z.x-8,p.y+z.y-10),green);
   auto cardDraw=[&](ImVec2 at,const Card*c,bool back){ImVec2 mx(at.x+cw,at.y+ch);dl->AddRectFilled(at,mx,back?IM_COL32(0,0,128,255):white,4);dl->AddRect(at,mx,edge,4,0,1);if(back){dl->AddRect(ImVec2(at.x+5,at.y+5),ImVec2(mx.x-5,mx.y-5),white);dl->AddRect(ImVec2(at.x+9,at.y+9),ImVec2(mx.x-9,mx.y-9),IM_COL32(160,190,230,255));}else if(c){ImU32 col=Red(*c)?red:black;std::string t=RankText(c->rank);dl->AddText(ImVec2(at.x+6,at.y+5),col,t.c_str());DrawSuit(dl,ImVec2(at.x+27,at.y+14),c->suit,col,6.0f);DrawSuit(dl,ImVec2(mx.x-14,mx.y-14),c->suit,col,7.0f);}};
