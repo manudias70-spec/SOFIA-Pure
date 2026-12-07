@@ -1733,6 +1733,18 @@ static bool SofiBrowseWin3xSoundFile(std::string& selectedPath, bool& cancelled)
 	const bool accepted = showOpenDialog && showOpenDialog(&dialog);
 	const DWORD dialogError = accepted ? 0 : CommDlgExtendedError();
 	FreeLibrary(commonDialogs);
+
+	// The native picker can leave SOFIA Station minimized or behind other windows.
+	// Restore the original owner on both accept and cancel before returning to the UI.
+	if (owner)
+	{
+		ShowWindow(owner, SW_RESTORE);
+		BringWindowToTop(owner);
+		SetForegroundWindow(owner);
+		SetActiveWindow(owner);
+		SetFocus(owner);
+	}
+
 	if (!accepted)
 	{
 		cancelled = (dialogError == 0);
