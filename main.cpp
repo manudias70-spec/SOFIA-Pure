@@ -1711,8 +1711,9 @@ static bool SofiPlaySystemSound(const char* id)
 }
 
 #if defined(_WIN32)
-static bool SofiBrowseWin3xSoundFile(std::string& selectedPath)
+static bool SofiBrowseWin3xSoundFile(std::string& selectedPath, bool& cancelled)
 {
+	cancelled = false;
 	wchar_t selected[32768] = {};
 	static const wchar_t* filter = L"Archivos WAV (*.wav)\0*.wav\0Todos los archivos (*.*)\0*.*\0\0";
 	HWND owner = GetActiveWindow();
@@ -1730,8 +1731,13 @@ static bool SofiBrowseWin3xSoundFile(std::string& selectedPath)
 	typedef BOOL (WINAPI *SofiGetOpenFileNameW)(LPOPENFILENAMEW);
 	SofiGetOpenFileNameW showOpenDialog = (SofiGetOpenFileNameW)GetProcAddress(commonDialogs, "GetOpenFileNameW");
 	const bool accepted = showOpenDialog && showOpenDialog(&dialog);
+	const DWORD dialogError = accepted ? 0 : CommDlgExtendedError();
 	FreeLibrary(commonDialogs);
-	if (!accepted) return false;
+	if (!accepted)
+	{
+		cancelled = (dialogError == 0);
+		return false;
+	}
 	const int length = WideCharToMultiByte(CP_UTF8, 0, selected, -1, NULL, 0, NULL, NULL);
 	if (length <= 1) return false;
 	std::vector<char> utf8((size_t)length);
@@ -1740,11 +1746,12 @@ static bool SofiBrowseWin3xSoundFile(std::string& selectedPath)
 	return true;
 }
 
-static bool SofiAssignWin3xSound(int index)
+static bool SofiAssignWin3xSound(int index, bool& cancelled)
 {
+	cancelled = false;
 	if (index < 0 || index >= 5) return false;
 	std::string selectedPath;
-	if (!SofiBrowseWin3xSoundFile(selectedPath)) return false;
+	if (!SofiBrowseWin3xSoundFile(selectedPath, cancelled)) return false;
 	const char* id = SofiWin3xSoundIds[index];
 	const size_t slash = selectedPath.find_last_of("\\/");
 	const std::string fileName = slash == std::string::npos ? selectedPath : selectedPath.substr(slash + 1);
@@ -2046,9 +2053,12 @@ static void SofiDrawWin3xSystemVolumeControl()
 				ImGui::SameLine();
 				if (ImGui::Button(SofiText("Agregar WAV...", "Add WAV..."), ImVec2(112.0f, 0.0f)))
 				{
-					if (!SofiAssignWin3xSound(i))
-						SofiSystemSoundLog(std::string("SELECT FILE failed id=") + SofiWin3xSoundIds[i]);
-					else
+					bool fileDialogCancelled = false;
+					const bool assigned = SofiAssignWin3xSound(i, fileDialogCancelled);
+					// The native file picker temporarily takes focus from SDL. Restore
+					// Sofi Station's idle playlist as soon as the picker returns.
+					SofiWin3xChibiVideo.ReturnToRest();
+					if (assigned)
 					{
 						SofiWin3xAvailableSounds.clear();
 						WIN32_FIND_DATAA findData = {};
@@ -2058,7 +2068,12 @@ static void SofiDrawWin3xSystemVolumeControl()
 							do { if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) SofiWin3xAvailableSounds.push_back(findData.cFileName); } while (FindNextFileA(search, &findData));
 							FindClose(search);
 						}
+						SofiWin3xSoundSelectorOpen = false;
 					}
+					else if (fileDialogCancelled)
+						SofiWin3xSoundSelectorOpen = false;
+					else
+						SofiSystemSoundLog(std::string("SELECT FILE failed id=") + SofiWin3xSoundIds[i]);
 				}
 				ImGui::SameLine();
 				if (ImGui::Button(SofiText("Probar", "Test"), ImVec2(78.0f, 0.0f)))
@@ -2066,10 +2081,15 @@ static void SofiDrawWin3xSystemVolumeControl()
 				ImGui::Separator();
 				ImGui::PopID();
 			}
-			if (ImGui::Button(SofiText("Cerrar", "Close"), ImVec2(100.0f, 0.0f)))
+			const ImVec2 soundWindowSize = ImGui::GetWindowSize();
+			ImGui::SetCursorPos(ImVec2(soundWindowSize.x - 128.0f, soundWindowSize.y - 42.0f));
+			if (SofiWin3xDrawBeveledButton("##Win3xSoundSelectorClose",
+				SofiText("CERRAR", "CLOSE"), ImVec2(110.0f, 26.0f)))
 				SofiWin3xSoundSelectorOpen = false;
 		}
 		ImGui::End();
+		if (!SofiWin3xSoundSelectorOpen)
+			SofiWin3xChibiVideo.ReturnToRest();
 		ImGui::PopStyleColor(23);
 		ImGui::PopStyleVar(7);
 	}
