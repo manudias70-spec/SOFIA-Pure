@@ -65,37 +65,7 @@ jobs:
         if (-not (Test-Path $skinJpg)) { throw "Neon Blue JPEG conversion failed" }
         if (-not (Test-Path "main/retro_90s.jpg")) { throw "Retro 90s background JPEG is missing" }
         python main/tools/embed_splash.py
-        # Convert the transparent source portraits to JPEG with a white matte for classic card faces.
-        $solitaireAssets = "main/assets/solitaire/chibi"
-        $jpegEncoder = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" } | Select-Object -First 1
-        if (-not $jpegEncoder) { throw "JPEG encoder is unavailable for Solitaire portraits" }
-        $portraitFiles = @(
-          @{ Source = "SOFI_J_Aventurera_sin_palo.png"; Destination = "SOFI_J_Aventurera_sin_palo.jpg" },
-          @{ Source = "SOFI_Q_Cientifica_sin_palo.png"; Destination = "SOFI_Q_Cientifica_sin_palo.jpg" },
-          @{ Source = "Gatito_K_Rey_sin_palo.png"; Destination = "Gatito_K_Rey_sin_palo.jpg" }
-        )
-        foreach ($portrait in $portraitFiles) {
-          $sourcePath = Join-Path $solitaireAssets $portrait.Source
-          $destinationPath = Join-Path $solitaireAssets $portrait.Destination
-          if (-not (Test-Path -LiteralPath $sourcePath)) { throw "Missing Solitaire portrait source: $sourcePath" }
-          $sourceImage = [System.Drawing.Image]::FromFile($sourcePath)
-          $bitmap = [System.Drawing.Bitmap]::new($sourceImage.Width, $sourceImage.Height)
-          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-          $jpegParams = [System.Drawing.Imaging.EncoderParameters]::new(1)
-          try {
-            $graphics.Clear([System.Drawing.Color]::White)
-            $graphics.DrawImage($sourceImage, 0, 0, $sourceImage.Width, $sourceImage.Height)
-            $jpegParams.Param[0] = [System.Drawing.Imaging.EncoderParameter]::new([System.Drawing.Imaging.Encoder]::Quality, [long]92)
-            $bitmap.Save($destinationPath, $jpegEncoder, $jpegParams)
-          } finally {
-            $jpegParams.Dispose()
-            $graphics.Dispose()
-            $bitmap.Dispose()
-            $sourceImage.Dispose()
-          }
-          if (-not (Test-Path -LiteralPath $destinationPath)) { throw "Solitaire JPEG conversion failed: $destinationPath" }
-        }
-        python main/tools/embed_solitaire_chibi.py
+                python main/tools/embed_solitaire_chibi.py
         if ($LASTEXITCODE -ne 0) { throw "Failed to embed Solitaire JPEG portraits" }
         python main/tools/patch_osd_sidebar.py
         python main/tools/patch_osd_cursor.py
@@ -305,37 +275,7 @@ jobs:
         }
         if (-not (Test-Path $skinJpg)) { throw "Neon Blue JPEG conversion failed" }
         python main/tools/embed_splash.py
-        # Convert the transparent source portraits to JPEG with a white matte for classic card faces.
-        $solitaireAssets = "main/assets/solitaire/chibi"
-        $jpegEncoder = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" } | Select-Object -First 1
-        if (-not $jpegEncoder) { throw "JPEG encoder is unavailable for Solitaire portraits" }
-        $portraitFiles = @(
-          @{ Source = "SOFI_J_Aventurera_sin_palo.png"; Destination = "SOFI_J_Aventurera_sin_palo.jpg" },
-          @{ Source = "SOFI_Q_Cientifica_sin_palo.png"; Destination = "SOFI_Q_Cientifica_sin_palo.jpg" },
-          @{ Source = "Gatito_K_Rey_sin_palo.png"; Destination = "Gatito_K_Rey_sin_palo.jpg" }
-        )
-        foreach ($portrait in $portraitFiles) {
-          $sourcePath = Join-Path $solitaireAssets $portrait.Source
-          $destinationPath = Join-Path $solitaireAssets $portrait.Destination
-          if (-not (Test-Path -LiteralPath $sourcePath)) { throw "Missing Solitaire portrait source: $sourcePath" }
-          $sourceImage = [System.Drawing.Image]::FromFile($sourcePath)
-          $bitmap = [System.Drawing.Bitmap]::new($sourceImage.Width, $sourceImage.Height)
-          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-          $jpegParams = [System.Drawing.Imaging.EncoderParameters]::new(1)
-          try {
-            $graphics.Clear([System.Drawing.Color]::White)
-            $graphics.DrawImage($sourceImage, 0, 0, $sourceImage.Width, $sourceImage.Height)
-            $jpegParams.Param[0] = [System.Drawing.Imaging.EncoderParameter]::new([System.Drawing.Imaging.Encoder]::Quality, [long]92)
-            $bitmap.Save($destinationPath, $jpegEncoder, $jpegParams)
-          } finally {
-            $jpegParams.Dispose()
-            $graphics.Dispose()
-            $bitmap.Dispose()
-            $sourceImage.Dispose()
-          }
-          if (-not (Test-Path -LiteralPath $destinationPath)) { throw "Solitaire JPEG conversion failed: $destinationPath" }
-        }
-        python main/tools/embed_solitaire_chibi.py
+                python main/tools/embed_solitaire_chibi.py
         if ($LASTEXITCODE -ne 0) { throw "Failed to embed Solitaire JPEG portraits" }
         python main/tools/patch_osd_sidebar.py
         python main/tools/patch_osd_cursor.py
