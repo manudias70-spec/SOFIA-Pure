@@ -270,6 +270,11 @@ struct SofiWin3xSessionState
 {
 	bool groupOpen[3], groupMinimized[3], groupMaximized[3], groupGeometryInitialized[3];
 	bool groupApplyPosition[3], groupApplyGeometry[3];
+	int groupAnimationMode[3]; // 0=idle, 1=open/restore, 2=minimize, 3=close, 4=maximize/restore geometry
+	float groupAnimationTime[3];
+	bool groupAnimationWasOpen[3], groupAnimationWasMinimized[3];
+	ImVec2 groupAnimationStartPos[3], groupAnimationStartSize[3];
+	ImVec2 groupAnimationTargetPos[3], groupAnimationTargetSize[3];
 	ImVec2 groupRestoredPos[3], groupRestoredSize[3];
 	bool coreMaximized, coreApplyGeometry, coreGeometryInitialized;
 	ImVec2 coreRestorePos, coreRestoreSize;
@@ -308,6 +313,11 @@ struct SofiWin3xSessionState
 		{
 			groupOpen[i]=groupMinimized[i]=groupMaximized[i]=groupGeometryInitialized[i]=false;
 			groupApplyPosition[i]=groupApplyGeometry[i]=false;
+			groupAnimationMode[i]=0;
+			groupAnimationTime[i]=0.0f;
+			groupAnimationWasOpen[i]=groupAnimationWasMinimized[i]=false;
+			groupAnimationStartPos[i]=groupAnimationTargetPos[i]=ImVec2(0.0f,0.0f);
+			groupAnimationStartSize[i]=groupAnimationTargetSize[i]=ImVec2(520.0f,360.0f);
 			groupRestoredPos[i]=ImVec2(0.0f,0.0f);
 			groupRestoredSize[i]=ImVec2(520.0f,360.0f);
 		}
@@ -8323,7 +8333,6 @@ else if (SofiSkinSelection != 3)
 					// MAIN, GAMES and INFO are the first instances of the reusable SOFI Win3x window system.
 					for (int group = 0; group < 3; ++group)
 					{
-						if (!SofiWin3xGroupOpen[group] || SofiWin3xGroupMinimized[group]) continue;
 						const char* windowId = group == 0 ? "##Win3xMainGroupWindow" : (group == 1 ? "##Win3xGamesGroupWindow" : "##Win3xInfoGroupWindow");
 						const ImVec2 initialPos(display.x * 0.5f - 260.0f + group * 36.0f, display.y * 0.5f - 180.0f + group * 30.0f);
 						if (!SofiWin3xGroupGeometryInitialized[group])
@@ -8340,6 +8349,42 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetNextWindowSize(SofiWin3xGroupRestoredSize[group], ImGuiCond_Always);
 							SofiWin3xGroupGeometryInitialized[group] = true;
 						}
+
+						// The minimized group icon lives inside Program Manager. Animate
+						// between that desktop icon and the group's saved window geometry.
+						ImVec2 iconPos(20.0f + group * 82.0f, display.y - 80.0f);
+						if (ImGuiWindow* programManager = ImGui::FindWindowByName("##Win3xProgramManager"))
+							iconPos = ImVec2(programManager->Pos.x + 22.0f + group * 82.0f,
+								programManager->Pos.y + programManager->Size.y - 77.0f);
+						const ImVec2 iconSize(58.0f, 66.0f);
+						int& animationMode = SofiWin3xSession.groupAnimationMode[group];
+						float& animationTime = SofiWin3xSession.groupAnimationTime[group];
+						auto beginGroupAnimation = [&](int mode, const ImVec2& fromPos, const ImVec2& fromSize,
+							const ImVec2& toPos, const ImVec2& toSize)
+						{
+							animationMode = mode;
+							animationTime = 0.0f;
+							SofiWin3xSession.groupAnimationStartPos[group] = fromPos;
+							SofiWin3xSession.groupAnimationStartSize[group] = fromSize;
+							SofiWin3xSession.groupAnimationTargetPos[group] = toPos;
+							SofiWin3xSession.groupAnimationTargetSize[group] = toSize;
+						};
+
+						if (SofiWin3xGroupOpen[group] && !SofiWin3xSession.groupAnimationWasOpen[group] && animationMode == 0)
+							beginGroupAnimation(1, iconPos, iconSize, SofiWin3xGroupRestoredPos[group], SofiWin3xGroupRestoredSize[group]);
+						else if (!SofiWin3xGroupOpen[group] && SofiWin3xSession.groupAnimationWasOpen[group] && animationMode == 0)
+							beginGroupAnimation(3, SofiWin3xGroupRestoredPos[group], SofiWin3xGroupRestoredSize[group], iconPos, iconSize);
+
+						if (SofiWin3xGroupMinimized[group] && !SofiWin3xSession.groupAnimationWasMinimized[group] && animationMode == 0)
+							beginGroupAnimation(2, SofiWin3xGroupRestoredPos[group], SofiWin3xGroupRestoredSize[group], iconPos, iconSize);
+						else if (!SofiWin3xGroupMinimized[group] && SofiWin3xSession.groupAnimationWasMinimized[group] && animationMode == 0 && SofiWin3xGroupOpen[group])
+							beginGroupAnimation(1, iconPos, iconSize, SofiWin3xGroupRestoredPos[group], SofiWin3xGroupRestoredSize[group]);
+
+						SofiWin3xSession.groupAnimationWasOpen[group] = SofiWin3xGroupOpen[group];
+						SofiWin3xSession.groupAnimationWasMinimized[group] = SofiWin3xGroupMinimized[group];
+						if ((!SofiWin3xGroupOpen[group] && animationMode != 3) ||
+							(SofiWin3xGroupMinimized[group] && animationMode != 2 && animationMode != 1))
+							continue;
 						if (SofiWin3xGroupMaximized[group])
 						{
 							ImGui::SetNextWindowPos(ImVec2(4.0f,4.0f), ImGuiCond_Always);
@@ -8356,6 +8401,38 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetNextWindowPos(SofiWin3xGroupRestoredPos[group], ImGuiCond_Always);
 							SofiWin3xGroupApplyPosition[group] = false;
 						}
+
+						// Smooth, time-based geometry transitions. No alpha fades or
+						// changes to the saved/restored window dimensions.
+						if (animationMode != 0)
+						{
+							animationTime += ImGui::GetIO().DeltaTime;
+							const float linear = ImMin(animationTime / 0.24f, 1.0f);
+							const float eased = linear * linear * (3.0f - 2.0f * linear);
+							const ImVec2 fromPos = SofiWin3xSession.groupAnimationStartPos[group];
+							const ImVec2 fromSize = SofiWin3xSession.groupAnimationStartSize[group];
+							const ImVec2 toPos = SofiWin3xSession.groupAnimationTargetPos[group];
+							const ImVec2 toSize = SofiWin3xSession.groupAnimationTargetSize[group];
+							const ImVec2 animatedPos(fromPos.x + (toPos.x - fromPos.x) * eased,
+								fromPos.y + (toPos.y - fromPos.y) * eased);
+							const ImVec2 animatedSize(fromSize.x + (toSize.x - fromSize.x) * eased,
+								fromSize.y + (toSize.y - fromSize.y) * eased);
+							ImGui::SetNextWindowPos(animatedPos, ImGuiCond_Always);
+							ImGui::SetNextWindowSize(animatedSize, ImGuiCond_Always);
+							if (linear >= 1.0f)
+							{
+								const int completedMode = animationMode;
+								animationMode = 0;
+								animationTime = 0.0f;
+								if (completedMode == 2) SofiWin3xGroupMinimized[group] = true;
+								else if (completedMode == 3)
+								{
+									SofiWin3xGroupOpen[group] = false;
+									SofiWin3xGroupMinimized[group] = false;
+								}
+							}
+						}
+
 						ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,240.0f), ImVec2(FLT_MAX,FLT_MAX));
 						ImGuiWindowFlags groupFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
 							ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
@@ -8403,7 +8480,10 @@ else if (SofiSkinSelection != 3)
 									SofiWin3xGroupRestoredSize[group] = ws;
 								}
 								SofiWin3xGroupMaximized[group] = !SofiWin3xGroupMaximized[group];
-								SofiWin3xGroupApplyGeometry[group] = true;
+								SofiWin3xGroupApplyGeometry[group] = false;
+								beginGroupAnimation(4, wp, ws,
+									SofiWin3xGroupMaximized[group] ? ImVec2(4.0f, 4.0f) : SofiWin3xGroupRestoredPos[group],
+									SofiWin3xGroupMaximized[group] ? ImVec2(display.x - 8.0f, display.y - 8.0f) : SofiWin3xGroupRestoredSize[group]);
 							}
 							if (closeRequested)
 							{
