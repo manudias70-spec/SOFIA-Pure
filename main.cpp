@@ -1978,8 +1978,24 @@ static void SofiDrawWin3xSystemVolumeControl()
 		ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
 		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
 		ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
-		if (ImGui::Begin(SofiText("SONIDOS DEL SISTEMA###Win3xSoundSelector", "SYSTEM SOUNDS###Win3xSoundSelector"), &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_AlwaysAutoResize))
+		ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+		ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+		ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
+		ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
+		ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
+		ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+		ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,128,255));
+		ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192,192,192,255));
+		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128,128,128,255));
+		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
+		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96,96,96,255));
+		if (ImGui::Begin("##Win3xSoundSelector", &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings))
 		{
+			const ImVec2 soundWindowPos = ImGui::GetWindowPos();
+			bool soundMinimizeRequested = false, soundMaximizeRequested = false, soundCloseRequested = false;
+			SofiWin3xDrawWindowChrome(SofiText("SONIDOS DEL SISTEMA", "SYSTEM SOUNDS"), "SYSTEM SOUNDS", false, soundMinimizeRequested, soundMaximizeRequested, soundCloseRequested, true, false);
+			if (soundMinimizeRequested || soundCloseRequested) SofiWin3xSoundSelectorOpen = false;
+			ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 14.0f, soundWindowPos.y + 39.0f));
 			ImGui::TextWrapped(SofiText("La biblioteca está en audio/win3x. Agregá tus WAV allí; las asignaciones se conservan al actualizar SOFIA Space.", "The library is in audio/win3x. Add your WAV files there; assignments are preserved when SOFIA Space is updated."));
 			ImGui::Separator();
 			for (int i = 0; i < 5; ++i)
@@ -2051,7 +2067,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 				SofiWin3xSoundSelectorOpen = false;
 		}
 		ImGui::End();
-		ImGui::PopStyleColor(12);
+		ImGui::PopStyleColor(23);
 		ImGui::PopStyleVar(7);
 	}
 #endif
