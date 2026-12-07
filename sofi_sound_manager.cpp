@@ -187,13 +187,13 @@ bool SofiSoundManager::Play(const std::string& id)
         const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
         if (pathLength > 0 && pathLength < MAX_PATH)
         {
-            char* lastSeparator = strrchr(executablePath, '\\\\');
+            char* lastSeparator = strrchr(executablePath, '\\');
             if (!lastSeparator) lastSeparator = strrchr(executablePath, '/');
             if (lastSeparator)
             {
                 *(lastSeparator + 1) = '\\0';
                 const std::string fileName = (id == "select") ? "SELECT.WAV" : "ENTER.WAV";
-                const std::string defaultPath = std::string(executablePath) + "audio\\\\win3x\\" + fileName;
+                const std::string defaultPath = std::string(executablePath) + "audio\\win3x\\" + fileName;
                 LoadWav(id, defaultPath);
                 it = sounds.find(id);
             }
