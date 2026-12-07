@@ -12,8 +12,8 @@ for name, path in ASSETS:
     if not path.is_file():
         raise SystemExit(f"Missing Solitaire Chibi asset: {path}")
     data = path.read_bytes()
-    values = ",".join(f"0x{b:02x}" for b in data)
-    parts.append(f"static const unsigned char {name}[] = {{{values}}};\n")
+    rows = [",".join(f"0x{b:02x}" for b in data[i:i + 24]) for i in range(0, len(data), 24)]
+    parts.append(f"static const unsigned char {name}[] = {{\n" + ",\n".join(rows) + "\n};\n")
     parts.append(f"static const unsigned int {name}Size = {len(data)};\n")
 out.write_text("".join(parts), encoding="ascii")
 print(f"Generated {out.name} from {len(ASSETS)} PNG assets.")
