@@ -8404,6 +8404,7 @@ else if (SofiSkinSelection != 3)
 
 						// Smooth, time-based geometry transitions. No alpha fades or
 						// changes to the saved/restored window dimensions.
+						const int groupAnimationModeThisFrame = animationMode;
 						const bool groupGeometryAnimationFrame = animationMode != 0;
 						if (animationMode != 0)
 						{
@@ -8434,12 +8435,13 @@ else if (SofiSkinSelection != 3)
 							}
 						}
 
-						const bool groupIconTransition = animationMode == 1 || animationMode == 2 || animationMode == 3;
+						const bool groupIconTransition = groupAnimationModeThisFrame == 1 ||
+							groupAnimationModeThisFrame == 2 || groupAnimationModeThisFrame == 3;
 						ImGui::SetNextWindowSizeConstraints(groupIconTransition ? iconSize : ImVec2(360.0f,240.0f),
 							ImVec2(FLT_MAX,FLT_MAX));
 						ImGuiWindowFlags groupFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
 							ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
-						if (SofiWin3xGroupMaximized[group] || animationMode != 0)
+						if (SofiWin3xGroupMaximized[group] || groupGeometryAnimationFrame)
 							groupFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
