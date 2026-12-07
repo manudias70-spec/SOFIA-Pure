@@ -11384,7 +11384,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float iconsButtonY = iconsWindowSize.y - 42.0f;
 					ImGui::SetCursorPos(ImVec2(18.0f, iconsButtonY));
 					if (SofiWin3xDrawBeveledButton("##IconsChange", SofiText("CAMBIAR...", "CHANGE..."), ImVec2(112.0f, 26.0f)))
-						SofiWin3xSelectCustomIcon(SofiWin3xSelectedCustomIcon);
+					{
+						if (SofiWin3xSelectCustomIcon(SofiWin3xSelectedCustomIcon))
+							SofiWin3xIconsPanelOpen = false;
+					}
 					ImGui::SameLine(0.0f, 8.0f);
 					if (SofiWin3xDrawBeveledButton("##IconsRestore", SofiText("RESTAURAR", "RESTORE"), ImVec2(112.0f, 26.0f)))
 					{
