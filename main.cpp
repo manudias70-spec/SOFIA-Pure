@@ -200,6 +200,122 @@ static float SofiWin3xPopupSlideOffset(const char* popupId, bool isOpen)
 	return 12.0f * (1.0f - state.progress);
 }
 
+// Win3x child windows use a compact, opaque classic-window transition.
+// The panel itself remains unchanged; this foreground frame expands from the
+// launching Main icon on open and contracts back to it on close.
+static ImVec2 SofiWin3xMainLaunchPos(24.0f, 24.0f);
+static bool SofiWin3xMainLaunchPending = false;
+static void SofiWin3xMarkMainIconLaunch(const ImVec2& pos)
+{
+	SofiWin3xMainLaunchPos = pos;
+	SofiWin3xMainLaunchPending = true;
+}
+static void SofiWin3xDrawMainChildWindowTransitions()
+{
+	struct ChildWindowTransition
+	{
+		bool wasOpen;
+		int mode;
+		float time;
+		ImVec2 startPos, startSize, targetPos, targetSize, lastPos, lastSize, launchPos;
+		ChildWindowTransition() : wasOpen(false), mode(0), time(0.0f), startPos(0,0), startSize(44,44),
+			targetPos(0,0), targetSize(440,300), lastPos(0,0), lastSize(440,300), launchPos(0,0) {}
+	};
+	static std::map<std::string, ChildWindowTransition> states;
+	if (SofiSkinSelection != 3)
+	{
+		for (std::map<std::string, ChildWindowTransition>::iterator it = states.begin(); it != states.end(); ++it)
+		{
+			it->second.wasOpen = false;
+			it->second.mode = 0;
+			it->second.time = 0.0f;
+		}
+		SofiWin3xMainLaunchPending = false;
+		return;
+	}
+
+	struct Entry { const char* id; const char* title; bool open; };
+	Entry entries[] = {
+		{ "##Win3xCorePanel", "PANEL DE CONTROL", SofiCorePanelOpen },
+		{ "##Win3xAudioPanel", "AUDIO", SofiAudioPanelOpen },
+		{ "##Win3xVideoPanel", "VIDEO", SofiVideoPanelOpen },
+		{ "##Win3xInputPanel", "ENTRADA", SofiInputPanelOpen },
+		{ "##Win3xOSDPanel", "OSD", SofiOSDPanelOpen },
+		{ "SOFI Commander", "MS-DOS COMMANDER", SofiCommanderOpen && !SofiCommanderMinimized },
+		{ "##Win3xFontsPanel", "FUENTES", SofiWin3xFontsPanelOpen },
+		{ "##Win3xThemePanel", "TEMA", SofiWin3xThemePanelOpen },
+		{ "##Win3xIconsPanel", "ICONOS", SofiWin3xIconsPanelOpen },
+		{ "##Win3xSoundSelector", "SONIDOS DEL SISTEMA", SofiWin3xSoundSelectorOpen }
+	};
+	const float duration = 0.24f;
+	const float dt = ImGui::GetIO().DeltaTime;
+	const ImVec2 fallback(ImGui::GetIO().DisplaySize.x * 0.5f - 22.0f,
+		ImGui::GetIO().DisplaySize.y * 0.5f - 22.0f);
+	ImDrawList* draw = ImGui::GetForegroundDrawList();
+	for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i)
+	{
+		Entry& entry = entries[i];
+		ChildWindowTransition& state = states[entry.id];
+		ImGuiWindow* window = ImGui::FindWindowByName(entry.id);
+		if (entry.open && !state.wasOpen)
+		{
+			state.mode = 1;
+			state.time = 0.0f;
+			state.startPos = SofiWin3xMainLaunchPending ? SofiWin3xMainLaunchPos : fallback;
+			state.startSize = ImVec2(44.0f, 44.0f);
+			state.launchPos = state.startPos;
+			state.targetPos = window ? window->Pos : fallback;
+			state.targetSize = window && window->Size.x > 32.0f && window->Size.y > 32.0f ? window->Size : ImVec2(440.0f, 300.0f);
+			if (window) { state.lastPos = window->Pos; state.lastSize = window->Size; }
+			if (SofiWin3xMainLaunchPending) SofiWin3xMainLaunchPending = false;
+		}
+		else if (!entry.open && state.wasOpen)
+		{
+			state.mode = 2;
+			state.time = 0.0f;
+			state.startPos = state.lastPos;
+			state.startSize = state.lastSize;
+			state.targetPos = state.launchPos;
+			state.targetSize = ImVec2(44.0f, 44.0f);
+		}
+		if (entry.open && window)
+		{
+			state.lastPos = window->Pos;
+			state.lastSize = window->Size;
+		}
+		if (state.mode != 0)
+		{
+			state.time += dt;
+			const float linear = ImMin(state.time / duration, 1.0f);
+			const float eased = linear * linear * (3.0f - 2.0f * linear);
+			const ImVec2 pos(state.startPos.x + (state.targetPos.x - state.startPos.x) * eased,
+				state.startPos.y + (state.targetPos.y - state.startPos.y) * eased);
+			const ImVec2 size(state.startSize.x + (state.targetSize.x - state.startSize.x) * eased,
+				state.startSize.y + (state.targetSize.y - state.startSize.y) * eased);
+			const ImVec2 end(pos.x + size.x, pos.y + size.y);
+			const ImU32 gray = IM_COL32(192,192,192,255);
+			const ImU32 dark = IM_COL32(64,64,64,255);
+			const ImU32 white = IM_COL32(255,255,255,255);
+			const ImU32 blue = IM_COL32(0,0,128,255);
+			draw->AddRectFilled(pos, end, gray);
+			draw->AddRect(pos, end, dark, 0.0f, 0, 1.0f);
+			if (size.x > 8.0f && size.y > 8.0f)
+			{
+				const float titleHeight = ImMin(20.0f, size.y - 3.0f);
+				draw->AddRectFilled(ImVec2(pos.x + 1.0f, pos.y + 1.0f), ImVec2(end.x - 1.0f, pos.y + titleHeight), blue);
+				draw->AddLine(ImVec2(pos.x + 1.0f, pos.y + 1.0f), ImVec2(end.x - 1.0f, pos.y + 1.0f), white);
+				draw->AddLine(ImVec2(pos.x + 1.0f, pos.y + 1.0f), ImVec2(pos.x + 1.0f, end.y - 1.0f), white);
+				if (size.x > 110.0f && size.y > 24.0f)
+					draw->AddText(ImVec2(pos.x + 8.0f, pos.y + 4.0f), white, entry.title);
+			}
+			if (linear >= 1.0f) { state.mode = 0; state.time = 0.0f; }
+		}
+		state.wasOpen = entry.open;
+	}
+	// A pending source is only valid for the icon activation in this frame.
+	SofiWin3xMainLaunchPending = false;
+}
+
 static ImVec2 SofiMapPointerToLogical(float x, float y)
 {
 	if (SofiUIScale <= 0.0f) return ImVec2(x, y);
@@ -8630,6 +8746,7 @@ else if (SofiSkinSelection != 3)
 									if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										SofiPlaySystemSound("enter");
+										if (icon != 8) SofiWin3xMarkMainIconLaunch(ImVec2(iconPos.x + 16.0f, iconPos.y + 8.0f));
 										switch (icon)
 										{
 											case 0: SofiToggleCorePanel(); break;
@@ -11372,6 +11489,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			else if (SofiWin3xChibiVideo.IsActive())
 				SofiWin3xChibiVideo.Stop();
 			SofiDrawWin3xSystemVolumeControl();
+			SofiWin3xDrawMainChildWindowTransitions();
 			if (win3xFrameFont) ImGui::PopFont();
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
