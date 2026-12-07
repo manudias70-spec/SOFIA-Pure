@@ -8433,10 +8433,12 @@ else if (SofiSkinSelection != 3)
 							}
 						}
 
-						ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,240.0f), ImVec2(FLT_MAX,FLT_MAX));
+						const bool groupIconTransition = animationMode == 1 || animationMode == 2 || animationMode == 3;
+						ImGui::SetNextWindowSizeConstraints(groupIconTransition ? iconSize : ImVec2(360.0f,240.0f),
+							ImVec2(FLT_MAX,FLT_MAX));
 						ImGuiWindowFlags groupFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
 							ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
-						if (SofiWin3xGroupMaximized[group])
+						if (SofiWin3xGroupMaximized[group] || animationMode != 0)
 							groupFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
