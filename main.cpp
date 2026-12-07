@@ -2045,6 +2045,19 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 		const std::string settingKey = std::string("win3x_system_sound_") + id;
 		ZL_String savedPath = ZL_Application::SettingsGet(settingKey.c_str());
 		std::string savedValue = savedPath.c_str()[0] ? savedPath.c_str() : "";
+		// First-run defaults: use the WAV files shipped with the Win3x package.
+		// Existing user assignments always take precedence.
+		if (savedValue.empty() && (i == 0 || i == 1))
+		{
+			const char* defaultFile = (i == 0) ? "SELECT.WAV" : "ENTER.WAV";
+			const std::string defaultCandidate = SofiWin3xSoundDirectory + defaultFile;
+			if (GetFileAttributesA(defaultCandidate.c_str()) != INVALID_FILE_ATTRIBUTES)
+			{
+				savedValue = defaultFile;
+				ZL_Application::SettingsSet(settingKey.c_str(), savedValue.c_str());
+				DirtySettings();
+			}
+		}
 		std::string soundPath;
 		if (!savedValue.empty())
 		{
