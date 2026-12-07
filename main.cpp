@@ -252,11 +252,20 @@ static void SofiWin3xDrawMainChildWindowTransitions()
 	const ImVec2 fallback(ImGui::GetIO().DisplaySize.x * 0.5f - 22.0f,
 		ImGui::GetIO().DisplaySize.y * 0.5f - 22.0f);
 	ImDrawList* draw = ImGui::GetForegroundDrawList();
+	bool waitingForWindow = false;
 	for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); ++i)
 	{
 		Entry& entry = entries[i];
 		ChildWindowTransition& state = states[entry.id];
 		ImGuiWindow* window = ImGui::FindWindowByName(entry.id);
+		if (entry.open && !state.wasOpen && !window)
+		{
+			// Some panels (notably the sound selector) are submitted earlier in
+			// the frame than Main. Wait until ImGui has created their window so
+			// the animation ends at the real saved geometry.
+			waitingForWindow = true;
+			continue;
+		}
 		if (entry.open && !state.wasOpen)
 		{
 			state.mode = 1;
@@ -312,8 +321,9 @@ static void SofiWin3xDrawMainChildWindowTransitions()
 		}
 		state.wasOpen = entry.open;
 	}
-	// A pending source is only valid for the icon activation in this frame.
-	SofiWin3xMainLaunchPending = false;
+	// Keep the source only while waiting for a window submitted earlier in
+	// the frame; otherwise it belongs to no active panel and is discarded.
+	if (!waitingForWindow) SofiWin3xMainLaunchPending = false;
 }
 
 static ImVec2 SofiMapPointerToLogical(float x, float y)
