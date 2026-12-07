@@ -8662,7 +8662,7 @@ else if (SofiSkinSelection != 3)
 									if (SofiWin3xDrawBeveledButton("##Win3xGamesDelete", SofiIsEnglish() ? "Delete" : "Eliminar", ImVec2(110.0f, 26.0f)))
 									{
 										if (SofiLauncherDeleteProfile(win3xPendingDeleteId))
-											SofiPlaySystemSound("confirm");
+											SofiPlaySystemSound("ENTER");
 										else
 											SofiPlaySystemSound("error");
 										win3xPendingDeleteId.clear();
