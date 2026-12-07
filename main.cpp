@@ -8404,6 +8404,7 @@ else if (SofiSkinSelection != 3)
 
 						// Smooth, time-based geometry transitions. No alpha fades or
 						// changes to the saved/restored window dimensions.
+						const bool groupGeometryAnimationFrame = animationMode != 0;
 						if (animationMode != 0)
 						{
 							animationTime += ImGui::GetIO().DeltaTime;
@@ -8454,7 +8455,7 @@ else if (SofiSkinSelection != 3)
 								SofiLauncherSelectedProfileId.clear();
 								SofiLauncherCardSelected = false;
 							}
-							if (!SofiWin3xGroupMaximized[group])
+							if (!SofiWin3xGroupMaximized[group] && !groupGeometryAnimationFrame)
 							{
 								if (wp.x != SofiWin3xGroupRestoredPos[group].x || wp.y != SofiWin3xGroupRestoredPos[group].y)
 								{
