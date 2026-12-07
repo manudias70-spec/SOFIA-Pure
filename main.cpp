@@ -52,6 +52,7 @@
 #include "neon_blue.h"
 #include "sofia_game_profile.h"
 #include "imgui.h"
+#include "sofi_solitaire.h"
 #include "imgui_internal.h"
 #include "backends/imgui_impl_opengl3.h"
 #include <algorithm>
@@ -8621,6 +8622,7 @@ else if (SofiSkinSelection != 3)
 					static int win3xInformationShortcutSelected = -1;
 					static bool win3xInformationDetailsOpen = false;
 					static bool win3xAboutReadmeOpen = false;
+					static bool win3xSolitaireOpen = false;
 					// MAIN, GAMES and INFO are the first instances of the reusable SOFI Win3x window system.
 					for (int group = 0; group < 3; ++group)
 					{
@@ -9208,12 +9210,13 @@ else if (SofiSkinSelection != 3)
 								// Two classic Program Manager shortcuts, scoped to Win3x INFORMATION only.
 								ImDrawList* infoGroupDraw = ImGui::GetWindowDrawList();
 								const ImU32 selectionBlue = IM_COL32(0,0,128,255);
-								const char* informationLabels[2] = {
+								const char* informationLabels[3] = {
 									"Info",
-									SofiIsEnglish() ? "About" : "Acerca de"
+									SofiIsEnglish() ? "About" : "Acerca de",
+									SofiIsEnglish() ? "Solitaire" : "Solitario"
 								};
 								bool informationShortcutClicked = false;
-								for (int shortcut = 0; shortcut < 2; ++shortcut)
+								for (int shortcut = 0; shortcut < 3; ++shortcut)
 								{
 									const ImVec2 iconPos(wp.x + 22.0f + shortcut * 112.0f, wp.y + 58.0f);
 									ImGui::SetCursorScreenPos(iconPos);
@@ -9231,7 +9234,8 @@ else if (SofiSkinSelection != 3)
 									{
 										SofiPlaySystemSound("ENTER");
 										if (shortcut == 0) win3xInformationDetailsOpen = true;
-										else win3xAboutReadmeOpen = true;
+										else if (shortcut == 1) win3xAboutReadmeOpen = true;
+										else win3xSolitaireOpen = true;
 									}
 									else if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 										SofiPlaySystemSound("SELECT");
@@ -9245,13 +9249,21 @@ else if (SofiSkinSelection != 3)
 										infoGroupDraw->AddRectFilled(ImVec2(iconMin.x+5.0f,iconMin.y+5.0f), ImVec2(iconMax.x-5.0f,iconMax.y-5.0f), IM_COL32(0,0,128,255));
 										SofiWin3xDrawRoleText(infoGroupDraw, SOFI_WIN3X_FONT_ICON, ImVec2(iconMin.x+16.0f,iconMin.y+7.0f), IM_COL32(255,255,255,255), "i");
 									}
-									else
+									else if (shortcut == 1)
 									{
 										infoGroupDraw->AddRectFilled(ImVec2(iconMin.x+7.0f,iconMin.y+5.0f), ImVec2(iconMax.x-7.0f,iconMax.y-5.0f), IM_COL32(255,255,255,255));
 										infoGroupDraw->AddRectFilled(ImVec2(iconMin.x+7.0f,iconMin.y+5.0f), ImVec2(iconMax.x-7.0f,iconMin.y+12.0f), IM_COL32(0,0,128,255));
 										infoGroupDraw->AddLine(ImVec2(iconMin.x+12.0f,iconMin.y+19.0f), ImVec2(iconMax.x-12.0f,iconMin.y+19.0f), IM_COL32(64,64,64,255));
 										infoGroupDraw->AddLine(ImVec2(iconMin.x+12.0f,iconMin.y+26.0f), ImVec2(iconMax.x-12.0f,iconMin.y+26.0f), IM_COL32(64,64,64,255));
 										infoGroupDraw->AddLine(ImVec2(iconMin.x+12.0f,iconMin.y+33.0f), ImVec2(iconMax.x-12.0f,iconMin.y+33.0f), IM_COL32(64,64,64,255));
+									}
+									else
+									{
+										infoGroupDraw->AddRectFilled(ImVec2(iconMin.x+8.0f,iconMin.y+8.0f),ImVec2(iconMin.x+26.0f,iconMin.y+34.0f),IM_COL32(255,255,255,255));
+										infoGroupDraw->AddRect(ImVec2(iconMin.x+8.0f,iconMin.y+8.0f),ImVec2(iconMin.x+26.0f,iconMin.y+34.0f),IM_COL32(0,0,0,255));
+										infoGroupDraw->AddRectFilled(ImVec2(iconMin.x+17.0f,iconMin.y+5.0f),ImVec2(iconMin.x+34.0f,iconMin.y+31.0f),IM_COL32(255,255,255,255));
+										infoGroupDraw->AddRect(ImVec2(iconMin.x+17.0f,iconMin.y+5.0f),ImVec2(iconMin.x+34.0f,iconMin.y+31.0f),IM_COL32(0,0,0,255));
+										SofiWin3xDrawRoleText(infoGroupDraw,SOFI_WIN3X_FONT_ICON,ImVec2(iconMin.x+20.0f,iconMin.y+8.0f),IM_COL32(180,0,0,255),"A");
 									}
 									const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, informationLabels[shortcut]);
 									const ImVec2 labelPos(iconPos.x + (76.0f-labelSize.x)*0.5f, iconPos.y + 57.0f);
@@ -9411,6 +9423,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::PopStyleColor(2);
 						ImGui::PopStyleVar(3);
 					}
+					if (win3xSolitaireOpen)
+						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish());
 				}
 			}
 

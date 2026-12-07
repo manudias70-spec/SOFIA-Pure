@@ -1,0 +1,48 @@
+#pragma once
+#include "imgui.h"
+#include <vector>
+#include <algorithm>
+#include <cstdlib>
+#include <ctime>
+#include <string>
+#include <cstdio>
+namespace SofiSolitaire {
+struct Card { int suit,rank; bool faceUp; };
+struct State { std::vector<Card> stock,waste; std::vector<Card> tableau[7],foundation[4]; int moves; bool won; };
+static const char* SuitGlyph(int s){static const char* a[4]={"\xE2\x99\xA0","\xE2\x99\xA5","\xE2\x99\xA6","\xE2\x99\xA3"};return a[s&3];}
+static bool Red(const Card& c){return c.suit==1||c.suit==2;}
+static std::string RankText(int r){if(r==1)return "A";if(r==11)return "J";if(r==12)return "Q";if(r==13)return "K";return std::to_string(r);}
+static void NewGame(State& s){s=State();std::vector<Card>d;for(int u=0;u<4;++u)for(int r=1;r<=13;++r){Card c={u,r,false};d.push_back(c);}for(int i=51;i>0;--i){int j=std::rand()%(i+1);std::swap(d[i],d[j]);}int n=0;for(int col=0;col<7;++col)for(int row=0;row<=col;++row){Card c=d[n++];c.faceUp=row==col;s.tableau[col].push_back(c);}while(n<52)s.stock.push_back(d[n++]);s.moves=0;s.won=false;}
+static bool ValidTableau(const Card& c,const std::vector<Card>& p){if(p.empty())return c.rank==13;const Card&t=p.back();return t.faceUp&&Red(t)!=Red(c)&&t.rank==c.rank+1;}
+static bool ValidFoundation(const Card& c,const std::vector<Card>& p){return p.empty()?c.rank==1:(p.back().suit==c.suit&&p.back().rank+1==c.rank);}
+static void CheckWin(State&s){int n=0;for(int i=0;i<4;++i)n+=(int)s.foundation[i].size();s.won=n==52;}
+inline void Render(bool* open,bool english){
+ static State game;static bool initialized=false;static std::vector<State>undo;static double started=0;static bool timerRunning=false;
+ if(!initialized){std::srand((unsigned int)std::time(NULL));NewGame(game);initialized=true;}
+ const char*title=english?"SOFI SOLITAIRE":"SOFI SOLITARIO";
+ ImGui::SetNextWindowSize(ImVec2(760,560),ImGuiCond_FirstUseEver);ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x*.5f-380,ImGui::GetIO().DisplaySize.y*.5f-280),ImGuiCond_FirstUseEver);
+ ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0,0));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+ if(ImGui::Begin("##SofiSolitaireWindow",open,ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoTitleBar)){
+  ImDrawList*dl=ImGui::GetWindowDrawList();ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();dl->AddRectFilled(p,ImVec2(p.x+z.x,p.y+30),IM_COL32(0,0,128,255));dl->AddText(ImVec2(p.x+9,p.y+8),IM_COL32(255,255,255,255),title);
+  ImGui::SetCursorScreenPos(ImVec2(p.x+z.x-27,p.y+3));if(ImGui::Button("X##SolClose",ImVec2(22,22)))*open=false;
+  ImGui::SetCursorScreenPos(ImVec2(p.x+12,p.y+39));if(ImGui::Button(english?"New game":"Nueva partida",ImVec2(104,25))){undo.clear();NewGame(game);started=ImGui::GetTime();timerRunning=true;}
+  ImGui::SameLine();if(ImGui::Button(english?"Undo":"Deshacer",ImVec2(88,25))&&!undo.empty()){game=undo.back();undo.pop_back();}
+  ImGui::SameLine(0,22);int secs=timerRunning?(int)(ImGui::GetTime()-started):0;char status[96];std::snprintf(status,sizeof(status),english?"Moves: %d    Time: %02d:%02d":"Movimientos: %d    Tiempo: %02d:%02d",game.moves,secs/60,secs%60);ImGui::TextUnformatted(status);
+  const float top=p.y+82, cw=72,ch=94;const ImU32 green=IM_COL32(0,105,48,255),white=IM_COL32(255,255,255,255),black=IM_COL32(20,20,20,255),red=IM_COL32(190,0,0,255),edge=IM_COL32(20,55,30,255);
+  dl->AddRectFilled(ImVec2(p.x+8,top-7),ImVec2(p.x+z.x-8,p.y+z.y-10),green);
+  auto cardDraw=[&](ImVec2 at,const Card*c,bool back){ImVec2 mx(at.x+cw,at.y+ch);dl->AddRectFilled(at,mx,back?IM_COL32(0,0,128,255):white,4);dl->AddRect(at,mx,edge,4,0,1);if(back){dl->AddRect(ImVec2(at.x+5,at.y+5),ImVec2(mx.x-5,mx.y-5),white);dl->AddRect(ImVec2(at.x+9,at.y+9),ImVec2(mx.x-9,mx.y-9),IM_COL32(160,190,230,255));}else if(c){ImU32 col=Red(*c)?red:black;std::string t=RankText(c->rank)+SuitGlyph(c->suit);dl->AddText(ImVec2(at.x+6,at.y+5),col,t.c_str());dl->AddText(ImVec2(mx.x-22,mx.y-23),col,SuitGlyph(c->suit));}};
+  auto save=[&](){undo.push_back(game);if(undo.size()>200)undo.erase(undo.begin());if(!timerRunning){started=ImGui::GetTime();timerRunning=true;}};
+  auto drop=[&](int type,std::vector<Card>&dest){if(!ImGui::BeginDragDropTarget())return;const ImGuiPayload*pl=ImGui::AcceptDragDropPayload("SOFI_SOLITAIRE_CARD");if(pl&&pl->DataSize==(int)(sizeof(int)*3)){const int*d=(const int*)pl->Data;int st=d[0],si=d[1],ci=d[2];std::vector<Card>*src=NULL;if(st==0&&si==0)src=&game.waste;else if(st==1&&si>=0&&si<7)src=&game.tableau[si];if(src&&ci>=0&&ci<(int)src->size()){Card moving=(*src)[ci];bool valid=type==1?ValidTableau(moving,dest):(ci==(int)src->size()-1&&ValidFoundation(moving,dest));if(valid&&src!=&dest){save();for(int n=ci;n<(int)src->size();++n)dest.push_back((*src)[n]);src->erase(src->begin()+ci,src->end());if(st==1&&!src->empty()&&!src->back().faceUp)src->back().faceUp=true;++game.moves;CheckWin(game);}}}ImGui::EndDragDropTarget();};
+  ImVec2 stock(p.x+20,top),waste(p.x+108,top);ImGui::SetCursorScreenPos(stock);ImGui::InvisibleButton("##SolStock",ImVec2(cw,ch));
+  if(ImGui::IsItemClicked()&&(!game.stock.empty()||!game.waste.empty())){save();if(!game.stock.empty()){Card c=game.stock.back();game.stock.pop_back();c.faceUp=true;game.waste.push_back(c);}else{while(!game.waste.empty()){Card c=game.waste.back();game.waste.pop_back();c.faceUp=false;game.stock.push_back(c);}}++game.moves;}
+  if(!game.stock.empty())cardDraw(stock,NULL,true);else dl->AddRect(stock,ImVec2(stock.x+cw,stock.y+ch),IM_COL32(220,235,220,255),4);
+  ImGui::SetCursorScreenPos(waste);ImGui::InvisibleButton("##SolWaste",ImVec2(cw,ch));if(!game.waste.empty()){cardDraw(waste,&game.waste.back(),false);if(ImGui::BeginDragDropSource()){int pl[3]={0,0,(int)game.waste.size()-1};ImGui::SetDragDropPayload("SOFI_SOLITAIRE_CARD",pl,sizeof(pl));cardDraw(ImGui::GetCursorScreenPos(),&game.waste.back(),false);ImGui::EndDragDropSource();}}
+  for(int f=0;f<4;++f){ImVec2 at(p.x+330+f*(cw+10),top);ImGui::SetCursorScreenPos(at);ImGui::InvisibleButton((std::string("##SolFoundation")+std::to_string(f)).c_str(),ImVec2(cw,ch));if(!game.foundation[f].empty())cardDraw(at,&game.foundation[f].back(),false);else dl->AddRect(at,ImVec2(at.x+cw,at.y+ch),IM_COL32(205,225,205,255),4);drop(2,game.foundation[f]);}
+  for(int col=0;col<7;++col){float x=p.x+20+col*(cw+20),y=top+116;ImVec2 at(x,y);ImGui::SetCursorScreenPos(at);ImGui::InvisibleButton((std::string("##SolTableauTarget")+std::to_string(col)).c_str(),ImVec2(cw,ch));drop(1,game.tableau[col]);if(game.tableau[col].empty())dl->AddRect(at,ImVec2(x+cw,y+ch),IM_COL32(205,225,205,255),4);
+   for(size_t k=0;k<game.tableau[col].size();++k){Card&c=game.tableau[col][k];ImVec2 pos(x,y);cardDraw(pos,&c,!c.faceUp);ImGui::SetCursorScreenPos(pos);ImGui::PushID(col*100+(int)k);ImGui::InvisibleButton("##SolTableauCard",ImVec2(cw,c.faceUp&&k+1<game.tableau[col].size()?25:ch));drop(1,game.tableau[col]);if(c.faceUp&&ImGui::BeginDragDropSource()){int pl[3]={1,col,(int)k};ImGui::SetDragDropPayload("SOFI_SOLITAIRE_CARD",pl,sizeof(pl));cardDraw(ImGui::GetCursorScreenPos(),&c,false);ImGui::EndDragDropSource();}ImGui::PopID();y+=c.faceUp?25:16;}
+  }
+  if(game.won){ImGui::SetCursorScreenPos(ImVec2(p.x+z.x*.5f-95,p.y+z.y-43));ImGui::TextColored(ImVec4(1,1,.7f,1),english?"YOU WIN!":"¡GANASTE!");}
+ }
+ ImGui::End();ImGui::PopStyleColor();ImGui::PopStyleVar(3);
+}
+}
