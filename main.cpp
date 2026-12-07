@@ -8806,7 +8806,7 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								const char* mainIconNames[11] = {SofiIsEnglish() ? "CONTROL PANEL" : "PANEL DE CONTROL","AUDIO","VIDEO",SofiIsEnglish() ? "INPUT" : "ENTRADA","OSD","MS-DOS\nCOMMANDER","FUENTES",SofiIsEnglish() ? "THEME" : "TEMA","FONDOS","ICONOS",SofiIsEnglish() ? "SYSTEM SOUNDS" : "SONIDOS"};
+								const char* mainIconNames[11] = {SofiIsEnglish() ? "CONTROL\nPANEL" : "PANEL DE\nCONTROL","AUDIO","VIDEO",SofiIsEnglish() ? "INPUT" : "ENTRADA","OSD","MS-DOS\nCOMMANDER","FUENTES",SofiIsEnglish() ? "THEME" : "TEMA","FONDOS","ICONOS",SofiIsEnglish() ? "SYSTEM SOUNDS" : "SONIDOS"};
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
 								const int mainIconDisplayOrder[11] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10};
