@@ -561,7 +561,7 @@ static bool SofiWin3xExitSoundPlayed = false;
 static bool SofiWin3xSoundSelectorOpen = false;
 static bool SofiWin3xSoundSelectorRequested = false;
 static const char* SofiWin3xSoundIds[] = { "select", "enter", "confirm", "error", "notification" };
-static const char* SofiWin3xSoundLabels[] = { "Selección", "Aceptar / Enter", "Confirmación", "Error", "Notificación" };
+static const char* SofiWin3xSoundLabels[] = { "Selección", "Aceptar / Enter", "Inicio", "Error", "Salir de Windows" };
 static std::string SofiWin3xSoundPaths[5];
 static std::vector<std::string> SofiWin3xAvailableSounds;
 static std::string SofiWin3xSoundDirectory;
@@ -6600,6 +6600,8 @@ static struct sDOSBoxPure : public ZL_Application
 		ZL_Audio::Init(AudioLatency * 44100 / 1000);
 		// Initialize Win3x system sounds only after the application audio subsystem is ready.
 		SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
+		// CONFIRM is reserved exclusively for the SOFI startup event.
+		if (SofiSkinSelection == 3) SofiPlaySystemSound("confirm");
 	}
 
 	virtual void AfterFrame()
@@ -7110,7 +7112,7 @@ const bool osdSelected = SofiOSDPanelOpen;
 						if (!SofiConfigFilePath.empty() && remove(SofiConfigFilePath.c_str()) == 0)
 						{
 							SofiConfigResetDialog = 3;
-							if (SofiSkinSelection == 3) SofiPlaySystemSound("confirm");
+							// "confirm" is reserved exclusively for the SOFI startup sound.
 						}
 						else
 						{
