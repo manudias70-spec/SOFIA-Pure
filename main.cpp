@@ -8365,7 +8365,16 @@ else if (SofiSkinSelection != 3)
 								if (group == 1) SofiWin3xGamesVideoActive = SofiWin3xChibiVideo.PlayAction(L"11_program_manager_juegos.mp4");
 								SofiWin3xGroupMinimized[group] = false;
 								SofiWin3xGroupApplyPosition[group] = true;
-								if (minimizeOnUse) minimized = true;
+								if (minimizeOnUse)
+								{
+									ImGuiWindow* pmWindow = ImGui::FindWindowByName("##Win3xProgramManager");
+									pmAnimationMode = 2;
+									pmAnimationTime = 0.0f;
+									pmAnimationStartPos = pmWindow ? pmWindow->Pos : windowPos;
+									pmAnimationStartSize = pmWindow ? pmWindow->Size : restoredSize;
+									pmAnimationTargetPos = ImVec2(12.0f,display.y-40.0f);
+									pmAnimationTargetSize = ImVec2(245.0f,30.0f);
+								}
 							}
 							const ImU32 iconGray = IM_COL32(192,192,192,255), iconDark = IM_COL32(64,64,64,255);
 							const ImVec2 a(iconPos.x + 5.0f, iconPos.y + 1.0f), b(iconPos.x + 49.0f, iconPos.y + 35.0f);
