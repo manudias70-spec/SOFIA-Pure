@@ -210,7 +210,7 @@ static void SofiWin3xMarkMainIconLaunch(const ImVec2& pos)
 	SofiWin3xMainLaunchPos = pos;
 	SofiWin3xMainLaunchPending = true;
 }
-static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpen, bool videoOpen, bool inputOpen, bool osdOpen, bool commanderOpen, bool fontsOpen, bool themeOpen, bool iconsOpen, bool soundSelectorOpen)
+static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpen, bool videoOpen, bool inputOpen, bool osdOpen, bool commanderOpen, bool fontsOpen, bool themeOpen, bool iconsOpen, bool soundSelectorOpen, bool backgroundsOpen)
 {
 	struct ChildWindowTransition
 	{
@@ -245,7 +245,8 @@ static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpe
 		{ "##Win3xFontsPanel", "FUENTES", fontsOpen },
 		{ "##Win3xThemePanel", "TEMA", themeOpen },
 		{ "##Win3xIconsPanel", "ICONOS", iconsOpen },
-		{ "##Win3xSoundSelector", "SONIDOS DEL SISTEMA", soundSelectorOpen }
+		{ "##Win3xSoundSelector", "SONIDOS DEL SISTEMA", soundSelectorOpen },
+		{ "##Win3xBackgroundsPanel", "FONDOS", backgroundsOpen }
 	};
 	const float duration = 0.24f;
 	const float dt = ImGui::GetIO().DeltaTime;
@@ -393,6 +394,7 @@ static bool SofiWin3xProgramInfoVideoActive = false;
 static bool SofiWin3xGamesVideoActive = false;
 static bool SofiWin3xIconsVideoActive = false;
 static bool SofiWin3xIconsPanelOpen = false;
+static bool SofiWin3xBackgroundsPanelOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin);
 
@@ -942,22 +944,35 @@ static void SofiToggleCorePanel()
 		SofiWin3xControlPanelVideoActive = false;
 	}
 }
-static int SofiBackgroundSelection = 0; // Active skin background: 0 = Neon Blue, 1 = Retro 90s, 2 = Custom image
+static int SofiBackgroundSelection = 0; // Legacy: 0 = Neon Blue, 1 = Retro 90s, 2 = Custom; Win3x: 3 = Sofi Chibi, 4 = Modern, 5 = Classic
 static std::string SofiCustomBackgroundPath;
 static std::map<std::string, unsigned int> SofiNeonBackgroundTextures;
 static std::map<std::string, unsigned int> SofiNoneBackgroundTextures;
+static std::map<std::string, unsigned int> SofiWin3xBackgroundTextures;
 
 static std::map<std::string, unsigned int>& SofiGetBackgroundTextureCache(int skin)
 {
-	return (skin == 1) ? SofiNoneBackgroundTextures : SofiNeonBackgroundTextures;
+	if (skin == 1) return SofiNoneBackgroundTextures;
+	if (skin == 3) return SofiWin3xBackgroundTextures;
+	return SofiNeonBackgroundTextures;
 }
 
 static void SofiSaveBackgroundForSkin(int skin)
 {
 	const std::string backgroundKey = "space_background_skin_" + std::to_string(skin);
 	const std::string customKey = "space_background_custom_skin_" + std::to_string(skin);
-	const char* backgroundValue = SofiBackgroundSelection == 1 ? "retro_90s" :
-		(SofiBackgroundSelection == 2 ? "custom" : "neon_blue");
+	const char* backgroundValue = "neon_blue";
+	if (skin == 3)
+	{
+		backgroundValue = SofiBackgroundSelection == 3 ? "sofi_chibi" :
+			(SofiBackgroundSelection == 4 ? "win3x_modern" :
+			(SofiBackgroundSelection == 5 ? "win3x_classic" : "custom"));
+	}
+	else
+	{
+		backgroundValue = SofiBackgroundSelection == 1 ? "retro_90s" :
+			(SofiBackgroundSelection == 2 ? "custom" : "neon_blue");
+	}
 	ZL_Application::SettingsSet(backgroundKey.c_str(), backgroundValue);
 	ZL_Application::SettingsSet(customKey.c_str(), SofiCustomBackgroundPath.c_str());
 }
@@ -973,14 +988,23 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 		savedBackground = ZL_Application::SettingsGet("space_background");
 		savedCustomPath = ZL_Application::SettingsGet("space_background_custom");
 	}
-	SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "retro_90s") ? 1 :
-		(!strcmp(savedBackground.c_str(), "custom") ? 2 : 0);
-	SofiCustomBackgroundPath.assign(savedCustomPath.c_str());
-	if (!savedBackground.c_str()[0] && !allowLegacyFallback)
+	if (skin == 3)
 	{
-		SofiBackgroundSelection = 0;
-		SofiCustomBackgroundPath.clear();
+		SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "sofi_chibi") ? 3 :
+			(!strcmp(savedBackground.c_str(), "win3x_modern") ? 4 :
+			(!strcmp(savedBackground.c_str(), "win3x_classic") ? 5 :
+			(!strcmp(savedBackground.c_str(), "custom") ? 2 : 5)));
 	}
+	else
+	{
+		SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "retro_90s") ? 1 :
+			(!strcmp(savedBackground.c_str(), "custom") ? 2 : 0);
+		if (!savedBackground.c_str()[0] && !allowLegacyFallback)
+			SofiBackgroundSelection = 0;
+	}
+	SofiCustomBackgroundPath.assign(savedCustomPath.c_str());
+	if (!savedBackground.c_str()[0] && !allowLegacyFallback && skin != 3)
+		SofiCustomBackgroundPath.clear();
 	SofiSaveBackgroundForSkin(skin);
 }
 
@@ -1612,6 +1636,7 @@ static void SofiCloseSkinWindows()
 {
 	if (SofiSkinSelection == 3) SofiWin3xSaveSession();
 	SofiWin3xIconsPanelOpen = false;
+	SofiWin3xBackgroundsPanelOpen = false;
 	// Close every skin-owned window without changing saved window geometry or emulator settings.
 	SofiWin3xThemePanelOpen = false;
 	SofiVideoPanelOpen = false;
@@ -5505,6 +5530,49 @@ static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int s
 	return 0;
 #endif
 }
+static unsigned int SofiLoadWin3xPresetBackgroundTexture(int selection)
+{
+	const char* fileName = selection == 3 ? "SOFI_Win3x_Sofi_Chibi_1080p.jpg" :
+		(selection == 4 ? "SOFI_Win3x_Modern_1080p.jpg" :
+		(selection == 5 ? "SOFI_Win3x_Classic_1080p.jpg" : NULL));
+	if (!fileName) return 0;
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	wchar_t exe[MAX_PATH] = {};
+	DWORD n = GetModuleFileNameW(NULL, exe, MAX_PATH);
+	if (n && n < MAX_PATH)
+	{
+		std::wstring fullPath(exe, n);
+		const size_t slash = fullPath.find_last_of(L"\\/");
+		if (slash != std::wstring::npos)
+		{
+			fullPath.resize(slash + 1);
+			fullPath.append(L"SOFI Space\\backgrounds\\");
+			const int wideLength = MultiByteToWideChar(CP_UTF8, 0, fileName, -1, NULL, 0);
+			if (wideLength > 1)
+			{
+				std::vector<wchar_t> wideName((size_t)wideLength);
+				if (MultiByteToWideChar(CP_UTF8, 0, fileName, -1, wideName.data(), wideLength))
+				{
+					fullPath.append(wideName.data());
+					const int utf8Length = WideCharToMultiByte(CP_UTF8, 0, fullPath.c_str(), -1, NULL, 0, NULL, NULL);
+					if (utf8Length > 1)
+					{
+						std::vector<char> utf8Path((size_t)utf8Length);
+						if (WideCharToMultiByte(CP_UTF8, 0, fullPath.c_str(), -1, utf8Path.data(), utf8Length, NULL, NULL))
+						{
+							const unsigned int texture = SofiLoadBackgroundFileTexture(std::string(utf8Path.data()), 3);
+							if (texture) return texture;
+						}
+					}
+				}
+			}
+		}
+	}
+#endif
+	const std::string relativePath = std::string("SOFI Space/backgrounds/") + fileName;
+	return SofiLoadBackgroundFileTexture(relativePath, 3);
+}
+
 static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
@@ -6848,7 +6916,8 @@ static struct sDOSBoxPure : public ZL_Application
 				{
 					// Win3x keeps its classic tiled desktop unless a custom image was selected.
 					unsigned int customTexture = (SofiBackgroundSelection == 2)
-						? SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath, SofiSkinSelection) : 0;
+						? SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath, SofiSkinSelection)
+						: SofiLoadWin3xPresetBackgroundTexture(SofiBackgroundSelection);
 					if (customTexture)
 					{
 						bg->AddImage((ImTextureID)(intptr_t)customTexture, ImVec2(0.0f, 0.0f), ImVec2(w, h));
@@ -8756,7 +8825,7 @@ else if (SofiSkinSelection != 3)
 									if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										SofiPlaySystemSound("enter");
-										if (icon != 8) SofiWin3xMarkMainIconLaunch(ImVec2(iconPos.x + 16.0f, iconPos.y + 8.0f));
+										SofiWin3xMarkMainIconLaunch(ImVec2(iconPos.x + 16.0f, iconPos.y + 8.0f));
 										switch (icon)
 										{
 											case 0: SofiToggleCorePanel(); break;
@@ -8783,7 +8852,7 @@ else if (SofiSkinSelection != 3)
 												SofiWin3xThemePanelOpen = true;
 												SofiWin3xThemeVideoActive = SofiWin3xChibiVideo.PlayAction(L"01_temas.mp4");
 												break;
-											case 8: SofiSelectCustomBackground(); break;
+											case 8: SofiWin3xBackgroundsPanelOpen = true; break;
 											case 9:
 												SofiWin3xIconsPanelOpen = true;
 												SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
@@ -11083,6 +11152,92 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(3);
 			}
 
+
+			if (SofiSkinSelection == 3 && SofiWin3xBackgroundsPanelOpen)
+			{
+				ImGui::SetNextWindowPos(ImVec2(280.0f, 190.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowSize(ImVec2(560.0f, 310.0f), ImGuiCond_FirstUseEver);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192, 192, 192, 255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64, 64, 64, 255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224, 224, 224, 255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192, 192, 192, 255));
+				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
+				if (ImGui::Begin("##Win3xBackgroundsPanel", &SofiWin3xBackgroundsPanelOpen,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
+				{
+					const ImVec2 wp = ImGui::GetWindowPos();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWin3xDrawWindowChrome("FONDOS", "BACKGROUNDS", false, minimizeRequested, maximizeRequested, closeRequested);
+					if (closeRequested) SofiWin3xBackgroundsPanelOpen = false;
+
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 58.0f));
+					ImGui::TextUnformatted(SofiText("SELECCIONAR FONDO", "SELECT BACKGROUND"));
+
+					const int backgroundIds[3] = { 3, 4, 5 };
+					const char* backgroundLabels[3] = {
+						SofiText("SOFI CHIBI", "SOFI CHIBI"),
+						SofiText("WIN3X MODERNO", "WIN3X MODERN"),
+						SofiText("WIN3X CLÁSICO", "WIN3X CLASSIC")
+					};
+					const char* backgroundImageIds[3] = {
+						"##Win3xBackgroundChibi",
+						"##Win3xBackgroundModern",
+						"##Win3xBackgroundClassic"
+					};
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 22.0f, wp.y + 94.0f));
+					for (int i = 0; i < 3; ++i)
+					{
+						ImGui::BeginGroup();
+						const unsigned int texture = SofiLoadWin3xPresetBackgroundTexture(backgroundIds[i]);
+						bool clicked = false;
+						if (texture)
+						{
+							clicked = ImGui::ImageButton(backgroundImageIds[i],
+								(ImTextureID)(intptr_t)texture, ImVec2(148.0f, 83.0f));
+							if (SofiBackgroundSelection == backgroundIds[i])
+							{
+								const ImVec2 imageMin = ImGui::GetItemRectMin();
+								const ImVec2 imageMax = ImGui::GetItemRectMax();
+								ImGui::GetWindowDrawList()->AddRect(imageMin, imageMax, IM_COL32(0, 0, 128, 255), 0.0f, 0, 3.0f);
+							}
+						}
+						else
+							clicked = ImGui::Button(backgroundLabels[i], ImVec2(148.0f, 83.0f));
+						if (clicked)
+						{
+							SofiBackgroundSelection = backgroundIds[i];
+							SofiSaveBackgroundForSkin(3);
+							SofiPlaySystemSound("ENTER");
+							DirtySettings();
+						}
+						ImGui::TextUnformatted(backgroundLabels[i]);
+						ImGui::EndGroup();
+						if (i < 2) ImGui::SameLine(0.0f, 16.0f);
+					}
+
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 232.0f));
+					if (SofiWin3xDrawBeveledButton("##Win3xBrowseBackground",
+						SofiText("BUSCAR IMAGEN...", "BROWSE IMAGE..."), ImVec2(188.0f, 27.0f)))
+					{
+						SofiSelectCustomBackground();
+						SofiPlaySystemSound("ENTER");
+					}
+					if (SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty())
+					{
+						ImGui::SameLine(0.0f, 12.0f);
+						ImGui::TextDisabled("%s", SofiCustomBackgroundPath.c_str());
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(7);
+				ImGui::PopStyleVar(3);
+			}
+
 			if (SofiSkinSelection == 3 && SofiWin3xThemePanelOpen)
 			{
 				ImGui::SetNextWindowPos(ImVec2(250.0f, 170.0f), ImGuiCond_FirstUseEver);
@@ -11499,7 +11654,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			else if (SofiWin3xChibiVideo.IsActive())
 				SofiWin3xChibiVideo.Stop();
 			SofiDrawWin3xSystemVolumeControl();
-			SofiWin3xDrawMainChildWindowTransitions(SofiCorePanelOpen, SofiAudioPanelOpen, SofiVideoPanelOpen, SofiInputPanelOpen, SofiOSDPanelOpen, SofiCommanderOpen && !SofiCommanderMinimized, SofiWin3xFontsPanelOpen, SofiWin3xThemePanelOpen, SofiWin3xIconsPanelOpen, SofiWin3xSoundSelectorOpen);
+			SofiWin3xDrawMainChildWindowTransitions(SofiCorePanelOpen, SofiAudioPanelOpen, SofiVideoPanelOpen, SofiInputPanelOpen, SofiOSDPanelOpen, SofiCommanderOpen && !SofiCommanderMinimized, SofiWin3xFontsPanelOpen, SofiWin3xThemePanelOpen, SofiWin3xIconsPanelOpen, SofiWin3xSoundSelectorOpen, SofiWin3xBackgroundsPanelOpen);
 			if (win3xFrameFont) ImGui::PopFont();
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
