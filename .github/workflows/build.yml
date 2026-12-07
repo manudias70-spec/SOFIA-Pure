@@ -175,6 +175,13 @@ jobs:
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=x64
     - run: |
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
+        $audioDestination = "main/dist/audio/win3x"
+        New-Item -ItemType Directory -Force -Path $audioDestination | Out-Null
+        foreach ($soundFile in @("SELECT.WAV", "ENTER.WAV")) {
+          $soundSource = Join-Path "main" $soundFile
+          if (-not (Test-Path -LiteralPath $soundSource -PathType Leaf)) { throw "Missing required system sound: $soundSource" }
+          Copy-Item -LiteralPath $soundSource -Destination (Join-Path $audioDestination $soundFile) -Force
+        }
         $liveZip = "main/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip"
         $liveVideoDestination = "main/Video/SOFI_STATION_LIVE_VIDEOS"
         if (-not (Test-Path -LiteralPath $liveZip)) { throw "Missing SOFI CHIBI live video archive: $liveZip" }
@@ -355,6 +362,13 @@ jobs:
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=Win32
     - run: |
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
+        $audioDestination = "main/dist/audio/win3x"
+        New-Item -ItemType Directory -Force -Path $audioDestination | Out-Null
+        foreach ($soundFile in @("SELECT.WAV", "ENTER.WAV")) {
+          $soundSource = Join-Path "main" $soundFile
+          if (-not (Test-Path -LiteralPath $soundSource -PathType Leaf)) { throw "Missing required system sound: $soundSource" }
+          Copy-Item -LiteralPath $soundSource -Destination (Join-Path $audioDestination $soundFile) -Force
+        }
         $liveZip = "main/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip"
         $liveVideoDestination = "main/Video/SOFI_STATION_LIVE_VIDEOS"
         if (-not (Test-Path -LiteralPath $liveZip)) { throw "Missing SOFI CHIBI live video archive: $liveZip" }
