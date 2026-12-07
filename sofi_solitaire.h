@@ -43,11 +43,11 @@ static void DrawClassicBack(ImDrawList* dl, ImVec2 a, ImVec2 b, float s)
     for(int y=-3;y<=3;++y) for(int x=-2;x<=2;++x) {
         ImVec2 c(cx+x*8*s,cy+y*8*s);
         if(c.x>a.x+12*s&&c.x<b.x-12*s&&c.y>a.y+12*s&&c.y<b.y-12*s) {
-            dl->AddQuadFilled(ImVec2(c.x,c.y-2.2f*s),ImVec2(c.x+2.2f*s,c.y),ImVec2(c.x,c.y+2.2f*s),ImVec2(c.x-2.2f*s),mid);
+            dl->AddQuadFilled(ImVec2(c.x,c.y-2.2f*s),ImVec2(c.x+2.2f*s,c.y),ImVec2(c.x,c.y+2.2f*s),ImVec2(c.x-2.2f*s,c.y),mid);
         }
     }
-    dl->AddQuadFilled(ImVec2(cx,cy-8*s),ImVec2(cx+8*s,cy),ImVec2(cx,cy+8*s),ImVec2(cx-8*s),light);
-    dl->AddQuadFilled(ImVec2(cx,cy-5*s),ImVec2(cx+5*s,cy),ImVec2(cx,cy+5*s),ImVec2(cx-5*s),blue);
+    dl->AddQuadFilled(ImVec2(cx,cy-8*s),ImVec2(cx+8*s,cy),ImVec2(cx,cy+8*s),ImVec2(cx-8*s,cy),light);
+    dl->AddQuadFilled(ImVec2(cx,cy-5*s),ImVec2(cx+5*s,cy),ImVec2(cx,cy+5*s),ImVec2(cx-5*s,cy),blue);
 }
 static void DrawClassicPips(ImDrawList* dl, ImVec2 a, ImVec2 b, int rank, int suit, ImU32 color, float s)
 {
@@ -177,7 +177,7 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,const unsig
    DrawSuit(dl,ImVec2(at.x+20*scale,at.y+10*scale),c->suit,col,3.2f*scale);
    dl->AddText(ImGui::GetFont(),ImGui::GetFontSize()*scale,ImVec2(mx.x-13*scale,mx.y-17*scale),col,t.c_str());
    DrawSuit(dl,ImVec2(mx.x-9*scale,mx.y-7*scale),c->suit,col,3.2f*scale);
-  }
+  };
   auto save=[&](){undo.push_back(game);if(undo.size()>200)undo.erase(undo.begin());if(!timerRunning){started=ImGui::GetTime();timerRunning=true;}};
   auto drop=[&](int type,std::vector<Card>&dest){if(!ImGui::BeginDragDropTarget())return;const ImGuiPayload*pl=ImGui::AcceptDragDropPayload("SOFI_SOLITAIRE_CARD");if(pl&&pl->DataSize==(int)(sizeof(int)*3)){const int*d=(const int*)pl->Data;int st=d[0],si=d[1],ci=d[2];std::vector<Card>*src=NULL;if(st==0&&si==0)src=&game.waste;else if(st==1&&si>=0&&si<7)src=&game.tableau[si];if(src&&ci>=0&&ci<(int)src->size()){Card moving=(*src)[ci];bool valid=type==1?ValidTableau(moving,dest):(ci==(int)src->size()-1&&ValidFoundation(moving,dest));if(valid&&src!=&dest){save();for(int n=ci;n<(int)src->size();++n)dest.push_back((*src)[n]);src->erase(src->begin()+ci,src->end());if(st==1&&!src->empty()&&!src->back().faceUp)src->back().faceUp=true;++game.moves;CheckWin(game);}}}ImGui::EndDragDropTarget();};
   ImVec2 stock(X(20),top),waste(X(108),top);ImGui::SetCursorScreenPos(stock);ImGui::InvisibleButton("##SolStock",ImVec2(cw,ch));
