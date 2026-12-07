@@ -89,7 +89,7 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome){
     dl->AddLine(ImVec2(a.x+2,b.y-3),ImVec2(b.x-3,b.y-3),shadow);
     dl->AddLine(ImVec2(b.x-3,a.y+2),ImVec2(b.x-3,b.y-3),shadow);
    }
-   if(label&&label[0]){const float fs=ImGui::GetFontSize()*scale;const ImVec2 ts=ImGui::CalcTextSize(ImGui::GetFont(),fs,label);dl->AddText(ImGui::GetFont(),fs,ImVec2(a.x+(size.x-ts.x)*.5f+(pressed?1:0)*scale,a.y+(size.y-ts.y)*.5f+(pressed?1:0)*scale),enabled?black:winMid,label);}
+   if(label&&label[0]){const float fs=ImGui::GetFontSize()*scale;const ImVec2 ts=ImGui::GetFont()->CalcTextSizeA(fs,1000.0f,0.0f,label);dl->AddText(ImGui::GetFont(),fs,ImVec2(a.x+(size.x-ts.x)*.5f+(pressed?1:0)*scale,a.y+(size.y-ts.y)*.5f+(pressed?1:0)*scale),enabled?black:winMid,label);}
    return clicked;
   };
   if(drawClassicButton("##SolNewGame",english?"New game":"Nueva partida",ImVec2(X(12),Y(44)),ImVec2(148*scale,34*scale),true)){
