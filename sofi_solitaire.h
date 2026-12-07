@@ -169,7 +169,7 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,const unsig
       dl->AddImage((ImTextureID)(intptr_t)chibiTextures[portrait],ImVec2(at.x+2*scale,at.y+2*scale),ImVec2(mx.x-2*scale,mx.y-2*scale));
    } else if(!chibiSkin&&(c->rank==11||c->rank==12||c->rank==13)){
       DrawClassicCourt(dl,at,mx,c->rank,c->suit,col,scale);
-   } else if(!chibiSkin){
+   } else {
       DrawClassicPips(dl,at,mx,c->rank,c->suit,col,scale);
    }
    std::string t=RankText(c->rank);
