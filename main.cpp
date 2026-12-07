@@ -210,7 +210,7 @@ static void SofiWin3xMarkMainIconLaunch(const ImVec2& pos)
 	SofiWin3xMainLaunchPos = pos;
 	SofiWin3xMainLaunchPending = true;
 }
-static void SofiWin3xDrawMainChildWindowTransitions()
+static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpen, bool videoOpen, bool inputOpen, bool osdOpen, bool commanderOpen, bool fontsOpen, bool themeOpen, bool iconsOpen, bool soundSelectorOpen)
 {
 	struct ChildWindowTransition
 	{
@@ -236,16 +236,16 @@ static void SofiWin3xDrawMainChildWindowTransitions()
 
 	struct Entry { const char* id; const char* title; bool open; };
 	Entry entries[] = {
-		{ "##Win3xCorePanel", "PANEL DE CONTROL", SofiCorePanelOpen },
-		{ "##Win3xAudioPanel", "AUDIO", SofiAudioPanelOpen },
-		{ "##Win3xVideoPanel", "VIDEO", SofiVideoPanelOpen },
-		{ "##Win3xInputPanel", "ENTRADA", SofiInputPanelOpen },
-		{ "##Win3xOSDPanel", "OSD", SofiOSDPanelOpen },
-		{ "SOFI Commander", "MS-DOS COMMANDER", SofiCommanderOpen && !SofiCommanderMinimized },
-		{ "##Win3xFontsPanel", "FUENTES", SofiWin3xFontsPanelOpen },
-		{ "##Win3xThemePanel", "TEMA", SofiWin3xThemePanelOpen },
-		{ "##Win3xIconsPanel", "ICONOS", SofiWin3xIconsPanelOpen },
-		{ "##Win3xSoundSelector", "SONIDOS DEL SISTEMA", SofiWin3xSoundSelectorOpen }
+		{ "##Win3xCorePanel", "PANEL DE CONTROL", coreOpen },
+		{ "##Win3xAudioPanel", "AUDIO", audioOpen },
+		{ "##Win3xVideoPanel", "VIDEO", videoOpen },
+		{ "##Win3xInputPanel", "ENTRADA", inputOpen },
+		{ "##Win3xOSDPanel", "OSD", osdOpen },
+		{ "SOFI Commander", "MS-DOS COMMANDER", commanderOpen },
+		{ "##Win3xFontsPanel", "FUENTES", fontsOpen },
+		{ "##Win3xThemePanel", "TEMA", themeOpen },
+		{ "##Win3xIconsPanel", "ICONOS", iconsOpen },
+		{ "##Win3xSoundSelector", "SONIDOS DEL SISTEMA", soundSelectorOpen }
 	};
 	const float duration = 0.24f;
 	const float dt = ImGui::GetIO().DeltaTime;
@@ -11499,7 +11499,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			else if (SofiWin3xChibiVideo.IsActive())
 				SofiWin3xChibiVideo.Stop();
 			SofiDrawWin3xSystemVolumeControl();
-			SofiWin3xDrawMainChildWindowTransitions();
+			SofiWin3xDrawMainChildWindowTransitions(SofiCorePanelOpen, SofiAudioPanelOpen, SofiVideoPanelOpen, SofiInputPanelOpen, SofiOSDPanelOpen, SofiCommanderOpen && !SofiCommanderMinimized, SofiWin3xFontsPanelOpen, SofiWin3xThemePanelOpen, SofiWin3xIconsPanelOpen, SofiWin3xSoundSelectorOpen);
 			if (win3xFrameFont) ImGui::PopFont();
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
