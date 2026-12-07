@@ -184,6 +184,10 @@ jobs:
         if ($liveMp4Count -ne 21) { throw "Expected 21 SOFI CHIBI MP4 files, found $liveMp4Count" }
         Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
         Copy-Item -LiteralPath "main/Release-vs2026x64/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
+        $systemSoundDestination = "main/dist/audio/win3x"
+        New-Item -ItemType Directory -Force -Path $systemSoundDestination | Out-Null
+        Copy-Item -LiteralPath "main/SELECT.WAV" -Destination (Join-Path $systemSoundDestination "SELECT.WAV")
+        Copy-Item -LiteralPath "main/ENTER.WAV" -Destination (Join-Path $systemSoundDestination "ENTER.WAV")
         Copy-Item -LiteralPath "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Destination "main/dist/xaudio2_9redist.dll"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
@@ -364,6 +368,10 @@ jobs:
         if ($liveMp4Count -ne 21) { throw "Expected 21 SOFI CHIBI MP4 files, found $liveMp4Count" }
         Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
         Copy-Item -LiteralPath "main/Release-vs2026/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
+        $systemSoundDestination = "main/dist/audio/win3x"
+        New-Item -ItemType Directory -Force -Path $systemSoundDestination | Out-Null
+        Copy-Item -LiteralPath "main/SELECT.WAV" -Destination (Join-Path $systemSoundDestination "SELECT.WAV")
+        Copy-Item -LiteralPath "main/ENTER.WAV" -Destination (Join-Path $systemSoundDestination "ENTER.WAV")
         Copy-Item -LiteralPath "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Destination "main/dist/xaudio2_9redist.dll"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
