@@ -8128,7 +8128,8 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
 						ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(160,160,160,255));
 						ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
-						if(ImGui::BeginPopup("##Win3xSystemMenu"))
+						ImGui::SetNextWindowPos(ImVec2(sysMin.x,sysMax.y-SofiWin3xPopupSlideOffset("pm-system",ImGui::IsPopupOpen("##Win3xSystemMenu"))),ImGuiCond_Always);
+		if(ImGui::BeginPopup("##Win3xSystemMenu"))
 						{
 							if(ImGui::MenuItem(SofiIsEnglish() ? "Minimize" : "Minimizar"))
 							{
