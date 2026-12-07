@@ -1666,6 +1666,38 @@ static void SofiLoadSolitaireChibiTextures()
 	}
 }
 
+
+static unsigned int SofiSolitaireChibiBackgroundTexture = 0;
+static void SofiLoadSolitaireChibiBackgroundTexture()
+{
+	if (SofiSolitaireChibiBackgroundTexture) return;
+	int width = 0, height = 0, channels = 0;
+	unsigned char* pixels = stbi_load_from_memory(SofiSolitaireChibiBackgroundJpg, (int)SofiSolitaireChibiBackgroundJpgSize, &width, &height, &channels, 3);
+	if (!pixels || width <= 0 || height <= 0) { if (pixels) stbi_image_free(pixels); return; }
+	typedef void (APIENTRY *GenFn)(int, unsigned int*);
+	typedef void (APIENTRY *BindFn)(unsigned int, unsigned int);
+	typedef void (APIENTRY *ParamFn)(unsigned int, unsigned int, int);
+	typedef void (APIENTRY *ImageFn)(unsigned int, int, int, int, int, int, unsigned int, unsigned int, const void*);
+	typedef void (APIENTRY *PixelStoreFn)(unsigned int, int);
+	GenFn gen = (GenFn)SDL_GL_GetProcAddress("glGenTextures");
+	BindFn bind = (BindFn)SDL_GL_GetProcAddress("glBindTexture");
+	ParamFn param = (ParamFn)SDL_GL_GetProcAddress("glTexParameteri");
+	ImageFn image = (ImageFn)SDL_GL_GetProcAddress("glTexImage2D");
+	PixelStoreFn pixelStore = (PixelStoreFn)SDL_GL_GetProcAddress("glPixelStorei");
+	if (!gen || !bind || !param || !image || !pixelStore) { stbi_image_free(pixels); return; }
+	unsigned int texture = 0; gen(1, &texture);
+	if (texture) {
+		bind(0x0DE1, texture);
+		param(0x0DE1, 0x2801, 0x2601); param(0x0DE1, 0x2800, 0x2601);
+		param(0x0DE1, 0x2802, 0x812F); param(0x0DE1, 0x2803, 0x812F);
+		pixelStore(0x0CF5, 1);
+		image(0x0DE1, 0, 0x1907, width, height, 0, 0x1907, 0x1401, pixels);
+		pixelStore(0x0CF5, 4);
+		SofiSolitaireChibiBackgroundTexture = texture;
+	}
+	bind(0x0DE1, 0); stbi_image_free(pixels);
+}
+
 static bool SofiUIVisible = true;
 static bool sofiAudioPanelWasOpen = false;
 static bool SofiCommanderCaptured = false, SofiSuppressMiddleMenu = false, SofiSuppressMiddleRelease = false;
@@ -9486,7 +9518,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					if (win3xSolitaireOpen)
 					{
 						SofiLoadSolitaireChibiTextures();
-						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiSolitaireChibiTextures);
+						SofiLoadSolitaireChibiBackgroundTexture();
+						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiSolitaireChibiTextures, SofiSolitaireChibiBackgroundTexture);
 					}
 				}
 			}

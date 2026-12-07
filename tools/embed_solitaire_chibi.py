@@ -5,9 +5,10 @@ ASSETS = [
     ("SofiSolitaireChibiJackJpg", ROOT / "assets/solitaire/chibi/SOFI_J_Aventurera_sin_palo.jpg"),
     ("SofiSolitaireChibiQueenJpg", ROOT / "assets/solitaire/chibi/SOFI_Q_Cientifica_sin_palo.jpg"),
     ("SofiSolitaireChibiKingJpg", ROOT / "assets/solitaire/chibi/Gatito_K_Rey_sin_palo.jpg"),
+    ("SofiSolitaireChibiBackgroundJpg", ROOT / "assets/solitaire/chibi/sofi_solitaire_chibi_fondo_lavanda.jpg"),
 ]
 out = ROOT / "sofi_solitaire_chibi_assets.h"
-parts = ["#pragma once\n// Generated from flattened JPEG portraits for SOFI Solitaire.\n"]
+parts = ["#pragma once\n// Generated from JPEG artwork for SOFI Solitaire.\n"]
 for name, path in ASSETS:
     if not path.is_file():
         raise SystemExit(f"Missing Solitaire Chibi JPEG asset: {path}")

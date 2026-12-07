@@ -66,7 +66,7 @@ jobs:
         if (-not (Test-Path "main/retro_90s.jpg")) { throw "Retro 90s background JPEG is missing" }
         python main/tools/embed_splash.py
                 python main/tools/embed_solitaire_chibi.py
-        if ($LASTEXITCODE -ne 0) { throw "Failed to embed Solitaire JPEG portraits" }
+        if ($LASTEXITCODE -ne 0) { throw "Failed to embed Solitaire JPEG artwork" }
         python main/tools/patch_osd_sidebar.py
         python main/tools/patch_osd_cursor.py
         python main/tools/patch_dosbox_pure_controller_mapper.py
@@ -276,7 +276,7 @@ jobs:
         if (-not (Test-Path $skinJpg)) { throw "Neon Blue JPEG conversion failed" }
         python main/tools/embed_splash.py
                 python main/tools/embed_solitaire_chibi.py
-        if ($LASTEXITCODE -ne 0) { throw "Failed to embed Solitaire JPEG portraits" }
+        if ($LASTEXITCODE -ne 0) { throw "Failed to embed Solitaire JPEG artwork" }
         python main/tools/patch_osd_sidebar.py
         python main/tools/patch_osd_cursor.py
         python main/tools/patch_dosbox_pure_controller_mapper.py
