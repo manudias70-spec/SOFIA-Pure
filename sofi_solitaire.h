@@ -56,7 +56,7 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome){
  if(ImGui::Begin("##SofiSolitaireWindow",open,ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoTitleBar)){
   ImDrawList*dl=ImGui::GetWindowDrawList();ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
   if(!maximized){restoredPos=p;restoredSize=z;}
-  const float scale=std::max(0.55f,std::min((z.x-24.0f)/736.0f,(z.y-104.0f)/456.0f));
+  const float scale=(std::max)(0.55f,(std::min)((z.x-24.0f)/736.0f,(z.y-104.0f)/456.0f));
   const float offsetX=(z.x-736.0f*scale)*0.5f,offsetY=40.0f;
   auto X=[&](float v){return p.x+offsetX+(v-12.0f)*scale;};
   auto Y=[&](float v){return p.y+offsetY+(v-44.0f)*scale;};
