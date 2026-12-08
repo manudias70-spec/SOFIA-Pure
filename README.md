@@ -1295,3 +1295,35 @@ Se corrigió únicamente el icono de MS-DOS COMMANDER dentro de MAIN para reprod
 ### SOFI Win3x: marco clásico para CORE
 
 CORE utiliza ahora, exclusivamente en SOFI Win3x, la misma barra de título azul, marco gris biselado, menú de sistema y controles de minimizar y maximizar/restaurar que las ventanas MAIN, GAMES e INFO. El cierre permanece disponible desde el menú de sistema, igual que en esas ventanas. El contenido, las opciones y la ruta de configuración de CORE se conservan; las demás skins y el helper compartido de ventanas no se modifican.
+
+## SOFI Solitario clásico
+
+SOFI Solitario incorpora una implementación propia del solitario clásico de siete columnas, integrada como ventana independiente en SOFI Win3x. La interfaz conserva el lenguaje visual de Windows 3.1 y ofrece los modos de baraja **Classic** y **Chibi**.
+
+### Barajas y recursos gráficos
+
+- Las cartas se representan mediante texturas cargadas desde archivos **PNG**. No se utiliza dibujo procedural como alternativa para representar las cartas.
+- Cada baraja se distribuye con sus recursos PNG originales, incluidos los reversos.
+- Los recursos de las barajas se empaquetan desde sus ZIP de origen durante el workflow de Windows. La compilación verifica la cantidad de imágenes y la presencia de las cartas esperadas.
+- Los archivos gráficos originales se conservan sin redimensionar ni convertir.
+
+### Tablero Chibi
+
+El modo **Chibi** utiliza el fondo propio `sofi_solitaire_chibi_fondo_lavanda.jpg`, distribuido junto a los recursos de esa baraja. El fondo se carga como textura independiente y se muestra únicamente en el tablero Chibi; el modo Classic conserva su paño verde.
+
+La posición inicial de las siete columnas es independiente por modo: en Chibi comienzan más abajo para dejar visible la ilustración del fondo, mientras que Classic mantiene su distribución original. Este ajuste es exclusivamente visual y no altera las reglas ni el estado de las cartas.
+
+### Ventana y controles
+
+La ventana del Solitario dispone de controles clásicos para iniciar una partida, deshacer movimientos, cambiar entre las barajas Classic y Chibi, minimizar, maximizar/restaurar y cerrar. También admite el movimiento de cartas y secuencias entre columnas y hacia las fundaciones, sujeto a las reglas del solitario.
+
+Se incorporó persistencia propia del Solitario para recordar el modo de baraja y la posición y dimensiones de su ventana al cerrarla. Esta configuración es independiente de las preferencias de las demás ventanas y skins.
+
+### Estado de validación
+
+- **Build #1276:** compilación Win32 y Win64 completada correctamente. En la prueba visual de Manu quedó validada la posición más baja de las columnas en el tablero Chibi.
+- La persistencia de la ventana y del modo de baraja está implementada; su validación funcional independiente queda pendiente.
+- La limpieza posterior del código gráfico obsoleto se encuentra en una compilación separada y no se considera validada hasta completar sus pruebas.
+
+El fondo, las barajas y sus ZIP son recursos aprobados: no deben regenerarse, recomprimirse, redimensionarse, convertirse ni cambiarse de nombre o ubicación sin una decisión explícita del proyecto.
+
