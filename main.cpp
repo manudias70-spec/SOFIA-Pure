@@ -1630,7 +1630,7 @@ static unsigned int SofiLoadSolitaireCardTexture(bool chibi, int suit, int rank,
 	if (!back && (suit < 0 || suit >= 4 || rank < 1 || rank > 13)) return 0;
 	unsigned int& cached = back ? SofiSolitaireCardBackTextures[deck] : SofiSolitaireCardTextures[deck][suit][rank - 1];
 	bool& attempted = back ? SofiSolitaireCardBackTextureAttempts[deck] : SofiSolitaireCardTextureAttempts[deck][suit][rank - 1];
-	// Cache missing or invalid files, but retry texture creation while OpenGL is unavailable.
+	// Cache missing/invalid files; retry OpenGL texture creation until the context is ready.
 	if (cached || attempted) return cached;
 #if defined(_WIN32)
 	char executablePath[MAX_PATH] = {};
