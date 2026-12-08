@@ -48,6 +48,24 @@ inline void DrawSunkenFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness 
     dl->AddRectFilled(ImVec2(ir-inner,iy), ImVec2(ir,ib), light);
 }
 
+inline void DrawMinesweeperOuterFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float t=4.0f)
+{
+    // One continuous raised Win3x bevel around the complete Minesweeper client.
+    const ImU32 white=IM_COL32(255,255,255,255);
+    const ImU32 light=IM_COL32(223,223,223,255);
+    const ImU32 gray=IM_COL32(128,128,128,255);
+    const ImU32 dark=IM_COL32(64,64,64,255);
+    const float inner=t>2.0f?1.0f:0.75f;
+    dl->AddRectFilled(a,ImVec2(b.x,a.y+t),white);
+    dl->AddRectFilled(a,ImVec2(a.x+t,b.y),white);
+    dl->AddRectFilled(ImVec2(a.x+t,b.y-t),b,dark);
+    dl->AddRectFilled(ImVec2(b.x-t,a.y+t),ImVec2(b.x,b.y),dark);
+    dl->AddRectFilled(ImVec2(a.x+t,a.y+t),ImVec2(b.x-t,a.y+t+inner),light);
+    dl->AddRectFilled(ImVec2(a.x+t,b.y-t-inner),ImVec2(b.x-t,b.y-t),gray);
+    dl->AddRectFilled(ImVec2(a.x+t,a.y+t),ImVec2(a.x+t+inner,b.y-t),light);
+    dl->AddRectFilled(ImVec2(b.x-t-inner,a.y+t),ImVec2(b.x-t,b.y-t),gray);
+}
+
 inline void DrawDigit(ImDrawList* dl, ImVec2 p, int digit, float s=1.0f)
 {
     // Correct seven-segment geometry. Each segment spans the full LED stroke.
@@ -250,11 +268,12 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const ImVec2 panelA(sharedLeft,wp.y+72*uiScale), panelB(sharedLeft+sharedWidth,wp.y+155*uiScale);
         const ImVec2 boardA(sharedLeft,wp.y+171.0f*uiScale);
         const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f*uiScale);
-        // Shared gray surround behind the counter panel and board. This fills
-        // the complete marked area without adding or moving a bevel/frame.
-        const ImVec2 surroundA(sharedLeft-8.0f*uiScale,wp.y+64.0f*uiScale);
+        // One raised frame encloses the complete Minesweeper assembly:
+        // menu strip, counters, face and board. Inner panels keep their own sunken bevels.
+        const ImVec2 surroundA(sharedLeft-8.0f*uiScale,wp.y+31.2f*uiScale);
         const ImVec2 surroundB(sharedLeft+sharedWidth+8.0f*uiScale,boardB.y+8.0f*uiScale);
         dl->AddRectFilled(surroundA,surroundB,IM_COL32(192,192,192,255));
+        DrawMinesweeperOuterFrame(dl,surroundA,surroundB,4.0f*uiScale);
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale);
         const ImVec2 leftCounter(panelA.x+15*uiScale,panelA.y+23*uiScale);
