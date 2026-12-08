@@ -221,7 +221,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         DrawCounter(dl,rightCounter,elapsed>999?999:elapsed,uiScale);
         const ImVec2 faceCenter(wp.x+ws.x*.5f,panelA.y+41*uiScale);
         const ImVec2 faceButtonA(faceCenter.x-22*uiScale,faceCenter.y-22*uiScale),faceButtonB(faceCenter.x+22*uiScale,faceCenter.y+22*uiScale);
-        DrawRaisedFrame(dl,faceButtonA,faceButtonB,2.0f*uiScale);
+        DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f*uiScale);
         DrawFace(dl,faceCenter,game.GetStatus()==SofiMinesweeper::GameStatus::Lost?2:(game.GetStatus()==SofiMinesweeper::GameStatus::Won?1:0),uiScale);
         ImGui::SetCursorScreenPos(faceButtonA);
         if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
@@ -229,7 +229,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const ImVec2 boardA(sharedLeft,wp.y+190.0f*uiScale);
         const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f*uiScale);
         dl->AddRectFilled(boardA,boardB,IM_COL32(192,192,192,255));
-        DrawSunkenFrame(dl,boardA,boardB,2.0f*uiScale);
+        DrawSunkenFrame(dl,boardA,boardB,4.0f*uiScale);
         const ImVec2 origin(boardA.x+8.0f*uiScale,boardA.y+8.0f*uiScale);
         const ImU32 numberColors[]={black,IM_COL32(0,0,220,255),IM_COL32(0,128,0,255),IM_COL32(220,0,0,255),IM_COL32(0,0,128,255),IM_COL32(128,0,0,255),IM_COL32(0,128,128,255),black,IM_COL32(96,96,96,255)};
         for(int y=0;y<game.GetRows();++y) for(int x=0;x<game.GetColumns();++x) {
