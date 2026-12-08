@@ -119,18 +119,45 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
         ImDrawList* dl=ImGui::GetWindowDrawList();
         const ImVec2 wp=ImGui::GetWindowPos(), ws=ImGui::GetWindowSize();
         const ImU32 black=IM_COL32(0,0,0,255), white=IM_COL32(255,255,255,255);
-        // Classic Game / Help menu strip immediately below the title bar.
+        // Win3x menu strip follows the same custom-drawn interaction pattern as
+        // the Program Manager: white face, black labels, blue active item,
+        // and square white popups with black text.
         const ImVec2 menuA(wp.x+2,wp.y+43), menuB(wp.x+ws.x-2,wp.y+79);
         dl->AddRectFilled(menuA,menuB,IM_COL32(255,255,255,255));
-        // A restrained Win3.x menu band: flat gray face, fine highlight above
-        // and dark separator below. No oversized dark toolbar treatment.
-        dl->AddLine(menuA,ImVec2(menuB.x,menuA.y),IM_COL32(255,255,255,255),1.0f);
+        dl->AddLine(menuA,ImVec2(menuB.x,menuA.y),white,1.0f);
         dl->AddLine(ImVec2(menuA.x,menuB.y-1),ImVec2(menuB.x,menuB.y-1),IM_COL32(128,128,128,255),1.0f);
-        dl->AddText(ImVec2(menuA.x+14,menuA.y+8),black,english?"Game":"Juego");
-        dl->AddText(ImVec2(menuA.x+94,menuA.y+8),black,english?"Help":"Ayuda");
-        ImGui::SetCursorScreenPos(ImVec2(menuA.x+8,menuA.y+3));
-        ImGui::InvisibleButton("##GameMenu",ImVec2(70,29));
-        if(ImGui::IsItemClicked()) ImGui::OpenPopup("##MinesGamePopup");
+
+        ImGui::SetCursorScreenPos(ImVec2(wp.x+11,wp.y+47));
+        const bool gameMenuClicked=ImGui::InvisibleButton("##MinesGameMenu",ImVec2(70,27));
+        const ImVec2 gameMenuMin=ImGui::GetItemRectMin(), gameMenuMax=ImGui::GetItemRectMax();
+        ImGui::SetCursorScreenPos(ImVec2(wp.x+91,wp.y+47));
+        const bool helpMenuClicked=ImGui::InvisibleButton("##MinesHelpMenu",ImVec2(66,27));
+        const ImVec2 helpMenuMin=ImGui::GetItemRectMin(), helpMenuMax=ImGui::GetItemRectMax();
+        if(gameMenuClicked) ImGui::OpenPopup("##MinesGamePopup");
+        if(helpMenuClicked) ImGui::OpenPopup("##MinesHelpPopup");
+
+        const bool gameMenuActive=ImGui::IsPopupOpen("##MinesGamePopup");
+        const bool helpMenuActive=ImGui::IsPopupOpen("##MinesHelpPopup");
+        const ImU32 menuSelectedBg=IM_COL32(0,0,128,255);
+        const ImU32 menuSelectedText=IM_COL32(255,255,255,255);
+        if(gameMenuActive) dl->AddRectFilled(ImVec2(wp.x+11,wp.y+47),ImVec2(wp.x+81,wp.y+74),menuSelectedBg);
+        if(helpMenuActive) dl->AddRectFilled(ImVec2(wp.x+91,wp.y+47),ImVec2(wp.x+157,wp.y+74),menuSelectedBg);
+        dl->AddText(ImVec2(wp.x+17,wp.y+52),gameMenuActive?menuSelectedText:black,english?"Game":"Juego");
+        dl->AddText(ImVec2(wp.x+97,wp.y+52),helpMenuActive?menuSelectedText:black,english?"Help":"Ayuda");
+
+        ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5.0f,4.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
+        ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(255,255,255,255));
+        ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+        ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+        ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));
+        ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));
+        ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
+        ImGui::PushStyleColor(ImGuiCol_Separator,IM_COL32(128,128,128,255));
+
+        ImGui::SetNextWindowPos(ImVec2(gameMenuMin.x,gameMenuMax.y),ImGuiCond_Always);
         if(ImGui::BeginPopup("##MinesGamePopup")) {
             if(ImGui::MenuItem(english?"New game":"Nuevo juego")) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
             ImGui::Separator();
@@ -141,17 +168,17 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
             if(ImGui::MenuItem(english?"Exit":"Salir")) *open=false;
             ImGui::EndPopup();
         }
-        ImGui::SetCursorScreenPos(ImVec2(menuA.x+88,menuA.y+3));
-        ImGui::InvisibleButton("##HelpMenu",ImVec2(66,29));
-        if(ImGui::IsItemClicked()) ImGui::OpenPopup("##MinesHelpPopup");
+        ImGui::SetNextWindowPos(ImVec2(helpMenuMin.x,helpMenuMax.y),ImGuiCond_Always);
         if(ImGui::BeginPopup("##MinesHelpPopup")) {
             ImGui::TextUnformatted(english?"Left click: reveal":"Clic izquierdo: descubrir");
             ImGui::TextUnformatted(english?"Right click: flag":"Clic derecho: bandera");
             ImGui::Separator();
-            ImGui::TextUnformatted(english?"SOFI Minesweeper":"SOFI Buscaminas");
-            ImGui::TextUnformatted("Windows 3.1 classic layout");
+            ImGui::TextUnformatted(english?"About Minesweeper":"Acerca de Buscaminas");
+            ImGui::TextUnformatted("SOFI Win3x");
             ImGui::EndPopup();
         }
+        ImGui::PopStyleColor(7);
+        ImGui::PopStyleVar(4);
 
         const ImVec2 panelA(wp.x+35,wp.y+91), panelB(wp.x+ws.x-35,wp.y+174);
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
