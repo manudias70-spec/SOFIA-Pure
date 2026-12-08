@@ -128,13 +128,13 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
         ImGui::InvisibleButton("##GameMenu",ImVec2(70,29));
         if(ImGui::IsItemClicked()) ImGui::OpenPopup("##MinesGamePopup");
         if(ImGui::BeginPopup("##MinesGamePopup")) {
-            if(ImGui::MenuItem(english?"New":"Nuevo")) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
-            if(ImGui::BeginMenu(english?"Beginner":"Principiante")) {
-                if(ImGui::MenuItem(english?"Beginner 9x9":"Principiante 9x9")) { game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; }
-                if(ImGui::MenuItem(english?"Intermediate 16x16":"Intermedio 16x16")) { game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; }
-                if(ImGui::MenuItem(english?"Expert 30x16":"Experto 30x16")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; }
-                ImGui::EndMenu();
-            }
+            if(ImGui::MenuItem(english?"New game":"Nuevo juego")) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
+            ImGui::Separator();
+            if(ImGui::MenuItem(english?"Beginner":"Principiante")) { game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; }
+            if(ImGui::MenuItem(english?"Intermediate":"Intermedio")) { game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; }
+            if(ImGui::MenuItem(english?"Expert":"Experto")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; }
+            ImGui::Separator();
+            if(ImGui::MenuItem(english?"Exit":"Salir")) *open=false;
             ImGui::EndPopup();
         }
         ImGui::SetCursorScreenPos(ImVec2(menuA.x+88,menuA.y+3));
@@ -143,6 +143,9 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
         if(ImGui::BeginPopup("##MinesHelpPopup")) {
             ImGui::TextUnformatted(english?"Left click: reveal":"Clic izquierdo: descubrir");
             ImGui::TextUnformatted(english?"Right click: flag":"Clic derecho: bandera");
+            ImGui::Separator();
+            ImGui::TextUnformatted(english?"SOFI Minesweeper":"SOFI Buscaminas");
+            ImGui::TextUnformatted("Windows 3.1 classic layout");
             ImGui::EndPopup();
         }
 
