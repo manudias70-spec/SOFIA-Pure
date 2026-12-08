@@ -113,6 +113,8 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
 {
     static SofiMinesweeper::Game game;
     static bool maximized=false;
+    static int zoomLevel=2;
+    static bool applyZoom=false;
     static double startedAt=0.0;
     static int elapsed=0;
     if(!open||!*open) return;
@@ -124,15 +126,20 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     const float baseWindowWidth=boardWidthBase+48.0f;
     const float baseWindowHeight=boardHeightBase+203.0f;
     const float aspect=baseWindowWidth/baseWindowHeight;
-    ImGui::SetNextWindowSizeConstraints(ImVec2(300.0f,300.0f/aspect),ImVec2(FLT_MAX,FLT_MAX),KeepWindowAspect,const_cast<float*>(&aspect));
-    if(maximized) {
+    const float zoomScale=static_cast<float>(zoomLevel);
+    if(applyZoom && !maximized) {
+        const ImVec2 targetSize(baseWindowWidth*zoomScale,baseWindowHeight*zoomScale);
+        ImGui::SetNextWindowPos(ImVec2((io.DisplaySize.x-targetSize.x)*0.5f,(io.DisplaySize.y-targetSize.y)*0.5f),ImGuiCond_Always);
+        ImGui::SetNextWindowSize(targetSize,ImGuiCond_Always);
+        applyZoom=false;
+    } else if(maximized) {
         const float fitX=(io.DisplaySize.x-16.0f)/baseWindowWidth;
         const float fitY=(io.DisplaySize.y-16.0f)/baseWindowHeight;
         const float fitScale=fitX<fitY?fitX:fitY;
         const ImVec2 fitSize(baseWindowWidth*fitScale,baseWindowHeight*fitScale);
         ImGui::SetNextWindowPos(ImVec2((io.DisplaySize.x-fitSize.x)*0.5f,(io.DisplaySize.y-fitSize.y)*0.5f),ImGuiCond_Always);
         ImGui::SetNextWindowSize(fitSize,ImGuiCond_Always);
-    } else ImGui::SetNextWindowSize(ImVec2(baseWindowWidth,baseWindowHeight),ImGuiCond_FirstUseEver);
+    } else ImGui::SetNextWindowSize(ImVec2(baseWindowWidth*zoomScale,baseWindowHeight*zoomScale),ImGuiCond_FirstUseEver);
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1);
@@ -140,7 +147,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
     ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(0,0,0,0));
 
-    if(ImGui::Begin("##SofiMinesweeper",open,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)) {
+    if(ImGui::Begin("##SofiMinesweeper",open,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoResize)) {
         bool minimize=false,maximize=false,close=false;
         drawChrome(english?"Minesweeper":"Buscaminas","SofiMinesweeper",maximized,minimize,maximize,close,true,true);
         if(minimize||close) *open=false;
@@ -153,28 +160,35 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         // Win3x menu strip follows the same custom-drawn interaction pattern as
         // the Program Manager: white face, black labels, blue active item,
         // and square white popups with black text.
-        const ImVec2 menuA(wp.x+7.2f,wp.y+31.2f), menuB(wp.x+ws.x-7.2f,wp.y+56.0f);
+        const ImVec2 menuA(wp.x+7.2f*uiScale,wp.y+31.2f*uiScale), menuB(wp.x+ws.x-7.2f*uiScale,wp.y+56.0f*uiScale);
         dl->AddRectFilled(menuA,menuB,IM_COL32(255,255,255,255));
         dl->AddLine(menuA,ImVec2(menuB.x,menuA.y),white,1.0f);
         dl->AddLine(ImVec2(menuA.x,menuB.y-1),ImVec2(menuB.x,menuB.y-1),IM_COL32(128,128,128,255),1.0f);
 
-        ImGui::SetCursorScreenPos(ImVec2(wp.x+9,wp.y+32));
-        const bool gameMenuClicked=ImGui::InvisibleButton("##MinesGameMenu",ImVec2(58,23));
+        ImGui::SetCursorScreenPos(ImVec2(wp.x+9*uiScale,wp.y+32*uiScale));
+        const bool gameMenuClicked=ImGui::InvisibleButton("##MinesGameMenu",ImVec2(58*uiScale,23*uiScale));
         const ImVec2 gameMenuMin=ImGui::GetItemRectMin(), gameMenuMax=ImGui::GetItemRectMax();
-        ImGui::SetCursorScreenPos(ImVec2(wp.x+70,wp.y+32));
-        const bool helpMenuClicked=ImGui::InvisibleButton("##MinesHelpMenu",ImVec2(54,23));
+        ImGui::SetCursorScreenPos(ImVec2(wp.x+70*uiScale,wp.y+32*uiScale));
+        const bool zoomMenuClicked=ImGui::InvisibleButton("##MinesZoomMenu",ImVec2(58*uiScale,23*uiScale));
+        const ImVec2 zoomMenuMin=ImGui::GetItemRectMin(), zoomMenuMax=ImGui::GetItemRectMax();
+        ImGui::SetCursorScreenPos(ImVec2(wp.x+132*uiScale,wp.y+32*uiScale));
+        const bool helpMenuClicked=ImGui::InvisibleButton("##MinesHelpMenu",ImVec2(54*uiScale,23*uiScale));
         const ImVec2 helpMenuMin=ImGui::GetItemRectMin(), helpMenuMax=ImGui::GetItemRectMax();
         if(gameMenuClicked) ImGui::OpenPopup("##MinesGamePopup");
+        if(zoomMenuClicked) ImGui::OpenPopup("##MinesZoomPopup");
         if(helpMenuClicked) ImGui::OpenPopup("##MinesHelpPopup");
 
         const bool gameMenuActive=ImGui::IsPopupOpen("##MinesGamePopup");
+        const bool zoomMenuActive=ImGui::IsPopupOpen("##MinesZoomPopup");
         const bool helpMenuActive=ImGui::IsPopupOpen("##MinesHelpPopup");
         const ImU32 menuSelectedBg=IM_COL32(0,0,128,255);
         const ImU32 menuSelectedText=IM_COL32(255,255,255,255);
-        if(gameMenuActive) dl->AddRectFilled(ImVec2(wp.x+9,wp.y+32),ImVec2(wp.x+67,wp.y+55),menuSelectedBg);
-        if(helpMenuActive) dl->AddRectFilled(ImVec2(wp.x+70,wp.y+32),ImVec2(wp.x+124,wp.y+55),menuSelectedBg);
-        drawRoleText(dl,menuFontRole,ImVec2(wp.x+15,wp.y+36),gameMenuActive?menuSelectedText:black,english?"Game":"Juego");
-        drawRoleText(dl,menuFontRole,ImVec2(wp.x+76,wp.y+36),helpMenuActive?menuSelectedText:black,english?"Help":"Ayuda");
+        if(gameMenuActive) dl->AddRectFilled(ImVec2(wp.x+9*uiScale,wp.y+32*uiScale),ImVec2(wp.x+67*uiScale,wp.y+55*uiScale),menuSelectedBg);
+        if(zoomMenuActive) dl->AddRectFilled(ImVec2(wp.x+70*uiScale,wp.y+32*uiScale),ImVec2(wp.x+128*uiScale,wp.y+55*uiScale),menuSelectedBg);
+        if(helpMenuActive) dl->AddRectFilled(ImVec2(wp.x+132*uiScale,wp.y+32*uiScale),ImVec2(wp.x+186*uiScale,wp.y+55*uiScale),menuSelectedBg);
+        drawRoleText(dl,menuFontRole,ImVec2(wp.x+15*uiScale,wp.y+36*uiScale),gameMenuActive?menuSelectedText:black,english?"Game":"Juego");
+        drawRoleText(dl,menuFontRole,ImVec2(wp.x+76*uiScale,wp.y+36*uiScale),zoomMenuActive?menuSelectedText:black,english?"Zoom":"Zoom");
+        drawRoleText(dl,menuFontRole,ImVec2(wp.x+138*uiScale,wp.y+36*uiScale),helpMenuActive?menuSelectedText:black,english?"Help":"Ayuda");
 
         ImFont* menuFont=getRoleFont?getRoleFont(menuFontRole):nullptr;
         const float menuBaseSize=menuFont?menuFont->FontSize:ImGui::GetFontSize();
@@ -201,6 +215,14 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             if(ImGui::MenuItem(english?"Expert":"Experto")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; }
             ImGui::Separator();
             if(ImGui::MenuItem(english?"Exit":"Salir")) *open=false;
+            ImGui::EndPopup();
+        }
+        ImGui::SetNextWindowPos(ImVec2(zoomMenuMin.x,zoomMenuMax.y),ImGuiCond_Always);
+        if(ImGui::BeginPopup("##MinesZoomPopup")) {
+            ImGui::SetWindowFontScale(menuBaseSize>0.0f?menuFontSize/menuBaseSize:1.0f);
+            if(ImGui::MenuItem("2x",nullptr,zoomLevel==2)) { zoomLevel=2; maximized=false; applyZoom=true; }
+            if(ImGui::MenuItem("3x",nullptr,zoomLevel==3)) { zoomLevel=3; maximized=false; applyZoom=true; }
+            if(ImGui::MenuItem("4x",nullptr,zoomLevel==4)) { zoomLevel=4; maximized=false; applyZoom=true; }
             ImGui::EndPopup();
         }
         ImGui::SetNextWindowPos(ImVec2(helpMenuMin.x,helpMenuMax.y),ImGuiCond_Always);
