@@ -5,6 +5,7 @@
 namespace SofiMinesweeperUI
 {
 using WindowChromeFn = void(*)(const char*, const char*, bool, bool&, bool&, bool&, bool, bool);
+using RoleTextFn = void(*)(ImDrawList*, int, const ImVec2&, ImU32, const char*);
 
 inline void DrawRaisedFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 3.0f)
 {
@@ -90,7 +91,7 @@ inline void DrawFace(ImDrawList* dl, ImVec2 center, int state)
     }
 }
 
-inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
+inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleTextFn drawRoleText, int menuFontRole)
 {
     static SofiMinesweeper::Game game;
     static bool maximized=false;
@@ -142,8 +143,8 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
         const ImU32 menuSelectedText=IM_COL32(255,255,255,255);
         if(gameMenuActive) dl->AddRectFilled(ImVec2(wp.x+11,wp.y+47),ImVec2(wp.x+81,wp.y+74),menuSelectedBg);
         if(helpMenuActive) dl->AddRectFilled(ImVec2(wp.x+91,wp.y+47),ImVec2(wp.x+157,wp.y+74),menuSelectedBg);
-        dl->AddText(ImVec2(wp.x+17,wp.y+52),gameMenuActive?menuSelectedText:black,english?"Game":"Juego");
-        dl->AddText(ImVec2(wp.x+97,wp.y+52),helpMenuActive?menuSelectedText:black,english?"Help":"Ayuda");
+        drawRoleText(dl,menuFontRole,ImVec2(wp.x+17,wp.y+52),gameMenuActive?menuSelectedText:black,english?"Game":"Juego");
+        drawRoleText(dl,menuFontRole,ImVec2(wp.x+97,wp.y+52),helpMenuActive?menuSelectedText:black,english?"Help":"Ayuda");
 
         ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
