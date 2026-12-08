@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <queue>
-#include <random>
+#include <ctime>
 #include <vector>
 
 namespace SofiMinesweeper
@@ -58,7 +58,7 @@ class Game
 public:
     Game() : difficulty_(Difficulty::Beginner), columns_(9), rows_(9), mineCount_(10),
              flagsPlaced_(0), revealedSafeCells_(0), status_(GameStatus::Ready),
-             firstRevealDone_(false), explodedIndex_(-1), rng_(std::random_device{}())
+             firstRevealDone_(false), explodedIndex_(-1), rngState_(static_cast<std::uint32_t>(std::time(NULL)) ^ 0x9E3779B9u)
     {
         Reset(Difficulty::Beginner);
     }
@@ -214,7 +214,16 @@ private:
     bool firstRevealDone_;
     int explodedIndex_;
     std::vector<Cell> cells_;
-    std::mt19937 rng_;
+    std::uint32_t rngState_;
+
+    std::uint32_t NextRandom()
+    {
+        // Small xorshift32 PRNG avoids <random> and Windows macro collisions.
+        rngState_ ^= rngState_ << 13;
+        rngState_ ^= rngState_ >> 17;
+        rngState_ ^= rngState_ << 5;
+        return rngState_;
+    }
 
     bool InBounds(int column, int row) const
     {
@@ -252,7 +261,11 @@ private:
                 candidates.push_back(Index(column, row));
             }
 
-        std::shuffle(candidates.begin(), candidates.end(), rng_);
+        for (std::size_t i = candidates.size(); i > 1; --i)
+        {
+            const std::size_t j = static_cast<std::size_t>(NextRandom()) % i;
+            std::swap(candidates[i - 1], candidates[j]);
+        }
         for (int i = 0; i < mineCount_; ++i)
             cells_[static_cast<std::size_t>(candidates[static_cast<std::size_t>(i)])].mine = true;
 
