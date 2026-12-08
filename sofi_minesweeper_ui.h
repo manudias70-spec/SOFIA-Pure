@@ -217,6 +217,28 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         if(menuFont) ImGui::PopFont();
         ImGui::PopStyleVar(4);
 
+        // One continuous gray 3D perimeter around the complete Minesweeper
+        // client area. The menu strip stays outside this frame; the counter
+        // panel and board remain untouched inside it.
+        {
+            const ImVec2 frameA(wp.x+7.2f*uiScale,wp.y+62.0f*uiScale);
+            const ImVec2 frameB(wp.x+ws.x-7.2f*uiScale,wp.y+ws.y-7.2f*uiScale);
+            const float t=3.0f*uiScale;
+            const float inner=1.0f*uiScale;
+            const ImU32 bevelLight=IM_COL32(208,208,208,255);
+            const ImU32 bevelMid=IM_COL32(160,160,160,255);
+            const ImU32 bevelDark=IM_COL32(96,96,96,255);
+            const ImU32 bevelDeep=IM_COL32(128,128,128,255);
+            dl->AddRectFilled(frameA,ImVec2(frameB.x,frameA.y+t),bevelLight);
+            dl->AddRectFilled(frameA,ImVec2(frameA.x+t,frameB.y),bevelLight);
+            dl->AddRectFilled(ImVec2(frameA.x+t,frameB.y-t),frameB,bevelDark);
+            dl->AddRectFilled(ImVec2(frameB.x-t,frameA.y+t),ImVec2(frameB.x,frameB.y),bevelDark);
+            dl->AddRectFilled(ImVec2(frameA.x+t,frameA.y+t),ImVec2(frameB.x-t,frameA.y+t+inner),bevelMid);
+            dl->AddRectFilled(ImVec2(frameA.x+t,frameA.y+t),ImVec2(frameA.x+t+inner,frameB.y-t),bevelMid);
+            dl->AddRectFilled(ImVec2(frameA.x+t,frameB.y-t-inner),ImVec2(frameB.x-t,frameB.y-t),bevelDeep);
+            dl->AddRectFilled(ImVec2(frameB.x-t-inner,frameA.y+t),ImVec2(frameB.x-t,frameB.y-t),bevelDeep);
+        }
+
         // The counter panel and the board share one exact outer width,
         // matching the original Windows 3.1 Minesweeper proportions.
         const float cell=(game.GetColumns()==9?32.0f:(game.GetColumns()==16?22.0f:15.0f))*uiScale;
