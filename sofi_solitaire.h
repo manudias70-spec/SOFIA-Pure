@@ -17,6 +17,7 @@ static void CheckWin(State&s){int n=0;for(int i=0;i<4;++i)n+=(int)s.foundation[i
 using WindowChromeFn = void(*)(const char*,const char*,bool,bool&,bool&,bool&,bool,bool);
 using CardTextureFn = unsigned int(*)(bool,int,int,bool);
 inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTextureFn getCardTexture){
+ static ImVec2 restoredPos(0,0),restoredSize(760,560);
  static State game;static bool initialized=false;static std::vector<State>undo;static double started=0;static bool timerRunning=false;static bool maximized=false;static bool chibiSkin=false;
  static bool wasOpen=false;
  if(!initialized){
@@ -31,7 +32,6 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
  }
  if(open&&*open)wasOpen=true;
  const char*title=english?"SOFI SOLITAIRE":"SOFI SOLITARIO";
- static ImVec2 restoredPos(0,0),restoredSize(760,560);
  ImGuiIO& io=ImGui::GetIO();
  if(maximized){ImGui::SetNextWindowPos(ImVec2(4,4),ImGuiCond_Always);ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x-8,io.DisplaySize.y-8),ImGuiCond_Always);}
  else {if(restoredPos.x==0&&restoredPos.y==0)restoredPos=ImVec2(io.DisplaySize.x*.5f-380,io.DisplaySize.y*.5f-280);ImGui::SetNextWindowPos(restoredPos,ImGuiCond_FirstUseEver);ImGui::SetNextWindowSize(restoredSize,ImGuiCond_FirstUseEver);}
