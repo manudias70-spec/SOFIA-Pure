@@ -109,9 +109,10 @@ inline void KeepWindowAspect(ImGuiSizeCallbackData* data)
     else data->DesiredSize.x = data->DesiredSize.y * aspect;
 }
 
-inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleTextFn drawRoleText, RoleFontFn getRoleFont, int menuFontRole, float menuFontSize)
+inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleTextFn drawRoleText, RoleFontFn getRoleFont, int menuFontRole, float menuFontSize, unsigned int chibiTvTexture)
 {
     static SofiMinesweeper::Game game;
+    static bool chibiMode=false;
     static bool maximized=false;
     static float zoomLevel=1.0f;
     static bool applyZoom=false;
@@ -123,7 +124,9 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     const float boardCellBase=(game.GetColumns()==9?32.0f:(game.GetColumns()==16?22.0f:15.0f));
     const float boardWidthBase=boardCellBase*game.GetColumns();
     const float boardHeightBase=boardCellBase*game.GetRows();
-    const float baseWindowWidth=boardWidthBase+48.0f;
+    const float chibiTvWidth=boardWidthBase*0.5f;
+    const float chibiTvGap=16.0f;
+    const float baseWindowWidth=boardWidthBase+48.0f+(chibiMode?(chibiTvWidth+chibiTvGap):0.0f);
     const float baseWindowHeight=boardHeightBase+203.0f;
     const float aspect=baseWindowWidth/baseWindowHeight;
     const float zoomScale=zoomLevel;
@@ -257,12 +260,12 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         if(game.GetStatus()==SofiMinesweeper::GameStatus::Playing)
             elapsed=static_cast<int>(ImGui::GetTime()-startedAt);
         DrawCounter(dl,rightCounter,elapsed>999?999:elapsed,uiScale);
-        const ImVec2 faceCenter(wp.x+ws.x*.5f,panelA.y+41*uiScale);
+        const ImVec2 faceCenter(chibiMode?(sharedLeft+sharedWidth*.5f):(wp.x+ws.x*.5f),panelA.y+41*uiScale);
         const ImVec2 faceButtonA(faceCenter.x-22*uiScale,faceCenter.y-22*uiScale),faceButtonB(faceCenter.x+22*uiScale,faceCenter.y+22*uiScale);
         DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f*uiScale);
         DrawFace(dl,faceCenter,game.GetStatus()==SofiMinesweeper::GameStatus::Lost?2:(game.GetStatus()==SofiMinesweeper::GameStatus::Won?1:0),uiScale);
         ImGui::SetCursorScreenPos(faceButtonA);
-        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
+        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { chibiMode=!chibiMode; applyZoom=true; }
 
         dl->AddRectFilled(boardA,boardB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,boardA,boardB,4.0f*uiScale);
@@ -298,6 +301,13 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             }
             if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Right)) game.ToggleFlag(x,y);
         }
+        if(chibiMode && chibiTvTexture) {
+            const float tvWidth=chibiTvWidth*uiScale;
+            const ImVec2 tvA(boardB.x+chibiTvGap*uiScale,boardA.y);
+            const ImVec2 tvB(tvA.x+tvWidth,tvA.y+boardH+16.0f*uiScale);
+            dl->AddImage((ImTextureID)(intptr_t)chibiTvTexture,tvA,tvB);
+        }
+
         const ImVec2 footer(wp.x+12*uiScale,boardB.y+10*uiScale);
         ImGui::SetCursorScreenPos(footer);
         if(game.GetStatus()==SofiMinesweeper::GameStatus::Won)
