@@ -9040,10 +9040,7 @@ else if (SofiSkinSelection != 3)
 									gamesPopupDraw->AddLine(ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMin.y + 1.0f), ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMax.y - 2.0f), IM_COL32(255,255,255,255));
 									gamesPopupDraw->AddLine(ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMax.y - 2.0f), ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMax.y - 2.0f), IM_COL32(96,96,96,255));
 									gamesPopupDraw->AddLine(ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMin.y + 1.0f), ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMax.y - 2.0f), IM_COL32(96,96,96,255));
-									const bool minesweeperMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Chibi Minesweeper..." : "Buscaminas Chibi...");
-									SofiWin3xSoundItemFeedback(minesweeperMenuSelected);
-									if (minesweeperMenuSelected) win3xMinesweeperOpen = true;
-									const bool addGameMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Add Game" : "Agregar juego");
+																		const bool addGameMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Add Game" : "Agregar juego");
 									SofiWin3xSoundItemFeedback(addGameMenuSelected);
 									if (addGameMenuSelected)
 									{
@@ -9322,13 +9319,14 @@ else if (SofiSkinSelection != 3)
 								// Two classic Program Manager shortcuts, scoped to Win3x INFORMATION only.
 								ImDrawList* infoGroupDraw = ImGui::GetWindowDrawList();
 								const ImU32 selectionBlue = IM_COL32(0,0,128,255);
-								const char* informationLabels[3] = {
+								const char* informationLabels[4] = {
 									"Info",
 									SofiIsEnglish() ? "About" : "Acerca de",
-									SofiIsEnglish() ? "Solitaire" : "Solitario"
+									SofiIsEnglish() ? "Solitaire" : "Solitario",
+									SofiIsEnglish() ? "Minesweeper" : "Buscaminas"
 								};
 								bool informationShortcutClicked = false;
-								for (int shortcut = 0; shortcut < 3; ++shortcut)
+								for (int shortcut = 0; shortcut < 4; ++shortcut)
 								{
 									const ImVec2 iconPos(wp.x + 22.0f + shortcut * 112.0f, wp.y + 58.0f);
 									ImGui::SetCursorScreenPos(iconPos);
@@ -9347,7 +9345,8 @@ else if (SofiSkinSelection != 3)
 										SofiPlaySystemSound("ENTER");
 										if (shortcut == 0) win3xInformationDetailsOpen = true;
 										else if (shortcut == 1) win3xAboutReadmeOpen = true;
-										else win3xSolitaireOpen = true;
+										else if (shortcut == 2) win3xSolitaireOpen = true;
+										else win3xMinesweeperOpen = true;
 									}
 									else if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 										SofiPlaySystemSound("SELECT");
