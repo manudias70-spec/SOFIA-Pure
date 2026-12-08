@@ -24,21 +24,6 @@ inline void DrawRaisedFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness 
     dl->AddLine(ImVec2(b.x-thickness,a.y+thickness), ImVec2(b.x-thickness,b.y-thickness), black, 1.0f);
 }
 
-inline void DrawOuterWin3xFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 4.0f)
-{
-    // Outer raised frame: bright white left/top edge and a crisp black
-    // right/bottom edge, matching the classic Win3x window bevel.
-    const ImU32 white=IM_COL32(255,255,255,255);
-    const ImU32 light=IM_COL32(223,223,223,255);
-    const ImU32 black=IM_COL32(0,0,0,255);
-    const float t=thickness>1.0f?thickness:1.0f;
-    dl->AddRectFilled(a,ImVec2(b.x,a.y+t),white);
-    dl->AddRectFilled(a,ImVec2(a.x+t,b.y),white);
-    dl->AddRectFilled(ImVec2(a.x+t,b.y-t),b,black);
-    dl->AddRectFilled(ImVec2(b.x-t,a.y+t),ImVec2(b.x,b.y),black);
-    dl->AddRectFilled(ImVec2(a.x+t,a.y+t),ImVec2(b.x-t,a.y+t+1.0f),light);
-}
-
 inline void DrawSunkenFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 3.0f)
 {
     // Continuous Win3x sunken bevel: dark outer top/left, bright outer
@@ -270,9 +255,6 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const ImVec2 surroundA(sharedLeft-8.0f*uiScale,wp.y+64.0f*uiScale);
         const ImVec2 surroundB(sharedLeft+sharedWidth+8.0f*uiScale,boardB.y+8.0f*uiScale);
         dl->AddRectFilled(surroundA,surroundB,IM_COL32(192,192,192,255));
-        // Raised outer bevel separates the complete game assembly from the
-        // surrounding client background; inner counter/board bevels remain intact.
-        DrawOuterWin3xFrame(dl,surroundA,surroundB,4.0f*uiScale);
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale);
         const ImVec2 leftCounter(panelA.x+15*uiScale,panelA.y+23*uiScale);
