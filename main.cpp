@@ -1631,7 +1631,6 @@ static unsigned int SofiLoadSolitaireCardTexture(bool chibi, int suit, int rank,
 	unsigned int& cached = back ? SofiSolitaireCardBackTextures[deck] : SofiSolitaireCardTextures[deck][suit][rank - 1];
 	bool& attempted = back ? SofiSolitaireCardBackTextureAttempts[deck] : SofiSolitaireCardTextureAttempts[deck][suit][rank - 1];
 	if (cached || attempted) return cached;
-	attempted = true;
 #if defined(_WIN32)
 	char executablePath[MAX_PATH] = {};
 	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
@@ -1669,15 +1668,15 @@ static unsigned int SofiLoadSolitaireCardTexture(bool chibi, int suit, int rank,
 	}
 	const std::string fullPath = root + assetPath;
 	std::ifstream file(fullPath.c_str(), std::ios::binary | std::ios::ate);
-	if (!file) return 0;
+	if (!file) { attempted = true; return 0; }
 	const std::streamsize fileSize = file.tellg();
-	if (fileSize <= 0 || fileSize > 16 * 1024 * 1024) return 0;
+	if (fileSize <= 0 || fileSize > 16 * 1024 * 1024) { attempted = true; return 0; }
 	std::vector<unsigned char> bytes((size_t)fileSize);
 	file.seekg(0, std::ios::beg);
-	if (!file.read((char*)bytes.data(), fileSize)) return 0;
+	if (!file.read((char*)bytes.data(), fileSize)) { attempted = true; return 0; }
 	int width = 0, height = 0, channels = 0;
 	unsigned char* pixels = stbi_load_from_memory(bytes.data(), (int)bytes.size(), &width, &height, &channels, 4);
-	if (!pixels || width <= 0 || height <= 0) { if (pixels) stbi_image_free(pixels); return 0; }
+	if (!pixels || width <= 0 || height <= 0) { if (pixels) stbi_image_free(pixels); attempted = true; return 0; }
 	typedef void (APIENTRY *GenFn)(int, unsigned int*);
 	typedef void (APIENTRY *BindFn)(unsigned int, unsigned int);
 	typedef void (APIENTRY *ParamFn)(unsigned int, unsigned int, int);
@@ -1701,6 +1700,7 @@ static unsigned int SofiLoadSolitaireCardTexture(bool chibi, int suit, int rank,
 		image(0x0DE1, 0, 0x1908, width, height, 0, 0x1908, 0x1401, pixels);
 		pixelStore(0x0CF5, 4);
 		cached = texture;
+		attempted = true;
 	}
 	bind(0x0DE1, 0);
 	stbi_image_free(pixels);
