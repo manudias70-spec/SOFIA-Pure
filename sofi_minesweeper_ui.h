@@ -113,7 +113,9 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     const float aspect = 540.0f / 610.0f;
     ImGui::SetNextWindowSizeConstraints(ImVec2(420.0f,420.0f/aspect),ImVec2(FLT_MAX,FLT_MAX),KeepWindowAspect);
     if(maximized) {
-        const float fitScale=ImMin((io.DisplaySize.x-16.0f)/540.0f,(io.DisplaySize.y-16.0f)/610.0f);
+        const float fitX=(io.DisplaySize.x-16.0f)/540.0f;
+        const float fitY=(io.DisplaySize.y-16.0f)/610.0f;
+        const float fitScale=fitX<fitY?fitX:fitY;
         const ImVec2 fitSize(540.0f*fitScale,610.0f*fitScale);
         ImGui::SetNextWindowPos(ImVec2((io.DisplaySize.x-fitSize.x)*0.5f,(io.DisplaySize.y-fitSize.y)*0.5f),ImGuiCond_Always);
         ImGui::SetNextWindowSize(fitSize,ImGuiCond_Always);
