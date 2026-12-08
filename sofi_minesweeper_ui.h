@@ -125,7 +125,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0,0));
     ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
-    ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(0,0,0,255));
+    ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(0,0,0,0));
 
     if(ImGui::Begin("##SofiMinesweeper",open,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)) {
         bool minimize=false,maximize=false,close=false;
