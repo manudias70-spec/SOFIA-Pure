@@ -29,17 +29,17 @@ inline void DrawSunkenFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness 
     // Continuous Win3x sunken bevel: dark outer top/left, bright outer
     // bottom/right, then a fine inner black/light edge. Filled strips avoid
     // the gaps and uneven joins produced by independent diagonal line caps.
-    const ImU32 white = IM_COL32(255,255,255,255);
-    const ImU32 light = IM_COL32(223,223,223,255);
-    const ImU32 dark = IM_COL32(128,128,128,255);
+    const ImU32 light = IM_COL32(208,208,208,255);
+    const ImU32 mid = IM_COL32(160,160,160,255);
+    const ImU32 dark = IM_COL32(96,96,96,255);
     const ImU32 black = IM_COL32(64,64,64,255);
     const float t = thickness > 1.0f ? thickness : 1.0f;
     const float inner = t > 2.0f ? 1.0f : 0.75f;
 
     dl->AddRectFilled(a, ImVec2(b.x,a.y+t), dark);
     dl->AddRectFilled(a, ImVec2(a.x+t,b.y), dark);
-    dl->AddRectFilled(ImVec2(a.x+t,b.y-t), b, white);
-    dl->AddRectFilled(ImVec2(b.x-t,a.y+t), ImVec2(b.x,b.y), white);
+    dl->AddRectFilled(ImVec2(a.x+t,b.y-t), b, mid);
+    dl->AddRectFilled(ImVec2(b.x-t,a.y+t), ImVec2(b.x,b.y), mid);
 
     const float ix=a.x+t, iy=a.y+t, ir=b.x-t, ib=b.y-t;
     dl->AddRectFilled(ImVec2(ix,iy), ImVec2(ir,iy+inner), black);
