@@ -6,19 +6,103 @@ namespace SofiMinesweeperUI
 {
 using WindowChromeFn = void(*)(const char*, const char*, bool, bool&, bool&, bool&, bool, bool);
 
+inline void DrawRaisedFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 3.0f)
+{
+    const ImU32 white = IM_COL32(255,255,255,255);
+    const ImU32 light = IM_COL32(223,223,223,255);
+    const ImU32 dark = IM_COL32(128,128,128,255);
+    const ImU32 black = IM_COL32(64,64,64,255);
+    dl->AddLine(a, ImVec2(b.x,a.y), white, thickness);
+    dl->AddLine(a, ImVec2(a.x,b.y), white, thickness);
+    dl->AddLine(ImVec2(a.x,b.y), b, dark, thickness);
+    dl->AddLine(ImVec2(b.x,a.y), b, dark, thickness);
+    dl->AddLine(ImVec2(a.x+thickness,a.y+thickness), ImVec2(b.x-thickness,a.y+thickness), light, 1.0f);
+    dl->AddLine(ImVec2(a.x+thickness,a.y+thickness), ImVec2(a.x+thickness,b.y-thickness), light, 1.0f);
+    dl->AddLine(ImVec2(a.x+thickness,b.y-thickness), ImVec2(b.x-thickness,b.y-thickness), black, 1.0f);
+    dl->AddLine(ImVec2(b.x-thickness,a.y+thickness), ImVec2(b.x-thickness,b.y-thickness), black, 1.0f);
+}
+
+inline void DrawSunkenFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 3.0f)
+{
+    const ImU32 white = IM_COL32(255,255,255,255);
+    const ImU32 light = IM_COL32(223,223,223,255);
+    const ImU32 dark = IM_COL32(128,128,128,255);
+    const ImU32 black = IM_COL32(64,64,64,255);
+    dl->AddLine(a, ImVec2(b.x,a.y), dark, thickness);
+    dl->AddLine(a, ImVec2(a.x,b.y), dark, thickness);
+    dl->AddLine(ImVec2(a.x,b.y), b, white, thickness);
+    dl->AddLine(ImVec2(b.x,a.y), b, white, thickness);
+    dl->AddLine(ImVec2(a.x+thickness,a.y+thickness), ImVec2(b.x-thickness,a.y+thickness), black, 1.0f);
+    dl->AddLine(ImVec2(a.x+thickness,a.y+thickness), ImVec2(a.x+thickness,b.y-thickness), black, 1.0f);
+    dl->AddLine(ImVec2(a.x+thickness,b.y-thickness), ImVec2(b.x-thickness,b.y-thickness), light, 1.0f);
+    dl->AddLine(ImVec2(b.x-thickness,a.y+thickness), ImVec2(b.x-thickness,b.y-thickness), light, 1.0f);
+}
+
+inline void DrawDigit(ImDrawList* dl, ImVec2 p, int digit)
+{
+    // Seven-segment red LED digits, matching the original Windows Minesweeper counters.
+    static const unsigned char segments[10] = {
+        0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f
+    };
+    const float w=13.0f, h=23.0f, t=3.0f;
+    const ImU32 red=IM_COL32(255,0,0,255), off=IM_COL32(48,0,0,255);
+    const unsigned char mask=segments[(digit<0?0:(digit>9?9:digit))];
+    const ImVec2 a=p, b(p.x+w,p.y+h);
+    const ImVec2 linesA[7] = {
+        ImVec2(a.x+t,a.y), ImVec2(b.x,a.y+t), ImVec2(b.x,a.y+h*.5f),
+        ImVec2(a.x+t,a.y+h-t), ImVec2(a.x,a.y+h*.5f), ImVec2(a.x,a.y+t),
+        ImVec2(a.x+t,a.y+h*.5f)
+    };
+    const ImVec2 linesB[7] = {
+        ImVec2(b.x-t,a.y), ImVec2(b.x,a.y+h*.5f-t), ImVec2(b.x,a.y+h*.5f+t),
+        ImVec2(b.x-t,b.y), ImVec2(a.x,b.y-h*.5f-t), ImVec2(a.x,b.y-h*.5f+t),
+        ImVec2(b.x-t,a.y+h*.5f)
+    };
+    for(int i=0;i<7;++i)
+        dl->AddLine(linesA[i],linesB[i],(mask&(1<<i))?red:off,t);
+}
+
+inline void DrawCounter(ImDrawList* dl, ImVec2 p, int value)
+{
+    const int v=value<0?0:(value>999?999:value);
+    dl->AddRectFilled(p,ImVec2(p.x+62,p.y+36),IM_COL32(0,0,0,255));
+    DrawDigit(dl,ImVec2(p.x+3,p.y+6),v/100);
+    DrawDigit(dl,ImVec2(p.x+23,p.y+6),(v/10)%10);
+    DrawDigit(dl,ImVec2(p.x+43,p.y+6),v%10);
+}
+
+inline void DrawFace(ImDrawList* dl, ImVec2 center, int state)
+{
+    const ImU32 yellow=IM_COL32(255,255,0,255), black=IM_COL32(0,0,0,255);
+    dl->AddCircleFilled(center,14.0f,yellow,24);
+    dl->AddCircle(center,14.0f,black,24,1.5f);
+    dl->AddCircleFilled(ImVec2(center.x-5,center.y-4),1.7f,black);
+    dl->AddCircleFilled(ImVec2(center.x+5,center.y-4),1.7f,black);
+    if(state==2) {
+        dl->AddLine(ImVec2(center.x-6,center.y+5),ImVec2(center.x+6,center.y+5),black,2.0f);
+    } else if(state==1) {
+        dl->AddLine(ImVec2(center.x-6,center.y+6),ImVec2(center.x+6,center.y+6),black,2.0f);
+        dl->AddLine(ImVec2(center.x-6,center.y+6),ImVec2(center.x-8,center.y+2),black,2.0f);
+        dl->AddLine(ImVec2(center.x+6,center.y+6),ImVec2(center.x+8,center.y+2),black,2.0f);
+    } else {
+        dl->PathArcTo(ImVec2(center.x,center.y+1),7.0f,0.25f*3.14159f,0.75f*3.14159f,12);
+        dl->PathStroke(black,false,2.0f);
+    }
+}
+
 inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
 {
     static SofiMinesweeper::Game game;
-    static bool maximized = false;
-    static double startedAt = 0.0;
-    static int elapsed = 0;
-    if (!open || !*open) return;
+    static bool maximized=false;
+    static double startedAt=0.0;
+    static int elapsed=0;
+    if(!open||!*open) return;
 
-    ImGuiIO& io = ImGui::GetIO();
-    if (maximized) {
-        ImGui::SetNextWindowPos(ImVec2(4,4), ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x-8,io.DisplaySize.y-8), ImGuiCond_Always);
-    } else ImGui::SetNextWindowSize(ImVec2(540,590),ImGuiCond_FirstUseEver);
+    ImGuiIO& io=ImGui::GetIO();
+    if(maximized) {
+        ImGui::SetNextWindowPos(ImVec2(4,4),ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x-8,io.DisplaySize.y-8),ImGuiCond_Always);
+    } else ImGui::SetNextWindowSize(ImVec2(540,610),ImGuiCond_FirstUseEver);
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1);
@@ -28,66 +112,100 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
 
     if(ImGui::Begin("##SofiMinesweeper",open,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)) {
         bool minimize=false,maximize=false,close=false;
-        drawChrome(english?"SOFI MINESWEEPER":"SOFI BUSCAMINAS","SofiMinesweeper",maximized,minimize,maximize,close,true,true);
+        drawChrome(english?"Minesweeper":"Buscaminas","SofiMinesweeper",maximized,minimize,maximize,close,true,true);
         if(minimize||close) *open=false;
         if(maximize) maximized=!maximized;
 
-        ImGui::SetCursorPos(ImVec2(12,42));
-        int level=static_cast<int>(game.GetDifficulty());
-        const char* es[]={"Principiante","Intermedio","Experto"};
-        const char* en[]={"Beginner","Intermediate","Expert"};
-        if(ImGui::Combo("##Difficulty",&level,english?en:es,3)) {
-            game.Reset(static_cast<SofiMinesweeper::Difficulty>(level));
-            startedAt=0; elapsed=0;
+        ImDrawList* dl=ImGui::GetWindowDrawList();
+        const ImVec2 wp=ImGui::GetWindowPos(), ws=ImGui::GetWindowSize();
+        const ImU32 black=IM_COL32(0,0,0,255), white=IM_COL32(255,255,255,255);
+        // Classic Game / Help menu strip immediately below the title bar.
+        const ImVec2 menuA(wp.x+2,wp.y+43), menuB(wp.x+ws.x-2,wp.y+79);
+        dl->AddRectFilled(menuA,menuB,IM_COL32(192,192,192,255));
+        dl->AddText(ImVec2(menuA.x+14,menuA.y+8),black,english?"Game":"Juego");
+        dl->AddText(ImVec2(menuA.x+94,menuA.y+8),black,"Help");
+        ImGui::SetCursorScreenPos(ImVec2(menuA.x+8,menuA.y+3));
+        ImGui::InvisibleButton("##GameMenu",ImVec2(70,29));
+        if(ImGui::IsItemClicked()) ImGui::OpenPopup("##MinesGamePopup");
+        if(ImGui::BeginPopup("##MinesGamePopup")) {
+            if(ImGui::MenuItem(english?"New":"Nuevo")) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
+            if(ImGui::BeginMenu(english?"Beginner":"Principiante")) {
+                if(ImGui::MenuItem(english?"Beginner 9x9":"Principiante 9x9")) { game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; }
+                if(ImGui::MenuItem(english?"Intermediate 16x16":"Intermedio 16x16")) { game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; }
+                if(ImGui::MenuItem(english?"Expert 30x16":"Experto 30x16")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; }
+                ImGui::EndMenu();
+            }
+            ImGui::EndPopup();
         }
-        ImGui::SameLine();
-        if(ImGui::Button(english?"New game":"Nueva partida")) {
-            game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0;
+        ImGui::SetCursorScreenPos(ImVec2(menuA.x+88,menuA.y+3));
+        ImGui::InvisibleButton("##HelpMenu",ImVec2(66,29));
+        if(ImGui::IsItemClicked()) ImGui::OpenPopup("##MinesHelpPopup");
+        if(ImGui::BeginPopup("##MinesHelpPopup")) {
+            ImGui::TextUnformatted(english?"Left click: reveal":"Clic izquierdo: descubrir");
+            ImGui::TextUnformatted(english?"Right click: flag":"Clic derecho: bandera");
+            ImGui::EndPopup();
         }
-        ImGui::SameLine();
-        ImGui::Text(english?"Mines: %d":"Minas: %d",game.GetMinesRemaining());
+
+        const ImVec2 panelA(wp.x+35,wp.y+91), panelB(wp.x+ws.x-35,wp.y+174);
+        dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
+        DrawSunkenFrame(dl,panelA,panelB,4.0f);
+        const ImVec2 leftCounter(panelA.x+15,panelA.y+23);
+        const ImVec2 rightCounter(panelB.x-77,panelA.y+23);
+        DrawCounter(dl,leftCounter,game.GetMinesRemaining());
         if(game.GetStatus()==SofiMinesweeper::GameStatus::Playing)
             elapsed=static_cast<int>(ImGui::GetTime()-startedAt);
-        ImGui::SameLine();
-        ImGui::Text("%02d:%02d",elapsed/60,elapsed%60);
+        DrawCounter(dl,rightCounter,elapsed/60>9?999:elapsed);
+        const ImVec2 faceCenter(wp.x+ws.x*.5f,panelA.y+41);
+        const ImVec2 faceButtonA(faceCenter.x-22,faceCenter.y-22),faceButtonB(faceCenter.x+22,faceCenter.y+22);
+        DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f);
+        DrawFace(dl,faceCenter,game.GetStatus()==SofiMinesweeper::GameStatus::Lost?2:(game.GetStatus()==SofiMinesweeper::GameStatus::Won?1:0));
+        ImGui::SetCursorScreenPos(faceButtonA);
+        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44,44))) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
 
-        const float cell=game.GetColumns()==9?38.0f:(game.GetColumns()==16?27.0f:16.0f);
+        const float cell=game.GetColumns()==9?32.0f:(game.GetColumns()==16?22.0f:15.0f);
         const float boardW=cell*game.GetColumns(), boardH=cell*game.GetRows();
-        const ImVec2 wp=ImGui::GetWindowPos(), ws=ImGui::GetWindowSize();
-        const ImVec2 origin(wp.x+(ws.x-boardW)*0.5f,wp.y+112.0f);
-        ImDrawList* dl=ImGui::GetWindowDrawList();
-        const ImU32 colors[]={IM_COL32(0,0,0,255),IM_COL32(0,0,220,255),IM_COL32(0,128,0,255),IM_COL32(220,0,0,255),IM_COL32(0,0,128,255),IM_COL32(128,0,0,255),IM_COL32(0,128,128,255),IM_COL32(0,0,0,255),IM_COL32(96,96,96,255)};
+        const ImVec2 boardA(wp.x+(ws.x-boardW)*.5f-8.0f,wp.y+190.0f);
+        const ImVec2 boardB(boardA.x+boardW+16.0f,boardA.y+boardH+16.0f);
+        dl->AddRectFilled(boardA,boardB,IM_COL32(192,192,192,255));
+        DrawSunkenFrame(dl,boardA,boardB,4.0f);
+        const ImVec2 origin(boardA.x+8.0f,boardA.y+8.0f);
+        const ImU32 numberColors[]={black,IM_COL32(0,0,220,255),IM_COL32(0,128,0,255),IM_COL32(220,0,0,255),IM_COL32(0,0,128,255),IM_COL32(128,0,0,255),IM_COL32(0,128,128,255),black,IM_COL32(96,96,96,255)};
         for(int y=0;y<game.GetRows();++y) for(int x=0;x<game.GetColumns();++x) {
-            const auto* c=game.GetCell(x,y);
+            const SofiMinesweeper::Cell* c=game.GetCell(x,y);
             ImVec2 a(origin.x+x*cell,origin.y+y*cell),b(a.x+cell,a.y+cell);
             const bool hover=ImGui::IsMouseHoveringRect(a,b,true);
-            dl->AddRectFilled(a,b,c->revealed?IM_COL32(190,190,190,255):IM_COL32(192,192,192,255));
             if(!c->revealed) {
-                dl->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(b.x-1,a.y+1),IM_COL32(255,255,255,255),2);
-                dl->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(a.x+1,b.y-1),IM_COL32(255,255,255,255),2);
-                dl->AddLine(ImVec2(a.x+1,b.y-1),ImVec2(b.x-1,b.y-1),IM_COL32(96,96,96,255),2);
-                dl->AddLine(ImVec2(b.x-1,a.y+1),ImVec2(b.x-1,b.y-1),IM_COL32(96,96,96,255),2);
-            } else dl->AddRect(a,b,IM_COL32(128,128,128,255));
-            if(c->flagged) dl->AddText(ImVec2(a.x+cell*.28f,a.y+cell*.08f),IM_COL32(30,70,190,255),"*");
-            else if(c->revealed&&c->mine) dl->AddText(ImVec2(a.x+cell*.25f,a.y+cell*.08f),IM_COL32(20,20,20,255),game.GetExplodedIndex()==y*game.GetColumns()+x?"X":"@");
-            else if(c->revealed&&c->adjacentMines>0) {
-                char n[2]={static_cast<char>('0'+c->adjacentMines),0};
-                ImVec2 ts=ImGui::CalcTextSize(n);
-                dl->AddText(ImVec2(a.x+(cell-ts.x)*.5f,a.y+(cell-ts.y)*.5f),colors[c->adjacentMines],n);
+                dl->AddRectFilled(a,b,IM_COL32(192,192,192,255));
+                DrawRaisedFrame(dl,a,b,2.0f);
+            } else {
+                dl->AddRectFilled(a,b,IM_COL32(192,192,192,255));
+                dl->AddRect(a,b,IM_COL32(128,128,128,255));
+                if(c->flagged) {
+                    dl->AddLine(ImVec2(a.x+cell*.5f,a.y+cell*.78f),ImVec2(a.x+cell*.5f,a.y+cell*.2f),black,2.0f);
+                    dl->AddTriangleFilled(ImVec2(a.x+cell*.5f,a.y+cell*.2f),ImVec2(a.x+cell*.82f,a.y+cell*.34f),ImVec2(a.x+cell*.5f,a.y+cell*.47f),IM_COL32(255,0,0,255));
+                } else if(c->mine) {
+                    dl->AddCircleFilled(ImVec2(a.x+cell*.5f,a.y+cell*.5f),cell*.22f,black,12);
+                    dl->AddLine(ImVec2(a.x+cell*.2f,a.y+cell*.5f),ImVec2(a.x+cell*.8f,a.y+cell*.5f),black,1.5f);
+                    dl->AddLine(ImVec2(a.x+cell*.5f,a.y+cell*.2f),ImVec2(a.x+cell*.5f,a.y+cell*.8f),black,1.5f);
+                } else if(c->adjacentMines>0) {
+                    char n[2]={static_cast<char>('0'+c->adjacentMines),0};
+                    ImVec2 ts=ImGui::CalcTextSize(n);
+                    dl->AddText(ImVec2(a.x+(cell-ts.x)*.5f,a.y+(cell-ts.y)*.5f),numberColors[c->adjacentMines],n);
+                }
             }
-            if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            if(hover&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) game.Chord(x,y);
+            else if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
                 if(game.GetStatus()==SofiMinesweeper::GameStatus::Ready) startedAt=ImGui::GetTime();
                 game.Reveal(x,y);
             }
             if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Right)) game.ToggleFlag(x,y);
-            if(hover&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) game.Chord(x,y);
         }
-        ImGui::SetCursorScreenPos(ImVec2(wp.x+12,origin.y+boardH+10));
+        const ImVec2 footer(wp.x+12,boardB.y+10);
+        ImGui::SetCursorScreenPos(footer);
         if(game.GetStatus()==SofiMinesweeper::GameStatus::Won)
             ImGui::TextColored(ImVec4(0,0.5f,0,1),english?"You win!":"¡Ganaste!");
         else if(game.GetStatus()==SofiMinesweeper::GameStatus::Lost)
-            ImGui::TextColored(ImVec4(0.75f,0,0,1),english?"Boom! Try again.":"¡Bum! Probá otra vez.");
-        else ImGui::TextDisabled(english?"Left: reveal  Right: flag  Double: chord":"Izquierdo: descubrir  Derecho: bandera  Doble: vecinos");
+            ImGui::TextColored(ImVec4(0.75f,0,0,1),english?"Game over":"Fin del juego");
     }
     ImGui::End();
     ImGui::PopStyleColor(2);
