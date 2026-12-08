@@ -113,7 +113,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
 {
     static SofiMinesweeper::Game game;
     static bool maximized=false;
-    static int zoomLevel=2;
+    static float zoomLevel=1.0f;
     static bool applyZoom=false;
     static double startedAt=0.0;
     static int elapsed=0;
@@ -126,7 +126,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     const float baseWindowWidth=boardWidthBase+48.0f;
     const float baseWindowHeight=boardHeightBase+203.0f;
     const float aspect=baseWindowWidth/baseWindowHeight;
-    const float zoomScale=static_cast<float>(zoomLevel);
+    const float zoomScale=zoomLevel;
     if(applyZoom && !maximized) {
         const ImVec2 targetSize(baseWindowWidth*zoomScale,baseWindowHeight*zoomScale);
         ImGui::SetNextWindowPos(ImVec2((io.DisplaySize.x-targetSize.x)*0.5f,(io.DisplaySize.y-targetSize.y)*0.5f),ImGuiCond_Always);
@@ -220,9 +220,9 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImGui::SetNextWindowPos(ImVec2(zoomMenuMin.x,zoomMenuMax.y),ImGuiCond_Always);
         if(ImGui::BeginPopup("##MinesZoomPopup")) {
             ImGui::SetWindowFontScale(menuBaseSize>0.0f?menuFontSize/menuBaseSize:1.0f);
-            if(ImGui::MenuItem("2x",nullptr,zoomLevel==2)) { zoomLevel=2; maximized=false; applyZoom=true; }
-            if(ImGui::MenuItem("3x",nullptr,zoomLevel==3)) { zoomLevel=3; maximized=false; applyZoom=true; }
-            if(ImGui::MenuItem("4x",nullptr,zoomLevel==4)) { zoomLevel=4; maximized=false; applyZoom=true; }
+            if(ImGui::MenuItem("1x",nullptr,zoomLevel==1.0f)) { zoomLevel=1.0f; maximized=false; applyZoom=true; }
+            if(ImGui::MenuItem("1.5x",nullptr,zoomLevel==1.5f)) { zoomLevel=1.5f; maximized=false; applyZoom=true; }
+            if(ImGui::MenuItem("2x",nullptr,zoomLevel==2.0f)) { zoomLevel=2.0f; maximized=false; applyZoom=true; }
             ImGui::EndPopup();
         }
         ImGui::SetNextWindowPos(ImVec2(helpMenuMin.x,helpMenuMax.y),ImGuiCond_Always);
