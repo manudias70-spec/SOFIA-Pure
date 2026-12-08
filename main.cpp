@@ -1035,7 +1035,7 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 		d->AddRectFilled(ImVec2(end.x-2.2f,p.y+1), ImVec2(end.x-1,end.y-1), dark);
 		d->AddRectFilled(ImVec2(p.x+2.4f,p.y+2.4f), ImVec2(end.x-2.4f,p.y+3.0f), IM_COL32(128,128,128,255));
 		d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f), ImVec2(end.x-2.4f,end.y-2.4f), IM_COL32(128,128,128,255));
-		d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f), ImVec2(end.x-7.2f,end.y-7.2f), white);
+		d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f), ImVec2(end.x-7.2f,end.y-3.0f), white);
 
 
 
