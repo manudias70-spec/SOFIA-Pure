@@ -163,7 +163,6 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const ImVec2 menuA(wp.x+7.2f,wp.y+31.2f), menuB(wp.x+ws.x-7.2f,wp.y+56.0f);
         dl->AddRectFilled(menuA,menuB,IM_COL32(255,255,255,255));
         dl->AddLine(menuA,ImVec2(menuB.x,menuA.y),white,1.0f);
-        dl->AddLine(ImVec2(menuA.x,menuB.y-1),ImVec2(menuB.x,menuB.y-1),IM_COL32(128,128,128,255),1.0f);
         // Uniform Win3x gray client surface around the complete game panels.
         dl->AddRectFilled(ImVec2(wp.x+7.2f,menuB.y),ImVec2(wp.x+ws.x-7.2f,wp.y+ws.y-7.2f),IM_COL32(192,192,192,255));
 
