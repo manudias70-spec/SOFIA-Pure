@@ -40,13 +40,13 @@ inline void DrawSunkenFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness 
     dl->AddLine(ImVec2(b.x-thickness,a.y+thickness), ImVec2(b.x-thickness,b.y-thickness), light, 1.0f);
 }
 
-inline void DrawDigit(ImDrawList* dl, ImVec2 p, int digit)
+inline void DrawDigit(ImDrawList* dl, ImVec2 p, int digit, float s=1.0f)
 {
     // Correct seven-segment geometry. Each segment spans the full LED stroke.
     static const unsigned char segments[10] = {
         0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f
     };
-    const float w=14.0f, h=24.0f, t=3.0f;
+    const float w=14.0f*s, h=24.0f*s, t=3.0f*s;
     const ImU32 red=IM_COL32(255,0,0,255), off=IM_COL32(52,0,0,255);
     const unsigned char mask=segments[(digit<0?0:(digit>9?9:digit))];
     const float x=p.x, y=p.y, mid=y+h*0.5f;
@@ -64,22 +64,22 @@ inline void DrawDigit(ImDrawList* dl, ImVec2 p, int digit)
         dl->AddLine(a[i],b[i],(mask&(1<<i))?red:off,t);
 }
 
-inline void DrawCounter(ImDrawList* dl, ImVec2 p, int value)
+inline void DrawCounter(ImDrawList* dl, ImVec2 p, int value, float s=1.0f)
 {
     const int v=value<0?0:(value>999?999:value);
-    dl->AddRectFilled(p,ImVec2(p.x+64,p.y+36),IM_COL32(0,0,0,255));
-    DrawDigit(dl,ImVec2(p.x+3,p.y+6),v/100);
-    DrawDigit(dl,ImVec2(p.x+24,p.y+6),(v/10)%10);
-    DrawDigit(dl,ImVec2(p.x+45,p.y+6),v%10);
+    dl->AddRectFilled(p,ImVec2(p.x+64*s,p.y+36*s),IM_COL32(0,0,0,255));
+    DrawDigit(dl,ImVec2(p.x+3*s,p.y+6*s),v/100,s);
+    DrawDigit(dl,ImVec2(p.x+24*s,p.y+6*s),(v/10)%10,s);
+    DrawDigit(dl,ImVec2(p.x+45*s,p.y+6*s),v%10,s);
 }
 
-inline void DrawFace(ImDrawList* dl, ImVec2 center, int state)
+inline void DrawFace(ImDrawList* dl, ImVec2 center, int state, float s=1.0f)
 {
     const ImU32 yellow=IM_COL32(255,255,0,255), black=IM_COL32(0,0,0,255);
-    dl->AddCircleFilled(center,14.0f,yellow,24);
-    dl->AddCircle(center,14.0f,black,24,1.5f);
-    dl->AddCircleFilled(ImVec2(center.x-5,center.y-4),1.7f,black);
-    dl->AddCircleFilled(ImVec2(center.x+5,center.y-4),1.7f,black);
+    dl->AddCircleFilled(center,14.0f*s,yellow,24);
+    dl->AddCircle(center,14.0f*s,black,24,1.5f*s);
+    dl->AddCircleFilled(ImVec2(center.x-5*s,center.y-4*s),1.7f*s,black);
+    dl->AddCircleFilled(ImVec2(center.x+5*s,center.y-4*s),1.7f*s,black);
     if(state==2) {
         dl->AddLine(ImVec2(center.x-6,center.y+5),ImVec2(center.x+6,center.y+5),black,2.0f);
     } else if(state==1) {
@@ -134,6 +134,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImDrawList* dl=ImGui::GetWindowDrawList();
         const ImVec2 wp=ImGui::GetWindowPos(), ws=ImGui::GetWindowSize();
         const ImU32 black=IM_COL32(0,0,0,255), white=IM_COL32(255,255,255,255);
+        const float uiScale=ws.x/540.0f;
         // Win3x menu strip follows the same custom-drawn interaction pattern as
         // the Program Manager: white face, black labels, blue active item,
         // and square white popups with black text.
@@ -203,31 +204,31 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
 
         // The counter panel and the board share one exact outer width,
         // matching the original Windows 3.1 Minesweeper proportions.
-        const float cell=game.GetColumns()==9?32.0f:(game.GetColumns()==16?22.0f:15.0f);
+        const float cell=(game.GetColumns()==9?32.0f:(game.GetColumns()==16?22.0f:15.0f))*uiScale;
         const float boardW=cell*game.GetColumns(), boardH=cell*game.GetRows();
-        const float sharedWidth=boardW+16.0f;
+        const float sharedWidth=boardW+16.0f*uiScale;
         const float sharedLeft=wp.x+(ws.x-sharedWidth)*0.5f;
-        const ImVec2 panelA(sharedLeft,wp.y+91), panelB(sharedLeft+sharedWidth,wp.y+174);
+        const ImVec2 panelA(sharedLeft,wp.y+91*uiScale), panelB(sharedLeft+sharedWidth,wp.y+174*uiScale);
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
-        DrawSunkenFrame(dl,panelA,panelB,4.0f);
-        const ImVec2 leftCounter(panelA.x+15,panelA.y+23);
-        const ImVec2 rightCounter(panelB.x-77,panelA.y+23);
-        DrawCounter(dl,leftCounter,game.GetMinesRemaining());
+        DrawSunkenFrame(dl,panelA,panelB,4.0f*uiScale);
+        const ImVec2 leftCounter(panelA.x+15*uiScale,panelA.y+23*uiScale);
+        const ImVec2 rightCounter(panelB.x-77*uiScale,panelA.y+23*uiScale);
+        DrawCounter(dl,leftCounter,game.GetMinesRemaining(),uiScale);
         if(game.GetStatus()==SofiMinesweeper::GameStatus::Playing)
             elapsed=static_cast<int>(ImGui::GetTime()-startedAt);
-        DrawCounter(dl,rightCounter,elapsed>999?999:elapsed);
-        const ImVec2 faceCenter(wp.x+ws.x*.5f,panelA.y+41);
-        const ImVec2 faceButtonA(faceCenter.x-22,faceCenter.y-22),faceButtonB(faceCenter.x+22,faceCenter.y+22);
-        DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f);
-        DrawFace(dl,faceCenter,game.GetStatus()==SofiMinesweeper::GameStatus::Lost?2:(game.GetStatus()==SofiMinesweeper::GameStatus::Won?1:0));
+        DrawCounter(dl,rightCounter,elapsed>999?999:elapsed,uiScale);
+        const ImVec2 faceCenter(wp.x+ws.x*.5f,panelA.y+41*uiScale);
+        const ImVec2 faceButtonA(faceCenter.x-22*uiScale,faceCenter.y-22*uiScale),faceButtonB(faceCenter.x+22*uiScale,faceCenter.y+22*uiScale);
+        DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f*uiScale);
+        DrawFace(dl,faceCenter,game.GetStatus()==SofiMinesweeper::GameStatus::Lost?2:(game.GetStatus()==SofiMinesweeper::GameStatus::Won?1:0),uiScale);
         ImGui::SetCursorScreenPos(faceButtonA);
-        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44,44))) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
+        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
 
-        const ImVec2 boardA(sharedLeft,wp.y+190.0f);
-        const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f);
+        const ImVec2 boardA(sharedLeft,wp.y+190.0f*uiScale);
+        const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f*uiScale);
         dl->AddRectFilled(boardA,boardB,IM_COL32(192,192,192,255));
-        DrawSunkenFrame(dl,boardA,boardB,4.0f);
-        const ImVec2 origin(boardA.x+8.0f,boardA.y+8.0f);
+        DrawSunkenFrame(dl,boardA,boardB,4.0f*uiScale);
+        const ImVec2 origin(boardA.x+8.0f*uiScale,boardA.y+8.0f*uiScale);
         const ImU32 numberColors[]={black,IM_COL32(0,0,220,255),IM_COL32(0,128,0,255),IM_COL32(220,0,0,255),IM_COL32(0,0,128,255),IM_COL32(128,0,0,255),IM_COL32(0,128,128,255),black,IM_COL32(96,96,96,255)};
         for(int y=0;y<game.GetRows();++y) for(int x=0;x<game.GetColumns();++x) {
             const SofiMinesweeper::Cell* c=game.GetCell(x,y);
@@ -235,7 +236,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             const bool hover=ImGui::IsMouseHoveringRect(a,b,true);
             if(!c->revealed) {
                 dl->AddRectFilled(a,b,IM_COL32(192,192,192,255));
-                DrawRaisedFrame(dl,a,b,2.0f);
+                DrawRaisedFrame(dl,a,b,2.0f*uiScale);
             } else {
                 dl->AddRectFilled(a,b,IM_COL32(192,192,192,255));
                 dl->AddRect(a,b,IM_COL32(128,128,128,255));
@@ -259,7 +260,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             }
             if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Right)) game.ToggleFlag(x,y);
         }
-        const ImVec2 footer(wp.x+12,boardB.y+10);
+        const ImVec2 footer(wp.x+12*uiScale,boardB.y+10*uiScale);
         ImGui::SetCursorScreenPos(footer);
         if(game.GetStatus()==SofiMinesweeper::GameStatus::Won)
             ImGui::TextColored(ImVec4(0,0.5f,0,1),english?"You win!":"¡Ganaste!");
