@@ -255,6 +255,9 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const ImVec2 surroundA(sharedLeft-8.0f*uiScale,wp.y+64.0f*uiScale);
         const ImVec2 surroundB(sharedLeft+sharedWidth+8.0f*uiScale,boardB.y+8.0f*uiScale);
         dl->AddRectFilled(surroundA,surroundB,IM_COL32(192,192,192,255));
+        // Raised outer bevel separates the complete game assembly from the
+        // surrounding client background; inner counter/board bevels remain intact.
+        DrawRaisedFrame(dl,surroundA,surroundB,4.0f*uiScale);
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale);
         const ImVec2 leftCounter(panelA.x+15*uiScale,panelA.y+23*uiScale);
