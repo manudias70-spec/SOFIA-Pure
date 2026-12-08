@@ -208,6 +208,11 @@ jobs:
         New-Item -ItemType Directory -Force -Path $classicDeckDir,$chibiDeckDir | Out-Null
         Expand-Archive -LiteralPath $classicDeckZip -DestinationPath $classicDeckDir -Force
         Expand-Archive -LiteralPath $chibiDeckZip -DestinationPath $chibiDeckDir -Force
+        $chibiBoardBackground = "assets/solitaire/chibi/sofi_solitaire_chibi_fondo_lavanda.jpg"
+        if (-not (Test-Path -LiteralPath $chibiBoardBackground -PathType Leaf)) { throw "Missing Chibi Solitaire board background: $chibiBoardBackground" }
+        $backgroundSize = (Get-Item -LiteralPath $chibiBoardBackground).Length
+        if ($backgroundSize -ne 345831) { throw "Chibi Solitaire board background changed unexpectedly: $backgroundSize bytes (expected 345831)" }
+        Copy-Item -LiteralPath $chibiBoardBackground -Destination (Join-Path $chibiDeckDir "sofi_solitaire_chibi_fondo_lavanda.jpg")
         $classicPngs = @(Get-ChildItem -LiteralPath $classicDeckDir -Filter "*.png" -File -Recurse)
         $chibiPngs = @(Get-ChildItem -LiteralPath $chibiDeckDir -Filter "*.png" -File -Recurse)
         if ($classicPngs.Count -ne 53) { throw "Classic deck must contain exactly 53 PNG files, found $($classicPngs.Count)" }
@@ -459,6 +464,11 @@ jobs:
         New-Item -ItemType Directory -Force -Path $classicDeckDir,$chibiDeckDir | Out-Null
         Expand-Archive -LiteralPath $classicDeckZip -DestinationPath $classicDeckDir -Force
         Expand-Archive -LiteralPath $chibiDeckZip -DestinationPath $chibiDeckDir -Force
+        $chibiBoardBackground = "assets/solitaire/chibi/sofi_solitaire_chibi_fondo_lavanda.jpg"
+        if (-not (Test-Path -LiteralPath $chibiBoardBackground -PathType Leaf)) { throw "Missing Chibi Solitaire board background: $chibiBoardBackground" }
+        $backgroundSize = (Get-Item -LiteralPath $chibiBoardBackground).Length
+        if ($backgroundSize -ne 345831) { throw "Chibi Solitaire board background changed unexpectedly: $backgroundSize bytes (expected 345831)" }
+        Copy-Item -LiteralPath $chibiBoardBackground -Destination (Join-Path $chibiDeckDir "sofi_solitaire_chibi_fondo_lavanda.jpg")
         $classicPngs = @(Get-ChildItem -LiteralPath $classicDeckDir -Filter "*.png" -File -Recurse)
         $chibiPngs = @(Get-ChildItem -LiteralPath $chibiDeckDir -Filter "*.png" -File -Recurse)
         if ($classicPngs.Count -ne 53) { throw "Classic deck must contain exactly 53 PNG files, found $($classicPngs.Count)" }
