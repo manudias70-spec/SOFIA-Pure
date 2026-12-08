@@ -92,6 +92,15 @@ inline void DrawFace(ImDrawList* dl, ImVec2 center, int state)
     }
 }
 
+inline void KeepWindowAspect(ImGuiSizeCallbackData* data)
+{
+    const float aspect = 540.0f / 610.0f;
+    const float dx = fabsf(data->DesiredSize.x - data->CurrentSize.x);
+    const float dy = fabsf(data->DesiredSize.y - data->CurrentSize.y);
+    if(dx > dy * aspect) data->DesiredSize.y = data->DesiredSize.x / aspect;
+    else data->DesiredSize.x = data->DesiredSize.y * aspect;
+}
+
 inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleTextFn drawRoleText, RoleFontFn getRoleFont, int menuFontRole, float menuFontSize)
 {
     static SofiMinesweeper::Game game;
@@ -101,9 +110,13 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     if(!open||!*open) return;
 
     ImGuiIO& io=ImGui::GetIO();
+    const float aspect = 540.0f / 610.0f;
+    ImGui::SetNextWindowSizeConstraints(ImVec2(420.0f,420.0f/aspect),ImVec2(FLT_MAX,FLT_MAX),KeepWindowAspect);
     if(maximized) {
-        ImGui::SetNextWindowPos(ImVec2(4,4),ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x-8,io.DisplaySize.y-8),ImGuiCond_Always);
+        const float fitScale=ImMin((io.DisplaySize.x-16.0f)/540.0f,(io.DisplaySize.y-16.0f)/610.0f);
+        const ImVec2 fitSize(540.0f*fitScale,610.0f*fitScale);
+        ImGui::SetNextWindowPos(ImVec2((io.DisplaySize.x-fitSize.x)*0.5f,(io.DisplaySize.y-fitSize.y)*0.5f),ImGuiCond_Always);
+        ImGui::SetNextWindowSize(fitSize,ImGuiCond_Always);
     } else ImGui::SetNextWindowSize(ImVec2(540,610),ImGuiCond_FirstUseEver);
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);
