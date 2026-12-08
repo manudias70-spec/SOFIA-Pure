@@ -49,7 +49,7 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
   const float offsetX=(z.x-736.0f*scale)*0.5f,offsetY=40.0f;
   auto X=[&](float v){return p.x+offsetX+(v-12.0f)*scale;};
   auto Y=[&](float v){return p.y+offsetY+(v-44.0f)*scale;};
-  const ImU32 winGray=IM_COL32(192,192,192,255),winDark=IM_COL32(0,0,0,255),winWhite=IM_COL32(255,255,255,255),winBlue=IM_COL32(0,0,128,255),winMid=IM_COL32(128,128,128,255);
+  const ImU32 winGray=IM_COL32(192,192,192,255),winWhite=IM_COL32(255,255,255,255),winMid=IM_COL32(128,128,128,255);
    bool minimizeRequested=false,maximizeRequested=false,closeRequested=false;
    drawChrome(title,"SofiSolitaire",maximized,minimizeRequested,maximizeRequested,closeRequested,true,true);
    if(minimizeRequested||closeRequested)*open=false;
@@ -88,7 +88,7 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
   if(drawClassicButton("##SolClassic","Classic",ImVec2(X(520),Y(44)),ImVec2(80*scale,34*scale),true,!chibiSkin))chibiSkin=false;
   if(drawClassicButton("##SolChibi","Chibi",ImVec2(X(608),Y(44)),ImVec2(80*scale,34*scale),true,chibiSkin))chibiSkin=true;
   int secs=timerRunning?(int)(ImGui::GetTime()-started):0;char status[96];sprintf_s(status,sizeof(status),english?"Moves: %d    Time: %02d:%02d":"Movimientos: %d    Tiempo: %02d:%02d",game.moves,secs/60,secs%60);dl->AddText(ImGui::GetFont(),ImGui::GetFontSize()*scale,ImVec2(X(296),Y(51)),IM_COL32(0,0,0,255),status);
-  const float top=Y(82), cw=72*scale,ch=94*scale;const ImU32 green=IM_COL32(0,105,48,255),white=IM_COL32(255,255,255,255),black=IM_COL32(20,20,20,255),red=IM_COL32(190,0,0,255),edge=IM_COL32(20,55,30,255);
+  const float top=Y(82), cw=72*scale,ch=94*scale;const ImU32 green=IM_COL32(0,105,48,255);
   const ImVec2 boardMin(p.x+8.0f,top-7.0f*scale),boardMax(p.x+z.x-8.0f,p.y+z.y-10.0f);
   if(chibiSkin&&getCardTexture){
    const unsigned int background=getCardTexture(true,-1,0,true);
@@ -99,7 +99,6 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
    ImVec2 mx(at.x+cw,at.y+ch);
    const unsigned int texture=getCardTexture?getCardTexture(chibiSkin,c?c->suit:0,c?c->rank:1,back):0;
    if(texture) dl->AddImage((ImTextureID)(intptr_t)texture,at,mx);
-   // No procedural card fallback: missing deck assets remain blank until the PNG loader is replaced.
   };
   auto save=[&](){undo.push_back(game);if(undo.size()>200)undo.erase(undo.begin());if(!timerRunning){started=ImGui::GetTime();timerRunning=true;}};
   auto drop=[&](int type,std::vector<Card>&dest){if(!ImGui::BeginDragDropTarget())return;const ImGuiPayload*pl=ImGui::AcceptDragDropPayload("SOFI_SOLITAIRE_CARD");if(pl&&pl->DataSize==(int)(sizeof(int)*3)){const int*d=(const int*)pl->Data;int st=d[0],si=d[1],ci=d[2];std::vector<Card>*src=NULL;if(st==0&&si==0)src=&game.waste;else if(st==1&&si>=0&&si<7)src=&game.tableau[si];if(src&&ci>=0&&ci<(int)src->size()){Card moving=(*src)[ci];bool valid=type==1?ValidTableau(moving,dest):(ci==(int)src->size()-1&&ValidFoundation(moving,dest));if(valid&&src!=&dest){save();for(int n=ci;n<(int)src->size();++n)dest.push_back((*src)[n]);src->erase(src->begin()+ci,src->end());if(st==1&&!src->empty()&&!src->back().faceUp)src->back().faceUp=true;++game.moves;CheckWin(game);}}}ImGui::EndDragDropTarget();};
