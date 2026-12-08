@@ -53,6 +53,7 @@
 #include "sofia_game_profile.h"
 #include "imgui.h"
 #include "sofi_solitaire.h"
+#include "sofi_minesweeper_ui.h"
 #include "imgui_internal.h"
 #include "backends/imgui_impl_opengl3.h"
 #include <algorithm>
@@ -8730,6 +8731,7 @@ else if (SofiSkinSelection != 3)
 					static bool win3xInformationDetailsOpen = false;
 					static bool win3xAboutReadmeOpen = false;
 					static bool win3xSolitaireOpen = false;
+					static bool win3xMinesweeperOpen = false;
 					// MAIN, GAMES and INFO are the first instances of the reusable SOFI Win3x window system.
 					for (int group = 0; group < 3; ++group)
 					{
@@ -9038,6 +9040,9 @@ else if (SofiSkinSelection != 3)
 									gamesPopupDraw->AddLine(ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMin.y + 1.0f), ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMax.y - 2.0f), IM_COL32(255,255,255,255));
 									gamesPopupDraw->AddLine(ImVec2(gamesPopupMin.x + 1.0f, gamesPopupMax.y - 2.0f), ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMax.y - 2.0f), IM_COL32(96,96,96,255));
 									gamesPopupDraw->AddLine(ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMin.y + 1.0f), ImVec2(gamesPopupMax.x - 2.0f, gamesPopupMax.y - 2.0f), IM_COL32(96,96,96,255));
+									const bool minesweeperMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Chibi Minesweeper..." : "Buscaminas Chibi...");
+									SofiWin3xSoundItemFeedback(minesweeperMenuSelected);
+									if (minesweeperMenuSelected) win3xMinesweeperOpen = true;
 									const bool addGameMenuSelected = ImGui::MenuItem(SofiIsEnglish() ? "Add Game" : "Agregar juego");
 									SofiWin3xSoundItemFeedback(addGameMenuSelected);
 									if (addGameMenuSelected)
@@ -9533,6 +9538,10 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					if (win3xSolitaireOpen)
 					{
 						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiLoadSolitaireCardTexture);
+					}
+					if (win3xMinesweeperOpen)
+					{
+						SofiMinesweeperUI::Render(&win3xMinesweeperOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome);
 					}
 				}
 			}
