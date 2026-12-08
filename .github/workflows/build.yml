@@ -65,8 +65,6 @@ jobs:
         if (-not (Test-Path $skinJpg)) { throw "Neon Blue JPEG conversion failed" }
         if (-not (Test-Path "main/retro_90s.jpg")) { throw "Retro 90s background JPEG is missing" }
         python main/tools/embed_splash.py
-                python main/tools/embed_solitaire_chibi.py
-        if ($LASTEXITCODE -ne 0) { throw "Failed to embed Solitaire JPEG artwork" }
         python main/tools/patch_osd_sidebar.py
         python main/tools/patch_osd_cursor.py
         python main/tools/patch_dosbox_pure_controller_mapper.py
@@ -200,6 +198,35 @@ jobs:
           }
         }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
+        # Package both original Solitaire PNG decks without converting or resizing any image.
+        $classicDeckZip = "main/assets/solitaire/classic/Baraja_Classic_52_mas_Reverso.zip"
+        $chibiDeckZip = "main/assets/solitaire/chibi/SOFI_Baraja_Chibi_53_PNG.zip"
+        $classicDeckDir = "main/dist/solitaire/classic"
+        $chibiDeckDir = "main/dist/solitaire/chibi"
+        if (-not (Test-Path -LiteralPath $classicDeckZip)) { throw "Missing Classic Solitaire deck ZIP: $classicDeckZip" }
+        if (-not (Test-Path -LiteralPath $chibiDeckZip)) { throw "Missing Chibi Solitaire deck ZIP: $chibiDeckZip" }
+        New-Item -ItemType Directory -Force -Path $classicDeckDir,$chibiDeckDir | Out-Null
+        Expand-Archive -LiteralPath $classicDeckZip -DestinationPath $classicDeckDir -Force
+        Expand-Archive -LiteralPath $chibiDeckZip -DestinationPath $chibiDeckDir -Force
+        $classicPngs = @(Get-ChildItem -LiteralPath $classicDeckDir -Filter "*.png" -File -Recurse)
+        $chibiPngs = @(Get-ChildItem -LiteralPath $chibiDeckDir -Filter "*.png" -File -Recurse)
+        if ($classicPngs.Count -ne 53) { throw "Classic deck must contain exactly 53 PNG files, found $($classicPngs.Count)" }
+        if ($chibiPngs.Count -ne 53) { throw "Chibi deck must contain exactly 53 PNG files, found $($chibiPngs.Count)" }
+        foreach ($suit in @("Corazones","Diamantes","Treboles","Picas")) {
+          $classicSuitDir = Join-Path $classicDeckDir $suit
+          if (-not (Test-Path -LiteralPath $classicSuitDir -PathType Container)) { throw "Classic deck is missing suit folder: $suit" }
+          $classicSuitCards = @(Get-ChildItem -LiteralPath $classicSuitDir -Filter "*.png" -File)
+          if ($classicSuitCards.Count -ne 13) { throw "Classic deck suit $suit must contain 13 cards, found $($classicSuitCards.Count)" }
+        }
+        foreach ($suit in @("corazones","diamantes","treboles","picas")) {
+          $chibiSuitDir = Join-Path (Join-Path $chibiDeckDir "PNG_transparente") (Get-Culture).TextInfo.ToTitleCase($suit)
+          $chibiSuitDir = Join-Path (Join-Path $chibiDeckDir "PNG_transparente") $chibiSuitDir.Split([IO.Path]::DirectorySeparatorChar)[-1]
+          $chibiSuitCards = @(Get-ChildItem -LiteralPath $chibiSuitDir -Filter "*.png" -File)
+          if ($chibiSuitCards.Count -ne 13) { throw "Chibi deck suit $suit must contain 13 cards, found $($chibiSuitCards.Count)" }
+        }
+        if (-not (Test-Path -LiteralPath (Join-Path $classicDeckDir "Reverso/Reverso.png"))) { throw "Classic deck back image is missing" }
+        if (-not (Test-Path -LiteralPath (Join-Path $chibiDeckDir "PNG_transparente/Reverso.png"))) { throw "Chibi deck back image is missing" }
+        Write-Host "Verified and packaged both Solitaire decks: 53 Classic PNGs and 53 Chibi PNGs."
         $liveZip = "main/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip"
         $liveVideoDestination = "main/Video/SOFI_STATION_LIVE_VIDEOS"
         if (-not (Test-Path -LiteralPath $liveZip)) { throw "Missing SOFI CHIBI live video archive: $liveZip" }
@@ -275,8 +302,6 @@ jobs:
         }
         if (-not (Test-Path $skinJpg)) { throw "Neon Blue JPEG conversion failed" }
         python main/tools/embed_splash.py
-                python main/tools/embed_solitaire_chibi.py
-        if ($LASTEXITCODE -ne 0) { throw "Failed to embed Solitaire JPEG artwork" }
         python main/tools/patch_osd_sidebar.py
         python main/tools/patch_osd_cursor.py
         python main/tools/patch_dosbox_pure_controller_mapper.py
@@ -410,6 +435,35 @@ jobs:
           }
         }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
+        # Package both original Solitaire PNG decks without converting or resizing any image.
+        $classicDeckZip = "main/assets/solitaire/classic/Baraja_Classic_52_mas_Reverso.zip"
+        $chibiDeckZip = "main/assets/solitaire/chibi/SOFI_Baraja_Chibi_53_PNG.zip"
+        $classicDeckDir = "main/dist/solitaire/classic"
+        $chibiDeckDir = "main/dist/solitaire/chibi"
+        if (-not (Test-Path -LiteralPath $classicDeckZip)) { throw "Missing Classic Solitaire deck ZIP: $classicDeckZip" }
+        if (-not (Test-Path -LiteralPath $chibiDeckZip)) { throw "Missing Chibi Solitaire deck ZIP: $chibiDeckZip" }
+        New-Item -ItemType Directory -Force -Path $classicDeckDir,$chibiDeckDir | Out-Null
+        Expand-Archive -LiteralPath $classicDeckZip -DestinationPath $classicDeckDir -Force
+        Expand-Archive -LiteralPath $chibiDeckZip -DestinationPath $chibiDeckDir -Force
+        $classicPngs = @(Get-ChildItem -LiteralPath $classicDeckDir -Filter "*.png" -File -Recurse)
+        $chibiPngs = @(Get-ChildItem -LiteralPath $chibiDeckDir -Filter "*.png" -File -Recurse)
+        if ($classicPngs.Count -ne 53) { throw "Classic deck must contain exactly 53 PNG files, found $($classicPngs.Count)" }
+        if ($chibiPngs.Count -ne 53) { throw "Chibi deck must contain exactly 53 PNG files, found $($chibiPngs.Count)" }
+        foreach ($suit in @("Corazones","Diamantes","Treboles","Picas")) {
+          $classicSuitDir = Join-Path $classicDeckDir $suit
+          if (-not (Test-Path -LiteralPath $classicSuitDir -PathType Container)) { throw "Classic deck is missing suit folder: $suit" }
+          $classicSuitCards = @(Get-ChildItem -LiteralPath $classicSuitDir -Filter "*.png" -File)
+          if ($classicSuitCards.Count -ne 13) { throw "Classic deck suit $suit must contain 13 cards, found $($classicSuitCards.Count)" }
+        }
+        foreach ($suit in @("corazones","diamantes","treboles","picas")) {
+          $chibiSuitDir = Join-Path (Join-Path $chibiDeckDir "PNG_transparente") (Get-Culture).TextInfo.ToTitleCase($suit)
+          $chibiSuitDir = Join-Path (Join-Path $chibiDeckDir "PNG_transparente") $chibiSuitDir.Split([IO.Path]::DirectorySeparatorChar)[-1]
+          $chibiSuitCards = @(Get-ChildItem -LiteralPath $chibiSuitDir -Filter "*.png" -File)
+          if ($chibiSuitCards.Count -ne 13) { throw "Chibi deck suit $suit must contain 13 cards, found $($chibiSuitCards.Count)" }
+        }
+        if (-not (Test-Path -LiteralPath (Join-Path $classicDeckDir "Reverso/Reverso.png"))) { throw "Classic deck back image is missing" }
+        if (-not (Test-Path -LiteralPath (Join-Path $chibiDeckDir "PNG_transparente/Reverso.png"))) { throw "Chibi deck back image is missing" }
+        Write-Host "Verified and packaged both Solitaire decks: 53 Classic PNGs and 53 Chibi PNGs."
         $liveZip = "main/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip"
         $liveVideoDestination = "main/Video/SOFI_STATION_LIVE_VIDEOS"
         if (-not (Test-Path -LiteralPath $liveZip)) { throw "Missing SOFI CHIBI live video archive: $liveZip" }
