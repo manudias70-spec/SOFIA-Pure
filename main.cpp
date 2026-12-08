@@ -1657,7 +1657,7 @@ static unsigned int SofiLoadSolitaireCardTexture(bool chibi, int suit, int rank,
 		else if (rank == 12) strcpy_s(rankName, "Q");
 		else if (rank == 13) strcpy_s(rankName, "K");
 		else sprintf_s(rankName, sizeof(rankName), "%02d", rank);
-		assetPath = std::string("solitaire/chibi/PNG_transparente/") + chibiSuits[suit] + "/" + chibiSuits[suit] + "_" + rankName + ".png";
+		assetPath = std::string("solitaire/chibi/PNG_transparente/") + classicSuits[suit] + "/" + chibiSuits[suit] + "_" + rankName + ".png";
 	} else {
 		char rankName[8] = {};
 		if (rank == 1) strcpy_s(rankName, "A");
