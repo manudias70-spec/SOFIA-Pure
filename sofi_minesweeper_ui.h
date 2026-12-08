@@ -224,6 +224,13 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const float sharedWidth=boardW+16.0f*uiScale;
         const float sharedLeft=wp.x+16.0f*uiScale;
         const ImVec2 panelA(sharedLeft,wp.y+72*uiScale), panelB(sharedLeft+sharedWidth,wp.y+155*uiScale);
+        const ImVec2 boardA(sharedLeft,wp.y+171.0f*uiScale);
+        const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f*uiScale);
+        // Shared gray surround behind the counter panel and board. This fills
+        // the complete marked area without adding or moving a bevel/frame.
+        const ImVec2 surroundA(sharedLeft-8.0f*uiScale,wp.y+64.0f*uiScale);
+        const ImVec2 surroundB(sharedLeft+sharedWidth+8.0f*uiScale,boardB.y+8.0f*uiScale);
+        dl->AddRectFilled(surroundA,surroundB,IM_COL32(160,160,160,255));
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale);
         const ImVec2 leftCounter(panelA.x+15*uiScale,panelA.y+23*uiScale);
@@ -239,8 +246,6 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImGui::SetCursorScreenPos(faceButtonA);
         if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
 
-        const ImVec2 boardA(sharedLeft,wp.y+171.0f*uiScale);
-        const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f*uiScale);
         dl->AddRectFilled(boardA,boardB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,boardA,boardB,4.0f*uiScale);
         const ImVec2 origin(boardA.x+8.0f*uiScale,boardA.y+8.0f*uiScale);
