@@ -109,7 +109,7 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
   ImGui::SetCursorScreenPos(waste);ImGui::InvisibleButton("##SolWaste",ImVec2(cw,ch));if(!game.waste.empty()){cardDraw(waste,&game.waste.back(),false);if(ImGui::BeginDragDropSource()){int pl[3]={0,0,(int)game.waste.size()-1};ImGui::SetDragDropPayload("SOFI_SOLITAIRE_CARD",pl,sizeof(pl));cardDraw(ImGui::GetCursorScreenPos(),&game.waste.back(),false);ImGui::EndDragDropSource();}}
   for(int f=0;f<4;++f){ImVec2 at(X(330)+f*(cw+10*scale),top);ImGui::SetCursorScreenPos(at);ImGui::InvisibleButton((std::string("##SolFoundation")+std::to_string(f)).c_str(),ImVec2(cw,ch));if(!game.foundation[f].empty())cardDraw(at,&game.foundation[f].back(),false);else dl->AddRect(at,ImVec2(at.x+cw,at.y+ch),IM_COL32(205,225,205,255),4);drop(2,game.foundation[f]);}
   for(int col=0;col<7;++col){
-   float x=X(20)+col*(cw+20*scale),y=top+116*scale;
+   float x=X(20)+col*(cw+20*scale),y=top+(chibiSkin?190.0f:116.0f)*scale;
    ImVec2 columnTop(x,y);
    if(game.tableau[col].empty()){
     ImGui::SetCursorScreenPos(columnTop);
