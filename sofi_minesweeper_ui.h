@@ -188,7 +188,13 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         if(menuFont) ImGui::PopFont();
         ImGui::PopStyleVar(4);
 
-        const ImVec2 panelA(wp.x+35,wp.y+91), panelB(wp.x+ws.x-35,wp.y+174);
+        // The counter panel and the board share one exact outer width,
+        // matching the original Windows 3.1 Minesweeper proportions.
+        const float cell=game.GetColumns()==9?32.0f:(game.GetColumns()==16?22.0f:15.0f);
+        const float boardW=cell*game.GetColumns(), boardH=cell*game.GetRows();
+        const float sharedWidth=boardW+16.0f;
+        const float sharedLeft=wp.x+(ws.x-sharedWidth)*0.5f;
+        const ImVec2 panelA(sharedLeft,wp.y+91), panelB(sharedLeft+sharedWidth,wp.y+174);
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,panelA,panelB,4.0f);
         const ImVec2 leftCounter(panelA.x+15,panelA.y+23);
@@ -204,10 +210,8 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImGui::SetCursorScreenPos(faceButtonA);
         if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44,44))) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
 
-        const float cell=game.GetColumns()==9?32.0f:(game.GetColumns()==16?22.0f:15.0f);
-        const float boardW=cell*game.GetColumns(), boardH=cell*game.GetRows();
-        const ImVec2 boardA(wp.x+(ws.x-boardW)*.5f-8.0f,wp.y+190.0f);
-        const ImVec2 boardB(boardA.x+boardW+16.0f,boardA.y+boardH+16.0f);
+        const ImVec2 boardA(sharedLeft,wp.y+190.0f);
+        const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f);
         dl->AddRectFilled(boardA,boardB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,boardA,boardB,4.0f);
         const ImVec2 origin(boardA.x+8.0f,boardA.y+8.0f);
