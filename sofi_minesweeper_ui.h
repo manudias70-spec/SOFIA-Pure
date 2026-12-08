@@ -230,7 +230,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         // the complete marked area without adding or moving a bevel/frame.
         const ImVec2 surroundA(sharedLeft-8.0f*uiScale,wp.y+64.0f*uiScale);
         const ImVec2 surroundB(sharedLeft+sharedWidth+8.0f*uiScale,boardB.y+8.0f*uiScale);
-        dl->AddRectFilled(surroundA,surroundB,IM_COL32(160,160,160,255));
+        dl->AddRectFilled(surroundA,surroundB,IM_COL32(192,192,192,255));
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale);
         const ImVec2 leftCounter(panelA.x+15*uiScale,panelA.y+23*uiScale);
