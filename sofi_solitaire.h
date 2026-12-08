@@ -83,9 +83,8 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
   auto cardDraw=[&](ImVec2 at,const Card*c,bool back){
    ImVec2 mx(at.x+cw,at.y+ch);
    const unsigned int texture=getCardTexture?getCardTexture(chibiSkin,c?c->suit:0,c?c->rank:1,back):0;
-   if(texture){dl->AddImage((ImTextureID)(intptr_t)texture,at,mx);return;}
-   if(back)dl->AddRect(at,mx,IM_COL32(205,225,205,255),3.0f*scale,0,1.0f*scale);
-   else{dl->AddRectFilled(at,mx,white,3.0f*scale);dl->AddRect(at,mx,edge,3.0f*scale,0,1.0f*scale);}
+   if(texture) dl->AddImage((ImTextureID)(intptr_t)texture,at,mx);
+   // No procedural card fallback: missing deck assets remain blank until the PNG loader is replaced.
   };
   auto save=[&](){undo.push_back(game);if(undo.size()>200)undo.erase(undo.begin());if(!timerRunning){started=ImGui::GetTime();timerRunning=true;}};
   auto drop=[&](int type,std::vector<Card>&dest){if(!ImGui::BeginDragDropTarget())return;const ImGuiPayload*pl=ImGui::AcceptDragDropPayload("SOFI_SOLITAIRE_CARD");if(pl&&pl->DataSize==(int)(sizeof(int)*3)){const int*d=(const int*)pl->Data;int st=d[0],si=d[1],ci=d[2];std::vector<Card>*src=NULL;if(st==0&&si==0)src=&game.waste;else if(st==1&&si>=0&&si<7)src=&game.tableau[si];if(src&&ci>=0&&ci<(int)src->size()){Card moving=(*src)[ci];bool valid=type==1?ValidTableau(moving,dest):(ci==(int)src->size()-1&&ValidFoundation(moving,dest));if(valid&&src!=&dest){save();for(int n=ci;n<(int)src->size();++n)dest.push_back((*src)[n]);src->erase(src->begin()+ci,src->end());if(st==1&&!src->empty()&&!src->back().faceUp)src->back().faceUp=true;++game.moves;CheckWin(game);}}}ImGui::EndDragDropTarget();};
