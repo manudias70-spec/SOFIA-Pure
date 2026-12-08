@@ -1620,6 +1620,66 @@ static void SofiReleaseNeonBlueTexture()
 	SofiNeonBlueTexture = 0;
 }
 
+static unsigned int SofiMinesweeperChibiTvTexture = 0;
+static bool SofiMinesweeperChibiTvTextureAttempted = false;
+
+static unsigned int SofiLoadMinesweeperChibiTvTexture()
+{
+    if (SofiMinesweeperChibiTvTexture || SofiMinesweeperChibiTvTextureAttempted) return SofiMinesweeperChibiTvTexture;
+#if defined(_WIN32)
+    char executablePath[MAX_PATH] = {};
+    const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
+    if (pathLength == 0 || pathLength >= MAX_PATH) return 0;
+    char* directoryEnd = strrchr(executablePath, '\\\\');
+    char* forwardSlash = strrchr(executablePath, '/');
+    if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
+    if (!directoryEnd) return 0;
+    *(directoryEnd + 1) = '\\0';
+    const std::string root(executablePath);
+#else
+    const std::string root;
+#endif
+    const std::string fullPath = root + "assets/minesweeper/chibi/a_clean_crisp_pixel_art_chibi_style_retro_tv_fram.png";
+    std::ifstream file(fullPath.c_str(), std::ios::binary | std::ios::ate);
+    if (!file) { SofiMinesweeperChibiTvTextureAttempted = true; return 0; }
+    const std::streamsize fileSize = file.tellg();
+    if (fileSize <= 0 || fileSize > 16 * 1024 * 1024) { SofiMinesweeperChibiTvTextureAttempted = true; return 0; }
+    std::vector<unsigned char> bytes((size_t)fileSize);
+    file.seekg(0, std::ios::beg);
+    if (!file.read((char*)bytes.data(), fileSize)) { SofiMinesweeperChibiTvTextureAttempted = true; return 0; }
+    int width = 0, height = 0, channels = 0;
+    unsigned char* pixels = stbi_load_from_memory(bytes.data(), (int)bytes.size(), &width, &height, &channels, 4);
+    if (!pixels || width <= 0 || height <= 0) { if (pixels) stbi_image_free(pixels); SofiMinesweeperChibiTvTextureAttempted = true; return 0; }
+    typedef void (APIENTRY *GenFn)(int, unsigned int*);
+    typedef void (APIENTRY *BindFn)(unsigned int, unsigned int);
+    typedef void (APIENTRY *ParamFn)(unsigned int, unsigned int, int);
+    typedef void (APIENTRY *ImageFn)(unsigned int, int, int, int, int, int, unsigned int, unsigned int, const void*);
+    typedef void (APIENTRY *PixelStoreFn)(unsigned int, int);
+    GenFn gen = (GenFn)SDL_GL_GetProcAddress("glGenTextures");
+    BindFn bind = (BindFn)SDL_GL_GetProcAddress("glBindTexture");
+    ParamFn param = (ParamFn)SDL_GL_GetProcAddress("glTexParameteri");
+    ImageFn image = (ImageFn)SDL_GL_GetProcAddress("glTexImage2D");
+    PixelStoreFn pixelStore = (PixelStoreFn)SDL_GL_GetProcAddress("glPixelStorei");
+    if (!gen || !bind || !param || !image || !pixelStore) { stbi_image_free(pixels); return 0; }
+    unsigned int texture = 0;
+    gen(1, &texture);
+    if (texture) {
+        bind(0x0DE1, texture);
+        param(0x0DE1, 0x2801, 0x2601);
+        param(0x0DE1, 0x2800, 0x2601);
+        param(0x0DE1, 0x2802, 0x812F);
+        param(0x0DE1, 0x2803, 0x812F);
+        pixelStore(0x0CF5, 1);
+        image(0x0DE1, 0, 0x1908, width, height, 0, 0x1908, 0x1401, pixels);
+        pixelStore(0x0CF5, 4);
+        SofiMinesweeperChibiTvTexture = texture;
+        SofiMinesweeperChibiTvTextureAttempted = true;
+    }
+    bind(0x0DE1, 0);
+    stbi_image_free(pixels);
+    return SofiMinesweeperChibiTvTexture;
+}
+
 static unsigned int SofiSolitaireCardTextures[2][4][13] = {};
 static unsigned int SofiSolitaireCardBackTextures[2] = {};
 static unsigned int SofiSolitaireChibiBoardTexture = 0;
@@ -9540,7 +9600,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					}
 					if (win3xMinesweeperOpen)
 					{
-						SofiMinesweeperUI::Render(&win3xMinesweeperOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiWin3xDrawRoleText, SofiWin3xGetRoleFont, SOFI_WIN3X_FONT_MENU, SofiWin3xTypography.roles[SOFI_WIN3X_FONT_MENU].size);
+						SofiMinesweeperUI::Render(&win3xMinesweeperOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiWin3xDrawRoleText, SofiWin3xGetRoleFont, SOFI_WIN3X_FONT_MENU, SofiWin3xTypography.roles[SOFI_WIN3X_FONT_MENU].size, SofiLoadMinesweeperChibiTvTexture());
 					}
 				}
 			}
