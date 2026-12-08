@@ -239,6 +239,12 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImGui::SetCursorScreenPos(faceButtonA);
         if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
 
+        // Outer client-area frame: this is the gray surround between the
+        // playfield assembly and the window edge, not the board's own bevel.
+        const ImVec2 surroundA(wp.x+7.0f*uiScale,wp.y+62.0f*uiScale);
+        const ImVec2 surroundB(wp.x+ws.x-7.0f*uiScale,wp.y+ws.y-7.0f*uiScale);
+        DrawRaisedFrame(dl,surroundA,surroundB,3.0f*uiScale);
+
         const ImVec2 boardA(sharedLeft,wp.y+171.0f*uiScale);
         const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f*uiScale);
         dl->AddRectFilled(boardA,boardB,IM_COL32(192,192,192,255));
