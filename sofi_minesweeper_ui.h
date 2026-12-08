@@ -215,7 +215,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const float boardW=cell*game.GetColumns(), boardH=cell*game.GetRows();
         const float sharedWidth=boardW+16.0f*uiScale;
         const float sharedLeft=wp.x+16.0f*uiScale;
-        const ImVec2 panelA(sharedLeft,wp.y+72*uiScale), panelB(sharedLeft+sharedWidth,wp.y+174*uiScale);
+        const ImVec2 panelA(sharedLeft,wp.y+72*uiScale), panelB(sharedLeft+sharedWidth,wp.y+155*uiScale);
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale);
         const ImVec2 leftCounter(panelA.x+15*uiScale,panelA.y+23*uiScale);
