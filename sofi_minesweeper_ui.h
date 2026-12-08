@@ -160,19 +160,19 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         // Win3x menu strip follows the same custom-drawn interaction pattern as
         // the Program Manager: white face, black labels, blue active item,
         // and square white popups with black text.
-        const ImVec2 menuA(wp.x+7.2f*uiScale,wp.y+31.2f*uiScale), menuB(wp.x+ws.x-7.2f*uiScale,wp.y+56.0f*uiScale);
+        const ImVec2 menuA(wp.x+7.2f,wp.y+31.2f), menuB(wp.x+ws.x-7.2f,wp.y+56.0f);
         dl->AddRectFilled(menuA,menuB,IM_COL32(255,255,255,255));
         dl->AddLine(menuA,ImVec2(menuB.x,menuA.y),white,1.0f);
         dl->AddLine(ImVec2(menuA.x,menuB.y-1),ImVec2(menuB.x,menuB.y-1),IM_COL32(128,128,128,255),1.0f);
 
-        ImGui::SetCursorScreenPos(ImVec2(wp.x+9*uiScale,wp.y+32*uiScale));
-        const bool gameMenuClicked=ImGui::InvisibleButton("##MinesGameMenu",ImVec2(58*uiScale,23*uiScale));
+        ImGui::SetCursorScreenPos(ImVec2(wp.x+9,wp.y+32));
+        const bool gameMenuClicked=ImGui::InvisibleButton("##MinesGameMenu",ImVec2(58,23));
         const ImVec2 gameMenuMin=ImGui::GetItemRectMin(), gameMenuMax=ImGui::GetItemRectMax();
-        ImGui::SetCursorScreenPos(ImVec2(wp.x+70*uiScale,wp.y+32*uiScale));
-        const bool zoomMenuClicked=ImGui::InvisibleButton("##MinesZoomMenu",ImVec2(58*uiScale,23*uiScale));
+        ImGui::SetCursorScreenPos(ImVec2(wp.x+70,wp.y+32));
+        const bool zoomMenuClicked=ImGui::InvisibleButton("##MinesZoomMenu",ImVec2(58,23));
         const ImVec2 zoomMenuMin=ImGui::GetItemRectMin(), zoomMenuMax=ImGui::GetItemRectMax();
-        ImGui::SetCursorScreenPos(ImVec2(wp.x+132*uiScale,wp.y+32*uiScale));
-        const bool helpMenuClicked=ImGui::InvisibleButton("##MinesHelpMenu",ImVec2(54*uiScale,23*uiScale));
+        ImGui::SetCursorScreenPos(ImVec2(wp.x+132,wp.y+32));
+        const bool helpMenuClicked=ImGui::InvisibleButton("##MinesHelpMenu",ImVec2(54,23));
         const ImVec2 helpMenuMin=ImGui::GetItemRectMin(), helpMenuMax=ImGui::GetItemRectMax();
         if(gameMenuClicked) ImGui::OpenPopup("##MinesGamePopup");
         if(zoomMenuClicked) ImGui::OpenPopup("##MinesZoomPopup");
@@ -183,12 +183,12 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const bool helpMenuActive=ImGui::IsPopupOpen("##MinesHelpPopup");
         const ImU32 menuSelectedBg=IM_COL32(0,0,128,255);
         const ImU32 menuSelectedText=IM_COL32(255,255,255,255);
-        if(gameMenuActive) dl->AddRectFilled(ImVec2(wp.x+9*uiScale,wp.y+32*uiScale),ImVec2(wp.x+67*uiScale,wp.y+55*uiScale),menuSelectedBg);
-        if(zoomMenuActive) dl->AddRectFilled(ImVec2(wp.x+70*uiScale,wp.y+32*uiScale),ImVec2(wp.x+128*uiScale,wp.y+55*uiScale),menuSelectedBg);
-        if(helpMenuActive) dl->AddRectFilled(ImVec2(wp.x+132*uiScale,wp.y+32*uiScale),ImVec2(wp.x+186*uiScale,wp.y+55*uiScale),menuSelectedBg);
-        drawRoleText(dl,menuFontRole,ImVec2(wp.x+15*uiScale,wp.y+36*uiScale),gameMenuActive?menuSelectedText:black,english?"Game":"Juego");
-        drawRoleText(dl,menuFontRole,ImVec2(wp.x+76*uiScale,wp.y+36*uiScale),zoomMenuActive?menuSelectedText:black,english?"Zoom":"Zoom");
-        drawRoleText(dl,menuFontRole,ImVec2(wp.x+138*uiScale,wp.y+36*uiScale),helpMenuActive?menuSelectedText:black,english?"Help":"Ayuda");
+        if(gameMenuActive) dl->AddRectFilled(ImVec2(wp.x+9,wp.y+32),ImVec2(wp.x+67,wp.y+55),menuSelectedBg);
+        if(zoomMenuActive) dl->AddRectFilled(ImVec2(wp.x+70,wp.y+32),ImVec2(wp.x+128,wp.y+55),menuSelectedBg);
+        if(helpMenuActive) dl->AddRectFilled(ImVec2(wp.x+132,wp.y+32),ImVec2(wp.x+186,wp.y+55),menuSelectedBg);
+        drawRoleText(dl,menuFontRole,ImVec2(wp.x+15,wp.y+36),gameMenuActive?menuSelectedText:black,english?"Game":"Juego");
+        drawRoleText(dl,menuFontRole,ImVec2(wp.x+76,wp.y+36),zoomMenuActive?menuSelectedText:black,english?"Zoom":"Zoom");
+        drawRoleText(dl,menuFontRole,ImVec2(wp.x+138,wp.y+36),helpMenuActive?menuSelectedText:black,english?"Help":"Ayuda");
 
         ImFont* menuFont=getRoleFont?getRoleFont(menuFontRole):nullptr;
         const float menuBaseSize=menuFont?menuFont->FontSize:ImGui::GetFontSize();
