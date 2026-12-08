@@ -233,4 +233,279 @@ jobs:
             $classicCardName = "{0}_{1}.png" -f $rank,$suitInfo.Classic
             if (-not (Test-Path -LiteralPath (Join-Path (Join-Path $classicDeckDir $suitInfo.Classic) $classicCardName))) { throw "Classic deck card missing: $classicCardName" }
             $chibiRank = $rank
-            if ($rank -match '^\d$'
+            if ($rank -match '^\d$') { $chibiRank = "0$rank" }
+            $chibiCardName = "{0}_{1}.png" -f $suitInfo.Chibi,$chibiRank
+            if (-not (Test-Path -LiteralPath (Join-Path $chibiSuitDir $chibiCardName))) { throw "Chibi deck card missing: $chibiCardName" }
+          }
+        }
+        if (-not (Test-Path -LiteralPath (Join-Path $classicDeckDir "Reverso/Reverso.png"))) { throw "Classic deck back image is missing" }
+        if (-not (Test-Path -LiteralPath (Join-Path $chibiDeckDir "PNG_transparente/Reverso.png"))) { throw "Chibi deck back image is missing" }
+        Write-Host "Verified and packaged both Solitaire decks: 53 Classic PNGs and 53 Chibi PNGs."
+        $liveZip = "main/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip"
+        $liveVideoDestination = "main/Video/SOFI_STATION_LIVE_VIDEOS"
+        if (-not (Test-Path -LiteralPath $liveZip)) { throw "Missing SOFI CHIBI live video archive: $liveZip" }
+        New-Item -ItemType Directory -Force -Path $liveVideoDestination | Out-Null
+        Expand-Archive -LiteralPath $liveZip -DestinationPath $liveVideoDestination -Force
+        $liveMp4Count = @(Get-ChildItem -LiteralPath $liveVideoDestination -Filter "*.mp4" -File -Recurse).Count
+        if ($liveMp4Count -ne 21) { throw "Expected 21 SOFI CHIBI MP4 files, found $liveMp4Count" }
+        Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
+        Copy-Item -LiteralPath "main/Release-vs2026x64/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
+        $systemSoundDestination = "main/dist/audio/win3x"
+        New-Item -ItemType Directory -Force -Path $systemSoundDestination | Out-Null
+        Copy-Item -LiteralPath "main/SELECT.WAV" -Destination (Join-Path $systemSoundDestination "SELECT.WAV")
+        Copy-Item -LiteralPath "main/ENTER.WAV" -Destination (Join-Path $systemSoundDestination "ENTER.WAV")
+        Copy-Item -LiteralPath "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Destination "main/dist/xaudio2_9redist.dll"
+        Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
+        Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
+        Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
+        Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
+        Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
+        Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
+        Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
+        Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
+        Remove-Item -LiteralPath "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip" -Force
+    - uses: actions/upload-artifact@main
+      with:
+        name: sofia-space_win64
+        path: main/dist/*
+
+  build-win32-msvc:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@main
+      with:
+        path: main
+        fetch-depth: 0
+    - uses: microsoft/setup-msbuild@main
+    - name: Checkout Deps
+      run: |
+        git clone https://github.com/anydream/dosbox-pure.git dosbox-pure
+        git -C dosbox-pure checkout 9cccfa21cb117edf94fbcd1a26b2dee8b12db598
+        python main/tools/patch_sofi_automatic_pure_reset.py
+        if ($LASTEXITCODE -ne 0) { throw "Failed to install automatic DOSBox Pure post-game reset" }
+        python main/tools/patch_osd_keyboard_size.py
+        if ($LASTEXITCODE -ne 0) { throw "Failed to patch native DOSBox Pure OSD keyboard size/position" }
+        perl -0pi -e 's/DBPS_OSD_WIDTH = 640, DBPS_OSD_HEIGHT = 480/DBPS_OSD_WIDTH = 960, DBPS_OSD_HEIGHT = 540/' dosbox-pure/dosbox_pure_sta.h
+        if (-not (Select-String -Path dosbox-pure/dosbox_pure_sta.h -Pattern 'DBPS_OSD_WIDTH = 960, DBPS_OSD_HEIGHT = 540' -Quiet)) { throw "16:9 OSD canvas was not configured" }
+        perl -0pi -e 's/\{ "integer", "Integer Scaling" \},/\{ "integer", "Integer Scaling" \},\n\t\t\t\{ "xbrz", "xBRZ 4x" \},/' dosbox-pure/core_options.h
+        perl -0pi -e 's/"sb16", "gb"/"sb16", "awe32", "gb"/; s/Type of Soundblaster to emulate\. gb is Gameblaster\./Type of Soundblaster to emulate. awe32 enables the EMU8000 wavetable when awe32.raw is available; gb is Gameblaster./' dosbox-pure/src/dosbox.cpp
+        git -C dosbox-pure apply --recount --ignore-whitespace "$env:GITHUB_WORKSPACE/main/patches/dosbox-pure-awe32-emu8k-core.patch"
+        if ($LASTEXITCODE -ne 0) { throw "Failed to apply EMU8000/AWE32 core patch" }
+        git -C dosbox-pure apply --recount --ignore-whitespace "$env:GITHUB_WORKSPACE/main/patches/dosbox-pure-midi-manual-override.patch"
+        if ($LASTEXITCODE -ne 0) { throw "Failed to apply manual MIDI override core patch" }
+        if (-not (Select-String -Path dosbox-pure/dosbox_pure_libretro.cpp -Pattern 'manual_midi_override' -Quiet)) { throw "Manual MIDI override was not installed" }
+        if ($LASTEXITCODE -ne 0) { throw "Failed to apply EMU8000/AWE32 core patch" }
+        if (-not (Select-String -Path dosbox-pure/src/hardware/sblaster.cpp -Pattern 'SBT_AWE32' -Quiet)) { throw "AWE32 Sound Blaster integration was not added" }
+        git clone --single-branch --branch main --depth 1 https://github.com/${{ github.repository_owner }}/ZillaLib.git ZillaLib
+        python main/tools/patch_zillalib_imgui.py
+        git clone --single-branch --branch v1.91.9b --depth 1 https://github.com/ocornut/imgui.git imgui
+        python main/tools/patch_imgui_opengl3_scaling.py
+        Add-Type -AssemblyName System.Drawing
+        $skinPng = Join-Path $env:GITHUB_WORKSPACE "main/neon_blue.png"
+        $skinJpg = Join-Path $env:GITHUB_WORKSPACE "main/neon_blue.jpg"
+        $jpegEncoder = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" } | Select-Object -First 1
+        if (-not $jpegEncoder) { throw "JPEG encoder is unavailable" }
+        $skinImage = [System.Drawing.Image]::FromFile($skinPng)
+        $jpegParams = [System.Drawing.Imaging.EncoderParameters]::new(1)
+        try {
+          $jpegParams.Param[0] = [System.Drawing.Imaging.EncoderParameter]::new([System.Drawing.Imaging.Encoder]::Quality, [long]90)
+          $skinImage.Save($skinJpg, $jpegEncoder, $jpegParams)
+        } finally {
+          $jpegParams.Dispose()
+          $skinImage.Dispose()
+        }
+        if (-not (Test-Path $skinJpg)) { throw "Neon Blue JPEG conversion failed" }
+        python main/tools/embed_splash.py
+        python main/tools/patch_osd_sidebar.py
+        python main/tools/patch_osd_cursor.py
+        python main/tools/patch_dosbox_pure_controller_mapper.py
+        python main/tools/patch_osd_disable_keyboard_tab_navigation.py
+        python main/tools/patch_osd_disable_mouse_joy_tab_navigation.py
+        python main/tools/patch_sofi_controller_mapper_hotkey.py
+        python main/tools/patch_sofi_shortcuts_bullets.py
+        # Rajdhani SemiBold is used only by the Neon Blue sidebar.
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/Rajdhani-SemiBold.ttf" -OutFile "main/Rajdhani-SemiBold.ttf"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
+        if (-not (Test-Path "main/Rajdhani-SemiBold.ttf")) { throw "Rajdhani font download failed" }
+        if (-not (Test-Path "main/Rajdhani-OFL.txt")) { throw "Rajdhani OFL license download failed" }
+        # SOFI Win3x typography assets: TTF only, with each family's OFL license.
+        $fontDir = "main/SOFI Space/fonts"
+        New-Item -ItemType Directory -Force -Path $fontDir | Out-Null
+        $fontFiles = @(
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf"; Name = "IBMPlexSans-Regular.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Bold.ttf"; Name = "IBMPlexSans-Bold.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Italic.ttf"; Name = "IBMPlexSans-Italic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-BoldItalic.ttf"; Name = "IBMPlexSans-BoldItalic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Regular.ttf"; Name = "WorkSans-Regular.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Bold.ttf"; Name = "WorkSans-Bold.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Italic.ttf"; Name = "WorkSans-Italic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-BoldItalic.ttf"; Name = "WorkSans-BoldItalic.ttf" },
+          @{ Url = "https://raw.githubusercontent.com/phoikoi/VT323/master/fonts/ttf/VT323-Regular.ttf"; Name = "VT323-Regular.ttf" }
+        )
+        foreach ($font in $fontFiles) {
+          Invoke-WebRequest -Uri $font.Url -OutFile (Join-Path $fontDir $font.Name)
+          if (-not (Test-Path (Join-Path $fontDir $font.Name))) { throw "Font download failed: $($font.Name)" }
+        }
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/license.txt" -OutFile (Join-Path $fontDir "IBM-Plex-OFL.txt")
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/OFL.txt" -OutFile (Join-Path $fontDir "Work-Sans-OFL.txt")
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/phoikoi/VT323/master/OFL.txt" -OutFile (Join-Path $fontDir "VT323-OFL.txt")
+        foreach ($license in @("IBM-Plex-OFL.txt", "Work-Sans-OFL.txt", "VT323-OFL.txt")) {
+          if (-not (Test-Path (Join-Path $fontDir $license))) { throw "Font license download failed: $license" }
+        }
+    - name: Prepare libVLC runtime (Win32)
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = "Stop"
+        try {
+          $vlcZip = Join-Path $env:RUNNER_TEMP "vlc-win32.zip"
+          $vlcExtract = Join-Path $env:RUNNER_TEMP "vlc-win32"
+          Invoke-WebRequest -Uri "https://downloads.videolan.org/videolan/vlc/3.0.24/win32/vlc-3.0.24-win32.zip" -OutFile $vlcZip
+          Expand-Archive -LiteralPath $vlcZip -DestinationPath $vlcExtract -Force
+          $libvlc = Get-ChildItem -Path $vlcExtract -Filter "libvlc.dll" -Recurse | Select-Object -First 1
+          if (-not $libvlc) { throw "libvlc.dll was not found in the official VLC archive" }
+          $vlcRoot = $libvlc.Directory.FullName
+          Write-Host "Using VLC runtime directory: $vlcRoot"
+          $videoRuntime = "main/Video/VLC"
+          New-Item -ItemType Directory -Force -Path $videoRuntime | Out-Null
+          $runtimeDlls = @(Get-ChildItem -Path $vlcRoot -File -Filter "*.dll")
+          if ($runtimeDlls.Count -eq 0) { throw "No VLC runtime DLLs were found" }
+          foreach ($runtimeDll in $runtimeDlls) {
+            Copy-Item -LiteralPath $runtimeDll.FullName -Destination $videoRuntime -Force
+          }
+          $plugins = Join-Path $vlcRoot "plugins"
+          if (-not (Test-Path -LiteralPath $plugins -PathType Container)) { throw "VLC plugins directory is missing: $plugins" }
+          $pluginsDestination = Join-Path $videoRuntime "plugins"
+          New-Item -ItemType Directory -Force -Path $pluginsDestination | Out-Null
+          Get-ChildItem -LiteralPath $plugins -Force | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination $pluginsDestination -Recurse -Force
+          }
+          if (-not (Test-Path (Join-Path $videoRuntime "libvlc.dll"))) { throw "libvlc.dll was not packaged" }
+          if (-not (Test-Path (Join-Path $videoRuntime "libvlccore.dll"))) { throw "libvlccore.dll was not packaged" }
+          if (-not (Test-Path (Join-Path $pluginsDestination "access"))) { throw "VLC access plugins were not packaged" }
+          Write-Host "Packaged $($runtimeDlls.Count) VLC DLLs and plugins."
+          $runtimeArchive = "main/Video/VLC-runtime.zip"
+          Compress-Archive -Path "$videoRuntime/*" -DestinationPath $runtimeArchive -CompressionLevel Optimal -Force
+          if (-not (Test-Path -LiteralPath $runtimeArchive)) { throw "VLC runtime archive was not created" }
+          Remove-Item -LiteralPath $videoRuntime -Recurse -Force
+          Write-Host "Created first-run VLC runtime archive: $runtimeArchive"
+        } catch {
+          Write-Host "libVLC packaging failed: $($_.Exception.ToString())"
+          throw
+        }
+    - if: ${{ github.event.inputs.versionstring == '' }}
+      run: perl -i -pe "s/\"(.*)\"/\"\1-${GITHUB_SHA::7}\"/g" dosbox-pure/dosbox_pure_ver.h
+      shell: bash
+    - if: ${{ github.event.inputs.versionstring != '' }}
+      run: perl -i -pe "s/\".*\"/\"${{ github.event.inputs.versionstring }}\"/g" dosbox-pure/dosbox_pure_ver.h
+      shell: bash
+    - run: echo "::add-matcher::main/.github/workflows/msvc-problem-matcher.json"
+    - name: Prepare XAudio2 2.9 redistributable (Win32)
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = "Stop"
+        $package = Join-Path $env:RUNNER_TEMP "Microsoft.XAudio2.Redist.1.2.13.nupkg"
+        $root = "main/third_party/xaudio2/package"
+        Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.XAudio2.Redist/1.2.13" -OutFile $package
+        New-Item -ItemType Directory -Force -Path $root | Out-Null
+        Expand-Archive -LiteralPath $package -DestinationPath $root -Force
+        $native = Join-Path $root "build/native"
+        $include = Join-Path $native "include"
+        $lib = Get-ChildItem -Path $native -Filter "xaudio2_9redist.lib" -Recurse | Where-Object { $_.FullName -match '\\x86\\' -and $_.FullName -notmatch '\\debug\\' } | Select-Object -First 1
+        $dll = Get-ChildItem -Path $native -Filter "xaudio2_9redist.dll" -Recurse | Where-Object { $_.FullName -match '\\x86\\' -and $_.FullName -notmatch '\\debug\\' } | Select-Object -First 1
+        if (-not (Test-Path (Join-Path $include "xaudio2redist.h"))) { throw "XAudio2 redistributable header missing" }
+        if (-not $lib) { throw "XAudio2 x86 import library missing" }
+        if (-not $dll) { throw "XAudio2 x86 runtime missing" }
+        New-Item -ItemType Directory -Force -Path "main/third_party/xaudio2/include","main/third_party/xaudio2/lib/x86","main/third_party/xaudio2/bin" | Out-Null
+        Copy-Item -Path (Join-Path $include "*") -Destination "main/third_party/xaudio2/include" -Recurse -Force
+        Copy-Item -LiteralPath $lib.FullName -Destination "main/third_party/xaudio2/lib/x86/xaudio2_9redist.lib" -Force
+        Copy-Item -LiteralPath $dll.FullName -Destination "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Force
+    - name: Build
+      run: |
+        $env:CL = "/DSOFIA_SPACE_BUILD=$env:GITHUB_RUN_NUMBER"
+        cd main
+        MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=Win32
+    - run: |
+        $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
+        $backgroundDirectory = "main/SOFI Space/backgrounds"
+        if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
+        Expand-Archive -LiteralPath $backgroundArchive -DestinationPath "main" -Force
+        Add-Type -AssemblyName System.Drawing
+        $expectedBackgrounds = @(
+          @{ Name = "SOFI_Win3x_Sofi_Chibi_1080p.jpg"; Width = 1920; Height = 1080 },
+          @{ Name = "SOFI_Win3x_Modern_1080p.jpg"; Width = 1920; Height = 1080 },
+          @{ Name = "SOFI_Win3x_Classic_1080p.jpg"; Width = 1920; Height = 1080 }
+        )
+        foreach ($background in $expectedBackgrounds) {
+          $backgroundPath = Join-Path $backgroundDirectory $background.Name
+          if (-not (Test-Path -LiteralPath $backgroundPath)) { throw "Official Win3x background missing from archive: $($background.Name)" }
+          $backgroundImage = [System.Drawing.Image]::FromFile($backgroundPath)
+          try {
+            if ($backgroundImage.Width -ne $background.Width -or $backgroundImage.Height -ne $background.Height) {
+              throw "Unexpected resolution for $($background.Name): $($backgroundImage.Width)x$($backgroundImage.Height)"
+            }
+            Write-Host "Verified $($background.Name): $($backgroundImage.Width)x$($backgroundImage.Height)"
+          } finally {
+            $backgroundImage.Dispose()
+          }
+        }
+        New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
+        # Package both original Solitaire PNG decks without converting or resizing any image.
+        $classicDeckZip = "main/assets/solitaire/classic/Baraja_Classic_52_mas_Reverso.zip"
+        $chibiDeckZip = "main/assets/solitaire/chibi/SOFI_Baraja_Chibi_53_PNG.zip"
+        $classicDeckDir = "main/dist/solitaire/classic"
+        $chibiDeckDir = "main/dist/solitaire/chibi"
+        if (-not (Test-Path -LiteralPath $classicDeckZip)) { throw "Missing Classic Solitaire deck ZIP: $classicDeckZip" }
+        if (-not (Test-Path -LiteralPath $chibiDeckZip)) { throw "Missing Chibi Solitaire deck ZIP: $chibiDeckZip" }
+        New-Item -ItemType Directory -Force -Path $classicDeckDir,$chibiDeckDir | Out-Null
+        Expand-Archive -LiteralPath $classicDeckZip -DestinationPath $classicDeckDir -Force
+        Expand-Archive -LiteralPath $chibiDeckZip -DestinationPath $chibiDeckDir -Force
+        $classicPngs = @(Get-ChildItem -LiteralPath $classicDeckDir -Filter "*.png" -File -Recurse)
+        $chibiPngs = @(Get-ChildItem -LiteralPath $chibiDeckDir -Filter "*.png" -File -Recurse)
+        if ($classicPngs.Count -ne 53) { throw "Classic deck must contain exactly 53 PNG files, found $($classicPngs.Count)" }
+        if ($chibiPngs.Count -ne 53) { throw "Chibi deck must contain exactly 53 PNG files, found $($chibiPngs.Count)" }
+        foreach ($suit in @("Corazones","Diamantes","Treboles","Picas")) {
+          $classicSuitDir = Join-Path $classicDeckDir $suit
+          if (-not (Test-Path -LiteralPath $classicSuitDir -PathType Container)) { throw "Classic deck is missing suit folder: $suit" }
+          $classicSuitCards = @(Get-ChildItem -LiteralPath $classicSuitDir -Filter "*.png" -File)
+          if ($classicSuitCards.Count -ne 13) { throw "Classic deck suit $suit must contain 13 cards, found $($classicSuitCards.Count)" }
+        }
+        foreach ($suit in @("corazones","diamantes","treboles","picas")) {
+          $chibiSuitDir = Join-Path (Join-Path $chibiDeckDir "PNG_transparente") (Get-Culture).TextInfo.ToTitleCase($suit)
+          $chibiSuitDir = Join-Path (Join-Path $chibiDeckDir "PNG_transparente") $chibiSuitDir.Split([IO.Path]::DirectorySeparatorChar)[-1]
+          $chibiSuitCards = @(Get-ChildItem -LiteralPath $chibiSuitDir -Filter "*.png" -File)
+          if ($chibiSuitCards.Count -ne 13) { throw "Chibi deck suit $suit must contain 13 cards, found $($chibiSuitCards.Count)" }
+        }
+        if (-not (Test-Path -LiteralPath (Join-Path $classicDeckDir "Reverso/Reverso.png"))) { throw "Classic deck back image is missing" }
+        if (-not (Test-Path -LiteralPath (Join-Path $chibiDeckDir "PNG_transparente/Reverso.png"))) { throw "Chibi deck back image is missing" }
+        Write-Host "Verified and packaged both Solitaire decks: 53 Classic PNGs and 53 Chibi PNGs."
+        $liveZip = "main/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip"
+        $liveVideoDestination = "main/Video/SOFI_STATION_LIVE_VIDEOS"
+        if (-not (Test-Path -LiteralPath $liveZip)) { throw "Missing SOFI CHIBI live video archive: $liveZip" }
+        New-Item -ItemType Directory -Force -Path $liveVideoDestination | Out-Null
+        Expand-Archive -LiteralPath $liveZip -DestinationPath $liveVideoDestination -Force
+        $liveMp4Count = @(Get-ChildItem -LiteralPath $liveVideoDestination -Filter "*.mp4" -File -Recurse).Count
+        if ($liveMp4Count -ne 21) { throw "Expected 21 SOFI CHIBI MP4 files, found $liveMp4Count" }
+        Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
+        Copy-Item -LiteralPath "main/Release-vs2026/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
+        $systemSoundDestination = "main/dist/audio/win3x"
+        New-Item -ItemType Directory -Force -Path $systemSoundDestination | Out-Null
+        Copy-Item -LiteralPath "main/SELECT.WAV" -Destination (Join-Path $systemSoundDestination "SELECT.WAV")
+        Copy-Item -LiteralPath "main/ENTER.WAV" -Destination (Join-Path $systemSoundDestination "ENTER.WAV")
+        Copy-Item -LiteralPath "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Destination "main/dist/xaudio2_9redist.dll"
+        Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
+        Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
+        Copy-Item -LiteralPath "main/Rajdhani-OFL.txt" -Destination "main/dist/Rajdhani-OFL.txt"
+        Copy-Item -LiteralPath "main/retro_90s.jpg" -Destination "main/dist/retro_90s.jpg"
+        Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
+        Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
+        Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
+        Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
+        Remove-Item -LiteralPath "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip" -Force
+    - uses: actions/upload-artifact@main
+      with:
+        name: sofia-space_win32
+        path: main/dist/*
+
+# Rebuild Commander maximize/restore toggle.
+
+# Commander geometry: full viewport maximize and bottom-anchored minimize.
