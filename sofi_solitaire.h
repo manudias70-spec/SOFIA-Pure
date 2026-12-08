@@ -93,43 +93,37 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
   if(!game.stock.empty())cardDraw(stock,NULL,true);else dl->AddRect(stock,ImVec2(stock.x+cw,stock.y+ch),IM_COL32(220,235,220,255),4);
   ImGui::SetCursorScreenPos(waste);ImGui::InvisibleButton("##SolWaste",ImVec2(cw,ch));if(!game.waste.empty()){cardDraw(waste,&game.waste.back(),false);if(ImGui::BeginDragDropSource()){int pl[3]={0,0,(int)game.waste.size()-1};ImGui::SetDragDropPayload("SOFI_SOLITAIRE_CARD",pl,sizeof(pl));cardDraw(ImGui::GetCursorScreenPos(),&game.waste.back(),false);ImGui::EndDragDropSource();}}
   for(int f=0;f<4;++f){ImVec2 at(X(330)+f*(cw+10*scale),top);ImGui::SetCursorScreenPos(at);ImGui::InvisibleButton((std::string("##SolFoundation")+std::to_string(f)).c_str(),ImVec2(cw,ch));if(!game.foundation[f].empty())cardDraw(at,&game.foundation[f].back(),false);else dl->AddRect(at,ImVec2(at.x+cw,at.y+ch),IM_COL32(205,225,205,255),4);drop(2,game.foundation[f]);}
-  static int tableauDragColumn=-1,tableauDragCard=-1;
   for(int col=0;col<7;++col){
    float x=X(20)+col*(cw+20*scale),y=top+116*scale;
-   ImVec2 at(x,y);
-   float columnHeight=ch;
-   for(size_t k=0;k<game.tableau[col].size();++k)
-    if(k+1<game.tableau[col].size())columnHeight+=(game.tableau[col][k].faceUp?25.0f:16.0f)*scale;
-   ImGui::SetCursorScreenPos(at);
-   ImGui::PushID(col);
-   ImGui::InvisibleButton("##SolTableauColumn",ImVec2(cw,columnHeight));
-   if(ImGui::IsItemActivated()){
-    tableauDragColumn=col;tableauDragCard=-1;
-    const float clickY=io.MouseClickedPos[0].y;
-    float cardY=y;
+   ImVec2 columnTop(x,y);
+   if(game.tableau[col].empty()){
+    ImGui::SetCursorScreenPos(columnTop);
+    ImGui::PushID(col);
+    ImGui::InvisibleButton("##SolTableauEmpty",ImVec2(cw,ch));
+    drop(1,game.tableau[col]);
+    ImGui::PopID();
+    dl->AddRect(columnTop,ImVec2(x+cw,y+ch),IM_COL32(205,225,205,255),4);
+   }else{
     for(size_t k=0;k<game.tableau[col].size();++k){
-     const float nextY=cardY+((k+1<game.tableau[col].size())?(game.tableau[col][k].faceUp?25.0f:16.0f)*scale:ch);
-     if(clickY>=cardY&&clickY<nextY){tableauDragCard=(int)k;break;}
-     cardY=nextY;
+     Card&c=game.tableau[col][k];
+     ImVec2 pos(x,y);
+     const float hitHeight=(k+1<game.tableau[col].size())?(c.faceUp?25.0f:16.0f)*scale:ch;
+     cardDraw(pos,&c,!c.faceUp);
+     ImGui::SetCursorScreenPos(pos);
+     ImGui::PushID(col*100+(int)k);
+     ImGui::InvisibleButton("##SolTableauCard",ImVec2(cw,hitHeight));
+     if(c.faceUp&&ImGui::BeginDragDropSource()){
+      int pl[3]={1,col,(int)k};
+      ImGui::SetDragDropPayload("SOFI_SOLITAIRE_CARD",pl,sizeof(pl));
+      cardDraw(ImGui::GetCursorScreenPos(),&c,false);
+      ImGui::EndDragDropSource();
+     }
+     drop(1,game.tableau[col]);
+     ImGui::PopID();
+     y+=c.faceUp?25*scale:16*scale;
     }
    }
-   if(game.tableau[col].empty())dl->AddRect(at,ImVec2(x+cw,y+ch),IM_COL32(205,225,205,255),4);
-   if(tableauDragColumn==col&&tableauDragCard>=0&&tableauDragCard<(int)game.tableau[col].size()&&ImGui::BeginDragDropSource()){
-    int pl[3]={1,col,tableauDragCard};
-    ImGui::SetDragDropPayload("SOFI_SOLITAIRE_CARD",pl,sizeof(pl));
-    Card&moving=game.tableau[col][tableauDragCard];
-    cardDraw(ImGui::GetCursorScreenPos(),&moving,false);
-    ImGui::EndDragDropSource();
-   }
-   drop(1,game.tableau[col]);
-   ImGui::PopID();
-   for(size_t k=0;k<game.tableau[col].size();++k){
-    Card&c=game.tableau[col][k];
-    cardDraw(ImVec2(x,y),&c,!c.faceUp);
-    y+=c.faceUp?25*scale:16*scale;
-   }
   }
-  if(!ImGui::IsMouseDown(ImGuiMouseButton_Left)){tableauDragColumn=-1;tableauDragCard=-1;}
   if(game.won){ImGui::SetCursorScreenPos(ImVec2(p.x+z.x*.5f-95*scale,p.y+z.y-43*scale));ImGui::TextColored(ImVec4(1,1,.7f,1),english?"YOU WIN!":"¡GANASTE!");}
  }
  ImGui::End();ImGui::PopStyleColor(6);ImGui::PopStyleVar(5);
