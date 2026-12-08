@@ -121,7 +121,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
         const ImU32 black=IM_COL32(0,0,0,255), white=IM_COL32(255,255,255,255);
         // Classic Game / Help menu strip immediately below the title bar.
         const ImVec2 menuA(wp.x+2,wp.y+43), menuB(wp.x+ws.x-2,wp.y+79);
-        dl->AddRectFilled(menuA,menuB,IM_COL32(192,192,192,255));
+        dl->AddRectFilled(menuA,menuB,IM_COL32(255,255,255,255));
         // A restrained Win3.x menu band: flat gray face, fine highlight above
         // and dark separator below. No oversized dark toolbar treatment.
         dl->AddLine(menuA,ImVec2(menuB.x,menuA.y),IM_COL32(255,255,255,255),1.0f);
