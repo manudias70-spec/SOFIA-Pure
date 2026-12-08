@@ -198,6 +198,12 @@ jobs:
           }
         }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
+        $minesweeperChibiDestination = "main/dist/assets/minesweeper/chibi"
+        New-Item -ItemType Directory -Force -Path $minesweeperChibiDestination | Out-Null
+        $minesweeperTvFrame = "main/assets/minesweeper/chibi/a_clean_crisp_pixel_art_chibi_style_retro_tv_fram.png"
+        if (-not (Test-Path -LiteralPath $minesweeperTvFrame -PathType Leaf)) { throw "Missing approved Minesweeper Chibi SOFI TV frame: $minesweeperTvFrame" }
+        Copy-Item -LiteralPath $minesweeperTvFrame -Destination $minesweeperChibiDestination
+
         # Package both original Solitaire PNG decks without converting or resizing any image.
         $classicDeckZip = "main/assets/solitaire/classic/Baraja_Classic_52_mas_Reverso.zip"
         $chibiDeckZip = "main/assets/solitaire/chibi/SOFI_Baraja_Chibi_53_PNG.zip"
