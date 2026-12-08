@@ -124,7 +124,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     const float boardCellBase=(game.GetColumns()==9?32.0f:(game.GetColumns()==16?22.0f:15.0f));
     const float boardWidthBase=boardCellBase*game.GetColumns();
     const float boardHeightBase=boardCellBase*game.GetRows();
-    const float chibiTvWidth=boardWidthBase*0.5f;
+    const float chibiTvWidth=boardWidthBase;
     const float chibiTvGap=16.0f;
     const float baseWindowWidth=boardWidthBase+48.0f+(chibiMode?(chibiTvWidth+chibiTvGap):0.0f);
     const float baseWindowHeight=boardHeightBase+203.0f;
