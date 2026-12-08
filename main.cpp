@@ -1621,15 +1621,18 @@ static void SofiReleaseNeonBlueTexture()
 
 static unsigned int SofiSolitaireCardTextures[2][4][13] = {};
 static unsigned int SofiSolitaireCardBackTextures[2] = {};
+static unsigned int SofiSolitaireChibiBoardTexture = 0;
+static bool SofiSolitaireChibiBoardTextureAttempted = false;
 static bool SofiSolitaireCardTextureAttempts[2][4][13] = {};
 static bool SofiSolitaireCardBackTextureAttempts[2] = {};
 
 static unsigned int SofiLoadSolitaireCardTexture(bool chibi, int suit, int rank, bool back)
 {
 	const int deck = chibi ? 1 : 0;
-	if (!back && (suit < 0 || suit >= 4 || rank < 1 || rank > 13)) return 0;
-	unsigned int& cached = back ? SofiSolitaireCardBackTextures[deck] : SofiSolitaireCardTextures[deck][suit][rank - 1];
-	bool& attempted = back ? SofiSolitaireCardBackTextureAttempts[deck] : SofiSolitaireCardTextureAttempts[deck][suit][rank - 1];
+	const bool boardBackground = chibi && back && suit == -1;
+	if (!boardBackground && !back && (suit < 0 || suit >= 4 || rank < 1 || rank > 13)) return 0;
+	unsigned int& cached = boardBackground ? SofiSolitaireChibiBoardTexture : (back ? SofiSolitaireCardBackTextures[deck] : SofiSolitaireCardTextures[deck][suit][rank - 1]);
+	bool& attempted = boardBackground ? SofiSolitaireChibiBoardTextureAttempted : (back ? SofiSolitaireCardBackTextureAttempts[deck] : SofiSolitaireCardTextureAttempts[deck][suit][rank - 1]);
 	// Cache missing/invalid files; retry OpenGL texture creation until the context is ready.
 	if (cached || attempted) return cached;
 #if defined(_WIN32)
@@ -1648,7 +1651,9 @@ static unsigned int SofiLoadSolitaireCardTexture(bool chibi, int suit, int rank,
 	static const char* classicSuits[4] = { "Picas", "Corazones", "Diamantes", "Treboles" };
 	static const char* chibiSuits[4] = { "picas", "corazones", "diamantes", "treboles" };
 	std::string assetPath;
-	if (back) {
+	if (boardBackground) {
+		assetPath = "solitaire/chibi/sofi_solitaire_chibi_fondo_lavanda.jpg";
+	} else if (back) {
 		assetPath = chibi ? "solitaire/chibi/PNG_transparente/Reverso.png" : "solitaire/classic/Reverso/Reverso.png";
 	} else if (chibi) {
 		char rankName[8] = {};
