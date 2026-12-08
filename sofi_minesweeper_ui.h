@@ -94,7 +94,7 @@ inline void DrawFace(ImDrawList* dl, ImVec2 center, int state, float s=1.0f)
 
 inline void KeepWindowAspect(ImGuiSizeCallbackData* data)
 {
-    const float aspect = 540.0f / 610.0f;
+    const float aspect = data->UserData ? *static_cast<const float*>(data->UserData) : (540.0f / 610.0f);
     const float dx = fabsf(data->DesiredSize.x - data->CurrentSize.x);
     const float dy = fabsf(data->DesiredSize.y - data->CurrentSize.y);
     if(dx > dy * aspect) data->DesiredSize.y = data->DesiredSize.x / aspect;
@@ -110,16 +110,21 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     if(!open||!*open) return;
 
     ImGuiIO& io=ImGui::GetIO();
-    const float aspect = 540.0f / 610.0f;
-    ImGui::SetNextWindowSizeConstraints(ImVec2(420.0f,420.0f/aspect),ImVec2(FLT_MAX,FLT_MAX),KeepWindowAspect);
+    const float boardCellBase=(game.GetColumns()==9?32.0f:(game.GetColumns()==16?22.0f:15.0f));
+    const float boardWidthBase=boardCellBase*game.GetColumns();
+    const float boardHeightBase=boardCellBase*game.GetRows();
+    const float baseWindowWidth=boardWidthBase+48.0f;
+    const float baseWindowHeight=boardHeightBase+222.0f;
+    const float aspect=baseWindowWidth/baseWindowHeight;
+    ImGui::SetNextWindowSizeConstraints(ImVec2(300.0f,300.0f/aspect),ImVec2(FLT_MAX,FLT_MAX),KeepWindowAspect,const_cast<float*>(&aspect));
     if(maximized) {
-        const float fitX=(io.DisplaySize.x-16.0f)/540.0f;
-        const float fitY=(io.DisplaySize.y-16.0f)/610.0f;
+        const float fitX=(io.DisplaySize.x-16.0f)/baseWindowWidth;
+        const float fitY=(io.DisplaySize.y-16.0f)/baseWindowHeight;
         const float fitScale=fitX<fitY?fitX:fitY;
-        const ImVec2 fitSize(540.0f*fitScale,610.0f*fitScale);
+        const ImVec2 fitSize(baseWindowWidth*fitScale,baseWindowHeight*fitScale);
         ImGui::SetNextWindowPos(ImVec2((io.DisplaySize.x-fitSize.x)*0.5f,(io.DisplaySize.y-fitSize.y)*0.5f),ImGuiCond_Always);
         ImGui::SetNextWindowSize(fitSize,ImGuiCond_Always);
-    } else ImGui::SetNextWindowSize(ImVec2(540,610),ImGuiCond_FirstUseEver);
+    } else ImGui::SetNextWindowSize(ImVec2(baseWindowWidth,baseWindowHeight),ImGuiCond_FirstUseEver);
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1);
@@ -136,7 +141,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImDrawList* dl=ImGui::GetWindowDrawList();
         const ImVec2 wp=ImGui::GetWindowPos(), ws=ImGui::GetWindowSize();
         const ImU32 black=IM_COL32(0,0,0,255), white=IM_COL32(255,255,255,255);
-        const float uiScale=ws.x/540.0f;
+        const float uiScale=ws.x/baseWindowWidth;
         // Win3x menu strip follows the same custom-drawn interaction pattern as
         // the Program Manager: white face, black labels, blue active item,
         // and square white popups with black text.
@@ -209,7 +214,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const float cell=(game.GetColumns()==9?32.0f:(game.GetColumns()==16?22.0f:15.0f))*uiScale;
         const float boardW=cell*game.GetColumns(), boardH=cell*game.GetRows();
         const float sharedWidth=boardW+16.0f*uiScale;
-        const float sharedLeft=wp.x+(ws.x-sharedWidth)*0.5f;
+        const float sharedLeft=wp.x+16.0f*uiScale;
         const ImVec2 panelA(sharedLeft,wp.y+91*uiScale), panelB(sharedLeft+sharedWidth,wp.y+174*uiScale);
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale);
