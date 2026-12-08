@@ -40,35 +40,35 @@ inline void DrawSunkenFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness 
 
 inline void DrawDigit(ImDrawList* dl, ImVec2 p, int digit)
 {
-    // Seven-segment red LED digits, matching the original Windows Minesweeper counters.
+    // Correct seven-segment geometry. Each segment spans the full LED stroke.
     static const unsigned char segments[10] = {
         0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f
     };
-    const float w=13.0f, h=23.0f, t=3.0f;
-    const ImU32 red=IM_COL32(255,0,0,255), off=IM_COL32(48,0,0,255);
+    const float w=14.0f, h=24.0f, t=3.0f;
+    const ImU32 red=IM_COL32(255,0,0,255), off=IM_COL32(52,0,0,255);
     const unsigned char mask=segments[(digit<0?0:(digit>9?9:digit))];
-    const ImVec2 a=p, b(p.x+w,p.y+h);
-    const ImVec2 linesA[7] = {
-        ImVec2(a.x+t,a.y), ImVec2(b.x,a.y+t), ImVec2(b.x,a.y+h*.5f),
-        ImVec2(a.x+t,a.y+h-t), ImVec2(a.x,a.y+h*.5f), ImVec2(a.x,a.y+t),
-        ImVec2(a.x+t,a.y+h*.5f)
+    const float x=p.x, y=p.y, mid=y+h*0.5f;
+    const ImVec2 a[7] = {
+        ImVec2(x+t,y+t*0.5f), ImVec2(x+w-t,y+t), ImVec2(x+w-t,mid+t*0.5f),
+        ImVec2(x+t,y+h-t*0.5f), ImVec2(x+t*0.5f,mid+t*0.5f),
+        ImVec2(x+t*0.5f,y+t), ImVec2(x+t,mid)
     };
-    const ImVec2 linesB[7] = {
-        ImVec2(b.x-t,a.y), ImVec2(b.x,a.y+h*.5f-t), ImVec2(b.x,a.y+h*.5f+t),
-        ImVec2(b.x-t,b.y), ImVec2(a.x,b.y-h*.5f-t), ImVec2(a.x,b.y-h*.5f+t),
-        ImVec2(b.x-t,a.y+h*.5f)
+    const ImVec2 b[7] = {
+        ImVec2(x+w-t,y+t*0.5f), ImVec2(x+w-t,mid-t*0.5f), ImVec2(x+w-t,y+h-t),
+        ImVec2(x+w-t,y+h-t*0.5f), ImVec2(x+t*0.5f,y+h-t),
+        ImVec2(x+t*0.5f,mid-t*0.5f), ImVec2(x+w-t,mid)
     };
     for(int i=0;i<7;++i)
-        dl->AddLine(linesA[i],linesB[i],(mask&(1<<i))?red:off,t);
+        dl->AddLine(a[i],b[i],(mask&(1<<i))?red:off,t);
 }
 
 inline void DrawCounter(ImDrawList* dl, ImVec2 p, int value)
 {
     const int v=value<0?0:(value>999?999:value);
-    dl->AddRectFilled(p,ImVec2(p.x+62,p.y+36),IM_COL32(0,0,0,255));
+    dl->AddRectFilled(p,ImVec2(p.x+64,p.y+36),IM_COL32(0,0,0,255));
     DrawDigit(dl,ImVec2(p.x+3,p.y+6),v/100);
-    DrawDigit(dl,ImVec2(p.x+23,p.y+6),(v/10)%10);
-    DrawDigit(dl,ImVec2(p.x+43,p.y+6),v%10);
+    DrawDigit(dl,ImVec2(p.x+24,p.y+6),(v/10)%10);
+    DrawDigit(dl,ImVec2(p.x+45,p.y+6),v%10);
 }
 
 inline void DrawFace(ImDrawList* dl, ImVec2 center, int state)
@@ -122,8 +122,12 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
         // Classic Game / Help menu strip immediately below the title bar.
         const ImVec2 menuA(wp.x+2,wp.y+43), menuB(wp.x+ws.x-2,wp.y+79);
         dl->AddRectFilled(menuA,menuB,IM_COL32(192,192,192,255));
+        // A restrained Win3.x menu band: flat gray face, fine highlight above
+        // and dark separator below. No oversized dark toolbar treatment.
+        dl->AddLine(menuA,ImVec2(menuB.x,menuA.y),IM_COL32(255,255,255,255),1.0f);
+        dl->AddLine(ImVec2(menuA.x,menuB.y-1),ImVec2(menuB.x,menuB.y-1),IM_COL32(128,128,128,255),1.0f);
         dl->AddText(ImVec2(menuA.x+14,menuA.y+8),black,english?"Game":"Juego");
-        dl->AddText(ImVec2(menuA.x+94,menuA.y+8),black,"Help");
+        dl->AddText(ImVec2(menuA.x+94,menuA.y+8),black,english?"Help":"Ayuda");
         ImGui::SetCursorScreenPos(ImVec2(menuA.x+8,menuA.y+3));
         ImGui::InvisibleButton("##GameMenu",ImVec2(70,29));
         if(ImGui::IsItemClicked()) ImGui::OpenPopup("##MinesGamePopup");
@@ -157,7 +161,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome)
         DrawCounter(dl,leftCounter,game.GetMinesRemaining());
         if(game.GetStatus()==SofiMinesweeper::GameStatus::Playing)
             elapsed=static_cast<int>(ImGui::GetTime()-startedAt);
-        DrawCounter(dl,rightCounter,elapsed/60>9?999:elapsed);
+        DrawCounter(dl,rightCounter,elapsed>999?999:elapsed);
         const ImVec2 faceCenter(wp.x+ws.x*.5f,panelA.y+41);
         const ImVec2 faceButtonA(faceCenter.x-22,faceCenter.y-22),faceButtonB(faceCenter.x+22,faceCenter.y+22);
         DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f);
