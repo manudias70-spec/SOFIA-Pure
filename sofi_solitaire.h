@@ -18,7 +18,18 @@ using WindowChromeFn = void(*)(const char*,const char*,bool,bool&,bool&,bool&,bo
 using CardTextureFn = unsigned int(*)(bool,int,int,bool);
 inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTextureFn getCardTexture){
  static State game;static bool initialized=false;static std::vector<State>undo;static double started=0;static bool timerRunning=false;static bool maximized=false;static bool chibiSkin=false;
- if(!initialized){std::srand((unsigned int)std::time(NULL));NewGame(game);initialized=true;}
+ static bool wasOpen=false;
+ if(!initialized){
+  std::srand((unsigned int)std::time(NULL));NewGame(game);
+  ZL_String savedDeck=ZL_Application::SettingsGet("solitaire_deck_mode");
+  chibiSkin=!strcmp(savedDeck.c_str(),"chibi");
+  ZL_String sx=ZL_Application::SettingsGet("solitaire_window_x"),sy=ZL_Application::SettingsGet("solitaire_window_y");
+  ZL_String sw=ZL_Application::SettingsGet("solitaire_window_width"),sh=ZL_Application::SettingsGet("solitaire_window_height");
+  if(sx.c_str()[0]&&sy.c_str()[0])restoredPos=ImVec2((float)atof(sx.c_str()),(float)atof(sy.c_str()));
+  if(sw.c_str()[0]&&sh.c_str()[0])restoredSize=ImVec2((float)atof(sw.c_str()),(float)atof(sh.c_str()));
+  initialized=true;
+ }
+ if(open&&*open)wasOpen=true;
  const char*title=english?"SOFI SOLITAIRE":"SOFI SOLITARIO";
  static ImVec2 restoredPos(0,0),restoredSize(760,560);
  ImGuiIO& io=ImGui::GetIO();
@@ -79,7 +90,11 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
   int secs=timerRunning?(int)(ImGui::GetTime()-started):0;char status[96];sprintf_s(status,sizeof(status),english?"Moves: %d    Time: %02d:%02d":"Movimientos: %d    Tiempo: %02d:%02d",game.moves,secs/60,secs%60);dl->AddText(ImGui::GetFont(),ImGui::GetFontSize()*scale,ImVec2(X(296),Y(51)),IM_COL32(0,0,0,255),status);
   const float top=Y(82), cw=72*scale,ch=94*scale;const ImU32 green=IM_COL32(0,105,48,255),white=IM_COL32(255,255,255,255),black=IM_COL32(20,20,20,255),red=IM_COL32(190,0,0,255),edge=IM_COL32(20,55,30,255);
   const ImVec2 boardMin(p.x+8.0f,top-7.0f*scale),boardMax(p.x+z.x-8.0f,p.y+z.y-10.0f);
-  dl->AddRectFilled(boardMin,boardMax,green);
+  if(chibiSkin&&getCardTexture){
+   const unsigned int background=getCardTexture(true,-1,0,true);
+   if(background)dl->AddImage((ImTextureID)(intptr_t)background,boardMin,boardMax);
+   else dl->AddRectFilled(boardMin,boardMax,green);
+  }else dl->AddRectFilled(boardMin,boardMax,green);
   auto cardDraw=[&](ImVec2 at,const Card*c,bool back){
    ImVec2 mx(at.x+cw,at.y+ch);
    const unsigned int texture=getCardTexture?getCardTexture(chibiSkin,c?c->suit:0,c?c->rank:1,back):0;
@@ -126,6 +141,16 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
   }
   if(game.won){ImGui::SetCursorScreenPos(ImVec2(p.x+z.x*.5f-95*scale,p.y+z.y-43*scale));ImGui::TextColored(ImVec4(1,1,.7f,1),english?"YOU WIN!":"¡GANASTE!");}
  }
- ImGui::End();ImGui::PopStyleColor(6);ImGui::PopStyleVar(5);
+ ImGui::End();
+ if(wasOpen&&(!open||!*open)){
+  ZL_Application::SettingsSet("solitaire_deck_mode",chibiSkin?"chibi":"classic");
+  ZL_Application::SettingsSet("solitaire_window_x",std::to_string(restoredPos.x).c_str());
+  ZL_Application::SettingsSet("solitaire_window_y",std::to_string(restoredPos.y).c_str());
+  ZL_Application::SettingsSet("solitaire_window_width",std::to_string(restoredSize.x).c_str());
+  ZL_Application::SettingsSet("solitaire_window_height",std::to_string(restoredSize.y).c_str());
+  ZL_Application::SettingsSynchronize();
+  wasOpen=false;
+ }
+ ImGui::PopStyleColor(6);ImGui::PopStyleVar(5);
 }
 }
