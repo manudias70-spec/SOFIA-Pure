@@ -114,7 +114,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     const float boardWidthBase=boardCellBase*game.GetColumns();
     const float boardHeightBase=boardCellBase*game.GetRows();
     const float baseWindowWidth=boardWidthBase+48.0f;
-    const float baseWindowHeight=boardHeightBase+222.0f;
+    const float baseWindowHeight=boardHeightBase+203.0f;
     const float aspect=baseWindowWidth/baseWindowHeight;
     ImGui::SetNextWindowSizeConstraints(ImVec2(300.0f,300.0f/aspect),ImVec2(FLT_MAX,FLT_MAX),KeepWindowAspect,const_cast<float*>(&aspect));
     if(maximized) {
@@ -215,7 +215,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const float boardW=cell*game.GetColumns(), boardH=cell*game.GetRows();
         const float sharedWidth=boardW+16.0f*uiScale;
         const float sharedLeft=wp.x+16.0f*uiScale;
-        const ImVec2 panelA(sharedLeft,wp.y+91*uiScale), panelB(sharedLeft+sharedWidth,wp.y+174*uiScale);
+        const ImVec2 panelA(sharedLeft,wp.y+72*uiScale), panelB(sharedLeft+sharedWidth,wp.y+174*uiScale);
         dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale);
         const ImVec2 leftCounter(panelA.x+15*uiScale,panelA.y+23*uiScale);
@@ -231,7 +231,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImGui::SetCursorScreenPos(faceButtonA);
         if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
 
-        const ImVec2 boardA(sharedLeft,wp.y+190.0f*uiScale);
+        const ImVec2 boardA(sharedLeft,wp.y+171.0f*uiScale);
         const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f*uiScale);
         dl->AddRectFilled(boardA,boardB,IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,boardA,boardB,4.0f*uiScale);
