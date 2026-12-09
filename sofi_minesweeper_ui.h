@@ -259,6 +259,12 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const ImVec2 panelA(sharedLeft,wp.y+72*uiScale), panelB(sharedLeft+sharedWidth,wp.y+155*uiScale);
         const ImVec2 boardA(sharedLeft,wp.y+171.0f*uiScale);
         const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f*uiScale);
+        // Shared surround from the validated Build #1310 layout. In Chibi,
+        // extend this same surface under the TV bay and tint it pastel violet;
+        // classic mode keeps the original Win3x gray.
+        const ImVec2 surroundA(sharedLeft-8.0f*uiScale,wp.y+64.0f*uiScale);
+        const ImVec2 surroundB(chibiMode?wp.x+ws.x-7.2f*uiScale:sharedLeft+sharedWidth+8.0f*uiScale,boardB.y+8.0f*uiScale);
+        dl->AddRectFilled(surroundA,surroundB,chibiMode?IM_COL32(234,222,246,255):IM_COL32(192,192,192,255));
         dl->AddRectFilled(panelA,panelB,chibiMode?IM_COL32(234,222,246,255):IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale,chibiMode);
         const ImVec2 leftCounter(panelA.x+15*uiScale,panelA.y+23*uiScale);
@@ -329,15 +335,6 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             const ImVec2 tvB(tvA.x+tvWidth,tvA.y+boardH+16.0f*uiScale);
             dl->AddImage((ImTextureID)(intptr_t)chibiTvTexture,tvA,tvB);
         }
-        if(chibiMode) {
-            // Restore the original gray 3D group frame around the complete
-            // Minesweeper assembly (score panel + board + reserved TV bay).
-            // Draw last so the perimeter remains continuous and unobscured.
-            const ImVec2 groupFrameA(panelA.x-7.2f*uiScale,panelA.y-7.2f*uiScale);
-            const ImVec2 groupFrameB(wp.x+ws.x-7.2f*uiScale,boardB.y+7.2f*uiScale);
-            DrawRaisedFrame(dl,groupFrameA,groupFrameB,3.0f*uiScale,false);
-        }
-
         const ImVec2 footer(wp.x+12*uiScale,boardB.y+10*uiScale);
         ImGui::SetCursorScreenPos(footer);
         if(game.GetStatus()==SofiMinesweeper::GameStatus::Won)
