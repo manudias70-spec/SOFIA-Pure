@@ -396,7 +396,8 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
                     if(drawH>screenH) { drawH=screenH; drawW=drawH*sourceAspect; }
                     drawW*=0.90f;
                     drawH*=0.90f;
-                    const ImVec2 imageA(screenLeft+(screenW-drawW)*0.5f,screenTop+(screenH-drawH)*0.5f);
+                    const float animationYOffset=(animation==0)?72.0f*uiScale:0.0f; // Lower the running kitten by about 2 cm at 96 DPI.
+                    const ImVec2 imageA(screenLeft+(screenW-drawW)*0.5f,screenTop+(screenH-drawH)*0.5f+animationYOffset);
                     const ImVec2 imageB(imageA.x+drawW,imageA.y+drawH);
                     dl->AddImage((ImTextureID)(intptr_t)animationTexture,imageA,imageB);
                 }
