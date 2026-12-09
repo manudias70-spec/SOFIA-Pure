@@ -126,8 +126,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     static bool applyZoom=false;
     static double startedAt=0.0;
     static int elapsed=0;
-    static bool previousChibiMode=false;
-    static double introStartedAt=-1.0;
+    static double newGameAnimationStartedAt=-1.0;
     static int specialAnimation=-1;
     static double specialAnimationStartedAt=0.0;
     static SofiMinesweeper::GameStatus previousGameStatus=SofiMinesweeper::GameStatus::Ready;
@@ -225,11 +224,11 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImGui::SetNextWindowPos(ImVec2(gameMenuMin.x,gameMenuMax.y),ImGuiCond_Always);
         if(ImGui::BeginPopup("##MinesGamePopup")) {
             ImGui::SetWindowFontScale(menuBaseSize>0.0f?menuFontSize/menuBaseSize:1.0f);
-            if(ImGui::MenuItem(english?"New game":"Nuevo juego")) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; }
+            if(ImGui::MenuItem(english?"New game":"Nuevo juego")) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); specialAnimation=-1; }
             ImGui::Separator();
-            if(ImGui::MenuItem(english?"Beginner":"Principiante")) { game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; }
-            if(ImGui::MenuItem(english?"Intermediate":"Intermedio")) { game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; }
-            if(ImGui::MenuItem(english?"Expert":"Experto")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; }
+            if(ImGui::MenuItem(english?"Beginner":"Principiante")) { game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); specialAnimation=-1; }
+            if(ImGui::MenuItem(english?"Intermediate":"Intermedio")) { game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); specialAnimation=-1; }
+            if(ImGui::MenuItem(english?"Expert":"Experto")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); specialAnimation=-1; }
             ImGui::Separator();
             if(ImGui::MenuItem(english?"Exit":"Salir")) *open=false;
             ImGui::EndPopup();
@@ -284,7 +283,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f*uiScale,chibiMode);
         DrawFace(dl,faceCenter,game.GetStatus()==SofiMinesweeper::GameStatus::Lost?2:(game.GetStatus()==SofiMinesweeper::GameStatus::Won?1:0),uiScale);
         ImGui::SetCursorScreenPos(faceButtonA);
-        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { chibiMode=!chibiMode; applyZoom=true; if(chibiMode) introStartedAt=ImGui::GetTime(); else { introStartedAt=-1.0; specialAnimation=-1; } }
+        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { chibiMode=!chibiMode; applyZoom=true; if(!chibiMode) { specialAnimation=-1; newGameAnimationStartedAt=-1.0; } }
 
         dl->AddRectFilled(boardA,boardB,chibiMode?IM_COL32(226,211,242,255):IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,boardA,boardB,4.0f*uiScale,chibiMode);
@@ -355,19 +354,17 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
                 if(status!=previousGameStatus) {
                     if(status==SofiMinesweeper::GameStatus::Lost) { specialAnimation=3; specialAnimationStartedAt=now; }
                     else if(status==SofiMinesweeper::GameStatus::Won) { specialAnimation=4; specialAnimationStartedAt=now; }
-                    else if(status==SofiMinesweeper::GameStatus::Ready && previousGameStatus!=SofiMinesweeper::GameStatus::Ready) { introStartedAt=now; specialAnimation=-1; }
+                    else if(status==SofiMinesweeper::GameStatus::Ready && previousGameStatus!=SofiMinesweeper::GameStatus::Ready) { specialAnimation=-1; }
                     previousGameStatus=status;
                 }
-                if(!previousChibiMode) { introStartedAt=now; previousChibiMode=true; }
                 int animation=-1, frame=0;
-                if(introStartedAt>=0.0) {
-                    const double introElapsed=now-introStartedAt;
-                    if(introElapsed<2.8) {
-                        animation=(introElapsed<1.4)?0:1;
-                        const double localElapsed=(introElapsed<1.4)?introElapsed:(introElapsed-1.4);
-                        frame=static_cast<int>(localElapsed/0.35);
+                if(newGameAnimationStartedAt>=0.0) {
+                    const double welcomeElapsed=now-newGameAnimationStartedAt;
+                    if(welcomeElapsed<1.4) {
+                        animation=1;
+                        frame=static_cast<int>(welcomeElapsed/0.35);
                         if(frame>3) frame=3;
-                    } else introStartedAt=-1.0;
+                    } else newGameAnimationStartedAt=-1.0;
                 }
                 if(animation<0 && specialAnimation>=0) {
                     const double duration=(specialAnimation==4)?1.75:1.4;
@@ -378,6 +375,10 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
                         frame=static_cast<int>(specialElapsed/0.35);
                         if(frame>3) frame=3;
                     }
+                }
+                if(animation<0 && game.GetStatus()==SofiMinesweeper::GameStatus::Ready && newGameAnimationStartedAt<0.0) {
+                    animation=0;
+                    frame=static_cast<int>((now*1000.0/350.0))%4;
                 }
                 if(animation<0) {
                     animation=5;
@@ -393,6 +394,8 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
                     const float sourceAspect=(animation==5)?1.0f:(animation==0?547.0f/724.0f:(animation==1?573.0f/725.0f:(animation==2?543.0f/724.0f:(animation==3?568.0f/724.0f:564.0f/724.0f))));
                     float drawW=screenW, drawH=drawW/sourceAspect;
                     if(drawH>screenH) { drawH=screenH; drawW=drawH*sourceAspect; }
+                    drawW*=0.90f;
+                    drawH*=0.90f;
                     const ImVec2 imageA(screenLeft+(screenW-drawW)*0.5f,screenTop+(screenH-drawH)*0.5f);
                     const ImVec2 imageB(imageA.x+drawW,imageA.y+drawH);
                     dl->AddImage((ImTextureID)(intptr_t)animationTexture,imageA,imageB);
