@@ -7,6 +7,7 @@ namespace SofiMinesweeperUI
 using WindowChromeFn = void(*)(const char*, const char*, bool, bool&, bool&, bool&, bool, bool);
 using RoleTextFn = void(*)(ImDrawList*, int, const ImVec2&, ImU32, const char*);
 using RoleFontFn = ImFont*(*)(int);
+using ChibiAnimationTextureFn = unsigned int(*)(int, int);
 
 inline void DrawRaisedFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 3.0f, bool chibi = false)
 {
@@ -116,7 +117,7 @@ inline void KeepWindowAspect(ImGuiSizeCallbackData* data)
     else data->DesiredSize.x = data->DesiredSize.y * aspect;
 }
 
-inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleTextFn drawRoleText, RoleFontFn getRoleFont, int menuFontRole, float menuFontSize, unsigned int chibiTvTexture)
+inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleTextFn drawRoleText, RoleFontFn getRoleFont, int menuFontRole, float menuFontSize, unsigned int chibiTvTexture, ChibiAnimationTextureFn getChibiAnimationTexture)
 {
     static SofiMinesweeper::Game game;
     static bool chibiMode=false;
@@ -125,6 +126,11 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     static bool applyZoom=false;
     static double startedAt=0.0;
     static int elapsed=0;
+    static bool previousChibiMode=false;
+    static double introStartedAt=-1.0;
+    static int specialAnimation=-1;
+    static double specialAnimationStartedAt=0.0;
+    static SofiMinesweeper::GameStatus previousGameStatus=SofiMinesweeper::GameStatus::Ready;
     if(!open||!*open) return;
 
     ImGuiIO& io=ImGui::GetIO();
@@ -278,7 +284,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f*uiScale,chibiMode);
         DrawFace(dl,faceCenter,game.GetStatus()==SofiMinesweeper::GameStatus::Lost?2:(game.GetStatus()==SofiMinesweeper::GameStatus::Won?1:0),uiScale);
         ImGui::SetCursorScreenPos(faceButtonA);
-        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { chibiMode=!chibiMode; applyZoom=true; }
+        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { chibiMode=!chibiMode; applyZoom=true; if(chibiMode) introStartedAt=ImGui::GetTime(); else { introStartedAt=-1.0; specialAnimation=-1; } }
 
         dl->AddRectFilled(boardA,boardB,chibiMode?IM_COL32(226,211,242,255):IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,boardA,boardB,4.0f*uiScale,chibiMode);
@@ -309,10 +315,15 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
                     dl->AddText(ImVec2(a.x+(cell-ts.x)*.5f,a.y+(cell-ts.y)*.5f),numberColors[c->adjacentMines],n);
                 }
             }
-            if(hover&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) game.Chord(x,y);
-            else if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            if(hover&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                const int before=game.GetRevealedSafeCells();
+                game.Chord(x,y);
+                if(game.GetRevealedSafeCells()-before>=6) { specialAnimation=2; specialAnimationStartedAt=ImGui::GetTime(); }
+            } else if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
                 if(game.GetStatus()==SofiMinesweeper::GameStatus::Ready) startedAt=ImGui::GetTime();
+                const int before=game.GetRevealedSafeCells();
                 game.Reveal(x,y);
+                if(game.GetRevealedSafeCells()-before>=6) { specialAnimation=2; specialAnimationStartedAt=ImGui::GetTime(); }
             }
             if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Right)) game.ToggleFlag(x,y);
         }
@@ -338,6 +349,55 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             const ImVec2 tvA(tvAreaA.x+inset,tvAreaA.y+inset);
             const ImVec2 tvB(tvAreaB.x-inset,tvAreaB.y-inset);
             dl->AddImage((ImTextureID)(intptr_t)chibiTvTexture,tvA,tvB);
+            if(chibiMode && getChibiAnimationTexture) {
+                const double now=ImGui::GetTime();
+                const SofiMinesweeper::GameStatus status=game.GetStatus();
+                if(status!=previousGameStatus) {
+                    if(status==SofiMinesweeper::GameStatus::Lost) { specialAnimation=3; specialAnimationStartedAt=now; }
+                    else if(status==SofiMinesweeper::GameStatus::Won) { specialAnimation=4; specialAnimationStartedAt=now; }
+                    else if(status==SofiMinesweeper::GameStatus::Ready && previousGameStatus!=SofiMinesweeper::GameStatus::Ready) { introStartedAt=now; specialAnimation=-1; }
+                    previousGameStatus=status;
+                }
+                if(!previousChibiMode) { introStartedAt=now; previousChibiMode=true; }
+                int animation=-1, frame=0;
+                if(introStartedAt>=0.0) {
+                    const double introElapsed=now-introStartedAt;
+                    if(introElapsed<2.8) {
+                        animation=(introElapsed<1.4)?0:1;
+                        const double localElapsed=(introElapsed<1.4)?introElapsed:(introElapsed-1.4);
+                        frame=static_cast<int>(localElapsed/0.35);
+                        if(frame>3) frame=3;
+                    } else introStartedAt=-1.0;
+                }
+                if(animation<0 && specialAnimation>=0) {
+                    const double duration=(specialAnimation==4)?1.75:1.4;
+                    const double specialElapsed=now-specialAnimationStartedAt;
+                    if(specialAnimation==2 && specialElapsed>=duration) specialAnimation=-1;
+                    else {
+                        animation=specialAnimation;
+                        frame=static_cast<int>(specialElapsed/0.35);
+                        if(frame>3) frame=3;
+                    }
+                }
+                if(animation<0) {
+                    animation=5;
+                    frame=static_cast<int>((now*1000.0/350.0))%4;
+                }
+                const unsigned int animationTexture=getChibiAnimationTexture(animation,frame);
+                if(animationTexture) {
+                    const float screenLeft=tvA.x+(tvB.x-tvA.x)*0.08f;
+                    const float screenRight=tvA.x+(tvB.x-tvA.x)*0.92f;
+                    const float screenTop=tvA.y+(tvB.y-tvA.y)*0.16f;
+                    const float screenBottom=tvA.y+(tvB.y-tvA.y)*0.80f;
+                    const float screenW=screenRight-screenLeft, screenH=screenBottom-screenTop;
+                    const float sourceAspect=(animation==5)?1.0f:(animation==0?547.0f/724.0f:(animation==1?573.0f/725.0f:(animation==2?543.0f/724.0f:(animation==3?568.0f/724.0f:564.0f/724.0f))));
+                    float drawW=screenW, drawH=drawW/sourceAspect;
+                    if(drawH>screenH) { drawH=screenH; drawW=drawH*sourceAspect; }
+                    const ImVec2 imageA(screenLeft+(screenW-drawW)*0.5f,screenTop+(screenH-drawH)*0.5f);
+                    const ImVec2 imageB(imageA.x+drawW,imageA.y+drawH);
+                    dl->AddImage((ImTextureID)(intptr_t)animationTexture,imageA,imageB);
+                }
+            }
         }
         const ImVec2 footer(wp.x+12*uiScale,boardB.y+10*uiScale);
         ImGui::SetCursorScreenPos(footer);
