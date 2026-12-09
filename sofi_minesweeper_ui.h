@@ -311,9 +311,13 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Right)) game.ToggleFlag(x,y);
         }
         if(chibiMode) {
-            // Pastel-violet client area reserved for SOFI TV. The TV artwork
-            // is drawn over this surface unchanged; classic mode keeps the
-            // original Win3x gray client background.
+            // Extend the pastel-violet Chibi client surface across the entire
+            // reserved right-hand column, from below the menu strip to the
+            // bottom client inset. Keep the TV's own recessed frame aligned
+            // with the game panels; classic mode remains the original gray.
+            const ImVec2 chibiAreaA(boardB.x+chibiTvGap*uiScale,menuB.y);
+            const ImVec2 chibiAreaB(wp.x+ws.x-7.2f,wp.y+ws.y-7.2f);
+            dl->AddRectFilled(chibiAreaA,chibiAreaB,IM_COL32(234,222,246,255));
             const ImVec2 tvAreaA(boardB.x+chibiTvGap*uiScale,panelA.y);
             const ImVec2 tvAreaB(wp.x+ws.x-7.2f,boardB.y);
             dl->AddRectFilled(tvAreaA,tvAreaB,IM_COL32(234,222,246,255));
