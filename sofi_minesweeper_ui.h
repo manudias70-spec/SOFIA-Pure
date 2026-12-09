@@ -174,7 +174,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         dl->AddRectFilled(menuA,menuB,IM_COL32(255,255,255,255));
         dl->AddLine(menuA,ImVec2(menuB.x,menuA.y),white,1.0f);
         // Uniform Win3x gray client surface around the complete game panels.
-        dl->AddRectFilled(ImVec2(wp.x+7.2f,menuB.y),ImVec2(wp.x+ws.x-7.2f,wp.y+ws.y-7.2f),IM_COL32(192,192,192,255));
+        dl->AddRectFilled(ImVec2(wp.x+7.2f,menuB.y),ImVec2(wp.x+ws.x-7.2f,wp.y+ws.y-7.2f),chibiMode?IM_COL32(234,222,246,255):IM_COL32(192,192,192,255));
 
         ImGui::SetCursorScreenPos(ImVec2(wp.x+9,wp.y+32));
         const bool gameMenuClicked=ImGui::InvisibleButton("##MinesGameMenu",ImVec2(58,23));
