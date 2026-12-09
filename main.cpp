@@ -1630,7 +1630,7 @@ static unsigned int SofiLoadMinesweeperChibiTvTexture()
     char executablePath[MAX_PATH] = {};
     const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
     if (pathLength == 0 || pathLength >= MAX_PATH) return 0;
-    char* directoryEnd = strrchr(executablePath, '\\\\');
+    char* directoryEnd = strrchr(executablePath, '\\');
     char* forwardSlash = strrchr(executablePath, '/');
     if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
     if (!directoryEnd) return 0;
