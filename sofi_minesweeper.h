@@ -100,6 +100,7 @@ public:
             selected.revealed = true;
             explodedIndex_ = index;
             status_ = GameStatus::Lost;
+            RevealAllMines();
             return true;
         }
 
@@ -168,6 +169,7 @@ public:
                 cell.revealed = true;
                 explodedIndex_ = target;
                 status_ = GameStatus::Lost;
+                RevealAllMines();
                 changed = true;
                 break;
             }
