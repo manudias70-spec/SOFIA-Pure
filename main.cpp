@@ -8498,19 +8498,56 @@ else if (SofiSkinSelection != 3)
 				{
 					if (pmAnimationMode == 0)
 					{
-						ImGui::SetNextWindowPos(ImVec2(12, display.y-40), ImGuiCond_Always);
-						ImGui::SetNextWindowSize(ImVec2(245, 30), ImGuiCond_Always);
-						ImGui::Begin("##Win3xMinimized", NULL, ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings);
-						if (ImGui::Button(SofiIsEnglish() ? "Program Manager" : "Administrador de programas", ImVec2(225,22)))
+						const ImVec2 minimizedPos(12.0f, display.y - 218.0f);
+						const ImVec2 minimizedSize(245.0f, 205.0f);
+						ImGui::SetNextWindowPos(minimizedPos, ImGuiCond_Always);
+						ImGui::SetNextWindowSize(minimizedSize, ImGuiCond_Always);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+						ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(0,0,0,0));
+						if (ImGui::Begin("##Win3xMinimized", NULL, ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoScrollbar))
 						{
-							pmAnimationMode = 1;
-							pmAnimationTime = 0.0f;
-							pmAnimationStartPos = ImVec2(12.0f,display.y-40.0f);
-							pmAnimationStartSize = ImVec2(245.0f,30.0f);
-							pmAnimationTargetPos = maximized ? ImVec2(4.0f,4.0f) : restoredPos;
-							pmAnimationTargetSize = maximized ? ImVec2(display.x-8.0f,display.y-8.0f) : restoredSize;
+							const ImVec2 origin = ImGui::GetWindowPos();
+							ImDrawList* logo = ImGui::GetWindowDrawList();
+							const ImU32 black = IM_COL32(0,0,0,255), turquoise = IM_COL32(0,210,205,255);
+							const ImU32 blue = IM_COL32(0,0,190,255), white = IM_COL32(238,238,238,255);
+							// Rear DOS window.
+							logo->AddRectFilled(ImVec2(origin.x+42,origin.y+4),ImVec2(origin.x+224,origin.y+100),black);
+							logo->AddRectFilled(ImVec2(origin.x+49,origin.y+11),ImVec2(origin.x+217,origin.y+22),turquoise);
+							logo->AddRectFilled(ImVec2(origin.x+49,origin.y+28),ImVec2(origin.x+217,origin.y+93),blue);
+							logo->AddText(ImVec2(origin.x+57,origin.y+35),white,"C:");
+							// Rear file-list window.
+							logo->AddRectFilled(ImVec2(origin.x+111,origin.y+55),ImVec2(origin.x+238,origin.y+158),black);
+							logo->AddRectFilled(ImVec2(origin.x+118,origin.y+62),ImVec2(origin.x+231,origin.y+73),turquoise);
+							logo->AddRectFilled(ImVec2(origin.x+118,origin.y+79),ImVec2(origin.x+231,origin.y+151),white);
+							for (int line=0; line<5; ++line)
+								logo->AddRectFilled(ImVec2(origin.x+128,origin.y+87+line*12),ImVec2(origin.x+218,origin.y+91+line*12),black);
+							// Front Program Manager window with six colorful program tiles.
+							logo->AddRectFilled(ImVec2(origin.x+4,origin.y+88),ImVec2(origin.x+190,origin.y+177),black);
+							logo->AddRectFilled(ImVec2(origin.x+11,origin.y+95),ImVec2(origin.x+183,origin.y+106),turquoise);
+							logo->AddRectFilled(ImVec2(origin.x+11,origin.y+112),ImVec2(origin.x+183,origin.y+170),white);
+							for (int tile=0; tile<6; ++tile)
+							{
+								const float tx=origin.x+25+(tile%3)*51, ty=origin.y+119+(tile/3)*27;
+								logo->AddRectFilled(ImVec2(tx,ty),ImVec2(tx+24,ty+18),black);
+								logo->AddRectFilled(ImVec2(tx+6,ty+4),ImVec2(tx+18,ty+14),
+									tile==0?IM_COL32(0,0,128,255):tile==1?IM_COL32(0,128,190,255):tile==2?IM_COL32(40,70,230,255):tile==3?IM_COL32(190,0,170,255):tile==4?IM_COL32(230,200,0,255):turquoise);
+								logo->AddRectFilled(ImVec2(tx,ty+21),ImVec2(tx+24,ty+23),black);
+							}
+							logo->AddText(ImVec2(origin.x+16,origin.y+181),black,"Windows 3.1");
+							if (ImGui::InvisibleButton("##Win3xRestoreFromLogo", minimizedSize))
+							{
+								pmAnimationMode = 1;
+								pmAnimationTime = 0.0f;
+								pmAnimationStartPos = minimizedPos;
+								pmAnimationStartSize = minimizedSize;
+								pmAnimationTargetPos = maximized ? ImVec2(4.0f,4.0f) : restoredPos;
+								pmAnimationTargetSize = maximized ? ImVec2(display.x-8.0f,display.y-8.0f) : restoredSize;
+							}
 						}
 						ImGui::End();
+						ImGui::PopStyleColor();
+						ImGui::PopStyleVar(2);
 					}
 					else
 					{
