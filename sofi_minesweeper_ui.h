@@ -325,18 +325,18 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             } else {
                 dl->AddRectFilled(a,b,chibiMode?IM_COL32(246,239,251,255):IM_COL32(192,192,192,255));
                 dl->AddRect(a,b,chibiMode?IM_COL32(174,148,199,255):IM_COL32(128,128,128,255));
-                if(c->flagged) {
-                    dl->AddLine(ImVec2(a.x+cell*.5f,a.y+cell*.78f),ImVec2(a.x+cell*.5f,a.y+cell*.2f),black,2.0f);
-                    dl->AddTriangleFilled(ImVec2(a.x+cell*.5f,a.y+cell*.2f),ImVec2(a.x+cell*.82f,a.y+cell*.34f),ImVec2(a.x+cell*.5f,a.y+cell*.47f),IM_COL32(255,0,0,255));
-                } else if(c->mine) {
-                    dl->AddCircleFilled(ImVec2(a.x+cell*.5f,a.y+cell*.5f),cell*.22f,black,12);
-                    dl->AddLine(ImVec2(a.x+cell*.2f,a.y+cell*.5f),ImVec2(a.x+cell*.8f,a.y+cell*.5f),black,1.5f);
-                    dl->AddLine(ImVec2(a.x+cell*.5f,a.y+cell*.2f),ImVec2(a.x+cell*.5f,a.y+cell*.8f),black,1.5f);
-                } else if(c->adjacentMines>0) {
-                    char n[2]={static_cast<char>('0'+c->adjacentMines),0};
-                    ImVec2 ts=ImGui::CalcTextSize(n);
-                    dl->AddText(ImVec2(a.x+(cell-ts.x)*.5f,a.y+(cell-ts.y)*.5f),numberColors[c->adjacentMines],n);
-                }
+            }
+            if(c->flagged) {
+                dl->AddLine(ImVec2(a.x+cell*.5f,a.y+cell*.78f),ImVec2(a.x+cell*.5f,a.y+cell*.2f),black,2.0f);
+                dl->AddTriangleFilled(ImVec2(a.x+cell*.5f,a.y+cell*.2f),ImVec2(a.x+cell*.82f,a.y+cell*.34f),ImVec2(a.x+cell*.5f,a.y+cell*.47f),IM_COL32(255,0,0,255));
+            } else if(c->revealed && c->mine) {
+                dl->AddCircleFilled(ImVec2(a.x+cell*.5f,a.y+cell*.5f),cell*.22f,black,12);
+                dl->AddLine(ImVec2(a.x+cell*.2f,a.y+cell*.5f),ImVec2(a.x+cell*.8f,a.y+cell*.5f),black,1.5f);
+                dl->AddLine(ImVec2(a.x+cell*.5f,a.y+cell*.2f),ImVec2(a.x+cell*.5f,a.y+cell*.8f),black,1.5f);
+            } else if(c->revealed && c->adjacentMines>0) {
+                char n[2]={static_cast<char>('0'+c->adjacentMines),0};
+                ImVec2 ts=ImGui::CalcTextSize(n);
+                dl->AddText(ImVec2(a.x+(cell-ts.x)*.5f,a.y+(cell-ts.y)*.5f),numberColors[c->adjacentMines],n);
             }
             if(hover&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
                 if(playSystemSound) playSystemSound("select");
