@@ -8,12 +8,12 @@ using WindowChromeFn = void(*)(const char*, const char*, bool, bool&, bool&, boo
 using RoleTextFn = void(*)(ImDrawList*, int, const ImVec2&, ImU32, const char*);
 using RoleFontFn = ImFont*(*)(int);
 
-inline void DrawRaisedFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 3.0f)
+inline void DrawRaisedFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 3.0f, bool chibi = false)
 {
-    const ImU32 white = IM_COL32(255,255,255,255);
-    const ImU32 light = IM_COL32(223,223,223,255);
-    const ImU32 dark = IM_COL32(128,128,128,255);
-    const ImU32 black = IM_COL32(64,64,64,255);
+    const ImU32 white = chibi ? IM_COL32(250,246,255,255) : IM_COL32(255,255,255,255);
+    const ImU32 light = chibi ? IM_COL32(231,218,246,255) : IM_COL32(223,223,223,255);
+    const ImU32 dark = chibi ? IM_COL32(174,148,199,255) : IM_COL32(128,128,128,255);
+    const ImU32 black = chibi ? IM_COL32(126,99,153,255) : IM_COL32(64,64,64,255);
     dl->AddLine(a, ImVec2(b.x,a.y), white, thickness);
     dl->AddLine(a, ImVec2(a.x,b.y), white, thickness);
     dl->AddLine(ImVec2(a.x,b.y), b, dark, thickness);
@@ -24,15 +24,15 @@ inline void DrawRaisedFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness 
     dl->AddLine(ImVec2(b.x-thickness,a.y+thickness), ImVec2(b.x-thickness,b.y-thickness), black, 1.0f);
 }
 
-inline void DrawSunkenFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 3.0f)
+inline void DrawSunkenFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 3.0f, bool chibi = false)
 {
     // Continuous Win3x sunken bevel: dark outer top/left, bright outer
     // bottom/right, then a fine inner black/light edge. Filled strips avoid
     // the gaps and uneven joins produced by independent diagonal line caps.
-    const ImU32 white = IM_COL32(208,208,208,255);
-    const ImU32 light = IM_COL32(192,192,192,255);
-    const ImU32 dark = IM_COL32(128,128,128,255);
-    const ImU32 black = IM_COL32(96,96,96,255);
+    const ImU32 white = chibi ? IM_COL32(244,236,252,255) : IM_COL32(208,208,208,255);
+    const ImU32 light = chibi ? IM_COL32(226,212,242,255) : IM_COL32(192,192,192,255);
+    const ImU32 dark = chibi ? IM_COL32(169,142,195,255) : IM_COL32(128,128,128,255);
+    const ImU32 black = chibi ? IM_COL32(126,99,153,255) : IM_COL32(96,96,96,255);
     const float t = thickness > 1.0f ? thickness : 1.0f;
     const float inner = t > 2.0f ? 1.0f : 0.75f;
 
@@ -48,14 +48,14 @@ inline void DrawSunkenFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness 
     dl->AddRectFilled(ImVec2(ir-inner,iy), ImVec2(ir,ib), light);
 }
 
-inline void DrawDigit(ImDrawList* dl, ImVec2 p, int digit, float s=1.0f)
+inline void DrawDigit(ImDrawList* dl, ImVec2 p, int digit, float s=1.0f, ImU32 onColor=IM_COL32(255,0,0,255))
 {
     // Correct seven-segment geometry. Each segment spans the full LED stroke.
     static const unsigned char segments[10] = {
         0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f
     };
     const float w=14.0f*s, h=24.0f*s, t=3.0f*s;
-    const ImU32 red=IM_COL32(255,0,0,255), off=IM_COL32(52,0,0,255);
+    const ImU32 red=onColor, off=IM_COL32(165,142,181,255);
     const unsigned char mask=segments[(digit<0?0:(digit>9?9:digit))];
     const float x=p.x, y=p.y, mid=y+h*0.5f;
     const ImVec2 a[7] = {
@@ -72,13 +72,20 @@ inline void DrawDigit(ImDrawList* dl, ImVec2 p, int digit, float s=1.0f)
         dl->AddLine(a[i],b[i],(mask&(1<<i))?red:off,t);
 }
 
-inline void DrawCounter(ImDrawList* dl, ImVec2 p, int value, float s=1.0f)
+inline void DrawCounter(ImDrawList* dl, ImVec2 p, int value, float s=1.0f, bool chibi=false)
 {
     const int v=value<0?0:(value>999?999:value);
-    dl->AddRectFilled(p,ImVec2(p.x+64*s,p.y+36*s),IM_COL32(0,0,0,255));
-    DrawDigit(dl,ImVec2(p.x+3*s,p.y+6*s),v/100,s);
-    DrawDigit(dl,ImVec2(p.x+24*s,p.y+6*s),(v/10)%10,s);
-    DrawDigit(dl,ImVec2(p.x+45*s,p.y+6*s),v%10,s);
+    dl->AddRectFilled(p,ImVec2(p.x+64*s,p.y+36*s),chibi?IM_COL32(91,68,112,255):IM_COL32(0,0,0,255));
+    if(chibi) {
+        const ImU32 digit=IM_COL32(239,222,252,255);
+        DrawDigit(dl,ImVec2(p.x+3*s,p.y+6*s),v/100,s,digit);
+        DrawDigit(dl,ImVec2(p.x+24*s,p.y+6*s),(v/10)%10,s,digit);
+        DrawDigit(dl,ImVec2(p.x+45*s,p.y+6*s),v%10,s,digit);
+    } else {
+        DrawDigit(dl,ImVec2(p.x+3*s,p.y+6*s),v/100,s);
+        DrawDigit(dl,ImVec2(p.x+24*s,p.y+6*s),(v/10)%10,s);
+        DrawDigit(dl,ImVec2(p.x+45*s,p.y+6*s),v%10,s);
+    }
 }
 
 inline void DrawFace(ImDrawList* dl, ImVec2 center, int state, float s=1.0f)
@@ -252,35 +259,37 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         const ImVec2 panelA(sharedLeft,wp.y+72*uiScale), panelB(sharedLeft+sharedWidth,wp.y+155*uiScale);
         const ImVec2 boardA(sharedLeft,wp.y+171.0f*uiScale);
         const ImVec2 boardB(sharedLeft+sharedWidth,boardA.y+boardH+16.0f*uiScale);
-        dl->AddRectFilled(panelA,panelB,IM_COL32(192,192,192,255));
-        DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale);
+        dl->AddRectFilled(panelA,panelB,chibiMode?IM_COL32(234,222,246,255):IM_COL32(192,192,192,255));
+        DrawSunkenFrame(dl,panelA,panelB,2.0f*uiScale,chibiMode);
         const ImVec2 leftCounter(panelA.x+15*uiScale,panelA.y+23*uiScale);
         const ImVec2 rightCounter(panelB.x-77*uiScale,panelA.y+23*uiScale);
-        DrawCounter(dl,leftCounter,game.GetMinesRemaining(),uiScale);
+        DrawCounter(dl,leftCounter,game.GetMinesRemaining(),uiScale,chibiMode);
         if(game.GetStatus()==SofiMinesweeper::GameStatus::Playing)
             elapsed=static_cast<int>(ImGui::GetTime()-startedAt);
-        DrawCounter(dl,rightCounter,elapsed>999?999:elapsed,uiScale);
+        DrawCounter(dl,rightCounter,elapsed>999?999:elapsed,uiScale,chibiMode);
         const ImVec2 faceCenter(chibiMode?(sharedLeft+sharedWidth*.5f):(wp.x+ws.x*.5f),panelA.y+41*uiScale);
         const ImVec2 faceButtonA(faceCenter.x-22*uiScale,faceCenter.y-22*uiScale),faceButtonB(faceCenter.x+22*uiScale,faceCenter.y+22*uiScale);
-        DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f*uiScale);
+        DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f*uiScale,chibiMode);
         DrawFace(dl,faceCenter,game.GetStatus()==SofiMinesweeper::GameStatus::Lost?2:(game.GetStatus()==SofiMinesweeper::GameStatus::Won?1:0),uiScale);
         ImGui::SetCursorScreenPos(faceButtonA);
         if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { chibiMode=!chibiMode; applyZoom=true; }
 
-        dl->AddRectFilled(boardA,boardB,IM_COL32(192,192,192,255));
-        DrawSunkenFrame(dl,boardA,boardB,4.0f*uiScale);
+        dl->AddRectFilled(boardA,boardB,chibiMode?IM_COL32(226,211,242,255):IM_COL32(192,192,192,255));
+        DrawSunkenFrame(dl,boardA,boardB,4.0f*uiScale,chibiMode);
         const ImVec2 origin(boardA.x+8.0f*uiScale,boardA.y+8.0f*uiScale);
-        const ImU32 numberColors[]={black,IM_COL32(0,0,220,255),IM_COL32(0,128,0,255),IM_COL32(220,0,0,255),IM_COL32(0,0,128,255),IM_COL32(128,0,0,255),IM_COL32(0,128,128,255),black,IM_COL32(96,96,96,255)};
+        const ImU32 classicNumberColors[]={black,IM_COL32(0,0,220,255),IM_COL32(0,128,0,255),IM_COL32(220,0,0,255),IM_COL32(0,0,128,255),IM_COL32(128,0,0,255),IM_COL32(0,128,128,255),black,IM_COL32(96,96,96,255)};
+        const ImU32 chibiNumberColors[]={black,IM_COL32(105,75,145,255),IM_COL32(132,101,170,255),IM_COL32(158,126,190,255),IM_COL32(88,61,124,255),IM_COL32(119,87,151,255),IM_COL32(177,151,204,255),black,IM_COL32(126,99,153,255)};
+        const ImU32* numberColors=chibiMode?chibiNumberColors:classicNumberColors;
         for(int y=0;y<game.GetRows();++y) for(int x=0;x<game.GetColumns();++x) {
             const SofiMinesweeper::Cell* c=game.GetCell(x,y);
             ImVec2 a(origin.x+x*cell,origin.y+y*cell),b(a.x+cell,a.y+cell);
             const bool hover=ImGui::IsMouseHoveringRect(a,b,true);
             if(!c->revealed) {
-                dl->AddRectFilled(a,b,IM_COL32(192,192,192,255));
-                DrawRaisedFrame(dl,a,b,2.0f*uiScale);
+                dl->AddRectFilled(a,b,chibiMode?IM_COL32(218,199,236,255):IM_COL32(192,192,192,255));
+                DrawRaisedFrame(dl,a,b,2.0f*uiScale,chibiMode);
             } else {
-                dl->AddRectFilled(a,b,IM_COL32(192,192,192,255));
-                dl->AddRect(a,b,IM_COL32(128,128,128,255));
+                dl->AddRectFilled(a,b,chibiMode?IM_COL32(246,239,251,255):IM_COL32(192,192,192,255));
+                dl->AddRect(a,b,chibiMode?IM_COL32(174,148,199,255):IM_COL32(128,128,128,255));
                 if(c->flagged) {
                     dl->AddLine(ImVec2(a.x+cell*.5f,a.y+cell*.78f),ImVec2(a.x+cell*.5f,a.y+cell*.2f),black,2.0f);
                     dl->AddTriangleFilled(ImVec2(a.x+cell*.5f,a.y+cell*.2f),ImVec2(a.x+cell*.82f,a.y+cell*.34f),ImVec2(a.x+cell*.5f,a.y+cell*.47f),IM_COL32(255,0,0,255));
