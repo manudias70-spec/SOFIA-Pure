@@ -10,6 +10,7 @@ using WindowChromeFn = void(*)(const char*, const char*, bool, bool&, bool&, boo
 using RoleTextFn = void(*)(ImDrawList*, int, const ImVec2&, ImU32, const char*);
 using RoleFontFn = ImFont*(*)(int);
 using ChibiAnimationTextureFn = unsigned int(*)(int, int);
+using SystemSoundFn = bool(*)(const char*);
 inline std::string GetMinesweeperStatePath() {
     const char* iniPath = ImGui::GetIO().IniFilename;
     return iniPath && iniPath[0] ? std::string(iniPath) + ".minesweeper" : std::string("SofiMinesweeper.state");
@@ -137,7 +138,7 @@ inline void KeepWindowAspect(ImGuiSizeCallbackData* data)
     else data->DesiredSize.x = data->DesiredSize.y * aspect;
 }
 
-inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleTextFn drawRoleText, RoleFontFn getRoleFont, int menuFontRole, float menuFontSize, unsigned int chibiTvTexture, ChibiAnimationTextureFn getChibiAnimationTexture)
+inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleTextFn drawRoleText, RoleFontFn getRoleFont, int menuFontRole, float menuFontSize, unsigned int chibiTvTexture, ChibiAnimationTextureFn getChibiAnimationTexture, SystemSoundFn playSystemSound)
 {
     static SofiMinesweeper::Game game;
     static bool chibiMode=false;
@@ -338,16 +339,21 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
                 }
             }
             if(hover&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                if(playSystemSound) playSystemSound("select");
                 const int before=game.GetRevealedSafeCells();
                 game.Chord(x,y);
                 if(game.GetRevealedSafeCells()-before>=6) { specialAnimation=2; specialAnimationStartedAt=ImGui::GetTime(); }
             } else if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+                if(playSystemSound) playSystemSound("select");
                 if(game.GetStatus()==SofiMinesweeper::GameStatus::Ready) startedAt=ImGui::GetTime();
                 const int before=game.GetRevealedSafeCells();
                 game.Reveal(x,y);
                 if(game.GetRevealedSafeCells()-before>=6) { specialAnimation=2; specialAnimationStartedAt=ImGui::GetTime(); }
             }
-            if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Right)) game.ToggleFlag(x,y);
+            if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+                if(playSystemSound) playSystemSound("select");
+                game.ToggleFlag(x,y);
+            }
         }
         if(chibiMode) {
             // Extend the pastel-violet Chibi client surface across the entire
