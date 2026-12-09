@@ -214,9 +214,9 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImGui::SetCursorScreenPos(ImVec2(wp.x+132,wp.y+32));
         const bool helpMenuClicked=ImGui::InvisibleButton("##MinesHelpMenu",ImVec2(54,23));
         const ImVec2 helpMenuMin=ImGui::GetItemRectMin(), helpMenuMax=ImGui::GetItemRectMax();
-        if(gameMenuClicked) ImGui::OpenPopup("##MinesGamePopup");
-        if(zoomMenuClicked) ImGui::OpenPopup("##MinesZoomPopup");
-        if(helpMenuClicked) ImGui::OpenPopup("##MinesHelpPopup");
+        if(gameMenuClicked) { if(playSystemSound) playSystemSound("select"); ImGui::OpenPopup("##MinesGamePopup"); }
+        if(zoomMenuClicked) { if(playSystemSound) playSystemSound("select"); ImGui::OpenPopup("##MinesZoomPopup"); }
+        if(helpMenuClicked) { if(playSystemSound) playSystemSound("select"); ImGui::OpenPopup("##MinesHelpPopup"); }
 
         const bool gameMenuActive=ImGui::IsPopupOpen("##MinesGamePopup");
         const bool zoomMenuActive=ImGui::IsPopupOpen("##MinesZoomPopup");
@@ -248,21 +248,21 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImGui::SetNextWindowPos(ImVec2(gameMenuMin.x,gameMenuMax.y),ImGuiCond_Always);
         if(ImGui::BeginPopup("##MinesGamePopup")) {
             ImGui::SetWindowFontScale(menuBaseSize>0.0f?menuFontSize/menuBaseSize:1.0f);
-            if(ImGui::MenuItem(english?"New game":"Nuevo juego")) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; }
+            if(ImGui::MenuItem(english?"New game":"Nuevo juego")) { if(playSystemSound) playSystemSound("enter"); game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; }
             ImGui::Separator();
-            if(ImGui::MenuItem(english?"Beginner":"Principiante")) { game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; SaveMinesweeperUiState(chibiMode,game.GetDifficulty()); }
-            if(ImGui::MenuItem(english?"Intermediate":"Intermedio")) { game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; SaveMinesweeperUiState(chibiMode,game.GetDifficulty()); }
-            if(ImGui::MenuItem(english?"Expert":"Experto")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; SaveMinesweeperUiState(chibiMode,game.GetDifficulty()); }
+            if(ImGui::MenuItem(english?"Beginner":"Principiante")) { if(playSystemSound) playSystemSound("enter"); game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; SaveMinesweeperUiState(chibiMode,game.GetDifficulty()); }
+            if(ImGui::MenuItem(english?"Intermediate":"Intermedio")) { if(playSystemSound) playSystemSound("enter"); game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; SaveMinesweeperUiState(chibiMode,game.GetDifficulty()); }
+            if(ImGui::MenuItem(english?"Expert":"Experto")) { if(playSystemSound) playSystemSound("enter"); game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; SaveMinesweeperUiState(chibiMode,game.GetDifficulty()); }
             ImGui::Separator();
-            if(ImGui::MenuItem(english?"Exit":"Salir")) *open=false;
+            if(ImGui::MenuItem(english?"Exit":"Salir")) { if(playSystemSound) playSystemSound("enter"); *open=false; }
             ImGui::EndPopup();
         }
         ImGui::SetNextWindowPos(ImVec2(zoomMenuMin.x,zoomMenuMax.y),ImGuiCond_Always);
         if(ImGui::BeginPopup("##MinesZoomPopup")) {
             ImGui::SetWindowFontScale(menuBaseSize>0.0f?menuFontSize/menuBaseSize:1.0f);
-            if(ImGui::MenuItem("1x",nullptr,zoomLevel==1.0f)) { zoomLevel=1.0f; maximized=false; applyZoom=true; }
-            if(ImGui::MenuItem("1.5x",nullptr,zoomLevel==1.5f)) { zoomLevel=1.5f; maximized=false; applyZoom=true; }
-            if(ImGui::MenuItem("2x",nullptr,zoomLevel==2.0f)) { zoomLevel=2.0f; maximized=false; applyZoom=true; }
+            if(ImGui::MenuItem("1x",nullptr,zoomLevel==1.0f)) { if(playSystemSound) playSystemSound("enter"); zoomLevel=1.0f; maximized=false; applyZoom=true; }
+            if(ImGui::MenuItem("1.5x",nullptr,zoomLevel==1.5f)) { if(playSystemSound) playSystemSound("enter"); zoomLevel=1.5f; maximized=false; applyZoom=true; }
+            if(ImGui::MenuItem("2x",nullptr,zoomLevel==2.0f)) { if(playSystemSound) playSystemSound("enter"); zoomLevel=2.0f; maximized=false; applyZoom=true; }
             ImGui::EndPopup();
         }
         ImGui::SetNextWindowPos(ImVec2(helpMenuMin.x,helpMenuMax.y),ImGuiCond_Always);
