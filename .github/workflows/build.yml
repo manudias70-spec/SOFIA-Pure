@@ -203,6 +203,14 @@ jobs:
         $minesweeperTvFrame = "main/assets/minesweeper/chibi/a_clean_crisp_pixel_art_chibi_style_retro_tv_fram.png"
         if (-not (Test-Path -LiteralPath $minesweeperTvFrame -PathType Leaf)) { throw "Missing approved Minesweeper Chibi SOFI TV frame: $minesweeperTvFrame" }
         Copy-Item -LiteralPath $minesweeperTvFrame -Destination $minesweeperChibiDestination
+        $minesweeperAnimationZip = "main/assets/minesweeper/chibi/Buscaminas_Chibi_animaciones_aprobadas_v5.zip"
+        $minesweeperAnimationDir = Join-Path $minesweeperChibiDestination "animations"
+        if (-not (Test-Path -LiteralPath $minesweeperAnimationZip -PathType Leaf)) { throw "Missing approved Minesweeper Chibi animation archive: $minesweeperAnimationZip" }
+        New-Item -ItemType Directory -Force -Path $minesweeperAnimationDir | Out-Null
+        Expand-Archive -LiteralPath $minesweeperAnimationZip -DestinationPath $minesweeperAnimationDir -Force
+        $minesweeperGifs = @(Get-ChildItem -LiteralPath $minesweeperAnimationDir -Filter "*.gif" -File)
+        if ($minesweeperGifs.Count -ne 6) { throw "Minesweeper Chibi animation package must contain exactly 6 GIF files, found $($minesweeperGifs.Count)" }
+        Write-Host "Verified and packaged all 6 Minesweeper Chibi animations."
 
         # Package both original Solitaire PNG decks without converting or resizing any image.
         $classicDeckZip = "main/assets/solitaire/classic/Baraja_Classic_52_mas_Reverso.zip"
@@ -465,6 +473,14 @@ jobs:
         $minesweeperTvFrame = "main/assets/minesweeper/chibi/a_clean_crisp_pixel_art_chibi_style_retro_tv_fram.png"
         if (-not (Test-Path -LiteralPath $minesweeperTvFrame -PathType Leaf)) { throw "Missing approved Minesweeper Chibi SOFI TV frame: $minesweeperTvFrame" }
         Copy-Item -LiteralPath $minesweeperTvFrame -Destination $minesweeperChibiDestination
+        $minesweeperAnimationZip = "main/assets/minesweeper/chibi/Buscaminas_Chibi_animaciones_aprobadas_v5.zip"
+        $minesweeperAnimationDir = Join-Path $minesweeperChibiDestination "animations"
+        if (-not (Test-Path -LiteralPath $minesweeperAnimationZip -PathType Leaf)) { throw "Missing approved Minesweeper Chibi animation archive: $minesweeperAnimationZip" }
+        New-Item -ItemType Directory -Force -Path $minesweeperAnimationDir | Out-Null
+        Expand-Archive -LiteralPath $minesweeperAnimationZip -DestinationPath $minesweeperAnimationDir -Force
+        $minesweeperGifs = @(Get-ChildItem -LiteralPath $minesweeperAnimationDir -Filter "*.gif" -File)
+        if ($minesweeperGifs.Count -ne 6) { throw "Minesweeper Chibi animation package must contain exactly 6 GIF files, found $($minesweeperGifs.Count)" }
+        Write-Host "Verified and packaged all 6 Minesweeper Chibi animations."
         # Package both original Solitaire PNG decks without converting or resizing any image.
         $classicDeckZip = "main/assets/solitaire/classic/Baraja_Classic_52_mas_Reverso.zip"
         $chibiDeckZip = "main/assets/solitaire/chibi/SOFI_Baraja_Chibi_53_PNG.zip"
