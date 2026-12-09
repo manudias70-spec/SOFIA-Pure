@@ -409,12 +409,14 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
                 }
             }
         }
+        // Draw the end-of-game message directly. An ImGui text item here
+        // extends the window content past its fixed client height and can
+        // make Dear ImGui show a vertical scrollbar only after win/loss.
         const ImVec2 footer(wp.x+12*uiScale,boardB.y+10*uiScale);
-        ImGui::SetCursorScreenPos(footer);
         if(game.GetStatus()==SofiMinesweeper::GameStatus::Won)
-            ImGui::TextColored(ImVec4(0,0.5f,0,1),english?"You win!":"¡Ganaste!");
+            dl->AddText(footer,IM_COL32(0,128,0,255),english?"You win!":"¡Ganaste!");
         else if(game.GetStatus()==SofiMinesweeper::GameStatus::Lost)
-            ImGui::TextColored(ImVec4(0.75f,0,0,1),english?"Game over":"Fin del juego");
+            dl->AddText(footer,IM_COL32(191,0,0,255),english?"Game over":"Fin del juego");
     }
     ImGui::End();
     ImGui::PopStyleColor(2);
