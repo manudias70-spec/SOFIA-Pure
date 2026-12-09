@@ -1292,6 +1292,13 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 			d->AddLine(ImVec2(p.x+27,p.y+6),ImVec2(p.x+31,p.y+16),red,1.5f);
 			d->AddLine(ImVec2(p.x+31,p.y+16),ImVec2(p.x+27,p.y+26),red,1.5f);
 			break;
+		case 10: // SYSTEM SOUNDS: its own icon, independent from AUDIO.
+			r(5,13,5,10,shadow); r(6,12,5,10,silver); edge(6,12,5,10);
+			d->AddLine(ImVec2(p.x+14,p.y+16),ImVec2(p.x+19,p.y+10),navy,2.0f);
+			d->AddLine(ImVec2(p.x+19,p.y+10),ImVec2(p.x+24,p.y+16),navy,2.0f);
+			d->AddLine(ImVec2(p.x+24,p.y+16),ImVec2(p.x+29,p.y+8),blue,2.0f);
+			d->AddLine(ImVec2(p.x+14,p.y+23),ImVec2(p.x+29,p.y+23),cyan,2.0f);
+			break;
 		case 2: // VIDEO: classic CRT monitor with a bright phosphor screen.
 			r(4,4,27,21,shadow); r(2,2,27,21,silver); edge(2,2,27,21); bevel(3,3,25,19);
 			r(5,5,21,14,navy); r(7,7,7,2,cyan); r(7,10,12,2,green);
@@ -5869,7 +5876,7 @@ static unsigned int SofiLoadWin3xPresetBackgroundTexture(int selection)
 static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-	if (icon < 0 || icon >= 10) return 0;
+	if (icon < 0 || icon >= 18) return 0;
 	static std::map<int, std::string> loadedPaths;
 	static std::map<int, unsigned int> textures;
 	const std::string key = "win3x_custom_icon_" + std::to_string(icon);
@@ -5956,7 +5963,7 @@ static bool SofiWin3xSelectCustomFont()
 static bool SofiWin3xSelectCustomIcon(int icon)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-	if (icon < 0 || icon >= 10) return false;
+	if (icon < 0 || icon >= 18) return false;
 	wchar_t selected[32768] = {};
 	static const wchar_t filter[] = L"Imágenes (*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0Todos los archivos (*.*)\0*.*\0\0";
 	HWND owner = GetActiveWindow();
@@ -9111,7 +9118,7 @@ else if (SofiSkinSelection != 3)
 										SofiWin3xMainIconSelected = icon;
 										SofiPlaySystemSound("select");
 									}
-									SofiWin3xDrawMainProgramIcon(mainGroupDrawList, icon == 10 ? 1 : icon, ImVec2(iconPos.x + 22.0f, iconPos.y + 3.0f));
+									SofiWin3xDrawMainProgramIcon(mainGroupDrawList, icon, ImVec2(iconPos.x + 22.0f, iconPos.y + 3.0f));
 									const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, mainIconNames[icon]);
 									const ImVec2 labelPos(iconPos.x + (cellWidth - labelSize.x) * 0.5f, iconPos.y + 57.0f);
 									if (SofiWin3xMainIconSelected == icon)
@@ -9536,7 +9543,11 @@ else if (SofiSkinSelection != 3)
 										SofiPlaySystemSound("SELECT");
 									const ImVec2 iconMin(iconPos.x + 18.0f, iconPos.y + 3.0f);
 									const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 42.0f);
-									infoGroupDraw->AddRectFilled(iconMin, iconMax, IM_COL32(192,192,192,255));
+																		const unsigned int customInfoIcon = SofiWin3xLoadCustomIconTexture(14 + shortcut);
+									if (customInfoIcon) infoGroupDraw->AddImage((ImTextureID)(intptr_t)customInfoIcon, iconMin, iconMax);
+									else
+									{
+infoGroupDraw->AddRectFilled(iconMin, iconMax, IM_COL32(192,192,192,255));
 									infoGroupDraw->AddRect(iconMin, iconMax, IM_COL32(0,0,0,255));
 									infoGroupDraw->AddLine(ImVec2(iconMin.x+1.0f,iconMin.y+1.0f), ImVec2(iconMax.x-2.0f,iconMin.y+1.0f), IM_COL32(255,255,255,255));
 									if (shortcut == 0)
@@ -9560,7 +9571,8 @@ else if (SofiSkinSelection != 3)
 										infoGroupDraw->AddRect(ImVec2(iconMin.x+17.0f,iconMin.y+5.0f),ImVec2(iconMin.x+34.0f,iconMin.y+31.0f),IM_COL32(0,0,0,255));
 										SofiWin3xDrawRoleText(infoGroupDraw,SOFI_WIN3X_FONT_ICON,ImVec2(iconMin.x+20.0f,iconMin.y+8.0f),IM_COL32(180,0,0,255),"A");
 									}
-									const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, informationLabels[shortcut]);
+									}
+const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, informationLabels[shortcut]);
 									const ImVec2 labelPos(iconPos.x + (76.0f-labelSize.x)*0.5f, iconPos.y + 57.0f);
 									if (win3xInformationShortcutSelected == shortcut)
 										infoGroupDraw->AddRectFilled(ImVec2(labelPos.x-3.0f,labelPos.y-1.0f), ImVec2(labelPos.x+labelSize.x+3.0f,labelPos.y+labelSize.y+1.0f), selectionBlue);
@@ -11622,12 +11634,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			if (SofiSkinSelection == 3 && SofiWin3xIconsPanelOpen)
 			{
-				const char* iconNames[10] = {
+				const char* iconNames[18] = {
 					SofiText("PANEL DE CONTROL", "CONTROL PANEL"), "AUDIO", "VIDEO", SofiText("ENTRADA", "INPUT"), "OSD",
-					"MS-DOS COMMANDER", SofiText("FUENTES", "FONTS"), SofiText("TEMA", "THEME"), SofiText("FONDOS", "BACKGROUNDS"), SofiText("ICONOS", "ICONS")
+					"MS-DOS COMMANDER", SofiText("FUENTES", "FONTS"), SofiText("TEMA", "THEME"), SofiText("FONDOS", "BACKGROUNDS"), SofiText("ICONOS", "ICONS"),
+					SofiText("SONIDOS", "SYSTEM SOUNDS"), SofiText("GRUPO PRINCIPAL", "MAIN GROUP"), SofiText("GRUPO JUEGOS", "GAMES GROUP"), SofiText("GRUPO INFORMACIÓN", "INFORMATION GROUP"),
+					"INFO", SofiText("ACERCA DE", "ABOUT"), "SOLITARIO", "BUSCAMINAS"
 				};
-				if (SofiWin3xSelectedCustomIcon < 0 || SofiWin3xSelectedCustomIcon >= 10)
-					SofiWin3xSelectedCustomIcon = 0;
+				if (SofiWin3xSelectedCustomIcon < 0 || SofiWin3xSelectedCustomIcon >= 18) SofiWin3xSelectedCustomIcon = 0;
 				ImGui::SetNextWindowSize(ImVec2(520.0f, 360.0f), ImGuiCond_FirstUseEver);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
@@ -11670,13 +11683,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::TextWrapped("%s", iconNames[SofiWin3xSelectedCustomIcon]);
 
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 48.0f));
-					ImGui::TextUnformatted(SofiText("ICONOS DEL SISTEMA", "SYSTEM ICONS"));
-					for (int icon = 0; icon < 10; ++icon)
-					{
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + 232.0f, wp.y + 78.0f + icon * 18.0f));
-						if (SofiWin3xSoundSelectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon))
-							SofiWin3xSelectedCustomIcon = icon;
-					}
+					ImGui::TextUnformatted(SofiText("ICONOS PERSONALIZABLES", "CUSTOMIZABLE ICONS"));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 72.0f));
+					ImGui::BeginChild("##Win3xCustomIconList", ImVec2(278.0f, 190.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
+					for (int icon = 0; icon < 18; ++icon)
+						if (SofiWin3xSoundSelectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon)) SofiWin3xSelectedCustomIcon = icon;
+					ImGui::EndChild();
 
 					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
