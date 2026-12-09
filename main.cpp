@@ -8888,6 +8888,11 @@ else if (SofiSkinSelection != 3)
 							}
 							const ImU32 iconGray = IM_COL32(192,192,192,255), iconDark = IM_COL32(64,64,64,255);
 							const ImVec2 a(iconPos.x + 5.0f, iconPos.y + 1.0f), b(iconPos.x + 49.0f, iconPos.y + 35.0f);
+							const unsigned int groupIconTexture = SofiWin3xLoadCustomIconTexture(11 + group);
+							if (groupIconTexture)
+								d->AddImage((ImTextureID)(intptr_t)groupIconTexture, ImVec2(a.x+2.0f,a.y+2.0f), ImVec2(b.x-2.0f,b.y-2.0f));
+							else
+							{
 							d->AddRectFilled(a, b, iconGray);
 							d->AddRect(a, b, iconDark);
 							if (selectedProgramGroup == group) d->AddRect(ImVec2(iconPos.x+1.0f,iconPos.y),ImVec2(iconPos.x+57.0f,iconPos.y+65.0f),IM_COL32(0,0,128,255),0.0f,0,1.0f);
@@ -8902,6 +8907,7 @@ else if (SofiSkinSelection != 3)
 								d->AddRectFilled(ImVec2(mx,my), ImVec2(mx+7.0f,my+6.0f), IM_COL32(255,255,255,255));
 								d->AddRect(ImVec2(mx,my), ImVec2(mx+7.0f,my+6.0f), iconDark);
 								d->AddRectFilled(ImVec2(mx+1.0f,my+1.0f), ImVec2(mx+6.0f,my+2.5f), mini % 2 ? IM_COL32(0,0,128,255) : IM_COL32(0,128,0,255));
+							}
 							}
 							const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_GROUP, groupNames[group]);
 							SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_GROUP, ImVec2(iconPos.x + (58.0f-labelSize.x)*0.5f, iconPos.y+39.0f), IM_COL32(0,0,0,255), groupNames[group]);
