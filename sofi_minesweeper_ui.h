@@ -329,6 +329,14 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             const ImVec2 tvB(tvA.x+tvWidth,tvA.y+boardH+16.0f*uiScale);
             dl->AddImage((ImTextureID)(intptr_t)chibiTvTexture,tvA,tvB);
         }
+        if(chibiMode) {
+            // Restore the original gray 3D group frame around the complete
+            // Minesweeper assembly (score panel + board + reserved TV bay).
+            // Draw last so the perimeter remains continuous and unobscured.
+            const ImVec2 groupFrameA(panelA.x-7.2f*uiScale,panelA.y-7.2f*uiScale);
+            const ImVec2 groupFrameB(wp.x+ws.x-7.2f*uiScale,boardB.y+7.2f*uiScale);
+            DrawRaisedFrame(dl,groupFrameA,groupFrameB,3.0f*uiScale,false);
+        }
 
         const ImVec2 footer(wp.x+12*uiScale,boardB.y+10*uiScale);
         ImGui::SetCursorScreenPos(footer);
