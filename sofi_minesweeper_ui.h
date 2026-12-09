@@ -310,6 +310,15 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             }
             if(hover&&ImGui::IsMouseClicked(ImGuiMouseButton_Right)) game.ToggleFlag(x,y);
         }
+        if(chibiMode) {
+            // Pastel-violet client area reserved for SOFI TV. The TV artwork
+            // is drawn over this surface unchanged; classic mode keeps the
+            // original Win3x gray client background.
+            const ImVec2 tvAreaA(boardB.x+chibiTvGap*uiScale,panelA.y);
+            const ImVec2 tvAreaB(wp.x+ws.x-7.2f,boardB.y);
+            dl->AddRectFilled(tvAreaA,tvAreaB,IM_COL32(234,222,246,255));
+            DrawSunkenFrame(dl,tvAreaA,tvAreaB,3.0f*uiScale,true);
+        }
         if(chibiMode && chibiTvTexture) {
             const float tvWidth=chibiTvWidth*uiScale;
             const ImVec2 tvA(boardB.x+chibiTvGap*uiScale,boardA.y);
