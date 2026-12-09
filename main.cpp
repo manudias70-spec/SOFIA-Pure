@@ -1634,7 +1634,7 @@ static unsigned int SofiLoadMinesweeperChibiTvTexture()
     char* forwardSlash = strrchr(executablePath, '/');
     if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
     if (!directoryEnd) return 0;
-    *(directoryEnd + 1) = '\\0';
+    *(directoryEnd + 1) = '\0';
     const std::string root(executablePath);
 #else
     const std::string root;
