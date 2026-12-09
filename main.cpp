@@ -30,6 +30,8 @@
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 #include <windows.h>
 #include <commdlg.h>
+#include <gdiplus.h>
+#pragma comment(lib, "gdiplus.lib")
 #include "xaudio2redist.h"
 #if defined(_MSC_VER)
 #include <intrin.h>
@@ -1678,6 +1680,128 @@ static unsigned int SofiLoadMinesweeperChibiTvTexture()
     bind(0x0DE1, 0);
     stbi_image_free(pixels);
     return SofiMinesweeperChibiTvTexture;
+}
+
+
+static unsigned int SofiMinesweeperChibiAnimationTextures[6][4] = {};
+static bool SofiMinesweeperChibiAnimationsAttempted = false;
+static ULONG_PTR SofiMinesweeperGdiPlusToken = 0;
+
+static std::wstring SofiMinesweeperUtf8ToWide(const std::string& value)
+{
+    if (value.empty()) return std::wstring();
+    const int length = MultiByteToWideChar(CP_UTF8, 0, value.c_str(), -1, NULL, 0);
+    if (length <= 1) return std::wstring();
+    std::wstring result(static_cast<size_t>(length), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, value.c_str(), -1, &result[0], length);
+    result.resize(static_cast<size_t>(length - 1));
+    return result;
+}
+
+static unsigned int SofiCreateMinesweeperAnimationTexture(const unsigned char* rgba, int width, int height)
+{
+    typedef void (APIENTRY *GenFn)(int, unsigned int*);
+    typedef void (APIENTRY *BindFn)(unsigned int, unsigned int);
+    typedef void (APIENTRY *ParamFn)(unsigned int, unsigned int, int);
+    typedef void (APIENTRY *ImageFn)(unsigned int, int, int, int, int, int, unsigned int, unsigned int, const void*);
+    typedef void (APIENTRY *PixelStoreFn)(unsigned int, int);
+    GenFn gen = (GenFn)SDL_GL_GetProcAddress("glGenTextures");
+    BindFn bind = (BindFn)SDL_GL_GetProcAddress("glBindTexture");
+    ParamFn param = (ParamFn)SDL_GL_GetProcAddress("glTexParameteri");
+    ImageFn image = (ImageFn)SDL_GL_GetProcAddress("glTexImage2D");
+    PixelStoreFn pixelStore = (PixelStoreFn)SDL_GL_GetProcAddress("glPixelStorei");
+    if (!gen || !bind || !param || !image || !pixelStore) return 0;
+    unsigned int texture = 0;
+    gen(1, &texture);
+    if (!texture) return 0;
+    bind(0x0DE1, texture);
+    param(0x0DE1, 0x2801, 0x2601);
+    param(0x0DE1, 0x2800, 0x2601);
+    param(0x0DE1, 0x2802, 0x812F);
+    param(0x0DE1, 0x2803, 0x812F);
+    pixelStore(0x0CF5, 1);
+    image(0x0DE1, 0, 0x1908, width, height, 0, 0x1908, 0x1401, rgba);
+    pixelStore(0x0CF5, 4);
+    bind(0x0DE1, 0);
+    return texture;
+}
+
+static void SofiLoadMinesweeperChibiAnimations()
+{
+    if (SofiMinesweeperChibiAnimationsAttempted) return;
+    SofiMinesweeperChibiAnimationsAttempted = true;
+#if defined(_WIN32)
+    if (!SofiMinesweeperGdiPlusToken)
+    {
+        Gdiplus::GdiplusStartupInput startupInput;
+        if (Gdiplus::GdiplusStartup(&SofiMinesweeperGdiPlusToken, &startupInput, NULL) != Gdiplus::Ok)
+            return;
+    }
+    char executablePath[MAX_PATH] = {};
+    const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
+    if (pathLength == 0 || pathLength >= MAX_PATH) return;
+    char* directoryEnd = strrchr(executablePath, '\\');
+    char* forwardSlash = strrchr(executablePath, '/');
+    if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
+    if (!directoryEnd) return;
+    *(directoryEnd + 1) = '\0';
+    const std::string root(executablePath);
+    static const char* names[6] = {
+        "01_gatito_bombardero_inicio.gif",
+        "02_sofi_bienvenida_kawaii.gif",
+        "03_sofi_excava_seccion_grande.gif",
+        "04_sofi_derrota_chamuscada.gif",
+        "05_sofi_victoria_gatito_desmayado.gif",
+        "06_sofi_cavando_normal.gif"
+    };
+    for (int animation = 0; animation < 6; ++animation)
+    {
+        const std::wstring path = SofiMinesweeperUtf8ToWide(root + "assets/minesweeper/chibi/animations/" + names[animation]);
+        if (path.empty()) continue;
+        Gdiplus::Image gif(path.c_str());
+        if (gif.GetLastStatus() != Gdiplus::Ok) continue;
+        GUID dimension = {};
+        if (gif.GetFrameDimensionsCount() < 1 || gif.GetFrameDimensionsList(&dimension, 1) != Gdiplus::Ok) continue;
+        const UINT frameCount = gif.GetFrameCount(&dimension);
+        const UINT framesToLoad = frameCount < 4 ? frameCount : 4;
+        const UINT width = gif.GetWidth(), height = gif.GetHeight();
+        if (!width || !height || width > 2048 || height > 2048) continue;
+        for (UINT frame = 0; frame < framesToLoad; ++frame)
+        {
+            if (gif.SelectActiveFrame(&dimension, frame) != Gdiplus::Ok) break;
+            Gdiplus::Bitmap bitmap(width, height, PixelFormat32bppARGB);
+            Gdiplus::Graphics graphics(&bitmap);
+            graphics.Clear(Gdiplus::Color(0, 0, 0, 0));
+            graphics.DrawImage(&gif, 0, 0, width, height);
+            Gdiplus::Rect rect(0, 0, static_cast<INT>(width), static_cast<INT>(height));
+            Gdiplus::BitmapData data = {};
+            if (bitmap.LockBits(&rect, Gdiplus::ImageLockModeRead, PixelFormat32bppARGB, &data) != Gdiplus::Ok) continue;
+            std::vector<unsigned char> rgba(static_cast<size_t>(width) * height * 4);
+            for (UINT y = 0; y < height; ++y)
+            {
+                const unsigned char* source = static_cast<const unsigned char*>(data.Scan0) + static_cast<ptrdiff_t>(y) * data.Stride;
+                unsigned char* destination = rgba.data() + static_cast<size_t>(y) * width * 4;
+                for (UINT x = 0; x < width; ++x)
+                {
+                    destination[x * 4 + 0] = source[x * 4 + 2];
+                    destination[x * 4 + 1] = source[x * 4 + 1];
+                    destination[x * 4 + 2] = source[x * 4 + 0];
+                    destination[x * 4 + 3] = source[x * 4 + 3];
+                }
+            }
+            bitmap.UnlockBits(&data);
+            SofiMinesweeperChibiAnimationTextures[animation][frame] =
+                SofiCreateMinesweeperAnimationTexture(rgba.data(), static_cast<int>(width), static_cast<int>(height));
+        }
+    }
+#endif
+}
+
+static unsigned int SofiGetMinesweeperChibiAnimationTexture(int animation, int frame)
+{
+    SofiLoadMinesweeperChibiAnimations();
+    if (animation < 0 || animation >= 6 || frame < 0 || frame >= 4) return 0;
+    return SofiMinesweeperChibiAnimationTextures[animation][frame];
 }
 
 static unsigned int SofiSolitaireCardTextures[2][4][13] = {};
