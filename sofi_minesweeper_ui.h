@@ -330,9 +330,13 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             DrawSunkenFrame(dl,tvAreaA,tvAreaB,3.0f*uiScale,true);
         }
         if(chibiMode && chibiTvTexture) {
-            const float tvWidth=chibiTvWidth*uiScale;
-            const ImVec2 tvA(boardB.x+chibiTvGap*uiScale,boardA.y);
-            const ImVec2 tvB(tvA.x+tvWidth,tvA.y+boardH+16.0f*uiScale);
+            // Fill the reserved right-hand bay with the approved SOFI TV art.
+            // Keep a small inset so the violet recessed surround remains visible.
+            const ImVec2 tvAreaA(boardB.x+chibiTvGap*uiScale,panelA.y);
+            const ImVec2 tvAreaB(wp.x+ws.x-7.2f*uiScale,boardB.y);
+            const float inset=4.0f*uiScale;
+            const ImVec2 tvA(tvAreaA.x+inset,tvAreaA.y+inset);
+            const ImVec2 tvB(tvAreaB.x-inset,tvAreaB.y-inset);
             dl->AddImage((ImTextureID)(intptr_t)chibiTvTexture,tvA,tvB);
         }
         const ImVec2 footer(wp.x+12*uiScale,boardB.y+10*uiScale);
