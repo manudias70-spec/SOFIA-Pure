@@ -127,6 +127,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     static double startedAt=0.0;
     static int elapsed=0;
     static double newGameAnimationStartedAt=-1.0;
+    static bool chibiGameStarted=false;
     static int specialAnimation=-1;
     static double specialAnimationStartedAt=0.0;
     static SofiMinesweeper::GameStatus previousGameStatus=SofiMinesweeper::GameStatus::Ready;
@@ -224,11 +225,11 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         ImGui::SetNextWindowPos(ImVec2(gameMenuMin.x,gameMenuMax.y),ImGuiCond_Always);
         if(ImGui::BeginPopup("##MinesGamePopup")) {
             ImGui::SetWindowFontScale(menuBaseSize>0.0f?menuFontSize/menuBaseSize:1.0f);
-            if(ImGui::MenuItem(english?"New game":"Nuevo juego")) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); specialAnimation=-1; }
+            if(ImGui::MenuItem(english?"New game":"Nuevo juego")) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; }
             ImGui::Separator();
-            if(ImGui::MenuItem(english?"Beginner":"Principiante")) { game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); specialAnimation=-1; }
-            if(ImGui::MenuItem(english?"Intermediate":"Intermedio")) { game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); specialAnimation=-1; }
-            if(ImGui::MenuItem(english?"Expert":"Experto")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); specialAnimation=-1; }
+            if(ImGui::MenuItem(english?"Beginner":"Principiante")) { game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; }
+            if(ImGui::MenuItem(english?"Intermediate":"Intermedio")) { game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; }
+            if(ImGui::MenuItem(english?"Expert":"Experto")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; }
             ImGui::Separator();
             if(ImGui::MenuItem(english?"Exit":"Salir")) *open=false;
             ImGui::EndPopup();
@@ -381,7 +382,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
                         if(frame>3) frame=3;
                     }
                 }
-                if(animation<0 && game.GetStatus()==SofiMinesweeper::GameStatus::Ready && newGameAnimationStartedAt<0.0) {
+                if(animation<0 && game.GetStatus()==SofiMinesweeper::GameStatus::Ready && !chibiGameStarted && newGameAnimationStartedAt<0.0) {
                     animation=0;
                     frame=static_cast<int>((now*1000.0/350.0))%4;
                 }
