@@ -360,19 +360,24 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
                 int animation=-1, frame=0;
                 if(newGameAnimationStartedAt>=0.0) {
                     const double welcomeElapsed=now-newGameAnimationStartedAt;
-                    if(welcomeElapsed<1.4) {
+                    if(welcomeElapsed<4.4) {
                         animation=1;
-                        frame=static_cast<int>(welcomeElapsed/0.35);
+                        // Play the four entrance frames, then hold the final pose for 3 seconds.
+                        const double entrancePlayback=welcomeElapsed<1.4?welcomeElapsed:1.05;
+                        frame=static_cast<int>(entrancePlayback/0.35);
                         if(frame>3) frame=3;
                     } else newGameAnimationStartedAt=-1.0;
                 }
                 if(animation<0 && specialAnimation>=0) {
-                    const double duration=(specialAnimation==4)?1.75:1.4;
+                    const double playbackDuration=(specialAnimation==4)?1.75:1.4;
+                    const double holdDuration=(specialAnimation==1 || specialAnimation==2)?3.0:0.0;
+                    const double specialDuration=playbackDuration+holdDuration;
                     const double specialElapsed=now-specialAnimationStartedAt;
-                    if(specialAnimation==2 && specialElapsed>=duration) specialAnimation=-1;
+                    if((specialAnimation==1 || specialAnimation==2) && specialElapsed>=specialDuration) specialAnimation=-1;
                     else {
                         animation=specialAnimation;
-                        frame=static_cast<int>(specialElapsed/0.35);
+                        const double playbackElapsed=specialElapsed<playbackDuration?specialElapsed:playbackDuration-0.35;
+                        frame=static_cast<int>(playbackElapsed/0.35);
                         if(frame>3) frame=3;
                     }
                 }
