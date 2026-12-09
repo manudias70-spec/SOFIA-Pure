@@ -1,6 +1,8 @@
 #pragma once
 #include "imgui.h"
 #include "sofi_minesweeper.h"
+#include <fstream>
+#include <string>
 
 namespace SofiMinesweeperUI
 {
@@ -8,6 +10,24 @@ using WindowChromeFn = void(*)(const char*, const char*, bool, bool&, bool&, boo
 using RoleTextFn = void(*)(ImDrawList*, int, const ImVec2&, ImU32, const char*);
 using RoleFontFn = ImFont*(*)(int);
 using ChibiAnimationTextureFn = unsigned int(*)(int, int);
+inline std::string GetMinesweeperStatePath() {
+    const char* iniPath = ImGui::GetIO().IniFilename;
+    return iniPath && iniPath[0] ? std::string(iniPath) + ".minesweeper" : std::string("SofiMinesweeper.state");
+}
+inline void LoadMinesweeperUiState(bool& chibiMode, SofiMinesweeper::Difficulty& difficulty) {
+    std::ifstream file(GetMinesweeperStatePath().c_str());
+    int chibi = chibiMode ? 1 : 0;
+    int savedDifficulty = static_cast<int>(difficulty);
+    if (file >> chibi >> savedDifficulty) {
+        chibiMode = chibi != 0;
+        if (savedDifficulty >= static_cast<int>(SofiMinesweeper::Difficulty::Beginner) && savedDifficulty <= static_cast<int>(SofiMinesweeper::Difficulty::Expert))
+            difficulty = static_cast<SofiMinesweeper::Difficulty>(savedDifficulty);
+    }
+}
+inline void SaveMinesweeperUiState(bool chibiMode, SofiMinesweeper::Difficulty difficulty) {
+    std::ofstream file(GetMinesweeperStatePath().c_str(), std::ios::out | std::ios::trunc);
+    if (file) file << (chibiMode ? 1 : 0) << " " << static_cast<int>(difficulty) << "\n";
+}
 
 inline void DrawRaisedFrame(ImDrawList* dl, ImVec2 a, ImVec2 b, float thickness = 3.0f, bool chibi = false)
 {
@@ -121,6 +141,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
 {
     static SofiMinesweeper::Game game;
     static bool chibiMode=false;
+    static bool uiStateLoaded=false;
     static bool maximized=false;
     static float zoomLevel=1.0f;
     static bool applyZoom=false;
@@ -131,6 +152,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     static int specialAnimation=-1;
     static double specialAnimationStartedAt=0.0;
     static SofiMinesweeper::GameStatus previousGameStatus=SofiMinesweeper::GameStatus::Ready;
+    if(!uiStateLoaded) { SofiMinesweeper::Difficulty savedDifficulty=game.GetDifficulty(); LoadMinesweeperUiState(chibiMode,savedDifficulty); game.Reset(savedDifficulty); uiStateLoaded=true; }
     if(!open||!*open) return;
 
     ImGuiIO& io=ImGui::GetIO();
@@ -163,7 +185,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
     ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
     ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(0,0,0,0));
 
-    if(ImGui::Begin("##SofiMinesweeper",open,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoResize)) {
+    if(ImGui::Begin("##SofiMinesweeper",open,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoResize)) {
         bool minimize=false,maximize=false,close=false;
         drawChrome(english?"Minesweeper":"Buscaminas","SofiMinesweeper",maximized,minimize,maximize,close,true,true);
         if(minimize||close) *open=false;
@@ -227,9 +249,9 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
             ImGui::SetWindowFontScale(menuBaseSize>0.0f?menuFontSize/menuBaseSize:1.0f);
             if(ImGui::MenuItem(english?"New game":"Nuevo juego")) { game.Reset(game.GetDifficulty()); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; }
             ImGui::Separator();
-            if(ImGui::MenuItem(english?"Beginner":"Principiante")) { game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; }
-            if(ImGui::MenuItem(english?"Intermediate":"Intermedio")) { game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; }
-            if(ImGui::MenuItem(english?"Expert":"Experto")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; }
+            if(ImGui::MenuItem(english?"Beginner":"Principiante")) { game.Reset(SofiMinesweeper::Difficulty::Beginner); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; SaveMinesweeperUiState(chibiMode,game.GetDifficulty()); }
+            if(ImGui::MenuItem(english?"Intermediate":"Intermedio")) { game.Reset(SofiMinesweeper::Difficulty::Intermediate); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; SaveMinesweeperUiState(chibiMode,game.GetDifficulty()); }
+            if(ImGui::MenuItem(english?"Expert":"Experto")) { game.Reset(SofiMinesweeper::Difficulty::Expert); startedAt=0; elapsed=0; newGameAnimationStartedAt=ImGui::GetTime(); chibiGameStarted=true; specialAnimation=-1; SaveMinesweeperUiState(chibiMode,game.GetDifficulty()); }
             ImGui::Separator();
             if(ImGui::MenuItem(english?"Exit":"Salir")) *open=false;
             ImGui::EndPopup();
@@ -284,7 +306,7 @@ inline void Render(bool* open, bool english, WindowChromeFn drawChrome, RoleText
         DrawRaisedFrame(dl,faceButtonA,faceButtonB,3.0f*uiScale,chibiMode);
         DrawFace(dl,faceCenter,game.GetStatus()==SofiMinesweeper::GameStatus::Lost?2:(game.GetStatus()==SofiMinesweeper::GameStatus::Won?1:0),uiScale);
         ImGui::SetCursorScreenPos(faceButtonA);
-        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { chibiMode=!chibiMode; applyZoom=true; if(!chibiMode) { specialAnimation=-1; newGameAnimationStartedAt=-1.0; } }
+        if(ImGui::InvisibleButton("##NewGameFace",ImVec2(44*uiScale,44*uiScale))) { chibiMode=!chibiMode; applyZoom=true; if(!chibiMode) { specialAnimation=-1; newGameAnimationStartedAt=-1.0; } SaveMinesweeperUiState(chibiMode,game.GetDifficulty()); }
 
         dl->AddRectFilled(boardA,boardB,chibiMode?IM_COL32(226,211,242,255):IM_COL32(192,192,192,255));
         DrawSunkenFrame(dl,boardA,boardB,4.0f*uiScale,chibiMode);
