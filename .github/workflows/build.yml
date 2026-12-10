@@ -269,6 +269,17 @@ jobs:
         if ($liveMp4Count -ne 21) { throw "Expected 21 SOFI CHIBI MP4 files, found $liveMp4Count" }
         Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
         Copy-Item -LiteralPath "main/Release-vs2026x64/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
+        # Package the dedicated Solitaire sound effects separately from Win3x system sounds.
+        $solitaireSoundSource = "main/assets/solitaire/audio"
+        $solitaireSoundDestination = "main/dist/audio/solitaire"
+        $solitaireSoundFiles = @("card.wav", "move.wav", "flip.wav", "new_game.wav", "victory.wav")
+        New-Item -ItemType Directory -Force -Path $solitaireSoundDestination | Out-Null
+        foreach ($soundFile in $solitaireSoundFiles) {
+          $source = Join-Path $solitaireSoundSource $soundFile
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Missing Solitaire sound: $source" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $solitaireSoundDestination $soundFile)
+        }
+
         $systemSoundDestination = "main/dist/audio/win3x"
         New-Item -ItemType Directory -Force -Path $systemSoundDestination | Out-Null
         Copy-Item -LiteralPath "main/SELECT.WAV" -Destination (Join-Path $systemSoundDestination "SELECT.WAV")
