@@ -8868,7 +8868,7 @@ else if (SofiSkinSelection != 3)
 							SofiWin3xChibiVisible = true;
 							SofiWin3xChibiMinimized = false;
 						}
-						const char* groupNames[3]={SofiIsEnglish() ? "MAIN" : "PRINCIPAL",SofiIsEnglish() ? "GAMES" : "JUEGOS",SofiIsEnglish() ? "INFO" : "INFORMACIÓN"};
+						const char* groupNames[3]={SofiIsEnglish() ? "MAIN" : "PRINCIPAL",SofiIsEnglish() ? "GAMES" : "JUEGOS",SofiIsEnglish() ? "HELP" : "AYUDA"};
 							for(int group=0;group<3;++group)
 								if(ImGui::MenuItem(groupNames[group],nullptr,selectedProgramGroup==group))
 								{
@@ -8957,7 +8957,7 @@ else if (SofiSkinSelection != 3)
 							ImGui::SetWindowPos(windowPos);
 						}
 						// Classic minimized Program Manager groups, anchored to the lower-left workspace edge.
- 						const char* groupNames[3] = { SofiIsEnglish() ? "MAIN" : "PRINCIPAL", SofiIsEnglish() ? "GAMES" : "JUEGOS", SofiIsEnglish() ? "INFO" : "INFORMACIÓN" };
+ 						const char* groupNames[3] = { SofiIsEnglish() ? "MAIN" : "PRINCIPAL", SofiIsEnglish() ? "GAMES" : "JUEGOS", SofiIsEnglish() ? "HELP" : "AYUDA" };
 						for (int group = 0; group < 3; ++group)
 						{
 							ZL_String groupIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
@@ -8972,7 +8972,7 @@ else if (SofiSkinSelection != 3)
 							const float groupCellHeight = groupIconHeight + 30.0f;
 							const float groupGap = 14.0f;
 							const float groupTotalWidth = groupCellWidth * 3.0f + groupGap * 2.0f;
-							const ImVec2 iconPos(p.x + ImMax(12.0f, (z.x - groupTotalWidth) * 0.5f) + group * (groupCellWidth + groupGap), end.y - groupCellHeight - 8.0f);
+							const ImVec2 iconPos(p.x + 22.0f + group * (groupCellWidth + groupGap), end.y - groupCellHeight - 8.0f);
 							ImGui::SetCursorScreenPos(iconPos);
 							ImGui::InvisibleButton(group == 0 ? "##Win3xGroupMain" : (group == 1 ? "##Win3xGroupGames" : "##Win3xGroupInfo"), ImVec2(groupCellWidth, groupCellHeight));
 							if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && selectedProgramGroup != group)
@@ -9159,7 +9159,7 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
 						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
-						const char* groupTitle = group == 0 ? (SofiIsEnglish() ? "MAIN" : "PRINCIPAL") : (group == 1 ? (SofiIsEnglish() ? "GAMES" : "JUEGOS") : (SofiIsEnglish() ? "INFO" : "INFORMACIÓN"));
+						const char* groupTitle = group == 0 ? (SofiIsEnglish() ? "MAIN" : "PRINCIPAL") : (group == 1 ? (SofiIsEnglish() ? "GAMES" : "JUEGOS") : (SofiIsEnglish() ? "HELP" : "AYUDA"));
 						if (ImGui::Begin(windowId,NULL,groupFlags))
 						{
 							const ImVec2 wp = ImGui::GetWindowPos();
@@ -11824,7 +11824,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const char* iconNames[18] = {
 					SofiText("PANEL DE CONTROL", "CONTROL PANEL"), "AUDIO", "VIDEO", SofiText("ENTRADA", "INPUT"), "OSD",
 					"MS-DOS COMMANDER", SofiText("FUENTES", "FONTS"), SofiText("TEMA", "THEME"), SofiText("FONDOS", "BACKGROUNDS"), SofiText("ICONOS", "ICONS"),
-					SofiText("SONIDOS", "SYSTEM SOUNDS"), SofiText("GRUPO PRINCIPAL", "MAIN GROUP"), SofiText("GRUPO JUEGOS", "GAMES GROUP"), SofiText("GRUPO INFORMACIÓN", "INFORMATION GROUP"),
+					SofiText("SONIDOS", "SYSTEM SOUNDS"), SofiText("GRUPO PRINCIPAL", "MAIN GROUP"), SofiText("GRUPO JUEGOS", "GAMES GROUP"), SofiText("GRUPO AYUDA", "HELP GROUP"),
 					"INFO", SofiText("ACERCA DE", "ABOUT"), "SOLITARIO", "BUSCAMINAS"
 				};
 				if (SofiWin3xSelectedCustomIcon < 0 || SofiWin3xSelectedCustomIcon >= 18) SofiWin3xSelectedCustomIcon = 0;
@@ -12058,9 +12058,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (sx.c_str()[0] && sy.c_str()[0])
 						SofiWin3xChibiPosition = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
 				else
-					SofiWin3xChibiPosition = ImVec2(chibiDisplay.x - 402.0f, chibiDisplay.y - 342.0f);
+					SofiWin3xChibiPosition = ImVec2(16.0f, chibiDisplay.y - 342.0f);
 					if (sw.c_str()[0] && sh.c_str()[0])
 						SofiWin3xChibiSize = ImVec2((float)atof(sw.c_str()), (float)atof(sh.c_str()));
+					// Migrate the former right-bottom default to the intended lower-left anchor.
+					if (sx.c_str()[0] && sy.c_str()[0] &&
+						fabsf(SofiWin3xChibiPosition.x - (chibiDisplay.x - 402.0f)) < 2.0f &&
+						fabsf(SofiWin3xChibiPosition.y - (chibiDisplay.y - 342.0f)) < 2.0f)
+						SofiWin3xChibiPosition = ImVec2(16.0f, chibiDisplay.y - SofiWin3xChibiSize.y - 16.0f);
 					if (visible.c_str()[0]) SofiWin3xChibiVisible = visible.c_str()[0] == '1';
 					if (minimized.c_str()[0]) SofiWin3xChibiMinimized = minimized.c_str()[0] == '1';
 					SofiWin3xChibiGeometryLoaded = true;
