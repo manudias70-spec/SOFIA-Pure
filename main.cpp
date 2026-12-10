@@ -8868,7 +8868,7 @@ else if (SofiSkinSelection != 3)
 							SofiWin3xChibiVisible = true;
 							SofiWin3xChibiMinimized = false;
 						}
-						const char* groupNames[3]={SofiIsEnglish() ? "Main" : "Principal",SofiIsEnglish() ? "Games" : "Juegos",SofiIsEnglish() ? "Help" : "Ayuda"};
+						const char* groupNames[3]={SofiIsEnglish() ? "Main" : "Principal",SofiIsEnglish() ? "GAMES" : "JUEGOS",SofiIsEnglish() ? "HELP" : "AYUDA"};
 							for(int group=0;group<3;++group)
 								if(ImGui::MenuItem(groupNames[group],nullptr,selectedProgramGroup==group))
 								{
@@ -9159,7 +9159,7 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
 						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
-						const char* groupTitle = group == 0 ? (SofiIsEnglish() ? "Main" : "Principal") : (group == 1 ? (SofiIsEnglish() ? "Games" : "Juegos") : (SofiIsEnglish() ? "Help" : "Ayuda"));
+						const char* groupTitle = group == 0 ? (SofiIsEnglish() ? "Main" : "Principal") : (group == 1 ? (SofiIsEnglish() ? "GAMES" : "JUEGOS") : (SofiIsEnglish() ? "HELP" : "AYUDA"));
 						if (ImGui::Begin(windowId,NULL,groupFlags))
 						{
 							const ImVec2 wp = ImGui::GetWindowPos();
