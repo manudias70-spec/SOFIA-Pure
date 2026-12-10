@@ -347,7 +347,12 @@ jobs:
         Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
         Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
         Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
-        Remove-Item -LiteralPath "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip" -Force
+        $packagedBackgroundArchive = "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
+        if (Test-Path -LiteralPath $packagedBackgroundArchive -PathType Leaf) {
+          Remove-Item -LiteralPath $packagedBackgroundArchive -Force
+        } else {
+          Write-Host "Background source ZIP is not present in dist; skipping cleanup."
+        }
     - uses: actions/upload-artifact@main
       with:
         name: sofia-space_win64
@@ -667,7 +672,12 @@ jobs:
         Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
         Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
         Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
-        Remove-Item -LiteralPath "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip" -Force
+        $packagedBackgroundArchive = "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
+        if (Test-Path -LiteralPath $packagedBackgroundArchive -PathType Leaf) {
+          Remove-Item -LiteralPath $packagedBackgroundArchive -Force
+        } else {
+          Write-Host "Background source ZIP is not present in dist; skipping cleanup."
+        }
     - uses: actions/upload-artifact@main
       with:
         name: sofia-space_win32
