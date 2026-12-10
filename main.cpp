@@ -9644,13 +9644,28 @@ else if (SofiSkinSelection != 3)
 									SofiIsEnglish() ? "Solitaire" : "Solitario",
 									SofiIsEnglish() ? "Minesweeper" : "Buscaminas"
 								};
+								ZL_String infoIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
+								const char* infoStyle = infoIconStyle.c_str();
+								if (!infoStyle[0]) infoStyle = "classic";
+								const char* infoSizeKey = !strcmp(infoStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(infoStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
+								ZL_String savedInfoIconSize = ZL_Application::SettingsGet(infoSizeKey);
+								float infoIconSize = savedInfoIconSize.c_str()[0] ? (float)atof(savedInfoIconSize.c_str()) : (!strcmp(infoStyle, "chibi") ? 72.0f : (!strcmp(infoStyle, "modern") ? 64.0f : 36.0f));
+								if (infoIconSize < 36.0f || infoIconSize > 96.0f) infoIconSize = 36.0f;
+								const float infoCellWidth = ImMax(76.0f, infoIconSize + 40.0f);
+								const float infoCellHeight = infoIconSize + 52.0f;
+								const float infoGap = 12.0f;
+								const float infoAvailableWidth = ws.x - 44.0f;
+								int infoColumns = (int)((infoAvailableWidth + infoGap) / (infoCellWidth + infoGap));
+								if (infoColumns < 1) infoColumns = 1;
 								bool informationShortcutClicked = false;
 								for (int shortcut = 0; shortcut < 4; ++shortcut)
 								{
-									const ImVec2 iconPos(wp.x + 22.0f + shortcut * 112.0f, wp.y + 58.0f);
+									const int column = shortcut % infoColumns;
+									const int row = shortcut / infoColumns;
+									const ImVec2 iconPos(wp.x + 22.0f + column * (infoCellWidth + infoGap), wp.y + 58.0f + row * (infoCellHeight + infoGap));
 									ImGui::SetCursorScreenPos(iconPos);
 									ImGui::PushID(220 + shortcut);
-									ImGui::InvisibleButton("##Win3xInformationShortcut", ImVec2(76.0f, 88.0f));
+									ImGui::InvisibleButton("##Win3xInformationShortcut", ImVec2(infoCellWidth, infoCellHeight));
 									const bool hovered = ImGui::IsItemHovered();
 									const bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
 									const bool doubleClicked = hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
@@ -9669,8 +9684,9 @@ else if (SofiSkinSelection != 3)
 									}
 									else if (hovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 										SofiPlaySystemSound("SELECT");
-									const ImVec2 iconMin(iconPos.x + 18.0f, iconPos.y + 3.0f);
-									const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 42.0f);
+									const float iconScale = infoIconSize / 40.0f;
+									const ImVec2 iconMin(iconPos.x + (infoCellWidth - infoIconSize) * 0.5f, iconPos.y + 3.0f);
+									const ImVec2 iconMax(iconMin.x + infoIconSize, iconMin.y + infoIconSize);
 																		const unsigned int customInfoIcon = SofiWin3xLoadCustomIconTexture(14 + shortcut);
 									if (customInfoIcon) infoGroupDraw->AddImage((ImTextureID)(intptr_t)customInfoIcon, iconMin, iconMax);
 									else
@@ -9701,7 +9717,7 @@ infoGroupDraw->AddRectFilled(iconMin, iconMax, IM_COL32(192,192,192,255));
 									}
 									}
 const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, informationLabels[shortcut]);
-									const ImVec2 labelPos(iconPos.x + (76.0f-labelSize.x)*0.5f, iconPos.y + 57.0f);
+									const ImVec2 labelPos(iconPos.x + (infoCellWidth-labelSize.x)*0.5f, iconPos.y + infoIconSize + 21.0f);
 									if (win3xInformationShortcutSelected == shortcut)
 										infoGroupDraw->AddRectFilled(ImVec2(labelPos.x-3.0f,labelPos.y-1.0f), ImVec2(labelPos.x+labelSize.x+3.0f,labelPos.y+labelSize.y+1.0f), selectionBlue);
 									SofiWin3xDrawRoleText(infoGroupDraw, SOFI_WIN3X_FONT_ICON, labelPos,
