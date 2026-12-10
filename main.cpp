@@ -8960,9 +8960,21 @@ else if (SofiSkinSelection != 3)
  						const char* groupNames[3] = { SofiIsEnglish() ? "MAIN" : "PRINCIPAL", SofiIsEnglish() ? "GAMES" : "JUEGOS", SofiIsEnglish() ? "INFO" : "INFORMACIÓN" };
 						for (int group = 0; group < 3; ++group)
 						{
-							const ImVec2 iconPos(p.x + 22.0f + group * 82.0f, end.y - 77.0f);
+							ZL_String groupIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
+							const char* groupStyle = groupIconStyle.c_str();
+							if (!groupStyle[0]) groupStyle = "classic";
+						const char* groupSizeKey = !strcmp(groupStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(groupStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
+							ZL_String groupSavedSize = ZL_Application::SettingsGet(groupSizeKey);
+							float groupIconSize = groupSavedSize.c_str()[0] ? (float)atof(groupSavedSize.c_str()) : (!strcmp(groupStyle, "chibi") ? 72.0f : (!strcmp(groupStyle, "modern") ? 64.0f : 36.0f));
+							if (groupIconSize < 36.0f || groupIconSize > 96.0f) groupIconSize = 36.0f;
+							const float groupIconHeight = groupIconSize * 0.72f;
+							const float groupCellWidth = ImMax(58.0f, groupIconSize + 12.0f);
+							const float groupCellHeight = groupIconHeight + 30.0f;
+							const float groupGap = 14.0f;
+							const float groupTotalWidth = groupCellWidth * 3.0f + groupGap * 2.0f;
+							const ImVec2 iconPos(p.x + ImMax(12.0f, (z.x - groupTotalWidth) * 0.5f) + group * (groupCellWidth + groupGap), end.y - groupCellHeight - 8.0f);
 							ImGui::SetCursorScreenPos(iconPos);
-							ImGui::InvisibleButton(group == 0 ? "##Win3xGroupMain" : (group == 1 ? "##Win3xGroupGames" : "##Win3xGroupInfo"), ImVec2(58.0f, 66.0f));
+							ImGui::InvisibleButton(group == 0 ? "##Win3xGroupMain" : (group == 1 ? "##Win3xGroupGames" : "##Win3xGroupInfo"), ImVec2(groupCellWidth, groupCellHeight));
 							if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && selectedProgramGroup != group)
 							{
 								selectedProgramGroup = group;
@@ -8988,15 +9000,15 @@ else if (SofiSkinSelection != 3)
 								}
 							}
 							const ImU32 iconGray = IM_COL32(192,192,192,255), iconDark = IM_COL32(64,64,64,255);
-							const ImVec2 a(iconPos.x + 5.0f, iconPos.y + 1.0f), b(iconPos.x + 49.0f, iconPos.y + 35.0f);
+							const ImVec2 a(iconPos.x + (groupCellWidth - groupIconSize) * 0.5f, iconPos.y + 1.0f), b(a.x + groupIconSize, a.y + groupIconHeight);
 							const unsigned int groupIconTexture = SofiWin3xLoadCustomIconTexture(11 + group);
 							if (groupIconTexture)
-								d->AddImage((ImTextureID)(intptr_t)groupIconTexture, ImVec2(a.x+2.0f,a.y+2.0f), ImVec2(b.x-2.0f,b.y-2.0f));
+								d->AddImage((ImTextureID)(intptr_t)groupIconTexture, a, b);
 							else
 							{
 							d->AddRectFilled(a, b, iconGray);
 							d->AddRect(a, b, iconDark);
-							if (selectedProgramGroup == group) d->AddRect(ImVec2(iconPos.x+1.0f,iconPos.y),ImVec2(iconPos.x+57.0f,iconPos.y+65.0f),IM_COL32(0,0,128,255),0.0f,0,1.0f);
+							if (selectedProgramGroup == group) d->AddRect(iconPos, ImVec2(iconPos.x + groupCellWidth, iconPos.y + groupCellHeight), IM_COL32(0,0,128,255), 0.0f, 0, 1.0f);
 							d->AddLine(ImVec2(a.x+1,a.y+1), ImVec2(b.x-1,a.y+1), white);
 							d->AddLine(ImVec2(a.x+1,a.y+1), ImVec2(a.x+1,b.y-1), white);
 							d->AddLine(ImVec2(a.x+1,b.y-1), ImVec2(b.x-1,b.y-1), iconDark);
@@ -9011,7 +9023,7 @@ else if (SofiSkinSelection != 3)
 							}
 							}
 							const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_GROUP, groupNames[group]);
-							SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_GROUP, ImVec2(iconPos.x + (58.0f-labelSize.x)*0.5f, iconPos.y+39.0f), IM_COL32(0,0,0,255), groupNames[group]);
+							SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_GROUP, ImVec2(iconPos.x + (groupCellWidth-labelSize.x)*0.5f, iconPos.y+groupIconHeight+6.0f), IM_COL32(0,0,0,255), groupNames[group]);
 						}
 						if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
 						{
@@ -9204,9 +9216,14 @@ else if (SofiSkinSelection != 3)
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
 								const int mainIconDisplayOrder[11] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10};
-								ZL_String savedDesktopIconSize = ZL_Application::SettingsGet("win3x_icon_size");
+								ZL_String desktopIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
+								const char* desktopStyle = desktopIconStyle.c_str();
+								if (!desktopStyle[0]) desktopStyle = "classic";
+								const char* desktopSizeKey = !strcmp(desktopStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(desktopStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
+								ZL_String savedDesktopIconSize = ZL_Application::SettingsGet(desktopSizeKey);
 								if (savedDesktopIconSize.c_str()[0] != '\0') SofiWin3xIconDisplaySize = (float)atof(savedDesktopIconSize.c_str());
-								if (SofiWin3xIconDisplaySize < 36.0f || SofiWin3xIconDisplaySize > 64.0f) SofiWin3xIconDisplaySize = 36.0f;
+								else SofiWin3xIconDisplaySize = !strcmp(desktopStyle, "chibi") ? 72.0f : (!strcmp(desktopStyle, "modern") ? 64.0f : 36.0f);
+								if (SofiWin3xIconDisplaySize < 36.0f || SofiWin3xIconDisplaySize > 96.0f) SofiWin3xIconDisplaySize = 36.0f;
 								const float iconSize = SofiWin3xIconDisplaySize;
 								const float cellWidth = ImMax(76.0f, iconSize + 40.0f), cellHeight = iconSize + 52.0f;
 								const float gapX = 12.0f, gapY = 12.0f;
@@ -11706,21 +11723,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndCombo();
 					}
 
-					// Desktop icon size is independent from icon artwork/style.
-					ZL_String savedIconSize = ZL_Application::SettingsGet("win3x_icon_size");
+					// Each Win3x icon edition keeps its own desktop scale.
+					ZL_String activeIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
+					const char* activeStyle = activeIconStyle.c_str();
+					if (!activeStyle[0]) activeStyle = "classic";
+					const bool classicIcons = !strcmp(activeStyle, "classic");
+					const char* activeSizeKey = !strcmp(activeStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(activeStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
+					ZL_String savedIconSize = ZL_Application::SettingsGet(activeSizeKey);
 					if (savedIconSize.c_str()[0] != '\0') SofiWin3xIconDisplaySize = (float)atof(savedIconSize.c_str());
-					if (SofiWin3xIconDisplaySize < 36.0f || SofiWin3xIconDisplaySize > 64.0f) SofiWin3xIconDisplaySize = 36.0f;
+					else SofiWin3xIconDisplaySize = !strcmp(activeStyle, "chibi") ? 72.0f : (!strcmp(activeStyle, "modern") ? 64.0f : 36.0f);
+					if (SofiWin3xIconDisplaySize < 36.0f || SofiWin3xIconDisplaySize > 96.0f) SofiWin3xIconDisplaySize = 36.0f;
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 326.0f));
 					ImGui::TextUnformatted(SofiText("TAMAÑO DE ICONOS", "ICON SIZE"));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 350.0f));
 					ImGui::SetNextItemWidth(300.0f);
 					int iconSize = (int)(SofiWin3xIconDisplaySize + 0.5f);
-					if (ImGui::SliderInt("##Win3xIconSize", &iconSize, 36, 64, "%d px", ImGuiSliderFlags_AlwaysClamp))
+					if (ImGui::SliderInt("##Win3xIconSize", &iconSize, 36, 96, "%d px", ImGuiSliderFlags_AlwaysClamp) && !classicIcons)
 					{
 						SofiWin3xIconDisplaySize = (float)iconSize;
 						char iconSizeValue[16];
 						snprintf(iconSizeValue, sizeof(iconSizeValue), "%d", iconSize);
-						ZL_Application::SettingsSet("win3x_icon_size", iconSizeValue);
+						ZL_Application::SettingsSet(activeSizeKey, iconSizeValue);
 						DirtySettings();
 					}
 				}
