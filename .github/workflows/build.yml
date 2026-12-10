@@ -558,6 +558,40 @@ jobs:
         if ($liveMp4Count -ne 21) { throw "Expected 21 SOFI CHIBI MP4 files, found $liveMp4Count" }
         Write-Host "Extracted $liveMp4Count SOFI CHIBI MP4 resources."
         Copy-Item -LiteralPath "main/Release-vs2026/SOFIA Space.exe" -Destination "main/dist/SOFIA Space.exe"
+        # Generate and package original PCM WAV effects dedicated to Solitaire.
+        $solitaireSoundDestination = "main/dist/audio/solitaire"
+        New-Item -ItemType Directory -Force -Path $solitaireSoundDestination | Out-Null
+        function Write-SolitaireWav([string]$path, [double[][]]$tones) {
+          $sampleRate = 22050
+          $samples = [System.Collections.Generic.List[double]]::new()
+          foreach ($tone in $tones) {
+            $frequency = $tone[0]; $duration = $tone[1]; $amplitude = $tone[2]
+            $count = [int]($sampleRate * $duration)
+            for ($i = 0; $i -lt $count; $i++) {
+              $envelope = [Math]::Min(1.0, $i / ($sampleRate * 0.006)) * [Math]::Pow([Math]::Max(0.0, 1.0 - ($i / $count)), 1.8)
+              $time = $i / $sampleRate
+              $value = $amplitude * $envelope * ([Math]::Sin(2.0 * [Math]::PI * $frequency * $time) + 0.12 * [Math]::Sin(4.0 * [Math]::PI * $frequency * $time))
+              $samples.Add([Math]::Max(-1.0, [Math]::Min(1.0, $value)))
+            }
+            for ($i = 0; $i -lt [int]($sampleRate * 0.008); $i++) { $samples.Add(0.0) }
+          }
+          $stream = [System.IO.File]::Create($path)
+          $writer = [System.IO.BinaryWriter]::new($stream)
+          $dataSize = $samples.Count * 2
+          $writer.Write([System.Text.Encoding]::ASCII.GetBytes("RIFF")); $writer.Write([int](36 + $dataSize))
+          $writer.Write([System.Text.Encoding]::ASCII.GetBytes("WAVEfmt ")); $writer.Write([int]16)
+          $writer.Write([short]1); $writer.Write([short]1); $writer.Write([int]$sampleRate)
+          $writer.Write([int]($sampleRate * 2)); $writer.Write([short]2); $writer.Write([short]16)
+          $writer.Write([System.Text.Encoding]::ASCII.GetBytes("data")); $writer.Write([int]$dataSize)
+          foreach ($sample in $samples) { $writer.Write([short]([Math]::Round($sample * 32767))) }
+          $writer.Dispose(); $stream.Dispose()
+        }
+        Write-SolitaireWav (Join-Path $solitaireSoundDestination "card.wav") @(@(880,0.045,0.22),@(660,0.055,0.15))
+        Write-SolitaireWav (Join-Path $solitaireSoundDestination "move.wav") @(@(520,0.055,0.20),@(740,0.065,0.14))
+        Write-SolitaireWav (Join-Path $solitaireSoundDestination "flip.wav") @(@(1040,0.035,0.12),@(780,0.045,0.10))
+        Write-SolitaireWav (Join-Path $solitaireSoundDestination "new_game.wav") @(@(523,0.07,0.16),@(659,0.07,0.16),@(784,0.10,0.16))
+        Write-SolitaireWav (Join-Path $solitaireSoundDestination "victory.wav") @(@(523,0.10,0.16),@(659,0.10,0.16),@(784,0.10,0.16),@(1047,0.22,0.18))
+
         $systemSoundDestination = "main/dist/audio/win3x"
         New-Item -ItemType Directory -Force -Path $systemSoundDestination | Out-Null
         Copy-Item -LiteralPath "main/SELECT.WAV" -Destination (Join-Path $systemSoundDestination "SELECT.WAV")
