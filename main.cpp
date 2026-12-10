@@ -11846,7 +11846,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					"INFO", SofiText("ACERCA DE", "ABOUT"), "SOLITARIO", "BUSCAMINAS"
 				};
 				if (SofiWin3xSelectedCustomIcon < 0 || SofiWin3xSelectedCustomIcon >= 18) SofiWin3xSelectedCustomIcon = 0;
-				ImGui::SetNextWindowSize(ImVec2(520.0f, 410.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowSize(ImVec2(520.0f, 410.0f), ImGuiCond_Always);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
