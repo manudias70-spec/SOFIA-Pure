@@ -5887,6 +5887,18 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 	if (cached != textures.end() && loadedPaths[icon] == path) return cached->second;
 	std::wstring wide;
 	if (!SofiUtf8ToWide(path, wide)) return 0;
+	// Relative custom-icon paths are resolved beside the executable so SOFI Space is portable.
+	if (wide.find(L":") == std::wstring::npos && (wide.empty() || (wide[0] != L'\\' && wide[0] != L'/')))
+	{
+		wchar_t executablePath[MAX_PATH] = {};
+		const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+		if (!executableLength || executableLength >= MAX_PATH) return 0;
+		std::wstring base(executablePath, executableLength);
+		const size_t separator = base.find_last_of(L"\\/");
+		if (separator == std::wstring::npos) return 0;
+		base.resize(separator + 1);
+		wide = base + wide;
+	}
 	std::vector<unsigned char> bytes;
 	if (!SofiReadImageBytes(wide, bytes)) return 0;
 	const unsigned int texture = SofiCreateIconTexture(bytes);
@@ -5984,12 +5996,28 @@ static bool SofiWin3xSelectCustomIcon(int icon)
 	FreeLibrary(lib);
 	SofiRestoreAfterNativeFileDialog(owner);
 	if (!accepted) return false;
-	const int count = WideCharToMultiByte(CP_UTF8, 0, selected, -1, NULL, 0, NULL, NULL);
-	if (count <= 1) return false;
-	std::vector<char> utf8((size_t)count);
-	if (!WideCharToMultiByte(CP_UTF8, 0, selected, -1, utf8.data(), count, NULL, NULL)) return false;
+	// Keep custom icons inside the SOFI Space installation, not in the user's source folder.
+	wchar_t executablePath[MAX_PATH] = {};
+	const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+	if (!executableLength || executableLength >= MAX_PATH) return false;
+	std::wstring destination(executablePath, executableLength);
+	const size_t separator = destination.find_last_of(L"\\/");
+	if (separator == std::wstring::npos) return false;
+	destination.resize(separator + 1);
+	const std::wstring sofiSpaceDirectory = destination + L"SOFI Space";
+	if (!CreateDirectoryW(sofiSpaceDirectory.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
+	const std::wstring iconDirectory = sofiSpaceDirectory + L"\\icons";
+	if (!CreateDirectoryW(iconDirectory.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
+	const wchar_t* extension = wcsrchr(selected, L'.');
+	if (!extension || (_wcsicmp(extension,L".png") && _wcsicmp(extension,L".jpg") && _wcsicmp(extension,L".jpeg") && _wcsicmp(extension,L".bmp"))) return false;
+	const std::wstring fileName = L"win3x_icon_" + std::to_wstring(icon) + extension;
+	const std::wstring destinationFile = iconDirectory + L"\\" + fileName;
+	if (!CopyFileW(selected, destinationFile.c_str(), FALSE)) return false;
+	const std::string relativePath = "SOFI Space/icons/win3x_icon_" + std::to_string(icon) +
+		(extension[1] == L'p' || extension[1] == L'P' ? ".png" :
+		(extension[1] == L'j' || extension[1] == L'J' ? (_wcsicmp(extension,L".jpeg") == 0 ? ".jpeg" : ".jpg") : ".bmp"));
 	const std::string key = "win3x_custom_icon_" + std::to_string(icon);
-	ZL_Application::SettingsSet(key.c_str(), utf8.data());
+	ZL_Application::SettingsSet(key.c_str(), relativePath.c_str());
 	DirtySettings();
 	return true;
 #else
