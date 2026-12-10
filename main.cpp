@@ -8868,7 +8868,7 @@ else if (SofiSkinSelection != 3)
 							SofiWin3xChibiVisible = true;
 							SofiWin3xChibiMinimized = false;
 						}
-						const char* groupNames[3]={SofiIsEnglish() ? "MAIN" : "PRINCIPAL",SofiIsEnglish() ? "GAMES" : "JUEGOS",SofiIsEnglish() ? "HELP" : "AYUDA"};
+						const char* groupNames[3]={SofiIsEnglish() ? "Main" : "Principal",SofiIsEnglish() ? "Games" : "Juegos",SofiIsEnglish() ? "Help" : "Ayuda"};
 							for(int group=0;group<3;++group)
 								if(ImGui::MenuItem(groupNames[group],nullptr,selectedProgramGroup==group))
 								{
@@ -9159,7 +9159,7 @@ else if (SofiSkinSelection != 3)
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
 						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
-						const char* groupTitle = group == 0 ? (SofiIsEnglish() ? "MAIN" : "PRINCIPAL") : (group == 1 ? (SofiIsEnglish() ? "GAMES" : "JUEGOS") : (SofiIsEnglish() ? "HELP" : "AYUDA"));
+						const char* groupTitle = group == 0 ? (SofiIsEnglish() ? "Main" : "Principal") : (group == 1 ? (SofiIsEnglish() ? "Games" : "Juegos") : (SofiIsEnglish() ? "Help" : "Ayuda"));
 						if (ImGui::Begin(windowId,NULL,groupFlags))
 						{
 							const ImVec2 wp = ImGui::GetWindowPos();
@@ -9212,7 +9212,7 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								const char* mainIconNames[11] = {SofiIsEnglish() ? "CONTROL\nPANEL" : "PANEL DE\nCONTROL","AUDIO","VIDEO",SofiIsEnglish() ? "INPUT" : "ENTRADA","OSD","MS-DOS\nCOMMANDER","FUENTES",SofiIsEnglish() ? "THEME" : "TEMA","FONDOS","ICONOS",SofiIsEnglish() ? "SYSTEM SOUNDS" : "SONIDOS"};
+								const char* mainIconNames[11] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos"};
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
 								const int mainIconDisplayOrder[11] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10};
@@ -9528,9 +9528,11 @@ else if (SofiSkinSelection != 3)
 								ImGui::PopStyleVar(7);
 								// Win3x GAMES: reuse the existing game library, but present each cover
 								// at classic Program Manager icon scale. This branch is Win3x-only.
-								const float cellWidth = 76.0f;
-								const float coverWidth = 44.0f;
-								const float coverHeight = 57.0f;
+								ZL_String savedGameCoverSize = ZL_Application::SettingsGet("win3x_game_cover_size");
+								float coverWidth = savedGameCoverSize.c_str()[0] ? (float)atof(savedGameCoverSize.c_str()) : 44.0f;
+								if (coverWidth < 44.0f || coverWidth > 110.0f) coverWidth = 44.0f;
+								const float coverHeight = coverWidth * (57.0f / 44.0f);
+								const float cellWidth = ImMax(76.0f, coverWidth + 32.0f);
 								const float gapX = 12.0f;
 								const float gapY = 8.0f;
 								const float startX = wp.x + 22.0f;
@@ -11844,7 +11846,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					"INFO", SofiText("ACERCA DE", "ABOUT"), "SOLITARIO", "BUSCAMINAS"
 				};
 				if (SofiWin3xSelectedCustomIcon < 0 || SofiWin3xSelectedCustomIcon >= 18) SofiWin3xSelectedCustomIcon = 0;
-				ImGui::SetNextWindowSize(ImVec2(520.0f, 360.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowSize(ImVec2(520.0f, 410.0f), ImGuiCond_FirstUseEver);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
@@ -11893,6 +11895,20 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (SofiWin3xSoundSelectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon)) SofiWin3xSelectedCustomIcon = icon;
 					ImGui::EndChild();
 
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 278.0f));
+					ImGui::TextUnformatted(SofiText("TAMAÑO DE CARÁTULAS", "GAME COVER SIZE"));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 300.0f));
+					ImGui::SetNextItemWidth(278.0f);
+					ZL_String savedCoverSize = ZL_Application::SettingsGet("win3x_game_cover_size");
+					int gameCoverSize = savedCoverSize.c_str()[0] ? atoi(savedCoverSize.c_str()) : 44;
+					if (gameCoverSize < 44 || gameCoverSize > 110) gameCoverSize = 44;
+					if (ImGui::SliderInt("##Win3xGameCoverSize", &gameCoverSize, 44, 110, "%d px", ImGuiSliderFlags_AlwaysClamp))
+					{
+						char coverSizeValue[16];
+						snprintf(coverSizeValue, sizeof(coverSizeValue), "%d", gameCoverSize);
+						ZL_Application::SettingsSet("win3x_game_cover_size", coverSizeValue);
+						DirtySettings();
+					}
 					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
 					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
