@@ -9152,7 +9152,11 @@ else if (SofiSkinSelection != 3)
 						ImGui::SetNextWindowSizeConstraints(groupIconTransition ? iconSize : ImVec2(360.0f,240.0f),
 							ImVec2(FLT_MAX,FLT_MAX));
 						ImGuiWindowFlags groupFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-							ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+							ImGuiWindowFlags_NoSavedSettings;
+						// The Games group gets an automatic vertical scrollbar only when its
+						// manually laid-out cover grid exceeds the available window height.
+						// Main and Help retain their original no-scrollbar behavior.
+						if (group != 1) groupFlags |= ImGuiWindowFlags_NoScrollbar;
 						if (SofiWin3xGroupMaximized[group] || groupGeometryAnimationFrame)
 							groupFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
