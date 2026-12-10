@@ -9205,7 +9205,7 @@ else if (SofiSkinSelection != 3)
 								// requested first-row order without storing per-icon coordinates.
 								const int mainIconDisplayOrder[11] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10};
 								ZL_String savedDesktopIconSize = ZL_Application::SettingsGet("win3x_icon_size");
-								if (savedDesktopIconSize.length()) SofiWin3xIconDisplaySize = (float)atof(savedDesktopIconSize.c_str());
+								if (savedDesktopIconSize.c_str()[0] != '\0') SofiWin3xIconDisplaySize = (float)atof(savedDesktopIconSize.c_str());
 								if (SofiWin3xIconDisplaySize < 36.0f || SofiWin3xIconDisplaySize > 64.0f) SofiWin3xIconDisplaySize = 36.0f;
 								const float iconSize = SofiWin3xIconDisplaySize;
 								const float cellWidth = ImMax(76.0f, iconSize + 40.0f), cellHeight = iconSize + 52.0f;
@@ -11708,7 +11708,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Desktop icon size is independent from icon artwork/style.
 					ZL_String savedIconSize = ZL_Application::SettingsGet("win3x_icon_size");
-					if (savedIconSize.length()) SofiWin3xIconDisplaySize = (float)atof(savedIconSize.c_str());
+					if (savedIconSize.c_str()[0] != '\0') SofiWin3xIconDisplaySize = (float)atof(savedIconSize.c_str());
 					if (SofiWin3xIconDisplaySize < 36.0f || SofiWin3xIconDisplaySize > 64.0f) SofiWin3xIconDisplaySize = 36.0f;
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 326.0f));
 					ImGui::TextUnformatted(SofiText("TAMAÑO DE ICONOS", "ICON SIZE"));
