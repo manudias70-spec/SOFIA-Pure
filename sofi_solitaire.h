@@ -16,10 +16,11 @@ static bool ValidFoundation(const Card& c,const std::vector<Card>& p){return p.e
 static void CheckWin(State&s){int n=0;for(int i=0;i<4;++i)n+=(int)s.foundation[i].size();s.won=n==52;}
 using WindowChromeFn = void(*)(const char*,const char*,bool,bool&,bool&,bool&,bool,bool);
 using CardTextureFn = unsigned int(*)(bool,int,int,bool);
-inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTextureFn getCardTexture){
+using SoundFn = bool(*)(const char*);
+inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTextureFn getCardTexture,SoundFn playSound){
  static ImVec2 restoredPos(0,0),restoredSize(760,560);
  static State game;static bool initialized=false;static std::vector<State>undo;static double started=0;static bool timerRunning=false;static bool maximized=false;static bool chibiSkin=false;
- static bool wasOpen=false;
+ static bool wasOpen=false;static bool victorySoundPlayed=false;
  if(!initialized){
   std::srand((unsigned int)std::time(NULL));NewGame(game);
   ZL_String savedDeck=ZL_Application::SettingsGet("solitaire_deck_mode");
@@ -82,7 +83,7 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
    return clicked;
   };
   if(drawClassicButton("##SolNewGame",english?"New game":"Nueva partida",ImVec2(X(12),Y(44)),ImVec2(148*scale,34*scale),true)){
-   undo.clear();NewGame(game);started=ImGui::GetTime();timerRunning=true;
+   undo.clear();NewGame(game);started=ImGui::GetTime();timerRunning=true;victorySoundPlayed=false;if(playSound)playSound("SOLITAIRE_NEW_GAME");
   }
   if(drawClassicButton("##SolUndo",english?"Undo":"Deshacer",ImVec2(X(132),Y(44)),ImVec2(112*scale,34*scale),!undo.empty())&&!undo.empty()){game=undo.back();undo.pop_back();}
   if(drawClassicButton("##SolClassic","Classic",ImVec2(X(520),Y(44)),ImVec2(80*scale,34*scale),true,!chibiSkin))chibiSkin=false;
@@ -101,9 +102,9 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
    if(texture) dl->AddImage((ImTextureID)(intptr_t)texture,at,mx);
   };
   auto save=[&](){undo.push_back(game);if(undo.size()>200)undo.erase(undo.begin());if(!timerRunning){started=ImGui::GetTime();timerRunning=true;}};
-  auto drop=[&](int type,std::vector<Card>&dest){if(!ImGui::BeginDragDropTarget())return;const ImGuiPayload*pl=ImGui::AcceptDragDropPayload("SOFI_SOLITAIRE_CARD");if(pl&&pl->DataSize==(int)(sizeof(int)*3)){const int*d=(const int*)pl->Data;int st=d[0],si=d[1],ci=d[2];std::vector<Card>*src=NULL;if(st==0&&si==0)src=&game.waste;else if(st==1&&si>=0&&si<7)src=&game.tableau[si];if(src&&ci>=0&&ci<(int)src->size()){Card moving=(*src)[ci];bool valid=type==1?ValidTableau(moving,dest):(ci==(int)src->size()-1&&ValidFoundation(moving,dest));if(valid&&src!=&dest){save();for(int n=ci;n<(int)src->size();++n)dest.push_back((*src)[n]);src->erase(src->begin()+ci,src->end());if(st==1&&!src->empty()&&!src->back().faceUp)src->back().faceUp=true;++game.moves;CheckWin(game);}}}ImGui::EndDragDropTarget();};
+  auto drop=[&](int type,std::vector<Card>&dest){if(!ImGui::BeginDragDropTarget())return;const ImGuiPayload*pl=ImGui::AcceptDragDropPayload("SOFI_SOLITAIRE_CARD");if(pl&&pl->DataSize==(int)(sizeof(int)*3)){const int*d=(const int*)pl->Data;int st=d[0],si=d[1],ci=d[2];std::vector<Card>*src=NULL;if(st==0&&si==0)src=&game.waste;else if(st==1&&si>=0&&si<7)src=&game.tableau[si];if(src&&ci>=0&&ci<(int)src->size()){Card moving=(*src)[ci];bool valid=type==1?ValidTableau(moving,dest):(ci==(int)src->size()-1&&ValidFoundation(moving,dest));if(valid&&src!=&dest){save();for(int n=ci;n<(int)src->size();++n)dest.push_back((*src)[n]);src->erase(src->begin()+ci,src->end());bool flipped=false;if(st==1&&!src->empty()&&!src->back().faceUp){src->back().faceUp=true;flipped=true;}++game.moves;CheckWin(game);if(playSound)playSound(flipped?"SOLITAIRE_FLIP":"SOLITAIRE_MOVE");}}}ImGui::EndDragDropTarget();};
   ImVec2 stock(X(20),top),waste(X(108),top);ImGui::SetCursorScreenPos(stock);ImGui::InvisibleButton("##SolStock",ImVec2(cw,ch));
-  if(ImGui::IsItemClicked()&&(!game.stock.empty()||!game.waste.empty())){save();if(!game.stock.empty()){Card c=game.stock.back();game.stock.pop_back();c.faceUp=true;game.waste.push_back(c);}else{while(!game.waste.empty()){Card c=game.waste.back();game.waste.pop_back();c.faceUp=false;game.stock.push_back(c);}}++game.moves;}
+  if(ImGui::IsItemClicked()&&(!game.stock.empty()||!game.waste.empty())){save();if(!game.stock.empty()){Card c=game.stock.back();game.stock.pop_back();c.faceUp=true;game.waste.push_back(c);if(playSound)playSound("SOLITAIRE_CARD");}else{while(!game.waste.empty()){Card c=game.waste.back();game.waste.pop_back();c.faceUp=false;game.stock.push_back(c);}if(playSound)playSound("SOLITAIRE_CARD");}++game.moves;}
   if(!game.stock.empty())cardDraw(stock,NULL,true);else dl->AddRect(stock,ImVec2(stock.x+cw,stock.y+ch),IM_COL32(220,235,220,255),4);
   ImGui::SetCursorScreenPos(waste);ImGui::InvisibleButton("##SolWaste",ImVec2(cw,ch));if(!game.waste.empty()){cardDraw(waste,&game.waste.back(),false);if(ImGui::BeginDragDropSource()){int pl[3]={0,0,(int)game.waste.size()-1};ImGui::SetDragDropPayload("SOFI_SOLITAIRE_CARD",pl,sizeof(pl));cardDraw(ImGui::GetCursorScreenPos(),&game.waste.back(),false);ImGui::EndDragDropSource();}}
   for(int f=0;f<4;++f){ImVec2 at(X(330)+f*(cw+10*scale),top);ImGui::SetCursorScreenPos(at);ImGui::InvisibleButton((std::string("##SolFoundation")+std::to_string(f)).c_str(),ImVec2(cw,ch));if(!game.foundation[f].empty())cardDraw(at,&game.foundation[f].back(),false);else dl->AddRect(at,ImVec2(at.x+cw,at.y+ch),IM_COL32(205,225,205,255),4);drop(2,game.foundation[f]);}
@@ -138,6 +139,8 @@ inline void Render(bool* open,bool english,WindowChromeFn drawChrome,CardTexture
     }
    }
   }
+  if(game.won&&!victorySoundPlayed){victorySoundPlayed=true;if(playSound)playSound("SOLITAIRE_VICTORY");}
+  if(!game.won)victorySoundPlayed=false;
   if(game.won){ImGui::SetCursorScreenPos(ImVec2(p.x+z.x*.5f-95*scale,p.y+z.y-43*scale));ImGui::TextColored(ImVec4(1,1,.7f,1),english?"YOU WIN!":"¡GANASTE!");}
  }
  ImGui::End();
