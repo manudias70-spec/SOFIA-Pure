@@ -8526,8 +8526,9 @@ else if (SofiSkinSelection != 3)
 				{
 					if (pmAnimationMode == 0)
 					{
-						const ImVec2 minimizedPos(12.0f, display.y - 218.0f);
-						const ImVec2 minimizedSize(245.0f, 205.0f);
+						const ImVec2 minimizedPos(12.0f, display.y - 78.0f);
+						const ImVec2 minimizedSize(78.0f, 66.0f);
+						const float logoScale = 0.30f;
 						ImGui::SetNextWindowPos(minimizedPos, ImGuiCond_Always);
 						ImGui::SetNextWindowSize(minimizedSize, ImGuiCond_Always);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
@@ -8539,30 +8540,32 @@ else if (SofiSkinSelection != 3)
 							ImDrawList* logo = ImGui::GetWindowDrawList();
 							const ImU32 black = IM_COL32(0,0,0,255), turquoise = IM_COL32(0,210,205,255);
 							const ImU32 blue = IM_COL32(0,0,190,255), white = IM_COL32(238,238,238,255);
+							auto point = [&](float x, float y) { return ImVec2(origin.x + x*logoScale, origin.y + y*logoScale); };
+							auto fill = [&](float x1, float y1, float x2, float y2, ImU32 color) { logo->AddRectFilled(point(x1,y1), point(x2,y2), color); };
 							// Rear DOS window.
-							logo->AddRectFilled(ImVec2(origin.x+42,origin.y+4),ImVec2(origin.x+224,origin.y+100),black);
-							logo->AddRectFilled(ImVec2(origin.x+49,origin.y+11),ImVec2(origin.x+217,origin.y+22),turquoise);
-							logo->AddRectFilled(ImVec2(origin.x+49,origin.y+28),ImVec2(origin.x+217,origin.y+93),blue);
-							logo->AddText(ImVec2(origin.x+57,origin.y+35),white,"C:");
+							fill(42,4,224,100,black);
+							fill(49,11,217,22,turquoise);
+							fill(49,28,217,93,blue);
+							logo->AddText(ImGui::GetFont(), ImGui::GetFontSize()*logoScale, point(57,35), white, "C:");
 							// Rear file-list window.
-							logo->AddRectFilled(ImVec2(origin.x+111,origin.y+55),ImVec2(origin.x+238,origin.y+158),black);
-							logo->AddRectFilled(ImVec2(origin.x+118,origin.y+62),ImVec2(origin.x+231,origin.y+73),turquoise);
-							logo->AddRectFilled(ImVec2(origin.x+118,origin.y+79),ImVec2(origin.x+231,origin.y+151),white);
+							fill(111,55,238,158,black);
+							fill(118,62,231,73,turquoise);
+							fill(118,79,231,151,white);
 							for (int line=0; line<5; ++line)
-								logo->AddRectFilled(ImVec2(origin.x+128,origin.y+87+line*12),ImVec2(origin.x+218,origin.y+91+line*12),black);
+								fill(128,87+line*12,218,91+line*12,black);
 							// Front Program Manager window with six colorful program tiles.
-							logo->AddRectFilled(ImVec2(origin.x+4,origin.y+88),ImVec2(origin.x+190,origin.y+177),black);
-							logo->AddRectFilled(ImVec2(origin.x+11,origin.y+95),ImVec2(origin.x+183,origin.y+106),turquoise);
-							logo->AddRectFilled(ImVec2(origin.x+11,origin.y+112),ImVec2(origin.x+183,origin.y+170),white);
+							fill(4,88,190,177,black);
+							fill(11,95,183,106,turquoise);
+							fill(11,112,183,170,white);
 							for (int tile=0; tile<6; ++tile)
 							{
-								const float tx=origin.x+25+(tile%3)*51, ty=origin.y+119+(tile/3)*27;
-								logo->AddRectFilled(ImVec2(tx,ty),ImVec2(tx+24,ty+18),black);
-								logo->AddRectFilled(ImVec2(tx+6,ty+4),ImVec2(tx+18,ty+14),
+								const float tx=25+(tile%3)*51, ty=119+(tile/3)*27;
+								fill(tx,ty,tx+24,ty+18,black);
+								fill(tx+6,ty+4,tx+18,ty+14,
 									tile==0?IM_COL32(0,0,128,255):tile==1?IM_COL32(0,128,190,255):tile==2?IM_COL32(40,70,230,255):tile==3?IM_COL32(190,0,170,255):tile==4?IM_COL32(230,200,0,255):turquoise);
-								logo->AddRectFilled(ImVec2(tx,ty+21),ImVec2(tx+24,ty+23),black);
+								fill(tx,ty+21,tx+24,ty+23,black);
 							}
-							logo->AddText(ImVec2(origin.x+16,origin.y+181),black,"Windows 3.1");
+							logo->AddText(ImGui::GetFont(), ImGui::GetFontSize()*logoScale, point(16,181), black, "Windows 3.1");
 							if (ImGui::InvisibleButton("##Win3xRestoreFromLogo", minimizedSize))
 							{
 								pmAnimationMode = 1;
