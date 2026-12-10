@@ -11600,6 +11600,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224, 224, 224, 255));
 				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192, 192, 192, 255));
 				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
+				// Win3x combo popups use the same white, black-text palette as the window.
+				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255, 255, 255, 255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0, 0, 128, 255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0, 0, 160, 255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 96, 255));
 				if (ImGui::Begin("##Win3xBackgroundsPanel", &SofiWin3xBackgroundsPanelOpen,
 					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
 				{
@@ -11697,7 +11702,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 				}
 				ImGui::End();
-				ImGui::PopStyleColor(7);
+				ImGui::PopStyleColor(11);
 				ImGui::PopStyleVar(3);
 			}
 
