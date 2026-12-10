@@ -9247,11 +9247,18 @@ else if (SofiSkinSelection != 3)
 										SofiPlaySystemSound("select");
 									}
 									SofiWin3xDrawMainProgramIcon(mainGroupDrawList, icon, ImVec2(iconPos.x + (cellWidth - iconSize) * 0.5f, iconPos.y + 3.0f));
-									const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, mainIconNames[icon]);
+									// MAIN labels keep their source casing. Typography's global uppercase
+									// preference must not force this group into all-caps.
+									ImFont* mainLabelFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_ICON);
+									const float mainLabelFontSize = SofiWin3xTypography.roles[SOFI_WIN3X_FONT_ICON].size;
+									const ImVec2 labelSize = mainLabelFont
+										? mainLabelFont->CalcTextSizeA(mainLabelFontSize, FLT_MAX, 0.0f, mainIconNames[icon])
+										: ImGui::CalcTextSize(mainIconNames[icon]);
 									const ImVec2 labelPos(iconPos.x + (cellWidth - labelSize.x) * 0.5f, iconPos.y + iconSize + 21.0f);
 									if (SofiWin3xMainIconSelected == icon)
 										mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x - 3, labelPos.y - 1), ImVec2(labelPos.x + labelSize.x + 3, labelPos.y + labelSize.y + 1), mainSelectionBlue);
-									SofiWin3xDrawRoleText(mainGroupDrawList, SOFI_WIN3X_FONT_ICON, labelPos, SofiWin3xMainIconSelected == icon ? mainSelectedText : IM_COL32(0,0,0,255), mainIconNames[icon]);
+									mainGroupDrawList->AddText(mainLabelFont ? mainLabelFont : ImGui::GetFont(), mainLabelFontSize,
+										labelPos, SofiWin3xMainIconSelected == icon ? mainSelectedText : IM_COL32(0,0,0,255), mainIconNames[icon]);
 									if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										SofiPlaySystemSound("enter");
