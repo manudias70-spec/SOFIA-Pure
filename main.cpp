@@ -5898,8 +5898,14 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 	static std::map<int, unsigned int> textures;
 	const std::string key = "win3x_custom_icon_" + std::to_string(icon);
 	ZL_String saved = ZL_Application::SettingsGet(key.c_str());
-	const std::string path(saved.c_str());
-	if (path.empty()) return 0;
+	const std::string customPath(saved.c_str());
+	ZL_String savedStyle = ZL_Application::SettingsGet("win3x_icon_style");
+	std::string style(savedStyle.c_str());
+	if (style != "modern" && style != "chibi") style = "classic";
+	// A user-assigned icon takes precedence; otherwise load the selected built-in pack.
+	const std::string path = customPath.empty()
+		? ("SOFI Space/icons/" + style + "/win3x_icon_" + std::to_string(icon) + ".png")
+		: customPath;
 	auto cached = textures.find(icon);
 	if (cached != textures.end() && loadedPaths[icon] == path) return cached->second;
 	std::wstring wide;
@@ -11574,7 +11580,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (SofiSkinSelection == 3 && SofiWin3xBackgroundsPanelOpen)
 			{
 				ImGui::SetNextWindowPos(ImVec2(280.0f, 190.0f), ImGuiCond_FirstUseEver);
-				ImGui::SetNextWindowSize(ImVec2(560.0f, 310.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowSize(ImVec2(560.0f, 360.0f), ImGuiCond_FirstUseEver);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
@@ -11649,6 +11655,36 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						ImGui::SameLine(0.0f, 12.0f);
 						ImGui::TextDisabled("%s", SofiCustomBackgroundPath.c_str());
+					}
+
+					// Icon artwork is independent from the selected desktop background.
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 276.0f));
+					ImGui::TextUnformatted(SofiText("ESTILO DE ICONOS", "ICON STYLE"));
+					ImGui::SameLine(0.0f, 16.0f);
+					ZL_String savedIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
+					const char* iconStyle = savedIconStyle.c_str();
+					if (!iconStyle[0]) iconStyle = "classic";
+					const char* iconStylePreview = !strcmp(iconStyle, "modern") ? "Modern" :
+						(!strcmp(iconStyle, "chibi") ? "Chibi" : "Classic");
+					ImGui::SetNextItemWidth(180.0f);
+					if (ImGui::BeginCombo("##Win3xIconStyle", iconStylePreview))
+					{
+						if (ImGui::Selectable("Classic", !strcmp(iconStyle, "classic")))
+						{
+							ZL_Application::SettingsSet("win3x_icon_style", "classic");
+							DirtySettings();
+						}
+						if (ImGui::Selectable("Modern", !strcmp(iconStyle, "modern")))
+						{
+							ZL_Application::SettingsSet("win3x_icon_style", "modern");
+							DirtySettings();
+						}
+						if (ImGui::Selectable("Chibi", !strcmp(iconStyle, "chibi")))
+						{
+							ZL_Application::SettingsSet("win3x_icon_style", "chibi");
+							DirtySettings();
+						}
+						ImGui::EndCombo();
 					}
 				}
 				ImGui::End();
