@@ -2169,7 +2169,24 @@ static bool SofiPlaySystemSound(const char* id)
 	std::string normalizedId = id ? id : "";
 	for (char& ch : normalizedId)
 		if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
-	const bool played = SofiSystemSounds().Play(normalizedId.c_str());
+	bool played = SofiSystemSounds().Play(normalizedId.c_str());
+	if (!played && normalizedId.compare(0, 10, "solitaire_") == 0 && SofiSystemSounds().IsInitialized())
+	{
+		char executablePath[MAX_PATH] = {};
+		const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
+		if (pathLength > 0 && pathLength < MAX_PATH)
+		{
+			char* lastSeparator = strrchr(executablePath, '\\');
+			if (!lastSeparator) lastSeparator = strrchr(executablePath, '/');
+			if (lastSeparator)
+			{
+				*(lastSeparator + 1) = '\0';
+				const std::string wavPath = std::string(executablePath) + "audio\\solitaire\\" + normalizedId.substr(10) + ".wav";
+				if (SofiSystemSounds().LoadWav(normalizedId, wavPath))
+					played = SofiSystemSounds().Play(normalizedId.c_str());
+			}
+		}
+	}
 	SofiSystemSoundLog(std::string("PLAY id=") + normalizedId + " result=" + (played ? "1" : "0"));
 	return played;
 #else
@@ -9806,7 +9823,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					}
 					if (win3xSolitaireOpen)
 					{
-						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiLoadSolitaireCardTexture);
+						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiLoadSolitaireCardTexture, SofiPlaySystemSound);
 					}
 					if (win3xMinesweeperOpen)
 					{
