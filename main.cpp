@@ -161,6 +161,7 @@ static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG,
 static int SofiWin3xLanguage = 0; // 0 = Spanish, 1 = English. Isolated from the other skins.
 static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
 static float SofiWin3xZoom = 1.0f;
+static float SofiWin3xIconDisplaySize = 36.0f;
 static float SofiUIScale = 1.0f;
 static int SofiUIOffsetX = 0;
 static int SofiUIOffsetY = 0;
@@ -1253,7 +1254,7 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 	const unsigned int customTexture = SofiWin3xLoadCustomIconTexture(icon);
 	if (customTexture)
 	{
-		d->AddImage((ImTextureID)(intptr_t)customTexture, p, ImVec2(p.x+36.0f,p.y+36.0f));
+		d->AddImage((ImTextureID)(intptr_t)customTexture, p, ImVec2(p.x+SofiWin3xIconDisplaySize,p.y+SofiWin3xIconDisplaySize));
 		return;
 	}
 	// Colorful, beveled 16-bit pixel-art shortcuts, scoped only to the MAIN group.
@@ -9203,7 +9204,11 @@ else if (SofiSkinSelection != 3)
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
 								const int mainIconDisplayOrder[11] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10};
-								const float cellWidth = 76.0f, cellHeight = 88.0f;
+								ZL_String savedDesktopIconSize = ZL_Application::SettingsGet("win3x_icon_size");
+								if (savedDesktopIconSize.length()) SofiWin3xIconDisplaySize = (float)atof(savedDesktopIconSize.c_str());
+								if (SofiWin3xIconDisplaySize < 36.0f || SofiWin3xIconDisplaySize > 64.0f) SofiWin3xIconDisplaySize = 36.0f;
+								const float iconSize = SofiWin3xIconDisplaySize;
+								const float cellWidth = ImMax(76.0f, iconSize + 40.0f), cellHeight = iconSize + 52.0f;
 								const float gapX = 12.0f, gapY = 12.0f;
 								const float startX = wp.x + 22.0f, startY = wp.y + 58.0f;
 								const float availableWidth = ws.x - 44.0f;
@@ -9224,9 +9229,9 @@ else if (SofiSkinSelection != 3)
 										SofiWin3xMainIconSelected = icon;
 										SofiPlaySystemSound("select");
 									}
-									SofiWin3xDrawMainProgramIcon(mainGroupDrawList, icon, ImVec2(iconPos.x + 22.0f, iconPos.y + 3.0f));
+									SofiWin3xDrawMainProgramIcon(mainGroupDrawList, icon, ImVec2(iconPos.x + (cellWidth - iconSize) * 0.5f, iconPos.y + 3.0f));
 									const ImVec2 labelSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_ICON, mainIconNames[icon]);
-									const ImVec2 labelPos(iconPos.x + (cellWidth - labelSize.x) * 0.5f, iconPos.y + 57.0f);
+									const ImVec2 labelPos(iconPos.x + (cellWidth - labelSize.x) * 0.5f, iconPos.y + iconSize + 21.0f);
 									if (SofiWin3xMainIconSelected == icon)
 										mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x - 3, labelPos.y - 1), ImVec2(labelPos.x + labelSize.x + 3, labelPos.y + labelSize.y + 1), mainSelectionBlue);
 									SofiWin3xDrawRoleText(mainGroupDrawList, SOFI_WIN3X_FONT_ICON, labelPos, SofiWin3xMainIconSelected == icon ? mainSelectedText : IM_COL32(0,0,0,255), mainIconNames[icon]);
@@ -11589,7 +11594,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (SofiSkinSelection == 3 && SofiWin3xBackgroundsPanelOpen)
 			{
 				ImGui::SetNextWindowPos(ImVec2(280.0f, 190.0f), ImGuiCond_FirstUseEver);
-				ImGui::SetNextWindowSize(ImVec2(560.0f, 360.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowSize(ImVec2(560.0f, 400.0f), ImGuiCond_FirstUseEver);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
@@ -11699,6 +11704,24 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							DirtySettings();
 						}
 						ImGui::EndCombo();
+					}
+
+					// Desktop icon size is independent from icon artwork/style.
+					ZL_String savedIconSize = ZL_Application::SettingsGet("win3x_icon_size");
+					if (savedIconSize.length()) SofiWin3xIconDisplaySize = (float)atof(savedIconSize.c_str());
+					if (SofiWin3xIconDisplaySize < 36.0f || SofiWin3xIconDisplaySize > 64.0f) SofiWin3xIconDisplaySize = 36.0f;
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 326.0f));
+					ImGui::TextUnformatted(SofiText("TAMAÑO DE ICONOS", "ICON SIZE"));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 350.0f));
+					ImGui::SetNextItemWidth(300.0f);
+					int iconSize = (int)(SofiWin3xIconDisplaySize + 0.5f);
+					if (ImGui::SliderInt("##Win3xIconSize", &iconSize, 36, 64, "%d px", ImGuiSliderFlags_AlwaysClamp))
+					{
+						SofiWin3xIconDisplaySize = (float)iconSize;
+						char iconSizeValue[16];
+						snprintf(iconSizeValue, sizeof(iconSizeValue), "%d", iconSize);
+						ZL_Application::SettingsSet("win3x_icon_size", iconSizeValue);
+						DirtySettings();
 					}
 				}
 				ImGui::End();
