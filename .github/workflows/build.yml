@@ -197,6 +197,37 @@ jobs:
             $backgroundImage.Dispose()
           }
         }
+        # Extract the three approved Win3x icon packs without altering the source PNG files.
+        $iconPacksZip = "main/assets/icons/SOFI-Pure_Win3x_Icon_Packs_Git.zip"
+        $iconPacksTemp = Join-Path $env:RUNNER_TEMP "sofi-win3x-icon-packs"
+        $iconPacksSource = Join-Path $iconPacksTemp "icons"
+        $iconPacksDestination = "main/dist/SOFI Space/icons"
+        if (-not (Test-Path -LiteralPath $iconPacksZip -PathType Leaf)) { throw "Missing Win3x icon packs archive: $iconPacksZip" }
+        if (Test-Path -LiteralPath $iconPacksTemp) { Remove-Item -LiteralPath $iconPacksTemp -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path $iconPacksTemp,$iconPacksDestination | Out-Null
+        Expand-Archive -LiteralPath $iconPacksZip -DestinationPath $iconPacksTemp -Force
+        Add-Type -AssemblyName System.Drawing
+        foreach ($style in @("classic","modern","chibi")) {
+          $sourceStyle = Join-Path $iconPacksSource $style
+          if (-not (Test-Path -LiteralPath $sourceStyle -PathType Container)) { throw "Win3x icon pack is missing style folder: $style" }
+          $pngs = @(Get-ChildItem -LiteralPath $sourceStyle -Filter "win3x_icon_*.png" -File)
+          if ($pngs.Count -ne 18) { throw "Win3x icon pack $style must contain exactly 18 PNG files, found $($pngs.Count)" }
+          for ($i = 0; $i -lt 18; $i++) {
+            $pngPath = Join-Path $sourceStyle ("win3x_icon_{0}.png" -f $i)
+            if (-not (Test-Path -LiteralPath $pngPath -PathType Leaf)) { throw "Win3x icon pack $style is missing an expected PNG: $pngPath" }
+            $iconImage = [System.Drawing.Image]::FromFile($pngPath)
+            try {
+              if ($iconImage.Width -ne 256 -or $iconImage.Height -ne 256) { throw "Unexpected resolution in $pngPath`: $($iconImage.Width)x$($iconImage.Height)" }
+              if ($iconImage.PixelFormat.ToString() -notmatch "Argb|PArgb") { throw "Win3x icon is missing an alpha-capable pixel format: $pngPath ($($iconImage.PixelFormat))" }
+            } finally {
+              $iconImage.Dispose()
+            }
+          }
+          $styleDestination = Join-Path $iconPacksDestination $style
+          New-Item -ItemType Directory -Force -Path $styleDestination | Out-Null
+          Copy-Item -Path (Join-Path $sourceStyle "*.png") -Destination $styleDestination -Force
+          Write-Host "Verified and packaged 18 transparent 256x256 PNG icons for $style."
+        }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
         $minesweeperChibiDestination = "main/dist/assets/minesweeper/chibi"
         New-Item -ItemType Directory -Force -Path $minesweeperChibiDestination | Out-Null
@@ -500,6 +531,37 @@ jobs:
           } finally {
             $backgroundImage.Dispose()
           }
+        }
+        # Extract the three approved Win3x icon packs without altering the source PNG files.
+        $iconPacksZip = "main/assets/icons/SOFI-Pure_Win3x_Icon_Packs_Git.zip"
+        $iconPacksTemp = Join-Path $env:RUNNER_TEMP "sofi-win3x-icon-packs"
+        $iconPacksSource = Join-Path $iconPacksTemp "icons"
+        $iconPacksDestination = "main/dist/SOFI Space/icons"
+        if (-not (Test-Path -LiteralPath $iconPacksZip -PathType Leaf)) { throw "Missing Win3x icon packs archive: $iconPacksZip" }
+        if (Test-Path -LiteralPath $iconPacksTemp) { Remove-Item -LiteralPath $iconPacksTemp -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path $iconPacksTemp,$iconPacksDestination | Out-Null
+        Expand-Archive -LiteralPath $iconPacksZip -DestinationPath $iconPacksTemp -Force
+        Add-Type -AssemblyName System.Drawing
+        foreach ($style in @("classic","modern","chibi")) {
+          $sourceStyle = Join-Path $iconPacksSource $style
+          if (-not (Test-Path -LiteralPath $sourceStyle -PathType Container)) { throw "Win3x icon pack is missing style folder: $style" }
+          $pngs = @(Get-ChildItem -LiteralPath $sourceStyle -Filter "win3x_icon_*.png" -File)
+          if ($pngs.Count -ne 18) { throw "Win3x icon pack $style must contain exactly 18 PNG files, found $($pngs.Count)" }
+          for ($i = 0; $i -lt 18; $i++) {
+            $pngPath = Join-Path $sourceStyle ("win3x_icon_{0}.png" -f $i)
+            if (-not (Test-Path -LiteralPath $pngPath -PathType Leaf)) { throw "Win3x icon pack $style is missing an expected PNG: $pngPath" }
+            $iconImage = [System.Drawing.Image]::FromFile($pngPath)
+            try {
+              if ($iconImage.Width -ne 256 -or $iconImage.Height -ne 256) { throw "Unexpected resolution in $pngPath`: $($iconImage.Width)x$($iconImage.Height)" }
+              if ($iconImage.PixelFormat.ToString() -notmatch "Argb|PArgb") { throw "Win3x icon is missing an alpha-capable pixel format: $pngPath ($($iconImage.PixelFormat))" }
+            } finally {
+              $iconImage.Dispose()
+            }
+          }
+          $styleDestination = Join-Path $iconPacksDestination $style
+          New-Item -ItemType Directory -Force -Path $styleDestination | Out-Null
+          Copy-Item -Path (Join-Path $sourceStyle "*.png") -Destination $styleDestination -Force
+          Write-Host "Verified and packaged 18 transparent 256x256 PNG icons for $style."
         }
         New-Item -ItemType Directory -Force -Path "main/dist" | Out-Null
         $minesweeperChibiDestination = "main/dist/assets/minesweeper/chibi"
