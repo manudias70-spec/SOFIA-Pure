@@ -206,6 +206,12 @@ jobs:
         if (Test-Path -LiteralPath $iconPacksTemp) { Remove-Item -LiteralPath $iconPacksTemp -Recurse -Force }
         New-Item -ItemType Directory -Force -Path $iconPacksTemp,$iconPacksDestination | Out-Null
         Expand-Archive -LiteralPath $iconPacksZip -DestinationPath $iconPacksTemp -Force
+        # Accept both supported archive layouts: icons/<style>/... and <style>/...
+        if (-not (Test-Path -LiteralPath (Join-Path $iconPacksSource "classic") -PathType Container) -and
+            (Test-Path -LiteralPath (Join-Path $iconPacksTemp "classic") -PathType Container)) {
+          $iconPacksSource = $iconPacksTemp
+          Write-Host "Detected icon packs with style folders at the archive root."
+        }
         Add-Type -AssemblyName System.Drawing
         foreach ($style in @("classic","modern","chibi")) {
           $sourceStyle = Join-Path $iconPacksSource $style
@@ -546,6 +552,12 @@ jobs:
         if (Test-Path -LiteralPath $iconPacksTemp) { Remove-Item -LiteralPath $iconPacksTemp -Recurse -Force }
         New-Item -ItemType Directory -Force -Path $iconPacksTemp,$iconPacksDestination | Out-Null
         Expand-Archive -LiteralPath $iconPacksZip -DestinationPath $iconPacksTemp -Force
+        # Accept both supported archive layouts: icons/<style>/... and <style>/...
+        if (-not (Test-Path -LiteralPath (Join-Path $iconPacksSource "classic") -PathType Container) -and
+            (Test-Path -LiteralPath (Join-Path $iconPacksTemp "classic") -PathType Container)) {
+          $iconPacksSource = $iconPacksTemp
+          Write-Host "Detected icon packs with style folders at the archive root."
+        }
         Add-Type -AssemblyName System.Drawing
         foreach ($style in @("classic","modern","chibi")) {
           $sourceStyle = Join-Path $iconPacksSource $style
