@@ -5902,28 +5902,37 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 	ZL_String savedStyle = ZL_Application::SettingsGet("win3x_icon_style");
 	std::string style(savedStyle.c_str());
 	if (style != "modern" && style != "chibi") style = "classic";
-	// A user-assigned icon takes precedence; otherwise load the selected built-in pack.
-	const std::string path = customPath.empty()
-		? ("SOFI Space/icons/" + style + "/win3x_icon_" + std::to_string(icon) + ".png")
-		: customPath;
+	// The selected pack is the active artwork set. Per-icon custom files remain
+	// available as a fallback when that pack does not contain a readable image.
+	const std::string packPath = "SOFI Space/icons/" + style +
+		"/win3x_icon_" + std::to_string(icon) + ".png";
+	std::string path = packPath;
 	auto cached = textures.find(icon);
 	if (cached != textures.end() && loadedPaths[icon] == path) return cached->second;
-	std::wstring wide;
-	if (!SofiUtf8ToWide(path, wide)) return 0;
-	// Relative custom-icon paths are resolved beside the executable so SOFI Space is portable.
-	if (wide.find(L":") == std::wstring::npos && (wide.empty() || (wide[0] != L'\\' && wide[0] != L'/')))
+	auto readIcon = [](const std::string& candidate, std::vector<unsigned char>& bytes) -> bool
 	{
-		wchar_t executablePath[MAX_PATH] = {};
-		const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
-		if (!executableLength || executableLength >= MAX_PATH) return 0;
-		std::wstring base(executablePath, executableLength);
-		const size_t separator = base.find_last_of(L"\\/");
-		if (separator == std::wstring::npos) return 0;
-		base.resize(separator + 1);
-		wide = base + wide;
-	}
+		std::wstring wide;
+		if (!SofiUtf8ToWide(candidate, wide)) return false;
+		// Resolve relative asset paths beside the executable for portable installs.
+		if (wide.find(L":") == std::wstring::npos && (wide.empty() || (wide[0] != L'\\' && wide[0] != L'/')))
+		{
+			wchar_t executablePath[MAX_PATH] = {};
+			const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+			if (!executableLength || executableLength >= MAX_PATH) return false;
+			std::wstring base(executablePath, executableLength);
+			const size_t separator = base.find_last_of(L"\\/");
+			if (separator == std::wstring::npos) return false;
+			base.resize(separator + 1);
+			wide = base + wide;
+		}
+		return SofiReadImageBytes(wide, bytes);
+	};
 	std::vector<unsigned char> bytes;
-	if (!SofiReadImageBytes(wide, bytes)) return 0;
+	if (!readIcon(path, bytes))
+	{
+		if (customPath.empty() || !readIcon(customPath, bytes)) return 0;
+		path = customPath;
+	}
 	const unsigned int texture = SofiCreateIconTexture(bytes);
 	if (!texture) return 0;
 	loadedPaths[icon] = path;
