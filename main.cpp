@@ -10433,15 +10433,21 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWin3xAudioRestorePos = wp;
 						bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 						SofiWin3xDrawWindowChrome(SofiText("SOFI SONIDO", "SOFI AUDIO"), SofiText("SONIDO", "AUDIO"), false, minimizeRequested, maximizeRequested, closeRequested, true, false);
-						// Win3x custom title bar: dedicated drag surface, fixed window size preserved.
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + 32.0f, wp.y + 7.2f));
-						ImGui::InvisibleButton("##Win3xAudioDragTitle", ImVec2(ws.x - 64.0f, 24.0f));
-						if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+						// Win3x title-bar dragging handled directly, independently of ImGui item order.
+						static bool SofiWin3xAudioDragging = false;
+						const ImVec2 audioDragMin(wp.x + 32.0f, wp.y + 5.0f);
+						const ImVec2 audioDragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
+						if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
+							ImGui::IsMouseHoveringRect(audioDragMin, audioDragMax, true))
+							SofiWin3xAudioDragging = true;
+						if (SofiWin3xAudioDragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
 						{
 							const ImVec2 dragDelta = ImGui::GetIO().MouseDelta;
 							SofiWin3xAudioRestorePos.x += dragDelta.x;
 							SofiWin3xAudioRestorePos.y += dragDelta.y;
 						}
+						else
+							SofiWin3xAudioDragging = false;
 						if (minimizeRequested || closeRequested) SofiAudioPanelOpen = false;
 
 						ImDrawList* dl = ImGui::GetWindowDrawList();
