@@ -10512,7 +10512,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						check("##GUS","Gravis Ultrasound","dosbox_pure_gus","false","true",generalRightColumnX,generalY+78);
 						check("##Tandy","Tandy Sound","dosbox_pure_tandysound","auto","on",generalRightColumnX,generalY+114);
 						ImGui::SetCursorScreenPos(ImVec2(wp.x+margin+14,wp.y+generalY+151));
-						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize()*0.82f,ImGui::GetCursorScreenPos(),IM_COL32(96,96,96,255),"Gravis Ultrasound requiere reiniciar el emulador. Puerto 0x240, IRQ 5, DMA 3.");
+						ImGui::TextDisabled("Gravis Ultrasound requiere reiniciar el emulador. Puerto 0x240, IRQ 5, DMA 3.");
 
 						const float ix=leftX+14, iw=colW-28;
 						static const char* sbTypeItems[]={"SoundBlaster 16 (default)","SoundBlaster AWE32 / EMU8000","SoundBlaster Pro 2","SoundBlaster Pro","SoundBlaster 2.0","SoundBlaster 1.0","GameBlaster","none"};
@@ -10536,7 +10536,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						comboAt("fm","dosbox_pure_sblaster_adlib_mode",fmItems,fmValues,IM_ARRAYSIZE(fmItems),"auto",ix,lowerY+180,iw);
 						check("##NukedOPL3","High quality Nuked OPL3","dosbox_pure_sblaster_adlib_emu","default","nuked",ix,lowerY+224);
 						mtxCoreOptions.Lock(); const char* activeType=GetSetting("dosbox_pure_sblaster_type","sb16"); bool awe=activeType&&!strcmp(activeType,"awe32"); mtxCoreOptions.Unlock();
-						if(awe){ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+lowerY+258));ImGui::TextDisabled("Requiere awe32.raw junto a DOSBoxPure.exe.");}
+						if(awe){ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+lowerY+258));dl->AddText(ImGui::GetFont(),ImGui::GetFontSize()*0.82f,ImGui::GetCursorScreenPos(),IM_COL32(96,96,96,255),"Requiere awe32.raw junto a DOSBoxPure.exe.");}
 
 						label("Salida MIDI",ix,midiY+20);
 						{
