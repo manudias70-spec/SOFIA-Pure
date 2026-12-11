@@ -396,6 +396,7 @@ static bool SofiLauncherCyclesMaxPreviousOverrideCaptured = false;
 static bool SofiLauncherCyclesMaxHadPreviousOverride = false;
 static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
+static bool SofiWin3xTestPanelOpen = false;
 static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
 static bool SofiWin3xThemeVideoActive = false;
@@ -9250,7 +9251,7 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								const char* mainIconNames[12] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","SONIDO\nPRUEBA"};
+								const char* mainIconNames[12] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","PANEL DE\nPRUEBA"};
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
 								const int mainIconDisplayOrder[12] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 11};
@@ -9333,6 +9334,7 @@ else if (SofiSkinSelection != 3)
 												SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
 												break;
 											case 10: SofiWin3xSoundSelectorOpen = true; break;
+											case 11: SofiWin3xTestPanelOpen = true; break;
 																					}
 										if (minimizeOnUse) minimized = true;
 									}
@@ -11223,6 +11225,171 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xGamesVideoActive = false;
+			}
+
+
+			// PANEL DE PRUEBA: clon visual autónomo. No lee ni escribe Audio/Core,
+			// no persiste valores y no modifica el estado del emulador.
+			if (SofiSkinSelection == 3 && SofiWin3xTestPanelOpen)
+			{
+				static bool geometryInitialized = false;
+				static ImVec2 restorePos(0.0f, 0.0f);
+				static bool dragging = false;
+				static int emulatedPerformance = 2, emulatedPerformanceBeforeMax = 2;
+				static bool maximumPerformance = false;
+				static int maximumEmulatedPerformance = 2;
+				static int performanceScale = 100, limitCpuUsage = 100;
+				static int memorySize = 2, cpuType = 0, cpuCore = 0;
+				static bool standardModem = false;
+				static int osDiskModifications = 0, freeSpaceD = 2;
+				static bool forceNormalCoreInOS = false, showPerformanceStatistics = false;
+
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				const ImVec2 fixedSize(610.0f, 738.0f);
+				if (!geometryInitialized)
+				{
+					restorePos = ImVec2((display.x - fixedSize.x) * 0.5f, (display.y - fixedSize.y) * 0.5f);
+					geometryInitialized = true;
+				}
+				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(fixedSize, ImGuiCond_Always);
+				const ImGuiWindowFlags testFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize;
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(96,96,96,255));
+				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
+				if (ImGui::Begin("##Win3xTestPanel", NULL, testFlags))
+				{
+					const ImVec2 wp = ImGui::GetWindowPos();
+					const ImVec2 ws = ImGui::GetWindowSize();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWin3xDrawWindowChrome("PANEL DE PRUEBA", "PANEL DE PRUEBA", false,
+						minimizeRequested, maximizeRequested, closeRequested, true, false);
+					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
+					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
+						ImGui::IsMouseHoveringRect(dragMin, dragMax, false))
+					{
+						dragging = true;
+						ImGui::SetWindowFocus();
+					}
+					if (dragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
+					{
+						const ImVec2 delta = ImGui::GetIO().MouseDelta;
+						restorePos = ImVec2(wp.x + delta.x, wp.y + delta.y);
+						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
+					}
+					else dragging = false;
+					if (minimizeRequested || closeRequested) SofiWin3xTestPanelOpen = false;
+
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
+					if (ImGui::BeginChild("##Win3xTestPanelBody", ImVec2(ws.x - 23.6f, ws.y - 52.0f), false))
+					{
+						ImGui::TextDisabled("PANEL INDEPENDIENTE  //  CONTROLES DE PRUEBA");
+						ImGui::Separator();
+						if (ImGui::BeginChild("##TestHardware", ImVec2(0.0f, 365.0f), true))
+						{
+							ImGui::Text("HARDWARE");
+							ImGui::Separator();
+							ImGui::Columns(2, "##TestHardwareColumns", false);
+							ImGui::Text("Emulated Performance");
+							if (maximumPerformance) ImGui::BeginDisabled();
+							const char* emulatedItems[] = { "Low", "Medium", "High", "Max" };
+							ImGui::SetNextItemWidth(-1.0f);
+							ImGui::Combo("##TestEmulatedPerformance", &emulatedPerformance, emulatedItems, IM_ARRAYSIZE(emulatedItems));
+							if (maximumPerformance) ImGui::EndDisabled();
+							ImGui::SameLine();
+							if (ImGui::Checkbox("Maximum", &maximumPerformance))
+							{
+								if (maximumPerformance) { emulatedPerformanceBeforeMax = emulatedPerformance; emulatedPerformance = 3; }
+								else emulatedPerformance = emulatedPerformanceBeforeMax;
+							}
+							ImGui::Spacing();
+							ImGui::Text("Maximum Emulated Performance");
+							const char* maxEmulatedItems[] = { "Auto", "50%", "75%", "100%", "200%" };
+							ImGui::SetNextItemWidth(-1.0f);
+							ImGui::Combo("##TestMaximumEmulatedPerformance", &maximumEmulatedPerformance, maxEmulatedItems, IM_ARRAYSIZE(maxEmulatedItems));
+							ImGui::Text("Performance Scale");
+							ImGui::SetNextItemWidth(-1.0f);
+							ImGui::InputInt("##TestPerformanceScale", &performanceScale, 1, 10);
+							ImGui::Text("Limit CPU Usage");
+							ImGui::SetNextItemWidth(-1.0f);
+							ImGui::InputInt("##TestLimitCpuUsage", &limitCpuUsage, 1, 10);
+							ImGui::NextColumn();
+							ImGui::Text("Memory Size");
+							const int memoryValues[] = { 4, 8, 16, 32, 128, 256, 512 };
+							for (int i = 0; i < IM_ARRAYSIZE(memoryValues); ++i)
+							{
+								if (ImGui::RadioButton((std::to_string(memoryValues[i]) + " MB").c_str(), memorySize == i))
+									memorySize = i;
+								if (i == 3) ImGui::SameLine();
+							}
+							ImGui::Spacing();
+							ImGui::Text("CPU Type");
+							const char* cpuTypeItems[] = { "Auto", "386", "486", "Pentium" };
+							ImGui::SetNextItemWidth(-1.0f);
+							ImGui::Combo("##TestCpuType", &cpuType, cpuTypeItems, IM_ARRAYSIZE(cpuTypeItems));
+							ImGui::Text("CPU Core");
+							const char* cpuCoreNames[] = { "Auto", "Dinámico", "Normal", "Simple" };
+							for (int i = 0; i < IM_ARRAYSIZE(cpuCoreNames); ++i)
+							{
+								if (ImGui::RadioButton(cpuCoreNames[i], cpuCore == i)) cpuCore = i;
+								if (i < 3) ImGui::SameLine();
+							}
+							ImGui::Spacing();
+							ImGui::Checkbox("Módem estándar", &standardModem);
+							ImGui::Columns(1);
+						}
+						ImGui::EndChild();
+
+						if (ImGui::BeginChild("##TestOtherOS", ImVec2(0.0f, 176.0f), true))
+						{
+							ImGui::Text("OTROS SO");
+							ImGui::Separator();
+							ImGui::Text("OS Disk Modifications");
+							const char* diskModes[] = { "Conservar", "Descartar", "Guardar" };
+							for (int i = 0; i < IM_ARRAYSIZE(diskModes); ++i)
+							{
+								if (ImGui::RadioButton(diskModes[i], osDiskModifications == i)) osDiskModifications = i;
+								if (i < 2) ImGui::SameLine();
+							}
+							ImGui::Text("Free Space on D: in OS");
+							const char* freeSpaceItems[] = { "Auto", "10 MB", "50 MB", "100 MB", "500 MB", "1 GB" };
+							ImGui::SetNextItemWidth(250.0f);
+							ImGui::Combo("##TestFreeSpaceD", &freeSpaceD, freeSpaceItems, IM_ARRAYSIZE(freeSpaceItems));
+							ImGui::Checkbox("Force Normal Core in OS", &forceNormalCoreInOS);
+						}
+						ImGui::EndChild();
+
+						if (ImGui::BeginChild("##TestStatistics", ImVec2(0.0f, 72.0f), true))
+						{
+							ImGui::Text("ESTADÍSTICAS");
+							ImGui::Separator();
+							ImGui::Checkbox("Show Performance Statistics", &showPerformanceStatistics);
+						}
+						ImGui::EndChild();
+					}
+					ImGui::EndChild();
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(16);
+				ImGui::PopStyleVar(3);
 			}
 
 			// CORE keeps its original options and live-setting path. Only SOFI Win3x
