@@ -10422,7 +10422,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWin3xAudioApplyGeometry = true;
 						}
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiAudioOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false))
+						if (ImGui::BeginChild("##SofiAudioOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false))
 						{
 					ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS EN EL EMULADOR"));
 					ImGui::Separator();
@@ -10688,7 +10688,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (closeRequested)
 							SofiVideoPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiVideoOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false,
+						if (ImGui::BeginChild("##SofiVideoOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false,
 							0))
 						{
 							ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
@@ -10868,7 +10868,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (closeRequested)
 							SofiOSDPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiOSDOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false))
+						if (ImGui::BeginChild("##SofiOSDOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false))
 						{
 							ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
 							ImGui::Separator();
@@ -11077,7 +11077,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (closeRequested)
 							SofiInputPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiInputOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false))
+						if (ImGui::BeginChild("##SofiInputOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false))
 						{
 							ImGui::TextDisabled(SofiText("ENTRADA  //  CONFIGURACIÓN DEL TECLADO, MOUSE Y CONTROLES", "INPUT  //  KEYBOARD, MOUSE AND CONTROLLER SETTINGS"));
 							ImGui::Separator();
@@ -11217,7 +11217,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiCorePanelOpen = false;
 
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##SofiCoreOptions", ImVec2(ws.x - 28.0f, ws.y - 104.0f), false))
+						if (ImGui::BeginChild("##SofiCoreOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false))
 						{
 					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
 					ImGui::Separator();
