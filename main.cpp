@@ -11245,16 +11245,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static bool forceNormalCoreInOS = false, showPerformanceStatistics = false;
 
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 fixedSize(610.0f, 738.0f);
+				const ImVec2 initialSize(610.0f, 738.0f);
 				if (!geometryInitialized)
 				{
-					restorePos = ImVec2((display.x - fixedSize.x) * 0.5f, (display.y - fixedSize.y) * 0.5f);
+					restorePos = ImVec2((display.x - initialSize.x) * 0.5f, (display.y - initialSize.y) * 0.5f);
 					geometryInitialized = true;
 				}
 				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
-				ImGui::SetNextWindowSize(fixedSize, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(initialSize, ImGuiCond_FirstUseEver);
 				const ImGuiWindowFlags testFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize;
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
@@ -11301,12 +11301,21 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
 					if (ImGui::BeginChild("##Win3xTestPanelBody", ImVec2(ws.x - 23.6f, ws.y - 52.0f), false))
 					{
-						ImGui::TextDisabled("PANEL INDEPENDIENTE  //  CONTROLES DE PRUEBA");
-						ImGui::Separator();
-						if (ImGui::BeginChild("##TestHardware", ImVec2(0.0f, 365.0f), true))
+						if (ImGui::BeginChild("##TestHardware", ImVec2(0.0f, 0.0f), false))
 						{
-							ImGui::Text("HARDWARE");
-							ImGui::Separator();
+							// Same integrated-title frame used by the Win3x Audio groups.
+						auto drawWin3xGroupFrame = [](const char* title)
+						{
+							ImDrawList* dl = ImGui::GetWindowDrawList();
+							const ImVec2 p = ImGui::GetWindowPos();
+							const ImVec2 q(p.x + ImGui::GetWindowWidth(), p.y + ImGui::GetWindowHeight());
+							const ImVec2 ts = ImGui::CalcTextSize(title);
+							dl->AddRect(p, q, IM_COL32(0, 0, 0, 255));
+							dl->AddRectFilled(ImVec2(p.x + 8.0f, p.y - 7.0f),
+								ImVec2(p.x + ts.x + 16.0f, p.y + 7.0f), IM_COL32(255, 255, 255, 255));
+							dl->AddText(ImVec2(p.x + 11.0f, p.y - 7.0f), IM_COL32(0, 0, 0, 255), title);
+						};
+						drawWin3xGroupFrame("Hardware");
 
 							// 1 and 2: paired across the top row.
 							ImGui::Columns(2, "##TestHardwareTopColumns", false);
@@ -11329,7 +11338,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::Combo("##TestMaximumEmulatedPerformance", &maximumEmulatedPerformance, maxEmulatedItems, IM_ARRAYSIZE(maxEmulatedItems));
 							ImGui::Columns(1);
 
-							// 3 and 4: left column, after a blank row.
+							// 3 and 4: stacked in the left column, with the right column empty.
 							ImGui::Spacing();
 							ImGui::Columns(2, "##TestHardwareMiddleColumns", false);
 							ImGui::Text("Performance Scale");
@@ -11341,12 +11350,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::NextColumn();
 							ImGui::Columns(1);
 
-							// 5: full-width Memory Size submenu with a black frame.
+							// 5: Memory Size, framed with the same Audio-style group heading.
 							ImGui::Spacing();
-							ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
-							if (ImGui::BeginChild("##TestMemorySubmenu", ImVec2(0.0f, 66.0f), true))
+							if (ImGui::BeginChild("##TestMemorySubmenu", ImVec2(0.0f, 66.0f), false))
 							{
-								ImGui::Text("Memory Size");
+								drawWin3xGroupFrame("Memory Size");
 								const int memoryValues[] = { 4, 8, 16, 32, 128, 256, 512 };
 								for (int i = 0; i < IM_ARRAYSIZE(memoryValues); ++i)
 								{
@@ -11356,9 +11364,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								}
 							}
 							ImGui::EndChild();
-							ImGui::PopStyleColor();
 
-							// 6 and 7: CPU Type at left, framed CPU Core submenu at right.
+							// 6 and 7: CPU Type at left, framed CPU Core group at right.
 							ImGui::Spacing();
 							ImGui::Columns(2, "##TestHardwareBottomColumns", false);
 							ImGui::Text("CPU Type");
@@ -11366,10 +11373,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::SetNextItemWidth(-1.0f);
 							ImGui::Combo("##TestCpuType", &cpuType, cpuTypeItems, IM_ARRAYSIZE(cpuTypeItems));
 							ImGui::NextColumn();
-							ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
-							if (ImGui::BeginChild("##TestCpuCoreSubmenu", ImVec2(0.0f, 76.0f), true))
+							if (ImGui::BeginChild("##TestCpuCoreSubmenu", ImVec2(0.0f, 76.0f), false))
 							{
-								ImGui::Text("CPU Core");
+								drawWin3xGroupFrame("CPU Core");
 								const char* cpuCoreNames[] = { "Auto", "Dinámico", "Normal", "Simple" };
 								for (int i = 0; i < IM_ARRAYSIZE(cpuCoreNames); ++i)
 								{
@@ -11379,7 +11385,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								}
 							}
 							ImGui::EndChild();
-							ImGui::PopStyleColor();
 							ImGui::Columns(1);
 
 							// 8: centered Modem Type below the CPU row.
@@ -11390,9 +11395,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::Checkbox(modemLabel, &standardModem);
 						}
 						ImGui::EndChild();
-					}
-					ImGui::EndChild();
-				}
+
 				ImGui::End();
 				ImGui::PopStyleColor(16);
 				ImGui::PopStyleVar(3);
