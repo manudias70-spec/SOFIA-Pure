@@ -10438,13 +10438,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 audioDragMin(wp.x + 32.0f, wp.y + 5.0f);
 						const ImVec2 audioDragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
 						if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
-							ImGui::IsMouseHoveringRect(audioDragMin, audioDragMax, true))
+							ImGui::IsMouseHoveringRect(audioDragMin, audioDragMax, false))
+						{
 							SofiWin3xAudioDragging = true;
+							ImGui::SetWindowFocus();
+						}
 						if (SofiWin3xAudioDragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
 						{
 							const ImVec2 dragDelta = ImGui::GetIO().MouseDelta;
-							SofiWin3xAudioRestorePos.x += dragDelta.x;
-							SofiWin3xAudioRestorePos.y += dragDelta.y;
+							const ImVec2 movedPos(wp.x + dragDelta.x, wp.y + dragDelta.y);
+							ImGui::SetWindowPos(movedPos, ImGuiCond_Always);
+							SofiWin3xAudioRestorePos = movedPos;
 						}
 						else
 							SofiWin3xAudioDragging = false;
