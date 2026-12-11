@@ -10710,6 +10710,23 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorScreenPos(ImVec2(wp.x+x,wp.y+y)); ImGui::SetNextItemWidth(width);
 						ImGui::InputInt(id,value,step,fast);
 					};
+					auto checkboxXAt=[&](const char* id,const char* label,bool* value,float x,float y)
+					{
+						const ImVec2 textSize=ImGui::CalcTextSize(label);
+						ImGui::SetCursorScreenPos(ImVec2(wp.x+x,wp.y+y));
+						if (ImGui::InvisibleButton(id,ImVec2(textSize.x+25.0f,20.0f))) *value=!*value;
+						const ImVec2 p=ImGui::GetItemRectMin();
+						const ImVec2 boxMin(p.x,p.y+3.0f), boxMax(p.x+14.0f,p.y+17.0f);
+						dl->AddRectFilled(boxMin,boxMax,IM_COL32(255,255,255,255));
+						dl->AddRect(boxMin,boxMax,IM_COL32(64,64,64,255));
+						dl->AddLine(ImVec2(boxMin.x+1,boxMin.y+1),ImVec2(boxMax.x-1,boxMin.y+1),IM_COL32(128,128,128,255));
+						if (*value)
+						{
+							dl->AddLine(ImVec2(boxMin.x+3,boxMin.y+3),ImVec2(boxMax.x-3,boxMax.y-3),IM_COL32(0,0,0,255),1.5f);
+							dl->AddLine(ImVec2(boxMin.x+3,boxMax.y-3),ImVec2(boxMax.x-3,boxMin.y+3),IM_COL32(0,0,0,255),1.5f);
+						}
+						dl->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),label);
+					};
 					groupFrame("General",margin,generalY,contentW,generalH);
 					groupFrame("Sound Blaster",leftX,lowerY,colW,sbH);
 					groupFrame("MIDI",leftX,midiY,colW,midiH);
@@ -10719,9 +10736,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					intAt("##AudioLatencyDemo",&latencyDemo,margin+14,generalY+44,105,5,10);
 					latencyDemo=ImClamp(latencyDemo,10,100);
 					const float generalChecksX=margin+colW*0.54f;
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+generalChecksX,wp.y+generalY+47)); ImGui::Checkbox("Intercambiar canales estéreo",&stereoDemo);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+generalChecksX,wp.y+generalY+78)); ImGui::Checkbox("Gravis Ultrasound",&gusDemo);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+generalChecksX,wp.y+generalY+109)); ImGui::Checkbox("Tandy Sound",&tandyDemo);
+					checkboxXAt("##StereoX","Intercambiar canales estéreo",&stereoDemo,generalChecksX,generalY+47);
+					checkboxXAt("##GusX","Gravis Ultrasound",&gusDemo,generalChecksX,generalY+78);
+					checkboxXAt("##TandyX","Tandy Sound",&tandyDemo,generalChecksX,generalY+109);
 
 					static const char* sbTypes[]={"SoundBlaster 16","SoundBlaster AWE32 / EMU8000","SoundBlaster Pro 2","SoundBlaster Pro","SoundBlaster 2.0","SoundBlaster 1.0","GameBlaster","None"};
 					static const char* fmModes[]={"Auto","CMS","OPL-2","Dual OPL-2","OPL-3","OPL-3 Gold","Disabled"};
@@ -10735,7 +10752,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX+82,wp.y+lowerY+108)); ImGui::PushTextWrapPos(wp.x+leftX+colW-12); ImGui::Text("%s",sbConfigs[sbConfigDemo-1]); ImGui::PopTextWrapPos();
 					labelAt("Modo AdLib / FM",innerX,lowerY+154);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX,wp.y+lowerY+177)); ImGui::SetNextItemWidth(innerW); ImGui::Combo("##FMModeDemo",&fmModeDemo,fmModes,IM_ARRAYSIZE(fmModes));
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX,wp.y+lowerY+216)); ImGui::Checkbox("High quality Nuked OPL3",&nukedDemo);
+					checkboxXAt("##NukedX","High quality Nuked OPL3",&nukedDemo,innerX,lowerY+216);
 
 					labelAt("Salida MIDI",innerX,midiY+20);
 					static const char* midiPlaceholder[]={"Salida MIDI seleccionada"};
