@@ -7307,11 +7307,9 @@ static struct sDOSBoxPure : public ZL_Application
 					SofiWin3xSplashStartTime = ImGui::GetTime();
 				if (splashTexture)
 				{
-					const float fitScale = (std::min)(w / 903.0f, h / 1080.0f);
-					const ImVec2 splashSize(903.0f * fitScale, 1080.0f * fitScale);
-					const ImVec2 splashPos((w - splashSize.x) * 0.5f, (h - splashSize.y) * 0.5f);
-					splashDraw->AddImage((ImTextureID)(intptr_t)splashTexture, splashPos,
-						ImVec2(splashPos.x + splashSize.x, splashPos.y + splashSize.y));
+					// The embedded PNG already contains the complete 16:9 black canvas.
+					// Fill the entire viewport so the framed Win3x panel keeps its intended proportions.
+					splashDraw->AddImage((ImTextureID)(intptr_t)splashTexture, ImVec2(0.0f, 0.0f), ImVec2(w, h));
 				}
 			}
 			else
