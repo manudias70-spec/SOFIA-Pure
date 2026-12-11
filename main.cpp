@@ -10645,8 +10645,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// this panel does not call audio callbacks, change emulator options, or save settings.
 			if (SofiSkinSelection == 3 && SofiWin3xSoundTestOpen)
 			{
-				static bool geometryReady = false, maximized = false;
-				static ImVec2 restorePos(0.0f, 0.0f), restoreSize(760.0f, 760.0f);
+				static bool geometryReady = false;
+				static ImVec2 restorePos(0.0f, 0.0f);
+				const ImVec2 fixedSize(760.0f, 900.0f);
 				static int latencyDemo = 25, sbConfigDemo = 1, sbTypeDemo = 0, fmModeDemo = 0;
 				static int midiOutputDemo = 0;
 				static int volumeDemo[6] = { 100, 100, 100, 100, 100, 100 };
@@ -10654,15 +10655,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				if (!geometryReady)
 				{
-					restorePos = ImVec2((display.x - restoreSize.x) * 0.5f, (display.y - restoreSize.y) * 0.5f);
+					restorePos = ImVec2((display.x - fixedSize.x) * 0.5f, (display.y - fixedSize.y) * 0.5f);
 					geometryReady = true;
 				}
-				ImGui::SetNextWindowPos(maximized ? ImVec2(4.0f,4.0f) : restorePos, ImGuiCond_Always);
-				ImGui::SetNextWindowSize(maximized ? ImVec2(display.x-8.0f,display.y-8.0f) : restoreSize, ImGuiCond_Always);
-				ImGui::SetNextWindowSizeConstraints(ImVec2(560.0f, 620.0f), ImVec2(FLT_MAX, FLT_MAX));
+				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(fixedSize, ImGuiCond_Always);
 				ImGuiWindowFlags testFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
-				if (maximized) testFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize;
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
@@ -10678,11 +10677,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				if (ImGui::Begin("##Win3xSoundTestPanel",NULL,testFlags))
 				{
 					const ImVec2 wp=ImGui::GetWindowPos(), ws=ImGui::GetWindowSize();
-					if (!maximized) { restorePos=wp; restoreSize=ws; }
 					bool minimize=false, maximize=false, close=false;
-					SofiWin3xDrawWindowChrome("AUDIO PRUEBA","Win3xSoundTest",maximized,minimize,maximize,close,true,true);
+					SofiWin3xDrawWindowChrome("AUDIO PRUEBA","Win3xSoundTest",false,minimize,maximize,close,true,false);
 					if (minimize || close) SofiWin3xSoundTestOpen=false;
-					if (maximize) maximized=!maximized;
 					ImGui::SetCursorScreenPos(ImVec2(wp.x+20.0f,wp.y+48.0f));
 					ImGui::TextDisabled("VISTA PREVIA  |  NUEVA DISTRIBUCIÓN DE AUDIO");
 					ImDrawList* dl=ImGui::GetWindowDrawList();
