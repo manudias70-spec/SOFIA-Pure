@@ -11806,7 +11806,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ZL_String activeIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
 					const char* activeStyle = activeIconStyle.c_str();
 					if (!activeStyle[0]) activeStyle = "classic";
-					const bool classicIcons = !strcmp(activeStyle, "classic");
 					const char* activeSizeKey = !strcmp(activeStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(activeStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
 					ZL_String savedIconSize = ZL_Application::SettingsGet(activeSizeKey);
 					if (savedIconSize.c_str()[0] != '\0') SofiWin3xIconDisplaySize = (float)atof(savedIconSize.c_str());
