@@ -10520,8 +10520,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						static const char* sbConfigValues[]={"A220 I7 D1 H5","A220 I5 D1 H5","A240 I7 D1 H5","A240 I7 D3 H7","A240 I2 D3 H7","A240 I5 D3 H5","A240 I5 D1 H5","A240 I10 D3 H7","A280 I10 D0 H6","A280 I5 D1 H5"};
 						static const char* fmItems[]={"Auto (based on SoundBlaster type)","CMS","OPL-2","Dual OPL-2","OPL-3","OPL-3 Gold","Disabled"};
 						static const char* fmValues[]={"auto","cms","opl2","dualopl2","opl3","opl3gold","none"};
-						static const char* providerItems[]={"Default","High quality Nuked OPL3"};
-						static const char* providerValues[]={"default","nuked"};
 						label("Tipo de Sound Blaster",ix,lowerY+20);
 						comboAt("sbtype","dosbox_pure_sblaster_type",sbTypeItems,sbTypeValues,IM_ARRAYSIZE(sbTypeItems),"sb16",ix,lowerY+42,iw);
 						label("Configuración (1-10)",ix,lowerY+91);
@@ -10535,8 +10533,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SameLine(); ImGui::TextWrapped("%s",sbConfigItems[configIndex-1]);
 						label("Modo AdLib / FM",ix,lowerY+158);
 						comboAt("fm","dosbox_pure_sblaster_adlib_mode",fmItems,fmValues,IM_ARRAYSIZE(fmItems),"auto",ix,lowerY+180,iw);
-						label("Provider",ix,lowerY+221);
-						comboAt("provider","dosbox_pure_sblaster_adlib_emu",providerItems,providerValues,IM_ARRAYSIZE(providerItems),"default",ix,lowerY+242,iw);
+						check("##NukedOPL3","High quality Nuked OPL3","dosbox_pure_sblaster_adlib_emu","default","nuked",ix,lowerY+224);
 						mtxCoreOptions.Lock(); const char* activeType=GetSetting("dosbox_pure_sblaster_type","sb16"); bool awe=activeType&&!strcmp(activeType,"awe32"); mtxCoreOptions.Unlock();
 						if(awe){ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+lowerY+258));ImGui::TextDisabled("Requiere awe32.raw junto a DOSBoxPure.exe.");}
 
