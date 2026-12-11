@@ -11311,7 +11311,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::Text("Emulated Performance");
 							if (maximumPerformance) ImGui::BeginDisabled();
 							const char* emulatedItems[] = { "Low", "Medium", "High", "Max" };
-							ImGui::SetNextItemWidth(-1.0f);
+							ImGui::SetNextItemWidth(ImMax(80.0f, ImGui::GetContentRegionAvail().x - 92.0f));
 							ImGui::Combo("##TestEmulatedPerformance", &emulatedPerformance, emulatedItems, IM_ARRAYSIZE(emulatedItems));
 							if (maximumPerformance) ImGui::EndDisabled();
 							ImGui::SameLine();
@@ -11338,7 +11338,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							{
 								if (ImGui::RadioButton((std::to_string(memoryValues[i]) + " MB").c_str(), memorySize == i))
 									memorySize = i;
-								if (i == 3) ImGui::SameLine();
+								if (i == 2 || i == 5) ImGui::NewLine(); else ImGui::SameLine();
 							}
 							ImGui::Spacing();
 							ImGui::Text("CPU Type");
