@@ -10494,9 +10494,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						frame("Volumen",rightX,lowerY,colW,lowerH);
 
 						label("Latencia de audio (ms)",margin+14,generalY+22);
-						static const char* latencyItems[]={"10 ms","15 ms","20 ms","25 ms","30 ms","35 ms","40 ms","45 ms","50 ms","55 ms","60 ms","65 ms","70 ms","75 ms","80 ms","85 ms","90 ms","95 ms","100 ms"};
-						static const char* latencyValues[]={"10","15","20","25","30","35","40","45","50","55","60","65","70","75","80","85","90","95","100"};
-						comboAt("latency","interface_audiolatency",latencyItems,latencyValues,IM_ARRAYSIZE(latencyItems),"25",margin+14,generalY+46,150);
+						int latency=25;
+						mtxCoreOptions.Lock();
+						const char* latencySetting=GetSetting("interface_audiolatency","25");
+						if(latencySetting) latency=atoi(latencySetting);
+						mtxCoreOptions.Unlock();
+						latency=ImClamp(((latency+2)/5)*5,10,100);
+						ImGui::SetCursorScreenPos(ImVec2(wp.x+margin+14,wp.y+generalY+46));
+						ImGui::SetNextItemWidth(150.0f);
+						if(ImGui::InputInt("##AudioLatencyMs",&latency,5,10))
+						{
+							latency=ImClamp(((latency+2)/5)*5,10,100);
+							SofiVideoSetSetting("interface_audiolatency",std::to_string(latency).c_str());
+						}
 						check("##StereoSwap","Intercambiar canales estéreo","dosbox_pure_swapstereo","false","true",margin+colW*0.55f,generalY+48);
 						check("##GUS","Gravis Ultrasound","dosbox_pure_gus","false","true",margin+colW*0.55f,generalY+80);
 						check("##Tandy","Tandy Sound","dosbox_pure_tandysound","auto","on",margin+colW*0.55f,generalY+112);
