@@ -10507,11 +10507,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							latency=ImClamp(((latency+2)/5)*5,10,100);
 							SofiVideoSetSetting("interface_audiolatency",std::to_string(latency).c_str());
 						}
-						check("##StereoSwap","Intercambiar canales estéreo","dosbox_pure_swapstereo","false","true",margin+colW*0.55f,generalY+48);
-						check("##GUS","Gravis Ultrasound","dosbox_pure_gus","false","true",margin+colW*0.55f,generalY+80);
-						check("##Tandy","Tandy Sound","dosbox_pure_tandysound","auto","on",margin+colW*0.55f,generalY+112);
+						const float generalRightColumnX=rightX+14.0f;
+						check("##StereoSwap","Intercambiar canales estéreo","dosbox_pure_swapstereo","false","true",generalRightColumnX,generalY+42);
+						check("##GUS","Gravis Ultrasound","dosbox_pure_gus","false","true",generalRightColumnX,generalY+78);
+						check("##Tandy","Tandy Sound","dosbox_pure_tandysound","auto","on",generalRightColumnX,generalY+114);
 						ImGui::SetCursorScreenPos(ImVec2(wp.x+margin+14,wp.y+generalY+151));
-						ImGui::TextDisabled("Gravis Ultrasound requiere reiniciar el emulador. Puerto 0x240, IRQ 5, DMA 3.");
+						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize()*0.82f,ImGui::GetCursorScreenPos(),IM_COL32(96,96,96,255),"Gravis Ultrasound requiere reiniciar el emulador. Puerto 0x240, IRQ 5, DMA 3.");
 
 						const float ix=leftX+14, iw=colW-28;
 						static const char* sbTypeItems[]={"SoundBlaster 16 (default)","SoundBlaster AWE32 / EMU8000","SoundBlaster Pro 2","SoundBlaster Pro","SoundBlaster 2.0","SoundBlaster 1.0","GameBlaster","none"};
