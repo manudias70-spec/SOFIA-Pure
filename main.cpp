@@ -11360,31 +11360,41 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						ImGui::EndChild();
 
-						if (ImGui::BeginChild("##TestOtherOS", ImVec2(0.0f, 176.0f), true))
+						const float lowerGroupHeight = 190.0f;
+						const float lowerGroupWidth = (ImGui::GetContentRegionAvail().x - 8.0f) * 0.5f;
+						if (ImGui::BeginChild("##TestLowerGroups", ImVec2(0.0f, lowerGroupHeight), false))
 						{
-							ImGui::Text("OTROS SO");
-							ImGui::Separator();
-							ImGui::Text("OS Disk Modifications");
-							const char* diskModes[] = { "Conservar", "Descartar", "Guardar" };
-							for (int i = 0; i < IM_ARRAYSIZE(diskModes); ++i)
+							if (ImGui::BeginChild("##TestOtherOS", ImVec2(lowerGroupWidth, lowerGroupHeight), true))
 							{
-								if (ImGui::RadioButton(diskModes[i], osDiskModifications == i)) osDiskModifications = i;
-								if (i < 2) { ImGui::SameLine(); ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10.0f); }
+								ImGui::Text("OTROS SO");
+								ImGui::Separator();
+								ImGui::Spacing();
+								ImGui::Text("OS Disk Modifications");
+								const char* diskModes[] = { "Conservar", "Descartar", "Guardar" };
+								for (int i = 0; i < IM_ARRAYSIZE(diskModes); ++i)
+								{
+									if (ImGui::RadioButton(diskModes[i], osDiskModifications == i)) osDiskModifications = i;
+									if (i < 2) { ImGui::SameLine(); ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 6.0f); }
+								}
+								ImGui::Spacing();
+								ImGui::Text("Free Space on D: in OS");
+								const char* freeSpaceItems[] = { "Auto", "10 MB", "50 MB", "100 MB", "500 MB", "1 GB" };
+								ImGui::SetNextItemWidth(-1.0f);
+								ImGui::Combo("##TestFreeSpaceD", &freeSpaceD, freeSpaceItems, IM_ARRAYSIZE(freeSpaceItems));
+								ImGui::Spacing();
+								ImGui::Checkbox("Force Normal Core in OS", &forceNormalCoreInOS);
 							}
-							ImGui::Text("Free Space on D: in OS");
-							const char* freeSpaceItems[] = { "Auto", "10 MB", "50 MB", "100 MB", "500 MB", "1 GB" };
-							ImGui::SetNextItemWidth(250.0f);
-							ImGui::Combo("##TestFreeSpaceD", &freeSpaceD, freeSpaceItems, IM_ARRAYSIZE(freeSpaceItems));
-							ImGui::Spacing();
-							ImGui::Checkbox("Force Normal Core in OS", &forceNormalCoreInOS);
-						}
-						ImGui::EndChild();
+							ImGui::EndChild();
 
-						if (ImGui::BeginChild("##TestStatistics", ImVec2(0.0f, 72.0f), true))
-						{
-							ImGui::Text("ESTADÍSTICAS");
-							ImGui::Separator();
-							ImGui::Checkbox("Show Performance Statistics", &showPerformanceStatistics);
+							ImGui::SameLine(0.0f, 8.0f);
+							if (ImGui::BeginChild("##TestStatistics", ImVec2(0.0f, lowerGroupHeight), true))
+							{
+								ImGui::Text("ESTADÍSTICAS");
+								ImGui::Separator();
+								ImGui::Spacing();
+								ImGui::Checkbox("Show Performance Statistics", &showPerformanceStatistics);
+							}
+							ImGui::EndChild();
 						}
 						ImGui::EndChild();
 					}
