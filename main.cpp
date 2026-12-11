@@ -11338,7 +11338,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							{
 								if (ImGui::RadioButton((std::to_string(memoryValues[i]) + " MB").c_str(), memorySize == i))
 									memorySize = i;
-								if (i == 2 || i == 5) ImGui::NewLine(); else ImGui::SameLine();
+								if ((i % 2) == 0 && i != IM_ARRAYSIZE(memoryValues) - 1) ImGui::SameLine();
+								else ImGui::NewLine();
 							}
 							ImGui::Spacing();
 							ImGui::Text("CPU Type");
@@ -11350,7 +11351,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							for (int i = 0; i < IM_ARRAYSIZE(cpuCoreNames); ++i)
 							{
 								if (ImGui::RadioButton(cpuCoreNames[i], cpuCore == i)) cpuCore = i;
-								if (i < 3) ImGui::SameLine();
+								if ((i % 2) == 0) ImGui::SameLine();
+								else ImGui::NewLine();
 							}
 							ImGui::Spacing();
 							ImGui::Checkbox("Módem estándar", &standardModem);
@@ -11367,12 +11369,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							for (int i = 0; i < IM_ARRAYSIZE(diskModes); ++i)
 							{
 								if (ImGui::RadioButton(diskModes[i], osDiskModifications == i)) osDiskModifications = i;
-								if (i < 2) ImGui::SameLine();
+								if (i < 2) { ImGui::SameLine(); ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 10.0f); }
 							}
 							ImGui::Text("Free Space on D: in OS");
 							const char* freeSpaceItems[] = { "Auto", "10 MB", "50 MB", "100 MB", "500 MB", "1 GB" };
 							ImGui::SetNextItemWidth(250.0f);
 							ImGui::Combo("##TestFreeSpaceD", &freeSpaceD, freeSpaceItems, IM_ARRAYSIZE(freeSpaceItems));
+							ImGui::Spacing();
 							ImGui::Checkbox("Force Normal Core in OS", &forceNormalCoreInOS);
 						}
 						ImGui::EndChild();
