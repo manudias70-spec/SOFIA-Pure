@@ -1327,3 +1327,72 @@ Se incorporó persistencia propia del Solitario para recordar el modo de baraja 
 
 El fondo, las barajas y sus ZIP son recursos aprobados: no deben regenerarse, recomprimirse, redimensionarse, convertirse ni cambiarse de nombre o ubicación sin una decisión explícita del proyecto.
 
+## Hoja de ruta: rediseño de los paneles de MAIN en SOFI Win3x
+
+Esta hoja de ruta conserva las decisiones acordadas para rediseñar la presentación interna de los paneles de MAIN sin alterar su estructura ni poner en riesgo las funciones existentes.
+
+### Objetivo y límites
+
+- MAIN ya tiene la distribución, las dimensiones, la navegación, las categorías y los iconos aprobados. Todo eso se conserva.
+- No reorganizar secciones, mover paneles ni cambiar sus posiciones o iconos.
+- El trabajo se concentra en la presentación interna de las opciones y controles, que debe adoptar un lenguaje visual auténtico de Windows 3.x.
+- AUDIO será el primer panel piloto. Su aspecto actual no sirve como referencia visual para el nuevo diseño.
+- No tocar el core de DOSBox Pure ni ZillaLib. Mantener el trabajo dentro de la interfaz ImGui y de los puntos de integración necesarios.
+
+### Etapa 1: prototipo visual temporal SONIDO PRUEBA
+
+1. Incorporar en MAIN una sección temporal llamada **SONIDO PRUEBA**.
+2. Dibujarla dentro del entorno real de MAIN y con las dimensiones habituales del panel, para evaluar su aspecto en contexto.
+3. Utilizar controles ficticios y sin funcionalidad. El prototipo es exclusivamente visual.
+4. No modificar los controles reales de AUDIO, sus callbacks, la configuración, la persistencia ni el comportamiento del sonido.
+5. No cambiar la geometría general de MAIN, su navegación, sus categorías ni sus iconos.
+
+El prototipo debe permitir evaluar el lenguaje visual antes de decidir cómo distribuir las funciones reales de sonido.
+
+### Lenguaje visual Windows 3.x
+
+El diseño debe basarse en controles clásicos de Windows 3.1, no en controles modernos recoloreados:
+
+- **Group Box:** marco rectangular fino y negro, con una interrupción en el borde superior izquierdo para integrar el título del grupo.
+- **Combo box:** selector desplegable que muestra el valor elegido y su flecha.
+- **Numeric spin control:** campo numérico con flechas para incrementar y decrementar.
+- **Radio Button:** opciones mutuamente excluyentes identificadas por un círculo.
+- **Checkbox:** opción independiente identificada por una casilla.
+- Botones clásicos con relieve 3D, bordes y estados coherentes con Windows 3.x.
+- Tipografía, alineación, proporciones, márgenes y separación de controles acordes con la referencia visual acordada.
+
+Cada panel podrá tener una composición propia. No forzar todos los paneles a una plantilla rígida si sus funciones requieren distribuciones diferentes.
+
+### Etapa 2: aprobación del diseño
+
+Manu revisará el prototipo SONIDO PRUEBA en una build real. Se ajustarán los detalles visuales necesarios hasta aprobar el diseño. Todavía no se conectarán funciones reales ni se reemplazará AUDIO.
+
+### Etapa 3: nueva implementación de SONIDO, sin borrar la original
+
+Una vez aprobado el prototipo:
+
+1. Crear una nueva implementación de SONIDO basada en el diseño aprobado.
+2. Mantener intacto el panel AUDIO original durante todo el desarrollo.
+3. Incorporar las funciones reales de audio de forma controlada, según la distribución que Manu decida.
+4. Conectar cada control con sus callbacks y con los mecanismos de configuración existentes.
+5. Conservar el comportamiento, las opciones, la persistencia y las restricciones actuales del core.
+6. Probar cada control y verificar que los cambios se apliquen y se guarden correctamente. Las opciones que requieran reiniciar el core deben conservar esa indicación.
+7. Realizar las pruebas funcionales y auditivas que correspondan, incluida la selección de salida MIDI cuando se modifique.
+
+### Etapa 4: validación y sustitución
+
+La nueva implementación solo podrá reemplazar al panel AUDIO original cuando esté completamente integrada y validada. Hasta entonces, la versión original debe permanecer disponible como referencia y alternativa de recuperación. Si aparece un fallo, se podrá volver a la implementación anterior sin reconstruirla.
+
+La sección temporal SONIDO PRUEBA se retirará cuando ya haya cumplido su función de prototipo y el nuevo panel real esté listo.
+
+### Forma de trabajo
+
+- Avanzar en cambios pequeños y aislados.
+- Partir de la rama y del commit vigentes, sin crear ramas nuevas salvo indicación expresa.
+- No modificar elementos que estén fuera del alcance acordado.
+- Compilar y probar en builds reales; una compilación correcta no equivale por sí sola a una validación funcional.
+- Registrar en esta documentación los cambios relevantes y su estado real de validación.
+- Ante cualquier duda sobre el alcance, preservar lo que funciona y consultar antes de alterar la estructura aprobada.
+
+**Principio rector:** primero se aprueba la presentación con SONIDO PRUEBA; después se construye una nueva versión funcional sin borrar la original; finalmente, y solo tras validarla, esa nueva versión reemplaza a AUDIO.
+
