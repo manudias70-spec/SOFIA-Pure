@@ -10726,6 +10726,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						dl->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),label);
 					};
+					auto volumeSliderAt=[&](const char* id,int* value,float x,float y,float width)
+					{
+						const float h=20.0f, trackInset=6.0f, trackY=y+10.0f;
+						const float trackMin=x+trackInset, trackMax=x+width-trackInset;
+						ImGui::SetCursorScreenPos(ImVec2(wp.x+x,wp.y+y));
+						ImGui::InvisibleButton(id,ImVec2(width,h));
+						if (ImGui::IsItemActive() && ImGui::IsMouseDown(ImGuiMouseButton_Left))
+						{
+							const float t=ImClamp((ImGui::GetIO().MousePos.x-(wp.x+trackMin))/(trackMax-trackMin),0.0f,1.0f);
+							*value=(int)(5.0f+t*495.0f+0.5f);
+						}
+						*value=ImClamp(*value,5,500);
+						const float t=(*value-5)/495.0f;
+						const float markerX=trackMin+t*(trackMax-trackMin);
+						dl->AddLine(ImVec2(wp.x+trackMin,wp.y+trackY),ImVec2(wp.x+trackMax,wp.y+trackY),IM_COL32(64,64,64,255),2.0f);
+						dl->AddLine(ImVec2(wp.x+trackMin,wp.y+trackY-1),ImVec2(wp.x+trackMax,wp.y+trackY-1),IM_COL32(192,192,192,255),1.0f);
+						const ImVec2 markerMin(wp.x+markerX-5.0f,wp.y+trackY-5.0f), markerMax(wp.x+markerX+5.0f,wp.y+trackY+5.0f);
+						dl->AddRectFilled(markerMin,markerMax,IM_COL32(192,192,192,255));
+						dl->AddRect(markerMin,markerMax,IM_COL32(64,64,64,255));
+						dl->AddLine(ImVec2(markerMin.x+1,markerMin.y+1),ImVec2(markerMax.x-1,markerMin.y+1),IM_COL32(255,255,255,255));
+					};
 					groupFrame("General",margin,generalY,contentW,generalH);
 					groupFrame("Sound Blaster",leftX,lowerY,colW,sbH);
 					groupFrame("MIDI",leftX,midiY,colW,midiH);
@@ -10766,9 +10787,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const float y=lowerY+22.0f+(float)i*54.0f;
 						labelAt(volumeLabels[i],rightX+14.0f,y);
-						intAt(("##VolumeDemo"+std::to_string(i)).c_str(),&volumeDemo[i],rightX+14.0f,y+22,105,5,10);
-						ImGui::SetCursorScreenPos(ImVec2(wp.x+rightX+126.0f,wp.y+y+27)); ImGui::TextUnformatted("%");
-						volumeDemo[i]=ImClamp(volumeDemo[i],5,500);
+						ImGui::SetCursorScreenPos(ImVec2(wp.x+rightX+14.0f,wp.y+y+24.0f));
+						ImGui::Text("%d%%",volumeDemo[i]);
+						volumeSliderAt(("##VolumeSlider"+std::to_string(i)).c_str(),&volumeDemo[i],rightX+68.0f,y+20.0f,colW-88.0f);
 					}
 					ImGui::SetCursorScreenPos(ImVec2(wp.x+ws.x-112,wp.y+ws.y-48));
 					if (ImGui::Button("Aceptar",ImVec2(82.0f,24.0f))) SofiWin3xSoundTestOpen=false;
