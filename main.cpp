@@ -411,7 +411,6 @@ static bool SofiWin3xGamesVideoActive = false;
 static bool SofiWin3xIconsVideoActive = false;
 static bool SofiWin3xIconsPanelOpen = false;
 static bool SofiWin3xBackgroundsPanelOpen = false;
-static bool SofiWin3xSoundTestOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin);
 
@@ -9334,8 +9333,7 @@ else if (SofiSkinSelection != 3)
 												SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
 												break;
 											case 10: SofiWin3xSoundSelectorOpen = true; break;
-											case 11: SofiWin3xSoundTestOpen = true; break;
-										}
+																					}
 										if (minimizeOnUse) minimized = true;
 									}
 									ImGui::PopID();
@@ -10503,13 +10501,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+lowerY+42)); ImGui::SetNextItemWidth(iw);
 						SofiWin3xAudioCombo("Tipo","dosbox_pure_sblaster_type",sbTypeItems,sbTypeValues,IM_ARRAYSIZE(sbTypeItems),"sb16");
 						label("Configuración (1-10)",ix,lowerY+91);
-						int configIndex=0;
+						int configIndex=1;
 						mtxCoreOptions.Lock(); const char* config=GetSetting("dosbox_pure_sblaster_conf","A220 I7 D1 H5");
-						for(int i=0;i<IM_ARRAYSIZE(sbConfigValues);++i) if(config&&!strcmp(config,sbConfigValues[i])) configIndex=i;
+						for(int i=0;i<IM_ARRAYSIZE(sbConfigValues);++i) if(config&&!strcmp(config,sbConfigValues[i])) configIndex=i+1;
 						mtxCoreOptions.Unlock();
 						ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+lowerY+113)); ImGui::SetNextItemWidth(76);
-						if(ImGui::InputInt("##SBConfigIndex",&configIndex,1,1)){configIndex=ImClamp(configIndex,0,9);SofiVideoSetSetting("dosbox_pure_sblaster_conf",sbConfigValues[configIndex]);}
-						ImGui::SameLine(); ImGui::TextWrapped("%s",sbConfigItems[configIndex]);
+						if(ImGui::InputInt("##SBConfigIndex",&configIndex,1,1)){configIndex=ImClamp(configIndex,1,10);SofiVideoSetSetting("dosbox_pure_sblaster_conf",sbConfigValues[configIndex-1]);}
+						configIndex=ImClamp(configIndex,1,10);
+						ImGui::SameLine(); ImGui::TextWrapped("%s",sbConfigItems[configIndex-1]);
 						label("Modo AdLib / FM",ix,lowerY+158);
 						ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+lowerY+180)); ImGui::SetNextItemWidth(iw);
 						SofiWin3xAudioCombo("FM","dosbox_pure_sblaster_adlib_mode",fmItems,fmValues,IM_ARRAYSIZE(fmItems),"auto");
@@ -10651,164 +10650,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				SofiWin3xVideoVideoActive = false;
 			}
 
-
-			// TEMPORARY visual-only AUDIO layout preview. All values are local demo state;
-			// this panel does not call audio callbacks, change emulator options, or save settings.
-			if (SofiSkinSelection == 3 && SofiWin3xSoundTestOpen)
-			{
-				static bool geometryReady = false;
-				static ImVec2 restorePos(0.0f, 0.0f);
-				// Estimated from the direct Windows desktop capture, scaled to 1920x1080:
-				// AUDIO PRUEBA outer window is approximately 610x738 px.
-				const ImVec2 fixedSize(610.0f, 738.0f);
-				static int latencyDemo = 25, sbConfigDemo = 1, sbTypeDemo = 0, fmModeDemo = 0;
-				static int midiOutputDemo = 0;
-				static int volumeDemo[6] = { 100, 100, 100, 100, 100, 100 };
-				static bool stereoDemo = false, gusDemo = false, tandyDemo = false, nukedDemo = false;
-				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				if (!geometryReady)
-				{
-					restorePos = ImVec2((display.x - fixedSize.x) * 0.5f, (display.y - fixedSize.y) * 0.5f);
-					geometryReady = true;
-				}
-				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
-				ImGui::SetNextWindowSize(fixedSize, ImGuiCond_Always);
-				ImGuiWindowFlags testFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize;
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
-				ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
-				ImGui::PushStyleColor(ImGuiCol_ChildBg,IM_COL32(255,255,255,255));
-				ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
-				ImGui::PushStyleColor(ImGuiCol_Button,IM_COL32(192,192,192,255));
-				ImGui::PushStyleColor(ImGuiCol_ButtonHovered,IM_COL32(224,224,224,255));
-				ImGui::PushStyleColor(ImGuiCol_ButtonActive,IM_COL32(160,160,160,255));
-				ImGui::PushStyleColor(ImGuiCol_FrameBg,IM_COL32(255,255,255,255));
-				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,IM_COL32(224,224,224,255));
-				ImGui::PushStyleColor(ImGuiCol_FrameBgActive,IM_COL32(192,192,192,255));
-				if (ImGui::Begin("##Win3xSoundTestPanel",NULL,testFlags))
-				{
-					const ImVec2 wp=ImGui::GetWindowPos(), ws=ImGui::GetWindowSize();
-					bool minimize=false, maximize=false, close=false;
-					SofiWin3xDrawWindowChrome("AUDIO PRUEBA","Win3xSoundTest",false,minimize,maximize,close,true,false);
-					if (minimize || close) SofiWin3xSoundTestOpen=false;
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+20.0f,wp.y+48.0f));
-					ImGui::TextDisabled("VISTA PREVIA  |  NUEVA DISTRIBUCIÓN DE AUDIO");
-					ImDrawList* dl=ImGui::GetWindowDrawList();
-					const float margin=20.0f, gap=20.0f;
-					const float contentW=ws.x-margin*2.0f;
-					const float colW=(contentW-gap)*0.5f;
-					const float leftX=margin, rightX=margin+colW+gap;
-					const float generalY=88.0f, generalH=190.0f;
-					const float lowerY=298.0f;
-					const float lowerH=ImMax(300.0f,ws.y-lowerY-80.0f);
-					const float sbH=ImMax(250.0f,lowerH-150.0f);
-					const float midiY=lowerY+sbH+20.0f;
-					const float midiH=ImMax(112.0f,lowerH-sbH-20.0f);
-					auto groupFrame=[&](const char* title,float x,float y,float w,float h)
-					{
-						const ImVec2 p(wp.x+x,wp.y+y), z(p.x+w,p.y+h);
-						const ImVec2 ts=ImGui::CalcTextSize(title);
-						dl->AddRect(p,z,IM_COL32(0,0,0,255),0.0f,0,1.0f);
-						dl->AddRectFilled(ImVec2(p.x+8,p.y-6),ImVec2(p.x+14+ts.x,p.y+6),IM_COL32(255,255,255,255));
-						dl->AddText(ImVec2(p.x+11,p.y-7),IM_COL32(0,0,0,255),title);
-					};
-					auto labelAt=[&](const char* text,float x,float y){ImGui::SetCursorScreenPos(ImVec2(wp.x+x,wp.y+y));ImGui::TextUnformatted(text);};
-					auto intAt=[&](const char* id,int* value,float x,float y,float width,int step=1,int fast=5)
-					{
-						ImGui::SetCursorScreenPos(ImVec2(wp.x+x,wp.y+y)); ImGui::SetNextItemWidth(width);
-						ImGui::InputInt(id,value,step,fast);
-					};
-					auto checkboxXAt=[&](const char* id,const char* label,bool* value,float x,float y)
-					{
-						const ImVec2 textSize=ImGui::CalcTextSize(label);
-						ImGui::SetCursorScreenPos(ImVec2(wp.x+x,wp.y+y));
-						if (ImGui::InvisibleButton(id,ImVec2(textSize.x+25.0f,20.0f))) *value=!*value;
-						const ImVec2 p=ImGui::GetItemRectMin();
-						const ImVec2 boxMin(p.x,p.y+3.0f), boxMax(p.x+14.0f,p.y+17.0f);
-						dl->AddRectFilled(boxMin,boxMax,IM_COL32(255,255,255,255));
-						dl->AddRect(boxMin,boxMax,IM_COL32(64,64,64,255));
-						dl->AddLine(ImVec2(boxMin.x+1,boxMin.y+1),ImVec2(boxMax.x-1,boxMin.y+1),IM_COL32(128,128,128,255));
-						if (*value)
-						{
-							dl->AddLine(ImVec2(boxMin.x+3,boxMin.y+3),ImVec2(boxMax.x-3,boxMax.y-3),IM_COL32(0,0,0,255),1.5f);
-							dl->AddLine(ImVec2(boxMin.x+3,boxMax.y-3),ImVec2(boxMax.x-3,boxMin.y+3),IM_COL32(0,0,0,255),1.5f);
-						}
-						dl->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),label);
-					};
-					auto volumeSliderAt=[&](const char* id,int* value,float x,float y,float width)
-					{
-						const float h=20.0f, trackInset=6.0f, trackY=y+10.0f;
-						const float trackMin=x+trackInset, trackMax=x+width-trackInset;
-						ImGui::SetCursorScreenPos(ImVec2(wp.x+x,wp.y+y));
-						ImGui::InvisibleButton(id,ImVec2(width,h));
-						if (ImGui::IsItemActive() && ImGui::IsMouseDown(ImGuiMouseButton_Left))
-						{
-							const float t=ImClamp((ImGui::GetIO().MousePos.x-(wp.x+trackMin))/(trackMax-trackMin),0.0f,1.0f);
-							*value=(int)(5.0f+t*495.0f+0.5f);
-						}
-						*value=ImClamp(*value,5,500);
-						const float t=(*value-5)/495.0f;
-						const float markerX=trackMin+t*(trackMax-trackMin);
-						dl->AddLine(ImVec2(wp.x+trackMin,wp.y+trackY),ImVec2(wp.x+trackMax,wp.y+trackY),IM_COL32(64,64,64,255),2.0f);
-						dl->AddLine(ImVec2(wp.x+trackMin,wp.y+trackY-1),ImVec2(wp.x+trackMax,wp.y+trackY-1),IM_COL32(192,192,192,255),1.0f);
-						const ImVec2 markerMin(wp.x+markerX-5.0f,wp.y+trackY-5.0f), markerMax(wp.x+markerX+5.0f,wp.y+trackY+5.0f);
-						dl->AddRectFilled(markerMin,markerMax,IM_COL32(192,192,192,255));
-						dl->AddRect(markerMin,markerMax,IM_COL32(64,64,64,255));
-						dl->AddLine(ImVec2(markerMin.x+1,markerMin.y+1),ImVec2(markerMax.x-1,markerMin.y+1),IM_COL32(255,255,255,255));
-					};
-					groupFrame("General",margin,generalY,contentW,generalH);
-					groupFrame("Sound Blaster",leftX,lowerY,colW,sbH);
-					groupFrame("MIDI",leftX,midiY,colW,midiH);
-					groupFrame("Volumen",rightX,lowerY,colW,lowerH);
-
-					labelAt("Latencia de audio (ms)",margin+14,generalY+20);
-					intAt("##AudioLatencyDemo",&latencyDemo,margin+14,generalY+44,105,5,10);
-					latencyDemo=ImClamp(latencyDemo,10,100);
-					const float generalChecksX=margin+colW*0.54f;
-					checkboxXAt("##StereoX","Intercambiar canales estéreo",&stereoDemo,generalChecksX,generalY+47);
-					checkboxXAt("##GusX","Gravis Ultrasound",&gusDemo,generalChecksX,generalY+78);
-					checkboxXAt("##TandyX","Tandy Sound",&tandyDemo,generalChecksX,generalY+109);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+margin+14.0f,wp.y+generalY+148.0f));
-					ImGui::PushTextWrapPos(wp.x+margin+contentW-14.0f);
-					ImGui::TextDisabled("Gravis Ultrasound requiere reiniciar el emulador. Puerto 0x240, IRQ 5, DMA 3.");
-					ImGui::PopTextWrapPos();
-
-					static const char* sbTypes[]={"SoundBlaster 16","SoundBlaster AWE32 / EMU8000","SoundBlaster Pro 2","SoundBlaster Pro","SoundBlaster 2.0","SoundBlaster 1.0","GameBlaster","None"};
-					static const char* fmModes[]={"Auto","CMS","OPL-2","Dual OPL-2","OPL-3","OPL-3 Gold","Disabled"};
-					static const char* sbConfigs[]={"Port 0x220, IRQ 7, DMA 1/5","Port 0x220, IRQ 5, DMA 1/5","Port 0x240, IRQ 7, DMA 1/5","Port 0x240, IRQ 7, DMA 3/7","Port 0x240, IRQ 2, DMA 3/7","Port 0x240, IRQ 5, DMA 3/5","Port 0x240, IRQ 5, DMA 1/5","Port 0x240, IRQ 10, DMA 3/7","Port 0x280, IRQ 10, DMA 0/6","Port 0x280, IRQ 5, DMA 1/5"};
-					const float innerX=leftX+14.0f, innerW=colW-28.0f;
-					labelAt("Tipo de Sound Blaster",innerX,lowerY+20);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX,wp.y+lowerY+43)); ImGui::SetNextItemWidth(innerW); ImGui::Combo("##SBTypeDemo",&sbTypeDemo,sbTypes,IM_ARRAYSIZE(sbTypes));
-					labelAt("Configuración (1-10)",innerX,lowerY+82);
-					intAt("##SBConfigDemo",&sbConfigDemo,innerX,lowerY+105,70);
-					if (sbConfigDemo<1) sbConfigDemo=1; if (sbConfigDemo>10) sbConfigDemo=10;
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX+82,wp.y+lowerY+108)); ImGui::PushTextWrapPos(wp.x+leftX+colW-12); ImGui::Text("%s",sbConfigs[sbConfigDemo-1]); ImGui::PopTextWrapPos();
-					labelAt("Modo AdLib / FM",innerX,lowerY+154);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX,wp.y+lowerY+177)); ImGui::SetNextItemWidth(innerW); ImGui::Combo("##FMModeDemo",&fmModeDemo,fmModes,IM_ARRAYSIZE(fmModes));
-					checkboxXAt("##NukedX","High quality Nuked OPL3",&nukedDemo,innerX,lowerY+216);
-
-					labelAt("Salida MIDI",innerX,midiY+20);
-					static const char* midiPlaceholder[]={"Salida MIDI seleccionada"};
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX,wp.y+midiY+43)); ImGui::SetNextItemWidth(innerW); ImGui::Combo("##MidiOutputDemo",&midiOutputDemo,midiPlaceholder,IM_ARRAYSIZE(midiPlaceholder));
-
-					static const char* volumeLabels[]={"Sound Blaster","MIDI Synthesizer","AdLib","PC-Speaker","CD-ROM Audio","Other Devices"};
-					for (int i=0;i<6;++i)
-					{
-						const float y=lowerY+22.0f+(float)i*54.0f;
-						labelAt(volumeLabels[i],rightX+14.0f,y);
-						ImGui::SetCursorScreenPos(ImVec2(wp.x+rightX+14.0f,wp.y+y+24.0f));
-						ImGui::Text("%d%%",volumeDemo[i]);
-						volumeSliderAt(("##VolumeSlider"+std::to_string(i)).c_str(),&volumeDemo[i],rightX+68.0f,y+20.0f,colW-88.0f);
-					}
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+ws.x-112,wp.y+ws.y-48));
-					if (ImGui::Button("Aceptar",ImVec2(82.0f,24.0f))) SofiWin3xSoundTestOpen=false;
-				}
-				ImGui::End();
-				ImGui::PopStyleColor(9);
-				ImGui::PopStyleVar(3);
-			}
 
 			// VIDEO controls read the active DOSBox Pure settings and write changes back
 			// through the same settings path used by the Libretro environment callbacks.
