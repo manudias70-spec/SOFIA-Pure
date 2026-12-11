@@ -10647,9 +10647,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				static bool geometryReady = false;
 				static ImVec2 restorePos(0.0f, 0.0f);
-				// Measured from the direct Windows desktop capture (1920x1080):
-				// AUDIO PRUEBA outer window is approximately 526x635 px.
-				const ImVec2 fixedSize(526.0f, 635.0f);
+				// Estimated from the direct Windows desktop capture, scaled to 1920x1080:
+				// AUDIO PRUEBA outer window is approximately 610x738 px.
+				const ImVec2 fixedSize(610.0f, 738.0f);
 				static int latencyDemo = 25, sbConfigDemo = 1, sbTypeDemo = 0, fmModeDemo = 0;
 				static int midiOutputDemo = 0;
 				static int volumeDemo[6] = { 100, 100, 100, 100, 100, 100 };
