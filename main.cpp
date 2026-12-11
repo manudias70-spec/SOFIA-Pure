@@ -9548,8 +9548,12 @@ else if (SofiSkinSelection != 3)
 								ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128,128,128,255));
 								ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
 								ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96,96,96,255));
-								ImGui::SetCursorScreenPos(ImVec2(wp.x, wp.y + 60.0f));
-								const bool gamesContentVisible = ImGui::BeginChild("##Win3xGamesContent", ImVec2(ws.x, ws.y - 60.0f), false);
+								// Keep the scroll viewport inside the existing 3D window frame.
+								const float gamesFrameInset = 7.2f;
+								ImGui::SetCursorScreenPos(ImVec2(wp.x + gamesFrameInset, wp.y + 60.0f));
+								const bool gamesContentVisible = ImGui::BeginChild("##Win3xGamesContent",
+									ImVec2(ws.x - gamesFrameInset * 2.0f, ws.y - 60.0f - gamesFrameInset), false);
+								gamesDraw = ImGui::GetWindowDrawList();
 								const ImVec2 gamesViewportPos = ImGui::GetWindowPos();
 								const ImVec2 gamesViewportSize = ImGui::GetWindowSize();
 								const float gapX = 12.0f;
