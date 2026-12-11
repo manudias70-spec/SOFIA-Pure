@@ -11395,6 +11395,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::Checkbox(modemLabel, &standardModem);
 						}
 						ImGui::EndChild();
+					}
+					ImGui::EndChild();
+				}
 
 				ImGui::End();
 				ImGui::PopStyleColor(16);
