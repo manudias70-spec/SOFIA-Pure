@@ -21,6 +21,24 @@ with target.open("w", encoding="ascii", newline="\n") as out:
 
 print(f"Embedded {len(data)} bytes from {source.name} into {target.name}")
 
+
+win3x_source = root / "SOFI_Win3x_Splash_Panel.png"
+win3x_target = root / "sofi_win3x_splash.h"
+win3x_data = win3x_source.read_bytes()
+if not win3x_data.startswith(b"\x89PNG\r\n\x1a\n"):
+    raise SystemExit("SOFI_Win3x_Splash_Panel.png is not a valid PNG file")
+
+with win3x_target.open("w", encoding="ascii", newline="\n") as out:
+    out.write("// Generated from SOFI_Win3x_Splash_Panel.png by tools/embed_splash.py. Do not edit.\n")
+    out.write("#ifndef SOFI_WIN3X_SPLASH_H\n#define SOFI_WIN3X_SPLASH_H\n")
+    out.write("static const unsigned char sofi_win3x_splash_png[] = {\n")
+    for offset in range(0, len(win3x_data), 16):
+        chunk = win3x_data[offset:offset + 16]
+        out.write("    " + ", ".join("0x%02X" % byte for byte in chunk) + ",\n")
+    out.write("};\n#endif // SOFI_WIN3X_SPLASH_H\n")
+
+print(f"Embedded {len(win3x_data)} bytes from {win3x_source.name} into {win3x_target.name}")
+
 skin_source = root / "neon_blue.jpg"
 skin_target = root / "neon_blue.h"
 skin_data = skin_source.read_bytes()

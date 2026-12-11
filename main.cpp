@@ -51,6 +51,7 @@
 #include "vfs_implementation.h"
 #include "xbrz_shader.h"
 #include "sofia_splash.h"
+#include "sofi_win3x_splash.h"
 #include "neon_blue.h"
 #include "sofia_game_profile.h"
 #include "imgui.h"
@@ -117,6 +118,16 @@ static int SofiPendingSkinSelection = -1;
 static std::string SofiWin3xIniPath;
 static ImFont* SofiNavigationFont = NULL;
 static bool SofiWin3xFontAtlasRebuildPending = false;
+static bool SofiWin3xSplashActive = false;
+static bool SofiWin3xSplashConfirmPending = false;
+static double SofiWin3xSplashStartTime = -1.0;
+
+static void SofiBeginWin3xSplash()
+{
+	SofiWin3xSplashActive = true;
+	SofiWin3xSplashConfirmPending = true;
+	SofiWin3xSplashStartTime = -1.0;
+}
 
 // Win3x typography is owned by its private ImGui context and font atlas.
 // The legacy skins never read or write this state.
@@ -2627,7 +2638,11 @@ static void SofiApplyPendingSkinSelection()
 	SofiSaveBackgroundForSkin(SofiSkinSelection);
 	SofiSkinSelection = nextSkin;
 	SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
-	if (SofiSkinSelection == 3) SofiWin3xLoadSession();
+	if (SofiSkinSelection == 3)
+	{
+		SofiWin3xLoadSession();
+		SofiBeginWin3xSplash();
+	}
 	SofiLoadBackgroundForSkin(SofiSkinSelection);
 
 	const char* skinSetting = (SofiSkinSelection == 0) ? "neon_blue" :
@@ -5802,6 +5817,18 @@ static unsigned int SofiCreateBackgroundTexture(const std::vector<unsigned char>
 	return texture;
 }
 
+static unsigned int SofiLoadWin3xSplashTexture()
+{
+	static unsigned int texture = 0;
+	static bool attempted = false;
+	if (attempted) return texture;
+	attempted = true;
+	std::vector<unsigned char> bytes(sofi_win3x_splash_png,
+		sofi_win3x_splash_png + sizeof(sofi_win3x_splash_png));
+	texture = SofiCreateBackgroundTexture(bytes);
+	return texture;
+}
+
 static unsigned int SofiCreateIconTexture(const std::vector<unsigned char>& bytes)
 {
 	int width=0,height=0,channels=0;
@@ -7238,8 +7265,8 @@ static struct sDOSBoxPure : public ZL_Application
 		ZL_Audio::Init(AudioLatency * 44100 / 1000);
 		// Initialize Win3x system sounds only after the application audio subsystem is ready.
 		SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
-		// CONFIRM is reserved exclusively for the SOFI startup event.
-		if (SofiSkinSelection == 3) SofiPlaySystemSound("confirm");
+		// Play CONFIRM once the Win3x ImGui splash has completed.
+		if (SofiSkinSelection == 3) SofiBeginWin3xSplash();
 	}
 
 	virtual void AfterFrame()
@@ -7267,6 +7294,28 @@ static struct sDOSBoxPure : public ZL_Application
 			// Exactly one software cursor owner: SOFI outside Commander, Pure inside it.
 			io.MouseDrawCursor = SofiUIVisible && !SofiCommanderCaptured;
 
+			#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+			const bool drawWin3xStartupSplash = SofiWin3xSplashActive && SofiSkinSelection == 3;
+			if (drawWin3xStartupSplash)
+			{
+				ImDrawList* splashDraw = ImGui::GetBackgroundDrawList();
+				const float w = io.DisplaySize.x;
+				const float h = io.DisplaySize.y;
+				splashDraw->AddRectFilled(ImVec2(0.0f, 0.0f), ImVec2(w, h), IM_COL32(0, 0, 0, 255));
+				const unsigned int splashTexture = SofiLoadWin3xSplashTexture();
+				if (SofiWin3xSplashStartTime < 0.0)
+					SofiWin3xSplashStartTime = ImGui::GetTime();
+				if (splashTexture)
+				{
+					const float fitScale = (std::min)(w / 903.0f, h / 1080.0f);
+					const ImVec2 splashSize(903.0f * fitScale, 1080.0f * fitScale);
+					const ImVec2 splashPos((w - splashSize.x) * 0.5f, (h - splashSize.y) * 0.5f);
+					splashDraw->AddImage((ImTextureID)(intptr_t)splashTexture, splashPos,
+						ImVec2(splashPos.x + splashSize.x, splashPos.y + splashSize.y));
+				}
+			}
+			else
+			#endif
 			if (SofiUIVisible)
 			{
 			// SOFI Space background is independent from the selected UI skin.
@@ -12238,6 +12287,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			SofiDrawWin3xSystemVolumeControl();
 			SofiWin3xDrawMainChildWindowTransitions(SofiCorePanelOpen, SofiAudioPanelOpen, SofiVideoPanelOpen, SofiInputPanelOpen, SofiOSDPanelOpen, SofiCommanderOpen && !SofiCommanderMinimized, SofiWin3xFontsPanelOpen, SofiWin3xThemePanelOpen, SofiWin3xIconsPanelOpen, SofiWin3xSoundSelectorOpen, SofiWin3xBackgroundsPanelOpen);
 			if (win3xFrameFont) ImGui::PopFont();
+			#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+			if (drawWin3xStartupSplash && SofiWin3xSplashStartTime >= 0.0 &&
+				ImGui::GetTime() - SofiWin3xSplashStartTime >= 2.0)
+			{
+				SofiWin3xSplashActive = false;
+				SofiWin3xSplashStartTime = -1.0;
+				if (SofiWin3xSplashConfirmPending)
+				{
+					SofiWin3xSplashConfirmPending = false;
+					SofiPlaySystemSound("confirm");
+				}
+			}
+			#endif
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 			if (SofiSkinSelection == 3 && SofiWin3xFontAtlasRebuildPending)
