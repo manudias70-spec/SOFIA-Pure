@@ -10640,6 +10640,94 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				SofiWin3xVideoVideoActive = false;
 			}
 
+
+			// TEMPORARY visual-only Win3x panel prototype. Demo state is local and
+			// never reaches audio callbacks, emulator options, or saved settings.
+			if (SofiSkinSelection == 3 && SofiWin3xSoundTestOpen)
+			{
+				static bool geometryReady = false, maximized = false;
+				static ImVec2 restorePos(0.0f, 0.0f), restoreSize(560.0f, 500.0f);
+				static int outputChoice = 0, latencyDemo = 25, deviceChoice = 0, modeChoice = 0;
+				static bool enableDemo = true, stereoDemo = false;
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				if (!geometryReady)
+				{
+					restorePos = ImVec2((display.x - restoreSize.x) * 0.5f, (display.y - restoreSize.y) * 0.5f);
+					geometryReady = true;
+				}
+				ImGui::SetNextWindowPos(maximized ? ImVec2(4.0f,4.0f) : restorePos, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(maximized ? ImVec2(display.x-8.0f,display.y-8.0f) : restoreSize, ImGuiCond_Always);
+				ImGuiWindowFlags testFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+				if (maximized) testFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_ChildBg,IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_Button,IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered,IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive,IM_COL32(160,160,160,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg,IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive,IM_COL32(192,192,192,255));
+				if (ImGui::Begin("##Win3xSoundTestPanel",NULL,testFlags))
+				{
+					const ImVec2 wp=ImGui::GetWindowPos(), ws=ImGui::GetWindowSize();
+					if (!maximized) { restorePos=wp; restoreSize=ws; }
+					bool minimize=false, maximize=false, close=false;
+					SofiWin3xDrawWindowChrome("SONIDO PRUEBA","Win3xSoundTest",maximized,minimize,maximize,close,true,true);
+					if (minimize || close) SofiWin3xSoundTestOpen=false;
+					if (maximize) maximized=!maximized;
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+20.0f,wp.y+48.0f));
+					ImGui::TextDisabled("PROTOTIPO VISUAL  |  CONTROLES DE DEMOSTRACIÓN");
+					ImDrawList* dl=ImGui::GetWindowDrawList();
+					auto groupFrame=[&](const char* title,float x,float y,float w,float h)
+					{
+						const ImVec2 p(wp.x+x,wp.y+y), z(p.x+w,p.y+h);
+						const ImVec2 ts=ImGui::CalcTextSize(title);
+						dl->AddRect(p,z,IM_COL32(0,0,0,255),0.0f,0,1.0f);
+						dl->AddRectFilled(ImVec2(p.x+8,p.y-6),ImVec2(p.x+14+ts.x,p.y+6),IM_COL32(255,255,255,255));
+						dl->AddText(ImVec2(p.x+11,p.y-7),IM_COL32(0,0,0,255),title);
+					};
+					groupFrame("Dispositivo",20,92,245,126);
+					groupFrame("Calidad de sonido",285,92,245,126);
+					groupFrame("Opciones",20,250,510,112);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+36,wp.y+112));
+					ImGui::Text("Salida de audio:");
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+36,wp.y+135));
+					ImGui::SetNextItemWidth(205.0f);
+					const char* outputs[]={"Sound Blaster","General MIDI","AdLib"};
+					ImGui::Combo("##DemoOutput",&outputChoice,outputs,IM_ARRAYSIZE(outputs));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+36,wp.y+174));
+					ImGui::Text("Dispositivo:");
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+36,wp.y+195));
+					ImGui::RadioButton("SB16",&deviceChoice,0); ImGui::SameLine();
+					ImGui::RadioButton("AWE32",&deviceChoice,1);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+301,wp.y+112));
+					ImGui::Text("Latencia (ms):");
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+301,wp.y+136));
+					ImGui::SetNextItemWidth(125.0f);
+					ImGui::InputInt("##DemoLatency",&latencyDemo,1,5);
+					latencyDemo=ImClamp(latencyDemo,5,200);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+301,wp.y+176));
+					ImGui::Text("Modo FM:");
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+301,wp.y+197));
+					ImGui::RadioButton("Auto",&modeChoice,0); ImGui::SameLine();
+					ImGui::RadioButton("OPL3",&modeChoice,1);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+38,wp.y+274));
+					ImGui::Checkbox("Activar dispositivo de demostración",&enableDemo);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+38,wp.y+310));
+					ImGui::Checkbox("Intercambiar canales estéreo",&stereoDemo);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+ws.x-112,wp.y+ws.y-48));
+					if (ImGui::Button("Aceptar",ImVec2(82.0f,24.0f))) SofiWin3xSoundTestOpen=false;
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(9);
+				ImGui::PopStyleVar(3);
+			}
+
 			// VIDEO controls read the active DOSBox Pure settings and write changes back
 			// through the same settings path used by the Libretro environment callbacks.
 			if (SofiVideoPanelOpen)
