@@ -411,6 +411,7 @@ static bool SofiWin3xGamesVideoActive = false;
 static bool SofiWin3xIconsVideoActive = false;
 static bool SofiWin3xIconsPanelOpen = false;
 static bool SofiWin3xBackgroundsPanelOpen = false;
+static bool SofiWin3xSoundTestOpen = false;
 static int SofiWin3xSelectedCustomIcon = 0;
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin);
 
@@ -1262,7 +1263,7 @@ static bool SofiWin3xDrawBeveledButton(const char* id, const char* label, const 
 
 static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& p)
 {
-	const unsigned int customTexture = SofiWin3xLoadCustomIconTexture(icon);
+	const unsigned int customTexture = (icon == 11 ? 0 : SofiWin3xLoadCustomIconTexture(icon));
 	if (customTexture)
 	{
 		d->AddImage((ImTextureID)(intptr_t)customTexture, p, ImVec2(p.x+SofiWin3xIconDisplaySize,p.y+SofiWin3xIconDisplaySize));
@@ -1310,6 +1311,11 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 			d->AddLine(ImVec2(p.x+19,p.y+10),ImVec2(p.x+24,p.y+16),navy,2.0f);
 			d->AddLine(ImVec2(p.x+24,p.y+16),ImVec2(p.x+29,p.y+8),blue,2.0f);
 			d->AddLine(ImVec2(p.x+14,p.y+23),ImVec2(p.x+29,p.y+23),cyan,2.0f);
+			break;
+		case 11: // TEMPORARY SONIDO PRUEBA shortcut.
+			r(3,3,28,25,shadow); r(1,1,28,25,silver); edge(1,1,28,25); bevel(2,2,26,23);
+			r(4,4,22,5,navy); r(6,6,6,1,white); r(4,12,22,12,white); edge(4,12,22,12);
+			r(7,15,4,3,blue); r(14,15,4,3,cyan); r(21,15,2,3,red);
 			break;
 		case 2: // VIDEO: classic CRT monitor with a bright phosphor screen.
 			r(4,4,27,21,shadow); r(2,2,27,21,silver); edge(2,2,27,21); bevel(3,3,25,19);
@@ -9245,10 +9251,10 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								const char* mainIconNames[11] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos"};
+								const char* mainIconNames[12] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","SONIDO\nPRUEBA"};
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
-								const int mainIconDisplayOrder[11] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10};
+								const int mainIconDisplayOrder[12] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 11};
 								ZL_String desktopIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
 								const char* desktopStyle = desktopIconStyle.c_str();
 								if (!desktopStyle[0]) desktopStyle = "classic";
@@ -9264,7 +9270,7 @@ else if (SofiSkinSelection != 3)
 								const float availableWidth = ws.x - 44.0f;
 								int columns = (int)((availableWidth + gapX) / (cellWidth + gapX));
 								if (columns < 1) columns = 1;
-								for (int slot = 0; slot < 11; ++slot)
+								for (int slot = 0; slot < 12; ++slot)
 								{
 									const int icon = mainIconDisplayOrder[slot];
 									const int column = slot % columns;
@@ -9328,6 +9334,7 @@ else if (SofiSkinSelection != 3)
 												SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
 												break;
 											case 10: SofiWin3xSoundSelectorOpen = true; break;
+											case 11: SofiWin3xSoundTestOpen = true; break;
 										}
 										if (minimizeOnUse) minimized = true;
 									}
