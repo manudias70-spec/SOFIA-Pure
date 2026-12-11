@@ -11817,7 +11817,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 350.0f));
 					ImGui::SetNextItemWidth(300.0f);
 					int iconSize = (int)(SofiWin3xIconDisplaySize + 0.5f);
-					if (ImGui::SliderInt("##Win3xIconSize", &iconSize, 36, 96, "%d px", ImGuiSliderFlags_AlwaysClamp) && !classicIcons)
+					if (ImGui::SliderInt("##Win3xIconSize", &iconSize, 36, 96, "%d px", ImGuiSliderFlags_AlwaysClamp))
 					{
 						SofiWin3xIconDisplaySize = (float)iconSize;
 						char iconSizeValue[16];
