@@ -9152,11 +9152,7 @@ else if (SofiSkinSelection != 3)
 						ImGui::SetNextWindowSizeConstraints(groupIconTransition ? iconSize : ImVec2(360.0f,240.0f),
 							ImVec2(FLT_MAX,FLT_MAX));
 						ImGuiWindowFlags groupFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-							ImGuiWindowFlags_NoSavedSettings;
-						// The Games group gets an automatic vertical scrollbar only when its
-						// manually laid-out cover grid exceeds the available window height.
-						// Main and Help retain their original no-scrollbar behavior.
-						if (group != 1) groupFlags |= ImGuiWindowFlags_NoScrollbar;
+							ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
 						if (SofiWin3xGroupMaximized[group] || groupGeometryAnimationFrame)
 							groupFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
@@ -9544,11 +9540,23 @@ else if (SofiSkinSelection != 3)
 								if (coverWidth < 44.0f || coverWidth > 110.0f) coverWidth = 44.0f;
 								const float coverHeight = coverWidth * (57.0f / 44.0f);
 								const float cellWidth = ImMax(76.0f, coverWidth + 32.0f);
+								// Match the classic Win3x Audio panel: white child viewport,
+								// 20 px gray scrollbar, shown only when content overflows.
+								ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f);
+								ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
+								ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192,192,192,255));
+								ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128,128,128,255));
+								ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
+								ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96,96,96,255));
+								ImGui::SetCursorScreenPos(ImVec2(wp.x, wp.y + 60.0f));
+								const bool gamesContentVisible = ImGui::BeginChild("##Win3xGamesContent", ImVec2(ws.x, ws.y - 60.0f), false);
+								const ImVec2 gamesViewportPos = ImGui::GetWindowPos();
+								const ImVec2 gamesViewportSize = ImGui::GetWindowSize();
 								const float gapX = 12.0f;
 								const float gapY = 8.0f;
-								const float startX = wp.x + 22.0f;
-								const float startY = wp.y + 84.0f;
-								const float availableWidth = ws.x - 44.0f;
+								const float startX = gamesViewportPos.x + 22.0f;
+								const float startY = gamesViewportPos.y + 24.0f;
+								const float availableWidth = gamesViewportSize.x - 44.0f;
 								int columns = (int)((availableWidth + gapX) / (cellWidth + gapX));
 								if (columns < 1) columns = 1;
 								ImFont* gameNameFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_ICON);
@@ -9636,15 +9644,18 @@ else if (SofiSkinSelection != 3)
 									ImGui::PopID();
 								}
 								const ImVec2 gamesMousePos = ImGui::GetIO().MousePos;
-								const ImVec2 gamesContentMin(wp.x, wp.y + 60.0f);
-								const ImVec2 gamesContentMax(wp.x + ws.x, wp.y + ws.y);
-								if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !gamesEntryClicked &&
+								const ImVec2 gamesContentMin = gamesViewportPos;
+								const ImVec2 gamesContentMax(gamesViewportPos.x + gamesViewportSize.x, gamesViewportPos.y + gamesViewportSize.y);
+								if (gamesContentVisible && ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !gamesEntryClicked &&
 									gamesMousePos.x >= gamesContentMin.x && gamesMousePos.y >= gamesContentMin.y &&
 									gamesMousePos.x < gamesContentMax.x && gamesMousePos.y < gamesContentMax.y)
 								{
 									SofiLauncherSelectedProfileId.clear();
 									SofiLauncherCardSelected = false;
 								}
+								ImGui::EndChild();
+								ImGui::PopStyleColor(5);
+								ImGui::PopStyleVar();
 							}
 							else if (group == 2)
 							{
