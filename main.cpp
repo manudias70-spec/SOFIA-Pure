@@ -7296,22 +7296,8 @@ static struct sDOSBoxPure : public ZL_Application
 
 			#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 			const bool drawWin3xStartupSplash = SofiWin3xSplashActive && SofiSkinSelection == 3;
-			if (drawWin3xStartupSplash)
-			{
-				ImDrawList* splashDraw = ImGui::GetBackgroundDrawList();
-				const float w = io.DisplaySize.x;
-				const float h = io.DisplaySize.y;
-				splashDraw->AddRectFilled(ImVec2(0.0f, 0.0f), ImVec2(w, h), IM_COL32(0, 0, 0, 255));
-				const unsigned int splashTexture = SofiLoadWin3xSplashTexture();
-				if (SofiWin3xSplashStartTime < 0.0)
-					SofiWin3xSplashStartTime = ImGui::GetTime();
-				if (splashTexture)
-				{
-					// The embedded PNG already contains the complete 16:9 black canvas.
-					// Fill the entire viewport so the framed Win3x panel keeps its intended proportions.
-					splashDraw->AddImage((ImTextureID)(intptr_t)splashTexture, ImVec2(0.0f, 0.0f), ImVec2(w, h));
-				}
-			}
+			if (drawWin3xStartupSplash && SofiWin3xSplashStartTime < 0.0)
+				SofiWin3xSplashStartTime = ImGui::GetTime();
 			else
 			#endif
 			if (SofiUIVisible)
@@ -12284,6 +12270,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				SofiWin3xChibiVideo.Stop();
 			SofiDrawWin3xSystemVolumeControl();
 			SofiWin3xDrawMainChildWindowTransitions(SofiCorePanelOpen, SofiAudioPanelOpen, SofiVideoPanelOpen, SofiInputPanelOpen, SofiOSDPanelOpen, SofiCommanderOpen && !SofiCommanderMinimized, SofiWin3xFontsPanelOpen, SofiWin3xThemePanelOpen, SofiWin3xIconsPanelOpen, SofiWin3xSoundSelectorOpen, SofiWin3xBackgroundsPanelOpen);
+			#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+			if (drawWin3xStartupSplash)
+			{
+				// Paint last on the foreground layer so every Win3x window, including video panels, stays behind the splash.
+				ImDrawList* splashDraw = ImGui::GetForegroundDrawList();
+				const ImVec2 viewport(0.0f, 0.0f);
+				const ImVec2 viewportEnd(io.DisplaySize.x, io.DisplaySize.y);
+				splashDraw->AddRectFilled(viewport, viewportEnd, IM_COL32(0, 0, 0, 255));
+				const unsigned int splashTexture = SofiLoadWin3xSplashTexture();
+				if (splashTexture)
+					splashDraw->AddImage((ImTextureID)(intptr_t)splashTexture, viewport, viewportEnd);
+			}
+			#endif
 			if (win3xFrameFont) ImGui::PopFont();
 			#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 			if (drawWin3xStartupSplash && SofiWin3xSplashStartTime >= 0.0 &&
