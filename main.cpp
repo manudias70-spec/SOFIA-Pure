@@ -11307,9 +11307,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							ImGui::Text("HARDWARE");
 							ImGui::Separator();
-							ImGui::Columns(2, "##TestHardwareColumns", false);
 
-							// 1. Emulated Performance | 2. Maximum Emulated Performance
+							// 1 and 2: paired across the top row.
+							ImGui::Columns(2, "##TestHardwareTopColumns", false);
 							ImGui::Text("Emulated Performance");
 							if (maximumPerformance) ImGui::BeginDisabled();
 							const char* emulatedItems[] = { "Low", "Medium", "High", "Max" };
@@ -11322,57 +11322,72 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								if (maximumPerformance) { emulatedPerformanceBeforeMax = emulatedPerformance; emulatedPerformance = 3; }
 								else emulatedPerformance = emulatedPerformanceBeforeMax;
 							}
-
 							ImGui::NextColumn();
 							ImGui::Text("Maximum Emulated Performance");
 							const char* maxEmulatedItems[] = { "Auto", "50%", "75%", "100%", "200%" };
 							ImGui::SetNextItemWidth(-1.0f);
 							ImGui::Combo("##TestMaximumEmulatedPerformance", &maximumEmulatedPerformance, maxEmulatedItems, IM_ARRAYSIZE(maxEmulatedItems));
+							ImGui::Columns(1);
 
-							// 3. Performance Scale | 4. Limit CPU Usage, stacked in the left column.
-							ImGui::NextColumn();
+							// 3 and 4: left column, after a blank row.
 							ImGui::Spacing();
+							ImGui::Columns(2, "##TestHardwareMiddleColumns", false);
 							ImGui::Text("Performance Scale");
 							ImGui::SetNextItemWidth(-1.0f);
 							ImGui::InputInt("##TestPerformanceScale", &performanceScale, 1, 10);
 							ImGui::Text("Limit CPU Usage");
 							ImGui::SetNextItemWidth(-1.0f);
 							ImGui::InputInt("##TestLimitCpuUsage", &limitCpuUsage, 1, 10);
-
-							// 5. Memory Size spans both columns.
+							ImGui::NextColumn();
 							ImGui::Columns(1);
-							ImGui::Spacing();
-							ImGui::Text("Memory Size");
-							const int memoryValues[] = { 4, 8, 16, 32, 128, 256, 512 };
-							for (int i = 0; i < IM_ARRAYSIZE(memoryValues); ++i)
-							{
-								if (ImGui::RadioButton((std::to_string(memoryValues[i]) + " MB").c_str(), memorySize == i))
-									memorySize = i;
-								if (i < IM_ARRAYSIZE(memoryValues) - 1) ImGui::SameLine();
-							}
 
-							// 6. CPU Type | 7. CPU Core, side by side.
+							// 5: full-width Memory Size submenu with a black frame.
+							ImGui::Spacing();
+							ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
+							if (ImGui::BeginChild("##TestMemorySubmenu", ImVec2(0.0f, 66.0f), true))
+							{
+								ImGui::Text("Memory Size");
+								const int memoryValues[] = { 4, 8, 16, 32, 128, 256, 512 };
+								for (int i = 0; i < IM_ARRAYSIZE(memoryValues); ++i)
+								{
+									if (ImGui::RadioButton((std::to_string(memoryValues[i]) + " MB").c_str(), memorySize == i))
+										memorySize = i;
+									if (i < IM_ARRAYSIZE(memoryValues) - 1) ImGui::SameLine();
+								}
+							}
+							ImGui::EndChild();
+							ImGui::PopStyleColor();
+
+							// 6 and 7: CPU Type at left, framed CPU Core submenu at right.
 							ImGui::Spacing();
 							ImGui::Columns(2, "##TestHardwareBottomColumns", false);
 							ImGui::Text("CPU Type");
 							const char* cpuTypeItems[] = { "Auto", "386", "486", "Pentium" };
 							ImGui::SetNextItemWidth(-1.0f);
 							ImGui::Combo("##TestCpuType", &cpuType, cpuTypeItems, IM_ARRAYSIZE(cpuTypeItems));
-
 							ImGui::NextColumn();
-							ImGui::Text("CPU Core");
-							const char* cpuCoreNames[] = { "Auto", "Dinámico", "Normal", "Simple" };
-							for (int i = 0; i < IM_ARRAYSIZE(cpuCoreNames); ++i)
+							ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
+							if (ImGui::BeginChild("##TestCpuCoreSubmenu", ImVec2(0.0f, 76.0f), true))
 							{
-								if (ImGui::RadioButton(cpuCoreNames[i], cpuCore == i)) cpuCore = i;
-								if ((i % 2) == 0) ImGui::SameLine();
-								else ImGui::NewLine();
+								ImGui::Text("CPU Core");
+								const char* cpuCoreNames[] = { "Auto", "Dinámico", "Normal", "Simple" };
+								for (int i = 0; i < IM_ARRAYSIZE(cpuCoreNames); ++i)
+								{
+									if (ImGui::RadioButton(cpuCoreNames[i], cpuCore == i)) cpuCore = i;
+									if ((i % 2) == 0) ImGui::SameLine();
+									else ImGui::NewLine();
+								}
 							}
-
-							// 8. Modem Type, below CPU Core in the right column.
-							ImGui::Spacing();
-							ImGui::Checkbox("Módem estándar", &standardModem);
+							ImGui::EndChild();
+							ImGui::PopStyleColor();
 							ImGui::Columns(1);
+
+							// 8: centered Modem Type below the CPU row.
+							ImGui::Spacing();
+							const char* modemLabel = "Módem estándar";
+							const float modemWidth = ImGui::CalcTextSize(modemLabel).x + ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x;
+							ImGui::SetCursorPosX((ImGui::GetWindowWidth() - modemWidth) * 0.5f);
+							ImGui::Checkbox(modemLabel, &standardModem);
 						}
 						ImGui::EndChild();
 					}
