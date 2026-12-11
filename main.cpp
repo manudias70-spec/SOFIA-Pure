@@ -10646,7 +10646,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (SofiSkinSelection == 3 && SofiWin3xSoundTestOpen)
 			{
 				static bool geometryReady = false, maximized = false;
-				static ImVec2 restorePos(0.0f, 0.0f), restoreSize(560.0f, 680.0f);
+				static ImVec2 restorePos(0.0f, 0.0f), restoreSize(760.0f, 760.0f);
 				static int latencyDemo = 25, sbConfigDemo = 0, sbTypeDemo = 0, fmModeDemo = 0;
 				static int midiOutputDemo = 0;
 				static int volumeDemo[6] = { 100, 100, 100, 100, 100, 100 };
@@ -10659,6 +10659,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				}
 				ImGui::SetNextWindowPos(maximized ? ImVec2(4.0f,4.0f) : restorePos, ImGuiCond_Always);
 				ImGui::SetNextWindowSize(maximized ? ImVec2(display.x-8.0f,display.y-8.0f) : restoreSize, ImGuiCond_Always);
+				ImGui::SetNextWindowSizeConstraints(ImVec2(560.0f, 620.0f), ImVec2(FLT_MAX, FLT_MAX));
 				ImGuiWindowFlags testFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
 					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
 				if (maximized) testFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
@@ -10685,6 +10686,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x+20.0f,wp.y+48.0f));
 					ImGui::TextDisabled("VISTA PREVIA  |  NUEVA DISTRIBUCIÓN DE AUDIO");
 					ImDrawList* dl=ImGui::GetWindowDrawList();
+					const float margin=20.0f, gap=20.0f;
+					const float contentW=ws.x-margin*2.0f;
+					const float colW=(contentW-gap)*0.5f;
+					const float leftX=margin, rightX=margin+colW+gap;
+					const float generalY=88.0f, generalH=166.0f;
+					const float lowerY=274.0f;
+					const float lowerH=ImMax(300.0f,ws.y-lowerY-80.0f);
+					const float sbH=ImMax(250.0f,lowerH-150.0f);
+					const float midiY=lowerY+sbH+20.0f;
+					const float midiH=ImMax(112.0f,lowerH-sbH-20.0f);
 					auto groupFrame=[&](const char* title,float x,float y,float w,float h)
 					{
 						const ImVec2 p(wp.x+x,wp.y+y), z(p.x+w,p.y+h);
@@ -10697,45 +10708,46 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					auto intAt=[&](const char* id,int* value,float x,float y,float width,int step=1,int fast=5)
 					{
 						ImGui::SetCursorScreenPos(ImVec2(wp.x+x,wp.y+y)); ImGui::SetNextItemWidth(width);
-						ImGui::InputInt(id,value,step,fast); 
+						ImGui::InputInt(id,value,step,fast);
 					};
-					groupFrame("General",20,88,245,166);
-					groupFrame("Sound Blaster",20,274,245,326);
-					groupFrame("MIDI",285,88,255,112);
-					groupFrame("Volumen",285,222,255,378);
+					groupFrame("General",margin,generalY,contentW,generalH);
+					groupFrame("Sound Blaster",leftX,lowerY,colW,sbH);
+					groupFrame("MIDI",leftX,midiY,colW,midiH);
+					groupFrame("Volumen",rightX,lowerY,colW,lowerH);
 
-					labelAt("Latencia de audio (ms)",34,108);
-					intAt("##AudioLatencyDemo",&latencyDemo,34,130,105,5,10);
+					labelAt("Latencia de audio (ms)",margin+14,generalY+20);
+					intAt("##AudioLatencyDemo",&latencyDemo,margin+14,generalY+44,105,5,10);
 					latencyDemo=ImClamp(latencyDemo,10,100);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+34,wp.y+166)); ImGui::Checkbox("Intercambiar canales estéreo",&stereoDemo);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+34,wp.y+192)); ImGui::Checkbox("Gravis Ultrasound",&gusDemo);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+34,wp.y+218)); ImGui::Checkbox("Tandy Sound",&tandyDemo);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+margin+colW*0.48f,wp.y+generalY+47)); ImGui::Checkbox("Intercambiar canales estéreo",&stereoDemo);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+margin+colW*0.48f,wp.y+generalY+78)); ImGui::Checkbox("Gravis Ultrasound",&gusDemo);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+margin+colW*0.48f,wp.y+generalY+109)); ImGui::Checkbox("Tandy Sound",&tandyDemo);
 
 					static const char* sbTypes[]={"SoundBlaster 16","SoundBlaster AWE32 / EMU8000","SoundBlaster Pro 2","SoundBlaster Pro","SoundBlaster 2.0","SoundBlaster 1.0","GameBlaster","None"};
 					static const char* fmModes[]={"Auto","CMS","OPL-2","Dual OPL-2","OPL-3","OPL-3 Gold","Disabled"};
 					static const char* sbConfigs[]={"Port 0x220, IRQ 7, DMA 1/5","Port 0x220, IRQ 5, DMA 1/5","Port 0x240, IRQ 7, DMA 1/5","Port 0x240, IRQ 7, DMA 3/7","Port 0x240, IRQ 2, DMA 3/7","Port 0x240, IRQ 5, DMA 3/5","Port 0x240, IRQ 5, DMA 1/5","Port 0x240, IRQ 10, DMA 3/7","Port 0x280, IRQ 10, DMA 0/6","Port 0x280, IRQ 5, DMA 1/5"};
-					labelAt("Tipo de Sound Blaster",34,294);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+34,wp.y+316)); ImGui::SetNextItemWidth(214); ImGui::Combo("##SBTypeDemo",&sbTypeDemo,sbTypes,IM_ARRAYSIZE(sbTypes));
-					labelAt("Configuración (1-10)",34,354);
-					intAt("##SBConfigDemo",&sbConfigDemo,34,376,70);
+					const float innerX=leftX+14.0f, innerW=colW-28.0f;
+					labelAt("Tipo de Sound Blaster",innerX,lowerY+20);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX,wp.y+lowerY+43)); ImGui::SetNextItemWidth(innerW); ImGui::Combo("##SBTypeDemo",&sbTypeDemo,sbTypes,IM_ARRAYSIZE(sbTypes));
+					labelAt("Configuración (1-10)",innerX,lowerY+82);
+					intAt("##SBConfigDemo",&sbConfigDemo,innerX,lowerY+105,70);
 					if (sbConfigDemo<0) sbConfigDemo=0; if (sbConfigDemo>9) sbConfigDemo=9;
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+112,wp.y+379)); ImGui::TextWrapped("%s",sbConfigs[sbConfigDemo]);
-					labelAt("Modo AdLib / FM",34,425);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+34,wp.y+447)); ImGui::SetNextItemWidth(214); ImGui::Combo("##FMModeDemo",&fmModeDemo,fmModes,IM_ARRAYSIZE(fmModes));
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+34,wp.y+486)); ImGui::Checkbox("High quality Nuked OPL3",&nukedDemo);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX+82,wp.y+lowerY+108)); ImGui::PushTextWrapPos(wp.x+leftX+colW-12); ImGui::Text("%s",sbConfigs[sbConfigDemo]); ImGui::PopTextWrapPos();
+					labelAt("Modo AdLib / FM",innerX,lowerY+154);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX,wp.y+lowerY+177)); ImGui::SetNextItemWidth(innerW); ImGui::Combo("##FMModeDemo",&fmModeDemo,fmModes,IM_ARRAYSIZE(fmModes));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX,wp.y+lowerY+216)); ImGui::Checkbox("High quality Nuked OPL3",&nukedDemo);
 
-					labelAt("Salida MIDI",299,108);
+					labelAt("Salida MIDI",innerX,midiY+20);
 					static const char* midiPlaceholder[]={"Salida MIDI seleccionada"};
-					ImGui::SetCursorScreenPos(ImVec2(wp.x+299,wp.y+132)); ImGui::SetNextItemWidth(225); ImGui::Combo("##MidiOutputDemo",&midiOutputDemo,midiPlaceholder,IM_ARRAYSIZE(midiPlaceholder));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x+innerX,wp.y+midiY+43)); ImGui::SetNextItemWidth(innerW); ImGui::Combo("##MidiOutputDemo",&midiOutputDemo,midiPlaceholder,IM_ARRAYSIZE(midiPlaceholder));
 
 					static const char* volumeLabels[]={"Sound Blaster","MIDI Synthesizer","AdLib","PC-Speaker","CD-ROM Audio","Other Devices"};
 					for (int i=0;i<6;++i)
 					{
-						const float y=247.0f+(float)i*54.0f;
-						labelAt(volumeLabels[i],299,y);
-						intAt(("##VolumeDemo"+std::to_string(i)).c_str(),&volumeDemo[i],299,y+22,105,5,10);
+						const float y=lowerY+22.0f+(float)i*54.0f;
+						labelAt(volumeLabels[i],rightX+14.0f,y);
+						intAt(("##VolumeDemo"+std::to_string(i)).c_str(),&volumeDemo[i],rightX+14.0f,y+22,105,5,10);
+						ImGui::SetCursorScreenPos(ImVec2(wp.x+rightX+126.0f,wp.y+y+27)); ImGui::TextUnformatted("%");
 						volumeDemo[i]=ImClamp(volumeDemo[i],5,500);
-						ImGui::SetCursorScreenPos(ImVec2(wp.x+410,wp.y+y+27)); ImGui::Text("%%");
 					}
 					ImGui::SetCursorScreenPos(ImVec2(wp.x+ws.x-112,wp.y+ws.y-48));
 					if (ImGui::Button("Aceptar",ImVec2(82.0f,24.0f))) SofiWin3xSoundTestOpen=false;
