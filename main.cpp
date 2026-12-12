@@ -11022,8 +11022,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					checkAt("##ForceNormalCoreOS", "Force Normal Core in OS", &forceNormalCoreInOS, 48.0f, 628.0f, 300.0f);
 
 					// ESTADÍSTICAS: visible simultáneamente a la derecha de Otros SO.
-					frame("Estadísticas",473.0f,451.0f,231.0f,70.0f);
-					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 493.0f, 473.0f, 205.0f);
+					frame("Estadísticas",473.0f,400.0f,231.0f,70.0f);
+					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 493.0f, 424.0f, 205.0f);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
