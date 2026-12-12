@@ -10983,17 +10983,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					radioAt("Descartar",1,&osDiskModifications,210.0f,649.0f);
 					radioAt("Guardar diferencias por contenido",2,&osDiskModifications,48.0f,673.0f);
 
-					frame("Free Space on D: in OS",28.0f,708.0f,460.0f,78.0f);
-					labelAt("Requiere reiniciar",48.0f,719.0f);
-					comboAt("##FreeSpaceOnD",freeSpaceItems[freeSpaceOnD],freeSpaceItems,IM_ARRAYSIZE(freeSpaceItems),&freeSpaceOnD,48.0f,740.0f,410.0f);
+					labelAt("Free Space on D: in OS",31.0f,708.0f);
+					labelAt("Requiere reiniciar",31.0f,731.0f);
+					comboAt("##FreeSpaceOnD",freeSpaceItems[freeSpaceOnD],freeSpaceItems,IM_ARRAYSIZE(freeSpaceItems),&freeSpaceOnD,31.0f,752.0f,427.0f);
 
-					frame("Force Normal Core in OS",28.0f,795.0f,460.0f,42.0f);
 					ImGui::SetCursorPos(ImVec2(48.0f,806.0f));
 					ImGui::Checkbox("Force Normal Core in OS",&forceNormalCoreInOS);
 
 					// ESTADÍSTICAS: visible simultáneamente a la derecha de Otros SO.
 					frame("Estadísticas",516.0f,578.0f,258.0f,264.0f);
-					frame("Performance Statistics",526.0f,609.0f,238.0f,96.0f);
 					ImGui::SetCursorPos(ImVec2(540.0f,652.0f));
 					ImGui::Checkbox("Show Performance Statistics",&showPerformanceStatistics);
 				}
