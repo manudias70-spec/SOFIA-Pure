@@ -11482,7 +11482,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Subgrupos en dos columnas: SVGA a la izquierda, CGA y Hércules a la derecha.
 					frame("SVGA",28.0f,112.0f,320.0f,165.0f);
 					frame("CGA",365.0f,112.0f,330.0f,48.0f);
-					frame("Hércules",365.0f,170.0f,330.0f,50.0f);
+					frame("Hércules",365.0f,170.0f,330.0f,88.0f);
 
 					// SVGA: prototipo visual con controles ImGui reales, aún sin conexión al core.
 					static const char* svgaModeLabels[] = {
@@ -11517,6 +11517,30 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							for (int j = 0; j < IM_ARRAYSIZE(svgaMemorySelection); ++j)
 								if (j != i) svgaMemorySelection[j] = false;
 						}
+					}
+
+					// CGA: desplegable con los seis modos originales.
+					static const char* cgaModeLabels[] = {
+						"Early model, composite mode auto",
+						"Early model, composite mode on",
+						"Early model, composite mode off",
+						"Late model, composite mode auto",
+						"Late model, composite mode on",
+						"Late model, composite mode off"
+					};
+					static int cgaModeSelection = 0;
+					ImGui::SetCursorPos(ImVec2(377.0f, 124.0f));
+					ImGui::SetNextItemWidth(305.0f);
+					ImGui::Combo("##VideoCgaMode", &cgaModeSelection, cgaModeLabels, IM_ARRAYSIZE(cgaModeLabels));
+
+					// Hércules: selección exclusiva mediante botones de opción verticales.
+					static const char* herculesModeLabels[] = { "Black & white", "Black & amber", "Black & green" };
+					static int herculesModeSelection = 0;
+					for (int i = 0; i < IM_ARRAYSIZE(herculesModeLabels); ++i)
+					{
+						ImGui::SetCursorPos(ImVec2(380.0f, 184.0f + i * 22.0f));
+						if (ImGui::RadioButton(herculesModeLabels[i], herculesModeSelection == i))
+							herculesModeSelection = i;
 					}
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
