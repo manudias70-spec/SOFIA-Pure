@@ -10463,7 +10463,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float colW = (contentW - gap) * 0.5f;
 						const float leftX = margin, rightX = margin + colW + gap;
 						const float generalY = 78.0f, generalH = 190.0f, lowerY = 288.0f;
-						const float lowerH = ws.y - lowerY - 68.0f;
+						const float lowerH = ws.y - lowerY - 44.0f;
 						const float sbH = 275.0f, midiY = lowerY + sbH + 18.0f, midiH = lowerH - sbH - 18.0f;
 						auto frame = [&](const char* title, float x, float y, float w, float h)
 						{
@@ -10595,6 +10595,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::PopID();
 						}
 					}
+						// Classic Win3x confirmation button; closing also synchronizes settings below.
+						const ImVec2 acceptSize(100.0f, 26.0f);
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + (ws.x - acceptSize.x) * 0.5f, wp.y + ws.y - 34.0f));
+						if (ImGui::Button(SofiText("Aceptar", "OK"), acceptSize))
+							SofiAudioPanelOpen = false;
+
 					ImGui::End();
 					ImGui::PopStyleColor(16);
 					ImGui::PopStyleVar(3);
