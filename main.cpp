@@ -10536,7 +10536,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						{
 							const ImVec2 a=ImGui::GetItemRectMin(), b=ImGui::GetItemRectMax();
-							dl->AddRect(ImVec2(a.x-1.0f,a.y-1.0f),ImVec2(b.x+1.0f,b.y+1.0f),IM_COL32(0,0,0,255));
+							const float stepButtonsWidth = ImGui::GetFrameHeight() * 2.0f + ImGui::GetStyle().ItemInnerSpacing.x * 2.0f;
+							dl->AddRect(ImVec2(a.x-1.0f,a.y-1.0f),ImVec2(b.x-stepButtonsWidth+1.0f,b.y+1.0f),IM_COL32(0,0,0,255));
 						}
 						const float generalRightColumnX=rightX+14.0f;
 						check("##StereoSwap","Intercambiar canales estéreo","dosbox_pure_swapstereo","false","true",generalRightColumnX,generalY+42);
@@ -10563,7 +10564,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if(ImGui::InputInt("##SBConfigIndex",&configIndex,1,1)){configIndex=ImClamp(configIndex,1,10);SofiVideoSetSetting("dosbox_pure_sblaster_conf",sbConfigValues[configIndex-1]);}
 						{
 							const ImVec2 a=ImGui::GetItemRectMin(), b=ImGui::GetItemRectMax();
-							dl->AddRect(ImVec2(a.x-1.0f,a.y-1.0f),ImVec2(b.x+1.0f,b.y+1.0f),IM_COL32(0,0,0,255));
+							const float stepButtonsWidth = ImGui::GetFrameHeight() * 2.0f + ImGui::GetStyle().ItemInnerSpacing.x * 2.0f;
+							dl->AddRect(ImVec2(a.x-1.0f,a.y-1.0f),ImVec2(b.x-stepButtonsWidth+1.0f,b.y+1.0f),IM_COL32(0,0,0,255));
 						}
 						configIndex=ImClamp(configIndex,1,10);
 						ImGui::SameLine(); ImGui::TextWrapped("%s",sbConfigItems[configIndex-1]);
@@ -10603,8 +10605,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::SetNextItemWidth(colW-88);
 							const ImVec2 volumeSliderPos=ImGui::GetCursorScreenPos();
 							const float volumeSliderWidth=colW-88.0f;
-							dl->AddLine(ImVec2(volumeSliderPos.x+4.0f,volumeSliderPos.y+10.0f),
-								ImVec2(volumeSliderPos.x+volumeSliderWidth-4.0f,volumeSliderPos.y+10.0f),IM_COL32(0,0,0,255),1.0f);
 							ImGui::PushID(ch);
 							int slider=pct;
 							if(ImGui::SliderInt("##Volume",&slider,5,500,"%d%%"))
@@ -10613,6 +10613,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								for(int j=0;j<IM_ARRAYSIZE(volValues);++j){int candidate=(int)(atof(volValues[j])*100.0f+0.5f);int d=abs(candidate-slider);if(d<dist){dist=d;best=j;}}
 								SofiVideoSetSetting(volKeys[ch],volValues[best]);
 							}
+							dl->AddLine(ImVec2(volumeSliderPos.x+4.0f,volumeSliderPos.y+ImGui::GetFrameHeight()*0.5f),
+								ImVec2(volumeSliderPos.x+volumeSliderWidth-4.0f,volumeSliderPos.y+ImGui::GetFrameHeight()*0.5f),IM_COL32(0,0,0,255),1.0f);
 							ImGui::PopID();
 						}
 						// Win3x footer: same beveled button and spacing as the other property panels.
