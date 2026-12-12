@@ -10766,7 +10766,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static bool showPerformanceStatistics = false;
 
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 initialPanelSize(792.0f, 870.0f);
+				const ImVec2 initialPanelSize(792.0f, 852.0f);
 				if (!geometryInitialized)
 				{
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f, (display.y - initialPanelSize.y) * 0.5f);
@@ -10928,7 +10928,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					{
-						frame("Hardware",18.0f,48.0f,ws.x-36.0f,506.0f);
+						frame("Hardware",18.0f,48.0f,ws.x-36.0f,488.0f);
 						frame("Memory Size",26.0f,253.0f,729.0f,74.0f);
 						frame("CPU Core",347.0f,365.0f,408.0f,123.0f);
 
@@ -10970,19 +10970,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						labelAt("Maximum Emulated Performance",375.0f,57.0f);
 						comboAt("##HardwareMaximumPerformance",maximumPerformanceItems[maximumPerformance],maximumPerformanceItems,IM_ARRAYSIZE(maximumPerformanceItems),&maximumPerformance,375.0f,74.0f,300.0f);
 
-						labelAt("Performance Scale",26.0f,134.0f);
-						inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,151.0f,108.0f);
-						ImGui::SetCursorPos(ImVec2(143.0f,150.0f));
+						labelAt("Performance Scale",26.0f,425.0f);
+						inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,442.0f,108.0f);
+						ImGui::SetCursorPos(ImVec2(143.0f,441.0f));
 						if (ImGui::Button("-##PerformanceScale",ImVec2(22.0f,22.0f))) --performanceScale;
-						ImGui::SetCursorPos(ImVec2(169.0f,150.0f));
+						ImGui::SetCursorPos(ImVec2(169.0f,441.0f));
 						if (ImGui::Button("+##PerformanceScale",ImVec2(22.0f,22.0f))) ++performanceScale;
 						performanceScale = ImClamp(performanceScale,20,200);
 
-						labelAt("Limit CPU Usage",26.0f,181.0f);
-						inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,198.0f,108.0f);
-						ImGui::SetCursorPos(ImVec2(143.0f,197.0f));
+						labelAt("Limit CPU Usage",26.0f,475.0f);
+						inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,492.0f,108.0f);
+						ImGui::SetCursorPos(ImVec2(143.0f,491.0f));
 						if (ImGui::Button("-##CpuUsageLimit",ImVec2(22.0f,22.0f))) --cpuUsageLimit;
-						ImGui::SetCursorPos(ImVec2(169.0f,197.0f));
+						ImGui::SetCursorPos(ImVec2(169.0f,491.0f));
 						if (ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) ++cpuUsageLimit;
 						cpuUsageLimit = ImClamp(cpuUsageLimit,50,100);
 
@@ -11003,27 +11003,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,378.0f,445.0f,150.0f);
 						compactRadioAt("Simple##CpuCoreSimple",3,&cpuCore,554.0f,445.0f,170.0f);
 
-						checkAt("##HardwareStandardModem", "Módem estándar", &standardModem, 309.0f, 524.0f, 220.0f);
+						checkAt("##HardwareStandardModem", "Módem estándar", &standardModem, 309.0f, 492.0f, 220.0f);
 					}
 			
 
 					// OTROS SO: visible junto a Estadísticas, en la misma cara del panel.
-					frame("Otros SO",18.0f,578.0f,480.0f,264.0f);
-					frame("OS Disk Modifications",28.0f,609.0f,460.0f,90.0f);
-					labelAt("Requiere reiniciar",48.0f,624.0f);
-					compactRadioAt("Conservar",0,&osDiskModifications,38.0f,649.0f,145.0f);
-					compactRadioAt("Descartar",1,&osDiskModifications,198.0f,649.0f,145.0f);
-					compactRadioAt("Guardar diferencias por contenido",2,&osDiskModifications,38.0f,673.0f,300.0f);
+					frame("Otros SO",18.0f,560.0f,480.0f,264.0f);
+					frame("OS Disk Modifications",28.0f,591.0f,460.0f,90.0f);
+					labelAt("Requiere reiniciar",48.0f,606.0f);
+					compactRadioAt("Conservar",0,&osDiskModifications,38.0f,631.0f,145.0f);
+					compactRadioAt("Descartar",1,&osDiskModifications,198.0f,631.0f,145.0f);
+					compactRadioAt("Guardar diferencias por contenido",2,&osDiskModifications,38.0f,655.0f,300.0f);
 
-					labelAt("Free Space on D: in OS",31.0f,708.0f);
-					labelAt("Requiere reiniciar",31.0f,731.0f);
-					comboAt("##FreeSpaceOnD",freeSpaceItems[freeSpaceOnD],freeSpaceItems,IM_ARRAYSIZE(freeSpaceItems),&freeSpaceOnD,31.0f,752.0f,427.0f);
+					labelAt("Free Space on D: in OS",31.0f,690.0f);
+					labelAt("Requiere reiniciar",31.0f,713.0f);
+					comboAt("##FreeSpaceOnD",freeSpaceItems[freeSpaceOnD],freeSpaceItems,IM_ARRAYSIZE(freeSpaceItems),&freeSpaceOnD,31.0f,734.0f,427.0f);
 
-					checkAt("##ForceNormalCoreOS", "Force Normal Core in OS", &forceNormalCoreInOS, 48.0f, 806.0f, 300.0f);
+					checkAt("##ForceNormalCoreOS", "Force Normal Core in OS", &forceNormalCoreInOS, 48.0f, 788.0f, 300.0f);
 
 					// ESTADÍSTICAS: visible simultáneamente a la derecha de Otros SO.
-					frame("Estadísticas",516.0f,578.0f,258.0f,264.0f);
-					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 540.0f, 652.0f, 225.0f);
+					frame("Estadísticas",516.0f,560.0f,258.0f,264.0f);
+					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 540.0f, 634.0f, 225.0f);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(18);
