@@ -951,18 +951,21 @@ static void SofiWin3xDrawRoleText(ImDrawList* drawList, int role, const ImVec2& 
 // CORE's Win3x title bar and frame are isolated from the shared skin window wrapper.
 static void SofiToggleCorePanel()
 {
-	const bool wasOpen = SofiCorePanelOpen;
+	if (SofiSkinSelection == 3)
+	{
+		const bool wasOpen = SofiWin3xTestPanelOpen;
+		SofiToggleMainPanel(SofiWin3xTestPanelOpen);
+		if (!wasOpen && SofiWin3xTestPanelOpen)
+			SofiWin3xControlPanelVideoActive = SofiWin3xChibiVideo.PlayAction(L"04_panel_de_control.mp4");
+		else if (wasOpen && !SofiWin3xTestPanelOpen && SofiWin3xControlPanelVideoActive)
+		{
+			SofiWin3xChibiVideo.ReturnToRest();
+			SofiWin3xControlPanelVideoActive = false;
+		}
+		return;
+	}
+
 	SofiToggleMainPanel(SofiCorePanelOpen);
-	if (SofiSkinSelection == 3 && !wasOpen && SofiCorePanelOpen)
-	{
-		SofiWin3xCoreApplyGeometry = true;
-		SofiWin3xControlPanelVideoActive = SofiWin3xChibiVideo.PlayAction(L"04_panel_de_control.mp4");
-	}
-	if (SofiSkinSelection == 3 && wasOpen && !SofiCorePanelOpen && SofiWin3xControlPanelVideoActive)
-	{
-		SofiWin3xChibiVideo.ReturnToRest();
-		SofiWin3xControlPanelVideoActive = false;
-	}
 }
 static int SofiBackgroundSelection = 0; // Legacy: 0 = Neon Blue, 1 = Retro 90s, 2 = Custom; Win3x: 3 = Sofi Chibi, 4 = Modern, 5 = Classic
 static std::string SofiCustomBackgroundPath;
@@ -12629,7 +12632,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(3);
 			}
 
-			if (SofiWin3xControlPanelVideoActive && !SofiCorePanelOpen)
+			if (SofiWin3xControlPanelVideoActive && !SofiCorePanelOpen && !SofiWin3xTestPanelOpen)
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xControlPanelVideoActive = false;
