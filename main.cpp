@@ -396,7 +396,6 @@ static bool SofiLauncherCyclesMaxPreviousOverrideCaptured = false;
 static bool SofiLauncherCyclesMaxHadPreviousOverride = false;
 static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
-static bool SofiWin3xTestPanelOpen = false;
 static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
 static bool SofiWin3xThemeVideoActive = false;
@@ -9334,7 +9333,6 @@ else if (SofiSkinSelection != 3)
 												SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
 												break;
 											case 10: SofiWin3xSoundSelectorOpen = true; break;
-											case 11: SofiWin3xTestPanelOpen = true; break;
 																					}
 										if (minimizeOnUse) minimized = true;
 									}
@@ -11228,176 +11226,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 
 
-			// PANEL DE PRUEBA: clon visual autónomo. No lee ni escribe Audio/Core,
-			// no persiste valores y no modifica el estado del emulador.
-			if (SofiSkinSelection == 3 && SofiWin3xTestPanelOpen)
-			{
-				static bool geometryInitialized = false;
-				static ImVec2 restorePos(0.0f, 0.0f);
-				static bool dragging = false;
-				static int emulatedPerformance = 2, emulatedPerformanceBeforeMax = 2;
-				static bool maximumPerformance = false;
-				static int maximumEmulatedPerformance = 2;
-				static int performanceScale = 100, limitCpuUsage = 100;
-				static int memorySize = 2, cpuType = 0, cpuCore = 0;
-				static bool standardModem = false;
-				static int osDiskModifications = 0, freeSpaceD = 2;
-				static bool forceNormalCoreInOS = false, showPerformanceStatistics = false;
-
-				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 initialSize(610.0f, 738.0f);
-				if (!geometryInitialized)
-				{
-					restorePos = ImVec2((display.x - initialSize.x) * 0.5f, (display.y - initialSize.y) * 0.5f);
-					geometryInitialized = true;
-				}
-				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
-				ImGui::SetNextWindowSize(initialSize, ImGuiCond_FirstUseEver);
-				const ImGuiWindowFlags testFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
-				ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
-				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
-				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
-				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(96,96,96,255));
-				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
-				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
-				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
-				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
-				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
-				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
-				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
-				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
-				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
-				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
-				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
-				if (ImGui::Begin("##Win3xTestPanel", NULL, testFlags))
-				{
-					const ImVec2 wp = ImGui::GetWindowPos();
-					const ImVec2 ws = ImGui::GetWindowSize();
-					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("PANEL DE PRUEBA", "PANEL DE PRUEBA", false,
-						minimizeRequested, maximizeRequested, closeRequested, true, false);
-					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
-					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
-					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
-						ImGui::IsMouseHoveringRect(dragMin, dragMax, false))
-					{
-						dragging = true;
-						ImGui::SetWindowFocus();
-					}
-					if (dragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
-					{
-						const ImVec2 delta = ImGui::GetIO().MouseDelta;
-						restorePos = ImVec2(wp.x + delta.x, wp.y + delta.y);
-						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
-					}
-					else dragging = false;
-					if (minimizeRequested || closeRequested) SofiWin3xTestPanelOpen = false;
-
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-					if (ImGui::BeginChild("##Win3xTestPanelBody", ImVec2(ws.x - 23.6f, ws.y - 52.0f), false))
-					{
-						if (ImGui::BeginChild("##TestHardware", ImVec2(0.0f, 0.0f), false))
-						{
-							// Same integrated-title frame used by the Win3x Audio groups.
-						auto drawWin3xGroupFrame = [](const char* title)
-						{
-							ImDrawList* dl = ImGui::GetWindowDrawList();
-							const ImVec2 p = ImGui::GetWindowPos();
-							const ImVec2 q(p.x + ImGui::GetWindowWidth(), p.y + ImGui::GetWindowHeight());
-							const ImVec2 ts = ImGui::CalcTextSize(title);
-							dl->AddRect(p, q, IM_COL32(0, 0, 0, 255));
-							dl->AddRectFilled(ImVec2(p.x + 8.0f, p.y - 7.0f),
-								ImVec2(p.x + ts.x + 16.0f, p.y + 7.0f), IM_COL32(255, 255, 255, 255));
-							dl->AddText(ImVec2(p.x + 11.0f, p.y - 7.0f), IM_COL32(0, 0, 0, 255), title);
-						};
-						drawWin3xGroupFrame("Hardware");
-
-							// 1 and 2: paired across the top row.
-							ImGui::Columns(2, "##TestHardwareTopColumns", false);
-							ImGui::Text("Emulated Performance");
-							if (maximumPerformance) ImGui::BeginDisabled();
-							const char* emulatedItems[] = { "Low", "Medium", "High", "Max" };
-							ImGui::SetNextItemWidth(-1.0f);
-							ImGui::Combo("##TestEmulatedPerformance", &emulatedPerformance, emulatedItems, IM_ARRAYSIZE(emulatedItems));
-							if (maximumPerformance) ImGui::EndDisabled();
-
-							ImGui::NextColumn();
-							ImGui::Text("Maximum Emulated Performance");
-							const char* maxEmulatedItems[] = { "Auto", "50%", "75%", "100%", "200%" };
-							ImGui::SetNextItemWidth(-1.0f);
-							ImGui::Combo("##TestMaximumEmulatedPerformance", &maximumEmulatedPerformance, maxEmulatedItems, IM_ARRAYSIZE(maxEmulatedItems));
-							ImGui::Columns(1);
-
-							// 3 and 4: stacked in the left column, with the right column empty.
-							ImGui::Spacing();
-							ImGui::Columns(2, "##TestHardwareMiddleColumns", false);
-							ImGui::Text("Performance Scale");
-							ImGui::SetNextItemWidth(-1.0f);
-							ImGui::InputInt("##TestPerformanceScale", &performanceScale, 1, 10);
-							ImGui::Text("Limit CPU Usage");
-							ImGui::SetNextItemWidth(-1.0f);
-							ImGui::InputInt("##TestLimitCpuUsage", &limitCpuUsage, 1, 10);
-							ImGui::NextColumn();
-							ImGui::Columns(1);
-
-							// 5: Memory Size, framed with the same Audio-style group heading.
-							ImGui::Spacing();
-							if (ImGui::BeginChild("##TestMemorySubmenu", ImVec2(0.0f, 66.0f), false))
-							{
-								drawWin3xGroupFrame("Memory Size");
-								const int memoryValues[] = { 4, 8, 16, 32, 128, 256, 512 };
-								for (int i = 0; i < IM_ARRAYSIZE(memoryValues); ++i)
-								{
-									if (ImGui::RadioButton((std::to_string(memoryValues[i]) + " MB").c_str(), memorySize == i))
-										memorySize = i;
-									if (i < IM_ARRAYSIZE(memoryValues) - 1) ImGui::SameLine();
-								}
-							}
-							ImGui::EndChild();
-
-							// 6 and 7: CPU Type at left, framed CPU Core group at right.
-							ImGui::Spacing();
-							ImGui::Columns(2, "##TestHardwareBottomColumns", false);
-							ImGui::Text("CPU Type");
-							const char* cpuTypeItems[] = { "Auto", "386", "486", "Pentium" };
-							ImGui::SetNextItemWidth(-1.0f);
-							ImGui::Combo("##TestCpuType", &cpuType, cpuTypeItems, IM_ARRAYSIZE(cpuTypeItems));
-							ImGui::NextColumn();
-							if (ImGui::BeginChild("##TestCpuCoreSubmenu", ImVec2(0.0f, 76.0f), false))
-							{
-								drawWin3xGroupFrame("CPU Core");
-								const char* cpuCoreNames[] = { "Auto", "Dinámico", "Normal", "Simple" };
-								for (int i = 0; i < IM_ARRAYSIZE(cpuCoreNames); ++i)
-								{
-									if (ImGui::RadioButton(cpuCoreNames[i], cpuCore == i)) cpuCore = i;
-									if ((i % 2) == 0) ImGui::SameLine();
-									else ImGui::NewLine();
-								}
-							}
-							ImGui::EndChild();
-							ImGui::Columns(1);
-
-							// 8: centered Modem Type below the CPU row.
-							ImGui::Spacing();
-							const char* modemLabel = "Módem estándar";
-							const float modemWidth = ImGui::CalcTextSize(modemLabel).x + ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x;
-							ImGui::SetCursorPosX((ImGui::GetWindowWidth() - modemWidth) * 0.5f);
-							ImGui::Checkbox(modemLabel, &standardModem);
-						}
-						ImGui::EndChild();
-					}
-					ImGui::EndChild();
-				}
-
-				ImGui::End();
-				ImGui::PopStyleColor(16);
-				ImGui::PopStyleVar(3);
-			}
 
 			// CORE keeps its original options and live-setting path. Only SOFI Win3x
 			// receives the isolated classic window frame used by MAIN/GAMES/INFO.
