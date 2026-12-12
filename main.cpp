@@ -11025,11 +11025,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					frame("Estadísticas",473.0f,451.0f,231.0f,70.0f);
 					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 493.0f, 473.0f, 205.0f);
 
-					ImGui::SetCursorPos(ImVec2(565.0f, 562.0f));
-					if (ImGui::Button("Aceptar", ImVec2(140.0f, 44.0f)))
+					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
+					if (SofiWin3xDrawBeveledButton("##TestPanelAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelOpen = false;
-					ImGui::SetCursorPos(ImVec2(565.0f, 626.0f));
-					if (ImGui::Button("Cancelar", ImVec2(140.0f, 44.0f)))
+					ImGui::SameLine(0.0f, 8.0f);
+					if (SofiWin3xDrawBeveledButton("##TestPanelCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelOpen = false;
 				}
 				ImGui::End();
