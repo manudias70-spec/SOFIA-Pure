@@ -10737,21 +10737,35 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 
 
-			// Panel Hardware Win3x: widgets ImGui interactivos con estado local.
-			// Los controles son reales, pero todavía no escriben en la configuración del core.
+			// PANEL DE PRUEBA: prototipo visual e independiente del panel CORE.
+			// Todos los widgets usan estado local; no leen ni escriben opciones del core.
 			if (SofiSkinSelection == 3 && SofiWin3xTestPanelOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
 				static ImVec2 restorePos(0.0f, 0.0f);
-				static int emulatedPerformance = 2;
-				static int maximumPerformance = 2;
+				static int activeCategory = 0;
+
+				// HARDWARE: estados locales del prototipo.
+				static int emulatedPerformance = 0;
+				static int savedEmulatedPerformance = 0;
+				static bool maximumMode = false;
+				static int maximumPerformance = 0;
 				static int performanceScale = 100;
 				static int cpuUsageLimit = 100;
 				static int memorySize = 16;
 				static int cpuType = 0;
 				static int cpuCore = 1;
 				static bool standardModem = false;
+
+				// OTROS SO: estados locales del prototipo.
+				static int osDiskModifications = 0;
+				static int freeSpaceOnD = 0;
+				static bool forceNormalCoreInOS = false;
+
+				// ESTADÍSTICAS: estado local del prototipo.
+				static bool showPerformanceStatistics = false;
+
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				const ImVec2 initialPanelSize(792.0f, 594.0f);
 				if (!geometryInitialized)
@@ -10792,8 +10806,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 wp = ImGui::GetWindowPos();
 					const ImVec2 ws = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("SOFI HARDWARE", "HARDWARE", false,
+					SofiWin3xDrawWindowChrome("SOFI PANEL DE PRUEBA", "PANEL DE PRUEBA", false,
 						minimizeRequested, maximizeRequested, closeRequested, true, false);
+
+					// The custom title bar remains draggable exactly like the approved test window.
 					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
 					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
 					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
@@ -10825,8 +10841,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorPos(ImVec2(x, y));
 						ImGui::TextUnformatted(label);
 					};
-					auto comboAt = [&](const char* id, const char* label, const char* const items[], int count, int* value, float x, float y, float width)
+					auto comboAt = [&](const char* id, const char* label, const char* const items[], int count, int* value, float x, float y, float width) -> bool
 					{
+						bool changed = false;
 						ImGui::SetCursorPos(ImVec2(x, y));
 						ImGui::SetNextItemWidth(width);
 						if (ImGui::BeginCombo(id, label))
@@ -10834,64 +10851,171 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							for (int i = 0; i < count; ++i)
 							{
 								const bool selected = (*value == i);
-								if (ImGui::Selectable(items[i], selected)) *value = i;
+								if (ImGui::Selectable(items[i], selected))
+								{
+									*value = i;
+									changed = true;
+								}
 								if (selected) ImGui::SetItemDefaultFocus();
 							}
 							ImGui::EndCombo();
 						}
+						return changed;
 					};
-					auto inputAt = [&](const char* id, int* value, float x, float y, float width, int step)
+					auto inputAt = [&](const char* id, int* value, float x, float y, float width)
 					{
 						ImGui::SetCursorPos(ImVec2(x, y));
 						ImGui::SetNextItemWidth(width);
-						ImGui::InputInt(id, value, step, step * 10);
+						ImGui::InputInt(id, value, 0, 0);
 					};
 					auto radioAt = [&](const char* label, int option, int* value, float x, float y)
 					{
 						ImGui::SetCursorPos(ImVec2(x, y));
 						ImGui::RadioButton(label, value, option);
 					};
-					static const char* performanceItems[] = { "Low", "Medium", "High", "Maximum" };
-					static const char* maxPerformanceItems[] = { "25%", "50%", "75%", "100%" };
-					static const char* cpuTypeItems[] = { "Auto", "386", "486", "Pentium" };
-					static const char* cpuCoreItems[] = { "Auto", "Dynamic", "Normal", "Simple" };
+					auto tabAt = [&](const char* label, int category, float x, float width)
+					{
+						const bool selected = (activeCategory == category);
+						ImGui::SetCursorPos(ImVec2(x, 38.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, selected ? IM_COL32(0,0,128,255) : IM_COL32(192,192,192,255));
+						ImGui::PushStyleColor(ImGuiCol_ButtonHovered, selected ? IM_COL32(0,0,128,255) : IM_COL32(224,224,224,255));
+						ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(0,0,96,255));
+						ImGui::PushStyleColor(ImGuiCol_Text, selected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255));
+						if (ImGui::Button(label, ImVec2(width,26.0f))) activeCategory = category;
+						ImGui::PopStyleColor(4);
+					};
 
-					// Marcos de grupo: conservan el trazado Win3x del esquema.
-					frame("Hardware",18.0f,42.0f,ws.x-36.0f,ws.y-58.0f);
-					frame("Memory Size",26.0f,255.0f,729.0f,74.0f);
-					frame("CPU Core",347.0f,367.0f,408.0f,123.0f);
+					static const char* emulatedPerformanceItems[] = {
+						"Auto", "Max", "8086/8088 - 315 cps", "286 - 1320 cps", "286 - 2750 cps",
+						"386 - 4720 cps", "386DX - 7800 cps", "486DX - 13400 cps", "486DX2 - 26800 cps",
+						"Pentium - 77000 cps", "Pentium II - 200000 cps", "Pentium III - 500000 cps",
+						"AMD Athlon - 1000000 cps"
+					};
+					static const char* maximumPerformanceItems[] = {
+						"Unlimited", "8086/8088 - 315 cps", "286 - 1320 cps", "286 - 2750 cps",
+						"386 - 4720 cps", "386DX - 7800 cps", "486DX - 13400 cps", "486DX2 - 26800 cps",
+						"Pentium - 77000 cps", "Pentium II - 200000 cps", "Pentium III - 500000 cps",
+						"AMD Athlon - 1000000 cps"
+					};
+					static const char* cpuTypeItems[] = {
+						"Auto", "386", "386 (slow)", "386 (prefetch)", "486 (slow)",
+						"Pentium (slow)", "Pentium MMX (slow)"
+					};
+					static const char* cpuCoreItems[] = { "Auto", "Dinámico", "Normal", "Simple" };
+					static const char* freeSpaceItems[] = {
+						"1 GB (predeterminado)", "2 GB", "4 GB", "8 GB",
+						"Descartar cambios en D:", "Desactivar disco D: (usar solo CD-ROM)"
+					};
 
-					labelAt("Emulated Performance",54.0f,54.0f);
-					comboAt("##HardwarePerformance", performanceItems[emulatedPerformance], performanceItems, 4, &emulatedPerformance, 54.0f,71.0f,302.0f);
-					labelAt("Maximum Emulated Performance",375.0f,54.0f);
-					comboAt("##HardwareMaximumPerformance", maxPerformanceItems[maximumPerformance], maxPerformanceItems, 4, &maximumPerformance, 375.0f,71.0f,300.0f);
+					// Navigation uses real ImGui buttons; the selected category is local to this test window.
+					tabAt("HARDWARE", 0, 26.0f, 150.0f);
+					tabAt("OTROS SO", 1, 184.0f, 150.0f);
+					tabAt("ESTADÍSTICAS", 2, 342.0f, 170.0f);
 
-					labelAt("Performance Scale",26.0f,134.0f);
-					inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,151.0f,108.0f,1);
-					ImGui::SetCursorPos(ImVec2(143.0f,150.0f)); if (ImGui::Button("-##PerformanceScale",ImVec2(22.0f,22.0f))) --performanceScale;
-					ImGui::SetCursorPos(ImVec2(169.0f,150.0f)); if (ImGui::Button("+##PerformanceScale",ImVec2(22.0f,22.0f))) ++performanceScale;
-					labelAt("Limit CPU Usage",26.0f,181.0f);
-					inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,198.0f,108.0f,1);
-					ImGui::SetCursorPos(ImVec2(143.0f,201.0f)); if (ImGui::Button("-##CpuUsageLimit",ImVec2(22.0f,22.0f))) --cpuUsageLimit;
-					ImGui::SetCursorPos(ImVec2(169.0f,201.0f)); if (ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) ++cpuUsageLimit;
+					if (activeCategory == 0)
+					{
+						frame("Hardware",18.0f,74.0f,ws.x-36.0f,ws.y-88.0f);
+						frame("Memory Size",26.0f,279.0f,729.0f,74.0f);
+						frame("CPU Core",347.0f,391.0f,408.0f,123.0f);
 
-					radioAt("4 MB",4,&memorySize,126.0f,292.0f);
-					radioAt("8 MB",8,&memorySize,189.0f,292.0f);
-					radioAt("16 MB",16,&memorySize,231.0f,292.0f);
-					radioAt("32 MB",32,&memorySize,323.0f,292.0f);
-					radioAt("128 MB",128,&memorySize,394.0f,292.0f);
-					radioAt("256 MB",256,&memorySize,494.0f,292.0f);
-					radioAt("512 MB",512,&memorySize,590.0f,292.0f);
+						labelAt("Emulated Performance",54.0f,83.0f);
+						if (maximumMode)
+						{
+							ImGui::BeginDisabled();
+							comboAt("##HardwarePerformance",emulatedPerformanceItems[emulatedPerformance],emulatedPerformanceItems,IM_ARRAYSIZE(emulatedPerformanceItems),&emulatedPerformance,54.0f,100.0f,218.0f);
+							ImGui::EndDisabled();
+						}
+						else
+						{
+							const int beforeSelection = emulatedPerformance;
+							if (comboAt("##HardwarePerformance",emulatedPerformanceItems[emulatedPerformance],emulatedPerformanceItems,IM_ARRAYSIZE(emulatedPerformanceItems),&emulatedPerformance,54.0f,100.0f,218.0f))
+							{
+								if (emulatedPerformance == 1)
+								{
+									savedEmulatedPerformance = beforeSelection;
+									maximumMode = true;
+								}
+								else
+									savedEmulatedPerformance = emulatedPerformance;
+							}
+						}
+						ImGui::SetCursorPos(ImVec2(282.0f,101.0f));
+						if (ImGui::Checkbox("Maximum",&maximumMode))
+						{
+							if (maximumMode)
+							{
+								if (emulatedPerformance != 1) savedEmulatedPerformance = emulatedPerformance;
+								emulatedPerformance = 1;
+							}
+							else
+							{
+								emulatedPerformance = savedEmulatedPerformance;
+							}
+						}
+						if (maximumMode && emulatedPerformance != 1) emulatedPerformance = 1;
 
-					labelAt("CPU Type",31.0f,376.0f);
-					comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,4,&cpuType,31.0f,391.0f,279.0f);
-					radioAt("Auto##CpuCoreAuto",0,&cpuCore,388.0f,415.0f);
-					radioAt("Dynamic##CpuCoreDynamic",1,&cpuCore,564.0f,410.0f);
-					radioAt("Normal##CpuCoreNormal",2,&cpuCore,388.0f,447.0f);
-					radioAt("Simple##CpuCoreSimple",3,&cpuCore,563.0f,446.0f);
+						labelAt("Maximum Emulated Performance",375.0f,83.0f);
+						comboAt("##HardwareMaximumPerformance",maximumPerformanceItems[maximumPerformance],maximumPerformanceItems,IM_ARRAYSIZE(maximumPerformanceItems),&maximumPerformance,375.0f,100.0f,300.0f);
 
-					ImGui::SetCursorPos(ImVec2(309.0f,540.0f));
-					ImGui::Checkbox("Standard modem",&standardModem);
+						labelAt("Performance Scale",26.0f,160.0f);
+						inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,177.0f,108.0f);
+						ImGui::SetCursorPos(ImVec2(143.0f,176.0f));
+						if (ImGui::Button("-##PerformanceScale",ImVec2(22.0f,22.0f))) --performanceScale;
+						ImGui::SetCursorPos(ImVec2(169.0f,176.0f));
+						if (ImGui::Button("+##PerformanceScale",ImVec2(22.0f,22.0f))) ++performanceScale;
+						performanceScale = ImClamp(performanceScale,20,200);
+
+						labelAt("Limit CPU Usage",26.0f,207.0f);
+						inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,224.0f,108.0f);
+						ImGui::SetCursorPos(ImVec2(143.0f,223.0f));
+						if (ImGui::Button("-##CpuUsageLimit",ImVec2(22.0f,22.0f))) --cpuUsageLimit;
+						ImGui::SetCursorPos(ImVec2(169.0f,223.0f));
+						if (ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) ++cpuUsageLimit;
+						cpuUsageLimit = ImClamp(cpuUsageLimit,50,100);
+
+						radioAt("4 MB",4,&memorySize,126.0f,316.0f);
+						radioAt("8 MB",8,&memorySize,189.0f,316.0f);
+						radioAt("16 MB",16,&memorySize,231.0f,316.0f);
+						radioAt("32 MB",32,&memorySize,323.0f,316.0f);
+						radioAt("128 MB",128,&memorySize,394.0f,316.0f);
+						radioAt("256 MB",256,&memorySize,494.0f,316.0f);
+						radioAt("512 MB",512,&memorySize,590.0f,316.0f);
+
+						labelAt("CPU Type",31.0f,400.0f);
+						comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,31.0f,415.0f,279.0f);
+						radioAt("Auto##CpuCoreAuto",0,&cpuCore,388.0f,439.0f);
+						radioAt("Dinámico##CpuCoreDynamic",1,&cpuCore,564.0f,439.0f);
+						radioAt("Normal##CpuCoreNormal",2,&cpuCore,388.0f,471.0f);
+						radioAt("Simple##CpuCoreSimple",3,&cpuCore,563.0f,471.0f);
+
+						ImGui::SetCursorPos(ImVec2(309.0f,550.0f));
+						ImGui::Checkbox("Módem estándar",&standardModem);
+					}
+					else if (activeCategory == 1)
+					{
+						frame("Otros SO",18.0f,74.0f,ws.x-36.0f,ws.y-88.0f);
+						frame("OS Disk Modifications",28.0f,105.0f,ws.x-56.0f,137.0f);
+						frame("Free Space on D: in OS",28.0f,264.0f,ws.x-56.0f,124.0f);
+						frame("Force Normal Core in OS",28.0f,414.0f,ws.x-56.0f,100.0f);
+
+						labelAt("Requiere reiniciar",48.0f,122.0f);
+						radioAt("Conservar",0,&osDiskModifications,50.0f,166.0f);
+						radioAt("Descartar",1,&osDiskModifications,232.0f,166.0f);
+						radioAt("Guardar diferencias por contenido",2,&osDiskModifications,405.0f,166.0f);
+
+						labelAt("Requiere reiniciar",48.0f,280.0f);
+						comboAt("##FreeSpaceOnD",freeSpaceItems[freeSpaceOnD],freeSpaceItems,IM_ARRAYSIZE(freeSpaceItems),&freeSpaceOnD,48.0f,307.0f,400.0f);
+
+						ImGui::SetCursorPos(ImVec2(48.0f,455.0f));
+						ImGui::Checkbox("Force Normal Core in OS",&forceNormalCoreInOS);
+					}
+					else
+					{
+						frame("Estadísticas",18.0f,74.0f,ws.x-36.0f,ws.y-88.0f);
+						frame("Performance Statistics",28.0f,105.0f,ws.x-56.0f,140.0f);
+						ImGui::SetCursorPos(ImVec2(48.0f,158.0f));
+						ImGui::Checkbox("Show Performance Statistics",&showPerformanceStatistics);
+					}
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(18);
