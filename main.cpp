@@ -11637,13 +11637,22 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
 					};
 
-					// Imagen general: controles apilados para aprovechar la altura disponible.
-					ImGui::SetCursorPos(ImVec2(30.0f, 496.0f));
-					ImGui::TextUnformatted("Escalado");
+					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
+					frame("Escalado",28.0f,496.0f,320.0f,98.0f);
+					frame("Relación de aspecto",358.0f,496.0f,337.0f,98.0f);
+
 					static const char* imageScalingLabels[] = { "Sharp", "Simple", "Bilinear", "Integer", "xBRZ 4x" };
-					for (int i = 0; i < IM_ARRAYSIZE(imageScalingLabels); ++i)
+					ImGui::SetCursorPos(ImVec2(38.0f, 518.0f));
+					for (int i = 0; i < 3; ++i)
 					{
 						if (i) ImGui::SameLine(0.0f, 12.0f);
+						if (ImGui::RadioButton(imageScalingLabels[i], imageScalingSelection == i))
+							imageScalingSelection = i;
+					}
+					ImGui::SetCursorPos(ImVec2(38.0f, 547.0f));
+					for (int i = 3; i < IM_ARRAYSIZE(imageScalingLabels); ++i)
+					{
+						if (i > 3) ImGui::SameLine(0.0f, 12.0f);
 						if (ImGui::RadioButton(imageScalingLabels[i], imageScalingSelection == i))
 							imageScalingSelection = i;
 					}
@@ -11651,20 +11660,20 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static bool imageAspectEnabled = false;
 					static int imageAspectMode = 0; // 0=On, 1=4:3, 2=Stretch
 					static bool imageDoubleScan = false;
-					ImGui::SetCursorPos(ImVec2(30.0f, 538.0f));
-					ImGui::Checkbox("Relación de aspecto", &imageAspectEnabled);
-					ImGui::SetCursorPos(ImVec2(30.0f, 565.0f));
+					ImGui::SetCursorPos(ImVec2(370.0f, 518.0f));
+					ImGui::Checkbox("Activar", &imageAspectEnabled);
+					ImGui::SetCursorPos(ImVec2(370.0f, 547.0f));
 					ImGui::BeginDisabled(!imageAspectEnabled);
 					if (ImGui::RadioButton("On", imageAspectMode == 0)) imageAspectMode = 0;
-					ImGui::SameLine(105.0f);
+					ImGui::SameLine(445.0f);
 					if (ImGui::RadioButton("4:3", imageAspectMode == 1)) imageAspectMode = 1;
-					ImGui::SameLine(180.0f);
+					ImGui::SameLine(515.0f);
 					if (ImGui::RadioButton("Estirar", imageAspectMode == 2)) imageAspectMode = 2;
-					ImGui::SameLine(285.0f);
+					ImGui::SetCursorPos(ImVec2(370.0f, 573.0f));
 					ImGui::Checkbox("Double Scan", &imageDoubleScan);
 					ImGui::EndDisabled();
 
-					// Overscan queda debajo de Aspect Ratio, antes del subgrupo CRT.
+					// Overscan queda debajo de los dos grupos superiores.
 					drawImageCombo(0, 601.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
 
 					// CRT: subgrupo anidado; los cinco ajustes secundarios dependen del filtro.
