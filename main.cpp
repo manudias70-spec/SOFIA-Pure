@@ -10986,20 +10986,20 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) ++cpuUsageLimit;
 						cpuUsageLimit = ImClamp(cpuUsageLimit,50,100);
 
-						radioAt("4 MB",4,&memorySize,126.0f,290.0f);
-						radioAt("8 MB",8,&memorySize,189.0f,290.0f);
-						radioAt("16 MB",16,&memorySize,231.0f,290.0f);
-						radioAt("32 MB",32,&memorySize,323.0f,290.0f);
-						radioAt("128 MB",128,&memorySize,394.0f,290.0f);
-						radioAt("256 MB",256,&memorySize,494.0f,290.0f);
-						radioAt("512 MB",512,&memorySize,590.0f,290.0f);
+						compactRadioAt("4 MB",4,&memorySize,112.0f,290.0f,76.0f);
+						compactRadioAt("8 MB",8,&memorySize,194.0f,290.0f,76.0f);
+						compactRadioAt("16 MB",16,&memorySize,276.0f,290.0f,76.0f);
+						compactRadioAt("32 MB",32,&memorySize,358.0f,290.0f,76.0f);
+						compactRadioAt("128 MB",128,&memorySize,440.0f,290.0f,76.0f);
+						compactRadioAt("256 MB",256,&memorySize,522.0f,290.0f,76.0f);
+						compactRadioAt("512 MB",512,&memorySize,604.0f,290.0f,76.0f);
 
 						labelAt("CPU Type",31.0f,374.0f);
 						comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,31.0f,389.0f,279.0f);
-						compactRadioAt("Auto##CpuCoreAuto",0,&cpuCore,388.0f,413.0f,150.0f);
-						compactRadioAt("Dinámico##CpuCoreDynamic",1,&cpuCore,564.0f,413.0f,170.0f);
-						compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,388.0f,445.0f,150.0f);
-						compactRadioAt("Simple##CpuCoreSimple",3,&cpuCore,563.0f,445.0f,170.0f);
+						compactRadioAt("Auto##CpuCoreAuto",0,&cpuCore,378.0f,413.0f,150.0f);
+						compactRadioAt("Dinámico##CpuCoreDynamic",1,&cpuCore,554.0f,413.0f,170.0f);
+						compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,378.0f,445.0f,150.0f);
+						compactRadioAt("Simple##CpuCoreSimple",3,&cpuCore,554.0f,445.0f,170.0f);
 
 						checkAt("##HardwareStandardModem", "Módem estándar", &standardModem, 309.0f, 524.0f, 220.0f);
 					}
@@ -11009,9 +11009,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					frame("Otros SO",18.0f,578.0f,480.0f,264.0f);
 					frame("OS Disk Modifications",28.0f,609.0f,460.0f,90.0f);
 					labelAt("Requiere reiniciar",48.0f,624.0f);
-					compactRadioAt("Conservar",0,&osDiskModifications,50.0f,649.0f,145.0f);
-					compactRadioAt("Descartar",1,&osDiskModifications,210.0f,649.0f,145.0f);
-					compactRadioAt("Guardar diferencias por contenido",2,&osDiskModifications,48.0f,673.0f,300.0f);
+					compactRadioAt("Conservar",0,&osDiskModifications,38.0f,649.0f,145.0f);
+					compactRadioAt("Descartar",1,&osDiskModifications,198.0f,649.0f,145.0f);
+					compactRadioAt("Guardar diferencias por contenido",2,&osDiskModifications,38.0f,673.0f,300.0f);
 
 					labelAt("Free Space on D: in OS",31.0f,708.0f);
 					labelAt("Requiere reiniciar",31.0f,731.0f);
