@@ -10760,6 +10760,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static int maximumPerformance = 0;
 				static int performanceScale = 100;
 				static int cpuUsageLimit = 100;
+				static bool performanceScaleEditing = false, cpuUsageLimitEditing = false;
+				static std::string savedCyclesValue = "auto";
 				static int memorySize = 16;
 				static int cpuType = 0;
 				static int cpuCore = 1;
@@ -10934,6 +10936,61 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"1 GB (predeterminado)", "2 GB", "4 GB", "8 GB",
 						"Descartar cambios en D:", "Desactivar disco D: (usar solo CD-ROM)"
 					};
+					// Only values represented by this panel are exposed. Hidden core values remain untouched.
+					static const char* cyclesCoreValues[] = { "auto", "max", "315", "1320", "2750", "4720", "7800", "13400", "26800", "77000", "200000", "500000", "1000000" };
+					static const char* cyclesMaxCoreValues[] = { "none", "315", "1320", "2750", "4720", "7800", "13400", "26800", "77000", "200000", "500000", "1000000" };
+					static const char* memoryCoreValues[] = { "4", "8", "16", "32", "64", "128", "256", "512" };
+					static const char* cpuTypeCoreValues[] = { "auto", "386", "386_slow", "386_prefetch", "486_slow", "pentium_slow", "pentium_mmx" };
+					static const char* cpuCoreCoreValues[] = { "auto", "dynamic", "normal", "simple" };
+					static const char* diskCoreValues[] = { "false", "true", "diff" };
+					static const char* freeSpaceCoreValues[] = { "1024", "2048", "4096", "8192", "discard", "hide" };
+					auto readCoreValue = [&](const char* key, const char* fallback) -> std::string {
+						std::string result = fallback ? fallback : "";
+						mtxCoreOptions.Lock();
+						const retro_core_option_v2_definition* option = SofiLauncherFindCoreOption(key);
+						if (option && option->values && option->values[0].value) { const char* active = GetSetting(key, option->default_value); if (active) result = active; }
+						mtxCoreOptions.Unlock();
+						return result;
+					};
+					auto coreHasValue = [&](const char* key, const char* value) -> bool {
+						bool valid = false; mtxCoreOptions.Lock();
+						const retro_core_option_v2_definition* option = SofiLauncherFindCoreOption(key);
+						if (option && option->values) for (int i=0; option->values[i].value; ++i) if (!strcmp(option->values[i].value,value)) { valid=true; break; }
+						mtxCoreOptions.Unlock(); return valid;
+					};
+					auto writeCoreValue = [&](const char* key, const char* value) { if (coreHasValue(key,value)) SofiVideoSetSetting(key,value); };
+					auto coreValueIndex = [&](const std::string& value, const char* const values[], int count, int fallback) -> int {
+						for (int i=0;i<count;++i) if (value==values[i]) return i; return fallback;
+					};
+					auto corePercent = [&](const std::string& value, int fallback) -> int { return value.empty()?fallback:(int)((float)atof(value.c_str())*100.0f+0.5f); };
+					auto percentString = [&](int percent, char* out, size_t size) {
+						if (percent%10==0) snprintf(out,size,"%d.%d",percent/100,(percent%100)/10);
+						else snprintf(out,size,"%d.%02d",percent/100,percent%100);
+					};
+					const std::string cyclesValue=readCoreValue("dosbox_pure_cycles","auto");
+					const std::string cyclesMaxValue=readCoreValue("dosbox_pure_cycles_max","none");
+					const std::string memoryValue=readCoreValue("dosbox_pure_memory_size","16");
+					const std::string cpuTypeValue=readCoreValue("dosbox_pure_cpu_type","auto");
+					const std::string cpuCoreValue=readCoreValue("dosbox_pure_cpu_core","auto");
+					const std::string modemValue=readCoreValue("dosbox_pure_modem","null");
+					const std::string diskValue=readCoreValue("dosbox_pure_bootos_ramdisk","false");
+					const std::string freeSpaceValue=readCoreValue("dosbox_pure_bootos_dfreespace","1024");
+					const std::string forceNormalValue=readCoreValue("dosbox_pure_bootos_forcenormal","false");
+					const std::string statisticsValue=readCoreValue("dosbox_pure_perfstats","none");
+					emulatedPerformance=coreValueIndex(cyclesValue,cyclesCoreValues,IM_ARRAYSIZE(cyclesCoreValues),0);
+					maximumMode=(cyclesValue=="max"); if(!maximumMode) savedCyclesValue=cyclesValue;
+					maximumPerformance=coreValueIndex(cyclesMaxValue,cyclesMaxCoreValues,IM_ARRAYSIZE(cyclesMaxCoreValues),0);
+					memorySize=coreValueIndex(memoryValue,memoryCoreValues,IM_ARRAYSIZE(memoryCoreValues),-1);
+					cpuType=coreValueIndex(cpuTypeValue,cpuTypeCoreValues,IM_ARRAYSIZE(cpuTypeCoreValues),0);
+					cpuCore=coreValueIndex(cpuCoreValue,cpuCoreCoreValues,IM_ARRAYSIZE(cpuCoreCoreValues),0);
+					standardModem=(modemValue=="dial");
+					osDiskModifications=coreValueIndex(diskValue,diskCoreValues,IM_ARRAYSIZE(diskCoreValues),0);
+					freeSpaceOnD=coreValueIndex(freeSpaceValue,freeSpaceCoreValues,IM_ARRAYSIZE(freeSpaceCoreValues),0);
+					forceNormalCoreInOS=(forceNormalValue=="true");
+					showPerformanceStatistics=(statisticsValue!="none");
+					if(!performanceScaleEditing) performanceScale=corePercent(readCoreValue("dosbox_pure_cycles_scale","1.0"),100);
+					if(!cpuUsageLimitEditing) cpuUsageLimit=corePercent(readCoreValue("dosbox_pure_cycle_limit","1.0"),100);
+
 
 					{
 						frame("Hardware",18.0f,48.0f,687.0f,338.0f);
@@ -10941,58 +10998,33 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						frame("CPU Core",387.0f,234.0f,226.0f,81.0f);
 
 						labelAt("Emulated Performance",54.0f,57.0f);
-						if (maximumMode)
-						{
-							ImGui::BeginDisabled();
-							comboAt("##HardwarePerformance",emulatedPerformanceItems[emulatedPerformance],emulatedPerformanceItems,IM_ARRAYSIZE(emulatedPerformanceItems),&emulatedPerformance,54.0f,74.0f,218.0f);
-							ImGui::EndDisabled();
-						}
-						else
-						{
-							const int beforeSelection = emulatedPerformance;
-							if (comboAt("##HardwarePerformance",emulatedPerformanceItems[emulatedPerformance],emulatedPerformanceItems,IM_ARRAYSIZE(emulatedPerformanceItems),&emulatedPerformance,54.0f,74.0f,218.0f))
-							{
-								if (emulatedPerformance == 1)
-								{
-									savedEmulatedPerformance = beforeSelection;
-									maximumMode = true;
-								}
-								else
-									savedEmulatedPerformance = emulatedPerformance;
-							}
-						}
-						if (checkAt("##HardwareMaximum", "Maximum", &maximumMode, 282.0f, 74.0f, 120.0f))
-						{
-							if (maximumMode)
-							{
-								if (emulatedPerformance != 1) savedEmulatedPerformance = emulatedPerformance;
-								emulatedPerformance = 1;
-							}
-							else
-							{
-								emulatedPerformance = savedEmulatedPerformance;
-							}
-						}
-						if (maximumMode && emulatedPerformance != 1) emulatedPerformance = 1;
+						if (maximumMode) { ImGui::BeginDisabled(); comboAt("##HardwarePerformance",emulatedPerformanceItems[emulatedPerformance],emulatedPerformanceItems,IM_ARRAYSIZE(emulatedPerformanceItems),&emulatedPerformance,54.0f,74.0f,218.0f); ImGui::EndDisabled(); }
+						else if (comboAt("##HardwarePerformance",emulatedPerformanceItems[emulatedPerformance],emulatedPerformanceItems,IM_ARRAYSIZE(emulatedPerformanceItems),&emulatedPerformance,54.0f,74.0f,218.0f))
+						{ if (emulatedPerformance==1) { savedCyclesValue=cyclesValue; writeCoreValue("dosbox_pure_cycles","max"); } else { savedCyclesValue=cyclesCoreValues[emulatedPerformance]; writeCoreValue("dosbox_pure_cycles",cyclesCoreValues[emulatedPerformance]); } }
+						if (checkAt("##HardwareMaximum","Maximum",&maximumMode,282.0f,74.0f,120.0f))
+						{ if(maximumMode) { if(cyclesValue!="max") savedCyclesValue=cyclesValue; emulatedPerformance=1; writeCoreValue("dosbox_pure_cycles","max"); }
+						else { const char* restoreValue=coreHasValue("dosbox_pure_cycles",savedCyclesValue.c_str())?savedCyclesValue.c_str():"auto"; writeCoreValue("dosbox_pure_cycles",restoreValue); emulatedPerformance=coreValueIndex(restoreValue,cyclesCoreValues,IM_ARRAYSIZE(cyclesCoreValues),0); } }
+						if(maximumMode && emulatedPerformance!=1) emulatedPerformance=1;
 
 						labelAt("Maximum Emulated Performance",375.0f,57.0f);
-						comboAt("##HardwareMaximumPerformance",maximumPerformanceItems[maximumPerformance],maximumPerformanceItems,IM_ARRAYSIZE(maximumPerformanceItems),&maximumPerformance,375.0f,74.0f,300.0f);
+						if(comboAt("##HardwareMaximumPerformance",maximumPerformanceItems[maximumPerformance],maximumPerformanceItems,IM_ARRAYSIZE(maximumPerformanceItems),&maximumPerformance,375.0f,74.0f,300.0f)) writeCoreValue("dosbox_pure_cycles_max",cyclesMaxCoreValues[maximumPerformance]);
 
 						labelAt("Performance Scale",26.0f,263.0f);
 						inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,281.0f,108.0f);
+						performanceScaleEditing=ImGui::IsItemActive();
+						if(ImGui::IsItemDeactivatedAfterEdit()) { performanceScale=ImClamp(((performanceScale+2)/5)*5,20,200); char v[16]; percentString(performanceScale,v,sizeof(v)); writeCoreValue("dosbox_pure_cycles_scale",v); performanceScaleEditing=false; }
 						ImGui::SetCursorPos(ImVec2(143.0f,280.0f));
-						if (ImGui::Button("-##PerformanceScale",ImVec2(22.0f,22.0f))) --performanceScale;
+						if(ImGui::Button("-##PerformanceScale",ImVec2(22.0f,22.0f))) { performanceScale=ImClamp(performanceScale-5,20,200); char v[16]; percentString(performanceScale,v,sizeof(v)); writeCoreValue("dosbox_pure_cycles_scale",v); }
 						ImGui::SetCursorPos(ImVec2(169.0f,280.0f));
-						if (ImGui::Button("+##PerformanceScale",ImVec2(22.0f,22.0f))) ++performanceScale;
-						performanceScale = ImClamp(performanceScale,20,200);
-
+						if(ImGui::Button("+##PerformanceScale",ImVec2(22.0f,22.0f))) { performanceScale=ImClamp(performanceScale+5,20,200); char v[16]; percentString(performanceScale,v,sizeof(v)); writeCoreValue("dosbox_pure_cycles_scale",v); }
 						labelAt("Limit CPU Usage",26.0f,313.0f);
 						inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,332.0f,108.0f);
+						cpuUsageLimitEditing=ImGui::IsItemActive();
+						if(ImGui::IsItemDeactivatedAfterEdit()) { cpuUsageLimit=ImClamp(cpuUsageLimit,50,100); char v[16]; percentString(cpuUsageLimit,v,sizeof(v)); writeCoreValue("dosbox_pure_cycle_limit",v); cpuUsageLimitEditing=false; }
 						ImGui::SetCursorPos(ImVec2(143.0f,331.0f));
-						if (ImGui::Button("-##CpuUsageLimit",ImVec2(22.0f,22.0f))) --cpuUsageLimit;
+						if(ImGui::Button("-##CpuUsageLimit",ImVec2(22.0f,22.0f))) { cpuUsageLimit=ImClamp(cpuUsageLimit-1,50,100); char v[16]; percentString(cpuUsageLimit,v,sizeof(v)); writeCoreValue("dosbox_pure_cycle_limit",v); }
 						ImGui::SetCursorPos(ImVec2(169.0f,331.0f));
-						if (ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) ++cpuUsageLimit;
-						cpuUsageLimit = ImClamp(cpuUsageLimit,50,100);
+						if(ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) { cpuUsageLimit=ImClamp(cpuUsageLimit+1,50,100); char v[16]; percentString(cpuUsageLimit,v,sizeof(v)); writeCoreValue("dosbox_pure_cycle_limit",v); }
 
 						// Reserve the same three-digit label width for every memory option.
 						static const char* memoryLabels[] = { "4 MB", "8 MB", "16 MB", "32 MB", "64 MB", "128 MB", "256 MB", "512 MB" };
@@ -11000,18 +11032,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float memorySlotWidth = 22.0f + ImGui::CalcTextSize("512 MB").x + 10.0f;
 						const float memoryRowWidth = memorySlotWidth * IM_ARRAYSIZE(memoryLabels);
 						const float memoryStartX = 26.0f + (671.0f - memoryRowWidth) * 0.5f;
-						for (int memoryIndex = 0; memoryIndex < IM_ARRAYSIZE(memoryLabels); ++memoryIndex)
-							compactRadioAt(memoryLabels[memoryIndex], memoryValues[memoryIndex], &memorySize,
-								memoryStartX + memoryIndex * memorySlotWidth, 149.0f, memorySlotWidth);
+						for (int memoryIndex = 0; memoryIndex < IM_ARRAYSIZE(memoryLabels); ++memoryIndex) { const int beforeMemory=memorySize; compactRadioAt(memoryLabels[memoryIndex],memoryValues[memoryIndex],&memorySize,memoryStartX+memoryIndex*memorySlotWidth,149.0f,memorySlotWidth); if(memorySize!=beforeMemory) writeCoreValue("dosbox_pure_memory_size",memoryCoreValues[memoryIndex]); }
 
 						labelAt("CPU Type",26.0f,211.0f);
-						comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,26.0f,229.0f,280.0f);
-						compactRadioAt("Auto##CpuCoreAuto",0,&cpuCore,418.0f,251.0f,80.0f);
-						compactRadioAt("Dinámico##CpuCoreDynamic",1,&cpuCore,506.0f,251.0f,100.0f);
-						compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,418.0f,283.0f,80.0f);
-						compactRadioAt("Simple##CpuCoreSimple",3,&cpuCore,506.0f,283.0f,100.0f);
-
-						checkAt("##HardwareStandardModem", "Módem estándar", &standardModem, 387.0f, 355.0f, 220.0f);
+						if(comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,26.0f,229.0f,280.0f)) writeCoreValue("dosbox_pure_cpu_type",cpuTypeCoreValues[cpuType]);
+						{ int old=cpuCore; compactRadioAt("Auto##CpuCoreAuto",0,&cpuCore,418.0f,251.0f,80.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
+						{ int old=cpuCore; compactRadioAt("Dinámico##CpuCoreDynamic",1,&cpuCore,506.0f,251.0f,100.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
+						{ int old=cpuCore; compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,418.0f,283.0f,80.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
+						{ int old=cpuCore; compactRadioAt("Simple##CpuCoreSimple",3,&cpuCore,506.0f,283.0f,100.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
+						if(checkAt("##HardwareStandardModem","Módem estándar",&standardModem,387.0f,355.0f,220.0f)) writeCoreValue("dosbox_pure_modem",standardModem?"dial":"null");
 					}
 			
 
@@ -11019,19 +11048,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					frame("Otros SO",18.0f,400.0f,449.0f,264.0f);
 					frame("OS Disk Modifications",28.0f,431.0f,275.0f,90.0f);
 					labelAt("Requiere reiniciar",48.0f,446.0f);
-					compactRadioAt("Conservar",0,&osDiskModifications,38.0f,471.0f,115.0f);
-					compactRadioAt("Descartar",1,&osDiskModifications,198.0f,471.0f,95.0f);
-					compactRadioAt("Guardar diferencias por contenido",2,&osDiskModifications,38.0f,495.0f,255.0f);
+					{ int old=osDiskModifications; compactRadioAt("Conservar",0,&osDiskModifications,38.0f,471.0f,115.0f); if(osDiskModifications!=old) writeCoreValue("dosbox_pure_bootos_ramdisk",diskCoreValues[osDiskModifications]); }
+					{ int old=osDiskModifications; compactRadioAt("Descartar",1,&osDiskModifications,198.0f,471.0f,95.0f); if(osDiskModifications!=old) writeCoreValue("dosbox_pure_bootos_ramdisk",diskCoreValues[osDiskModifications]); }
+					{ int old=osDiskModifications; compactRadioAt("Guardar diferencias por contenido",2,&osDiskModifications,38.0f,495.0f,255.0f); if(osDiskModifications!=old) writeCoreValue("dosbox_pure_bootos_ramdisk",diskCoreValues[osDiskModifications]); }
 
 					labelAt("Free Space on D: in OS",31.0f,530.0f);
 					labelAt("Requiere reiniciar",31.0f,553.0f);
-					comboAt("##FreeSpaceOnD",freeSpaceItems[freeSpaceOnD],freeSpaceItems,IM_ARRAYSIZE(freeSpaceItems),&freeSpaceOnD,31.0f,574.0f,427.0f);
+					if(comboAt("##FreeSpaceOnD",freeSpaceItems[freeSpaceOnD],freeSpaceItems,IM_ARRAYSIZE(freeSpaceItems),&freeSpaceOnD,31.0f,574.0f,427.0f)) writeCoreValue("dosbox_pure_bootos_dfreespace",freeSpaceCoreValues[freeSpaceOnD]);
 
-					checkAt("##ForceNormalCoreOS", "Force Normal Core in OS", &forceNormalCoreInOS, 48.0f, 628.0f, 300.0f);
+					if(checkAt("##ForceNormalCoreOS","Force Normal Core in OS",&forceNormalCoreInOS,48.0f,628.0f,300.0f)) writeCoreValue("dosbox_pure_bootos_forcenormal",forceNormalCoreInOS?"true":"false");
 
 					// ESTADÍSTICAS: visible simultáneamente a la derecha de Otros SO.
 					frame("Estadísticas",473.0f,400.0f,231.0f,70.0f);
-					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 493.0f, 424.0f, 205.0f);
+					if(checkAt("##ShowPerformanceStatistics","Show Performance Statistics",&showPerformanceStatistics,493.0f,424.0f,205.0f)) writeCoreValue("dosbox_pure_perfstats",showPerformanceStatistics?"simple":"none");
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
