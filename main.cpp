@@ -10594,12 +10594,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							}
 							ImGui::PopID();
 						}
-					}
 						// Classic Win3x confirmation button; closing also synchronizes settings below.
 						const ImVec2 acceptSize(100.0f, 26.0f);
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + (ws.x - acceptSize.x) * 0.5f, wp.y + ws.y - 34.0f));
 						if (ImGui::Button(SofiText("Aceptar", "OK"), acceptSize))
 							SofiAudioPanelOpen = false;
+					}
 
 					ImGui::End();
 					ImGui::PopStyleColor(16);
