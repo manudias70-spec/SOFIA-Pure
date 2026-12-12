@@ -11479,9 +11479,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Combo("##VideoEmulatedGraphicsChip", &emulatedGraphicsChip,
 						emulatedGraphicsChipItems, IM_ARRAYSIZE(emulatedGraphicsChipItems));
 
-					frame("SVGA",28.0f,112.0f,667.0f,32.0f);
-					frame("CGA",28.0f,150.0f,667.0f,32.0f);
-					frame("Hércules",28.0f,188.0f,667.0f,32.0f);
+					// Subgrupos en dos columnas: SVGA a la izquierda, CGA y Hércules a la derecha.
+					frame("SVGA",28.0f,112.0f,320.0f,108.0f);
+					frame("CGA",365.0f,112.0f,330.0f,48.0f);
+					frame("Hércules",365.0f,170.0f,330.0f,50.0f);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
