@@ -11571,26 +11571,31 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::EndDisabled();
 
-					frame("Render",28.0f,352.0f,440.0f,76.0f);
-					ImGui::SetCursorPos(ImVec2(40.0f, 360.0f));
+					frame("Render",28.0f,342.0f,440.0f,88.0f);
+					ImGui::SetCursorPos(ImVec2(40.0f, 350.0f));
 					if (ImGui::RadioButton("Auto", voodooRenderMode == 0)) voodooRenderMode = 0;
-					ImGui::SameLine(88.0f);
+					ImGui::SameLine(170.0f);
 					if (ImGui::RadioButton("OpenGL", voodooRenderMode == 1)) voodooRenderMode = 1;
-					ImGui::SameLine(165.0f);
+					ImGui::SameLine(300.0f);
 					if (ImGui::RadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
-					ImGui::SetCursorPos(ImVec2(40.0f, 385.0f));
-					ImGui::SetNextItemWidth(195.0f);
+
+					ImGui::SetCursorPos(ImVec2(40.0f, 376.0f));
+					ImGui::TextUnformatted("Escalado OpenGL");
+					ImGui::SetCursorPos(ImVec2(40.0f, 394.0f));
+					ImGui::SetNextItemWidth(170.0f);
+					ImGui::BeginDisabled(voodooRenderMode == 2);
+					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1))
+						voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8);
+					ImGui::EndDisabled();
+
+					ImGui::SetCursorPos(ImVec2(240.0f, 376.0f));
+					ImGui::TextUnformatted("Modo Software");
+					ImGui::SetCursorPos(ImVec2(240.0f, 394.0f));
+					ImGui::SetNextItemWidth(210.0f);
 					ImGui::BeginDisabled(voodooRenderMode != 2);
 					ImGui::Combo("##VideoVoodooSoftwarePerformance", &voodooSoftwarePerfSelection,
 						voodooSoftwarePerfLabels, IM_ARRAYSIZE(voodooSoftwarePerfLabels));
 					ImGui::EndDisabled();
-
-					ImGui::SetCursorPos(ImVec2(260.0f, 360.0f));
-					ImGui::TextUnformatted("Escalado OpenGL");
-					ImGui::SetCursorPos(ImVec2(260.0f, 378.0f));
-					ImGui::SetNextItemWidth(205.0f);
-					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1))
-						voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8);
 
 					ImGui::SetCursorPos(ImVec2(490.0f, 360.0f));
 					ImGui::Checkbox("Corrección gamma", &voodooGammaDisabled);
