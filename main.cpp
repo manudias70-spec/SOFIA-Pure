@@ -10492,6 +10492,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								for(int i=0;i<count;++i) if(SofiWin3xSoundSelectable(SofiTranslate(items[i]),i==selected)) SofiVideoSetSetting(key,values[i]);
 								ImGui::EndCombo();
 							}
+							{
+								const ImVec2 a=ImGui::GetItemRectMin(), b=ImGui::GetItemRectMax();
+								dl->AddRect(ImVec2(a.x-1.0f,a.y-1.0f),ImVec2(b.x+1.0f,b.y+1.0f),IM_COL32(0,0,0,255));
+							}
 							ImGui::PopID();
 						};
 						auto check = [&](const char* id,const char* title,const char* key,const char* offValue,const char* onValue,float x,float y)
@@ -10530,6 +10534,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							latency=ImClamp(((latency+2)/5)*5,10,100);
 							SofiVideoSetSetting("interface_audiolatency",std::to_string(latency).c_str());
 						}
+						{
+							const ImVec2 a=ImGui::GetItemRectMin(), b=ImGui::GetItemRectMax();
+							dl->AddRect(ImVec2(a.x-1.0f,a.y-1.0f),ImVec2(b.x+1.0f,b.y+1.0f),IM_COL32(0,0,0,255));
+						}
 						const float generalRightColumnX=rightX+14.0f;
 						check("##StereoSwap","Intercambiar canales estéreo","dosbox_pure_swapstereo","false","true",generalRightColumnX,generalY+42);
 						check("##GUS","Gravis Ultrasound","dosbox_pure_gus","false","true",generalRightColumnX,generalY+78);
@@ -10553,6 +10561,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						mtxCoreOptions.Unlock();
 						ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+lowerY+113)); ImGui::SetNextItemWidth(76);
 						if(ImGui::InputInt("##SBConfigIndex",&configIndex,1,1)){configIndex=ImClamp(configIndex,1,10);SofiVideoSetSetting("dosbox_pure_sblaster_conf",sbConfigValues[configIndex-1]);}
+						{
+							const ImVec2 a=ImGui::GetItemRectMin(), b=ImGui::GetItemRectMax();
+							dl->AddRect(ImVec2(a.x-1.0f,a.y-1.0f),ImVec2(b.x+1.0f,b.y+1.0f),IM_COL32(0,0,0,255));
+						}
 						configIndex=ImClamp(configIndex,1,10);
 						ImGui::SameLine(); ImGui::TextWrapped("%s",sbConfigItems[configIndex-1]);
 						label("Modo AdLib / FM",ix,lowerY+158);
@@ -10570,6 +10582,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							mtxCoreOptions.Unlock();
 							ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+midiY+43)); ImGui::SetNextItemWidth(iw);
 							if(ImGui::BeginCombo("##MIDIOutput",midiPreview)){SofiWin3xComboOpened();if(midiOption&&midiOption->values)for(int i=0;midiOption->values[i].value;++i){const char* t=SofiTranslate(midiOption->values[i].label?midiOption->values[i].label:midiOption->values[i].value);if(SofiWin3xSoundSelectable(t,i==midiSelected))SofiVideoSetSetting("dosbox_pure_midi",midiOption->values[i].value);}ImGui::EndCombo();}
+							{
+								const ImVec2 a=ImGui::GetItemRectMin(), b=ImGui::GetItemRectMax();
+								dl->AddRect(ImVec2(a.x-1.0f,a.y-1.0f),ImVec2(b.x+1.0f,b.y+1.0f),IM_COL32(0,0,0,255));
+							}
 						}
 
 						static const char* volKeys[]={"dosbox_pure_volume_sb","dosbox_pure_volume_midi","dosbox_pure_volume_adlib","dosbox_pure_volume_speaker","dosbox_pure_volume_cdrom","dosbox_pure_volume_other"};
@@ -10585,6 +10601,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::Text("%d%%",pct);
 							ImGui::SetCursorScreenPos(ImVec2(wp.x+rightX+68,wp.y+yy+20));
 							ImGui::SetNextItemWidth(colW-88);
+							const ImVec2 volumeSliderPos=ImGui::GetCursorScreenPos();
+							const float volumeSliderWidth=colW-88.0f;
+							dl->AddLine(ImVec2(volumeSliderPos.x+4.0f,volumeSliderPos.y+10.0f),
+								ImVec2(volumeSliderPos.x+volumeSliderWidth-4.0f,volumeSliderPos.y+10.0f),IM_COL32(0,0,0,255),1.0f);
 							ImGui::PushID(ch);
 							int slider=pct;
 							if(ImGui::SliderInt("##Volume",&slider,5,500,"%d%%"))
