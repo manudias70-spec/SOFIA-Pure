@@ -10745,16 +10745,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static bool dragging = false;
 				static ImVec2 restorePos(0.0f, 0.0f);
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 panelSize(792.0f, 594.0f);
+				const ImVec2 initialPanelSize(792.0f, 594.0f);
 				if (!geometryInitialized)
 				{
-					restorePos = ImVec2((display.x - panelSize.x) * 0.5f, (display.y - panelSize.y) * 0.5f);
+					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f, (display.y - initialPanelSize.y) * 0.5f);
+					ImGui::SetNextWindowSize(initialPanelSize, ImGuiCond_Always);
 					geometryInitialized = true;
 				}
 				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
-				ImGui::SetNextWindowSize(panelSize, ImGuiCond_Always);
 				const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize;
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
@@ -10845,7 +10845,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 					// Main Hardware group and the two nested group boxes. Their
 					// borders use the same 1 px Win3x frame treatment as AUDIO.
-					frame("Hardware",8.0f,30.0f,767.0f,562.0f);
+					// Inset the main Hardware group so its border never touches the window frame.
+					frame("Hardware",18.0f,42.0f,ws.x-36.0f,ws.y-58.0f);
 					frame("Memory Size",26.0f,255.0f,729.0f,74.0f);
 					frame("CPU Core",347.0f,367.0f,408.0f,123.0f);
 
