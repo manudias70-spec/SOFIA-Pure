@@ -11571,15 +11571,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::EndDisabled();
 
-					frame("Render",28.0f,342.0f,660.0f,76.0f);
+					frame("Render",28.0f,342.0f,220.0f,76.0f);
 					ImGui::SetCursorPos(ImVec2(40.0f, 350.0f));
 					if (ImGui::RadioButton("Auto", voodooRenderMode == 0)) voodooRenderMode = 0;
-					ImGui::SameLine(125.0f);
+					ImGui::SameLine(88.0f);
 					if (ImGui::RadioButton("OpenGL", voodooRenderMode == 1)) voodooRenderMode = 1;
-					ImGui::SameLine(235.0f);
+					ImGui::SameLine(165.0f);
 					if (ImGui::RadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
 					ImGui::SetCursorPos(ImVec2(40.0f, 375.0f));
-					ImGui::SetNextItemWidth(625.0f);
+					ImGui::SetNextItemWidth(195.0f);
 					ImGui::BeginDisabled(voodooRenderMode != 2);
 					ImGui::Combo("##VideoVoodooSoftwarePerformance", &voodooSoftwarePerfSelection,
 						voodooSoftwarePerfLabels, IM_ARRAYSIZE(voodooSoftwarePerfLabels));
