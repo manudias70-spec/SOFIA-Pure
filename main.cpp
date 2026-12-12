@@ -10986,13 +10986,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) ++cpuUsageLimit;
 						cpuUsageLimit = ImClamp(cpuUsageLimit,50,100);
 
-						compactRadioAt("4 MB",4,&memorySize,112.0f,290.0f,76.0f);
-						compactRadioAt("8 MB",8,&memorySize,194.0f,290.0f,76.0f);
-						compactRadioAt("16 MB",16,&memorySize,276.0f,290.0f,76.0f);
-						compactRadioAt("32 MB",32,&memorySize,358.0f,290.0f,76.0f);
-						compactRadioAt("128 MB",128,&memorySize,440.0f,290.0f,76.0f);
-						compactRadioAt("256 MB",256,&memorySize,522.0f,290.0f,76.0f);
-						compactRadioAt("512 MB",512,&memorySize,604.0f,290.0f,76.0f);
+						// Reserve the same three-digit label width for every memory option.
+						static const char* memoryLabels[] = { "4 MB", "8 MB", "16 MB", "32 MB", "128 MB", "256 MB", "512 MB" };
+						static const int memoryValues[] = { 4, 8, 16, 32, 128, 256, 512 };
+						const float memorySlotWidth = 22.0f + ImGui::CalcTextSize("512 MB").x + 10.0f;
+						const float memoryRowWidth = memorySlotWidth * IM_ARRAYSIZE(memoryLabels);
+						const float memoryStartX = 26.0f + (729.0f - memoryRowWidth) * 0.5f;
+						for (int memoryIndex = 0; memoryIndex < IM_ARRAYSIZE(memoryLabels); ++memoryIndex)
+							compactRadioAt(memoryLabels[memoryIndex], memoryValues[memoryIndex], &memorySize,
+								memoryStartX + memoryIndex * memorySlotWidth, 290.0f, memorySlotWidth);
 
 						labelAt("CPU Type",31.0f,374.0f);
 						comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,31.0f,389.0f,279.0f);
