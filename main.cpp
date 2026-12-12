@@ -11458,8 +11458,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
-					frame("Voodoo 3D",18.0f,302.0f,687.0f,122.0f);
-					frame("Imagen",18.0f,440.0f,687.0f,180.0f);
+					frame("Voodoo 3D",18.0f,312.0f,687.0f,122.0f);
+					frame("Imagen",18.0f,450.0f,687.0f,180.0f);
 
 					// Adaptador: control principal independiente y tres subgrupos vacíos.
 					static const char* emulatedGraphicsChipItems[] = {
@@ -11559,7 +11559,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int voodooGammaSelection = -2;
 					static bool voodooGammaDisabled = false;
 
-					ImGui::SetCursorPos(ImVec2(30.0f, 312.0f));
+					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f));
 					ImGui::Checkbox("Emulación Voodoo", &voodooEmulationEnabled);
 					ImGui::SameLine(205.0f);
 					ImGui::BeginDisabled(!voodooEmulationEnabled);
@@ -11571,30 +11571,30 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::EndDisabled();
 
-					frame("Render",28.0f,342.0f,220.0f,76.0f);
-					ImGui::SetCursorPos(ImVec2(40.0f, 350.0f));
+					frame("Render",28.0f,352.0f,440.0f,76.0f);
+					ImGui::SetCursorPos(ImVec2(40.0f, 360.0f));
 					if (ImGui::RadioButton("Auto", voodooRenderMode == 0)) voodooRenderMode = 0;
 					ImGui::SameLine(88.0f);
 					if (ImGui::RadioButton("OpenGL", voodooRenderMode == 1)) voodooRenderMode = 1;
 					ImGui::SameLine(165.0f);
 					if (ImGui::RadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
-					ImGui::SetCursorPos(ImVec2(40.0f, 375.0f));
+					ImGui::SetCursorPos(ImVec2(40.0f, 385.0f));
 					ImGui::SetNextItemWidth(195.0f);
 					ImGui::BeginDisabled(voodooRenderMode != 2);
 					ImGui::Combo("##VideoVoodooSoftwarePerformance", &voodooSoftwarePerfSelection,
 						voodooSoftwarePerfLabels, IM_ARRAYSIZE(voodooSoftwarePerfLabels));
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(260.0f, 350.0f));
+					ImGui::SetCursorPos(ImVec2(260.0f, 360.0f));
 					ImGui::TextUnformatted("Escalado OpenGL");
-					ImGui::SetCursorPos(ImVec2(260.0f, 368.0f));
+					ImGui::SetCursorPos(ImVec2(260.0f, 378.0f));
 					ImGui::SetNextItemWidth(205.0f);
 					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1))
 						voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8);
 
-					ImGui::SetCursorPos(ImVec2(490.0f, 350.0f));
+					ImGui::SetCursorPos(ImVec2(490.0f, 360.0f));
 					ImGui::Checkbox("Corrección gamma", &voodooGammaDisabled);
-					ImGui::SetCursorPos(ImVec2(490.0f, 368.0f));
+					ImGui::SetCursorPos(ImVec2(490.0f, 378.0f));
 					ImGui::SetNextItemWidth(110.0f);
 					ImGui::BeginDisabled(!voodooGammaDisabled);
 					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1))
