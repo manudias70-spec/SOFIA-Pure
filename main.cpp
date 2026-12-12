@@ -11325,12 +11325,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::SetNextItemWidth(-1.0f);
 							ImGui::Combo("##TestEmulatedPerformance", &emulatedPerformance, emulatedItems, IM_ARRAYSIZE(emulatedItems));
 							if (maximumPerformance) ImGui::EndDisabled();
-							ImGui::SameLine();
-							if (ImGui::Checkbox("Maximum", &maximumPerformance))
-							{
-								if (maximumPerformance) { emulatedPerformanceBeforeMax = emulatedPerformance; emulatedPerformance = 3; }
-								else emulatedPerformance = emulatedPerformanceBeforeMax;
-							}
+
 							ImGui::NextColumn();
 							ImGui::Text("Maximum Emulated Performance");
 							const char* maxEmulatedItems[] = { "Auto", "50%", "75%", "100%", "200%" };
