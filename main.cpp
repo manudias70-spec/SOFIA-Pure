@@ -10997,7 +10997,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								memoryStartX + memoryIndex * memorySlotWidth, 149.0f, memorySlotWidth);
 
 						labelAt("CPU Type",26.0f,211.0f);
-						comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,26.0f,222.0f,280.0f);
+						comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,26.0f,229.0f,280.0f);
 						compactRadioAt("Auto##CpuCoreAuto",0,&cpuCore,418.0f,251.0f,80.0f);
 						compactRadioAt("Dinámico##CpuCoreDynamic",1,&cpuCore,506.0f,251.0f,100.0f);
 						compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,418.0f,283.0f,80.0f);
