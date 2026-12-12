@@ -11459,7 +11459,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
 					frame("Voodoo 3D",18.0f,312.0f,687.0f,158.0f);
-					frame("Imagen",18.0f,486.0f,687.0f,144.0f);
+					frame("Imagen",18.0f,486.0f,687.0f,150.0f);
 
 					// Adaptador: control principal independiente y tres subgrupos vacíos.
 					static const char* emulatedGraphicsChipItems[] = {
@@ -11627,25 +11627,31 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int imageOverscanSelection = 0;
 
 					const float imageColX[] = { 30.0f, 258.0f, 486.0f };
-					const float imageRowY[] = { 496.0f, 534.0f, 572.0f };
-					auto drawImageCombo = [&](int column, int row, const char* label, int* selected, const char* const items[], int count)
+					auto drawImageCombo = [&](int column, float y, const char* label, int* selected, const char* const items[], int count)
 					{
-						const ImVec2 pos(imageColX[column], imageRowY[row]);
+						const ImVec2 pos(imageColX[column], y);
 						ImGui::SetCursorPos(pos);
 						ImGui::TextUnformatted(label);
 						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
 						ImGui::SetNextItemWidth(205.0f);
-						ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string(row)).c_str(), selected, items, count);
+						ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
 					};
-					drawImageCombo(0, 0, "Escalado", &imageScalingSelection, imageScalingItems, IM_ARRAYSIZE(imageScalingItems));
-					drawImageCombo(1, 0, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
-					drawImageCombo(2, 0, "Relación de aspecto", &imageAspectSelection, imageAspectItems, IM_ARRAYSIZE(imageAspectItems));
-					drawImageCombo(0, 1, "Líneas de escaneo", &imageScanlineSelection, imageScanlineItems, IM_ARRAYSIZE(imageScanlineItems));
-					drawImageCombo(1, 1, "Desenfoque / nitidez", &imageBlurSelection, imageBlurItems, IM_ARRAYSIZE(imageBlurItems));
-					drawImageCombo(2, 1, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
-					drawImageCombo(0, 2, "Máscara de fósforo", &imageMaskSelection, imageMaskItems, IM_ARRAYSIZE(imageMaskItems));
-					drawImageCombo(1, 2, "Curvatura", &imageCurveSelection, imageCurveItems, IM_ARRAYSIZE(imageCurveItems));
-					drawImageCombo(2, 2, "Esquinas redondeadas", &imageCornerSelection, imageCornerItems, IM_ARRAYSIZE(imageCornerItems));
+
+					// Imagen general: los tres controles principales permanecen fuera del subgrupo CRT.
+					drawImageCombo(0, 496.0f, "Escalado", &imageScalingSelection, imageScalingItems, IM_ARRAYSIZE(imageScalingItems));
+					drawImageCombo(1, 496.0f, "Relación de aspecto", &imageAspectSelection, imageAspectItems, IM_ARRAYSIZE(imageAspectItems));
+					drawImageCombo(2, 496.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
+
+					// CRT: subgrupo anidado; los cinco ajustes secundarios dependen del filtro.
+					frame("CRT",28.0f,536.0f,667.0f,92.0f);
+					drawImageCombo(0, 546.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
+					ImGui::BeginDisabled(imageCrtSelection == 0);
+					drawImageCombo(1, 546.0f, "Líneas de escaneo", &imageScanlineSelection, imageScanlineItems, IM_ARRAYSIZE(imageScanlineItems));
+					drawImageCombo(2, 546.0f, "Desenfoque / nitidez", &imageBlurSelection, imageBlurItems, IM_ARRAYSIZE(imageBlurItems));
+					drawImageCombo(0, 584.0f, "Máscara de fósforo", &imageMaskSelection, imageMaskItems, IM_ARRAYSIZE(imageMaskItems));
+					drawImageCombo(1, 584.0f, "Curvatura", &imageCurveSelection, imageCurveItems, IM_ARRAYSIZE(imageCurveItems));
+					drawImageCombo(2, 584.0f, "Esquinas redondeadas", &imageCornerSelection, imageCornerItems, IM_ARRAYSIZE(imageCornerItems));
+					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
