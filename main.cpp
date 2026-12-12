@@ -11078,7 +11078,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const ImVec2 initialPanelSize(723.0f, 688.0f);
 				if (!geometryInitialized)
 				{
-					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f, (display.y - initialPanelSize.y) * 0.5f);
+					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
 					ImGui::SetNextWindowSize(initialPanelSize, ImGuiCond_Always);
 					geometryInitialized = true;
 				}
