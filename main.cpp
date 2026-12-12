@@ -11547,13 +11547,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static bool voodooEmulationEnabled = true;
 					static const char* voodooMemoryLabels[] = { "8 MB", "12 MB", "4 MB" };
 					static int voodooMemorySelection = 0;
-					static const char* voodooPerfLabels[] = {
-						"Auto", "Hardware OpenGL", "Software Multi Threaded",
+					static const char* voodooSoftwarePerfLabels[] = {
+						"Software Multi Threaded",
 						"Software Multi Threaded, low quality",
 						"Software Single Threaded, low quality",
 						"Software Single Threaded"
 					};
-					static int voodooPerfSelection = 0;
+					static int voodooRenderMode = 0;
+					static int voodooSoftwarePerfSelection = 0;
 					static int voodooScaleSelection = 1;
 					static int voodooGammaSelection = -2;
 					static bool voodooGammaDisabled = false;
@@ -11570,11 +11571,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(30.0f, 350.0f));
-					ImGui::TextUnformatted("Rendimiento Voodoo");
-					ImGui::SetCursorPos(ImVec2(30.0f, 368.0f));
-					ImGui::SetNextItemWidth(205.0f);
-					ImGui::Combo("##VideoVoodooPerformance", &voodooPerfSelection, voodooPerfLabels, IM_ARRAYSIZE(voodooPerfLabels));
+					frame("Render",28.0f,342.0f,660.0f,76.0f);
+					ImGui::SetCursorPos(ImVec2(40.0f, 350.0f));
+					if (ImGui::RadioButton("Auto", voodooRenderMode == 0)) voodooRenderMode = 0;
+					ImGui::SameLine(125.0f);
+					if (ImGui::RadioButton("OpenGL", voodooRenderMode == 1)) voodooRenderMode = 1;
+					ImGui::SameLine(235.0f);
+					if (ImGui::RadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
+					ImGui::SetCursorPos(ImVec2(40.0f, 375.0f));
+					ImGui::SetNextItemWidth(625.0f);
+					ImGui::BeginDisabled(voodooRenderMode != 2);
+					ImGui::Combo("##VideoVoodooSoftwarePerformance", &voodooSoftwarePerfSelection,
+						voodooSoftwarePerfLabels, IM_ARRAYSIZE(voodooSoftwarePerfLabels));
+					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(260.0f, 350.0f));
 					ImGui::TextUnformatted("Escalado OpenGL");
