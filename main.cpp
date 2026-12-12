@@ -10873,16 +10873,20 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorPos(ImVec2(x, y));
 						ImGui::RadioButton(label, value, option);
 					};
-					auto tabAt = [&](const char* label, int category, float x, float width)
+					auto menuAt = [&](const char* label, int category, float x, float width)
 					{
-						const bool selected = (activeCategory == category);
+						// Classic Win3x menu heading: flat text, no tab border or raised button.
 						ImGui::SetCursorPos(ImVec2(x, 38.0f));
-						ImGui::PushStyleColor(ImGuiCol_Button, selected ? IM_COL32(0,0,128,255) : IM_COL32(192,192,192,255));
-						ImGui::PushStyleColor(ImGuiCol_ButtonHovered, selected ? IM_COL32(0,0,128,255) : IM_COL32(224,224,224,255));
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(5.0f, 3.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(255,255,255,255));
+						ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(0,0,128,255));
 						ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(0,0,96,255));
-						ImGui::PushStyleColor(ImGuiCol_Text, selected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255));
-						if (ImGui::Button(label, ImVec2(width,26.0f))) activeCategory = category;
+						ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+						if (ImGui::Button(label, ImVec2(width,24.0f)))
+							activeCategory = category;
 						ImGui::PopStyleColor(4);
+						ImGui::PopStyleVar(2);
 					};
 
 					static const char* emulatedPerformanceItems[] = {
@@ -10907,10 +10911,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"Descartar cambios en D:", "Desactivar disco D: (usar solo CD-ROM)"
 					};
 
-					// Navigation uses real ImGui buttons; the selected category is local to this test window.
-					tabAt("HARDWARE", 0, 26.0f, 150.0f);
-					tabAt("OTROS SO", 1, 184.0f, 150.0f);
-					tabAt("ESTADÍSTICAS", 2, 342.0f, 170.0f);
+					// Win3x menu row: three independent headings on one horizontal line.
+					menuAt("Hardware", 0, 26.0f, 92.0f);
+					menuAt("Otros SO", 1, 124.0f, 92.0f);
+					menuAt("Estadísticas", 2, 222.0f, 124.0f);
 
 					if (activeCategory == 0)
 					{
