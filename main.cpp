@@ -10463,7 +10463,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float colW = (contentW - gap) * 0.5f;
 						const float leftX = margin, rightX = margin + colW + gap;
 						const float generalY = 78.0f, generalH = 190.0f, lowerY = 288.0f;
-						const float lowerH = ws.y - lowerY - 44.0f;
+						const float lowerH = 738.0f - lowerY - 68.0f; // conservar la altura original de los marcos interiores
 						const float sbH = 275.0f, midiY = lowerY + sbH + 18.0f, midiH = lowerH - sbH - 18.0f;
 						auto frame = [&](const char* title, float x, float y, float w, float h)
 						{
@@ -10594,11 +10594,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							}
 							ImGui::PopID();
 						}
-						// Classic Win3x confirmation button; closing also synchronizes settings below.
-						const ImVec2 acceptSize(100.0f, 26.0f);
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + ws.x - acceptSize.x - 20.0f, wp.y + ws.y - 34.0f));
-						if (ImGui::Button(SofiText("Aceptar", "OK"), acceptSize))
+						// Win3x footer: same beveled button and spacing as the other property panels.
+						const float acceptRightMargin = 24.0f, acceptBottomMargin = 22.0f;
+						const ImVec2 acceptSize(82.0f, 24.0f);
+						ImGui::SetCursorScreenPos(ImVec2(
+							wp.x + ws.x - ImGui::GetStyle().WindowPadding.x - acceptRightMargin - acceptSize.x,
+							wp.y + ws.y - acceptBottomMargin - acceptSize.y));
+						if (SofiWin3xDrawBeveledButton("##Win3xAudioAccept", SofiText("ACEPTAR", "OK"), acceptSize))
+						{
+							SofiPlaySystemSound("ENTER");
 							SofiAudioPanelOpen = false;
+						}
 					}
 
 					ImGui::End();
