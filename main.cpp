@@ -11543,14 +11543,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							herculesModeSelection = i;
 					}
  
-					// Voodoo 3D: controles visuales locales, todavía sin conexión al core.
-					static const char* voodooModeLabels[] = {
-						"Enabled - 8MB memory",
-						"Enabled - 12MB memory, Dual Texture",
-						"Enabled - 4MB memory, Low Resolution Only",
-						"Disabled"
-					};
-					static int voodooModeSelection = 0;
+					// Voodoo 3D: prototipo visual local con los formatos acordados.
+					static bool voodooEmulationEnabled = true;
+					static const char* voodooMemoryLabels[] = { "8 MB", "12 MB", "4 MB" };
+					static int voodooMemorySelection = 0;
 					static const char* voodooPerfLabels[] = {
 						"Auto", "Hardware OpenGL", "Software Multi Threaded",
 						"Software Multi Threaded, low quality",
@@ -11568,27 +11564,33 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int voodooGammaSelection = 8;
 
 					ImGui::SetCursorPos(ImVec2(30.0f, 312.0f));
-					ImGui::TextUnformatted("Emulación Voodoo");
-					ImGui::SetCursorPos(ImVec2(30.0f, 330.0f));
-					ImGui::SetNextItemWidth(305.0f);
-					ImGui::Combo("##VideoVoodooMode", &voodooModeSelection, voodooModeLabels, IM_ARRAYSIZE(voodooModeLabels));
+					ImGui::Checkbox("Emulación Voodoo", &voodooEmulationEnabled);
+					ImGui::SameLine(205.0f);
+					ImGui::BeginDisabled(!voodooEmulationEnabled);
+					for (int i = 0; i < IM_ARRAYSIZE(voodooMemoryLabels); ++i)
+					{
+						if (i) ImGui::SameLine(0.0f, 18.0f);
+						if (ImGui::RadioButton(voodooMemoryLabels[i], voodooMemorySelection == i))
+							voodooMemorySelection = i;
+					}
+					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(365.0f, 312.0f));
+					ImGui::SetCursorPos(ImVec2(30.0f, 350.0f));
 					ImGui::TextUnformatted("Rendimiento Voodoo");
-					ImGui::SetCursorPos(ImVec2(365.0f, 330.0f));
-					ImGui::SetNextItemWidth(315.0f);
+					ImGui::SetCursorPos(ImVec2(30.0f, 368.0f));
+					ImGui::SetNextItemWidth(205.0f);
 					ImGui::Combo("##VideoVoodooPerformance", &voodooPerfSelection, voodooPerfLabels, IM_ARRAYSIZE(voodooPerfLabels));
 
-					ImGui::SetCursorPos(ImVec2(30.0f, 370.0f));
-					ImGui::TextUnformatted("Escalado OpenGL Voodoo");
-					ImGui::SetCursorPos(ImVec2(30.0f, 388.0f));
-					ImGui::SetNextItemWidth(305.0f);
+					ImGui::SetCursorPos(ImVec2(260.0f, 350.0f));
+					ImGui::TextUnformatted("Escalado OpenGL");
+					ImGui::SetCursorPos(ImVec2(260.0f, 368.0f));
+					ImGui::SetNextItemWidth(205.0f);
 					ImGui::Combo("##VideoVoodooScaling", &voodooScaleSelection, voodooScaleLabels, IM_ARRAYSIZE(voodooScaleLabels));
 
-					ImGui::SetCursorPos(ImVec2(365.0f, 370.0f));
-					ImGui::TextUnformatted("Corrección gamma Voodoo");
-					ImGui::SetCursorPos(ImVec2(365.0f, 388.0f));
-					ImGui::SetNextItemWidth(315.0f);
+					ImGui::SetCursorPos(ImVec2(490.0f, 350.0f));
+					ImGui::TextUnformatted("Corrección gamma");
+					ImGui::SetCursorPos(ImVec2(490.0f, 368.0f));
+					ImGui::SetNextItemWidth(190.0f);
 					ImGui::Combo("##VideoVoodooGamma", &voodooGammaSelection, voodooGammaLabels, IM_ARRAYSIZE(voodooGammaLabels));
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
