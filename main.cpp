@@ -11461,7 +11461,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					frame("Voodoo 3D",18.0f,302.0f,687.0f,122.0f);
 					frame("Imagen",18.0f,440.0f,687.0f,180.0f);
 
-\t\t\t\t\t// Adaptador: control principal independiente y tres subgrupos vacíos.
+					// Adaptador: control principal independiente y tres subgrupos vacíos.
 					static const char* emulatedGraphicsChipItems[] = {
 						"SVGA (Super Video Graphics Array)",
 						"VGA (Video Graphics Array)",
