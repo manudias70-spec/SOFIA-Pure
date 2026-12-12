@@ -10987,8 +10987,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						cpuUsageLimit = ImClamp(cpuUsageLimit,50,100);
 
 						// Reserve the same three-digit label width for every memory option.
-						static const char* memoryLabels[] = { "4 MB", "8 MB", "16 MB", "32 MB", "128 MB", "256 MB", "512 MB" };
-						static const int memoryValues[] = { 4, 8, 16, 32, 128, 256, 512 };
+						static const char* memoryLabels[] = { "4 MB", "8 MB", "16 MB", "32 MB", "64 MB", "128 MB", "256 MB", "512 MB" };
+						static const int memoryValues[] = { 4, 8, 16, 32, 64, 128, 256, 512 };
 						const float memorySlotWidth = 22.0f + ImGui::CalcTextSize("512 MB").x + 10.0f;
 						const float memoryRowWidth = memorySlotWidth * IM_ARRAYSIZE(memoryLabels);
 						const float memoryStartX = 26.0f + (671.0f - memoryRowWidth) * 0.5f;
