@@ -10809,7 +10809,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 					auto textAt = [&](const char* text, float x, float y, bool bold=false)
 					{
-						const ImFont* font=ImGui::GetFont();
+						ImFont* font=ImGui::GetFont();
 						const float size=ImGui::GetFontSize();
 						dl->AddText(font,size,ImVec2(wp.x+x,wp.y+y),IM_COL32(0,0,0,255),text);
 					};
