@@ -10805,7 +10805,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 ts=ImGui::CalcTextSize(title);
 						dl->AddRect(p,q,IM_COL32(0,0,0,255),0.0f,0,1.0f);
 						dl->AddRectFilled(ImVec2(p.x+8.0f,p.y-7.0f),ImVec2(p.x+ts.x+16.0f,p.y+7.0f),IM_COL32(255,255,255,255));
-						dl->AddText(ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
+						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
 					};
 					auto textAt = [&](const char* text, float x, float y, bool bold=false)
 					{
@@ -10821,27 +10821,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 button(a.x+w-24.0f,a.y+1.0f), buttonEnd(b.x-1.0f,b.y-1.0f);
 						dl->AddRectFilled(button,buttonEnd,IM_COL32(192,192,192,255));
 						dl->AddTriangleFilled(ImVec2(button.x+6.0f,button.y+8.0f),ImVec2(button.x+18.0f,button.y+8.0f),ImVec2(button.x+12.0f,button.y+15.0f),IM_COL32(0,0,0,255));
-						dl->AddText(ImVec2(a.x+5.0f,a.y+4.0f),IM_COL32(0,0,0,255),value);
+						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(a.x+5.0f,a.y+4.0f),IM_COL32(0,0,0,255),value);
 					};
 					auto numeric = [&](const char* value,float x,float y)
 					{
 						const ImVec2 a(wp.x+x,wp.y+y), b(a.x+30.0f,a.y+22.0f);
 						dl->AddRectFilled(a,b,IM_COL32(255,255,255,255));
 						dl->AddRect(a,b,IM_COL32(0,0,0,255),0.0f,0,1.0f);
-						dl->AddText(ImVec2(a.x+3.0f,a.y+2.0f),IM_COL32(0,0,0,255),value);
+						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(a.x+3.0f,a.y+2.0f),IM_COL32(0,0,0,255),value);
 					};
 					auto stepButton = [&](const char* symbol,float x,float y)
 					{
 						const ImVec2 a(wp.x+x,wp.y+y), b(a.x+22.0f,a.y+22.0f);
 						dl->AddRectFilled(a,b,IM_COL32(192,192,192,255));
-						dl->AddText(ImVec2(a.x+7.0f,a.y+3.0f),IM_COL32(0,0,0,255),symbol);
+						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(a.x+7.0f,a.y+3.0f),IM_COL32(0,0,0,255),symbol);
 					};
 					auto radio = [&](const char* label,bool selected,float x,float y)
 					{
 						const ImVec2 c(wp.x+x,wp.y+y);
 						dl->AddCircle(c,7.0f,IM_COL32(0,0,0,255),16,1.0f);
 						if(selected) dl->AddCircleFilled(c,4.0f,IM_COL32(0,0,0,255),16);
-						dl->AddText(ImVec2(c.x+13.0f,c.y-8.0f),IM_COL32(0,0,0,255),label);
+						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(c.x+13.0f,c.y-8.0f),IM_COL32(0,0,0,255),label);
 					};
 					// Main Hardware group and the two nested group boxes. Their
 					// borders use the same 1 px Win3x frame treatment as AUDIO.
@@ -10881,7 +10881,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 modem(wp.x+309.0f,wp.y+540.0f), modemEnd(modem.x+15.0f,modem.y+15.0f);
 					dl->AddRectFilled(modem,modemEnd,IM_COL32(255,255,255,255));
 					dl->AddRect(modem,modemEnd,IM_COL32(0,0,0,255),0.0f,0,1.0f);
-					dl->AddText(ImVec2(modem.x+21.0f,modem.y+1.0f),IM_COL32(0,0,0,255),"Módem estándar");
+					dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(modem.x+21.0f,modem.y+1.0f),IM_COL32(0,0,0,255),"Módem estándar");
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(16);
