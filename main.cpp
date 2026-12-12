@@ -10766,7 +10766,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static bool showPerformanceStatistics = false;
 
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 initialPanelSize(738.0f, 688.0f);
+				const ImVec2 initialPanelSize(723.0f, 688.0f);
 				if (!geometryInitialized)
 				{
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f, (display.y - initialPanelSize.y) * 0.5f);
@@ -10928,8 +10928,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					{
-						frame("Hardware",18.0f,48.0f,702.0f,338.0f);
-						frame("Memory Size",26.0f,112.0f,686.0f,74.0f);
+						frame("Hardware",18.0f,48.0f,687.0f,338.0f);
+						frame("Memory Size",26.0f,112.0f,671.0f,74.0f);
 						frame("CPU Core",387.0f,234.0f,226.0f,81.0f);
 
 						labelAt("Emulated Performance",54.0f,57.0f);
@@ -10991,7 +10991,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						static const int memoryValues[] = { 4, 8, 16, 32, 64, 128, 256, 512 };
 						const float memorySlotWidth = 22.0f + ImGui::CalcTextSize("512 MB").x + 10.0f;
 						const float memoryRowWidth = memorySlotWidth * IM_ARRAYSIZE(memoryLabels);
-						const float memoryStartX = 26.0f + (686.0f - memoryRowWidth) * 0.5f;
+						const float memoryStartX = 26.0f + (671.0f - memoryRowWidth) * 0.5f;
 						for (int memoryIndex = 0; memoryIndex < IM_ARRAYSIZE(memoryLabels); ++memoryIndex)
 							compactRadioAt(memoryLabels[memoryIndex], memoryValues[memoryIndex], &memorySize,
 								memoryStartX + memoryIndex * memorySlotWidth, 149.0f, memorySlotWidth);
@@ -11008,7 +11008,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			
 
 					// OTROS SO: visible junto a Estadísticas, en la misma cara del panel.
-					frame("Otros SO",18.0f,400.0f,464.0f,264.0f);
+					frame("Otros SO",18.0f,400.0f,449.0f,264.0f);
 					frame("OS Disk Modifications",28.0f,431.0f,275.0f,90.0f);
 					labelAt("Requiere reiniciar",48.0f,446.0f);
 					compactRadioAt("Conservar",0,&osDiskModifications,38.0f,471.0f,115.0f);
@@ -11022,13 +11022,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					checkAt("##ForceNormalCoreOS", "Force Normal Core in OS", &forceNormalCoreInOS, 48.0f, 628.0f, 300.0f);
 
 					// ESTADÍSTICAS: visible simultáneamente a la derecha de Otros SO.
-					frame("Estadísticas",488.0f,451.0f,231.0f,70.0f);
-					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 508.0f, 473.0f, 205.0f);
+					frame("Estadísticas",473.0f,451.0f,231.0f,70.0f);
+					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 493.0f, 473.0f, 205.0f);
 
-					ImGui::SetCursorPos(ImVec2(580.0f, 562.0f));
+					ImGui::SetCursorPos(ImVec2(565.0f, 562.0f));
 					if (ImGui::Button("Aceptar", ImVec2(140.0f, 44.0f)))
 						SofiWin3xTestPanelOpen = false;
-					ImGui::SetCursorPos(ImVec2(580.0f, 626.0f));
+					ImGui::SetCursorPos(ImVec2(565.0f, 626.0f));
 					if (ImGui::Button("Cancelar", ImVec2(140.0f, 44.0f)))
 						SofiWin3xTestPanelOpen = false;
 				}
