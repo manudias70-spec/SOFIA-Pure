@@ -10766,7 +10766,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static bool showPerformanceStatistics = false;
 
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 initialPanelSize(792.0f, 741.0f);
+				const ImVec2 initialPanelSize(738.0f, 688.0f);
 				if (!geometryInitialized)
 				{
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f, (display.y - initialPanelSize.y) * 0.5f);
@@ -10929,7 +10929,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					{
 						frame("Hardware",18.0f,48.0f,702.0f,338.0f);
-						frame("Memory Size",26.0f,112.0f,671.0f,74.0f);
+						frame("Memory Size",26.0f,112.0f,686.0f,74.0f);
 						frame("CPU Core",387.0f,234.0f,226.0f,81.0f);
 
 						labelAt("Emulated Performance",54.0f,57.0f);
@@ -10971,18 +10971,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						comboAt("##HardwareMaximumPerformance",maximumPerformanceItems[maximumPerformance],maximumPerformanceItems,IM_ARRAYSIZE(maximumPerformanceItems),&maximumPerformance,375.0f,74.0f,300.0f);
 
 						labelAt("Performance Scale",26.0f,263.0f);
-						inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,275.0f,108.0f);
-						ImGui::SetCursorPos(ImVec2(143.0f,274.0f));
+						inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,281.0f,108.0f);
+						ImGui::SetCursorPos(ImVec2(143.0f,280.0f));
 						if (ImGui::Button("-##PerformanceScale",ImVec2(22.0f,22.0f))) --performanceScale;
-						ImGui::SetCursorPos(ImVec2(169.0f,274.0f));
+						ImGui::SetCursorPos(ImVec2(169.0f,280.0f));
 						if (ImGui::Button("+##PerformanceScale",ImVec2(22.0f,22.0f))) ++performanceScale;
 						performanceScale = ImClamp(performanceScale,20,200);
 
 						labelAt("Limit CPU Usage",26.0f,313.0f);
-						inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,326.0f,108.0f);
-						ImGui::SetCursorPos(ImVec2(143.0f,325.0f));
+						inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,332.0f,108.0f);
+						ImGui::SetCursorPos(ImVec2(143.0f,331.0f));
 						if (ImGui::Button("-##CpuUsageLimit",ImVec2(22.0f,22.0f))) --cpuUsageLimit;
-						ImGui::SetCursorPos(ImVec2(169.0f,325.0f));
+						ImGui::SetCursorPos(ImVec2(169.0f,331.0f));
 						if (ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) ++cpuUsageLimit;
 						cpuUsageLimit = ImClamp(cpuUsageLimit,50,100);
 
@@ -10991,7 +10991,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						static const int memoryValues[] = { 4, 8, 16, 32, 64, 128, 256, 512 };
 						const float memorySlotWidth = 22.0f + ImGui::CalcTextSize("512 MB").x + 10.0f;
 						const float memoryRowWidth = memorySlotWidth * IM_ARRAYSIZE(memoryLabels);
-						const float memoryStartX = 26.0f + (671.0f - memoryRowWidth) * 0.5f;
+						const float memoryStartX = 26.0f + (686.0f - memoryRowWidth) * 0.5f;
 						for (int memoryIndex = 0; memoryIndex < IM_ARRAYSIZE(memoryLabels); ++memoryIndex)
 							compactRadioAt(memoryLabels[memoryIndex], memoryValues[memoryIndex], &memorySize,
 								memoryStartX + memoryIndex * memorySlotWidth, 149.0f, memorySlotWidth);
@@ -11003,7 +11003,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,418.0f,283.0f,80.0f);
 						compactRadioAt("Simple##CpuCoreSimple",3,&cpuCore,506.0f,283.0f,100.0f);
 
-						checkAt("##HardwareStandardModem", "Módem estándar", &standardModem, 387.0f, 348.0f, 220.0f);
+						checkAt("##HardwareStandardModem", "Módem estándar", &standardModem, 387.0f, 355.0f, 220.0f);
 					}
 			
 
@@ -11024,6 +11024,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// ESTADÍSTICAS: visible simultáneamente a la derecha de Otros SO.
 					frame("Estadísticas",488.0f,451.0f,231.0f,70.0f);
 					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 508.0f, 473.0f, 205.0f);
+
+					ImGui::SetCursorPos(ImVec2(580.0f, 562.0f));
+					if (ImGui::Button("Aceptar", ImVec2(140.0f, 44.0f)))
+						SofiWin3xTestPanelOpen = false;
+					ImGui::SetCursorPos(ImVec2(580.0f, 626.0f));
+					if (ImGui::Button("Cancelar", ImVec2(140.0f, 44.0f)))
+						SofiWin3xTestPanelOpen = false;
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(18);
