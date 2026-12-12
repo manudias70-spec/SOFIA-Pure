@@ -10745,7 +10745,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static bool dragging = false;
 				static ImVec2 restorePos(0.0f, 0.0f);
 				static int emulatedPerformance = 2;
-				static int maximumPerformance = 75;
+				static int maximumPerformance = 2;
 				static int performanceScale = 100;
 				static int cpuUsageLimit = 100;
 				static int memorySize = 16;
@@ -10864,7 +10864,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					labelAt("Emulated Performance",54.0f,54.0f);
 					comboAt("##HardwarePerformance", performanceItems[emulatedPerformance], performanceItems, 4, &emulatedPerformance, 54.0f,71.0f,302.0f);
 					labelAt("Maximum Emulated Performance",375.0f,54.0f);
-					comboAt("##HardwareMaximumPerformance", maxPerformanceItems[maximumPerformance == 25 ? 0 : maximumPerformance == 50 ? 1 : maximumPerformance == 75 ? 2 : 3], maxPerformanceItems, 4, &maximumPerformance, 375.0f,71.0f,300.0f);
+					comboAt("##HardwareMaximumPerformance", maxPerformanceItems[maximumPerformance], maxPerformanceItems, 4, &maximumPerformance, 375.0f,71.0f,300.0f);
 
 					labelAt("Performance Scale",26.0f,134.0f);
 					inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,151.0f,108.0f,1);
@@ -10894,7 +10894,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Checkbox("Standard modem",&standardModem);
 				}
 				ImGui::End();
-				ImGui::PopStyleColor(19);
+				ImGui::PopStyleColor(18);
 				ImGui::PopStyleVar(6);
 			}
 
