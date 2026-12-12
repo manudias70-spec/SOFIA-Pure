@@ -10868,12 +10868,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					labelAt("Performance Scale",26.0f,134.0f);
 					inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,151.0f,108.0f,1);
-					ImGui::SetCursorPos(ImVec2(143.0f,150.0f)); if (ImGui::Button("-##PerformanceScale",22.0f)) --performanceScale;
-					ImGui::SetCursorPos(ImVec2(169.0f,150.0f)); if (ImGui::Button("+##PerformanceScale",22.0f)) ++performanceScale;
+					ImGui::SetCursorPos(ImVec2(143.0f,150.0f)); if (ImGui::Button("-##PerformanceScale",ImVec2(22.0f,22.0f))) --performanceScale;
+					ImGui::SetCursorPos(ImVec2(169.0f,150.0f)); if (ImGui::Button("+##PerformanceScale",ImVec2(22.0f,22.0f))) ++performanceScale;
 					labelAt("Limit CPU Usage",26.0f,181.0f);
 					inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,198.0f,108.0f,1);
-					ImGui::SetCursorPos(ImVec2(143.0f,201.0f)); if (ImGui::Button("-##CpuUsageLimit",22.0f)) --cpuUsageLimit;
-					ImGui::SetCursorPos(ImVec2(169.0f,201.0f)); if (ImGui::Button("+##CpuUsageLimit",22.0f)) ++cpuUsageLimit;
+					ImGui::SetCursorPos(ImVec2(143.0f,201.0f)); if (ImGui::Button("-##CpuUsageLimit",ImVec2(22.0f,22.0f))) --cpuUsageLimit;
+					ImGui::SetCursorPos(ImVec2(169.0f,201.0f)); if (ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) ++cpuUsageLimit;
 
 					radioAt("4 MB",4,&memorySize,126.0f,292.0f);
 					radioAt("8 MB",8,&memorySize,189.0f,292.0f);
