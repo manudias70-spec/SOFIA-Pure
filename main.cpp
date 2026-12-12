@@ -11456,10 +11456,32 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
 					};
 
-					// Tres áreas independientes apiladas verticalmente para el futuro panel VIDEO.
+					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame("Adaptador",18.0f,48.0f,687.0f,180.0f);
 					frame("Voodoo 3D",18.0f,244.0f,687.0f,180.0f);
 					frame("Imagen",18.0f,440.0f,687.0f,180.0f);
+
+					// Adaptador: control principal independiente y tres subgrupos vacíos.
+					static const char* emulatedGraphicsChipItems[] = {
+						"SVGA (Super Video Graphics Array)",
+						"VGA (Video Graphics Array)",
+						"EGA (Enhanced Graphics Adapter)",
+						"CGA (Color Graphics Adapter)",
+						"Tandy (Tandy Graphics Adapter)",
+						"Hercules (Hercules Graphics Card)",
+						"PCjr"
+					};
+					static int emulatedGraphicsChip = 0;
+					ImGui::SetCursorPos(ImVec2(30.0f, 58.0f));
+					ImGui::TextUnformatted("Chip gráfico emulado (requiere reinicio)");
+					ImGui::SetCursorPos(ImVec2(30.0f, 76.0f));
+					ImGui::SetNextItemWidth(330.0f);
+					ImGui::Combo("##VideoEmulatedGraphicsChip", &emulatedGraphicsChip,
+						emulatedGraphicsChipItems, IM_ARRAYSIZE(emulatedGraphicsChipItems));
+
+					frame("SVGA",28.0f,112.0f,667.0f,32.0f);
+					frame("CGA",28.0f,150.0f,667.0f,32.0f);
+					frame("Hércules",28.0f,188.0f,667.0f,32.0f);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
