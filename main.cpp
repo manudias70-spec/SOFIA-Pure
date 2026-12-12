@@ -11606,6 +11606,47 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10);
 					ImGui::EndDisabled();
 
+					// Imagen: composición completa de las opciones de presentación.
+					static const char* imageScalingItems[] = { "Sharp Scaling (default)", "Simple Scaling (nearest neighbor)", "Bilinear Scaling", "Integer Scaling", "xBRZ 4x" };
+					static int imageScalingSelection = 0;
+					static const char* imageCrtItems[] = { "Off", "Only Scanlines", "TV style phosphors", "Aperture-grille phosphors", "Stretched VGA style phosphors", "VGA style phosphors" };
+					static int imageCrtSelection = 0;
+					static const char* imageScanlineItems[] = { "No scanline gaps", "Weaker gaps", "Weak gaps", "Normal gaps", "Strong gaps", "Stronger gaps", "Strongest gaps" };
+					static int imageScanlineSelection = 2;
+					static const char* imageBlurItems[] = { "Blurry", "Smooth", "Default", "Pixely", "Sharper", "Sharpest" };
+					static int imageBlurSelection = 2;
+					static const char* imageMaskItems[] = { "Disabled", "Weak", "Default", "Strong", "Very Strong" };
+					static int imageMaskSelection = 2;
+					static const char* imageCurveItems[] = { "Disabled", "Weak", "Default", "Strong", "Very Strong" };
+					static int imageCurveSelection = 2;
+					static const char* imageCornerItems[] = { "Disabled", "Weak", "Default", "Strong", "Very Strong" };
+					static int imageCornerSelection = 2;
+					static const char* imageAspectItems[] = { "Off", "On (single-scan)", "On (double-scan when applicable)", "Padded to 4:3 (single-scan)", "Padded to 4:3 (double-scan when applicable)", "Stretch the display to fill the window" };
+					static int imageAspectSelection = 0;
+					static const char* imageOverscanItems[] = { "Off", "Small", "Medium", "Large" };
+					static int imageOverscanSelection = 0;
+
+					const float imageColX[] = { 30.0f, 258.0f, 486.0f };
+					const float imageRowY[] = { 496.0f, 534.0f, 572.0f };
+					auto drawImageCombo = [&](int column, int row, const char* label, int* selected, const char* const items[], int count)
+					{
+						const ImVec2 pos(imageColX[column], imageRowY[row]);
+						ImGui::SetCursorPos(pos);
+						ImGui::TextUnformatted(label);
+						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
+						ImGui::SetNextItemWidth(205.0f);
+						ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string(row)).c_str(), selected, items, count);
+					};
+					drawImageCombo(0, 0, "Escalado", &imageScalingSelection, imageScalingItems, IM_ARRAYSIZE(imageScalingItems));
+					drawImageCombo(1, 0, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
+					drawImageCombo(2, 0, "Relación de aspecto", &imageAspectSelection, imageAspectItems, IM_ARRAYSIZE(imageAspectItems));
+					drawImageCombo(0, 1, "Líneas de escaneo", &imageScanlineSelection, imageScanlineItems, IM_ARRAYSIZE(imageScanlineItems));
+					drawImageCombo(1, 1, "Desenfoque / nitidez", &imageBlurSelection, imageBlurItems, IM_ARRAYSIZE(imageBlurItems));
+					drawImageCombo(2, 1, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
+					drawImageCombo(0, 2, "Máscara de fósforo", &imageMaskSelection, imageMaskItems, IM_ARRAYSIZE(imageMaskItems));
+					drawImageCombo(1, 2, "Curvatura", &imageCurveSelection, imageCurveItems, IM_ARRAYSIZE(imageCurveItems));
+					drawImageCombo(2, 2, "Esquinas redondeadas", &imageCornerSelection, imageCornerItems, IM_ARRAYSIZE(imageCornerItems));
+
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelVOpen = false;
