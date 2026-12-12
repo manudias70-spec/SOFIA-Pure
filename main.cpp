@@ -10745,7 +10745,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static bool dragging = false;
 				static ImVec2 restorePos(0.0f, 0.0f);
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 panelSize(610.0f, 738.0f);
+				const ImVec2 panelSize(792.0f, 594.0f);
 				if (!geometryInitialized)
 				{
 					restorePos = ImVec2((display.x - panelSize.x) * 0.5f, (display.y - panelSize.y) * 0.5f);
@@ -10779,7 +10779,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 wp = ImGui::GetWindowPos();
 					const ImVec2 ws = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("SOFI PRUEBA", "PRUEBA", false,
+					SofiWin3xDrawWindowChrome("SOFI HARDWARE", "HARDWARE", false,
 						minimizeRequested, maximizeRequested, closeRequested, true, false);
 					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
 					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
@@ -10801,24 +10801,87 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImDrawList* dl = ImGui::GetWindowDrawList();
 					auto frame = [&](const char* title, float x, float y, float w, float h)
 					{
-						ImVec2 p(wp.x+x,wp.y+y), q(p.x+w,p.y+h);
-						ImVec2 ts=ImGui::CalcTextSize(title);
-						dl->AddRect(p,q,IM_COL32(0,0,0,255));
-						dl->AddRectFilled(ImVec2(p.x+8,p.y-7),ImVec2(p.x+ts.x+16,p.y+7),IM_COL32(255,255,255,255));
-						dl->AddText(ImVec2(p.x+11,p.y-7),IM_COL32(0,0,0,255),title);
+						const ImVec2 p(wp.x+x,wp.y+y), q(p.x+w,p.y+h);
+						const ImVec2 ts=ImGui::CalcTextSize(title);
+						dl->AddRect(p,q,IM_COL32(0,0,0,255),0.0f,0,1.0f);
+						dl->AddRectFilled(ImVec2(p.x+8.0f,p.y-7.0f),ImVec2(p.x+ts.x+16.0f,p.y+7.0f),IM_COL32(255,255,255,255));
+						dl->AddText(ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
 					};
-					// Exact interior geometry copied from the Win3x AUDIO panel.
-					const float margin = 20.0f, gap = 20.0f;
-					const float contentW = ws.x - margin * 2.0f;
-					const float colW = (contentW - gap) * 0.5f;
-					const float leftX = margin, rightX = margin + colW + gap;
-					const float generalY = 78.0f, generalH = 190.0f, lowerY = 288.0f;
-					const float lowerH = ws.y - lowerY - 68.0f;
-					const float sbH = 275.0f, midiY = lowerY + sbH + 18.0f, midiH = lowerH - sbH - 18.0f;
-					frame("General",margin,generalY,contentW,generalH);
-					frame("Hardware",leftX,lowerY,colW,sbH);
-					frame("Sistemas operativos",leftX,midiY,colW,midiH);
-					frame("Estadísticas",rightX,lowerY,colW,lowerH);
+					auto textAt = [&](const char* text, float x, float y, bool bold=false)
+					{
+						const ImFont* font=ImGui::GetFont();
+						const float size=ImGui::GetFontSize();
+						dl->AddText(font,size,ImVec2(wp.x+x,wp.y+y),IM_COL32(0,0,0,255),text);
+					};
+					auto comboBox = [&](const char* value,float x,float y,float w)
+					{
+						const ImVec2 a(wp.x+x,wp.y+y), b(a.x+w,a.y+24.0f);
+						dl->AddRectFilled(a,b,IM_COL32(255,255,255,255));
+						dl->AddRect(a,b,IM_COL32(0,0,0,255),0.0f,0,1.0f);
+						const ImVec2 button(a.x+w-24.0f,a.y+1.0f), buttonEnd(b.x-1.0f,b.y-1.0f);
+						dl->AddRectFilled(button,buttonEnd,IM_COL32(192,192,192,255));
+						dl->AddTriangleFilled(ImVec2(button.x+6.0f,button.y+8.0f),ImVec2(button.x+18.0f,button.y+8.0f),ImVec2(button.x+12.0f,button.y+15.0f),IM_COL32(0,0,0,255));
+						dl->AddText(ImVec2(a.x+5.0f,a.y+4.0f),IM_COL32(0,0,0,255),value);
+					};
+					auto numeric = [&](const char* value,float x,float y)
+					{
+						const ImVec2 a(wp.x+x,wp.y+y), b(a.x+30.0f,a.y+22.0f);
+						dl->AddRectFilled(a,b,IM_COL32(255,255,255,255));
+						dl->AddRect(a,b,IM_COL32(0,0,0,255),0.0f,0,1.0f);
+						dl->AddText(ImVec2(a.x+3.0f,a.y+2.0f),IM_COL32(0,0,0,255),value);
+					};
+					auto stepButton = [&](const char* symbol,float x,float y)
+					{
+						const ImVec2 a(wp.x+x,wp.y+y), b(a.x+22.0f,a.y+22.0f);
+						dl->AddRectFilled(a,b,IM_COL32(192,192,192,255));
+						dl->AddText(ImVec2(a.x+7.0f,a.y+3.0f),IM_COL32(0,0,0,255),symbol);
+					};
+					auto radio = [&](const char* label,bool selected,float x,float y)
+					{
+						const ImVec2 c(wp.x+x,wp.y+y);
+						dl->AddCircle(c,7.0f,IM_COL32(0,0,0,255),16,1.0f);
+						if(selected) dl->AddCircleFilled(c,4.0f,IM_COL32(0,0,0,255),16);
+						dl->AddText(ImVec2(c.x+13.0f,c.y-8.0f),IM_COL32(0,0,0,255),label);
+					};
+					// Main Hardware group and the two nested group boxes. Their
+					// borders use the same 1 px Win3x frame treatment as AUDIO.
+					frame("Hardware",8.0f,30.0f,767.0f,562.0f);
+					frame("Memory Size",26.0f,255.0f,729.0f,74.0f);
+					frame("CPU Core",347.0f,367.0f,408.0f,123.0f);
+
+					textAt("Emulated Performance",54.0f,54.0f);
+					comboBox("High",54.0f,71.0f,302.0f);
+					textAt("Maximum Emulated Performance",375.0f,54.0f);
+					comboBox("75%",375.0f,71.0f,300.0f);
+
+					textAt("Performance Scale",26.0f,134.0f);
+					numeric("100",26.0f,151.0f);
+					stepButton("-",143.0f,150.0f);
+					stepButton("+",169.0f,150.0f);
+					textAt("Limit CPU Usage",26.0f,181.0f);
+					numeric("100",26.0f,198.0f);
+					stepButton("-",143.0f,201.0f);
+					stepButton("+",169.0f,201.0f);
+
+					radio("4 MB",false,126.0f,292.0f);
+					radio("8 MB",false,189.0f,292.0f);
+					radio("16 MB",true,231.0f,292.0f);
+					radio("32 MB",false,323.0f,292.0f);
+					radio("128 MB",false,394.0f,292.0f);
+					radio("256 MB",false,494.0f,292.0f);
+					radio("512 MB",false,590.0f,292.0f);
+
+					textAt("CPU Type",31.0f,376.0f);
+					comboBox("Auto",31.0f,391.0f,279.0f);
+					radio("Auto",false,388.0f,415.0f);
+					radio("Dinámico",true,564.0f,410.0f);
+					radio("Normal",false,388.0f,447.0f);
+					radio("Simple",false,563.0f,446.0f);
+
+					const ImVec2 modem(wp.x+309.0f,wp.y+540.0f), modemEnd(modem.x+15.0f,modem.y+15.0f);
+					dl->AddRectFilled(modem,modemEnd,IM_COL32(255,255,255,255));
+					dl->AddRect(modem,modemEnd,IM_COL32(0,0,0,255),0.0f,0,1.0f);
+					dl->AddText(ImVec2(modem.x+21.0f,modem.y+1.0f),IM_COL32(0,0,0,255),"Módem estándar");
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(16);
