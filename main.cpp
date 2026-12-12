@@ -10766,54 +10766,24 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImDrawList* dl = ImGui::GetWindowDrawList();
 					auto frame = [&](const char* title, float x, float y, float w, float h)
 					{
-						const ImVec2 p(wp.x+x, wp.y+y), q(p.x+w, p.y+h);
-						const ImVec2 ts = ImGui::CalcTextSize(title);
-						dl->AddRect(p, q, IM_COL32(0,0,0,255));
-						dl->AddRectFilled(ImVec2(p.x+8,p.y-7), ImVec2(p.x+ts.x+16,p.y+7), IM_COL32(255,255,255,255));
-						dl->AddText(ImVec2(p.x+11,p.y-7), IM_COL32(0,0,0,255), title);
+						ImVec2 p(wp.x+x,wp.y+y), q(p.x+w,p.y+h);
+						ImVec2 ts=ImGui::CalcTextSize(title);
+						dl->AddRect(p,q,IM_COL32(0,0,0,255));
+						dl->AddRectFilled(ImVec2(p.x+8,p.y-7),ImVec2(p.x+ts.x+16,p.y+7),IM_COL32(255,255,255,255));
+						dl->AddText(ImVec2(p.x+11,p.y-7),IM_COL32(0,0,0,255),title);
 					};
-					auto label = [&](const char* value, float x, float y)
-					{
-						dl->AddText(ImVec2(wp.x+x, wp.y+y), IM_COL32(0,0,0,255), value);
-					};
-					auto field = [&](const char* value, float x, float y, float w)
-					{
-						const ImVec2 p(wp.x+x, wp.y+y), q(p.x+w, p.y+25.0f);
-						dl->AddRectFilled(p, q, IM_COL32(255,255,255,255));
-						dl->AddRect(p, q, IM_COL32(96,96,96,255));
-						dl->AddText(ImVec2(p.x+7,p.y+5), IM_COL32(96,96,96,255), value);
-					};
+					// Exact interior geometry copied from the Win3x AUDIO panel.
 					const float margin = 20.0f, gap = 20.0f;
-					const float contentW = ws.x - margin*2.0f;
-					const float colW = (contentW-gap)*0.5f;
-					const float leftX = margin, rightX = margin+colW+gap;
-					frame("General", margin, 78.0f, contentW, 104.0f);
-					frame("Hardware", leftX, 202.0f, colW, 300.0f);
-					frame("Sistemas operativos", leftX, 522.0f, colW, 146.0f);
-					frame("Estadísticas", rightX, 202.0f, colW, 466.0f);
-
-					label("Equipo", margin+14, 101); field("No disponible", margin+14, 122, 220);
-					label("Estado", margin+260, 101); field("Panel de prueba", margin+260, 122, 250);
-
-					const float ix = leftX+14.0f, iw = colW-28.0f;
-					label("Procesador", ix, 226); field("No disponible", ix, 247, iw);
-					label("Memoria RAM", ix, 286); field("No disponible", ix, 307, iw);
-					label("Adaptador gráfico", ix, 346); field("No disponible", ix, 367, iw);
-					label("Audio", ix, 406); field("No disponible", ix, 427, iw);
-					label("Almacenamiento", ix, 466); field("No disponible", ix, 487, iw);
-
-					label("Sistema principal", ix, 546); field("No disponible", ix, 567, iw);
-					label("Compatibilidad", ix, 606); field("No disponible", ix, 627, iw);
-
-					const float rx = rightX+14.0f, rw = colW-28.0f;
-					label("Uso de CPU", rx, 226); field("-- %", rx, 247, rw);
-					label("Uso de memoria", rx, 286); field("-- %", rx, 307, rw);
-					label("Memoria disponible", rx, 346); field("-- MB", rx, 367, rw);
-					label("Frecuencia de CPU", rx, 406); field("-- MHz", rx, 427, rw);
-					label("Temperatura", rx, 466); field("-- °C", rx, 487, rw);
-					label("Actividad gráfica", rx, 526); field("-- %", rx, 547, rw);
-					label("Lectura / escritura", rx, 586); field("-- / -- MB/s", rx, 607, rw);
-					label("Estado del sistema", rx, 646); field("Sin lectura", rx, 667, rw);
+					const float contentW = ws.x - margin * 2.0f;
+					const float colW = (contentW - gap) * 0.5f;
+					const float leftX = margin, rightX = margin + colW + gap;
+					const float generalY = 78.0f, generalH = 190.0f, lowerY = 288.0f;
+					const float lowerH = ws.y - lowerY - 68.0f;
+					const float sbH = 275.0f, midiY = lowerY + sbH + 18.0f, midiH = lowerH - sbH - 18.0f;
+					frame("General",margin,generalY,contentW,generalH);
+					frame("Hardware",leftX,lowerY,colW,sbH);
+					frame("Sistemas operativos",leftX,midiY,colW,midiH);
+					frame("Estadísticas",rightX,lowerY,colW,lowerH);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(16);
