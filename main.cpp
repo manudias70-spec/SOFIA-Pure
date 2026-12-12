@@ -10513,7 +10513,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						frame("General",margin,generalY,contentW,generalH);
 						frame("Sound Blaster",leftX,lowerY,colW,sbH);
 						frame("MIDI",leftX,midiY,colW,midiH);
-						frame("Volumen",rightX,lowerY,colW,lowerH);
+						const float volumeFrameH = lowerH + 28.0f; // extender solo el cuadro Volumen 0,75 cm aprox.
+						frame("Volumen",rightX,lowerY,colW,volumeFrameH);
 
 						label("Latencia de audio (ms)",margin+14,generalY+22);
 						int latency=25;
