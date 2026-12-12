@@ -1266,7 +1266,7 @@ static bool SofiWin3xDrawBeveledButton(const char* id, const char* label, const 
 
 static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& p)
 {
-	const unsigned int customTexture = (icon == 11 ? 0 : SofiWin3xLoadCustomIconTexture(icon));
+	const unsigned int customTexture = ((icon == 11 || icon == 12) ? 0 : SofiWin3xLoadCustomIconTexture(icon));
 	if (customTexture)
 	{
 		d->AddImage((ImTextureID)(intptr_t)customTexture, p, ImVec2(p.x+SofiWin3xIconDisplaySize,p.y+SofiWin3xIconDisplaySize));
