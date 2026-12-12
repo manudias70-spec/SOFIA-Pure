@@ -395,6 +395,7 @@ static std::string SofiLauncherProfileCyclesMax;
 static bool SofiLauncherCyclesMaxPreviousOverrideCaptured = false;
 static bool SofiLauncherCyclesMaxHadPreviousOverride = false;
 static std::string SofiLauncherCyclesMaxPreviousOverride;
+static bool SofiWin3xTestPanelOpen = false;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
 static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
@@ -631,6 +632,7 @@ static void SofiToggleMainPanel(bool& panelOpen)
 	}
 
 	SofiVideoPanelOpen = false;
+	SofiWin3xTestPanelOpen = false;
 	SofiAudioPanelOpen = false;
 	SofiOSDPanelOpen = false;
 	SofiInputPanelOpen = false;
@@ -9250,7 +9252,7 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								const char* mainIconNames[12] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","PANEL DE\nPRUEBA"};
+								const char* mainIconNames[12] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","PRUEBA"};
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
 								const int mainIconDisplayOrder[12] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 11};
@@ -9333,6 +9335,7 @@ else if (SofiSkinSelection != 3)
 												SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
 												break;
 											case 10: SofiWin3xSoundSelectorOpen = true; break;
+										case 11: SofiWin3xTestPanelOpen = true; break;
 																					}
 										if (minimizeOnUse) minimized = true;
 									}
@@ -10697,6 +10700,125 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				SofiWin3xVideoVideoActive = false;
 			}
 
+
+
+			// PRUEBA Win3x: maqueta autónoma del panel Hardware.
+			// Todos los campos son visuales; no consulta ni modifica el core.
+			if (SofiSkinSelection == 3 && SofiWin3xTestPanelOpen)
+			{
+				static bool geometryInitialized = false;
+				static bool dragging = false;
+				static ImVec2 restorePos(0.0f, 0.0f);
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				const ImVec2 panelSize(610.0f, 738.0f);
+				if (!geometryInitialized)
+				{
+					restorePos = ImVec2((display.x - panelSize.x) * 0.5f, (display.y - panelSize.y) * 0.5f);
+					geometryInitialized = true;
+				}
+				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(panelSize, ImGuiCond_Always);
+				const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize;
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(96,96,96,255));
+				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
+				if (ImGui::Begin("##Win3xTestPanel", NULL, flags))
+				{
+					const ImVec2 wp = ImGui::GetWindowPos();
+					const ImVec2 ws = ImGui::GetWindowSize();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWin3xDrawWindowChrome("SOFI PRUEBA", "PRUEBA", false,
+						minimizeRequested, maximizeRequested, closeRequested, true, false);
+					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
+					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
+						ImGui::IsMouseHoveringRect(dragMin, dragMax, false))
+					{
+						dragging = true;
+						ImGui::SetWindowFocus();
+					}
+					if (dragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
+					{
+						const ImVec2 delta = ImGui::GetIO().MouseDelta;
+						restorePos = ImVec2(wp.x + delta.x, wp.y + delta.y);
+						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
+					}
+					else dragging = false;
+					if (minimizeRequested || closeRequested) SofiWin3xTestPanelOpen = false;
+
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					auto frame = [&](const char* title, float x, float y, float w, float h)
+					{
+						const ImVec2 p(wp.x+x, wp.y+y), q(p.x+w, p.y+h);
+						const ImVec2 ts = ImGui::CalcTextSize(title);
+						dl->AddRect(p, q, IM_COL32(0,0,0,255));
+						dl->AddRectFilled(ImVec2(p.x+8,p.y-7), ImVec2(p.x+ts.x+16,p.y+7), IM_COL32(255,255,255,255));
+						dl->AddText(ImVec2(p.x+11,p.y-7), IM_COL32(0,0,0,255), title);
+					};
+					auto label = [&](const char* value, float x, float y)
+					{
+						dl->AddText(ImVec2(wp.x+x, wp.y+y), IM_COL32(0,0,0,255), value);
+					};
+					auto field = [&](const char* value, float x, float y, float w)
+					{
+						const ImVec2 p(wp.x+x, wp.y+y), q(p.x+w, p.y+25.0f);
+						dl->AddRectFilled(p, q, IM_COL32(255,255,255,255));
+						dl->AddRect(p, q, IM_COL32(96,96,96,255));
+						dl->AddText(ImVec2(p.x+7,p.y+5), IM_COL32(96,96,96,255), value);
+					};
+					const float margin = 20.0f, gap = 20.0f;
+					const float contentW = ws.x - margin*2.0f;
+					const float colW = (contentW-gap)*0.5f;
+					const float leftX = margin, rightX = margin+colW+gap;
+					frame("General", margin, 78.0f, contentW, 104.0f);
+					frame("Hardware", leftX, 202.0f, colW, 300.0f);
+					frame("Sistemas operativos", leftX, 522.0f, colW, 146.0f);
+					frame("Estadísticas", rightX, 202.0f, colW, 466.0f);
+
+					label("Equipo", margin+14, 101); field("No disponible", margin+14, 122, 220);
+					label("Estado", margin+260, 101); field("Panel de prueba", margin+260, 122, 250);
+
+					const float ix = leftX+14.0f, iw = colW-28.0f;
+					label("Procesador", ix, 226); field("No disponible", ix, 247, iw);
+					label("Memoria RAM", ix, 286); field("No disponible", ix, 307, iw);
+					label("Adaptador gráfico", ix, 346); field("No disponible", ix, 367, iw);
+					label("Audio", ix, 406); field("No disponible", ix, 427, iw);
+					label("Almacenamiento", ix, 466); field("No disponible", ix, 487, iw);
+
+					label("Sistema principal", ix, 546); field("No disponible", ix, 567, iw);
+					label("Compatibilidad", ix, 606); field("No disponible", ix, 627, iw);
+
+					const float rx = rightX+14.0f, rw = colW-28.0f;
+					label("Uso de CPU", rx, 226); field("-- %", rx, 247, rw);
+					label("Uso de memoria", rx, 286); field("-- %", rx, 307, rw);
+					label("Memoria disponible", rx, 346); field("-- MB", rx, 367, rw);
+					label("Frecuencia de CPU", rx, 406); field("-- MHz", rx, 427, rw);
+					label("Temperatura", rx, 466); field("-- °C", rx, 487, rw);
+					label("Actividad gráfica", rx, 526); field("-- %", rx, 547, rw);
+					label("Lectura / escritura", rx, 586); field("-- / -- MB/s", rx, 607, rw);
+					label("Estado del sistema", rx, 646); field("Sin lectura", rx, 667, rw);
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(16);
+				ImGui::PopStyleVar(3);
+			}
 
 			// VIDEO controls read the active DOSBox Pure settings and write changes back
 			// through the same settings path used by the Libretro environment callbacks.
