@@ -10872,6 +10872,36 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorPos(ImVec2(x, y));
 						ImGui::RadioButton(label, value, option);
 					};
+					auto checkAt = [&](const char* id, const char* title, bool* value, float x, float y, float width)
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						if (ImGui::InvisibleButton(id, ImVec2(width, 22.0f))) *value = !*value;
+						const ImVec2 p = ImGui::GetItemRectMin();
+						const ImVec2 b0(p.x, p.y + 3.0f), b1(p.x + 14.0f, p.y + 17.0f);
+						dl->AddRectFilled(b0, b1, IM_COL32(255,255,255,255));
+						dl->AddRect(b0, b1, IM_COL32(0,0,0,255));
+						if (*value)
+						{
+							dl->AddLine(ImVec2(b0.x+3.0f,b0.y+3.0f),ImVec2(b1.x-3.0f,b1.y-3.0f),IM_COL32(0,0,0,255),1.5f);
+							dl->AddLine(ImVec2(b0.x+3.0f,b1.y-3.0f),ImVec2(b1.x-3.0f,b0.y+3.0f),IM_COL32(0,0,0,255),1.5f);
+						}
+						dl->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),title);
+					};
+					auto compactRadioAt = [&](const char* label, int option, int* value, float x, float y, float width)
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::PushID(label);
+						if (ImGui::InvisibleButton("##CompactRadio", ImVec2(width, 22.0f))) *value = option;
+						const ImVec2 p = ImGui::GetItemRectMin();
+						const ImVec2 center(p.x + 7.0f, p.y + 10.0f);
+						dl->AddCircle(center, 7.0f, IM_COL32(0,0,0,255), 0, 1.0f);
+						if (*value == option)
+							dl->AddCircleFilled(center, 4.0f, IM_COL32(0,0,0,255), 0);
+						const char* labelEnd = strstr(label, "##");
+						dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(p.x+22.0f,p.y+2.0f),
+							IM_COL32(0,0,0,255), label, labelEnd);
+						ImGui::PopID();
+					};
 
 					static const char* emulatedPerformanceItems[] = {
 						"Auto", "Max", "8086/8088 - 315 cps", "286 - 1320 cps", "286 - 2750 cps",
@@ -10921,8 +10951,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									savedEmulatedPerformance = emulatedPerformance;
 							}
 						}
-						ImGui::SetCursorPos(ImVec2(282.0f,75.0f));
-						if (ImGui::Checkbox("Maximum",&maximumMode))
+						checkAt("##HardwareMaximum", "Maximum", &maximumMode, 282.0f, 74.0f, 120.0f);
+						if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
 						{
 							if (maximumMode)
 							{
@@ -10965,13 +10995,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 						labelAt("CPU Type",31.0f,374.0f);
 						comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,31.0f,389.0f,279.0f);
-						radioAt("Auto##CpuCoreAuto",0,&cpuCore,388.0f,413.0f);
-						radioAt("Dinámico##CpuCoreDynamic",1,&cpuCore,564.0f,413.0f);
-						radioAt("Normal##CpuCoreNormal",2,&cpuCore,388.0f,445.0f);
-						radioAt("Simple##CpuCoreSimple",3,&cpuCore,563.0f,445.0f);
+						compactRadioAt("Auto##CpuCoreAuto",0,&cpuCore,388.0f,413.0f,150.0f);
+						compactRadioAt("Dinámico##CpuCoreDynamic",1,&cpuCore,564.0f,413.0f,170.0f);
+						compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,388.0f,445.0f,150.0f);
+						compactRadioAt("Simple##CpuCoreSimple",3,&cpuCore,563.0f,445.0f,170.0f);
 
-						ImGui::SetCursorPos(ImVec2(309.0f,524.0f));
-						ImGui::Checkbox("Módem estándar",&standardModem);
+						checkAt("##HardwareStandardModem", "Módem estándar", &standardModem, 309.0f, 524.0f, 220.0f);
 					}
 			
 
@@ -10979,21 +11008,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					frame("Otros SO",18.0f,578.0f,480.0f,264.0f);
 					frame("OS Disk Modifications",28.0f,609.0f,460.0f,90.0f);
 					labelAt("Requiere reiniciar",48.0f,624.0f);
-					radioAt("Conservar",0,&osDiskModifications,50.0f,649.0f);
-					radioAt("Descartar",1,&osDiskModifications,210.0f,649.0f);
-					radioAt("Guardar diferencias por contenido",2,&osDiskModifications,48.0f,673.0f);
+					compactRadioAt("Conservar",0,&osDiskModifications,50.0f,649.0f,145.0f);
+					compactRadioAt("Descartar",1,&osDiskModifications,210.0f,649.0f,145.0f);
+					compactRadioAt("Guardar diferencias por contenido",2,&osDiskModifications,48.0f,673.0f,300.0f);
 
 					labelAt("Free Space on D: in OS",31.0f,708.0f);
 					labelAt("Requiere reiniciar",31.0f,731.0f);
 					comboAt("##FreeSpaceOnD",freeSpaceItems[freeSpaceOnD],freeSpaceItems,IM_ARRAYSIZE(freeSpaceItems),&freeSpaceOnD,31.0f,752.0f,427.0f);
 
-					ImGui::SetCursorPos(ImVec2(48.0f,806.0f));
-					ImGui::Checkbox("Force Normal Core in OS",&forceNormalCoreInOS);
+					checkAt("##ForceNormalCoreOS", "Force Normal Core in OS", &forceNormalCoreInOS, 48.0f, 806.0f, 300.0f);
 
 					// ESTADÍSTICAS: visible simultáneamente a la derecha de Otros SO.
 					frame("Estadísticas",516.0f,578.0f,258.0f,264.0f);
-					ImGui::SetCursorPos(ImVec2(540.0f,652.0f));
-					ImGui::Checkbox("Show Performance Statistics",&showPerformanceStatistics);
+					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 540.0f, 652.0f, 225.0f);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(18);
