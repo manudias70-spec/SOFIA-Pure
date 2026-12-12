@@ -10510,7 +10510,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImVec2 p=ImGui::GetItemRectMin();
 							ImVec2 b0(p.x,p.y+3),b1(p.x+14,p.y+17);
 							dl->AddRectFilled(b0,b1,IM_COL32(255,255,255,255));
-							dl->AddRect(b0,b1,IM_COL32(64,64,64,255));
+							dl->AddRect(b0,b1,IM_COL32(0,0,0,255));
 							if(value){dl->AddLine(ImVec2(b0.x+3,b0.y+3),ImVec2(b1.x-3,b1.y-3),IM_COL32(0,0,0,255),1.5f);dl->AddLine(ImVec2(b0.x+3,b1.y-3),ImVec2(b1.x-3,b0.y+3),IM_COL32(0,0,0,255),1.5f);}
 							dl->AddText(ImVec2(p.x+22,p.y+2),IM_COL32(0,0,0,255),title);
 						};
