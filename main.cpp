@@ -11484,6 +11484,42 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					frame("CGA",365.0f,112.0f,330.0f,48.0f);
 					frame("Hércules",365.0f,170.0f,330.0f,50.0f);
 
+					// SVGA: prototipo visual con controles ImGui reales, aún sin conexión al core.
+					static const char* svgaModeLabels[] = {
+						"S3 Trio64",
+						"S3 Trio64 (no LFB)",
+						"S3 Trio64 VESA 1.3",
+						"Tseng Labs ET3000",
+						"Tseng Labs ET4000",
+						"Paradise PVGA1A"
+					};
+					static int svgaModeSelection = 0;
+					static const char* svgaMemoryLabels[] = { "512KB", "1MB", "2MB", "3MB", "4MB", "8MB" };
+					static bool svgaMemorySelection[] = { false, false, true, false, false, false };
+
+					ImGui::SetCursorPos(ImVec2(40.0f, 126.0f));
+					ImGui::TextUnformatted("Modo");
+					for (int i = 0; i < IM_ARRAYSIZE(svgaModeLabels); ++i)
+					{
+						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 12.0f));
+						if (ImGui::RadioButton(svgaModeLabels[i], svgaModeSelection == i))
+							svgaModeSelection = i;
+					}
+
+					ImGui::SetCursorPos(ImVec2(205.0f, 126.0f));
+					ImGui::TextUnformatted("Memoria");
+					for (int i = 0; i < IM_ARRAYSIZE(svgaMemoryLabels); ++i)
+					{
+						const float x = 205.0f + (i % 2) * 67.0f;
+						const float y = 145.0f + (i / 2) * 22.0f;
+						ImGui::SetCursorPos(ImVec2(x, y));
+						if (ImGui::Checkbox(svgaMemoryLabels[i], &svgaMemorySelection[i]) && svgaMemorySelection[i])
+						{
+							for (int j = 0; j < IM_ARRAYSIZE(svgaMemorySelection); ++j)
+								if (j != i) svgaMemorySelection[j] = false;
+						}
+					}
+
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelVOpen = false;
