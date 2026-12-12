@@ -11457,8 +11457,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
-					frame("Adaptador",18.0f,48.0f,687.0f,210.0f);
-					frame("Voodoo 3D",18.0f,274.0f,687.0f,150.0f);
+					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
+					frame("Voodoo 3D",18.0f,302.0f,687.0f,122.0f);
 					frame("Imagen",18.0f,440.0f,687.0f,180.0f);
 
 					// Adaptador: control principal independiente y tres subgrupos vacíos.
@@ -11480,7 +11480,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						emulatedGraphicsChipItems, IM_ARRAYSIZE(emulatedGraphicsChipItems));
 
 					// Subgrupos en dos columnas: SVGA a la izquierda, CGA y Hércules a la derecha.
-					frame("SVGA",28.0f,112.0f,320.0f,138.0f);
+					frame("SVGA",28.0f,112.0f,320.0f,165.0f);
 					frame("CGA",365.0f,112.0f,330.0f,48.0f);
 					frame("Hércules",365.0f,170.0f,330.0f,50.0f);
 
@@ -11501,17 +11501,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::TextUnformatted("Modo");
 					for (int i = 0; i < IM_ARRAYSIZE(svgaModeLabels); ++i)
 					{
-						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 16.0f));
+						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 21.0f));
 						if (ImGui::RadioButton(svgaModeLabels[i], svgaModeSelection == i))
 							svgaModeSelection = i;
 					}
 
-					ImGui::SetCursorPos(ImVec2(205.0f, 126.0f));
-					ImGui::TextUnformatted("Memoria");
+					frame("Memoria",195.0f,132.0f,145.0f,110.0f);
 					for (int i = 0; i < IM_ARRAYSIZE(svgaMemoryLabels); ++i)
 					{
-						const float x = 205.0f + (i % 2) * 67.0f;
-						const float y = 145.0f + (i / 2) * 27.0f;
+						const float x = 202.0f + (i % 2) * 67.0f;
+						const float y = 151.0f + (i / 2) * 27.0f;
 						ImGui::SetCursorPos(ImVec2(x, y));
 						if (ImGui::Checkbox(svgaMemoryLabels[i], &svgaMemorySelection[i]) && svgaMemorySelection[i])
 						{
