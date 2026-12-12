@@ -11639,23 +11639,23 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
 					frame("Escalado",28.0f,496.0f,320.0f,98.0f);
-					frame("Relación de aspecto",358.0f,496.0f,337.0f,98.0f);
+					frame("Relación de aspecto",358.0f,496.0f,337.0f,150.0f);
 
 					static const char* imageScalingLabels[] = { "Sharp", "Simple", "Bilinear", "Integer", "xBRZ 4x" };
-					ImGui::SetCursorPos(ImVec2(38.0f, 518.0f));
+					// Alinear por columnas usando Bilinear (8 caracteres) como ancho de referencia.
+					const float scalingColumnStep = ImGui::CalcTextSize("Bilinear").x + 28.0f;
 					for (int i = 0; i < 3; ++i)
 					{
-						if (i) ImGui::SameLine(0.0f, 12.0f);
+						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 518.0f));
 						if (ImGui::RadioButton(imageScalingLabels[i], imageScalingSelection == i))
 							imageScalingSelection = i;
 					}
 					ImGui::SetCursorPos(ImVec2(38.0f, 547.0f));
-					for (int i = 3; i < IM_ARRAYSIZE(imageScalingLabels); ++i)
-					{
-						if (i > 3) ImGui::SameLine(0.0f, 12.0f);
-						if (ImGui::RadioButton(imageScalingLabels[i], imageScalingSelection == i))
-							imageScalingSelection = i;
-					}
+					if (ImGui::RadioButton(imageScalingLabels[3], imageScalingSelection == 3))
+						imageScalingSelection = 3;
+					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 547.0f));
+					if (ImGui::RadioButton(imageScalingLabels[4], imageScalingSelection == 4))
+						imageScalingSelection = 4;
 
 					static bool imageAspectEnabled = false;
 					static int imageAspectMode = 0; // 0=On, 1=4:3, 2=Stretch
