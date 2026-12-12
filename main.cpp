@@ -10980,7 +10980,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					emulatedPerformance=coreValueIndex(cyclesValue,cyclesCoreValues,IM_ARRAYSIZE(cyclesCoreValues),0);
 					maximumMode=(cyclesValue=="max"); if(!maximumMode) savedCyclesValue=cyclesValue;
 					maximumPerformance=coreValueIndex(cyclesMaxValue,cyclesMaxCoreValues,IM_ARRAYSIZE(cyclesMaxCoreValues),0);
-					memorySize=coreValueIndex(memoryValue,memoryCoreValues,IM_ARRAYSIZE(memoryCoreValues),-1);
+					memorySize=coreValueIndex(memoryValue,memoryCoreValues,IM_ARRAYSIZE(memoryCoreValues),-1)>=0 ? atoi(memoryValue.c_str()) : -1;
 					cpuType=coreValueIndex(cpuTypeValue,cpuTypeCoreValues,IM_ARRAYSIZE(cpuTypeCoreValues),0);
 					cpuCore=coreValueIndex(cpuCoreValue,cpuCoreCoreValues,IM_ARRAYSIZE(cpuCoreCoreValues),0);
 					standardModem=(modemValue=="dial");
