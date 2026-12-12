@@ -11584,15 +11584,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8);
 
 					ImGui::SetCursorPos(ImVec2(490.0f, 350.0f));
-					ImGui::TextUnformatted("Corrección gamma");
+					ImGui::Checkbox("Corrección gamma", &voodooGammaDisabled);
 					ImGui::SetCursorPos(ImVec2(490.0f, 368.0f));
 					ImGui::SetNextItemWidth(110.0f);
-					ImGui::BeginDisabled(voodooGammaDisabled);
+					ImGui::BeginDisabled(!voodooGammaDisabled);
 					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1))
 						voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10);
 					ImGui::EndDisabled();
-					ImGui::SameLine(0.0f, 8.0f);
-					ImGui::Checkbox("Desactivar", &voodooGammaDisabled);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
