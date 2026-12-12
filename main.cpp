@@ -11456,10 +11456,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
 					};
 
-					// Tres áreas independientes para revisar la distribución del futuro panel VIDEO.
-					frame("Adaptador",18.0f,48.0f,218.0f,590.0f);
-					frame("Voodoo 3D",252.0f,48.0f,218.0f,590.0f);
-					frame("Imagen",486.0f,48.0f,218.0f,590.0f);
+					// Tres áreas independientes apiladas verticalmente para el futuro panel VIDEO.
+					frame("Adaptador",18.0f,48.0f,687.0f,180.0f);
+					frame("Voodoo 3D",18.0f,244.0f,687.0f,180.0f);
+					frame("Imagen",18.0f,440.0f,687.0f,180.0f);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
