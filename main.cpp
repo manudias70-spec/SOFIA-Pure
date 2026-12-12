@@ -11554,14 +11554,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"Software Single Threaded"
 					};
 					static int voodooPerfSelection = 0;
-					static const char* voodooScaleLabels[] = { "1x", "2x", "3x", "4x", "5x", "6x", "7x", "8x" };
-					static int voodooScaleSelection = 0;
-					static const char* voodooGammaLabels[] = {
-						"-10", "-9", "-8", "-7", "-6", "-5", "-4", "-3", "-2", "-1",
-						"None", "+1", "+2", "+3", "+4", "+5", "+6", "+7", "+8", "+9", "+10",
-						"Disable Gamma Correction"
-					};
-					static int voodooGammaSelection = 8;
+					static int voodooScaleSelection = 1;
+					static int voodooGammaSelection = -2;
+					static bool voodooGammaDisabled = false;
 
 					ImGui::SetCursorPos(ImVec2(30.0f, 312.0f));
 					ImGui::Checkbox("Emulación Voodoo", &voodooEmulationEnabled);
@@ -11585,13 +11580,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::TextUnformatted("Escalado OpenGL");
 					ImGui::SetCursorPos(ImVec2(260.0f, 368.0f));
 					ImGui::SetNextItemWidth(205.0f);
-					ImGui::Combo("##VideoVoodooScaling", &voodooScaleSelection, voodooScaleLabels, IM_ARRAYSIZE(voodooScaleLabels));
+					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1))
+						voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8);
 
 					ImGui::SetCursorPos(ImVec2(490.0f, 350.0f));
 					ImGui::TextUnformatted("Corrección gamma");
 					ImGui::SetCursorPos(ImVec2(490.0f, 368.0f));
-					ImGui::SetNextItemWidth(190.0f);
-					ImGui::Combo("##VideoVoodooGamma", &voodooGammaSelection, voodooGammaLabels, IM_ARRAYSIZE(voodooGammaLabels));
+					ImGui::SetNextItemWidth(110.0f);
+					ImGui::BeginDisabled(voodooGammaDisabled);
+					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1))
+						voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10);
+					ImGui::EndDisabled();
+					ImGui::SameLine(0.0f, 8.0f);
+					ImGui::Checkbox("Desactivar", &voodooGammaDisabled);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
