@@ -10398,7 +10398,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				if (SofiSkinSelection == 3)
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
-					const ImVec2 fixedSize(610.0f, 738.0f);
+					const ImVec2 fixedSize(610.0f, 776.0f); // +1 cm aprox. de alto para dar espacio al pie
 					if (!SofiWin3xAudioGeometryInitialized)
 					{
 						SofiWin3xAudioRestorePos = ImVec2((display.x - fixedSize.x) * 0.5f, (display.y - fixedSize.y) * 0.5f);
@@ -10596,7 +10596,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						// Classic Win3x confirmation button; closing also synchronizes settings below.
 						const ImVec2 acceptSize(100.0f, 26.0f);
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + (ws.x - acceptSize.x) * 0.5f, wp.y + ws.y - 34.0f));
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + ws.x - acceptSize.x - 20.0f, wp.y + ws.y - 34.0f));
 						if (ImGui::Button(SofiText("Aceptar", "OK"), acceptSize))
 							SofiAudioPanelOpen = false;
 					}
