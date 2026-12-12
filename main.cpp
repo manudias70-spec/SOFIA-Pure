@@ -397,6 +397,7 @@ static bool SofiLauncherCyclesMaxHadPreviousOverride = false;
 static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiWin3xTestPanelOpen = false;
 static bool SofiWin3xTestPanel2Open = false;
+static bool SofiWin3xTestPanelVOpen = false;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
 static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
@@ -635,6 +636,7 @@ static void SofiToggleMainPanel(bool& panelOpen)
 	SofiVideoPanelOpen = false;
 	SofiWin3xTestPanelOpen = false;
 	SofiWin3xTestPanel2Open = false;
+	SofiWin3xTestPanelVOpen = false;
 	SofiAudioPanelOpen = false;
 	SofiOSDPanelOpen = false;
 	SofiInputPanelOpen = false;
@@ -9262,7 +9264,7 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								const char* mainIconNames[13] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","PRUEBA","PRUEBA 2"};
+								const char* mainIconNames[13] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","PRUEBA","PRUEBAV"};
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
 								const int mainIconDisplayOrder[13] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 11, 12};
@@ -9346,7 +9348,7 @@ else if (SofiSkinSelection != 3)
 												break;
 											case 10: SofiWin3xSoundSelectorOpen = true; break;
 										case 11: SofiWin3xTestPanelOpen = true; break;
-										case 12: SofiWin3xTestPanel2Open = true; break;
+										case 12: SofiWin3xTestPanelVOpen = true; break;
 																					}
 										if (minimizeOnUse) minimized = true;
 									}
@@ -11078,33 +11080,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 
 
-			// PANEL DE PRUEBA 2: prototipo visual e independiente del panel CORE.
-			// Clon independiente: conserva estados locales propios y no comparte controles con PRUEBA.
-			if (SofiSkinSelection == 3 && SofiWin3xTestPanel2Open)
+			// PANEL PRUEBAV: clon visual independiente de PRUEBA 2 para diseñar VIDEO.
+			// No contiene controles conectados ni estados heredados del panel CORE.
+			if (SofiSkinSelection == 3 && SofiWin3xTestPanelVOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
 				static ImVec2 restorePos(0.0f, 0.0f);
-
-				// HARDWARE: estados locales del prototipo.
-				static int emulatedPerformance = 0;
-				static int savedEmulatedPerformance = 0;
-				static bool maximumMode = false;
-				static int maximumPerformance = 0;
-				static int performanceScale = 100;
-				static int cpuUsageLimit = 100;
-				static int memorySize = 16;
-				static int cpuType = 0;
-				static int cpuCore = 1;
-				static bool standardModem = false;
-
-				// OTROS SO: estados locales del prototipo.
-				static int osDiskModifications = 0;
-				static int freeSpaceOnD = 0;
-				static bool forceNormalCoreInOS = false;
-
-				// ESTADÍSTICAS: estado local del prototipo.
-				static bool showPerformanceStatistics = false;
 
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				const ImVec2 initialPanelSize(723.0f, 688.0f);
@@ -11141,15 +11123,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
 				ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128,128,128,255));
 				ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0,0,128,255));
-				if (ImGui::Begin("##Win3xTestPanel2", NULL, flags))
+				if (ImGui::Begin("##Win3xTestPanelV", NULL, flags))
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					const ImVec2 ws = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("SOFI PANEL DE PRUEBA 2", "PANEL DE PRUEBA 2", false,
+					SofiWin3xDrawWindowChrome("SOFI PANEL DE PRUEBAV", "PANEL DE PRUEBAV", false,
 						minimizeRequested, maximizeRequested, closeRequested, true, false);
 
-					// The custom title bar remains draggable exactly like the approved test window.
 					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
 					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
 					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
@@ -11165,7 +11146,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
 					}
 					else dragging = false;
-					if (minimizeRequested || closeRequested) SofiWin3xTestPanel2Open = false;
+					if (minimizeRequested || closeRequested) SofiWin3xTestPanelVOpen = false;
 
 					ImDrawList* dl = ImGui::GetWindowDrawList();
 					auto frame = [&](const char* title, float x, float y, float w, float h)
@@ -11176,202 +11157,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						dl->AddRectFilled(ImVec2(p.x+8.0f,p.y-7.0f),ImVec2(p.x+ts.x+16.0f,p.y+7.0f),IM_COL32(255,255,255,255));
 						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
 					};
-					auto labelAt = [&](const char* label, float x, float y)
-					{
-						ImGui::SetCursorPos(ImVec2(x, y));
-						ImGui::TextUnformatted(label);
-					};
-					auto comboAt = [&](const char* id, const char* label, const char* const items[], int count, int* value, float x, float y, float width) -> bool
-					{
-						bool changed = false;
-						ImGui::SetCursorPos(ImVec2(x, y));
-						ImGui::SetNextItemWidth(width);
-						if (ImGui::BeginCombo(id, label))
-						{
-							for (int i = 0; i < count; ++i)
-							{
-								const bool selected = (*value == i);
-								if (ImGui::Selectable(items[i], selected))
-								{
-									*value = i;
-									changed = true;
-								}
-								if (selected) ImGui::SetItemDefaultFocus();
-							}
-							ImGui::EndCombo();
-						}
-						return changed;
-					};
-					auto inputAt = [&](const char* id, int* value, float x, float y, float width)
-					{
-						ImGui::SetCursorPos(ImVec2(x, y));
-						ImGui::SetNextItemWidth(width);
-						ImGui::InputInt(id, value, 0, 0);
-					};
-					auto radioAt = [&](const char* label, int option, int* value, float x, float y)
-					{
-						ImGui::SetCursorPos(ImVec2(x, y));
-						ImGui::RadioButton(label, value, option);
-					};
-					auto checkAt = [&](const char* id, const char* title, bool* value, float x, float y, float width) -> bool
-					{
-						ImGui::SetCursorPos(ImVec2(x, y));
-						const bool pressed = ImGui::InvisibleButton(id, ImVec2(width, 22.0f));
-						if (pressed) *value = !*value;
-						const ImVec2 p = ImGui::GetItemRectMin();
-						const ImVec2 b0(p.x, p.y + 3.0f), b1(p.x + 14.0f, p.y + 17.0f);
-						dl->AddRectFilled(b0, b1, IM_COL32(255,255,255,255));
-						dl->AddRect(b0, b1, IM_COL32(0,0,0,255));
-						if (*value)
-						{
-							dl->AddLine(ImVec2(b0.x+3.0f,b0.y+3.0f),ImVec2(b1.x-3.0f,b1.y-3.0f),IM_COL32(0,0,0,255),1.5f);
-							dl->AddLine(ImVec2(b0.x+3.0f,b1.y-3.0f),ImVec2(b1.x-3.0f,b0.y+3.0f),IM_COL32(0,0,0,255),1.5f);
-						}
-						dl->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),title);
-						return pressed;
-					};
-					auto compactRadioAt = [&](const char* label, int option, int* value, float x, float y, float width)
-					{
-						ImGui::SetCursorPos(ImVec2(x, y));
-						ImGui::PushID(label);
-						if (ImGui::InvisibleButton("##CompactRadio", ImVec2(width, 22.0f))) *value = option;
-						const ImVec2 p = ImGui::GetItemRectMin();
-						const ImVec2 center(p.x + 7.0f, p.y + 10.0f);
-						dl->AddCircle(center, 7.0f, IM_COL32(0,0,0,255), 0, 1.0f);
-						if (*value == option)
-							dl->AddCircleFilled(center, 4.0f, IM_COL32(0,0,0,255), 0);
-						const char* labelEnd = strstr(label, "##");
-						dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(p.x+22.0f,p.y+2.0f),
-							IM_COL32(0,0,0,255), label, labelEnd);
-						ImGui::PopID();
-					};
 
-					static const char* emulatedPerformanceItems[] = {
-						"Auto", "Max", "8086/8088 - 315 cps", "286 - 1320 cps", "286 - 2750 cps",
-						"386 - 4720 cps", "386DX - 7800 cps", "486DX - 13400 cps", "486DX2 - 26800 cps",
-						"Pentium - 77000 cps", "Pentium II - 200000 cps", "Pentium III - 500000 cps",
-						"AMD Athlon - 1000000 cps"
-					};
-					static const char* maximumPerformanceItems[] = {
-						"Unlimited", "8086/8088 - 315 cps", "286 - 1320 cps", "286 - 2750 cps",
-						"386 - 4720 cps", "386DX - 7800 cps", "486DX - 13400 cps", "486DX2 - 26800 cps",
-						"Pentium - 77000 cps", "Pentium II - 200000 cps", "Pentium III - 500000 cps",
-						"AMD Athlon - 1000000 cps"
-					};
-					static const char* cpuTypeItems[] = {
-						"Auto", "386", "386 (slow)", "386 (prefetch)", "486 (slow)",
-						"Pentium (slow)", "Pentium MMX (slow)"
-					};
-					static const char* cpuCoreItems[] = { "Auto", "Dinámico", "Normal", "Simple" };
-					static const char* freeSpaceItems[] = {
-						"1 GB (predeterminado)", "2 GB", "4 GB", "8 GB",
-						"Descartar cambios en D:", "Desactivar disco D: (usar solo CD-ROM)"
-					};
-
-					{
-						frame("Hardware",18.0f,48.0f,687.0f,338.0f);
-						frame("Memory Size",26.0f,112.0f,671.0f,74.0f);
-						frame("CPU Core",387.0f,234.0f,226.0f,81.0f);
-
-						labelAt("Emulated Performance",54.0f,57.0f);
-						if (maximumMode)
-						{
-							ImGui::BeginDisabled();
-							comboAt("##HardwarePerformance",emulatedPerformanceItems[emulatedPerformance],emulatedPerformanceItems,IM_ARRAYSIZE(emulatedPerformanceItems),&emulatedPerformance,54.0f,74.0f,218.0f);
-							ImGui::EndDisabled();
-						}
-						else
-						{
-							const int beforeSelection = emulatedPerformance;
-							if (comboAt("##HardwarePerformance",emulatedPerformanceItems[emulatedPerformance],emulatedPerformanceItems,IM_ARRAYSIZE(emulatedPerformanceItems),&emulatedPerformance,54.0f,74.0f,218.0f))
-							{
-								if (emulatedPerformance == 1)
-								{
-									savedEmulatedPerformance = beforeSelection;
-									maximumMode = true;
-								}
-								else
-									savedEmulatedPerformance = emulatedPerformance;
-							}
-						}
-						if (checkAt("##HardwareMaximum", "Maximum", &maximumMode, 282.0f, 74.0f, 120.0f))
-						{
-							if (maximumMode)
-							{
-								if (emulatedPerformance != 1) savedEmulatedPerformance = emulatedPerformance;
-								emulatedPerformance = 1;
-							}
-							else
-							{
-								emulatedPerformance = savedEmulatedPerformance;
-							}
-						}
-						if (maximumMode && emulatedPerformance != 1) emulatedPerformance = 1;
-
-						labelAt("Maximum Emulated Performance",375.0f,57.0f);
-						comboAt("##HardwareMaximumPerformance",maximumPerformanceItems[maximumPerformance],maximumPerformanceItems,IM_ARRAYSIZE(maximumPerformanceItems),&maximumPerformance,375.0f,74.0f,300.0f);
-
-						labelAt("Performance Scale",26.0f,263.0f);
-						inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,281.0f,108.0f);
-						ImGui::SetCursorPos(ImVec2(143.0f,280.0f));
-						if (ImGui::Button("-##PerformanceScale",ImVec2(22.0f,22.0f))) --performanceScale;
-						ImGui::SetCursorPos(ImVec2(169.0f,280.0f));
-						if (ImGui::Button("+##PerformanceScale",ImVec2(22.0f,22.0f))) ++performanceScale;
-						performanceScale = ImClamp(performanceScale,20,200);
-
-						labelAt("Limit CPU Usage",26.0f,313.0f);
-						inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,332.0f,108.0f);
-						ImGui::SetCursorPos(ImVec2(143.0f,331.0f));
-						if (ImGui::Button("-##CpuUsageLimit",ImVec2(22.0f,22.0f))) --cpuUsageLimit;
-						ImGui::SetCursorPos(ImVec2(169.0f,331.0f));
-						if (ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) ++cpuUsageLimit;
-						cpuUsageLimit = ImClamp(cpuUsageLimit,50,100);
-
-						// Reserve the same three-digit label width for every memory option.
-						static const char* memoryLabels[] = { "4 MB", "8 MB", "16 MB", "32 MB", "64 MB", "128 MB", "256 MB", "512 MB" };
-						static const int memoryValues[] = { 4, 8, 16, 32, 64, 128, 256, 512 };
-						const float memorySlotWidth = 22.0f + ImGui::CalcTextSize("512 MB").x + 10.0f;
-						const float memoryRowWidth = memorySlotWidth * IM_ARRAYSIZE(memoryLabels);
-						const float memoryStartX = 26.0f + (671.0f - memoryRowWidth) * 0.5f;
-						for (int memoryIndex = 0; memoryIndex < IM_ARRAYSIZE(memoryLabels); ++memoryIndex)
-							compactRadioAt(memoryLabels[memoryIndex], memoryValues[memoryIndex], &memorySize,
-								memoryStartX + memoryIndex * memorySlotWidth, 149.0f, memorySlotWidth);
-
-						labelAt("CPU Type",26.0f,211.0f);
-						comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,26.0f,229.0f,280.0f);
-						compactRadioAt("Auto##CpuCoreAuto",0,&cpuCore,418.0f,251.0f,80.0f);
-						compactRadioAt("Dinámico##CpuCoreDynamic",1,&cpuCore,506.0f,251.0f,100.0f);
-						compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,418.0f,283.0f,80.0f);
-						compactRadioAt("Simple##CpuCoreSimple",3,&cpuCore,506.0f,283.0f,100.0f);
-
-						checkAt("##HardwareStandardModem", "Módem estándar", &standardModem, 387.0f, 355.0f, 220.0f);
-					}
-			
-
-					// OTROS SO: visible junto a Estadísticas, en la misma cara del panel.
-					frame("Otros SO",18.0f,400.0f,449.0f,264.0f);
-					frame("OS Disk Modifications",28.0f,431.0f,275.0f,90.0f);
-					labelAt("Requiere reiniciar",48.0f,446.0f);
-					compactRadioAt("Conservar",0,&osDiskModifications,38.0f,471.0f,115.0f);
-					compactRadioAt("Descartar",1,&osDiskModifications,198.0f,471.0f,95.0f);
-					compactRadioAt("Guardar diferencias por contenido",2,&osDiskModifications,38.0f,495.0f,255.0f);
-
-					labelAt("Free Space on D: in OS",31.0f,530.0f);
-					labelAt("Requiere reiniciar",31.0f,553.0f);
-					comboAt("##FreeSpaceOnD",freeSpaceItems[freeSpaceOnD],freeSpaceItems,IM_ARRAYSIZE(freeSpaceItems),&freeSpaceOnD,31.0f,574.0f,427.0f);
-
-					checkAt("##ForceNormalCoreOS", "Force Normal Core in OS", &forceNormalCoreInOS, 48.0f, 628.0f, 300.0f);
-
-					// ESTADÍSTICAS: visible simultáneamente a la derecha de Otros SO.
-					frame("Estadísticas",473.0f,400.0f,231.0f,70.0f);
-					checkAt("##ShowPerformanceStatistics", "Show Performance Statistics", &showPerformanceStatistics, 493.0f, 424.0f, 205.0f);
+					// Tres áreas independientes para revisar la distribución del futuro panel VIDEO.
+					frame("Adaptador",18.0f,48.0f,218.0f,590.0f);
+					frame("Voodoo 3D",252.0f,48.0f,218.0f,590.0f);
+					frame("Imagen",486.0f,48.0f,218.0f,590.0f);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
-					if (SofiWin3xDrawBeveledButton("##TestPanel2Accept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
-						SofiWin3xTestPanel2Open = false;
+					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
+						SofiWin3xTestPanelVOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
-					if (SofiWin3xDrawBeveledButton("##TestPanel2Cancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
-						SofiWin3xTestPanel2Open = false;
+					if (SofiWin3xDrawBeveledButton("##TestPanelVCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
+						SofiWin3xTestPanelVOpen = false;
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(18);
