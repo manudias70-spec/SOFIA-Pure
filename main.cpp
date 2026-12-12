@@ -10737,13 +10737,21 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 
 
-			// PRUEBA Win3x: maqueta autónoma del panel Hardware.
-			// Todos los campos son visuales; no consulta ni modifica el core.
+			// Panel Hardware Win3x: widgets ImGui interactivos con estado local.
+			// Los controles son reales, pero todavía no escriben en la configuración del core.
 			if (SofiSkinSelection == 3 && SofiWin3xTestPanelOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
 				static ImVec2 restorePos(0.0f, 0.0f);
+				static int emulatedPerformance = 2;
+				static int maximumPerformance = 75;
+				static int performanceScale = 100;
+				static int cpuUsageLimit = 100;
+				static int memorySize = 16;
+				static int cpuType = 0;
+				static int cpuCore = 1;
+				static bool standardModem = false;
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				const ImVec2 initialPanelSize(792.0f, 594.0f);
 				if (!geometryInitialized)
@@ -10758,22 +10766,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f, 4.0f));
 				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
 				ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
 				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
 				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
-				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(96,96,96,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
 				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
 				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
-				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
-				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(232,232,232,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(216,216,216,255));
 				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
 				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
 				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
-				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
-				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
-				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
 				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128,128,128,255));
+				ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0,0,128,255));
 				if (ImGui::Begin("##Win3xTestPanel", NULL, flags))
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
@@ -10807,86 +10820,82 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						dl->AddRectFilled(ImVec2(p.x+8.0f,p.y-7.0f),ImVec2(p.x+ts.x+16.0f,p.y+7.0f),IM_COL32(255,255,255,255));
 						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
 					};
-					auto textAt = [&](const char* text, float x, float y, bool bold=false)
+					auto labelAt = [&](const char* label, float x, float y)
 					{
-						ImFont* font=ImGui::GetFont();
-						const float size=ImGui::GetFontSize();
-						dl->AddText(font,size,ImVec2(wp.x+x,wp.y+y),IM_COL32(0,0,0,255),text);
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::TextUnformatted(label);
 					};
-					auto comboBox = [&](const char* value,float x,float y,float w)
+					auto comboAt = [&](const char* id, const char* label, const char* const items[], int count, int* value, float x, float y, float width)
 					{
-						const ImVec2 a(wp.x+x,wp.y+y), b(a.x+w,a.y+24.0f);
-						dl->AddRectFilled(a,b,IM_COL32(255,255,255,255));
-						dl->AddRect(a,b,IM_COL32(0,0,0,255),0.0f,0,1.0f);
-						const ImVec2 button(a.x+w-24.0f,a.y+1.0f), buttonEnd(b.x-1.0f,b.y-1.0f);
-						dl->AddRectFilled(button,buttonEnd,IM_COL32(192,192,192,255));
-						dl->AddTriangleFilled(ImVec2(button.x+6.0f,button.y+8.0f),ImVec2(button.x+18.0f,button.y+8.0f),ImVec2(button.x+12.0f,button.y+15.0f),IM_COL32(0,0,0,255));
-						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(a.x+5.0f,a.y+4.0f),IM_COL32(0,0,0,255),value);
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::SetNextItemWidth(width);
+						if (ImGui::BeginCombo(id, label))
+						{
+							for (int i = 0; i < count; ++i)
+							{
+								const bool selected = (*value == i);
+								if (ImGui::Selectable(items[i], selected)) *value = i;
+								if (selected) ImGui::SetItemDefaultFocus();
+							}
+							ImGui::EndCombo();
+						}
 					};
-					auto numeric = [&](const char* value,float x,float y)
+					auto inputAt = [&](const char* id, int* value, float x, float y, float width, int step)
 					{
-						const ImVec2 a(wp.x+x,wp.y+y), b(a.x+30.0f,a.y+22.0f);
-						dl->AddRectFilled(a,b,IM_COL32(255,255,255,255));
-						dl->AddRect(a,b,IM_COL32(0,0,0,255),0.0f,0,1.0f);
-						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(a.x+3.0f,a.y+2.0f),IM_COL32(0,0,0,255),value);
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::SetNextItemWidth(width);
+						ImGui::InputInt(id, value, step, step * 10);
 					};
-					auto stepButton = [&](const char* symbol,float x,float y)
+					auto radioAt = [&](const char* label, int option, int* value, float x, float y)
 					{
-						const ImVec2 a(wp.x+x,wp.y+y), b(a.x+22.0f,a.y+22.0f);
-						dl->AddRectFilled(a,b,IM_COL32(192,192,192,255));
-						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(a.x+7.0f,a.y+3.0f),IM_COL32(0,0,0,255),symbol);
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::RadioButton(label, value, option);
 					};
-					auto radio = [&](const char* label,bool selected,float x,float y)
-					{
-						const ImVec2 c(wp.x+x,wp.y+y);
-						dl->AddCircle(c,7.0f,IM_COL32(0,0,0,255),16,1.0f);
-						if(selected) dl->AddCircleFilled(c,4.0f,IM_COL32(0,0,0,255),16);
-						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(c.x+13.0f,c.y-8.0f),IM_COL32(0,0,0,255),label);
-					};
-					// Main Hardware group and the two nested group boxes. Their
-					// borders use the same 1 px Win3x frame treatment as AUDIO.
-					// Inset the main Hardware group so its border never touches the window frame.
+					static const char* performanceItems[] = { "Low", "Medium", "High", "Maximum" };
+					static const char* maxPerformanceItems[] = { "25%", "50%", "75%", "100%" };
+					static const char* cpuTypeItems[] = { "Auto", "386", "486", "Pentium" };
+					static const char* cpuCoreItems[] = { "Auto", "Dynamic", "Normal", "Simple" };
+
+					// Marcos de grupo: conservan el trazado Win3x del esquema.
 					frame("Hardware",18.0f,42.0f,ws.x-36.0f,ws.y-58.0f);
 					frame("Memory Size",26.0f,255.0f,729.0f,74.0f);
 					frame("CPU Core",347.0f,367.0f,408.0f,123.0f);
 
-					textAt("Emulated Performance",54.0f,54.0f);
-					comboBox("High",54.0f,71.0f,302.0f);
-					textAt("Maximum Emulated Performance",375.0f,54.0f);
-					comboBox("75%",375.0f,71.0f,300.0f);
+					labelAt("Emulated Performance",54.0f,54.0f);
+					comboAt("##HardwarePerformance", performanceItems[emulatedPerformance], performanceItems, 4, &emulatedPerformance, 54.0f,71.0f,302.0f);
+					labelAt("Maximum Emulated Performance",375.0f,54.0f);
+					comboAt("##HardwareMaximumPerformance", maxPerformanceItems[maximumPerformance == 25 ? 0 : maximumPerformance == 50 ? 1 : maximumPerformance == 75 ? 2 : 3], maxPerformanceItems, 4, &maximumPerformance, 375.0f,71.0f,300.0f);
 
-					textAt("Performance Scale",26.0f,134.0f);
-					numeric("100",26.0f,151.0f);
-					stepButton("-",143.0f,150.0f);
-					stepButton("+",169.0f,150.0f);
-					textAt("Limit CPU Usage",26.0f,181.0f);
-					numeric("100",26.0f,198.0f);
-					stepButton("-",143.0f,201.0f);
-					stepButton("+",169.0f,201.0f);
+					labelAt("Performance Scale",26.0f,134.0f);
+					inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,151.0f,108.0f,1);
+					ImGui::SetCursorPos(ImVec2(143.0f,150.0f)); if (ImGui::Button("-##PerformanceScale",22.0f)) --performanceScale;
+					ImGui::SetCursorPos(ImVec2(169.0f,150.0f)); if (ImGui::Button("+##PerformanceScale",22.0f)) ++performanceScale;
+					labelAt("Limit CPU Usage",26.0f,181.0f);
+					inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,198.0f,108.0f,1);
+					ImGui::SetCursorPos(ImVec2(143.0f,201.0f)); if (ImGui::Button("-##CpuUsageLimit",22.0f)) --cpuUsageLimit;
+					ImGui::SetCursorPos(ImVec2(169.0f,201.0f)); if (ImGui::Button("+##CpuUsageLimit",22.0f)) ++cpuUsageLimit;
 
-					radio("4 MB",false,126.0f,292.0f);
-					radio("8 MB",false,189.0f,292.0f);
-					radio("16 MB",true,231.0f,292.0f);
-					radio("32 MB",false,323.0f,292.0f);
-					radio("128 MB",false,394.0f,292.0f);
-					radio("256 MB",false,494.0f,292.0f);
-					radio("512 MB",false,590.0f,292.0f);
+					radioAt("4 MB",4,&memorySize,126.0f,292.0f);
+					radioAt("8 MB",8,&memorySize,189.0f,292.0f);
+					radioAt("16 MB",16,&memorySize,231.0f,292.0f);
+					radioAt("32 MB",32,&memorySize,323.0f,292.0f);
+					radioAt("128 MB",128,&memorySize,394.0f,292.0f);
+					radioAt("256 MB",256,&memorySize,494.0f,292.0f);
+					radioAt("512 MB",512,&memorySize,590.0f,292.0f);
 
-					textAt("CPU Type",31.0f,376.0f);
-					comboBox("Auto",31.0f,391.0f,279.0f);
-					radio("Auto",false,388.0f,415.0f);
-					radio("Dinámico",true,564.0f,410.0f);
-					radio("Normal",false,388.0f,447.0f);
-					radio("Simple",false,563.0f,446.0f);
+					labelAt("CPU Type",31.0f,376.0f);
+					comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,4,&cpuType,31.0f,391.0f,279.0f);
+					radioAt("Auto##CpuCoreAuto",0,&cpuCore,388.0f,415.0f);
+					radioAt("Dynamic##CpuCoreDynamic",1,&cpuCore,564.0f,410.0f);
+					radioAt("Normal##CpuCoreNormal",2,&cpuCore,388.0f,447.0f);
+					radioAt("Simple##CpuCoreSimple",3,&cpuCore,563.0f,446.0f);
 
-					const ImVec2 modem(wp.x+309.0f,wp.y+540.0f), modemEnd(modem.x+15.0f,modem.y+15.0f);
-					dl->AddRectFilled(modem,modemEnd,IM_COL32(255,255,255,255));
-					dl->AddRect(modem,modemEnd,IM_COL32(0,0,0,255),0.0f,0,1.0f);
-					dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(modem.x+21.0f,modem.y+1.0f),IM_COL32(0,0,0,255),"Módem estándar");
+					ImGui::SetCursorPos(ImVec2(309.0f,540.0f));
+					ImGui::Checkbox("Standard modem",&standardModem);
 				}
 				ImGui::End();
-				ImGui::PopStyleColor(16);
-				ImGui::PopStyleVar(3);
+				ImGui::PopStyleColor(19);
+				ImGui::PopStyleVar(6);
 			}
 
 			// VIDEO controls read the active DOSBox Pure settings and write changes back
