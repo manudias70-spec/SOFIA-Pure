@@ -10872,10 +10872,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorPos(ImVec2(x, y));
 						ImGui::RadioButton(label, value, option);
 					};
-					auto checkAt = [&](const char* id, const char* title, bool* value, float x, float y, float width)
+					auto checkAt = [&](const char* id, const char* title, bool* value, float x, float y, float width) -> bool
 					{
 						ImGui::SetCursorPos(ImVec2(x, y));
-						if (ImGui::InvisibleButton(id, ImVec2(width, 22.0f))) *value = !*value;
+						const bool pressed = ImGui::InvisibleButton(id, ImVec2(width, 22.0f));
+						if (pressed) *value = !*value;
 						const ImVec2 p = ImGui::GetItemRectMin();
 						const ImVec2 b0(p.x, p.y + 3.0f), b1(p.x + 14.0f, p.y + 17.0f);
 						dl->AddRectFilled(b0, b1, IM_COL32(255,255,255,255));
@@ -10886,6 +10887,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							dl->AddLine(ImVec2(b0.x+3.0f,b1.y-3.0f),ImVec2(b1.x-3.0f,b0.y+3.0f),IM_COL32(0,0,0,255),1.5f);
 						}
 						dl->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),title);
+						return pressed;
 					};
 					auto compactRadioAt = [&](const char* label, int option, int* value, float x, float y, float width)
 					{
@@ -10951,8 +10953,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									savedEmulatedPerformance = emulatedPerformance;
 							}
 						}
-						checkAt("##HardwareMaximum", "Maximum", &maximumMode, 282.0f, 74.0f, 120.0f);
-						if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
+						if (checkAt("##HardwareMaximum", "Maximum", &maximumMode, 282.0f, 74.0f, 120.0f))
 						{
 							if (maximumMode)
 							{
