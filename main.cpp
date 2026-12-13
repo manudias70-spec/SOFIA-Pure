@@ -9264,10 +9264,10 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								const char* mainIconNames[13] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","PRUEBA","PRUEBAV"};
+								const char* mainIconNames[13] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","","PRUEBAV"};
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
-								const int mainIconDisplayOrder[13] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 11, 12};
+								const int mainIconDisplayOrder[12] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 12};
 								ZL_String desktopIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
 								const char* desktopStyle = desktopIconStyle.c_str();
 								if (!desktopStyle[0]) desktopStyle = "classic";
@@ -9283,7 +9283,7 @@ else if (SofiSkinSelection != 3)
 								const float availableWidth = ws.x - 44.0f;
 								int columns = (int)((availableWidth + gapX) / (cellWidth + gapX));
 								if (columns < 1) columns = 1;
-								for (int slot = 0; slot < 13; ++slot)
+								for (int slot = 0; slot < 12; ++slot)
 								{
 									const int icon = mainIconDisplayOrder[slot];
 									const int column = slot % columns;
@@ -9347,7 +9347,7 @@ else if (SofiSkinSelection != 3)
 												SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
 												break;
 											case 10: SofiWin3xSoundSelectorOpen = true; break;
-										case 11: SofiWin3xTestPanelOpen = true; break;
+										
 										case 12: SofiWin3xTestPanelVOpen = true; break;
 																					}
 										if (minimizeOnUse) minimized = true;
