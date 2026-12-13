@@ -11483,6 +11483,22 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						return pressed;
 					};
 
+					auto drawRadioButton = [&](const char* label, bool active)
+					{
+						const float width = ImGui::CalcTextSize(label).x + 30.0f;
+						const ImVec2 start = ImGui::GetCursorScreenPos();
+						ImGui::PushID(label);
+						const bool pressed = ImGui::InvisibleButton("##CompactVideoRadio", ImVec2(width, 22.0f));
+						const ImVec2 itemMin = ImGui::GetItemRectMin();
+						const ImVec2 center(itemMin.x + 7.0f, itemMin.y + 10.0f);
+						ImDrawList* draw = ImGui::GetWindowDrawList();
+						draw->AddCircle(center, 7.0f, IM_COL32(0,0,0,255), 0, 1.0f);
+						if (active) draw->AddCircleFilled(center, 4.0f, IM_COL32(0,0,0,255), 0);
+						draw->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(itemMin.x + 22.0f, itemMin.y + 2.0f), IM_COL32(0,0,0,255), label);
+						ImGui::PopID();
+						return pressed;
+					};
+
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
 					frame("Voodoo 3D",18.0f,312.0f,605.0f,158.0f);
@@ -11529,7 +11545,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					for (int i = 0; i < IM_ARRAYSIZE(svgaModeLabels); ++i)
 					{
 						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 21.0f));
-						if (ImGui::RadioButton(svgaModeLabels[i], svgaModeSelection == i))
+						if (drawRadioButton(svgaModeLabels[i], svgaModeSelection == i))
 							svgaModeSelection = i;
 					}
 
@@ -11566,7 +11582,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					for (int i = 0; i < IM_ARRAYSIZE(herculesModeLabels); ++i)
 					{
 						ImGui::SetCursorPos(ImVec2(380.0f, 184.0f + i * 22.0f));
-						if (ImGui::RadioButton(herculesModeLabels[i], herculesModeSelection == i))
+						if (drawRadioButton(herculesModeLabels[i], herculesModeSelection == i))
 							herculesModeSelection = i;
 					}
  
@@ -11593,18 +11609,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					for (int i = 0; i < IM_ARRAYSIZE(voodooMemoryLabels); ++i)
 					{
 						if (i) ImGui::SameLine(0.0f, 18.0f);
-						if (ImGui::RadioButton(voodooMemoryLabels[i], voodooMemorySelection == i))
+						if (drawRadioButton(voodooMemoryLabels[i], voodooMemorySelection == i))
 							voodooMemorySelection = i;
 					}
 					ImGui::EndDisabled();
 
 					frame("Render",28.0f,370.0f,440.0f,88.0f);
 					ImGui::SetCursorPos(ImVec2(40.0f, 378.0f));
-					if (ImGui::RadioButton("Auto", voodooRenderMode == 0)) voodooRenderMode = 0;
+					if (drawRadioButton("Auto", voodooRenderMode == 0)) voodooRenderMode = 0;
 					ImGui::SameLine(170.0f);
-					if (ImGui::RadioButton("OpenGL", voodooRenderMode == 1)) voodooRenderMode = 1;
+					if (drawRadioButton("OpenGL", voodooRenderMode == 1)) voodooRenderMode = 1;
 					ImGui::SameLine(300.0f);
-					if (ImGui::RadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
+					if (drawRadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
 
 					ImGui::SetCursorPos(ImVec2(40.0f, 404.0f));
 					ImGui::TextUnformatted("Escalado OpenGL");
@@ -11704,14 +11720,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					for (int i = 0; i < 3; ++i)
 					{
 						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 518.0f));
-						if (ImGui::RadioButton(imageScalingLabels[i], imageScalingSelection == i))
+						if (drawRadioButton(imageScalingLabels[i], imageScalingSelection == i))
 							imageScalingSelection = i;
 					}
 					ImGui::SetCursorPos(ImVec2(38.0f, 547.0f));
-					if (ImGui::RadioButton(imageScalingLabels[3], imageScalingSelection == 3))
+					if (drawRadioButton(imageScalingLabels[3], imageScalingSelection == 3))
 						imageScalingSelection = 3;
 					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 547.0f));
-					if (ImGui::RadioButton(imageScalingLabels[4], imageScalingSelection == 4))
+					if (drawRadioButton(imageScalingLabels[4], imageScalingSelection == 4))
 						imageScalingSelection = 4;
 
 					static bool imageAspectEnabled = false;
@@ -11721,11 +11737,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					drawCheckbox("Activar", &imageAspectEnabled);
 					ImGui::SetCursorPos(ImVec2(370.0f, 547.0f));
 					ImGui::BeginDisabled(!imageAspectEnabled);
-					if (ImGui::RadioButton("On", imageAspectMode == 0)) imageAspectMode = 0;
+					if (drawRadioButton("On", imageAspectMode == 0)) imageAspectMode = 0;
 					ImGui::SameLine(445.0f);
-					if (ImGui::RadioButton("4:3", imageAspectMode == 1)) imageAspectMode = 1;
+					if (drawRadioButton("4:3", imageAspectMode == 1)) imageAspectMode = 1;
 					ImGui::SameLine(515.0f);
-					if (ImGui::RadioButton("Estirar", imageAspectMode == 2)) imageAspectMode = 2;
+					if (drawRadioButton("Estirar", imageAspectMode == 2)) imageAspectMode = 2;
 					ImGui::SetCursorPos(ImVec2(370.0f, 573.0f));
 					drawCheckbox("Double Scan", &imageDoubleScan);
 					ImGui::EndDisabled();
