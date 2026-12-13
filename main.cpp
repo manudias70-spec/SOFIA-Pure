@@ -11782,11 +11782,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndDisabled();
 					}
 					ImGui::BeginDisabled(!imageCrtEnabled);
-					drawImageSlider(60.0f, 748.0f, "Líneas de escaneo", &imageScanlineValue, 7);
-					drawImageSlider(275.0f, 748.0f, "Desenfoque / nitidez", &imageBlurValue, 6);
-					drawImageSlider(490.0f, 748.0f, "Máscara de fósforo", &imageMaskValue, 5);
-					drawImageSlider(169.0f, 802.0f, "Curvatura", &imageCurveValue, 5);
-					drawImageSlider(384.0f, 802.0f, "Esquinas redondeadas", &imageCornerValue, 5);
+					drawImageSlider(60.0f, 754.0f, "Líneas de escaneo", &imageScanlineValue, 7);
+					drawImageSlider(275.0f, 754.0f, "Desenfoque / nitidez", &imageBlurValue, 6);
+					drawImageSlider(490.0f, 754.0f, "Máscara de fósforo", &imageMaskValue, 5);
+					drawImageSlider(169.0f, 808.0f, "Curvatura", &imageCurveValue, 5);
+					drawImageSlider(384.0f, 808.0f, "Esquinas redondeadas", &imageCornerValue, 5);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
