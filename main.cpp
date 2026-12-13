@@ -11639,9 +11639,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::TextUnformatted(label);
 						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
 						ImGui::SetNextItemWidth(205.0f);
+						const ImVec2 sliderPos = ImGui::GetCursorScreenPos();
+						const float sliderWidth = 205.0f;
 						*value = ImClamp(*value, 0, positions - 1);
 						ImGui::SliderInt(("##ImageSlider" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(),
 							value, 0, positions - 1, "");
+						// Mismo trazo fino de la pista que usan los sliders de volumen de SOFI SONIDO.
+						ImGui::GetWindowDrawList()->AddLine(
+							ImVec2(sliderPos.x + 4.0f, sliderPos.y + ImGui::GetFrameHeight() * 0.5f),
+							ImVec2(sliderPos.x + sliderWidth - 4.0f, sliderPos.y + ImGui::GetFrameHeight() * 0.5f),
+							IM_COL32(0, 0, 0, 255), 1.0f);
 					};
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
