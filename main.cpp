@@ -11609,18 +11609,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Imagen: composición completa de las opciones de presentación.
 					static const char* imageScalingItems[] = { "Sharp Scaling (default)", "Simple Scaling (nearest neighbor)", "Bilinear Scaling", "Integer Scaling", "xBRZ 4x" };
 					static int imageScalingSelection = 0;
-					static const char* imageCrtItems[] = { "Off", "Only Scanlines", "TV style phosphors", "Aperture-grille phosphors", "Stretched VGA style phosphors", "VGA style phosphors" };
+					static const char* imageCrtItems[] = { "Only Scanlines", "TV style phosphors", "Aperture-grille phosphors", "Stretched VGA style phosphors", "VGA style phosphors" };
 					static int imageCrtSelection = 0;
-					static const char* imageScanlineItems[] = { "No scanline gaps", "Weaker gaps", "Weak gaps", "Normal gaps", "Strong gaps", "Stronger gaps", "Strongest gaps" };
-					static int imageScanlineSelection = 2;
-					static const char* imageBlurItems[] = { "Blurry", "Smooth", "Default", "Pixely", "Sharper", "Sharpest" };
-					static int imageBlurSelection = 2;
-					static const char* imageMaskItems[] = { "Disabled", "Weak", "Default", "Strong", "Very Strong" };
-					static int imageMaskSelection = 2;
-					static const char* imageCurveItems[] = { "Disabled", "Weak", "Default", "Strong", "Very Strong" };
-					static int imageCurveSelection = 2;
-					static const char* imageCornerItems[] = { "Disabled", "Weak", "Default", "Strong", "Very Strong" };
-					static int imageCornerSelection = 2;
+					static int imageScanlineValue = 0;
+					static int imageBlurValue = 50;
+					static int imageMaskValue = 50;
+					static int imageCurveValue = 50;
+					static int imageCornerValue = 50;
 					static const char* imageAspectItems[] = { "Off", "On (single-scan)", "On (double-scan when applicable)", "Padded to 4:3 (single-scan)", "Padded to 4:3 (double-scan when applicable)", "Stretch the display to fill the window" };
 					static int imageAspectSelection = 0;
 					static const char* imageOverscanItems[] = { "Off", "Small", "Medium", "Large" };
@@ -11635,6 +11630,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
 						ImGui::SetNextItemWidth(205.0f);
 						ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
+					};
+					auto drawImageSlider = [&](int column, float y, const char* label, int* value)
+					{
+						const ImVec2 pos(imageColX[column], y);
+						ImGui::SetCursorPos(pos);
+						ImGui::TextUnformatted(label);
+						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
+						ImGui::SetNextItemWidth(205.0f);
+						ImGui::SliderInt(("##ImageSlider" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), value, 0, 100, " ");
 					};
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
@@ -11676,18 +11680,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Overscan queda debajo de los dos grupos superiores.
 					drawImageCombo(0, 601.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
 
-					// CRT: activación independiente y cinco ajustes secundarios en desplegables.
+					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
 					frame("CRT",28.0f,658.0f,667.0f,190.0f);
 					static bool imageCrtEnabled = false;
 					ImGui::SetCursorPos(ImVec2(30.0f, 668.0f));
 					ImGui::Checkbox("Activar filtro CRT", &imageCrtEnabled);
+					if (imageCrtEnabled)
+						drawImageCombo(1, 668.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
+					else
+					{
+						static int imageCrtOffPreview = 0;
+						static const char* imageCrtOffItems[] = { "Off" };
+						ImGui::BeginDisabled();
+						drawImageCombo(1, 668.0f, "Filtro CRT", &imageCrtOffPreview, imageCrtOffItems, IM_ARRAYSIZE(imageCrtOffItems));
+						ImGui::EndDisabled();
+					}
 					ImGui::BeginDisabled(!imageCrtEnabled);
-					drawImageCombo(1, 668.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
-					drawImageCombo(0, 706.0f, "Líneas de escaneo", &imageScanlineSelection, imageScanlineItems, IM_ARRAYSIZE(imageScanlineItems));
-					drawImageCombo(1, 706.0f, "Desenfoque / nitidez", &imageBlurSelection, imageBlurItems, IM_ARRAYSIZE(imageBlurItems));
-					drawImageCombo(0, 744.0f, "Máscara de fósforo", &imageMaskSelection, imageMaskItems, IM_ARRAYSIZE(imageMaskItems));
-					drawImageCombo(1, 744.0f, "Curvatura", &imageCurveSelection, imageCurveItems, IM_ARRAYSIZE(imageCurveItems));
-					drawImageCombo(0, 782.0f, "Esquinas redondeadas", &imageCornerSelection, imageCornerItems, IM_ARRAYSIZE(imageCornerItems));
+					drawImageSlider(0, 706.0f, "Líneas de escaneo", &imageScanlineValue);
+					drawImageSlider(1, 706.0f, "Desenfoque / nitidez", &imageBlurValue);
+					drawImageSlider(0, 744.0f, "Máscara de fósforo", &imageMaskValue);
+					drawImageSlider(1, 744.0f, "Curvatura", &imageCurveValue);
+					drawImageSlider(0, 782.0f, "Esquinas redondeadas", &imageCornerValue);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 862.0f));
