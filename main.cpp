@@ -11644,6 +11644,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						*value = ImClamp(*value, 0, positions - 1);
 						// Quitar la caja gris: SOFI SONIDO usa una pista negra y un cursor azul.
 						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 8.0f);
+						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 0));
 						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0, 0, 0, 0));
 						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(0, 0, 0, 0));
 						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(0, 0, 0, 0));
@@ -11651,8 +11653,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(55, 130, 215, 255));
 						ImGui::SliderInt(("##ImageSlider" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(),
 							value, 0, positions - 1, "");
-						ImGui::PopStyleColor(5);
-						ImGui::PopStyleVar();
+						ImGui::PopStyleColor(6);
+						ImGui::PopStyleVar(2);
 						// Pista negra fina, como en los controles de volumen.
 						ImGui::GetWindowDrawList()->AddLine(
 							ImVec2(sliderPos.x + 4.0f, sliderPos.y + ImGui::GetFrameHeight() * 0.5f),
