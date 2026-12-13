@@ -11692,9 +11692,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetNextItemWidth(205.0f);
 						ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
 					};
-					auto drawImageSlider = [&](int column, float y, const char* label, int* value, int positions)
+					auto drawImageSlider = [&](float x, float y, const char* label, int* value, int positions)
 					{
-						const ImVec2 pos(imageColX[column], y);
+						const ImVec2 pos(x, y);
 						ImGui::SetCursorPos(pos);
 						ImGui::TextUnformatted(label);
 						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
@@ -11709,7 +11709,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
 						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
 						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
-						if (ImGui::SliderInt(("##ImageSlider" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(),
+						if (ImGui::SliderInt(("##ImageSlider" + std::to_string((int)x) + "_" + std::to_string((int)y)).c_str(),
 							&mixerValue, 5, 500, ""))
 						{
 							*value = positions > 1 ? ImClamp((int)(((mixerValue - 5) * (positions - 1) / 495.0f) + 0.5f), 0, positions - 1) : 0;
@@ -11778,15 +11778,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						static int imageCrtOffPreview = 0;
 						static const char* imageCrtOffItems[] = { "Off" };
 						ImGui::BeginDisabled();
-						drawImageCombo(1, 668.0f, "Filtro CRT", &imageCrtOffPreview, imageCrtOffItems, IM_ARRAYSIZE(imageCrtOffItems));
+						drawImageCombo(1, 700.0f, "Filtro CRT", &imageCrtOffPreview, imageCrtOffItems, IM_ARRAYSIZE(imageCrtOffItems));
 						ImGui::EndDisabled();
 					}
 					ImGui::BeginDisabled(!imageCrtEnabled);
-					drawImageSlider(0, 738.0f, "Líneas de escaneo", &imageScanlineValue, 7);
-					drawImageSlider(1, 738.0f, "Desenfoque / nitidez", &imageBlurValue, 6);
-					drawImageSlider(0, 776.0f, "Máscara de fósforo", &imageMaskValue, 5);
-					drawImageSlider(1, 776.0f, "Curvatura", &imageCurveValue, 5);
-					drawImageSlider(0, 814.0f, "Esquinas redondeadas", &imageCornerValue, 5);
+					drawImageSlider(60.0f, 748.0f, "Líneas de escaneo", &imageScanlineValue, 7);
+					drawImageSlider(275.0f, 748.0f, "Desenfoque / nitidez", &imageBlurValue, 6);
+					drawImageSlider(490.0f, 748.0f, "Máscara de fósforo", &imageMaskValue, 5);
+					drawImageSlider(169.0f, 802.0f, "Curvatura", &imageCurveValue, 5);
+					drawImageSlider(384.0f, 802.0f, "Esquinas redondeadas", &imageCornerValue, 5);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
