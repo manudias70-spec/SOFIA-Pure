@@ -11611,11 +11611,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int imageScalingSelection = 0;
 					static const char* imageCrtItems[] = { "Only Scanlines", "TV style phosphors", "Aperture-grille phosphors", "Stretched VGA style phosphors", "VGA style phosphors" };
 					static int imageCrtSelection = 0;
-					static int imageScanlineValue = 0;
-					static int imageBlurValue = 50;
-					static int imageMaskValue = 50;
-					static int imageCurveValue = 50;
-					static int imageCornerValue = 50;
+					// Cada slider representa únicamente los niveles discretos disponibles.
+					static int imageScanlineValue = 2; // 7 posiciones
+					static int imageBlurValue = 2;     // 6 posiciones
+					static int imageMaskValue = 2;     // 5 posiciones
+					static int imageCurveValue = 2;    // 5 posiciones
+					static int imageCornerValue = 2;   // 5 posiciones
 					static const char* imageAspectItems[] = { "Off", "On (single-scan)", "On (double-scan when applicable)", "Padded to 4:3 (single-scan)", "Padded to 4:3 (double-scan when applicable)", "Stretch the display to fill the window" };
 					static int imageAspectSelection = 0;
 					static const char* imageOverscanItems[] = { "Off", "Small", "Medium", "Large" };
@@ -11631,14 +11632,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetNextItemWidth(205.0f);
 						ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
 					};
-					auto drawImageSlider = [&](int column, float y, const char* label, int* value)
+					auto drawImageSlider = [&](int column, float y, const char* label, int* value, int positions)
 					{
 						const ImVec2 pos(imageColX[column], y);
 						ImGui::SetCursorPos(pos);
 						ImGui::TextUnformatted(label);
 						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
 						ImGui::SetNextItemWidth(205.0f);
-						ImGui::SliderInt(("##ImageSlider" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), value, 0, 100, " ");
+						*value = ImClamp(*value, 0, positions - 1);
+						ImGui::SliderInt(("##ImageSlider" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(),
+							value, 0, positions - 1, "");
 					};
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
@@ -11696,11 +11699,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndDisabled();
 					}
 					ImGui::BeginDisabled(!imageCrtEnabled);
-					drawImageSlider(0, 706.0f, "Líneas de escaneo", &imageScanlineValue);
-					drawImageSlider(1, 706.0f, "Desenfoque / nitidez", &imageBlurValue);
-					drawImageSlider(0, 744.0f, "Máscara de fósforo", &imageMaskValue);
-					drawImageSlider(1, 744.0f, "Curvatura", &imageCurveValue);
-					drawImageSlider(0, 782.0f, "Esquinas redondeadas", &imageCornerValue);
+					drawImageSlider(0, 706.0f, "Líneas de escaneo", &imageScanlineValue, 7);
+					drawImageSlider(1, 706.0f, "Desenfoque / nitidez", &imageBlurValue, 6);
+					drawImageSlider(0, 744.0f, "Máscara de fósforo", &imageMaskValue, 5);
+					drawImageSlider(1, 744.0f, "Curvatura", &imageCurveValue, 5);
+					drawImageSlider(0, 782.0f, "Esquinas redondeadas", &imageCornerValue, 5);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 862.0f));
