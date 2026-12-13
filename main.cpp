@@ -11625,11 +11625,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					frame("Render",28.0f,370.0f,440.0f,88.0f);
-					ImGui::SetCursorPos(ImVec2(40.0f, 378.0f));
+					const float renderRadioGap = 26.0f;
+					const float renderAutoWidth = ImGui::CalcTextSize("Auto").x + 30.0f;
+					const float renderOpenGLWidth = ImGui::CalcTextSize("OpenGL").x + 30.0f;
+					const float renderSoftwareWidth = ImGui::CalcTextSize("Software").x + 30.0f;
+					float renderRadioX = 28.0f + (440.0f - renderAutoWidth - renderOpenGLWidth - renderSoftwareWidth - 2.0f * renderRadioGap) * 0.5f;
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 378.0f));
 					if (drawRadioButton("Auto", voodooRenderMode == 0)) voodooRenderMode = 0;
-					ImGui::SameLine(170.0f);
+					renderRadioX += renderAutoWidth + renderRadioGap;
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 378.0f));
 					if (drawRadioButton("OpenGL", voodooRenderMode == 1)) voodooRenderMode = 1;
-					ImGui::SameLine(300.0f);
+					renderRadioX += renderOpenGLWidth + renderRadioGap;
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 378.0f));
 					if (drawRadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
 
 					ImGui::SetCursorPos(ImVec2(40.0f, 404.0f));
