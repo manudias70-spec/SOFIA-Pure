@@ -11535,7 +11535,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Subgrupos en dos columnas: SVGA a la izquierda, CGA y Hércules a la derecha.
 					frame("SVGA",28.0f,112.0f,320.0f,165.0f);
 					frame("CGA",365.0f,112.0f,330.0f,48.0f);
-					frame("Hércules",365.0f,170.0f,330.0f,88.0f);
+					frame("Hércules",365.0f,170.0f,330.0f,108.0f);
 
 					// SVGA: prototipo visual con controles ImGui reales, aún sin conexión al core.
 					static const char* svgaModeLabels[] = {
