@@ -11463,40 +11463,50 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					// Checkbox compacto Win3x: reduce solo el tamaño del cuadro, no altera el resto de controles.
-					auto drawCheckbox = [&](const char* label, bool* value)
+					auto checkAt = [&](const char* id, const char* title, bool* value, float x, float y, float width) -> bool
 					{
-						// Same compact 14x14 checkbox drawing used by the approved CORE panel.
-						const ImVec2 p = ImGui::GetCursorScreenPos();
-						const ImVec2 size(ImGui::CalcTextSize(label).x + 30.0f, 20.0f);
-						const bool pressed = ImGui::InvisibleButton(label, size);
+						ImGui::SetCursorPos(ImVec2(x, y));
+						const bool pressed = ImGui::InvisibleButton(id, ImVec2(width, 22.0f));
 						if (pressed) *value = !*value;
+						const ImVec2 p = ImGui::GetItemRectMin();
 						const ImVec2 b0(p.x, p.y + 3.0f), b1(p.x + 14.0f, p.y + 17.0f);
-						ImDrawList* draw = ImGui::GetWindowDrawList();
-						draw->AddRectFilled(b0, b1, IM_COL32(255,255,255,255));
-						draw->AddRect(b0, b1, IM_COL32(0,0,0,255));
+						dl->AddRectFilled(b0, b1, IM_COL32(255,255,255,255));
+						dl->AddRect(b0, b1, IM_COL32(0,0,0,255));
 						if (*value)
 						{
-							draw->AddLine(ImVec2(b0.x+3.0f,b0.y+3.0f),ImVec2(b1.x-3.0f,b1.y-3.0f),IM_COL32(0,0,0,255),1.5f);
-							draw->AddLine(ImVec2(b0.x+3.0f,b1.y-3.0f),ImVec2(b1.x-3.0f,b0.y+3.0f),IM_COL32(0,0,0,255),1.5f);
+							dl->AddLine(ImVec2(b0.x+3.0f,b0.y+3.0f),ImVec2(b1.x-3.0f,b1.y-3.0f),IM_COL32(0,0,0,255),1.5f);
+							dl->AddLine(ImVec2(b0.x+3.0f,b1.y-3.0f),ImVec2(b1.x-3.0f,b0.y+3.0f),IM_COL32(0,0,0,255),1.5f);
 						}
-						draw->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),label);
+						dl->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),title);
 						return pressed;
 					};
-
+					auto drawCheckbox = [&](const char* label, bool* value)
+					{
+						const ImVec2 p = ImGui::GetCursorPos();
+						return checkAt(label, label, value, p.x, p.y, ImGui::CalcTextSize(label).x + 30.0f);
+					};
+					auto compactRadioAt = [&](const char* label, int option, int* value, float x, float y, float width)
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::PushID(label);
+						if (ImGui::InvisibleButton("##CompactRadio", ImVec2(width, 22.0f))) *value = option;
+						const ImVec2 p = ImGui::GetItemRectMin();
+						const ImVec2 center(p.x + 7.0f, p.y + 10.0f);
+						dl->AddCircle(center, 7.0f, IM_COL32(0,0,0,255), 0, 1.0f);
+						if (*value == option)
+							dl->AddCircleFilled(center, 4.0f, IM_COL32(0,0,0,255), 0);
+						const char* labelEnd = strstr(label, "##");
+						dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(p.x+22.0f,p.y+2.0f),
+							IM_COL32(0,0,0,255), label, labelEnd);
+						ImGui::PopID();
+					};
 					auto drawRadioButton = [&](const char* label, bool active)
 					{
+						int selection = active ? 1 : 0;
+						const ImVec2 p = ImGui::GetCursorPos();
 						const float width = ImGui::CalcTextSize(label).x + 30.0f;
-						const ImVec2 start = ImGui::GetCursorScreenPos();
-						ImGui::PushID(label);
-						const bool pressed = ImGui::InvisibleButton("##CompactVideoRadio", ImVec2(width, 22.0f));
-						const ImVec2 itemMin = ImGui::GetItemRectMin();
-						const ImVec2 center(itemMin.x + 7.0f, itemMin.y + 10.0f);
-						ImDrawList* draw = ImGui::GetWindowDrawList();
-						draw->AddCircle(center, 7.0f, IM_COL32(0,0,0,255), 0, 1.0f);
-						if (active) draw->AddCircleFilled(center, 4.0f, IM_COL32(0,0,0,255), 0);
-						draw->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(itemMin.x + 22.0f, itemMin.y + 2.0f), IM_COL32(0,0,0,255), label);
-						ImGui::PopID();
-						return pressed;
+						compactRadioAt(label, 1, &selection, p.x, p.y, width);
+						return selection != (active ? 1 : 0);
 					};
 
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
@@ -11773,10 +11783,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 862.0f));
-					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(78.0f, 22.0f)))
+					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelVOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
-					if (SofiWin3xDrawBeveledButton("##TestPanelVCancel", "CANCELAR", ImVec2(78.0f, 22.0f)))
+					if (SofiWin3xDrawBeveledButton("##TestPanelVCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelVOpen = false;
 				}
 				ImGui::End();
