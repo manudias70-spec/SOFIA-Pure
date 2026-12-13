@@ -10626,15 +10626,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								for(int j=0;j<IM_ARRAYSIZE(volValues);++j){int candidate=(int)(atof(volValues[j])*100.0f+0.5f);int d=abs(candidate-slider);if(d<dist){dist=d;best=j;}}
 								SofiVideoSetSetting(volKeys[ch],volValues[best]);
 							}
-							const float trackY = volumeSliderPos.y + ImGui::GetFrameHeight() * 0.5f;
+							const ImVec2 itemMin = ImGui::GetItemRectMin();
+							const ImVec2 itemMax = ImGui::GetItemRectMax();
+							const float trackY = itemMin.y + (itemMax.y - itemMin.y) * 0.5f;
+							dl->AddLine(ImVec2(volumeSliderPos.x+4.0f,trackY),ImVec2(volumeSliderPos.x+volumeSliderWidth-4.0f,trackY),IM_COL32(0,0,0,255),1.0f);
 							const float grabHalf = ImGui::GetStyle().GrabMinSize * 0.5f;
 							const float t = ImClamp((slider - 5.0f) / 495.0f, 0.0f, 1.0f);
 							const float grabCenter = volumeSliderPos.x + grabHalf + t * (volumeSliderWidth - 2.0f * grabHalf);
-							const ImU32 trackColor = IM_COL32(0,0,0,255);
-							if (grabCenter - grabHalf > volumeSliderPos.x + 4.0f)
-								dl->AddLine(ImVec2(volumeSliderPos.x+4.0f,trackY),ImVec2(grabCenter-grabHalf,trackY),trackColor,1.0f);
-							if (grabCenter + grabHalf < volumeSliderPos.x + volumeSliderWidth - 4.0f)
-								dl->AddLine(ImVec2(grabCenter+grabHalf,trackY),ImVec2(volumeSliderPos.x+volumeSliderWidth-4.0f,trackY),trackColor,1.0f);
+							dl->AddRectFilled(ImVec2(grabCenter-grabHalf,itemMin.y+2.0f),ImVec2(grabCenter+grabHalf,itemMax.y-2.0f),ImGui::GetColorU32(ImGuiCol_SliderGrab));
 							ImGui::PopID();
 						}
 						// Win3x footer: same beveled button and spacing as the other property panels.
@@ -11663,15 +11662,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						ImGui::PopStyleColor(2);
 						ImGui::PopStyleVar();
-						const float trackY = sliderPos.y + ImGui::GetFrameHeight() * 0.5f;
+						const ImVec2 itemMin = ImGui::GetItemRectMin();
+						const ImVec2 itemMax = ImGui::GetItemRectMax();
+						const float trackY = itemMin.y + (itemMax.y - itemMin.y) * 0.5f;
+						dl->AddLine(ImVec2(sliderPos.x + 4.0f, trackY), ImVec2(sliderPos.x + sliderWidth - 4.0f, trackY), IM_COL32(0, 0, 0, 255), 1.0f);
 						const float grabHalf = ImGui::GetStyle().GrabMinSize * 0.5f;
 						const float t = ImClamp((mixerValue - 5.0f) / 495.0f, 0.0f, 1.0f);
 						const float grabCenter = sliderPos.x + grabHalf + t * (sliderWidth - 2.0f * grabHalf);
-						const ImU32 trackColor = IM_COL32(0, 0, 0, 255);
-						if (grabCenter - grabHalf > sliderPos.x + 4.0f)
-							dl->AddLine(ImVec2(sliderPos.x + 4.0f, trackY), ImVec2(grabCenter - grabHalf, trackY), trackColor, 1.0f);
-						if (grabCenter + grabHalf < sliderPos.x + sliderWidth - 4.0f)
-							dl->AddLine(ImVec2(grabCenter + grabHalf, trackY), ImVec2(sliderPos.x + sliderWidth - 4.0f, trackY), trackColor, 1.0f);
+						dl->AddRectFilled(ImVec2(grabCenter - grabHalf, itemMin.y + 2.0f), ImVec2(grabCenter + grabHalf, itemMax.y - 2.0f), ImGui::GetColorU32(ImGuiCol_SliderGrab));
 					};
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
