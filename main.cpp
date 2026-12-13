@@ -11729,7 +11729,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
 					frame("Escalado",28.0f,528.0f,320.0f,98.0f);
-					frame("Relación de aspecto",490.0f,528.0f,205.0f,150.0f);
+					frame("Relación de aspecto",460.0f,528.0f,235.0f,130.0f);
 
 					static const char* imageScalingLabels[] = { "Sharp", "Simple", "Bilinear", "Integer", "xBRZ 4x" };
 					// Alinear por columnas usando Bilinear (8 caracteres) como ancho de referencia.
@@ -11750,16 +11750,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static bool imageAspectEnabled = false;
 					static int imageAspectMode = 0; // 0=On, 1=4:3, 2=Stretch
 					static bool imageDoubleScan = false;
-					ImGui::SetCursorPos(ImVec2(502.0f, 550.0f));
+					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f));
 					drawCheckbox("Activar", &imageAspectEnabled);
-					ImGui::SetCursorPos(ImVec2(502.0f, 579.0f));
+					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f));
 					ImGui::BeginDisabled(!imageAspectEnabled);
 					if (drawRadioButton("On", imageAspectMode == 0)) imageAspectMode = 0;
-					ImGui::SameLine(560.0f);
+					ImGui::SameLine(547.0f);
 					if (drawRadioButton("4:3", imageAspectMode == 1)) imageAspectMode = 1;
-					ImGui::SameLine(620.0f);
+					ImGui::SameLine(617.0f);
 					if (drawRadioButton("Estirar", imageAspectMode == 2)) imageAspectMode = 2;
-					ImGui::SetCursorPos(ImVec2(502.0f, 605.0f));
+					ImGui::SetCursorPos(ImVec2(472.0f, 605.0f));
 					drawCheckbox("Double Scan", &imageDoubleScan);
 					ImGui::EndDisabled();
 
