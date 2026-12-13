@@ -11465,10 +11465,22 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Checkbox compacto Win3x: reduce solo el tamaño del cuadro, no altera el resto de controles.
 					auto drawCheckbox = [&](const char* label, bool* value)
 					{
-						ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f, 1.0f));
-						const bool changed = ImGui::Checkbox(label, value);
-						ImGui::PopStyleVar();
-						return changed;
+						// Same compact 14x14 checkbox drawing used by the approved CORE panel.
+						const ImVec2 p = ImGui::GetCursorScreenPos();
+						const ImVec2 size(205.0f, 22.0f);
+						const bool pressed = ImGui::InvisibleButton(label, size);
+						if (pressed) *value = !*value;
+						const ImVec2 b0(p.x, p.y + 3.0f), b1(p.x + 14.0f, p.y + 17.0f);
+						ImDrawList* draw = ImGui::GetWindowDrawList();
+						draw->AddRectFilled(b0, b1, IM_COL32(255,255,255,255));
+						draw->AddRect(b0, b1, IM_COL32(0,0,0,255));
+						if (*value)
+						{
+							draw->AddLine(ImVec2(b0.x+3.0f,b0.y+3.0f),ImVec2(b1.x-3.0f,b1.y-3.0f),IM_COL32(0,0,0,255),1.5f);
+							draw->AddLine(ImVec2(b0.x+3.0f,b1.y-3.0f),ImVec2(b1.x-3.0f,b0.y+3.0f),IM_COL32(0,0,0,255),1.5f);
+						}
+						draw->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),label);
+						return pressed;
 					};
 
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
@@ -11745,7 +11757,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 862.0f));
-					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(78.0f, 22.0f)))
+					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelVOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
 					if (SofiWin3xDrawBeveledButton("##TestPanelVCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
