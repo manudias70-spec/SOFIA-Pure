@@ -220,25 +220,6 @@ def browser_replace(label, old_text, new_text):
 
 
 browser_replace(
-    "open file explorer through native Load Content action",
-    "\t\telse if (DBP_Run::patch.show_variants) RefreshList(IT_VARIANTLIST);\n\t\topen_ticks = DBP_GetTicks();",
-    """\t\telse if (DBP_Run::patch.show_variants) RefreshList(IT_VARIANTLIST);
-\t\t#ifdef DBP_STANDALONE
-\t\telse
-\t\t{
-\t\t\t// Follow the same native menu action as selecting [ Load Content ].
-\t\t\tfor (int i = 0; i < (int)list.size(); i++)
-\t\t\t{
-\t\t\t\tif (list[i].type != IT_FILEBROWSE || list[i].info != 0) continue;
-\t\t\t\tResetSel(i);
-\t\t\t\tDoInput(RES_OK, IT_FILEBROWSE, 0);
-\t\t\t\tbreak;
-\t\t\t}
-\t\t}
-\t\t#endif
-\t\topen_ticks = DBP_GetTicks();""")
-
-browser_replace(
     "file-browser metadata members",
     "\tint exe_count, fs_rows, windowlinelength;\n\tbool multidrive;\n\tBit8u popupsel;\n\tItemType listmode;",
     """\tstruct BrowserFileInfo { char size[12], date[12], time[6]; };
