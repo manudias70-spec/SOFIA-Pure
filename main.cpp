@@ -11639,18 +11639,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
 					if (drawRadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
 
-					ImGui::SetCursorPos(ImVec2(40.0f, 416.0f));
+					ImGui::SetCursorPos(ImVec2(40.0f, 419.0f));
 					ImGui::TextUnformatted("Escalado OpenGL");
-					ImGui::SetCursorPos(ImVec2(40.0f, 434.0f));
+					ImGui::SetCursorPos(ImVec2(40.0f, 437.0f));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::BeginDisabled(voodooRenderMode == 2);
 					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1))
 						voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8);
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(240.0f, 416.0f));
+					ImGui::SetCursorPos(ImVec2(240.0f, 419.0f));
 					ImGui::TextUnformatted("Modo Software");
-					ImGui::SetCursorPos(ImVec2(240.0f, 434.0f));
+					ImGui::SetCursorPos(ImVec2(240.0f, 437.0f));
 					ImGui::SetNextItemWidth(210.0f);
 					ImGui::BeginDisabled(voodooRenderMode != 2);
 					ImGui::Combo("##VideoVoodooSoftwarePerformance", &voodooSoftwarePerfSelection,
