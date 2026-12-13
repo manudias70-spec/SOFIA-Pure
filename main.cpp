@@ -11691,7 +11691,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorPos(pos);
 						ImGui::TextUnformatted(label);
 						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
-						const float sliderWidth = 180.0f;
+						const float sliderWidth = 165.0f;
 						ImGui::SetNextItemWidth(sliderWidth);
 						const ImVec2 sliderPos = ImGui::GetCursorScreenPos();
 						*value = ImClamp(*value, 0, positions - 1);
