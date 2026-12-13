@@ -11769,7 +11769,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
 					frame("CRT",28.0f,690.0f,667.0f,190.0f);
 					static bool imageCrtEnabled = false;
-					ImGui::SetCursorPos(ImVec2(30.0f, 700.0f));
+					ImGui::SetCursorPos(ImVec2(38.0f, 700.0f));
 					drawCheckbox("Activar filtro CRT", &imageCrtEnabled);
 					if (imageCrtEnabled)
 						drawImageCombo(1, 700.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
