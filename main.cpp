@@ -398,6 +398,7 @@ static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiWin3xTestPanelOpen = false;
 static bool SofiWin3xTestPanel2Open = false;
 static bool SofiWin3xTestPanelVOpen = false;
+static bool SofiWin3xMaquetaOpen = false;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
 static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
@@ -1320,7 +1321,7 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 			d->AddLine(ImVec2(p.x+24,p.y+16),ImVec2(p.x+29,p.y+8),blue,2.0f);
 			d->AddLine(ImVec2(p.x+14,p.y+23),ImVec2(p.x+29,p.y+23),cyan,2.0f);
 			break;
-		case 11: // TEMPORARY SONIDO PRUEBA shortcut.
+		case 11: // MAQUETA: independent design-template shortcut.
 			r(3,3,28,25,shadow); r(1,1,28,25,silver); edge(1,1,28,25); bevel(2,2,26,23);
 			r(4,4,22,5,navy); r(6,6,6,1,white); r(4,12,22,12,white); edge(4,12,22,12);
 			r(7,15,4,3,blue); r(14,15,4,3,cyan); r(21,15,2,3,red);
@@ -9264,10 +9265,10 @@ else if (SofiSkinSelection != 3)
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								const char* mainIconNames[13] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","","PRUEBAV"};
+								const char* mainIconNames[13] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","Osd","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos","MAQUETA","PRUEBAV"};
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
-								const int mainIconDisplayOrder[12] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 12};
+								const int mainIconDisplayOrder[13] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10, 11, 12};
 								ZL_String desktopIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
 								const char* desktopStyle = desktopIconStyle.c_str();
 								if (!desktopStyle[0]) desktopStyle = "classic";
@@ -9283,7 +9284,7 @@ else if (SofiSkinSelection != 3)
 								const float availableWidth = ws.x - 44.0f;
 								int columns = (int)((availableWidth + gapX) / (cellWidth + gapX));
 								if (columns < 1) columns = 1;
-								for (int slot = 0; slot < 12; ++slot)
+								for (int slot = 0; slot < 13; ++slot)
 								{
 									const int icon = mainIconDisplayOrder[slot];
 									const int column = slot % columns;
@@ -9347,6 +9348,7 @@ else if (SofiSkinSelection != 3)
 												SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
 												break;
 											case 10: SofiWin3xSoundSelectorOpen = true; break;
+											case 11: SofiWin3xMaquetaOpen = true; break;
 										case 12: SofiWin3xTestPanelVOpen = true; break;
 																					}
 										if (minimizeOnUse) minimized = true;
@@ -11804,7 +11806,426 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(6);
 			}
 
-			// VIDEO controls read the active DOSBox Pure settings and write changes back
+						// MAQUETA: copia independiente de PRUEBAV; conserva el molde de diseño.
+// PANEL MAQUETA: copia independiente del diseño de PRUEBAV para conservar el molde.
+			// No comparte estado ni identificadores con PRUEBAV.
+			if (SofiSkinSelection == 3 && SofiWin3xMaquetaOpen)
+			{
+				static bool geometryInitialized = false;
+				static bool dragging = false;
+				static ImVec2 restorePos(0.0f, 0.0f);
+
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				const ImVec2 initialPanelSize(723.0f, 932.0f);
+				if (!geometryInitialized)
+				{
+					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
+					geometryInitialized = true;
+				}
+				// These prototypes have fixed content layouts: preserve their exact dimensions.
+				ImGui::SetNextWindowSizeConstraints(initialPanelSize, initialPanelSize);
+				ImGui::SetNextWindowSize(initialPanelSize, ImGuiCond_Always);
+				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
+				const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+					ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f, 4.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(232,232,232,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(216,216,216,255));
+				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
+				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128,128,128,255));
+				ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0,0,128,255));
+				if (ImGui::Begin("##Win3xMaqueta", NULL, flags))
+				{
+					const ImVec2 wp = ImGui::GetWindowPos();
+					const ImVec2 ws = ImGui::GetWindowSize();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWin3xDrawWindowChrome("SOFI MAQUETA", "PANEL DE MAQUETA", false,
+						minimizeRequested, maximizeRequested, closeRequested, true, false);
+					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
+					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsMouseHoveringRect(dragMin, dragMax, false))
+					{
+						dragging = true;
+						ImGui::SetWindowFocus();
+					}
+					if (dragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
+					{
+						const ImVec2 delta = ImGui::GetIO().MouseDelta;
+						restorePos = ImVec2(wp.x + delta.x, wp.y + delta.y);
+						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
+					}
+					else dragging = false;
+					if (minimizeRequested || closeRequested) SofiWin3xMaquetaOpen = false;
+
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					auto frame = [&](const char* title, float x, float y, float w, float h)
+					{
+						const ImVec2 p(wp.x+x,wp.y+y), q(p.x+w,p.y+h);
+						const ImVec2 ts=ImGui::CalcTextSize(title);
+						dl->AddRect(p,q,IM_COL32(0,0,0,255),0.0f,0,1.0f);
+						dl->AddRectFilled(ImVec2(p.x+8.0f,p.y-7.0f),ImVec2(p.x+ts.x+16.0f,p.y+7.0f),IM_COL32(255,255,255,255));
+						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
+					};
+
+					// Checkbox compacto Win3x: reduce solo el tamaño del cuadro, no altera el resto de controles.
+					auto checkAt = [&](const char* id, const char* title, bool* value, float x, float y, float width) -> bool
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						const bool pressed = ImGui::InvisibleButton(id, ImVec2(width, 22.0f));
+						if (pressed) *value = !*value;
+						const ImVec2 p = ImGui::GetItemRectMin();
+						const ImVec2 b0(p.x, p.y + 3.0f), b1(p.x + 14.0f, p.y + 17.0f);
+						dl->AddRectFilled(b0, b1, IM_COL32(255,255,255,255));
+						dl->AddRect(b0, b1, IM_COL32(0,0,0,255));
+						if (*value)
+						{
+							dl->AddLine(ImVec2(b0.x+3.0f,b0.y+3.0f),ImVec2(b1.x-3.0f,b1.y-3.0f),IM_COL32(0,0,0,255),1.5f);
+							dl->AddLine(ImVec2(b0.x+3.0f,b1.y-3.0f),ImVec2(b1.x-3.0f,b0.y+3.0f),IM_COL32(0,0,0,255),1.5f);
+						}
+						dl->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),title);
+						return pressed;
+					};
+					auto drawCheckbox = [&](const char* label, bool* value)
+					{
+						const ImVec2 p = ImGui::GetCursorPos();
+						return checkAt(label, label, value, p.x, p.y, ImGui::CalcTextSize(label).x + 30.0f);
+					};
+					auto compactRadioAt = [&](const char* label, int option, int* value, float x, float y, float width)
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::PushID(label);
+						if (ImGui::InvisibleButton("##CompactRadio", ImVec2(width, 22.0f))) *value = option;
+						const ImVec2 p = ImGui::GetItemRectMin();
+						const ImVec2 center(p.x + 7.0f, p.y + 10.0f);
+						dl->AddCircle(center, 7.0f, IM_COL32(0,0,0,255), 0, 1.0f);
+						if (*value == option)
+							dl->AddCircleFilled(center, 4.0f, IM_COL32(0,0,0,255), 0);
+						const char* labelEnd = strstr(label, "##");
+						dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(p.x+22.0f,p.y+2.0f),
+							IM_COL32(0,0,0,255), label, labelEnd);
+						ImGui::PopID();
+					};
+					auto drawRadioButton = [&](const char* label, bool active)
+					{
+						int selection = active ? 1 : 0;
+						const ImVec2 p = ImGui::GetCursorPos();
+						const float width = ImGui::CalcTextSize(label).x + 30.0f;
+						compactRadioAt(label, 1, &selection, p.x, p.y, width);
+						return selection != (active ? 1 : 0);
+					};
+
+					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
+					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
+					frame("Voodoo 3D",18.0f,312.0f,687.0f,174.0f);
+					frame("Imagen",18.0f,510.0f,687.0f,378.0f);
+
+					// Adaptador: control principal independiente y tres subgrupos vacíos.
+					static const char* emulatedGraphicsChipItems[] = {
+						"SVGA (Super Video Graphics Array)",
+						"VGA (Video Graphics Array)",
+						"EGA (Enhanced Graphics Adapter)",
+						"CGA (Color Graphics Adapter)",
+						"Tandy (Tandy Graphics Adapter)",
+						"Hercules (Hercules Graphics Card)",
+						"PCjr"
+					};
+					static int emulatedGraphicsChip = 0;
+					ImGui::SetCursorPos(ImVec2(30.0f, 58.0f));
+					ImGui::TextUnformatted("Chip gráfico emulado (requiere reinicio)");
+					ImGui::SetCursorPos(ImVec2(30.0f, 76.0f));
+					ImGui::SetNextItemWidth(330.0f);
+					ImGui::Combo("##VideoEmulatedGraphicsChip", &emulatedGraphicsChip,
+						emulatedGraphicsChipItems, IM_ARRAYSIZE(emulatedGraphicsChipItems));
+
+					// Subgrupos en dos columnas: SVGA a la izquierda, CGA y Hércules a la derecha.
+					frame("SVGA",28.0f,112.0f,320.0f,165.0f);
+					frame("CGA",365.0f,112.0f,330.0f,48.0f);
+					frame("Hércules",545.0f,188.0f,150.0f,88.0f);
+
+					// SVGA: prototipo visual con controles ImGui reales, aún sin conexión al core.
+					static const char* svgaModeLabels[] = {
+						"S3 Trio64",
+						"S3 Trio64 (no LFB)",
+						"S3 Trio64 VESA 1.3",
+						"Tseng Labs ET3000",
+						"Tseng Labs ET4000",
+						"Paradise PVGA1A"
+					};
+					static int svgaModeSelection = 0;
+					static const char* svgaMemoryLabels[] = { "512KB", "1MB", "2MB", "3MB", "4MB", "8MB" };
+					static bool svgaMemorySelection[] = { false, false, true, false, false, false };
+
+					ImGui::SetCursorPos(ImVec2(40.0f, 126.0f));
+					ImGui::TextUnformatted("Modo");
+					for (int i = 0; i < IM_ARRAYSIZE(svgaModeLabels); ++i)
+					{
+						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 21.0f));
+						if (drawRadioButton(svgaModeLabels[i], svgaModeSelection == i))
+							svgaModeSelection = i;
+					}
+
+					frame("Memoria",195.0f,132.0f,145.0f,110.0f);
+					for (int i = 0; i < IM_ARRAYSIZE(svgaMemoryLabels); ++i)
+					{
+						const float x = 202.0f + (i % 2) * 67.0f;
+						const float y = 151.0f + (i / 2) * 27.0f;
+						ImGui::SetCursorPos(ImVec2(x, y));
+						if (drawCheckbox(svgaMemoryLabels[i], &svgaMemorySelection[i]) && svgaMemorySelection[i])
+						{
+							for (int j = 0; j < IM_ARRAYSIZE(svgaMemorySelection); ++j)
+								if (j != i) svgaMemorySelection[j] = false;
+						}
+					}
+
+					// CGA: desplegable con los seis modos originales.
+					static const char* cgaModeLabels[] = {
+						"Early model, composite mode auto",
+						"Early model, composite mode on",
+						"Early model, composite mode off",
+						"Late model, composite mode auto",
+						"Late model, composite mode on",
+						"Late model, composite mode off"
+					};
+					static int cgaModeSelection = 0;
+					ImGui::SetCursorPos(ImVec2(377.0f, 124.0f));
+					ImGui::SetNextItemWidth(305.0f);
+					ImGui::Combo("##VideoCgaMode", &cgaModeSelection, cgaModeLabels, IM_ARRAYSIZE(cgaModeLabels));
+
+					// Hércules: selección exclusiva mediante botones de opción verticales.
+					static const char* herculesModeLabels[] = { "Black & white", "Black & amber", "Black & green" };
+					static int herculesModeSelection = 0;
+					for (int i = 0; i < IM_ARRAYSIZE(herculesModeLabels); ++i)
+					{
+						ImGui::SetCursorPos(ImVec2(560.0f, 204.0f + i * 22.0f));
+						if (drawRadioButton(herculesModeLabels[i], herculesModeSelection == i))
+							herculesModeSelection = i;
+					}
+ 
+					// Voodoo 3D: prototipo visual local con los formatos acordados.
+					static bool voodooEmulationEnabled = true;
+					static const char* voodooMemoryLabels[] = { "8 MB", "12 MB", "4 MB" };
+					static int voodooMemorySelection = 0;
+					static const char* voodooSoftwarePerfLabels[] = {
+						"Software Multi Threaded",
+						"Software Multi Threaded, low quality",
+						"Software Single Threaded, low quality",
+						"Software Single Threaded"
+					};
+					static int voodooRenderMode = 0;
+					static int voodooSoftwarePerfSelection = 0;
+					static int voodooScaleSelection = 1;
+					static int voodooGammaSelection = -2;
+					static bool voodooGammaDisabled = false;
+
+					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f));
+					drawCheckbox("Emulación Voodoo", &voodooEmulationEnabled);
+					ImGui::SameLine(205.0f);
+					ImGui::BeginDisabled(!voodooEmulationEnabled);
+					for (int i = 0; i < IM_ARRAYSIZE(voodooMemoryLabels); ++i)
+					{
+						if (i) ImGui::SameLine(0.0f, 18.0f);
+						if (drawRadioButton(voodooMemoryLabels[i], voodooMemorySelection == i))
+							voodooMemorySelection = i;
+					}
+					ImGui::EndDisabled();
+
+					frame("Render",28.0f,370.0f,440.0f,100.0f);
+					const float renderRadioGap = 26.0f;
+					const float renderAutoWidth = ImGui::CalcTextSize("Auto").x + 30.0f;
+					const float renderOpenGLWidth = ImGui::CalcTextSize("OpenGL").x + 30.0f;
+					const float renderSoftwareWidth = ImGui::CalcTextSize("Software").x + 30.0f;
+					float renderRadioX = 28.0f + (440.0f - renderAutoWidth - renderOpenGLWidth - renderSoftwareWidth - 2.0f * renderRadioGap) * 0.5f;
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
+					if (drawRadioButton("Auto", voodooRenderMode == 0)) voodooRenderMode = 0;
+					renderRadioX += renderAutoWidth + renderRadioGap;
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
+					if (drawRadioButton("OpenGL", voodooRenderMode == 1)) voodooRenderMode = 1;
+					renderRadioX += renderOpenGLWidth + renderRadioGap;
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
+					if (drawRadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
+
+					ImGui::SetCursorPos(ImVec2(40.0f, 419.0f));
+					ImGui::TextUnformatted("Escalado OpenGL");
+					ImGui::SetCursorPos(ImVec2(40.0f, 437.0f));
+					ImGui::SetNextItemWidth(170.0f);
+					ImGui::BeginDisabled(voodooRenderMode == 2);
+					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1))
+						voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8);
+					ImGui::EndDisabled();
+
+					ImGui::SetCursorPos(ImVec2(240.0f, 419.0f));
+					ImGui::TextUnformatted("Modo Software");
+					ImGui::SetCursorPos(ImVec2(240.0f, 437.0f));
+					ImGui::SetNextItemWidth(210.0f);
+					ImGui::BeginDisabled(voodooRenderMode != 2);
+					ImGui::Combo("##VideoVoodooSoftwarePerformance", &voodooSoftwarePerfSelection,
+						voodooSoftwarePerfLabels, IM_ARRAYSIZE(voodooSoftwarePerfLabels));
+					ImGui::EndDisabled();
+
+					ImGui::SetCursorPos(ImVec2(555.0f, 408.0f));
+					drawCheckbox("Corrección gamma", &voodooGammaDisabled);
+					ImGui::SetCursorPos(ImVec2(555.0f, 435.0f));
+					ImGui::SetNextItemWidth(110.0f);
+					ImGui::BeginDisabled(!voodooGammaDisabled);
+					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1))
+						voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10);
+					ImGui::EndDisabled();
+
+					// Imagen: composición completa de las opciones de presentación.
+					static const char* imageScalingItems[] = { "Sharp Scaling (default)", "Simple Scaling (nearest neighbor)", "Bilinear Scaling", "Integer Scaling", "xBRZ 4x" };
+					static int imageScalingSelection = 0;
+					static const char* imageCrtItems[] = { "Only Scanlines", "TV style phosphors", "Aperture-grille phosphors", "Stretched VGA style phosphors", "VGA style phosphors" };
+					static int imageCrtSelection = 0;
+					// Cada slider representa únicamente los niveles discretos disponibles.
+					static int imageScanlineValue = 2; // 7 posiciones
+					static int imageBlurValue = 2;     // 6 posiciones
+					static int imageMaskValue = 2;     // 5 posiciones
+					static int imageCurveValue = 2;    // 5 posiciones
+					static int imageCornerValue = 2;   // 5 posiciones
+					static const char* imageAspectItems[] = { "Off", "On (single-scan)", "On (double-scan when applicable)", "Padded to 4:3 (single-scan)", "Padded to 4:3 (double-scan when applicable)", "Stretch the display to fill the window" };
+					static int imageAspectSelection = 0;
+					static const char* imageOverscanItems[] = { "Off", "Small", "Medium", "Large" };
+					static int imageOverscanSelection = 0;
+
+					const float imageColX[] = { 30.0f, 258.0f, 486.0f };
+					auto drawImageCombo = [&](int column, float y, const char* label, int* selected, const char* const items[], int count)
+					{
+						const ImVec2 pos(imageColX[column], y);
+						ImGui::SetCursorPos(pos);
+						ImGui::TextUnformatted(label);
+						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
+						ImGui::SetNextItemWidth(205.0f);
+						ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
+					};
+					auto drawImageSlider = [&](float x, float y, const char* label, int* value, int positions)
+					{
+						const ImVec2 pos(x, y);
+						ImGui::SetCursorPos(pos);
+						ImGui::TextUnformatted(label);
+						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
+						const float sliderWidth = 165.0f;
+						ImGui::SetNextItemWidth(sliderWidth);
+						const ImVec2 sliderPos = ImGui::GetCursorScreenPos();
+						*value = ImClamp(*value, 0, positions - 1);
+						// Same slider range and track drawing as the Audio mixer.
+						// The CRT value remains discrete; only its visual control uses the mixer's range.
+						int mixerValue = 5 + (positions > 1 ? (int)((*value * 495.0f / (positions - 1)) + 0.5f) : 0);
+						// Audio mixer sliders have no surrounding frame; apply that locally to CRT only.
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
+						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
+						if (ImGui::SliderInt(("##ImageSlider" + std::to_string((int)x) + "_" + std::to_string((int)y)).c_str(),
+							&mixerValue, 5, 500, ""))
+						{
+							*value = positions > 1 ? ImClamp((int)(((mixerValue - 5) * (positions - 1) / 495.0f) + 0.5f), 0, positions - 1) : 0;
+						}
+						const ImVec2 itemMin = ImGui::GetItemRectMin();
+						const ImVec2 itemMax = ImGui::GetItemRectMax();
+						const float trackY = itemMin.y + (itemMax.y - itemMin.y) * 0.5f;
+						dl->AddLine(ImVec2(sliderPos.x + 4.0f, trackY), ImVec2(sliderPos.x + sliderWidth - 4.0f, trackY), IM_COL32(0, 0, 0, 255), 1.0f);
+						const float grabHalf = ImGui::GetStyle().GrabMinSize * 0.5f;
+						const float t = ImClamp((mixerValue - 5.0f) / 495.0f, 0.0f, 1.0f);
+						const float grabCenter = sliderPos.x + grabHalf + t * (sliderWidth - 2.0f * grabHalf);
+						// Draw the blue grab while the local Audio-matching color override is still active.
+						dl->AddRectFilled(ImVec2(grabCenter - grabHalf, itemMin.y + 2.0f), ImVec2(grabCenter + grabHalf, itemMax.y - 2.0f), ImGui::GetColorU32(ImGuiCol_SliderGrab));
+						ImGui::PopStyleColor(2);
+						ImGui::PopStyleVar();
+					};
+
+					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
+					frame("Escalado",28.0f,528.0f,320.0f,98.0f);
+					frame("Relación de aspecto",460.0f,528.0f,235.0f,130.0f);
+
+					static const char* imageScalingLabels[] = { "Sharp", "Simple", "Bilinear", "Integer", "xBRZ 4x" };
+					// Alinear por columnas usando Bilinear (8 caracteres) como ancho de referencia.
+					const float scalingColumnStep = ImGui::CalcTextSize("Bilinear").x + 28.0f;
+					for (int i = 0; i < 3; ++i)
+					{
+						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 550.0f));
+						if (drawRadioButton(imageScalingLabels[i], imageScalingSelection == i))
+							imageScalingSelection = i;
+					}
+					ImGui::SetCursorPos(ImVec2(38.0f, 579.0f));
+					if (drawRadioButton(imageScalingLabels[3], imageScalingSelection == 3))
+						imageScalingSelection = 3;
+					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 579.0f));
+					if (drawRadioButton(imageScalingLabels[4], imageScalingSelection == 4))
+						imageScalingSelection = 4;
+
+					static bool imageAspectEnabled = false;
+					static int imageAspectMode = 0; // 0=On, 1=4:3, 2=Stretch
+					static bool imageDoubleScan = false;
+					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f));
+					drawCheckbox("Activar", &imageAspectEnabled);
+					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f));
+					ImGui::BeginDisabled(!imageAspectEnabled);
+					if (drawRadioButton("On", imageAspectMode == 0)) imageAspectMode = 0;
+					ImGui::SameLine(547.0f);
+					if (drawRadioButton("4:3", imageAspectMode == 1)) imageAspectMode = 1;
+					ImGui::SameLine(617.0f);
+					if (drawRadioButton("Estirar", imageAspectMode == 2)) imageAspectMode = 2;
+					ImGui::SetCursorPos(ImVec2(472.0f, 605.0f));
+					drawCheckbox("Double Scan", &imageDoubleScan);
+					ImGui::EndDisabled();
+
+					// Overscan queda debajo de los dos grupos superiores.
+					drawImageCombo(0, 633.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
+
+					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
+					frame("CRT",28.0f,690.0f,667.0f,190.0f);
+					static bool imageCrtEnabled = false;
+					ImGui::SetCursorPos(ImVec2(38.0f, 700.0f));
+					drawCheckbox("Activar filtro CRT", &imageCrtEnabled);
+					if (imageCrtEnabled)
+						drawImageCombo(1, 700.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
+					else
+					{
+						static int imageCrtOffPreview = 0;
+						static const char* imageCrtOffItems[] = { "Off" };
+						ImGui::BeginDisabled();
+						drawImageCombo(1, 700.0f, "Filtro CRT", &imageCrtOffPreview, imageCrtOffItems, IM_ARRAYSIZE(imageCrtOffItems));
+						ImGui::EndDisabled();
+					}
+					ImGui::BeginDisabled(!imageCrtEnabled);
+					drawImageSlider(60.0f, 754.0f, "Líneas de escaneo", &imageScanlineValue, 7);
+					drawImageSlider(275.0f, 754.0f, "Desenfoque / nitidez", &imageBlurValue, 6);
+					drawImageSlider(490.0f, 754.0f, "Máscara de fósforo", &imageMaskValue, 5);
+					drawImageSlider(169.0f, 808.0f, "Curvatura", &imageCurveValue, 5);
+					drawImageSlider(384.0f, 808.0f, "Esquinas redondeadas", &imageCornerValue, 5);
+					ImGui::EndDisabled();
+
+					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
+					if (SofiWin3xDrawBeveledButton("##MaquetaAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
+						SofiWin3xMaquetaOpen = false;
+					ImGui::SameLine(0.0f, 8.0f);
+					if (SofiWin3xDrawBeveledButton("##MaquetaCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
+						SofiWin3xMaquetaOpen = false;
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(18);
+				ImGui::PopStyleVar(6);
+			}
+
+			
+// VIDEO controls read the active DOSBox Pure settings and write changes back
 			// through the same settings path used by the Libretro environment callbacks.
 			if (SofiVideoPanelOpen)
 			{
