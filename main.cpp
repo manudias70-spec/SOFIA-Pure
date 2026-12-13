@@ -11389,7 +11389,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static ImVec2 restorePos(0.0f, 0.0f);
 
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 initialPanelSize(723.0f, 800.0f);
+				const ImVec2 initialPanelSize(723.0f, 900.0f);
 				if (!geometryInitialized)
 				{
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
@@ -11459,7 +11459,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
 					frame("Voodoo 3D",18.0f,312.0f,687.0f,158.0f);
-					frame("Imagen",18.0f,486.0f,687.0f,270.0f);
+					frame("Imagen",18.0f,486.0f,687.0f,370.0f);
 
 					// Adaptador: control principal independiente y tres subgrupos vacíos.
 					static const char* emulatedGraphicsChipItems[] = {
@@ -11676,18 +11676,21 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Overscan queda debajo de los dos grupos superiores.
 					drawImageCombo(0, 601.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
 
-					// CRT: subgrupo anidado; los cinco ajustes secundarios dependen del filtro.
-					frame("CRT",28.0f,658.0f,667.0f,92.0f);
-					drawImageCombo(0, 668.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
-					ImGui::BeginDisabled(imageCrtSelection == 0);
-					drawImageCombo(1, 668.0f, "Líneas de escaneo", &imageScanlineSelection, imageScanlineItems, IM_ARRAYSIZE(imageScanlineItems));
-					drawImageCombo(2, 668.0f, "Desenfoque / nitidez", &imageBlurSelection, imageBlurItems, IM_ARRAYSIZE(imageBlurItems));
-					drawImageCombo(0, 706.0f, "Máscara de fósforo", &imageMaskSelection, imageMaskItems, IM_ARRAYSIZE(imageMaskItems));
-					drawImageCombo(1, 706.0f, "Curvatura", &imageCurveSelection, imageCurveItems, IM_ARRAYSIZE(imageCurveItems));
-					drawImageCombo(2, 706.0f, "Esquinas redondeadas", &imageCornerSelection, imageCornerItems, IM_ARRAYSIZE(imageCornerItems));
+					// CRT: activación independiente y cinco ajustes secundarios en desplegables.
+					frame("CRT",28.0f,658.0f,667.0f,190.0f);
+					static bool imageCrtEnabled = false;
+					ImGui::SetCursorPos(ImVec2(30.0f, 668.0f));
+					ImGui::Checkbox("Activar filtro CRT", &imageCrtEnabled);
+					ImGui::BeginDisabled(!imageCrtEnabled);
+					drawImageCombo(1, 668.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
+					drawImageCombo(0, 706.0f, "Líneas de escaneo", &imageScanlineSelection, imageScanlineItems, IM_ARRAYSIZE(imageScanlineItems));
+					drawImageCombo(1, 706.0f, "Desenfoque / nitidez", &imageBlurSelection, imageBlurItems, IM_ARRAYSIZE(imageBlurItems));
+					drawImageCombo(0, 744.0f, "Máscara de fósforo", &imageMaskSelection, imageMaskItems, IM_ARRAYSIZE(imageMaskItems));
+					drawImageCombo(1, 744.0f, "Curvatura", &imageCurveSelection, imageCurveItems, IM_ARRAYSIZE(imageCurveItems));
+					drawImageCombo(0, 782.0f, "Esquinas redondeadas", &imageCornerSelection, imageCornerItems, IM_ARRAYSIZE(imageCornerItems));
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(519.0f, 762.0f));
+					ImGui::SetCursorPos(ImVec2(519.0f, 862.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelVOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
