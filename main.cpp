@@ -11642,8 +11642,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 sliderPos = ImGui::GetCursorScreenPos();
 						const float sliderWidth = 205.0f;
 						*value = ImClamp(*value, 0, positions - 1);
+						// Solo estética: mantener SliderInt y sus niveles; recuperar el cursor azul
+						// predeterminado que utiliza el panel SOFI SONIDO, sin el borde Win3x.
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
+						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
 						ImGui::SliderInt(("##ImageSlider" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(),
 							value, 0, positions - 1, "");
+						ImGui::PopStyleColor(2);
+						ImGui::PopStyleVar();
 						dl->AddLine(ImVec2(sliderPos.x + 4.0f, sliderPos.y + ImGui::GetFrameHeight() * 0.5f),
 							ImVec2(sliderPos.x + sliderWidth - 4.0f, sliderPos.y + ImGui::GetFrameHeight() * 0.5f),
 							IM_COL32(0, 0, 0, 255), 1.0f);
