@@ -11473,8 +11473,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
-					frame("Voodoo 3D",18.0f,312.0f,687.0f,158.0f);
-					frame("Imagen",18.0f,486.0f,687.0f,370.0f);
+					frame("Voodoo 3D",18.0f,312.0f,605.0f,158.0f);
+					frame("Imagen",18.0f,486.0f,580.0f,370.0f);
 
 					// Adaptador: control principal independiente y tres subgrupos vacíos.
 					static const char* emulatedGraphicsChipItems[] = {
@@ -11684,7 +11684,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
 					frame("Escalado",28.0f,496.0f,320.0f,98.0f);
-					frame("Relación de aspecto",358.0f,496.0f,337.0f,150.0f);
+					frame("Relación de aspecto",358.0f,496.0f,235.0f,150.0f);
 
 					static const char* imageScalingLabels[] = { "Sharp", "Simple", "Bilinear", "Integer", "xBRZ 4x" };
 					// Alinear por columnas usando Bilinear (8 caracteres) como ancho de referencia.
@@ -11722,7 +11722,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					drawImageCombo(0, 601.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
 
 					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
-					frame("CRT",28.0f,658.0f,667.0f,190.0f);
+					frame("CRT",28.0f,658.0f,445.0f,190.0f);
 					static bool imageCrtEnabled = false;
 					ImGui::SetCursorPos(ImVec2(30.0f, 668.0f));
 					drawCheckbox("Activar filtro CRT", &imageCrtEnabled);
