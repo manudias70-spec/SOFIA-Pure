@@ -11395,7 +11395,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static ImVec2 restorePos(0.0f, 0.0f);
 
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 initialPanelSize(723.0f, 900.0f);
+				const ImVec2 initialPanelSize(723.0f, 932.0f);
 				if (!geometryInitialized)
 				{
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
@@ -11511,8 +11511,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
-					frame("Voodoo 3D",18.0f,312.0f,687.0f,158.0f);
-					frame("Imagen",18.0f,478.0f,580.0f,378.0f);
+					frame("Voodoo 3D",18.0f,312.0f,687.0f,174.0f);
+					frame("Imagen",18.0f,510.0f,580.0f,378.0f);
 
 					// Adaptador: control principal independiente y tres subgrupos vacíos.
 					static const char* emulatedGraphicsChipItems[] = {
@@ -11624,13 +11624,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::EndDisabled();
 
-					frame("Render",28.0f,370.0f,440.0f,88.0f);
+					frame("Render",28.0f,370.0f,440.0f,100.0f);
 					const float renderRadioGap = 26.0f;
 					const float renderAutoWidth = ImGui::CalcTextSize("Auto").x + 30.0f;
 					const float renderOpenGLWidth = ImGui::CalcTextSize("OpenGL").x + 30.0f;
 					const float renderSoftwareWidth = ImGui::CalcTextSize("Software").x + 30.0f;
 					float renderRadioX = 28.0f + (440.0f - renderAutoWidth - renderOpenGLWidth - renderSoftwareWidth - 2.0f * renderRadioGap) * 0.5f;
-					ImGui::SetCursorPos(ImVec2(renderRadioX, 378.0f));
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
 					if (drawRadioButton("Auto", voodooRenderMode == 0)) voodooRenderMode = 0;
 					renderRadioX += renderAutoWidth + renderRadioGap;
 					ImGui::SetCursorPos(ImVec2(renderRadioX, 378.0f));
@@ -11639,27 +11639,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorPos(ImVec2(renderRadioX, 378.0f));
 					if (drawRadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
 
-					ImGui::SetCursorPos(ImVec2(40.0f, 404.0f));
+					ImGui::SetCursorPos(ImVec2(40.0f, 410.0f));
 					ImGui::TextUnformatted("Escalado OpenGL");
-					ImGui::SetCursorPos(ImVec2(40.0f, 422.0f));
+					ImGui::SetCursorPos(ImVec2(40.0f, 428.0f));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::BeginDisabled(voodooRenderMode == 2);
 					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1))
 						voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8);
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(240.0f, 404.0f));
+					ImGui::SetCursorPos(ImVec2(240.0f, 410.0f));
 					ImGui::TextUnformatted("Modo Software");
-					ImGui::SetCursorPos(ImVec2(240.0f, 422.0f));
+					ImGui::SetCursorPos(ImVec2(240.0f, 428.0f));
 					ImGui::SetNextItemWidth(210.0f);
 					ImGui::BeginDisabled(voodooRenderMode != 2);
 					ImGui::Combo("##VideoVoodooSoftwarePerformance", &voodooSoftwarePerfSelection,
 						voodooSoftwarePerfLabels, IM_ARRAYSIZE(voodooSoftwarePerfLabels));
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(555.0f, 402.0f));
+					ImGui::SetCursorPos(ImVec2(555.0f, 408.0f));
 					drawCheckbox("Corrección gamma", &voodooGammaDisabled);
-					ImGui::SetCursorPos(ImVec2(555.0f, 429.0f));
+					ImGui::SetCursorPos(ImVec2(555.0f, 435.0f));
 					ImGui::SetNextItemWidth(110.0f);
 					ImGui::BeginDisabled(!voodooGammaDisabled);
 					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1))
@@ -11728,51 +11728,51 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
-					frame("Escalado",28.0f,496.0f,320.0f,98.0f);
-					frame("Relación de aspecto",358.0f,496.0f,235.0f,150.0f);
+					frame("Escalado",28.0f,528.0f,320.0f,98.0f);
+					frame("Relación de aspecto",358.0f,528.0f,235.0f,150.0f);
 
 					static const char* imageScalingLabels[] = { "Sharp", "Simple", "Bilinear", "Integer", "xBRZ 4x" };
 					// Alinear por columnas usando Bilinear (8 caracteres) como ancho de referencia.
 					const float scalingColumnStep = ImGui::CalcTextSize("Bilinear").x + 28.0f;
 					for (int i = 0; i < 3; ++i)
 					{
-						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 518.0f));
+						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 550.0f));
 						if (drawRadioButton(imageScalingLabels[i], imageScalingSelection == i))
 							imageScalingSelection = i;
 					}
-					ImGui::SetCursorPos(ImVec2(38.0f, 547.0f));
+					ImGui::SetCursorPos(ImVec2(38.0f, 579.0f));
 					if (drawRadioButton(imageScalingLabels[3], imageScalingSelection == 3))
 						imageScalingSelection = 3;
-					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 547.0f));
+					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 579.0f));
 					if (drawRadioButton(imageScalingLabels[4], imageScalingSelection == 4))
 						imageScalingSelection = 4;
 
 					static bool imageAspectEnabled = false;
 					static int imageAspectMode = 0; // 0=On, 1=4:3, 2=Stretch
 					static bool imageDoubleScan = false;
-					ImGui::SetCursorPos(ImVec2(370.0f, 518.0f));
+					ImGui::SetCursorPos(ImVec2(370.0f, 550.0f));
 					drawCheckbox("Activar", &imageAspectEnabled);
-					ImGui::SetCursorPos(ImVec2(370.0f, 547.0f));
+					ImGui::SetCursorPos(ImVec2(370.0f, 579.0f));
 					ImGui::BeginDisabled(!imageAspectEnabled);
 					if (drawRadioButton("On", imageAspectMode == 0)) imageAspectMode = 0;
 					ImGui::SameLine(445.0f);
 					if (drawRadioButton("4:3", imageAspectMode == 1)) imageAspectMode = 1;
 					ImGui::SameLine(515.0f);
 					if (drawRadioButton("Estirar", imageAspectMode == 2)) imageAspectMode = 2;
-					ImGui::SetCursorPos(ImVec2(370.0f, 573.0f));
+					ImGui::SetCursorPos(ImVec2(370.0f, 605.0f));
 					drawCheckbox("Double Scan", &imageDoubleScan);
 					ImGui::EndDisabled();
 
 					// Overscan queda debajo de los dos grupos superiores.
-					drawImageCombo(0, 601.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
+					drawImageCombo(0, 633.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
 
 					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
-					frame("CRT",28.0f,658.0f,445.0f,190.0f);
+					frame("CRT",28.0f,690.0f,445.0f,190.0f);
 					static bool imageCrtEnabled = false;
-					ImGui::SetCursorPos(ImVec2(30.0f, 668.0f));
+					ImGui::SetCursorPos(ImVec2(30.0f, 700.0f));
 					drawCheckbox("Activar filtro CRT", &imageCrtEnabled);
 					if (imageCrtEnabled)
-						drawImageCombo(1, 668.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
+						drawImageCombo(1, 700.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
 					else
 					{
 						static int imageCrtOffPreview = 0;
@@ -11782,14 +11782,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndDisabled();
 					}
 					ImGui::BeginDisabled(!imageCrtEnabled);
-					drawImageSlider(0, 706.0f, "Líneas de escaneo", &imageScanlineValue, 7);
-					drawImageSlider(1, 706.0f, "Desenfoque / nitidez", &imageBlurValue, 6);
-					drawImageSlider(0, 744.0f, "Máscara de fósforo", &imageMaskValue, 5);
-					drawImageSlider(1, 744.0f, "Curvatura", &imageCurveValue, 5);
-					drawImageSlider(0, 782.0f, "Esquinas redondeadas", &imageCornerValue, 5);
+					drawImageSlider(0, 738.0f, "Líneas de escaneo", &imageScanlineValue, 7);
+					drawImageSlider(1, 738.0f, "Desenfoque / nitidez", &imageBlurValue, 6);
+					drawImageSlider(0, 776.0f, "Máscara de fósforo", &imageMaskValue, 5);
+					drawImageSlider(1, 776.0f, "Curvatura", &imageCurveValue, 5);
+					drawImageSlider(0, 814.0f, "Esquinas redondeadas", &imageCornerValue, 5);
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(519.0f, 862.0f));
+					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelVOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
