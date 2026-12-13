@@ -226,6 +226,7 @@ browser_replace(
     """\tDBP_MenuMouse mouse;
 \t#ifdef DBP_STANDALONE
 \tbool startup_browser_pending = false;
+\tbool startup_browser_attempted = false;
 \tBit32u startup_browser_ticks = 0;
 \t#endif
 
@@ -261,9 +262,14 @@ browser_replace(
     "\tDBP_OSD.SetMode(mode, in_main);\n};",
     """\tDBP_OSD.SetMode(mode, in_main);
 \t#ifdef DBP_STANDALONE
-\tDBP_OSD.startup_browser_pending = (in_main && DBP_OSD.mode == DBPOSD_MAIN &&
-\t\tDBP_Run::autoboot.startup.mode == DBP_Run::RUN_NONE && !DBP_Run::patch.show_variants);
-\tDBP_OSD.startup_browser_ticks = DBP_GetTicks();
+\tif (in_main && DBP_OSD.mode == DBPOSD_MAIN &&
+\t\tDBP_Run::autoboot.startup.mode == DBP_Run::RUN_NONE &&
+\t\t!DBP_Run::patch.show_variants && !DBP_OSD.startup_browser_attempted)
+\t{
+\t\tDBP_OSD.startup_browser_attempted = true;
+\t\tDBP_OSD.startup_browser_pending = true;
+\t\tDBP_OSD.startup_browser_ticks = DBP_GetTicks();
+\t}
 \t#endif
 };""")
 
