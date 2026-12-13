@@ -10828,7 +10828,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 wp = ImGui::GetWindowPos();
 					const ImVec2 ws = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("SOFI PANEL DE CONTROL", "PANEL DE CONTROL", false,
+					SofiWin3xDrawWindowChrome("SOFI PANEL DE PRUEBA", "PANEL DE PRUEBA", false,
 						minimizeRequested, maximizeRequested, closeRequested, true, false);
 
 					// The custom title bar remains draggable exactly like the approved test window.
