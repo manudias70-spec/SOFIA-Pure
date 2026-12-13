@@ -10791,12 +10791,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				if (!geometryInitialized)
 				{
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f, (display.y - initialPanelSize.y) * 0.5f);
-					ImGui::SetNextWindowSize(initialPanelSize, ImGuiCond_Always);
 					geometryInitialized = true;
 				}
+				// These prototypes have fixed content layouts: preserve their exact dimensions.
+				ImGui::SetNextWindowSizeConstraints(initialPanelSize, initialPanelSize);
+				ImGui::SetNextWindowSize(initialPanelSize, ImGuiCond_Always);
 				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
 				const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+					ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
@@ -11399,12 +11401,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				if (!geometryInitialized)
 				{
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
-					ImGui::SetNextWindowSize(initialPanelSize, ImGuiCond_Always);
 					geometryInitialized = true;
 				}
+				// These prototypes have fixed content layouts: preserve their exact dimensions.
+				ImGui::SetNextWindowSizeConstraints(initialPanelSize, initialPanelSize);
+				ImGui::SetNextWindowSize(initialPanelSize, ImGuiCond_Always);
 				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
 				const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+					ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
