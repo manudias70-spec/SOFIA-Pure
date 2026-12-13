@@ -219,54 +219,6 @@ def browser_replace(label, old_text, new_text):
     source = source.replace(old_text, new_text, 1)
 
 
-# Defer the automatic browser entry until the native OSD has been running.
-# This keeps the Pure constructor and ZIP browsing path untouched.
-browser_replace(
-    "deferred Commander startup browser state",
-    "\tDBP_MenuMouse mouse;\n\n\tvoid SetMode(",
-    """\tDBP_MenuMouse mouse;
-\t#ifdef DBP_STANDALONE
-\tbool startup_browser_pending;
-\tBit32u startup_browser_ticks;
-\t#endif
-
-\tvoid SetMode(""")
-
-browser_replace(
-    "deferred Commander startup browser action",
-    "\tDBP_BufferDrawing& buf = static_cast<DBP_BufferDrawing&>(_buf);\n\tint w = buf.width, h = buf.height, lh = (h >= 400 ? 14 : 8), ftr = lh+20;",
-    """\tDBP_BufferDrawing& buf = static_cast<DBP_BufferDrawing&>(_buf);
-\t#ifdef DBP_STANDALONE
-\tif (startup_browser_pending)
-\t{
-\t\tif (mode != DBPOSD_MAIN || !ptr.main || ptr.main->listmode != DBP_PureMenuState::IT_MAINMENU)
-\t\t\tstartup_browser_pending = false;
-\t\telse if ((DBP_GetTicks() - startup_browser_ticks) >= 1000U)
-\t\t{
-\t\t\tstartup_browser_pending = false;
-\t\t\tfor (int i = 0; i < (int)ptr.main->list.size(); i++)
-\t\t\t{
-\t\t\t\tif (ptr.main->list[i].type != DBP_PureMenuState::IT_FILEBROWSE || ptr.main->list[i].info != 0) continue;
-\t\t\t\tptr.main->ResetSel(i);
-\t\t\t\tptr.main->DoInput(DBP_MenuState::RES_OK, DBP_PureMenuState::IT_FILEBROWSE, 0);
-\t\t\t\tbreak;
-\t\t\t}
-\t\t}
-\t}
-\t#endif
-\tint w = buf.width, h = buf.height, lh = (h >= 400 ? 14 : 8), ftr = lh+20;""")
-
-browser_replace(
-    "arm delayed Commander startup browser",
-    "\tDBP_OSD.SetMode(mode, in_main);\n};",
-    """\tDBP_OSD.SetMode(mode, in_main);
-\t#ifdef DBP_STANDALONE
-\tDBP_OSD.startup_browser_pending = (in_main && DBP_OSD.mode == DBPOSD_MAIN &&
-\t\tDBP_Run::autoboot.startup.mode == DBP_Run::RUN_NONE && !DBP_Run::patch.show_variants);
-\tDBP_OSD.startup_browser_ticks = DBP_GetTicks();
-\t#endif
-};""")
-
 browser_replace(
     "file-browser metadata members",
     "\tint exe_count, fs_rows, windowlinelength;\n\tbool multidrive;\n\tBit8u popupsel;\n\tItemType listmode;",
