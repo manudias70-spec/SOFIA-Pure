@@ -11462,6 +11462,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
 					};
 
+					// Checkbox compacto Win3x: reduce solo el tamaño del cuadro, no altera el resto de controles.
+					auto drawCheckbox = [&](const char* label, bool* value)
+					{
+						ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f, 1.0f));
+						const bool changed = ImGui::Checkbox(label, value);
+						ImGui::PopStyleVar();
+						return changed;
+					};
+
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
 					frame("Voodoo 3D",18.0f,312.0f,687.0f,158.0f);
@@ -11518,7 +11527,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float x = 202.0f + (i % 2) * 67.0f;
 						const float y = 151.0f + (i / 2) * 27.0f;
 						ImGui::SetCursorPos(ImVec2(x, y));
-						if (ImGui::Checkbox(svgaMemoryLabels[i], &svgaMemorySelection[i]) && svgaMemorySelection[i])
+						if (drawCheckbox(svgaMemoryLabels[i], &svgaMemorySelection[i]) && svgaMemorySelection[i])
 						{
 							for (int j = 0; j < IM_ARRAYSIZE(svgaMemorySelection); ++j)
 								if (j != i) svgaMemorySelection[j] = false;
@@ -11566,7 +11575,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static bool voodooGammaDisabled = false;
 
 					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f));
-					ImGui::Checkbox("Emulación Voodoo", &voodooEmulationEnabled);
+					drawCheckbox("Emulación Voodoo", &voodooEmulationEnabled);
 					ImGui::SameLine(205.0f);
 					ImGui::BeginDisabled(!voodooEmulationEnabled);
 					for (int i = 0; i < IM_ARRAYSIZE(voodooMemoryLabels); ++i)
@@ -11604,7 +11613,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(490.0f, 380.0f));
-					ImGui::Checkbox("Corrección gamma", &voodooGammaDisabled);
+					drawCheckbox("Corrección gamma", &voodooGammaDisabled);
 					ImGui::SetCursorPos(ImVec2(490.0f, 407.0f));
 					ImGui::SetNextItemWidth(110.0f);
 					ImGui::BeginDisabled(!voodooGammaDisabled);
@@ -11697,7 +11706,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int imageAspectMode = 0; // 0=On, 1=4:3, 2=Stretch
 					static bool imageDoubleScan = false;
 					ImGui::SetCursorPos(ImVec2(370.0f, 518.0f));
-					ImGui::Checkbox("Activar", &imageAspectEnabled);
+					drawCheckbox("Activar", &imageAspectEnabled);
 					ImGui::SetCursorPos(ImVec2(370.0f, 547.0f));
 					ImGui::BeginDisabled(!imageAspectEnabled);
 					if (ImGui::RadioButton("On", imageAspectMode == 0)) imageAspectMode = 0;
@@ -11706,7 +11715,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SameLine(515.0f);
 					if (ImGui::RadioButton("Estirar", imageAspectMode == 2)) imageAspectMode = 2;
 					ImGui::SetCursorPos(ImVec2(370.0f, 573.0f));
-					ImGui::Checkbox("Double Scan", &imageDoubleScan);
+					drawCheckbox("Double Scan", &imageDoubleScan);
 					ImGui::EndDisabled();
 
 					// Overscan queda debajo de los dos grupos superiores.
@@ -11716,7 +11725,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					frame("CRT",28.0f,658.0f,667.0f,190.0f);
 					static bool imageCrtEnabled = false;
 					ImGui::SetCursorPos(ImVec2(30.0f, 668.0f));
-					ImGui::Checkbox("Activar filtro CRT", &imageCrtEnabled);
+					drawCheckbox("Activar filtro CRT", &imageCrtEnabled);
 					if (imageCrtEnabled)
 						drawImageCombo(1, 668.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
 					else
@@ -11736,7 +11745,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 862.0f));
-					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(78.0f, 22.0f)))
 						SofiWin3xTestPanelVOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
 					if (SofiWin3xDrawBeveledButton("##TestPanelVCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
