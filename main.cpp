@@ -11729,7 +11729,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
 					frame("Escalado",28.0f,528.0f,320.0f,98.0f);
-					frame("Relación de aspecto",460.0f,528.0f,235.0f,150.0f);
+					frame("Relación de aspecto",490.0f,528.0f,205.0f,150.0f);
 
 					static const char* imageScalingLabels[] = { "Sharp", "Simple", "Bilinear", "Integer", "xBRZ 4x" };
 					// Alinear por columnas usando Bilinear (8 caracteres) como ancho de referencia.
@@ -11750,16 +11750,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static bool imageAspectEnabled = false;
 					static int imageAspectMode = 0; // 0=On, 1=4:3, 2=Stretch
 					static bool imageDoubleScan = false;
-					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f));
+					ImGui::SetCursorPos(ImVec2(502.0f, 550.0f));
 					drawCheckbox("Activar", &imageAspectEnabled);
-					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f));
+					ImGui::SetCursorPos(ImVec2(502.0f, 579.0f));
 					ImGui::BeginDisabled(!imageAspectEnabled);
 					if (drawRadioButton("On", imageAspectMode == 0)) imageAspectMode = 0;
-					ImGui::SameLine(547.0f);
+					ImGui::SameLine(560.0f);
 					if (drawRadioButton("4:3", imageAspectMode == 1)) imageAspectMode = 1;
-					ImGui::SameLine(617.0f);
+					ImGui::SameLine(620.0f);
 					if (drawRadioButton("Estirar", imageAspectMode == 2)) imageAspectMode = 2;
-					ImGui::SetCursorPos(ImVec2(472.0f, 605.0f));
+					ImGui::SetCursorPos(ImVec2(502.0f, 605.0f));
 					drawCheckbox("Double Scan", &imageDoubleScan);
 					ImGui::EndDisabled();
 
@@ -11767,7 +11767,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					drawImageCombo(0, 633.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
 
 					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
-					frame("CRT",28.0f,690.0f,445.0f,190.0f);
+					frame("CRT",28.0f,690.0f,667.0f,190.0f);
 					static bool imageCrtEnabled = false;
 					ImGui::SetCursorPos(ImVec2(30.0f, 700.0f));
 					drawCheckbox("Activar filtro CRT", &imageCrtEnabled);
