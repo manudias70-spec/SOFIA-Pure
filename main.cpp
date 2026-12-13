@@ -11660,8 +11660,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							*value = positions > 1 ? ImClamp((int)(((mixerValue - 5) * (positions - 1) / 495.0f) + 0.5f), 0, positions - 1) : 0;
 						}
-						ImGui::PopStyleColor(2);
-						ImGui::PopStyleVar();
 						const ImVec2 itemMin = ImGui::GetItemRectMin();
 						const ImVec2 itemMax = ImGui::GetItemRectMax();
 						const float trackY = itemMin.y + (itemMax.y - itemMin.y) * 0.5f;
@@ -11669,7 +11667,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float grabHalf = ImGui::GetStyle().GrabMinSize * 0.5f;
 						const float t = ImClamp((mixerValue - 5.0f) / 495.0f, 0.0f, 1.0f);
 						const float grabCenter = sliderPos.x + grabHalf + t * (sliderWidth - 2.0f * grabHalf);
+						// Draw the blue grab while the local Audio-matching color override is still active.
 						dl->AddRectFilled(ImVec2(grabCenter - grabHalf, itemMin.y + 2.0f), ImVec2(grabCenter + grabHalf, itemMax.y - 2.0f), ImGui::GetColorU32(ImGuiCol_SliderGrab));
+						ImGui::PopStyleColor(2);
+						ImGui::PopStyleVar();
 					};
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
