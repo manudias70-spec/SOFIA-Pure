@@ -11511,7 +11511,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
-					frame("Voodoo 3D",18.0f,312.0f,605.0f,158.0f);
+					frame("Voodoo 3D",18.0f,312.0f,687.0f,158.0f);
 					frame("Imagen",18.0f,478.0f,580.0f,378.0f);
 
 					// Adaptador: control principal independiente y tres subgrupos vacíos.
