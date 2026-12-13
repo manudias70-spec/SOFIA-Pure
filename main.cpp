@@ -11467,7 +11467,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						// Same compact 14x14 checkbox drawing used by the approved CORE panel.
 						const ImVec2 p = ImGui::GetCursorScreenPos();
-						const ImVec2 size(205.0f, 22.0f);
+						const ImVec2 size(ImGui::CalcTextSize(label).x + 30.0f, 20.0f);
 						const bool pressed = ImGui::InvisibleButton(label, size);
 						if (pressed) *value = !*value;
 						const ImVec2 b0(p.x, p.y + 3.0f), b1(p.x + 14.0f, p.y + 17.0f);
@@ -11486,7 +11486,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
 					frame("Voodoo 3D",18.0f,312.0f,605.0f,158.0f);
-					frame("Imagen",18.0f,486.0f,580.0f,370.0f);
+					frame("Imagen",18.0f,478.0f,580.0f,378.0f);
 
 					// Adaptador: control principal independiente y tres subgrupos vacíos.
 					static const char* emulatedGraphicsChipItems[] = {
@@ -11757,10 +11757,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 862.0f));
-					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(78.0f, 22.0f)))
 						SofiWin3xTestPanelVOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
-					if (SofiWin3xDrawBeveledButton("##TestPanelVCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##TestPanelVCancel", "CANCELAR", ImVec2(78.0f, 22.0f)))
 						SofiWin3xTestPanelVOpen = false;
 				}
 				ImGui::End();
