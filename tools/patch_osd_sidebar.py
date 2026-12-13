@@ -218,10 +218,6 @@ def browser_replace(label, old_text, new_text):
         raise SystemExit(f"File-browser columns patch aborted: {label!r} expected one source match, found {count}")
     source = source.replace(old_text, new_text, 1)
 
-browser_replace(
-    "open file explorer on SOFIA-Pure startup",
-    "\t\telse if (DBP_Run::patch.show_variants) RefreshList(IT_VARIANTLIST);\n\t\topen_ticks = DBP_GetTicks();",
-    "\t\telse if (DBP_Run::patch.show_variants) RefreshList(IT_VARIANTLIST);\n\t\t#ifdef DBP_STANDALONE\n\t\tif (DBP_Run::autoboot.startup.mode == DBP_Run::RUN_NONE && !DBP_Run::patch.show_variants) RefreshList(IT_FILEBROWSE);\n\t\t#endif\n\t\topen_ticks = DBP_GetTicks();")
 
 browser_replace(
     "file-browser metadata members",
