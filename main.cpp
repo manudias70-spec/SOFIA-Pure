@@ -11535,7 +11535,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Subgrupos en dos columnas: SVGA a la izquierda, CGA y Hércules a la derecha.
 					frame("SVGA",28.0f,112.0f,320.0f,165.0f);
 					frame("CGA",365.0f,112.0f,330.0f,48.0f);
-					frame("Hércules",365.0f,190.0f,330.0f,108.0f);
+					frame("Hércules",545.0f,188.0f,150.0f,88.0f);
 
 					// SVGA: prototipo visual con controles ImGui reales, aún sin conexión al core.
 					static const char* svgaModeLabels[] = {
@@ -11591,7 +11591,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int herculesModeSelection = 0;
 					for (int i = 0; i < IM_ARRAYSIZE(herculesModeLabels); ++i)
 					{
-						ImGui::SetCursorPos(ImVec2(380.0f, 184.0f + i * 22.0f));
+						ImGui::SetCursorPos(ImVec2(560.0f, 204.0f + i * 22.0f));
 						if (drawRadioButton(herculesModeLabels[i], herculesModeSelection == i))
 							herculesModeSelection = i;
 					}
