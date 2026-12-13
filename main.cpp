@@ -11642,9 +11642,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 sliderPos = ImGui::GetCursorScreenPos();
 						const float sliderWidth = 205.0f;
 						*value = ImClamp(*value, 0, positions - 1);
+						// Quitar la caja gris: SOFI SONIDO usa una pista negra y un cursor azul.
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0, 0, 0, 0));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(0, 0, 0, 0));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(0, 0, 0, 0));
+						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(35, 105, 190, 255));
+						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(55, 130, 215, 255));
 						ImGui::SliderInt(("##ImageSlider" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(),
 							value, 0, positions - 1, "");
-						// Mismo trazo fino de la pista que usan los sliders de volumen de SOFI SONIDO.
+						ImGui::PopStyleColor(5);
+						ImGui::PopStyleVar();
+						// Pista negra fina, como en los controles de volumen.
 						ImGui::GetWindowDrawList()->AddLine(
 							ImVec2(sliderPos.x + 4.0f, sliderPos.y + ImGui::GetFrameHeight() * 0.5f),
 							ImVec2(sliderPos.x + sliderWidth - 4.0f, sliderPos.y + ImGui::GetFrameHeight() * 0.5f),
