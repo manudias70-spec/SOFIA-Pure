@@ -11458,6 +11458,23 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (minimizeRequested || closeRequested) SofiWin3xTestPanelVOpen = false;
 
 					ImDrawList* dl = ImGui::GetWindowDrawList();
+					auto readVideoSetting = [&](const char* key, const char* fallback) -> std::string {
+						std::string value; mtxCoreOptions.Lock(); const char* active = GetSetting(key, fallback);
+						value = active ? active : fallback; mtxCoreOptions.Unlock(); return value;
+					};
+					auto videoOptionIndex = [&](const char* key) -> int {
+						for (const SofiVideoOptionDef& def : SofiGetVideoOptionDefs()) if (!strcmp(def.key, key)) {
+							const std::string active = readVideoSetting(key, def.defaultValue);
+							for (int i = 0; i < def.count; ++i) if (active == def.values[i]) return i;
+							return 0;
+						} return 0;
+					};
+					auto setVideoOptionIndex = [&](const char* key, int index) {
+						for (const SofiVideoOptionDef& def : SofiGetVideoOptionDefs()) if (!strcmp(def.key, key)) {
+							SofiVideoSetSetting(key, def.values[ImClamp(index, 0, def.count - 1)]); return;
+						}
+					};
+					auto setVideoSetting = [&](const char* key, const char* value) { SofiVideoSetSetting(key, value); };
 					auto frame = [&](const char* title, float x, float y, float w, float h)
 					{
 						const ImVec2 p(wp.x+x,wp.y+y), q(p.x+w,p.y+h);
@@ -11519,7 +11536,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					frame("Voodoo 3D",18.0f,312.0f,687.0f,174.0f);
 					frame("Imagen",18.0f,510.0f,687.0f,378.0f);
 
-					// Adaptador: control principal independiente y tres subgrupos vacíos.
+					// Adaptador: controles conectados a las opciones reales de DOSBox Pure.
 					static const char* emulatedGraphicsChipItems[] = {
 						"SVGA (Super Video Graphics Array)",
 						"VGA (Video Graphics Array)",
@@ -11529,20 +11546,20 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"Hercules (Hercules Graphics Card)",
 						"PCjr"
 					};
-					static int emulatedGraphicsChip = 0;
+					int emulatedGraphicsChip = videoOptionIndex("dosbox_pure_machine");
 					ImGui::SetCursorPos(ImVec2(30.0f, 58.0f));
 					ImGui::TextUnformatted("Chip gráfico emulado (requiere reinicio)");
 					ImGui::SetCursorPos(ImVec2(30.0f, 76.0f));
 					ImGui::SetNextItemWidth(330.0f);
-					ImGui::Combo("##VideoEmulatedGraphicsChip", &emulatedGraphicsChip,
-						emulatedGraphicsChipItems, IM_ARRAYSIZE(emulatedGraphicsChipItems));
+					if (ImGui::Combo("##VideoEmulatedGraphicsChip", &emulatedGraphicsChip,
+						emulatedGraphicsChipItems, IM_ARRAYSIZE(emulatedGraphicsChipItems))) setVideoOptionIndex("dosbox_pure_machine", emulatedGraphicsChip);
 
 					// Subgrupos en dos columnas: SVGA a la izquierda, CGA y Hércules a la derecha.
 					frame("SVGA",28.0f,112.0f,320.0f,165.0f);
 					frame("CGA",365.0f,112.0f,330.0f,48.0f);
 					frame("Hércules",545.0f,188.0f,150.0f,88.0f);
 
-					// SVGA: prototipo visual con controles ImGui reales, aún sin conexión al core.
+					// SVGA: controles reales conectados al core.
 					static const char* svgaModeLabels[] = {
 						"S3 Trio64",
 						"S3 Trio64 (no LFB)",
@@ -11551,17 +11568,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"Tseng Labs ET4000",
 						"Paradise PVGA1A"
 					};
-					static int svgaModeSelection = 0;
+					int svgaModeSelection = videoOptionIndex("dosbox_pure_svga");
 					static const char* svgaMemoryLabels[] = { "512KB", "1MB", "2MB", "3MB", "4MB", "8MB" };
-					static bool svgaMemorySelection[] = { false, false, true, false, false, false };
+					const int svgaMemoryIndex = videoOptionIndex("dosbox_pure_svgamem");
 
 					ImGui::SetCursorPos(ImVec2(40.0f, 126.0f));
 					ImGui::TextUnformatted("Modo");
 					for (int i = 0; i < IM_ARRAYSIZE(svgaModeLabels); ++i)
 					{
 						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 21.0f));
-						if (drawRadioButton(svgaModeLabels[i], svgaModeSelection == i))
-							svgaModeSelection = i;
+						if (drawRadioButton(svgaModeLabels[i], svgaModeSelection == i)) { svgaModeSelection = i; setVideoOptionIndex("dosbox_pure_svga", i); }
 					}
 
 					frame("Memoria",195.0f,132.0f,145.0f,110.0f);
@@ -11570,11 +11586,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float x = 202.0f + (i % 2) * 67.0f;
 						const float y = 151.0f + (i / 2) * 27.0f;
 						ImGui::SetCursorPos(ImVec2(x, y));
-						if (drawCheckbox(svgaMemoryLabels[i], &svgaMemorySelection[i]) && svgaMemorySelection[i])
-						{
-							for (int j = 0; j < IM_ARRAYSIZE(svgaMemorySelection); ++j)
-								if (j != i) svgaMemorySelection[j] = false;
-						}
+						bool selectedMemory = (svgaMemoryIndex == i);
+						if (drawCheckbox(svgaMemoryLabels[i], &selectedMemory) && selectedMemory) setVideoOptionIndex("dosbox_pure_svgamem", i);
 					}
 
 					// CGA: desplegable con los seis modos originales.
@@ -11586,46 +11599,47 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"Late model, composite mode on",
 						"Late model, composite mode off"
 					};
-					static int cgaModeSelection = 0;
+					int cgaModeSelection = videoOptionIndex("dosbox_pure_cga");
 					ImGui::SetCursorPos(ImVec2(377.0f, 124.0f));
 					ImGui::SetNextItemWidth(305.0f);
-					ImGui::Combo("##VideoCgaMode", &cgaModeSelection, cgaModeLabels, IM_ARRAYSIZE(cgaModeLabels));
+					if (ImGui::Combo("##VideoCgaMode", &cgaModeSelection, cgaModeLabels, IM_ARRAYSIZE(cgaModeLabels))) setVideoOptionIndex("dosbox_pure_cga", cgaModeSelection);
 
 					// Hércules: selección exclusiva mediante botones de opción verticales.
 					static const char* herculesModeLabels[] = { "Black & white", "Black & amber", "Black & green" };
-					static int herculesModeSelection = 0;
+					int herculesModeSelection = videoOptionIndex("dosbox_pure_hercules");
 					for (int i = 0; i < IM_ARRAYSIZE(herculesModeLabels); ++i)
 					{
 						ImGui::SetCursorPos(ImVec2(560.0f, 204.0f + i * 22.0f));
-						if (drawRadioButton(herculesModeLabels[i], herculesModeSelection == i))
-							herculesModeSelection = i;
+						if (drawRadioButton(herculesModeLabels[i], herculesModeSelection == i)) { herculesModeSelection = i; setVideoOptionIndex("dosbox_pure_hercules", i); }
 					}
  
 					// Voodoo 3D: prototipo visual local con los formatos acordados.
-					static bool voodooEmulationEnabled = true;
+					int voodooMemoryIndex = videoOptionIndex("dosbox_pure_voodoo");
+					bool voodooEmulationEnabled = (voodooMemoryIndex != 3);
 					static const char* voodooMemoryLabels[] = { "8 MB", "12 MB", "4 MB" };
-					static int voodooMemorySelection = 0;
+					int voodooMemorySelection = (voodooMemoryIndex < 3) ? voodooMemoryIndex : 0;
 					static const char* voodooSoftwarePerfLabels[] = {
 						"Software Multi Threaded",
 						"Software Multi Threaded, low quality",
 						"Software Single Threaded, low quality",
 						"Software Single Threaded"
 					};
-					static int voodooRenderMode = 0;
-					static int voodooSoftwarePerfSelection = 0;
-					static int voodooScaleSelection = 1;
-					static int voodooGammaSelection = -2;
-					static bool voodooGammaDisabled = false;
+					int voodooPerformanceIndex = videoOptionIndex("dosbox_pure_voodoo_perf");
+					int voodooRenderMode = voodooPerformanceIndex == 0 ? 0 : (voodooPerformanceIndex == 1 ? 1 : 2);
+					int voodooSoftwarePerfSelection = voodooPerformanceIndex >= 2 ? voodooPerformanceIndex - 2 : 0;
+					int voodooScaleSelection = atoi(readVideoSetting("dosbox_pure_voodoo_scale", "1").c_str());
+					const std::string voodooGammaValue = readVideoSetting("dosbox_pure_voodoo_gamma", "-2");
+					int voodooGammaSelection = voodooGammaValue == "999" ? -2 : atoi(voodooGammaValue.c_str());
+					bool voodooGammaEnabled = voodooGammaValue != "999";
 
 					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f));
-					drawCheckbox("Emulación Voodoo", &voodooEmulationEnabled);
+					if (drawCheckbox("Emulación Voodoo", &voodooEmulationEnabled)) setVideoOptionIndex("dosbox_pure_voodoo", voodooEmulationEnabled ? voodooMemorySelection : 3);
 					ImGui::SameLine(205.0f);
 					ImGui::BeginDisabled(!voodooEmulationEnabled);
 					for (int i = 0; i < IM_ARRAYSIZE(voodooMemoryLabels); ++i)
 					{
 						if (i) ImGui::SameLine(0.0f, 18.0f);
-						if (drawRadioButton(voodooMemoryLabels[i], voodooMemorySelection == i))
-							voodooMemorySelection = i;
+						if (drawRadioButton(voodooMemoryLabels[i], voodooMemorySelection == i)) { voodooMemorySelection = i; setVideoOptionIndex("dosbox_pure_voodoo", i); }
 					}
 					ImGui::EndDisabled();
 
@@ -11636,21 +11650,20 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float renderSoftwareWidth = ImGui::CalcTextSize("Software").x + 30.0f;
 					float renderRadioX = 28.0f + (440.0f - renderAutoWidth - renderOpenGLWidth - renderSoftwareWidth - 2.0f * renderRadioGap) * 0.5f;
 					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
-					if (drawRadioButton("Auto", voodooRenderMode == 0)) voodooRenderMode = 0;
+					if (drawRadioButton("Auto", voodooRenderMode == 0)) { voodooRenderMode = 0; setVideoOptionIndex("dosbox_pure_voodoo_perf", 0); }
 					renderRadioX += renderAutoWidth + renderRadioGap;
 					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
-					if (drawRadioButton("OpenGL", voodooRenderMode == 1)) voodooRenderMode = 1;
+					if (drawRadioButton("OpenGL", voodooRenderMode == 1)) { voodooRenderMode = 1; setVideoOptionIndex("dosbox_pure_voodoo_perf", 1); }
 					renderRadioX += renderOpenGLWidth + renderRadioGap;
 					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
-					if (drawRadioButton("Software", voodooRenderMode == 2)) voodooRenderMode = 2;
+					if (drawRadioButton("Software", voodooRenderMode == 2)) { voodooRenderMode = 2; setVideoOptionIndex("dosbox_pure_voodoo_perf", 2 + voodooSoftwarePerfSelection); }
 
 					ImGui::SetCursorPos(ImVec2(40.0f, 419.0f));
 					ImGui::TextUnformatted("Escalado OpenGL");
 					ImGui::SetCursorPos(ImVec2(40.0f, 437.0f));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::BeginDisabled(voodooRenderMode == 2);
-					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1))
-						voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8);
+					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1)) { voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8); setVideoSetting("dosbox_pure_voodoo_scale", std::to_string(voodooScaleSelection).c_str()); }
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(240.0f, 419.0f));
@@ -11663,41 +11676,34 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(555.0f, 408.0f));
-					drawCheckbox("Corrección gamma", &voodooGammaDisabled);
+					if (drawCheckbox("Corrección gamma", &voodooGammaEnabled)) setVideoSetting("dosbox_pure_voodoo_gamma", voodooGammaEnabled ? "-2" : "999");
 					ImGui::SetCursorPos(ImVec2(555.0f, 435.0f));
 					ImGui::SetNextItemWidth(110.0f);
-					ImGui::BeginDisabled(!voodooGammaDisabled);
-					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1))
-						voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10);
+					ImGui::BeginDisabled(!voodooGammaEnabled);
+					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1)) { voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10); setVideoSetting("dosbox_pure_voodoo_gamma", std::to_string(voodooGammaSelection).c_str()); }
 					ImGui::EndDisabled();
 
 					// Imagen: composición completa de las opciones de presentación.
 					static const char* imageScalingItems[] = { "Sharp Scaling (default)", "Simple Scaling (nearest neighbor)", "Bilinear Scaling", "Integer Scaling", "xBRZ 4x" };
-					static int imageScalingSelection = 0;
+					int imageScalingSelection = videoOptionIndex("interface_scaling");
 					static const char* imageCrtItems[] = { "Only Scanlines", "TV style phosphors", "Aperture-grille phosphors", "Stretched VGA style phosphors", "VGA style phosphors" };
-					static int imageCrtSelection = 0;
+					int imageCrtOptionIndex = videoOptionIndex("interface_crtfilter");
+					int imageCrtSelection = ImMax(0, imageCrtOptionIndex - 1);
 					// Cada slider representa únicamente los niveles discretos disponibles.
-					static int imageScanlineValue = 2; // 7 posiciones
-					static int imageBlurValue = 2;     // 6 posiciones
-					static int imageMaskValue = 2;     // 5 posiciones
-					static int imageCurveValue = 2;    // 5 posiciones
-					static int imageCornerValue = 2;   // 5 posiciones
 					static const char* imageAspectItems[] = { "Off", "On (single-scan)", "On (double-scan when applicable)", "Padded to 4:3 (single-scan)", "Padded to 4:3 (double-scan when applicable)", "Stretch the display to fill the window" };
-					static int imageAspectSelection = 0;
 					static const char* imageOverscanItems[] = { "Off", "Small", "Medium", "Large" };
-					static int imageOverscanSelection = 0;
 
 					const float imageColX[] = { 30.0f, 258.0f, 486.0f };
-					auto drawImageCombo = [&](int column, float y, const char* label, int* selected, const char* const items[], int count)
+					auto drawImageCombo = [&](int column, float y, const char* label, int* selected, const char* const items[], int count) -> bool
 					{
 						const ImVec2 pos(imageColX[column], y);
 						ImGui::SetCursorPos(pos);
 						ImGui::TextUnformatted(label);
 						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
 						ImGui::SetNextItemWidth(205.0f);
-						ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
+						return ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
 					};
-					auto drawImageSlider = [&](float x, float y, const char* label, int* value, int positions)
+					auto drawImageSlider = [&](float x, float y, const char* label, int* value, int positions) -> bool
 					{
 						const ImVec2 pos(x, y);
 						ImGui::SetCursorPos(pos);
@@ -11714,8 +11720,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
 						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
 						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
-						if (ImGui::SliderInt(("##ImageSlider" + std::to_string((int)x) + "_" + std::to_string((int)y)).c_str(),
-							&mixerValue, 5, 500, ""))
+						const bool changed = ImGui::SliderInt(("##ImageSlider" + std::to_string((int)x) + "_" + std::to_string((int)y)).c_str(),
+							&mixerValue, 5, 500, "");
+						if (changed)
 						{
 							*value = positions > 1 ? ImClamp((int)(((mixerValue - 5) * (positions - 1) / 495.0f) + 0.5f), 0, positions - 1) : 0;
 						}
@@ -11730,6 +11737,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						dl->AddRectFilled(ImVec2(grabCenter - grabHalf, itemMin.y + 2.0f), ImVec2(grabCenter + grabHalf, itemMax.y - 2.0f), ImGui::GetColorU32(ImGuiCol_SliderGrab));
 						ImGui::PopStyleColor(2);
 						ImGui::PopStyleVar();
+						return changed;
 					};
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
@@ -11742,42 +11750,47 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					for (int i = 0; i < 3; ++i)
 					{
 						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 550.0f));
-						if (drawRadioButton(imageScalingLabels[i], imageScalingSelection == i))
-							imageScalingSelection = i;
+						if (drawRadioButton(imageScalingLabels[i], imageScalingSelection == i)) { imageScalingSelection = i; setVideoOptionIndex("interface_scaling", i); }
 					}
 					ImGui::SetCursorPos(ImVec2(38.0f, 579.0f));
-					if (drawRadioButton(imageScalingLabels[3], imageScalingSelection == 3))
-						imageScalingSelection = 3;
+					if (drawRadioButton(imageScalingLabels[3], imageScalingSelection == 3)) { imageScalingSelection = 3; setVideoOptionIndex("interface_scaling", 3); }
 					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 579.0f));
-					if (drawRadioButton(imageScalingLabels[4], imageScalingSelection == 4))
-						imageScalingSelection = 4;
+					if (drawRadioButton(imageScalingLabels[4], imageScalingSelection == 4)) { imageScalingSelection = 4; setVideoOptionIndex("interface_scaling", 4); }
 
-					static bool imageAspectEnabled = false;
-					static int imageAspectMode = 0; // 0=On, 1=4:3, 2=Stretch
-					static bool imageDoubleScan = false;
+					const std::string aspectValue = readVideoSetting("dosbox_pure_aspect_correction", "false");
+					bool imageAspectEnabled = aspectValue != "false";
+					int imageAspectMode = aspectValue == "fill" ? 2 : ((aspectValue == "padded" || aspectValue == "padded-doublescan") ? 1 : 0);
+					bool imageDoubleScan = aspectValue == "doublescan" || aspectValue == "padded-doublescan";
+					auto applyAspectSetting = [&]() {
+						const char* value = !imageAspectEnabled ? "false" : (imageAspectMode == 2 ? "fill" :
+							(imageAspectMode == 1 ? (imageDoubleScan ? "padded-doublescan" : "padded") : (imageDoubleScan ? "doublescan" : "true")));
+						setVideoSetting("dosbox_pure_aspect_correction", value);
+					};
 					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f));
-					drawCheckbox("Activar", &imageAspectEnabled);
+					if (drawCheckbox("Activar", &imageAspectEnabled)) applyAspectSetting();
 					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f));
 					ImGui::BeginDisabled(!imageAspectEnabled);
-					if (drawRadioButton("On", imageAspectMode == 0)) imageAspectMode = 0;
+					if (drawRadioButton("On", imageAspectMode == 0)) { imageAspectMode = 0; applyAspectSetting(); }
 					ImGui::SameLine(547.0f);
-					if (drawRadioButton("4:3", imageAspectMode == 1)) imageAspectMode = 1;
+					if (drawRadioButton("4:3", imageAspectMode == 1)) { imageAspectMode = 1; applyAspectSetting(); }
 					ImGui::SameLine(617.0f);
-					if (drawRadioButton("Estirar", imageAspectMode == 2)) imageAspectMode = 2;
+					if (drawRadioButton("Estirar", imageAspectMode == 2)) { imageAspectMode = 2; applyAspectSetting(); }
 					ImGui::SetCursorPos(ImVec2(472.0f, 605.0f));
-					drawCheckbox("Double Scan", &imageDoubleScan);
+					if (drawCheckbox("Double Scan", &imageDoubleScan)) applyAspectSetting();
 					ImGui::EndDisabled();
 
 					// Overscan queda debajo de los dos grupos superiores.
-					drawImageCombo(0, 633.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems));
+					int imageOverscanSelection = videoOptionIndex("dosbox_pure_overscan");
+					if (drawImageCombo(0, 633.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems))) setVideoOptionIndex("dosbox_pure_overscan", imageOverscanSelection);
 
 					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
 					frame("CRT",28.0f,690.0f,667.0f,190.0f);
-					static bool imageCrtEnabled = false;
+					bool imageCrtEnabled = imageCrtOptionIndex != 0;
 					ImGui::SetCursorPos(ImVec2(38.0f, 700.0f));
-					drawCheckbox("Activar filtro CRT", &imageCrtEnabled);
-					if (imageCrtEnabled)
-						drawImageCombo(1, 700.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems));
+					if (drawCheckbox("Activar filtro CRT", &imageCrtEnabled)) setVideoOptionIndex("interface_crtfilter", imageCrtEnabled ? imageCrtSelection + 1 : 0);
+					if (imageCrtEnabled) {
+						if (drawImageCombo(1, 700.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems))) setVideoOptionIndex("interface_crtfilter", imageCrtSelection + 1);
+					}
 					else
 					{
 						static int imageCrtOffPreview = 0;
@@ -11787,11 +11800,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndDisabled();
 					}
 					ImGui::BeginDisabled(!imageCrtEnabled);
-					drawImageSlider(60.0f, 754.0f, "Líneas de escaneo", &imageScanlineValue, 7);
-					drawImageSlider(275.0f, 754.0f, "Desenfoque / nitidez", &imageBlurValue, 6);
-					drawImageSlider(490.0f, 754.0f, "Máscara de fósforo", &imageMaskValue, 5);
-					drawImageSlider(169.0f, 808.0f, "Curvatura", &imageCurveValue, 5);
-					drawImageSlider(384.0f, 808.0f, "Esquinas redondeadas", &imageCornerValue, 5);
+					int imageScanlineValue = videoOptionIndex("interface_crtscanline");
+					int imageBlurValue = videoOptionIndex("interface_crtblur");
+					int imageMaskValue = videoOptionIndex("interface_crtmask");
+					int imageCurveValue = videoOptionIndex("interface_crtcurvature");
+					int imageCornerValue = videoOptionIndex("interface_crtcorner");
+					if (drawImageSlider(60.0f, 754.0f, "Líneas de escaneo", &imageScanlineValue, 7)) setVideoOptionIndex("interface_crtscanline", imageScanlineValue);
+					if (drawImageSlider(275.0f, 754.0f, "Desenfoque / nitidez", &imageBlurValue, 6)) setVideoOptionIndex("interface_crtblur", imageBlurValue);
+					if (drawImageSlider(490.0f, 754.0f, "Máscara de fósforo", &imageMaskValue, 5)) setVideoOptionIndex("interface_crtmask", imageMaskValue);
+					if (drawImageSlider(169.0f, 808.0f, "Curvatura", &imageCurveValue, 5)) setVideoOptionIndex("interface_crtcurvature", imageCurveValue);
+					if (drawImageSlider(384.0f, 808.0f, "Esquinas redondeadas", &imageCornerValue, 5)) setVideoOptionIndex("interface_crtcorner", imageCornerValue);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
