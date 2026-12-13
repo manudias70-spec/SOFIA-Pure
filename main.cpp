@@ -2990,6 +2990,10 @@ static retro_system_av_info av { { 1024, 1024, 1024, 1024, 1 }, { 70.0f, 44100.0
 static retro_keyboard_event_t retro_keyboard_event_cb;
 static scalar ui_last_audio_stretch = 1.0f;
 static ZL_Rectf core_rec, osd_rec;
+// Screen-space bounds of the cropped OSD image shown inside the SOFI Commander.
+static float SofiCommanderImageLeft = 0.0f, SofiCommanderImageRight = 0.0f;
+static float SofiCommanderImageTop = 0.0f, SofiCommanderImageBottom = 0.0f;
+static bool SofiCommanderImageRectValid = false;
 static ZL_TextBuffer txtOSD;
 static ticks_t txtOSDTick, dirtySettingsTick;
 struct SNotify { ZL_TextBuffer txt; unsigned duration; retro_log_level level; ticks_t ticks; float y; };
@@ -4998,9 +5002,30 @@ void DBPS_GetMouse(short& mx, short& my, bool osd)
 {
 	extern ZL_Vector ZL_SdlQueryMousePos();
 	const ZL_Vector p = (SofiCommanderCaptured ? PointerLockPos : (ImGuiReady ? ZL_Vector(-1, -1) : ((PointerLock && !DBPS_IsShowingOSD()) ? PointerLockPos : (SDL_GetMouseFocus() ? ZL_SdlQueryMousePos() : ZLCENTER))));
+
+	// The Commander displays only this UV crop of the 960x540 OSD texture.
+	// Map the pointer through the actual ImGui image rectangle so mouse hit-testing
+	// uses the same source coordinates as the pixels the user can see.
+	if (osd && SofiCommanderCaptured && SofiCommanderImageRectValid &&
+		SofiCommanderImageRight > SofiCommanderImageLeft &&
+		SofiCommanderImageBottom > SofiCommanderImageTop)
+	{
+		float x = (p.x - SofiCommanderImageLeft) / (SofiCommanderImageRight - SofiCommanderImageLeft);
+		float y = ((float)ZLHEIGHT - p.y - SofiCommanderImageTop) /
+			(SofiCommanderImageBottom - SofiCommanderImageTop);
+		if (x < 0.0f) x = 0.0f; else if (x > 1.0f) x = 1.0f;
+		if (y < 0.0f) y = 0.0f; else if (y > 1.0f) y = 1.0f;
+
+		const float sourceX = (234.0f + x * (917.0f - 234.0f)) / 960.0f;
+		const float sourceY = (27.0f + y * (432.0f - 27.0f)) / 540.0f;
+		mx = (int16_t)(sourceX * 65534.99f - 32767.495f);
+		my = (int16_t)(sourceY * 65534.99f - 32767.495f);
+		return;
+	}
+
 	const ZL_Rectf& rec = (osd ? osd_rec : core_rec);
 	mx = ((p.x <= rec.left) ? (int16_t)-0x7fff : ((p.x >= rec.right) ? (int16_t)0x7fff : (int16_t)((p.x - rec.left) / rec.Width() * 65534.99f - 32767.495f)));
-	my = ((p.y <= rec.low)  ? (int16_t)0x7fff : ((p.y >= rec.high)  ? (int16_t)-0x7fff : (int16_t)((p.y - rec.low) / rec.Height() * -65534.99f - 32767.495f)));
+	my = ((p.y <= rec.low) ? (int16_t)0x7fff : ((p.y >= rec.high) ? (int16_t)-0x7fff : (int16_t)((p.y - rec.low) / rec.Height() * -65534.99f - 32767.495f)));
 }
 
 void DBPS_RequestSaveLoad(bool save, bool load)
@@ -12661,6 +12686,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::Image((ImTextureID)srfOSD.GetGLTexture(), imageSize,
 								ImVec2(234.0f / 960.0f, 27.0f / 540.0f),
 								ImVec2(917.0f / 960.0f, 432.0f / 540.0f));
+							const ImVec2 commanderImageMin = ImGui::GetItemRectMin();
+							const ImVec2 commanderImageMax = ImGui::GetItemRectMax();
+							SofiCommanderImageLeft = commanderImageMin.x * SofiUIScale + SofiUIOffsetX;
+							SofiCommanderImageRight = commanderImageMax.x * SofiUIScale + SofiUIOffsetX;
+							SofiCommanderImageTop = commanderImageMin.y * SofiUIScale + SofiUIOffsetY;
+							SofiCommanderImageBottom = commanderImageMax.y * SofiUIScale + SofiUIOffsetY;
+							SofiCommanderImageRectValid = true;
 							SofiCommanderHovered = ImGui::IsItemHovered();
 							ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(),
 								IM_COL32(70, 190, 255, 255), 0.0f, 0, 2.0f);
