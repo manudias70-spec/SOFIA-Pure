@@ -11650,9 +11650,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						voodooSoftwarePerfLabels, IM_ARRAYSIZE(voodooSoftwarePerfLabels));
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(490.0f, 380.0f));
+					ImGui::SetCursorPos(ImVec2(555.0f, 402.0f));
 					drawCheckbox("Corrección gamma", &voodooGammaDisabled);
-					ImGui::SetCursorPos(ImVec2(490.0f, 407.0f));
+					ImGui::SetCursorPos(ImVec2(555.0f, 429.0f));
 					ImGui::SetNextItemWidth(110.0f);
 					ImGui::BeginDisabled(!voodooGammaDisabled);
 					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1))
