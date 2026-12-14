@@ -21,9 +21,26 @@ replace_once(
 \t\t\t}""",
     """\t\t\tif (m == M_FINISH)
 \t\t\t{
-\t\t\t\tDBPS_RequestPostGameReset();
+\t\t\t\tif (DBPS_ConsumePostGameResetArm())
+\t\t\t\t\tDBPS_RequestPostGameReset();
 \t\t\t\tm = M_NORMAL;
 \t\t\t}""",
+)
+
+# Pure: arm the reset only when the user explicitly launches a DOS program (IT_RUN).
+replace_once(
+    "dosbox-pure/dosbox_pure_osd.h",
+    """\t\t\t\tif (!DBP_Run::Run(
+\t\t\t\t\tok_type == IT_RUN             ? DBP_Run::RUN_EXEC :""",
+    """\t\t\t\tDBPS_CancelPostGameResetArm();
+\t\t\t\tif (ok_type == IT_RUN) DBPS_ArmPostGameReset();
+\t\t\t\tif (!DBP_Run::Run(
+\t\t\t\t\tok_type == IT_RUN             ? DBP_Run::RUN_EXEC :""",
+)
+replace_once(
+    "dosbox-pure/dosbox_pure_osd.h",
+    """\t\t\t\t\t\tDBP_Run::RUN_NONE, item.info, item.str, true)) { show_popup = false; return RefreshList(IT_MAINMENU); }""",
+    """\t\t\t\t\t\tDBP_Run::RUN_NONE, item.info, item.str, true)) { DBPS_CancelPostGameResetArm(); show_popup = false; return RefreshList(IT_MAINMENU); }""",
 )
 
 # Pure: transfer the request from the emulation thread to the frontend thread.
@@ -35,7 +52,8 @@ replace_once(
 replace_once(
     "dosbox-pure/dosbox_pure_libretro.cpp",
     "static bool dbp_game_running, dbp_pause_events, dbp_paused_midframe, dbp_frame_pending, dbp_biosreboot, dbp_biospoweroff, dbp_system_cached, dbp_system_scannable, dbp_refresh_memmaps;\n",
-    "static bool dbp_game_running, dbp_pause_events, dbp_paused_midframe, dbp_frame_pending, dbp_biosreboot, dbp_biospoweroff, dbp_system_cached, dbp_system_scannable, dbp_refresh_memmaps;\nstatic std::atomic<bool> dbps_post_game_reset_requested(false);\n",
+    "static bool dbp_game_running, dbp_pause_events, dbp_paused_midframe, dbp_frame_pending, dbp_biosreboot, dbp_biospoweroff, dbp_system_cached, dbp_system_scannable, dbp_refresh_memmaps;\nstatic std::atomic<bool> dbps_post_game_reset_armed(false);
+static std::atomic<bool> dbps_post_game_reset_requested(false);\n",
 )
 replace_once(
     "dosbox-pure/dosbox_pure_libretro.cpp",
@@ -52,6 +70,21 @@ replace_once(
 \tif (dbp_wasloaded) DBPS_OnReset();
 \t#endif
 \tinit_dosbox(forcemenu);
+}
+
+void DBPS_ArmPostGameReset()
+{
+\tdbps_post_game_reset_armed.store(true, std::memory_order_release);
+}
+
+void DBPS_CancelPostGameResetArm()
+{
+\tdbps_post_game_reset_armed.store(false, std::memory_order_release);
+}
+
+bool DBPS_ConsumePostGameResetArm()
+{
+\treturn dbps_post_game_reset_armed.exchange(false, std::memory_order_acq_rel);
 }
 
 void DBPS_RequestPostGameReset()
@@ -74,7 +107,7 @@ void DBPS_ForceResetToMenu()
 replace_once(
     "dosbox-pure/dosbox_pure_sta.h",
     "bool DBPS_IsGameRunning();\n",
-    "bool DBPS_IsGameRunning();\nvoid DBPS_RequestPostGameReset();\nbool DBPS_ConsumePostGameReset();\nvoid DBPS_ForceResetToMenu();\n",
+    "bool DBPS_IsGameRunning();\nvoid DBPS_ArmPostGameReset();\nvoid DBPS_CancelPostGameResetArm();\nbool DBPS_ConsumePostGameResetArm();\nvoid DBPS_RequestPostGameReset();\nbool DBPS_ConsumePostGameReset();\nvoid DBPS_ForceResetToMenu();\n",
 )
 
 # SOFIA Space: consume after retro_run, on the frontend thread.
