@@ -109,6 +109,22 @@ replace_once(
     "bool DBPS_IsGameRunning();\nvoid DBPS_ArmPostGameReset();\nvoid DBPS_CancelPostGameResetArm();\nbool DBPS_ConsumePostGameResetArm();\nvoid DBPS_RequestPostGameReset();\nbool DBPS_ConsumePostGameReset();\nvoid DBPS_ForceResetToMenu();\n",
 )
 
+# SOFIA Space launcher: arm only for DOS executables, not ZIP/ISO content.
+replace_once(
+    "main/main.cpp",
+    """\tSofiUIVisible = false;
+\tDBPS_OpenContent(target.c_str());""",
+    """\tSofiUIVisible = false;
+\tDBPS_CancelPostGameResetArm();
+\tconst size_t targetExtPos = target.find_last_of('.');
+\tstd::string targetExt = targetExtPos == std::string::npos ? std::string() : target.substr(targetExtPos);
+\tfor (size_t i = 0; i < targetExt.size(); ++i)
+\t\tif (targetExt[i] >= 'a' && targetExt[i] <= 'z') targetExt[i] = (char)(targetExt[i] - 'a' + 'A');
+\tif (targetExt == ".EXE" || targetExt == ".COM" || targetExt == ".BAT")
+\t\tDBPS_ArmPostGameReset();
+\tDBPS_OpenContent(target.c_str());""",
+)
+
 # SOFIA Space: consume after retro_run, on the frontend thread.
 replace_once(
     "main/main.cpp",
