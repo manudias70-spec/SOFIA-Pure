@@ -12328,7 +12328,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					// HOTKEYS: control visual independiente para definir el diseño.
-					frame("HOTKEYS",18.0f,48.0f,687.0f,290.0f);
+					frame("HOTKEYS",18.0f,48.0f,687.0f,270.0f);
 					// Shortcut descriptions copied from the real OSD panel.
 					const char* osdHotkeyLines[] = {
 						"F1: Pausa",
@@ -12347,15 +12347,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (i == 8) ImGui::TextDisabled("%s", osdHotkeyLines[i]);
 						else ImGui::TextUnformatted(osdHotkeyLines[i]);
 					}
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 278.0f));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 264.0f));
 					ImGui::TextUnformatted("Modificador de atajo");
 					static int osdMockupHotkeyModifier = 0;
 					static const char* osdMockupHotkeyItems[] = {
 						"CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT",
 						"ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None"
 					};
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 390.0f, wp.y + 270.0f));
-				ImGui::SetNextItemWidth(295.0f);
+				ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 285.0f));
+				ImGui::SetNextItemWidth(210.0f);
 				if (ImGui::BeginCombo("##OSDMockupHotkeyModifier", osdMockupHotkeyItems[osdMockupHotkeyModifier]))
 				{
 					for (int i = 0; i < IM_ARRAYSIZE(osdMockupHotkeyItems); ++i)
