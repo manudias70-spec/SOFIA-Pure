@@ -12328,7 +12328,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					// HOTKEYS: control visual independiente para definir el diseño.
-					frame("HOTKEYS",18.0f,48.0f,687.0f,270.0f);
+					frame("HOTKEYS",18.0f,48.0f,325.0f,270.0f);
 					// Shortcut descriptions copied from the real OSD panel.
 					const char* osdHotkeyLines[] = {
 						"F1: Pausa",
@@ -12367,7 +12367,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::EndCombo();
 				}
-				frame("SPEED HACK",18.0f,360.0f,687.0f,220.0f);
+				frame("SPEED HACK",359.0f,48.0f,346.0f,270.0f);
 				frame("STATISTICS",18.0f,602.0f,687.0f,276.0f);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
