@@ -11702,7 +11702,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetNextItemWidth(205.0f);
 						return ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
 					};
-					auto drawImageSlider = [&](float x, float y, const char* label, int* value, int positions) -> bool
+					auto drawImageSlider = [&](float x, float y, const char* label, int* value, int positions, int defaultPosition) -> bool
 					{
 						const ImVec2 pos(x, y);
 						ImGui::SetCursorPos(pos);
@@ -11712,10 +11712,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetNextItemWidth(sliderWidth);
 						const ImVec2 sliderPos = ImGui::GetCursorScreenPos();
 						*value = ImClamp(*value, 0, positions - 1);
-						// Same slider range and track drawing as the Audio mixer.
-						// The CRT value remains discrete; only its visual control uses the mixer's range.
+						defaultPosition = ImClamp(defaultPosition, 0, positions - 1);
+						// Keep the CRT slider discrete while matching the Audio mixer track geometry.
 						int mixerValue = 5 + (positions > 1 ? (int)((*value * 495.0f / (positions - 1)) + 0.5f) : 0);
-						// Audio mixer sliders have no surrounding frame; apply that locally to CRT only.
 						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
 						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
 						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
@@ -11730,9 +11729,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float trackY = itemMin.y + (itemMax.y - itemMin.y) * 0.5f;
 						dl->AddLine(ImVec2(sliderPos.x + 4.0f, trackY), ImVec2(sliderPos.x + sliderWidth - 4.0f, trackY), IM_COL32(0, 0, 0, 255), 1.0f);
 						const float grabHalf = ImGui::GetStyle().GrabMinSize * 0.5f;
+						const float defaultT = positions > 1 ? (float)defaultPosition / (float)(positions - 1) : 0.0f;
+						const float defaultCenter = sliderPos.x + grabHalf + defaultT * (sliderWidth - 2.0f * grabHalf);
+						// Fixed reference tick marks the factory default; the live blue grab remains independent.
+						dl->AddLine(ImVec2(defaultCenter, itemMin.y + 2.0f), ImVec2(defaultCenter, itemMax.y - 2.0f), IM_COL32(255, 255, 255, 255), 3.0f);
+						dl->AddLine(ImVec2(defaultCenter, itemMin.y + 2.0f), ImVec2(defaultCenter, itemMax.y - 2.0f), IM_COL32(25, 65, 112, 255), 1.5f);
 						const float t = ImClamp((mixerValue - 5.0f) / 495.0f, 0.0f, 1.0f);
 						const float grabCenter = sliderPos.x + grabHalf + t * (sliderWidth - 2.0f * grabHalf);
-						// Draw the blue grab while the local Audio-matching color override is still active.
 						dl->AddRectFilled(ImVec2(grabCenter - grabHalf, itemMin.y + 2.0f), ImVec2(grabCenter + grabHalf, itemMax.y - 2.0f), ImGui::GetColorU32(ImGuiCol_SliderGrab));
 						ImGui::PopStyleColor(2);
 						ImGui::PopStyleVar();
@@ -11804,11 +11807,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int imageMaskValue = videoOptionIndex("interface_crtmask");
 					int imageCurveValue = videoOptionIndex("interface_crtcurvature");
 					int imageCornerValue = videoOptionIndex("interface_crtcorner");
-					if (drawImageSlider(60.0f, 754.0f, "Líneas de escaneo", &imageScanlineValue, 7)) setVideoOptionIndex("interface_crtscanline", imageScanlineValue);
-					if (drawImageSlider(275.0f, 754.0f, "Desenfoque / nitidez", &imageBlurValue, 6)) setVideoOptionIndex("interface_crtblur", imageBlurValue);
-					if (drawImageSlider(490.0f, 754.0f, "Máscara de fósforo", &imageMaskValue, 5)) setVideoOptionIndex("interface_crtmask", imageMaskValue);
-					if (drawImageSlider(169.0f, 808.0f, "Curvatura", &imageCurveValue, 5)) setVideoOptionIndex("interface_crtcurvature", imageCurveValue);
-					if (drawImageSlider(384.0f, 808.0f, "Esquinas redondeadas", &imageCornerValue, 5)) setVideoOptionIndex("interface_crtcorner", imageCornerValue);
+					if (drawImageSlider(60.0f, 754.0f, "Líneas de escaneo", &imageScanlineValue, 7, 2)) setVideoOptionIndex("interface_crtscanline", imageScanlineValue);
+					if (drawImageSlider(275.0f, 754.0f, "Desenfoque / nitidez", &imageBlurValue, 6, 2)) setVideoOptionIndex("interface_crtblur", imageBlurValue);
+					if (drawImageSlider(490.0f, 754.0f, "Máscara de fósforo", &imageMaskValue, 5, 2)) setVideoOptionIndex("interface_crtmask", imageMaskValue);
+					if (drawImageSlider(169.0f, 808.0f, "Curvatura", &imageCurveValue, 5, 2)) setVideoOptionIndex("interface_crtcurvature", imageCurveValue);
+					if (drawImageSlider(384.0f, 808.0f, "Esquinas redondeadas", &imageCornerValue, 5, 2)) setVideoOptionIndex("interface_crtcorner", imageCornerValue);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
