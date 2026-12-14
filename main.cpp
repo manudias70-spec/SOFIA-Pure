@@ -12531,7 +12531,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 wp = ImGui::GetWindowPos();
 					const ImVec2 ws = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("SOFI MAQUETA INPUT", "PANEL DE MAQUETA INPUT", false,
+					SofiWin3xDrawWindowChrome("SOFI INPUT", "INPUT", false,
 						minimizeRequested, maximizeRequested, closeRequested, true, false);
 					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
 					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
