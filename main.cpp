@@ -12607,7 +12607,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					// General Input: controles visuales independientes, sin conexión al core.
-					frame("General Input",18.0f,48.0f,500.0f,195.0f);
+					frame("General Input",18.0f,48.0f,460.0f,195.0f);
 					static const char* generalKeyboardLayoutItems[] = {
 						"US", "UK", "Bélgica", "Brasil", "Croacia", "República Checa", "Dinamarca",
 						"Finlandia", "Francia", "Alemania", "Grecia", "Hungría", "Islandia", "Italia",
@@ -12631,7 +12631,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					ImGui::SetCursorPos(ImVec2(34.0f, 124.0f));
 					ImGui::TextUnformatted("Distribución del teclado");
-					ImGui::SetCursorPos(ImVec2(250.0f, 121.0f));
+					ImGui::SetCursorPos(ImVec2(230.0f, 121.0f));
 					ImGui::SetNextItemWidth(135.0f);
 					ImGui::Combo("##GeneralKeyboardLayout", &generalKeyboardLayoutSelection,
 						generalKeyboardLayoutItems, IM_ARRAYSIZE(generalKeyboardLayoutItems));
@@ -12639,8 +12639,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Slider con la misma pista y el mismo indicador visual del grupo Imagen.
 					ImGui::SetCursorPos(ImVec2(34.0f, 170.0f));
 					ImGui::TextUnformatted("Zona muerta analógica del joystick");
-					ImGui::SetCursorPos(ImVec2(250.0f, 167.0f));
-					const float generalDeadzoneSliderWidth = 135.0f;
+					ImGui::SetCursorPos(ImVec2(230.0f, 167.0f));
+					const float generalDeadzoneSliderWidth = 125.0f;
 					ImGui::SetNextItemWidth(generalDeadzoneSliderWidth);
 					const ImVec2 generalDeadzoneSliderPos = ImGui::GetCursorScreenPos();
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
@@ -12667,7 +12667,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorPos(ImVec2(34.0f, 216.0f));
 					checkAt("##GeneralJoystickTimed", "Intervalos temporizados del joystick",
 						&generalJoystickTimedEnabled, 125.0f, 216.0f, 330.0f);
-					frame("Mouse",18.0f,255.0f,500.0f,220.0f);
+					frame("Mouse",18.0f,255.0f,460.0f,220.0f);
 
 					// Mouse: controles visuales independientes de MAQUETA INPUT, sin conexión al core.
 					static bool mouseEnabled = true;
@@ -12688,14 +12688,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::BeginDisabled(!mouseEnabled);
 					for (int i = 0; i < IM_ARRAYSIZE(mouseModeLabels); ++i)
 						compactRadioAt(mouseModeLabels[i], i, &mouseModeSelection,
-							210.0f + i * 66.0f, 283.0f, 66.0f);
+							190.0f + i * 60.0f, 283.0f, 60.0f);
 					ImGui::EndDisabled();
 
 					// Sensibilidad general: mismos colores, pista e indicador que Zona muerta del joystick.
 					ImGui::SetCursorPos(ImVec2(34.0f, 335.0f));
 					ImGui::TextUnformatted("Sensibilidad del mouse");
-					ImGui::SetCursorPos(ImVec2(235.0f, 332.0f));
-					const float mouseSensitivitySliderWidth = 125.0f;
+					ImGui::SetCursorPos(ImVec2(220.0f, 332.0f));
+					const float mouseSensitivitySliderWidth = 115.0f;
 					ImGui::SetNextItemWidth(mouseSensitivitySliderWidth);
 					const ImVec2 mouseSensitivitySliderPos = ImGui::GetCursorScreenPos();
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
@@ -12720,30 +12720,30 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::GetColorU32(ImGuiCol_SliderGrab));
 					ImGui::PopStyleColor(2);
 					ImGui::PopStyleVar();
-					ImGui::SetCursorPos(ImVec2(373.0f, 335.0f));
+					ImGui::SetCursorPos(ImVec2(345.0f, 335.0f));
 					ImGui::Text("%d%%", mouseSensitivityValues[mouseSensitivitySelection]);
 
 					// Sensibilidad horizontal: selector numérico; X o Y desactivados bloquean el selector.
 					ImGui::SetCursorPos(ImVec2(34.0f, 395.0f));
 					ImGui::TextUnformatted("Sensibilidad horizontal");
 					ImGui::BeginDisabled(mouseDisableX || mouseDisableY);
-					ImGui::SetCursorPos(ImVec2(235.0f, 391.0f));
+					ImGui::SetCursorPos(ImVec2(220.0f, 391.0f));
 					if (SofiWin3xDrawBeveledButton("##MaquetaInputMouseHorizontalMinus", "-", ImVec2(28.0f, 26.0f)) &&
 						mouseHorizontalSensitivitySelection > 0)
 						--mouseHorizontalSensitivitySelection;
 					ImGui::SameLine(0.0f, 6.0f);
 					ImGui::SetCursorPosY(391.0f);
-					ImGui::SetCursorPosX(275.0f);
+					ImGui::SetCursorPosX(260.0f);
 					ImGui::Text("%d%%", mouseSensitivityValues[mouseHorizontalSensitivitySelection]);
 					ImGui::SameLine(0.0f, 6.0f);
 					ImGui::SetCursorPosY(391.0f);
-					ImGui::SetCursorPosX(319.0f);
+					ImGui::SetCursorPosX(304.0f);
 					if (SofiWin3xDrawBeveledButton("##MaquetaInputMouseHorizontalPlus", "+", ImVec2(28.0f, 26.0f)) &&
 						mouseHorizontalSensitivitySelection < IM_ARRAYSIZE(mouseSensitivityValues) - 1)
 						++mouseHorizontalSensitivitySelection;
 					ImGui::EndDisabled();
-					checkAt("##MaquetaInputMouseDisableX", "Desactivar X", &mouseDisableX, 235.0f, 437.0f, 130.0f);
-					checkAt("##MaquetaInputMouseDisableY", "Desactivar Y", &mouseDisableY, 370.0f, 437.0f, 130.0f);
+					checkAt("##MaquetaInputMouseDisableX", "Desactivar X", &mouseDisableX, 220.0f, 437.0f, 130.0f);
+					checkAt("##MaquetaInputMouseDisableY", "Desactivar Y", &mouseDisableY, 350.0f, 437.0f, 130.0f);
 
 					ImGui::SetCursorPos(ImVec2(333.0f, 510.0f));
 					if (SofiWin3xDrawBeveledButton("##MaquetaInputAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
