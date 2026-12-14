@@ -12399,7 +12399,22 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::InputInt("##OSDMockupSlowRate", &osdMockupSlowRate, 5, 10);
 				ImGui::SameLine(0.0f, 5.0f);
 				ImGui::TextUnformatted("%");
-				frame("STATISTICS",18.0f,602.0f,687.0f,276.0f);
+				frame("STATISTICS",18.0f,334.0f,687.0f,276.0f);
+
+				// STATISTICS: las dos opciones restantes, centradas en una sola línea.
+				static const char* osdMockupFpsItems[] = {
+					"Off", "10 FPS", "15 FPS", "20 FPS", "30 FPS", "35 FPS", "50 FPS",
+					"60 FPS", "70 FPS", "90 FPS", "120 FPS", "144 FPS", "240 FPS", "360 FPS"
+				};
+				static int osdMockupFps = 0;
+				static bool osdMockupStrictMode = false;
+				ImGui::SetCursorScreenPos(ImVec2(wp.x + 142.0f, wp.y + 374.0f));
+				ImGui::TextUnformatted("Forzar FPS de salida");
+				ImGui::SameLine(0.0f, 8.0f);
+				ImGui::SetNextItemWidth(112.0f);
+				ImGui::Combo("##OSDMockupForceFPS", &osdMockupFps, osdMockupFpsItems, IM_ARRAYSIZE(osdMockupFpsItems));
+				ImGui::SameLine(0.0f, 24.0f);
+				ImGui::Checkbox("Usar modo estricto", &osdMockupStrictMode);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					if (SofiWin3xDrawBeveledButton("##MaquetaOSDAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
