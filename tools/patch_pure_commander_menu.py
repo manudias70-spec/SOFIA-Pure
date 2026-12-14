@@ -27,18 +27,17 @@ replace_once(
     "Go to Command Line entry",
 )
 
-# Remove Exit DOSBox Pure only from the main menu. Keep Close Menu untouched.
-replace_once(
-    '\t\t\tif (!DBP_FullscreenOSD) list.emplace_back(IT_CLOSEOSD, 0, "Cerrar menú");\n'
-    '\t\t\tif (list.back().type == IT_NONE) list.pop_back();\n'
+# Remove both standalone Exit DOSBox Pure rows and their separators.
+exit_block = (
     '\t\t\t#ifdef DBP_STANDALONE\n'
     '\t\t\tlist.emplace_back(IT_NONE);\n'
     '\t\t\tlist.emplace_back(IT_EXITDBPS, 0, "Salir de DOSBox Pure");\n'
-    '\t\t\t#endif',
-    '\t\t\tif (!DBP_FullscreenOSD) list.emplace_back(IT_CLOSEOSD, 0, "Cerrar menú");\n'
-    '\t\t\tif (list.back().type == IT_NONE) list.pop_back();',
-    "Exit DOSBox Pure entry in main menu",
+    '\t\t\t#endif'
 )
+exit_count = data.count(exit_block)
+if exit_count != 2:
+    raise SystemExit(f"Exit DOSBox Pure entries: expected two patch points, found {exit_count}")
+data = data.replace(exit_block, '')
 
 target.write_text(data, encoding="utf-8")
 print("Commander menu patch applied: Load Content renamed; command line and exit entries removed.")
