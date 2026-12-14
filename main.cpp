@@ -12606,7 +12606,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						return selection != (active ? 1 : 0);
 					};
 
-					// Grupos base del prototipo INPUT. Adaptador queda vacío; Voodoo 3D se retira.
+					// Grupos base del prototipo INPUT. Adaptador queda vacío.
 					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
 					frame("Imagen",18.0f,510.0f,687.0f,378.0f);
 
