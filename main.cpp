@@ -12606,8 +12606,42 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						return selection != (active ? 1 : 0);
 					};
 
-					// Grupos base del prototipo INPUT. Adaptador queda vacío.
-					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
+					// General Input: controles visuales independientes, sin conexión al core.
+					frame("General Input",18.0f,48.0f,687.0f,240.0f);
+					static const char* generalAutoMappingItems[] = {
+						"On (predeterminado)", "Activar con notificación al detectar juego", "Desactivado"
+					};
+					static const char* generalKeyboardLayoutItems[] = {
+						"US", "UK", "Bélgica", "Brasil", "Croacia", "República Checa", "Dinamarca",
+						"Finlandia", "Francia", "Alemania", "Grecia", "Hungría", "Islandia", "Italia",
+						"Países Bajos", "Noruega", "Polonia", "Portugal", "Rusia", "Eslovaquia",
+						"Eslovenia", "España", "Suecia", "Suiza (alemán)", "Suiza (francés)", "Turquía"
+					};
+					static const char* generalDeadzoneItems[] = {
+						"0%", "5%", "10%", "15%", "20%", "25%", "30%", "35%", "40%"
+					};
+					static const char* generalJoystickTimedItems[] = { "On (predeterminado)", "Off" };
+					static int generalAutoMappingSelection = 0;
+					static int generalKeyboardLayoutSelection = 0;
+					static int generalDeadzoneSelection = 3;
+					static int generalJoystickTimedSelection = 0;
+					auto drawGeneralInputCombo = [&](const char* label, const char* id, int* selected,
+						const char* const items[], int count, float y)
+					{
+						ImGui::SetCursorPos(ImVec2(34.0f, y));
+						ImGui::TextUnformatted(label);
+						ImGui::SetCursorPos(ImVec2(330.0f, y - 3.0f));
+						ImGui::SetNextItemWidth(350.0f);
+						ImGui::Combo(id, selected, items, count);
+					};
+					drawGeneralInputCombo("Mapeos automáticos de gamepad", "##GeneralAutoMapping",
+						&generalAutoMappingSelection, generalAutoMappingItems, IM_ARRAYSIZE(generalAutoMappingItems), 78.0f);
+					drawGeneralInputCombo("Distribución del teclado", "##GeneralKeyboardLayout",
+						&generalKeyboardLayoutSelection, generalKeyboardLayoutItems, IM_ARRAYSIZE(generalKeyboardLayoutItems), 124.0f);
+					drawGeneralInputCombo("Zona muerta analógica del joystick", "##GeneralDeadzone",
+						&generalDeadzoneSelection, generalDeadzoneItems, IM_ARRAYSIZE(generalDeadzoneItems), 170.0f);
+					drawGeneralInputCombo("Intervalos temporizados del joystick", "##GeneralJoystickTimed",
+						&generalJoystickTimedSelection, generalJoystickTimedItems, IM_ARRAYSIZE(generalJoystickTimedItems), 216.0f);
 					frame("Imagen",18.0f,510.0f,687.0f,378.0f);
 
 					// Imagen: composición completa de las opciones de presentación.
