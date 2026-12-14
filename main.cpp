@@ -12686,21 +12686,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					checkAt("##MaquetaInputMouseEnabled", "Habilitado", &mouseEnabled, 34.0f, 540.0f, 180.0f);
 					static const char* mouseModeLabels[] = { "Auto", "Virtual", "Directo", "Touchpad" };
 					ImGui::BeginDisabled(!mouseEnabled);
-					const float mouseModeButtonWidth = 76.0f;
-					const float mouseModeButtonHeight = 26.0f;
-					const float mouseModeButtonGap = 4.0f;
 					for (int i = 0; i < IM_ARRAYSIZE(mouseModeLabels); ++i)
-					{
-						ImGui::SetCursorPos(ImVec2(330.0f + i * (mouseModeButtonWidth + mouseModeButtonGap), 536.0f));
-						char mouseModeButtonId[40];
-						snprintf(mouseModeButtonId, sizeof(mouseModeButtonId), "##MaquetaInputMouseMode%d", i);
-						char mouseModeButtonLabel[32];
-						snprintf(mouseModeButtonLabel, sizeof(mouseModeButtonLabel), "%s%s",
-							mouseModeLabels[i], mouseModeSelection == i ? " *" : "");
-						if (SofiWin3xDrawBeveledButton(mouseModeButtonId, mouseModeButtonLabel,
-							ImVec2(mouseModeButtonWidth, mouseModeButtonHeight)))
-							mouseModeSelection = i;
-					}
+						compactRadioAt(mouseModeLabels[i], i, &mouseModeSelection,
+							330.0f + i * 90.0f, 538.0f, 90.0f);
 					ImGui::EndDisabled();
 
 					// Sensibilidad general: mismos colores, pista e indicador que Zona muerta del joystick.
