@@ -12258,7 +12258,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static ImVec2 restorePos(0.0f, 0.0f);
 
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 initialPanelSize(723.0f, 932.0f);
+				const ImVec2 initialPanelSize(723.0f, 500.0f);
 				if (!geometryInitialized)
 				{
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
@@ -12422,7 +12422,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::SameLine(0.0f, 48.0f);
 				ImGui::Checkbox("Usar modo estricto", &osdMockupStrictMode);
 
-					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
+					ImGui::SetCursorPos(ImVec2(519.0f, 462.0f));
 					if (SofiWin3xDrawBeveledButton("##MaquetaOSDAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xMaquetaOSDOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
