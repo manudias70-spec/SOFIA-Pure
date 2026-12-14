@@ -12327,10 +12327,30 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
 					};
 
-					// Tres grupos vacíos: primero se define la estructura, luego se incorporan sus controles.
+					// HOTKEYS: control visual independiente para definir el diseño.
 					frame("HOTKEYS",18.0f,48.0f,687.0f,290.0f);
-					frame("SPEED HACK",18.0f,360.0f,687.0f,220.0f);
-					frame("STATISTICS",18.0f,602.0f,687.0f,276.0f);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 78.0f));
+					ImGui::TextUnformatted("Modificador de atajo");
+					static int osdMockupHotkeyModifier = 0;
+					static const char* osdMockupHotkeyItems[] = {
+						"CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT",
+						"ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None"
+					};
+				ImGui::SetCursorScreenPos(ImVec2(wp.x + 390.0f, wp.y + 70.0f));
+				ImGui::SetNextItemWidth(295.0f);
+				if (ImGui::BeginCombo("##OSDMockupHotkeyModifier", osdMockupHotkeyItems[osdMockupHotkeyModifier]))
+				{
+					for (int i = 0; i < IM_ARRAYSIZE(osdMockupHotkeyItems); ++i)
+					{
+						const bool selected = (osdMockupHotkeyModifier == i);
+						if (ImGui::Selectable(osdMockupHotkeyItems[i], selected))
+							osdMockupHotkeyModifier = i;
+						if (selected) ImGui::SetItemDefaultFocus();
+					}
+					ImGui::EndCombo();
+				}
+				frame("SPEED HACK",18.0f,360.0f,687.0f,220.0f);
+				frame("STATISTICS",18.0f,602.0f,687.0f,276.0f);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					if (SofiWin3xDrawBeveledButton("##MaquetaOSDAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
