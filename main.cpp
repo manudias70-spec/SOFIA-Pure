@@ -12329,14 +12329,32 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// HOTKEYS: control visual independiente para definir el diseño.
 					frame("HOTKEYS",18.0f,48.0f,687.0f,290.0f);
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 78.0f));
+					// Shortcut descriptions copied from the real OSD panel.
+					const char* osdHotkeyLines[] = {
+						"F1: Pausa",
+						"F2: Cámara lenta",
+						"F3: Avance rápido",
+						"F5: Guardado rápido",
+						"F7: Pantalla completa",
+						"F9: Carga rápida",
+						"MIDI NEXT: Scroll Lock  |  Modificador de atajo + F12",
+						"Controller Mapper: Modificador de atajo + F11",
+						"F11 y F12 sin modificador se envían al programa DOS."
+					};
+					for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyLines); ++i)
+					{
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 76.0f + i * 21.0f));
+						if (i == 8) ImGui::TextDisabled("%s", osdHotkeyLines[i]);
+						else ImGui::TextUnformatted(osdHotkeyLines[i]);
+					}
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 278.0f));
 					ImGui::TextUnformatted("Modificador de atajo");
 					static int osdMockupHotkeyModifier = 0;
 					static const char* osdMockupHotkeyItems[] = {
 						"CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT",
 						"ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None"
 					};
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 390.0f, wp.y + 70.0f));
+				ImGui::SetCursorScreenPos(ImVec2(wp.x + 390.0f, wp.y + 270.0f));
 				ImGui::SetNextItemWidth(295.0f);
 				if (ImGui::BeginCombo("##OSDMockupHotkeyModifier", osdMockupHotkeyItems[osdMockupHotkeyModifier]))
 				{
