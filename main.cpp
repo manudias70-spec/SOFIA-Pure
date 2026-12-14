@@ -12646,7 +12646,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
 					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
 					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
-					ImGui::SliderInt("##GeneralDeadzone", &generalDeadzoneValue, 0, 40, "%d%%");
+					ImGui::SliderInt("##GeneralDeadzone", &generalDeadzoneValue, 0, 40, "");
 					const ImVec2 generalDeadzoneItemMin = ImGui::GetItemRectMin();
 					const ImVec2 generalDeadzoneItemMax = ImGui::GetItemRectMax();
 					const float generalDeadzoneTrackY = generalDeadzoneItemMin.y +
@@ -12663,6 +12663,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::GetColorU32(ImGuiCol_SliderGrab));
 					ImGui::PopStyleColor(2);
 					ImGui::PopStyleVar();
+					ImGui::SetCursorPos(ImVec2(365.0f, 170.0f));
+					ImGui::Text("%d%%", generalDeadzoneValue);
 
 					ImGui::SetCursorPos(ImVec2(34.0f, 216.0f));
 					checkAt("##GeneralJoystickTimed", "Intervalos temporizados del joystick",
@@ -12688,7 +12690,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::BeginDisabled(!mouseEnabled);
 					for (int i = 0; i < IM_ARRAYSIZE(mouseModeLabels); ++i)
 						compactRadioAt(mouseModeLabels[i], i, &mouseModeSelection,
-							190.0f + i * 60.0f, 283.0f, 60.0f);
+							175.0f + i * 75.0f, 283.0f, 72.0f);
 					ImGui::EndDisabled();
 
 					// Sensibilidad general: mismos colores, pista e indicador que Zona muerta del joystick.
