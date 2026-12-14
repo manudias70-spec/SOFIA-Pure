@@ -13090,9 +13090,50 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				{
 
 					ImGui::Text("%s", SofiTranslate("MOUSE"));
-					SofiWin3xCoreOptionCombo("Mouse Input Mode", "dosbox_pure_mouse_input");
+
+					// DOSBox Pure exposes mouse enablement and the active input mode through
+					// one core option. The checkbox is the master switch; the radio choices
+					// select one of the supported modes without changing the core.
+					const char* mouseMode = "true";
+					mtxCoreOptions.Lock();
+					mouseMode = GetSetting("dosbox_pure_mouse_input", "true");
+					mtxCoreOptions.Unlock();
+					bool mouseEnabled = mouseMode && strcmp(mouseMode, "false") != 0;
+					if (ImGui::Checkbox(SofiTranslate("Mouse"), &mouseEnabled))
+						SofiVideoSetSetting("dosbox_pure_mouse_input", mouseEnabled ? "true" : "false");
+
+					ImGui::BeginDisabled(!mouseEnabled);
+					static const char* mouseModes[] = { "true", "virtual", "direct", "pad" };
+					static const char* mouseModeLabels[] = { "Auto", "Virtual", "Direct", "Touchpad" };
+					int selectedMouseMode = 0;
+					for (int i = 0; i < IM_ARRAYSIZE(mouseModes); ++i)
+						if (mouseMode && !strcmp(mouseMode, mouseModes[i])) selectedMouseMode = i;
+					for (int i = 0; i < IM_ARRAYSIZE(mouseModes); ++i)
+					{
+						if (i) ImGui::SameLine();
+						if (ImGui::RadioButton(SofiTranslate(mouseModeLabels[i]), selectedMouseMode == i))
+							SofiVideoSetSetting("dosbox_pure_mouse_input", mouseModes[i]);
+					}
+
 					SofiWin3xCoreOptionCombo("Mouse Sensitivity", "dosbox_pure_mouse_speed_factor");
+
+					const char* horizontalSensitivity = "1.0";
+					mtxCoreOptions.Lock();
+					horizontalSensitivity = GetSetting("dosbox_pure_mouse_speed_factor_x", "1.0");
+					mtxCoreOptions.Unlock();
+					bool disableMouseX = horizontalSensitivity && !strcmp(horizontalSensitivity, "0");
+					bool disableMouseY = horizontalSensitivity && !strcmp(horizontalSensitivity, "only");
+					ImGui::BeginDisabled(disableMouseX || disableMouseY);
 					SofiWin3xCoreOptionCombo("Horizontal Mouse Sensitivity", "dosbox_pure_mouse_speed_factor_x");
+					ImGui::EndDisabled();
+					ImGui::BeginDisabled(!mouseEnabled);
+					if (ImGui::Checkbox(SofiTranslate("Desactivar X"), &disableMouseX))
+						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableMouseX ? "0" : "1.0");
+					ImGui::SameLine();
+					if (ImGui::Checkbox(SofiTranslate("Desactivar Y"), &disableMouseY))
+						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableMouseY ? "only" : "1.0");
+					ImGui::EndDisabled();
+					ImGui::EndDisabled();
 
 					ImGui::Spacing();
 					ImGui::Text("%s", SofiTranslate("GENERAL INPUT"));
