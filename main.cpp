@@ -12328,7 +12328,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					// HOTKEYS: control visual independiente para definir el diseño.
-					frame("HOTKEYS",18.0f,48.0f,325.0f,270.0f);
+					frame("HOTKEYS",18.0f,48.0f,400.0f,270.0f);
 					// Shortcut descriptions copied from the real OSD panel.
 					const char* osdHotkeyLines[] = {
 						"F1: Pausa",
@@ -12367,37 +12367,34 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::EndCombo();
 				}
-				frame("SPEED HACK",359.0f,48.0f,346.0f,270.0f);
+				frame("SPEED HACK",434.0f,48.0f,271.0f,270.0f);
 
-				// SPEED HACK: primera fila con botones y dos selectores numéricos.
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 375.0f, wp.y + 78.0f));
+				// SPEED HACK: botones y selectores numéricos con flechas, sin desplegables.
+				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 78.0f));
 				ImGui::TextUnformatted("Modo de avance rápido / cámara lenta");
 				static int osdMockupSpeedMode = 0;
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 375.0f, wp.y + 101.0f));
+				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 101.0f));
 				if (SofiWin3xDrawBeveledButton("##OSDMockupSpeedToggle", "Toggle", ImVec2(82.0f, 25.0f))) osdMockupSpeedMode = 0;
 				ImGui::SameLine(0.0f, 8.0f);
 				if (SofiWin3xDrawBeveledButton("##OSDMockupSpeedHold", "Hold", ImVec2(82.0f, 25.0f))) osdMockupSpeedMode = 1;
 
-				static const char* osdMockupFastRateItems[] = {
-					"110%", "120%", "130%", "150%", "175%", "200%", "250%", "300%",
-					"400%", "500%", "600%", "700%", "800%", "900%", "1000%", "Máxima velocidad"
-				};
-				static int osdMockupFastRate = 7;
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 375.0f, wp.y + 145.0f));
+				static int osdMockupFastRate = 300;
+				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 145.0f));
 				ImGui::TextUnformatted("Límite de avance rápido");
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 375.0f, wp.y + 167.0f));
-				ImGui::SetNextItemWidth(190.0f);
-				ImGui::Combo("##OSDMockupFastRate", &osdMockupFastRate, osdMockupFastRateItems, IM_ARRAYSIZE(osdMockupFastRateItems));
+				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 167.0f));
+				ImGui::SetNextItemWidth(125.0f);
+				ImGui::InputInt("##OSDMockupFastRate", &osdMockupFastRate, 10, 100);
+				ImGui::SameLine(0.0f, 5.0f);
+				ImGui::TextUnformatted("%");
 
-				static const char* osdMockupSlowRateItems[] = {
-					"10%", "20%", "30%", "40%", "50%", "60%", "70%", "75%", "80%", "85%", "90%", "95%"
-				};
-				static int osdMockupSlowRate = 2;
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 375.0f, wp.y + 207.0f));
+				static int osdMockupSlowRate = 30;
+				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 207.0f));
 				ImGui::TextUnformatted("Velocidad de cámara lenta");
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 375.0f, wp.y + 229.0f));
-				ImGui::SetNextItemWidth(190.0f);
-				ImGui::Combo("##OSDMockupSlowRate", &osdMockupSlowRate, osdMockupSlowRateItems, IM_ARRAYSIZE(osdMockupSlowRateItems));
+				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 229.0f));
+				ImGui::SetNextItemWidth(125.0f);
+				ImGui::InputInt("##OSDMockupSlowRate", &osdMockupSlowRate, 5, 10);
+				ImGui::SameLine(0.0f, 5.0f);
+				ImGui::TextUnformatted("%");
 				frame("STATISTICS",18.0f,602.0f,687.0f,276.0f);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
