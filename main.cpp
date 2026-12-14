@@ -12632,7 +12632,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorPos(ImVec2(34.0f, 124.0f));
 					ImGui::TextUnformatted("Distribución del teclado");
 					ImGui::SetCursorPos(ImVec2(230.0f, 121.0f));
-					ImGui::SetNextItemWidth(135.0f);
+					ImGui::SetNextItemWidth(200.0f);
 					ImGui::Combo("##GeneralKeyboardLayout", &generalKeyboardLayoutSelection,
 						generalKeyboardLayoutItems, IM_ARRAYSIZE(generalKeyboardLayoutItems));
 
@@ -12640,7 +12640,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorPos(ImVec2(34.0f, 170.0f));
 					ImGui::TextUnformatted("Zona muerta analógica del joystick");
 					ImGui::SetCursorPos(ImVec2(230.0f, 167.0f));
-					const float generalDeadzoneSliderWidth = 125.0f;
+					const float generalDeadzoneSliderWidth = 170.0f;
 					ImGui::SetNextItemWidth(generalDeadzoneSliderWidth);
 					const ImVec2 generalDeadzoneSliderPos = ImGui::GetCursorScreenPos();
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
@@ -12663,7 +12663,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::GetColorU32(ImGuiCol_SliderGrab));
 					ImGui::PopStyleColor(2);
 					ImGui::PopStyleVar();
-					ImGui::SetCursorPos(ImVec2(365.0f, 170.0f));
+					ImGui::SetCursorPos(ImVec2(410.0f, 170.0f));
 					ImGui::Text("%d%%", generalDeadzoneValue);
 
 					ImGui::SetCursorPos(ImVec2(34.0f, 216.0f));
