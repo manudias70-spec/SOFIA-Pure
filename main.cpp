@@ -12655,6 +12655,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static const char* strictValues[] = { "false", "true" };
 					SofiVideoCombo(SofiText("Usar modo estricto", "Use Strict Mode"), "dosbox_pure_strict_mode", strictItems, strictValues, IM_ARRAYSIZE(strictItems), "false", true);
 
+					static const char* startMenuItems[] = {
+						"Mostrar al iniciar y al terminar el juego (predeterminado)",
+						"Mostrar al iniciar y salir del emulador 5 segundos después de terminar el juego iniciado automáticamente",
+						"Mostrar al iniciar y salir del emulador 3 segundos después de terminar el juego iniciado automáticamente",
+						"Mostrar al iniciar y salir del emulador inmediatamente después de terminar el juego iniciado automáticamente",
+						"Ignorar el inicio automático y mostrar siempre el menú al iniciar y al terminar el juego"
+					};
+					static const char* startMenuValues[] = { "99", "5", "3", "0", "-1" };
+					SofiVideoCombo(SofiText("Menú inicial", "Start Menu"), "dosbox_pure_menu_time",
+						startMenuItems, startMenuValues, IM_ARRAYSIZE(startMenuItems), "99", true);
+
 					ImGui::Separator();
 					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), "ATAJOS");
 					ImGui::Text("%s", SofiText("F1  Pausa  |  F2  Cámara lenta  |  F3  Avance rápido", "F1  Pause  |  F2  Slow Motion  |  F3  Fast Forward"));
