@@ -12327,38 +12327,45 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
 					};
 
-					// HOTKEYS: control visual independiente para definir el diseño.
+					// OSD: controles conectados a las opciones oficiales de SOFIA-Pure.
+					// Se leen y escriben las mismas claves que utiliza el panel OSD existente.
+					auto readOSDSetting = [](const char* key, const char* fallback) -> std::string {
+						mtxCoreOptions.Lock();
+						const char* value = GetSetting(key, fallback);
+						std::string result = value ? value : fallback;
+						mtxCoreOptions.Unlock();
+						return result;
+					};
+
 					frame("HOTKEYS",18.0f,48.0f,400.0f,270.0f);
-					// Selector de modificador arriba, con margen respecto del marco.
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 76.0f));
 					ImGui::TextUnformatted("Modificador de atajo");
-					static int osdMockupHotkeyModifier = 0;
-					static const char* osdMockupHotkeyItems[] = {
+					static const char* osdHotkeyItems[] = {
 						"CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT",
 						"ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None"
 					};
+					static const char* osdHotkeyValues[] = { "1", "2", "4", "3", "5", "6", "7", "8", "16", "0" };
+					const std::string hotkeyValue = readOSDSetting("interface_hotkeymod", "1");
+					int hotkeyIndex = 0;
+					for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyValues); ++i)
+						if (hotkeyValue == osdHotkeyValues[i]) { hotkeyIndex = i; break; }
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 98.0f));
 					ImGui::SetNextItemWidth(210.0f);
-					if (ImGui::BeginCombo("##OSDMockupHotkeyModifier", osdMockupHotkeyItems[osdMockupHotkeyModifier]))
+					if (ImGui::BeginCombo("##OSDMockupHotkeyModifier", osdHotkeyItems[hotkeyIndex]))
 					{
-						for (int i = 0; i < IM_ARRAYSIZE(osdMockupHotkeyItems); ++i)
+						for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyItems); ++i)
 						{
-							const bool selected = (osdMockupHotkeyModifier == i);
-							if (ImGui::Selectable(osdMockupHotkeyItems[i], selected))
-								osdMockupHotkeyModifier = i;
+							const bool selected = (hotkeyIndex == i);
+							if (ImGui::Selectable(osdHotkeyItems[i], selected))
+								SofiVideoSetSetting("interface_hotkeymod", osdHotkeyValues[i]);
 							if (selected) ImGui::SetItemDefaultFocus();
 						}
 						ImGui::EndCombo();
 					}
 
-					// Descripciones debajo del selector, en una sola columna.
 					const char* osdHotkeyLines[] = {
-						"F1: Pausa",
-						"F2: Cámara lenta",
-						"F3: Avance rápido",
-						"F5: Guardado rápido",
-						"F7: Pantalla completa",
-						"F9: Carga rápida",
+						"F1: Pausa", "F2: Cámara lenta", "F3: Avance rápido",
+						"F5: Guardado rápido", "F7: Pantalla completa", "F9: Carga rápida",
 						"MIDI NEXT: Scroll Lock  |  Modificador de atajo + F12",
 						"Controller Mapper: Modificador de atajo + F11"
 					};
@@ -12371,56 +12378,92 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 osdHotkeyDosNoteSize = ImGui::CalcTextSize(osdHotkeyDosNote);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f + (400.0f - osdHotkeyDosNoteSize.x) * 0.5f, wp.y + 291.0f));
 					ImGui::TextDisabled("%s", osdHotkeyDosNote);
-				frame("SPEED HACK",434.0f,48.0f,271.0f,220.0f);
 
-				// SPEED HACK: botones y selectores numéricos con flechas, sin desplegables.
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 78.0f));
-				ImGui::TextUnformatted("Modo de avance rápido / cámara lenta");
-				static int osdMockupSpeedMode = 0;
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 101.0f));
-				if (SofiWin3xDrawBeveledButton("##OSDMockupSpeedToggle", "Toggle", ImVec2(82.0f, 25.0f))) osdMockupSpeedMode = 0;
-				ImGui::SameLine(0.0f, 8.0f);
-				if (SofiWin3xDrawBeveledButton("##OSDMockupSpeedHold", "Hold", ImVec2(82.0f, 25.0f))) osdMockupSpeedMode = 1;
+					frame("SPEED HACK",434.0f,48.0f,271.0f,220.0f);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 78.0f));
+					ImGui::TextUnformatted("Modo de avance rápido / cámara lenta");
+					const std::string speedMode = readOSDSetting("interface_speedtoggle", "toggle");
+					const bool speedHold = !speedMode.empty() && (speedMode[0] == 'h' || speedMode[0] == 'H');
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 101.0f));
+					if (SofiWin3xDrawBeveledButton("##OSDMockupSpeedToggle", "Toggle", ImVec2(82.0f, 25.0f)))
+						SofiVideoSetSetting("interface_speedtoggle", "toggle");
+					{
+						const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+						if (!speedHold) ImGui::GetWindowDrawList()->AddRect(ImVec2(a.x+3.0f,a.y+3.0f),ImVec2(b.x-3.0f,b.y-3.0f),IM_COL32(0,0,128,255));
+					}
+					ImGui::SameLine(0.0f, 8.0f);
+					if (SofiWin3xDrawBeveledButton("##OSDMockupSpeedHold", "Hold", ImVec2(82.0f, 25.0f)))
+						SofiVideoSetSetting("interface_speedtoggle", "hold");
+					{
+						const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+						if (speedHold) ImGui::GetWindowDrawList()->AddRect(ImVec2(a.x+3.0f,a.y+3.0f),ImVec2(b.x-3.0f,b.y-3.0f),IM_COL32(0,0,128,255));
+					}
 
-				static int osdMockupFastRate = 300;
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 145.0f));
-				ImGui::TextUnformatted("Límite de avance rápido");
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 167.0f));
-				ImGui::SetNextItemWidth(125.0f);
-				ImGui::InputInt("##OSDMockupFastRate", &osdMockupFastRate, 10, 100);
-				ImGui::SameLine(0.0f, 5.0f);
-				ImGui::TextUnformatted("%");
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 145.0f));
+					ImGui::TextUnformatted("Límite de avance rápido");
+					const std::string fastValue = readOSDSetting("interface_fastrate", "5");
+					int fastRatePercent = fastValue.empty() ? 500 : (int)(atof(fastValue.c_str()) * 100.0f + 0.5f);
+					if (fastRatePercent < 0 || fastRatePercent == 0) fastRatePercent = 0;
+					else fastRatePercent = ImClamp(fastRatePercent, 110, 1000);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 167.0f));
+					ImGui::SetNextItemWidth(125.0f);
+					if (ImGui::InputInt("##OSDMockupFastRate", &fastRatePercent, 10, 100))
+					{
+						if (fastRatePercent != 0) fastRatePercent = ImClamp(fastRatePercent, 110, 1000);
+						char value[32];
+						snprintf(value, sizeof(value), fastRatePercent == 0 ? "0" : "%.2f", fastRatePercent == 0 ? 0.0 : fastRatePercent / 100.0);
+						SofiVideoSetSetting("interface_fastrate", value);
+					}
+					ImGui::SameLine(0.0f, 5.0f);
+					ImGui::TextUnformatted(fastRatePercent == 0 ? "Maximum speed" : "%");
 
-				static int osdMockupSlowRate = 30;
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 207.0f));
-				ImGui::TextUnformatted("Velocidad de cámara lenta");
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 229.0f));
-				ImGui::SetNextItemWidth(125.0f);
-				ImGui::InputInt("##OSDMockupSlowRate", &osdMockupSlowRate, 5, 10);
-				ImGui::SameLine(0.0f, 5.0f);
-				ImGui::TextUnformatted("%");
-				frame("STATISTICS",18.0f,334.0f,687.0f,100.0f);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 207.0f));
+					ImGui::TextUnformatted("Velocidad de cámara lenta");
+					const std::string slowValue = readOSDSetting("interface_slowrate", "0.3");
+					int slowRatePercent = slowValue.empty() ? 30 : (int)(atof(slowValue.c_str()) * 100.0f + 0.5f);
+					slowRatePercent = ImClamp(slowRatePercent, 10, 95);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 229.0f));
+					ImGui::SetNextItemWidth(125.0f);
+					if (ImGui::InputInt("##OSDMockupSlowRate", &slowRatePercent, 5, 10))
+					{
+						slowRatePercent = ImClamp(slowRatePercent, 10, 95);
+						char value[32];
+						snprintf(value, sizeof(value), "%.2f", slowRatePercent / 100.0);
+						SofiVideoSetSetting("interface_slowrate", value);
+					}
+					ImGui::SameLine(0.0f, 5.0f);
+					ImGui::TextUnformatted("%");
 
-				// STATISTICS: las dos opciones restantes, centradas en una sola línea.
-				static const char* osdMockupFpsItems[] = {
-					"Off", "10 FPS", "15 FPS", "20 FPS", "30 FPS", "35 FPS", "50 FPS",
-					"60 FPS", "70 FPS", "90 FPS", "120 FPS", "144 FPS", "240 FPS", "360 FPS"
-				};
-				static int osdMockupFps = 0;
-				static bool osdMockupStrictMode = false;
-				const float osdFpsLabelWidth = ImGui::CalcTextSize("Forzar FPS de salida").x;
-				const float osdStrictLabelWidth = ImGui::CalcTextSize("Usar modo estricto").x;
-				const float osdStrictControlWidth = ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + osdStrictLabelWidth;
-				const float osdStatsRowWidth = osdFpsLabelWidth + 8.0f + 112.0f + 48.0f + osdStrictControlWidth;
-				const float osdStatsGroupX = 18.0f;
-				const float osdStatsGroupWidth = 687.0f;
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + osdStatsGroupX + (osdStatsGroupWidth - osdStatsRowWidth) * 0.5f, wp.y + 374.0f));
-				ImGui::TextUnformatted("Forzar FPS de salida");
-				ImGui::SameLine(0.0f, 8.0f);
-				ImGui::SetNextItemWidth(112.0f);
-				ImGui::Combo("##OSDMockupForceFPS", &osdMockupFps, osdMockupFpsItems, IM_ARRAYSIZE(osdMockupFpsItems));
-				ImGui::SameLine(0.0f, 48.0f);
-				ImGui::Checkbox("Usar modo estricto", &osdMockupStrictMode);
+					frame("STATISTICS",18.0f,334.0f,687.0f,100.0f);
+					static const char* osdMockupFpsItems[] = {
+						"Off", "10 FPS", "15 FPS", "20 FPS", "30 FPS", "35 FPS", "50 FPS",
+						"60 FPS", "70 FPS", "90 FPS", "120 FPS", "144 FPS", "240 FPS", "360 FPS"
+					};
+					static const char* osdMockupFpsValues[] = {
+						"false", "10", "15", "20", "30", "35", "50", "true",
+						"70", "90", "120", "144", "240", "360"
+					};
+					const std::string fpsValue = readOSDSetting("dosbox_pure_force60fps", "false");
+					int fpsIndex = 0;
+					for (int i = 0; i < IM_ARRAYSIZE(osdMockupFpsValues); ++i)
+						if (fpsValue == osdMockupFpsValues[i]) { fpsIndex = i; break; }
+					const std::string strictValue = readOSDSetting("dosbox_pure_strict_mode", "false");
+					bool strictMode = strictValue == "true" || strictValue == "1";
+					const float osdFpsLabelWidth = ImGui::CalcTextSize("Forzar FPS de salida").x;
+					const float osdStrictLabelWidth = ImGui::CalcTextSize("Usar modo estricto").x;
+					const float osdStrictControlWidth = ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + osdStrictLabelWidth;
+					const float osdStatsRowWidth = osdFpsLabelWidth + 8.0f + 112.0f + 48.0f + osdStrictControlWidth;
+					const float osdStatsGroupX = 18.0f;
+					const float osdStatsGroupWidth = 687.0f;
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + osdStatsGroupX + (osdStatsGroupWidth - osdStatsRowWidth) * 0.5f, wp.y + 374.0f));
+					ImGui::TextUnformatted("Forzar FPS de salida");
+					ImGui::SameLine(0.0f, 8.0f);
+					ImGui::SetNextItemWidth(112.0f);
+					if (ImGui::Combo("##OSDMockupForceFPS", &fpsIndex, osdMockupFpsItems, IM_ARRAYSIZE(osdMockupFpsItems)))
+						SofiVideoSetSetting("dosbox_pure_force60fps", osdMockupFpsValues[fpsIndex]);
+					ImGui::SameLine(0.0f, 48.0f);
+					if (ImGui::Checkbox("Usar modo estricto", &strictMode))
+						SofiVideoSetSetting("dosbox_pure_strict_mode", strictMode ? "true" : "false");
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 462.0f));
 					if (SofiWin3xDrawBeveledButton("##MaquetaOSDAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
