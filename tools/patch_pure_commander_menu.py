@@ -27,14 +27,23 @@ replace_once(
     "Go to Command Line entry",
 )
 
-# Remove the separator and Exit DOSBox Pure entry, without changing surrounding menu logic.
+# Remove Exit DOSBox Pure only from the main menu. Keep Close Menu untouched.
 replace_once(
-    '\t\t\t#ifdef DBP_STANDALONE\n'
-    '\t\t\tlist.emplace_back(IT_NONE);\n'
-    '\t\t\tlist.emplace_back(IT_EXITDBPS, 0, "Salir de DOSBox Pure");\n'
-    '\t\t\t#endif',
-    '',
-    "Exit DOSBox Pure entry",
+    '			if (!DBP_FullscreenOSD) list.emplace_back(IT_CLOSEOSD, 0, "Cerrar menú");
+'
+    '			if (list.back().type == IT_NONE) list.pop_back();
+'
+    '			#ifdef DBP_STANDALONE
+'
+    '			list.emplace_back(IT_NONE);
+'
+    '			list.emplace_back(IT_EXITDBPS, 0, "Salir de DOSBox Pure");
+'
+    '			#endif',
+    '			if (!DBP_FullscreenOSD) list.emplace_back(IT_CLOSEOSD, 0, "Cerrar menú");
+'
+    '			if (list.back().type == IT_NONE) list.pop_back();',
+    "Exit DOSBox Pure entry in main menu",
 )
 
 target.write_text(data, encoding="utf-8")
