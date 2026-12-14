@@ -12490,7 +12490,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				static ImVec2 restorePos(0.0f, 0.0f);
 
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
-				const ImVec2 initialPanelSize(535.0f, 550.0f);
+				const ImVec2 initialPanelSize(500.0f, 550.0f);
 				if (!geometryInitialized)
 				{
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
@@ -12690,7 +12690,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::BeginDisabled(!mouseEnabled);
 					for (int i = 0; i < IM_ARRAYSIZE(mouseModeLabels); ++i)
 						compactRadioAt(mouseModeLabels[i], i, &mouseModeSelection,
-							175.0f + i * 75.0f, 283.0f, 72.0f);
+							155.0f + i * 72.0f, 285.0f, 72.0f);
 					ImGui::EndDisabled();
 
 					// Sensibilidad general: mismos colores, pista e indicador que Zona muerta del joystick.
@@ -12747,7 +12747,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					checkAt("##MaquetaInputMouseDisableX", "Desactivar X", &mouseDisableX, 220.0f, 437.0f, 130.0f);
 					checkAt("##MaquetaInputMouseDisableY", "Desactivar Y", &mouseDisableY, 350.0f, 437.0f, 130.0f);
 
-					ImGui::SetCursorPos(ImVec2(333.0f, 510.0f));
+					ImGui::SetCursorPos(ImVec2(298.0f, 510.0f));
 					if (SofiWin3xDrawBeveledButton("##MaquetaInputAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xMaquetaInputOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
