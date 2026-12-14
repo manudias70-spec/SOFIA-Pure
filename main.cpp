@@ -3243,6 +3243,8 @@ static const char* SofiTranslate(const char* text)
 		{"Corrección de relación de aspecto", "Aspect Ratio Correction"},
 		{"Tamaño del borde overscan", "Overscan Border Size"},
 		{"Modo de entrada del mouse", "Mouse Input Mode"}, {"Sensibilidad del mouse", "Mouse Sensitivity"},
+		{"Ratón", "Mouse"}, {"Automático", "Auto"}, {"Virtual", "Virtual"}, {"Directo", "Direct"}, {"Touchpad", "Touchpad"},
+		{"Desactivar X", "Disable X"}, {"Desactivar Y", "Disable Y"},
 		{"Sensibilidad horizontal del mouse", "Horizontal Mouse Sensitivity"},
 		{"Asignaciones automáticas del control", "Automatic Game Pad Mappings"},
 		{"Distribución del teclado", "Keyboard Layout"},
@@ -13099,12 +13101,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					mouseMode = GetSetting("dosbox_pure_mouse_input", "true");
 					mtxCoreOptions.Unlock();
 					bool mouseEnabled = mouseMode && strcmp(mouseMode, "false") != 0;
-					if (ImGui::Checkbox(SofiTranslate("Mouse"), &mouseEnabled))
+					if (ImGui::Checkbox(SofiTranslate("Ratón"), &mouseEnabled))
 						SofiVideoSetSetting("dosbox_pure_mouse_input", mouseEnabled ? "true" : "false");
 
 					ImGui::BeginDisabled(!mouseEnabled);
 					static const char* mouseModes[] = { "true", "virtual", "direct", "pad" };
-					static const char* mouseModeLabels[] = { "Auto", "Virtual", "Direct", "Touchpad" };
+					static const char* mouseModeLabels[] = { "Automático", "Virtual", "Directo", "Touchpad" };
 					int selectedMouseMode = 0;
 					for (int i = 0; i < IM_ARRAYSIZE(mouseModes); ++i)
 						if (mouseMode && !strcmp(mouseMode, mouseModes[i])) selectedMouseMode = i;
