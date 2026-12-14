@@ -12621,7 +12621,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"Hercules (Hercules Graphics Card)",
 						"PCjr"
 					};
-					static int emulatedGraphicsChip = 0;
+					static int emulatedGraphicsChip = -1;
 					ImGui::SetCursorPos(ImVec2(30.0f, 58.0f));
 					ImGui::TextUnformatted("Chip gráfico emulado (requiere reinicio)");
 					ImGui::SetCursorPos(ImVec2(30.0f, 76.0f));
@@ -12643,9 +12643,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"Tseng Labs ET4000",
 						"Paradise PVGA1A"
 					};
-					static int svgaModeSelection = 0;
+					static int svgaModeSelection = -1;
 					static const char* svgaMemoryLabels[] = { "512KB", "1MB", "2MB", "3MB", "4MB", "8MB" };
-					static bool svgaMemorySelection[] = { false, false, true, false, false, false };
+					static bool svgaMemorySelection[] = { false, false, false, false, false, false };
 
 					ImGui::SetCursorPos(ImVec2(40.0f, 126.0f));
 					ImGui::TextUnformatted("Modo");
@@ -12678,14 +12678,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"Late model, composite mode on",
 						"Late model, composite mode off"
 					};
-					static int cgaModeSelection = 0;
+					static int cgaModeSelection = -1;
 					ImGui::SetCursorPos(ImVec2(377.0f, 124.0f));
 					ImGui::SetNextItemWidth(305.0f);
 					ImGui::Combo("##VideoCgaMode", &cgaModeSelection, cgaModeLabels, IM_ARRAYSIZE(cgaModeLabels));
 
 					// Hércules: selección exclusiva mediante botones de opción verticales.
 					static const char* herculesModeLabels[] = { "Black & white", "Black & amber", "Black & green" };
-					static int herculesModeSelection = 0;
+					static int herculesModeSelection = -1;
 					for (int i = 0; i < IM_ARRAYSIZE(herculesModeLabels); ++i)
 					{
 						ImGui::SetCursorPos(ImVec2(560.0f, 204.0f + i * 22.0f));
@@ -12694,19 +12694,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
  
 					// Voodoo 3D: prototipo visual local con los formatos acordados.
-					static bool voodooEmulationEnabled = true;
+					static bool voodooEmulationEnabled = false;
 					static const char* voodooMemoryLabels[] = { "8 MB", "12 MB", "4 MB" };
-					static int voodooMemorySelection = 0;
+					static int voodooMemorySelection = -1;
 					static const char* voodooSoftwarePerfLabels[] = {
 						"Software Multi Threaded",
 						"Software Multi Threaded, low quality",
 						"Software Single Threaded, low quality",
 						"Software Single Threaded"
 					};
-					static int voodooRenderMode = 0;
-					static int voodooSoftwarePerfSelection = 0;
-					static int voodooScaleSelection = 1;
-					static int voodooGammaSelection = -2;
+					static int voodooRenderMode = -1;
+					static int voodooSoftwarePerfSelection = -1;
+					static int voodooScaleSelection = 0;
+					static int voodooGammaSelection = 0;
 					static bool voodooGammaDisabled = false;
 
 					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f));
@@ -12765,19 +12765,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Imagen: composición completa de las opciones de presentación.
 					static const char* imageScalingItems[] = { "Sharp Scaling (default)", "Simple Scaling (nearest neighbor)", "Bilinear Scaling", "Integer Scaling", "xBRZ 4x" };
-					static int imageScalingSelection = 0;
+					static int imageScalingSelection = -1;
 					static const char* imageCrtItems[] = { "Only Scanlines", "TV style phosphors", "Aperture-grille phosphors", "Stretched VGA style phosphors", "VGA style phosphors" };
-					static int imageCrtSelection = 0;
+					static int imageCrtSelection = -1;
 					// Cada slider representa únicamente los niveles discretos disponibles.
-					static int imageScanlineValue = 2; // 7 posiciones
-					static int imageBlurValue = 2;     // 6 posiciones
-					static int imageMaskValue = 2;     // 5 posiciones
-					static int imageCurveValue = 2;    // 5 posiciones
-					static int imageCornerValue = 2;   // 5 posiciones
+					static int imageScanlineValue = 0; // 7 posiciones
+					static int imageBlurValue = 0;     // 6 posiciones
+					static int imageMaskValue = 0;     // 5 posiciones
+					static int imageCurveValue = 0;    // 5 posiciones
+					static int imageCornerValue = 0;   // 5 posiciones
 					static const char* imageAspectItems[] = { "Off", "On (single-scan)", "On (double-scan when applicable)", "Padded to 4:3 (single-scan)", "Padded to 4:3 (double-scan when applicable)", "Stretch the display to fill the window" };
 					static int imageAspectSelection = 0;
 					static const char* imageOverscanItems[] = { "Off", "Small", "Medium", "Large" };
-					static int imageOverscanSelection = 0;
+					static int imageOverscanSelection = -1;
 
 					const float imageColX[] = { 30.0f, 258.0f, 486.0f };
 					auto drawImageCombo = [&](int column, float y, const char* label, int* selected, const char* const items[], int count)
@@ -12845,7 +12845,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						imageScalingSelection = 4;
 
 					static bool imageAspectEnabled = false;
-					static int imageAspectMode = 0; // 0=On, 1=4:3, 2=Stretch
+					static int imageAspectMode = -1; // 0=On, 1=4:3, 2=Stretch
 					static bool imageDoubleScan = false;
 					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f));
 					drawCheckbox("Activar", &imageAspectEnabled);
