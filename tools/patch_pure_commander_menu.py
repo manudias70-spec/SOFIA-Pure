@@ -15,7 +15,7 @@ def replace_once(old, new, label):
 
 # Keep the original IT_FILEBROWSE behavior. Change only the visible label.
 replace_once(
-    'AddFSRow(IT_FILEBROWSE,    0, "[ Cargar contenido ]", (!boot_rows++));',
+    'AddFSRow(IT_FILEBROWSE,    0, "[ Cargar contenido ]",     (!boot_rows++));',
     'AddFSRow(IT_FILEBROWSE,    0, "[ Ir a Commander ]",   (!boot_rows++));',
     "Commander menu label",
 )
