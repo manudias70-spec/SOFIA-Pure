@@ -12329,7 +12329,29 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// HOTKEYS: control visual independiente para definir el diseño.
 					frame("HOTKEYS",18.0f,48.0f,400.0f,270.0f);
-					// Shortcut descriptions copied from the real OSD panel.
+					// Selector de modificador arriba, con margen respecto del marco.
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 76.0f));
+					ImGui::TextUnformatted("Modificador de atajo");
+					static int osdMockupHotkeyModifier = 0;
+					static const char* osdMockupHotkeyItems[] = {
+						"CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT",
+						"ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None"
+					};
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 98.0f));
+					ImGui::SetNextItemWidth(210.0f);
+					if (ImGui::BeginCombo("##OSDMockupHotkeyModifier", osdMockupHotkeyItems[osdMockupHotkeyModifier]))
+					{
+						for (int i = 0; i < IM_ARRAYSIZE(osdMockupHotkeyItems); ++i)
+						{
+							const bool selected = (osdMockupHotkeyModifier == i);
+							if (ImGui::Selectable(osdMockupHotkeyItems[i], selected))
+								osdMockupHotkeyModifier = i;
+							if (selected) ImGui::SetItemDefaultFocus();
+						}
+						ImGui::EndCombo();
+					}
+
+					// Descripciones debajo del selector, en una sola columna.
 					const char* osdHotkeyLines[] = {
 						"F1: Pausa",
 						"F2: Cámara lenta",
@@ -12338,35 +12360,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"F7: Pantalla completa",
 						"F9: Carga rápida",
 						"MIDI NEXT: Scroll Lock  |  Modificador de atajo + F12",
-						"Controller Mapper: Modificador de atajo + F11",
-						"F11 y F12 sin modificador se envían al programa DOS."
+						"Controller Mapper: Modificador de atajo + F11"
 					};
 					for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyLines); ++i)
 					{
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 76.0f + i * 21.0f));
-						if (i == 8) ImGui::TextDisabled("%s", osdHotkeyLines[i]);
-						else ImGui::TextUnformatted(osdHotkeyLines[i]);
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 132.0f + i * 18.0f));
+						ImGui::TextUnformatted(osdHotkeyLines[i]);
 					}
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 264.0f));
-					ImGui::TextUnformatted("Modificador de atajo");
-					static int osdMockupHotkeyModifier = 0;
-					static const char* osdMockupHotkeyItems[] = {
-						"CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT",
-						"ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None"
-					};
-				ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 285.0f));
-				ImGui::SetNextItemWidth(210.0f);
-				if (ImGui::BeginCombo("##OSDMockupHotkeyModifier", osdMockupHotkeyItems[osdMockupHotkeyModifier]))
-				{
-					for (int i = 0; i < IM_ARRAYSIZE(osdMockupHotkeyItems); ++i)
-					{
-						const bool selected = (osdMockupHotkeyModifier == i);
-						if (ImGui::Selectable(osdMockupHotkeyItems[i], selected))
-							osdMockupHotkeyModifier = i;
-						if (selected) ImGui::SetItemDefaultFocus();
-					}
-					ImGui::EndCombo();
-				}
+					const char* osdHotkeyDosNote = "(F11 y F12 sin modificador se envían al programa DOS.)";
+					const ImVec2 osdHotkeyDosNoteSize = ImGui::CalcTextSize(osdHotkeyDosNote);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f + (400.0f - osdHotkeyDosNoteSize.x) * 0.5f, wp.y + 291.0f));
+					ImGui::TextDisabled("%s", osdHotkeyDosNote);
 				frame("SPEED HACK",434.0f,48.0f,271.0f,270.0f);
 
 				// SPEED HACK: botones y selectores numéricos con flechas, sin desplegables.
