@@ -1,0 +1,41 @@
+from pathlib import Path
+
+target = Path("dosbox-pure/dosbox_pure_osd.h")
+if not target.is_file():
+    raise SystemExit(f"Expected upstream OSD source not found: {target}")
+
+data = target.read_text(encoding="utf-8")
+
+def replace_once(old, new, label):
+    global data
+    count = data.count(old)
+    if count != 1:
+        raise SystemExit(f"{label}: expected one patch point, found {count}")
+    data = data.replace(old, new, 1)
+
+# Keep the original IT_FILEBROWSE behavior. Change only the visible label.
+replace_once(
+    'AddFSRow(IT_FILEBROWSE,    0, "[ Load Content ]",     (!boot_rows++));',
+    'AddFSRow(IT_FILEBROWSE,    0, "[ Ir a Commander ]",   (!boot_rows++));',
+    "Commander menu label",
+)
+
+# Remove the command-line entry only. Keep the original Close Menu entry untouched.
+replace_once(
+    '\t\t\tif (!dbp_strict_mode) list.emplace_back(IT_COMMANDLINE, 0, "Go to Command Line");\n',
+    '',
+    "Go to Command Line entry",
+)
+
+# Remove the separator and Exit DOSBox Pure entry, without changing surrounding menu logic.
+replace_once(
+    '\t\t\t#ifdef DBP_STANDALONE\n'
+    '\t\t\tlist.emplace_back(IT_NONE);\n'
+    '\t\t\tlist.emplace_back(IT_EXITDBPS, 0, "Exit DOSBox Pure");\n'
+    '\t\t\t#endif',
+    '',
+    "Exit DOSBox Pure entry",
+)
+
+target.write_text(data, encoding="utf-8")
+print("Commander menu patch applied: Load Content renamed; command line and exit entries removed.")
