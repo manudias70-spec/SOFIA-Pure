@@ -15,14 +15,14 @@ def replace_once(old, new, label):
 
 # Keep the original IT_FILEBROWSE behavior. Change only the visible label.
 replace_once(
-    'AddFSRow(IT_FILEBROWSE,    0, "[ Load Content ]",     (!boot_rows++));',
+    'AddFSRow(IT_FILEBROWSE,    0, "[ Cargar contenido ]", (!boot_rows++));',
     'AddFSRow(IT_FILEBROWSE,    0, "[ Ir a Commander ]",   (!boot_rows++));',
     "Commander menu label",
 )
 
 # Remove the command-line entry only. Keep the original Close Menu entry untouched.
 replace_once(
-    '\t\t\tif (!dbp_strict_mode) list.emplace_back(IT_COMMANDLINE, 0, "Go to Command Line");\n',
+    '\t\t\tif (!dbp_strict_mode) list.emplace_back(IT_COMMANDLINE, 0, "Ir a la línea de comandos");\n',
     '',
     "Go to Command Line entry",
 )
@@ -31,7 +31,7 @@ replace_once(
 replace_once(
     '\t\t\t#ifdef DBP_STANDALONE\n'
     '\t\t\tlist.emplace_back(IT_NONE);\n'
-    '\t\t\tlist.emplace_back(IT_EXITDBPS, 0, "Exit DOSBox Pure");\n'
+    '\t\t\tlist.emplace_back(IT_EXITDBPS, 0, "Salir de DOSBox Pure");\n'
     '\t\t\t#endif',
     '',
     "Exit DOSBox Pure entry",
