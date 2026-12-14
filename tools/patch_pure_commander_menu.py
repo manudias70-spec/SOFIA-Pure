@@ -29,20 +29,14 @@ replace_once(
 
 # Remove Exit DOSBox Pure only from the main menu. Keep Close Menu untouched.
 replace_once(
-    '			if (!DBP_FullscreenOSD) list.emplace_back(IT_CLOSEOSD, 0, "Cerrar menú");
-'
-    '			if (list.back().type == IT_NONE) list.pop_back();
-'
-    '			#ifdef DBP_STANDALONE
-'
-    '			list.emplace_back(IT_NONE);
-'
-    '			list.emplace_back(IT_EXITDBPS, 0, "Salir de DOSBox Pure");
-'
-    '			#endif',
-    '			if (!DBP_FullscreenOSD) list.emplace_back(IT_CLOSEOSD, 0, "Cerrar menú");
-'
-    '			if (list.back().type == IT_NONE) list.pop_back();',
+    '\t\t\tif (!DBP_FullscreenOSD) list.emplace_back(IT_CLOSEOSD, 0, "Cerrar menú");\n'
+    '\t\t\tif (list.back().type == IT_NONE) list.pop_back();\n'
+    '\t\t\t#ifdef DBP_STANDALONE\n'
+    '\t\t\tlist.emplace_back(IT_NONE);\n'
+    '\t\t\tlist.emplace_back(IT_EXITDBPS, 0, "Salir de DOSBox Pure");\n'
+    '\t\t\t#endif',
+    '\t\t\tif (!DBP_FullscreenOSD) list.emplace_back(IT_CLOSEOSD, 0, "Cerrar menú");\n'
+    '\t\t\tif (list.back().type == IT_NONE) list.pop_back();',
     "Exit DOSBox Pure entry in main menu",
 )
 
