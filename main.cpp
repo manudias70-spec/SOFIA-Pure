@@ -12632,7 +12632,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorPos(ImVec2(34.0f, 124.0f));
 					ImGui::TextUnformatted("Distribución del teclado");
 					ImGui::SetCursorPos(ImVec2(265.0f, 121.0f));
-					ImGui::SetNextItemWidth(220.0f);
+					ImGui::SetNextItemWidth(145.0f);
 					ImGui::Combo("##GeneralKeyboardLayout", &generalKeyboardLayoutSelection,
 						generalKeyboardLayoutItems, IM_ARRAYSIZE(generalKeyboardLayoutItems));
 
@@ -12640,7 +12640,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorPos(ImVec2(34.0f, 170.0f));
 					ImGui::TextUnformatted("Zona muerta analógica del joystick");
 					ImGui::SetCursorPos(ImVec2(265.0f, 167.0f));
-					const float generalDeadzoneSliderWidth = 220.0f;
+					const float generalDeadzoneSliderWidth = 145.0f;
 					ImGui::SetNextItemWidth(generalDeadzoneSliderWidth);
 					const ImVec2 generalDeadzoneSliderPos = ImGui::GetCursorScreenPos();
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
@@ -12695,7 +12695,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorPos(ImVec2(34.0f, 380.0f));
 					ImGui::TextUnformatted("Sensibilidad del mouse");
 					ImGui::SetCursorPos(ImVec2(250.0f, 377.0f));
-					const float mouseSensitivitySliderWidth = 200.0f;
+					const float mouseSensitivitySliderWidth = 140.0f;
 					ImGui::SetNextItemWidth(mouseSensitivitySliderWidth);
 					const ImVec2 mouseSensitivitySliderPos = ImGui::GetCursorScreenPos();
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
@@ -12720,7 +12720,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::GetColorU32(ImGuiCol_SliderGrab));
 					ImGui::PopStyleColor(2);
 					ImGui::PopStyleVar();
-					ImGui::SetCursorPos(ImVec2(465.0f, 380.0f));
+					ImGui::SetCursorPos(ImVec2(405.0f, 380.0f));
 					ImGui::Text("%d%%", mouseSensitivityValues[mouseSensitivitySelection]);
 
 					// Sensibilidad horizontal: selector numérico; X o Y desactivados bloquean el selector.
