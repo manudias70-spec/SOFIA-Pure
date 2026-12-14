@@ -12371,7 +12371,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 osdHotkeyDosNoteSize = ImGui::CalcTextSize(osdHotkeyDosNote);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f + (400.0f - osdHotkeyDosNoteSize.x) * 0.5f, wp.y + 291.0f));
 					ImGui::TextDisabled("%s", osdHotkeyDosNote);
-				frame("SPEED HACK",434.0f,48.0f,271.0f,270.0f);
+				frame("SPEED HACK",434.0f,48.0f,271.0f,220.0f);
 
 				// SPEED HACK: botones y selectores numéricos con flechas, sin desplegables.
 				ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 78.0f));
@@ -12399,7 +12399,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::InputInt("##OSDMockupSlowRate", &osdMockupSlowRate, 5, 10);
 				ImGui::SameLine(0.0f, 5.0f);
 				ImGui::TextUnformatted("%");
-				frame("STATISTICS",18.0f,334.0f,687.0f,276.0f);
+				frame("STATISTICS",18.0f,334.0f,687.0f,100.0f);
 
 				// STATISTICS: las dos opciones restantes, centradas en una sola línea.
 				static const char* osdMockupFpsItems[] = {
@@ -12411,7 +12411,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const float osdFpsLabelWidth = ImGui::CalcTextSize("Forzar FPS de salida").x;
 				const float osdStrictLabelWidth = ImGui::CalcTextSize("Usar modo estricto").x;
 				const float osdStrictControlWidth = ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + osdStrictLabelWidth;
-				const float osdStatsRowWidth = osdFpsLabelWidth + 8.0f + 112.0f + 24.0f + osdStrictControlWidth;
+				const float osdStatsRowWidth = osdFpsLabelWidth + 8.0f + 112.0f + 48.0f + osdStrictControlWidth;
 				const float osdStatsGroupX = 18.0f;
 				const float osdStatsGroupWidth = 687.0f;
 				ImGui::SetCursorScreenPos(ImVec2(wp.x + osdStatsGroupX + (osdStatsGroupWidth - osdStatsRowWidth) * 0.5f, wp.y + 374.0f));
@@ -12419,7 +12419,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::SameLine(0.0f, 8.0f);
 				ImGui::SetNextItemWidth(112.0f);
 				ImGui::Combo("##OSDMockupForceFPS", &osdMockupFps, osdMockupFpsItems, IM_ARRAYSIZE(osdMockupFpsItems));
-				ImGui::SameLine(0.0f, 24.0f);
+				ImGui::SameLine(0.0f, 48.0f);
 				ImGui::Checkbox("Usar modo estricto", &osdMockupStrictMode);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
