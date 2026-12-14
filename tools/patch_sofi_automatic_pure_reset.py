@@ -52,8 +52,7 @@ replace_once(
 replace_once(
     "dosbox-pure/dosbox_pure_libretro.cpp",
     "static bool dbp_game_running, dbp_pause_events, dbp_paused_midframe, dbp_frame_pending, dbp_biosreboot, dbp_biospoweroff, dbp_system_cached, dbp_system_scannable, dbp_refresh_memmaps;\n",
-    "static bool dbp_game_running, dbp_pause_events, dbp_paused_midframe, dbp_frame_pending, dbp_biosreboot, dbp_biospoweroff, dbp_system_cached, dbp_system_scannable, dbp_refresh_memmaps;\nstatic std::atomic<bool> dbps_post_game_reset_armed(false);
-static std::atomic<bool> dbps_post_game_reset_requested(false);\n",
+    "static bool dbp_game_running, dbp_pause_events, dbp_paused_midframe, dbp_frame_pending, dbp_biosreboot, dbp_biospoweroff, dbp_system_cached, dbp_system_scannable, dbp_refresh_memmaps;\nstatic std::atomic<bool> dbps_post_game_reset_armed(false);\nstatic std::atomic<bool> dbps_post_game_reset_requested(false);\n",
 )
 replace_once(
     "dosbox-pure/dosbox_pure_libretro.cpp",
