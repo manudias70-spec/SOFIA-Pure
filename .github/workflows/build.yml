@@ -66,6 +66,8 @@ jobs:
         if (-not (Test-Path "main/retro_90s.jpg")) { throw "Retro 90s background JPEG is missing" }
         python main/tools/embed_splash.py
         python main/tools/patch_osd_sidebar.py
+        python main/tools/patch_pure_commander_menu.py
+        if ($LASTEXITCODE -ne 0) { throw "Failed to patch DOSBox Pure Commander menu entries" }
         python main/tools/patch_osd_cursor.py
         python main/tools/patch_dosbox_pure_controller_mapper.py
         python main/tools/patch_osd_disable_keyboard_tab_navigation.py
@@ -412,6 +414,8 @@ jobs:
         if (-not (Test-Path $skinJpg)) { throw "Neon Blue JPEG conversion failed" }
         python main/tools/embed_splash.py
         python main/tools/patch_osd_sidebar.py
+        python main/tools/patch_pure_commander_menu.py
+        if ($LASTEXITCODE -ne 0) { throw "Failed to patch DOSBox Pure Commander menu entries" }
         python main/tools/patch_osd_cursor.py
         python main/tools/patch_dosbox_pure_controller_mapper.py
         python main/tools/patch_osd_disable_keyboard_tab_navigation.py
