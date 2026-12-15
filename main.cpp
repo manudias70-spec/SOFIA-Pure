@@ -253,17 +253,17 @@ static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpe
 
 	struct Entry { const char* id; const char* title; bool open; };
 	Entry entries[] = {
-		{ "##Win3xCorePanel", SofiIsEnglish() ? "CONTROL PANEL" : "PANEL DE CONTROL", coreOpen },
+		{ "##Win3xCorePanel", SofiSkinSelection == 4 ? "CONTROL PANEL" : "PANEL DE CONTROL", coreOpen },
 		{ "##Win3xAudioPanel", "AUDIO", audioOpen },
 		{ "##Win3xVideoPanel", "VIDEO", videoOpen },
-		{ "##Win3xInputPanel", SofiIsEnglish() ? "INPUT" : "ENTRADA", inputOpen },
+		{ "##Win3xInputPanel", SofiSkinSelection == 4 ? "INPUT" : "ENTRADA", inputOpen },
 		{ "##Win3xOSDPanel", "OSD", osdOpen },
 		{ "SOFI Commander", "MS-DOS COMMANDER", commanderOpen },
-		{ "##Win3xFontsPanel", SofiIsEnglish() ? "FONTS" : "FUENTES", fontsOpen },
-		{ "##Win3xThemePanel", SofiIsEnglish() ? "THEME" : "TEMA", themeOpen },
-		{ "##Win3xIconsPanel", SofiIsEnglish() ? "ICONS" : "ICONOS", iconsOpen },
-		{ "##Win3xSoundSelector", SofiIsEnglish() ? "SYSTEM SOUNDS" : "SONIDOS DEL SISTEMA", soundSelectorOpen },
-		{ "##Win3xBackgroundsPanel", SofiIsEnglish() ? "BACKGROUNDS" : "FONDOS", backgroundsOpen }
+		{ "##Win3xFontsPanel", SofiSkinSelection == 4 ? "FONTS" : "FUENTES", fontsOpen },
+		{ "##Win3xThemePanel", SofiSkinSelection == 4 ? "THEME" : "TEMA", themeOpen },
+		{ "##Win3xIconsPanel", SofiSkinSelection == 4 ? "ICONS" : "ICONOS", iconsOpen },
+		{ "##Win3xSoundSelector", SofiSkinSelection == 4 ? "SYSTEM SOUNDS" : "SONIDOS DEL SISTEMA", soundSelectorOpen },
+		{ "##Win3xBackgroundsPanel", SofiSkinSelection == 4 ? "BACKGROUNDS" : "FONDOS", backgroundsOpen }
 	};
 	const float duration = 0.24f;
 	const float dt = ImGui::GetIO().DeltaTime;
@@ -1098,10 +1098,10 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 	if (ImGui::BeginPopup("##Win3xWindowSystemMenu"))
 	{
-		if (ImGui::MenuItem(SofiIsEnglish() ? "Minimize" : "Minimizar")) { minimizeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
-		if (ImGui::MenuItem(maximized ? (SofiIsEnglish() ? "Restore" : "Restaurar") : (SofiIsEnglish() ? "Maximize" : "Maximizar"))) { maximizeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
+		if (ImGui::MenuItem(SofiSkinSelection == 4 ? "Minimize" : "Minimizar")) { minimizeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
+		if (ImGui::MenuItem(maximized ? (SofiSkinSelection == 4 ? "Restore" : "Restaurar") : (SofiSkinSelection == 4 ? "Maximize" : "Maximizar"))) { maximizeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
 		ImGui::Separator();
-		if (ImGui::MenuItem(SofiIsEnglish() ? "Close" : "Cerrar")) { closeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
+		if (ImGui::MenuItem(SofiSkinSelection == 4 ? "Close" : "Cerrar")) { closeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
 		ImGui::EndPopup();
 	}
 	ImGui::PopStyleColor(7);
@@ -1222,9 +1222,9 @@ static bool SofiWin3xDrawMainWindowButtons()
 		return clicked;
 	};
 
-	const bool accept = drawButton(SofiIsEnglish() ? "OK" : "ACEPTAR");
+	const bool accept = drawButton(SofiSkinSelection == 4 ? "OK" : "ACEPTAR");
 	ImGui::SameLine(0.0f, 8.0f);
-	const bool cancel = drawButton(SofiIsEnglish() ? "CANCEL" : "CANCELAR");
+	const bool cancel = drawButton(SofiSkinSelection == 4 ? "CANCEL" : "CANCELAR");
 	ImGui::PopID();
 	return accept || cancel;
 }
@@ -2234,7 +2234,7 @@ static bool SofiBrowseWin3xSoundFile(std::string& selectedPath, bool& cancelled)
 {
 	cancelled = false;
 	wchar_t selected[32768] = {};
-	static const wchar_t* filter = (SofiIsEnglish() ? L"WAV files (*.wav)\0*.wav\0All files (*.*)\0*.*\0\0" : L"Archivos WAV (*.wav)\0*.wav\0Todos los archivos (*.*)\0*.*\0\0");
+	static const wchar_t* filter = (SofiSkinSelection == 4 ? L"WAV files (*.wav)\0*.wav\0All files (*.*)\0*.*\0\0" : L"Archivos WAV (*.wav)\0*.wav\0Todos los archivos (*.*)\0*.*\0\0");
 	HWND owner = GetActiveWindow();
 	if (!owner) owner = GetForegroundWindow();
 	OPENFILENAMEW dialog = {};
@@ -2243,7 +2243,7 @@ static bool SofiBrowseWin3xSoundFile(std::string& selectedPath, bool& cancelled)
 	dialog.lpstrFilter = filter;
 	dialog.lpstrFile = selected;
 	dialog.nMaxFile = (DWORD)(sizeof(selected) / sizeof(selected[0]));
-	dialog.lpstrTitle = SofiIsEnglish() ? L"Select system sound" : L"Seleccionar sonido del sistema";
+	dialog.lpstrTitle = SofiSkinSelection == 4 ? L"Select system sound" : L"Seleccionar sonido del sistema";
 	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
 	HMODULE commonDialogs = LoadLibraryW(L"comdlg32.dll");
 	if (!commonDialogs) return false;
