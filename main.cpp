@@ -12671,7 +12671,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorPos(ImVec2(34.0f, 124.0f));
 					ImGui::TextUnformatted("Distribución del teclado");
 					ImGui::SetCursorPos(ImVec2(230.0f, 121.0f));
-					ImGui::SetNextItemWidth(200.0f);
+					ImGui::SetNextItemWidth(230.0f);
 					const char* keyboardPreview = keyboardDef && keyboardDef->values ? SofiTranslate(optionLabel("dosbox_pure_keyboard_layout", generalKeyboardLayoutSelection)) : "Unavailable";
 					if (ImGui::BeginCombo("##GeneralKeyboardLayout", keyboardPreview)) { if (keyboardDef && keyboardDef->values) for (int i = 0; keyboardDef->values[i].value; ++i) { bool selected = i == generalKeyboardLayoutSelection; if (SofiWin3xSoundSelectable(SofiTranslate(optionLabel("dosbox_pure_keyboard_layout", i)), selected)) SofiVideoSetSetting("dosbox_pure_keyboard_layout", optionValue("dosbox_pure_keyboard_layout", i)); if (selected) ImGui::SetItemDefaultFocus(); } ImGui::EndCombo(); }
 
