@@ -11785,7 +11785,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						setVideoSetting("dosbox_pure_aspect_correction", value);
 					};
 					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f));
-					if (drawCheckbox("Activar", &imageAspectEnabled)) applyAspectSetting();
+					if (drawCheckbox(SofiText("Activar", "Enable"), &imageAspectEnabled)) applyAspectSetting();
 					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f));
 					ImGui::BeginDisabled(!imageAspectEnabled);
 					if (drawRadioButton(SofiText("Activado", "On"), imageAspectMode == 0)) { imageAspectMode = 0; applyAspectSetting(); }
@@ -12663,10 +12663,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Las dos casillas representan los tres estados de dosbox_pure_auto_mapping.
 					// Aviso solo se puede elegir cuando la asignación automática está activa.
-					if (checkAt("##GeneralAutoMappingEnabled", "Asignación automática del control", &generalAutoMappingEnabled, 34.0f, 78.0f, 285.0f) && autoMappingValueCount >= 3)
+					if (checkAt("##GeneralAutoMappingEnabled", SofiText("Asignación automática del control", "Automatic gamepad mapping"), &generalAutoMappingEnabled, 34.0f, 78.0f, 285.0f) && autoMappingValueCount >= 3)
 						SofiVideoSetSetting("dosbox_pure_auto_mapping", generalAutoMappingEnabled ? autoMappingEnabledValue : autoMappingDisabledValue);
 					ImGui::BeginDisabled(!generalAutoMappingEnabled || autoMappingValueCount < 3);
-					if (checkAt("##GeneralAutoMappingNotice", "Aviso", &generalAutoMappingNotice, 280.0f, 78.0f, 90.0f))
+					if (checkAt("##GeneralAutoMappingNotice", SofiText("Aviso", "Notification"), &generalAutoMappingNotice, 280.0f, 78.0f, 90.0f))
 						SofiVideoSetSetting("dosbox_pure_auto_mapping", generalAutoMappingNotice ? autoMappingNoticeValue : autoMappingEnabledValue);
 					ImGui::EndDisabled();
 
@@ -12710,7 +12710,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Text("%d%%", generalDeadzoneValue);
 
 					ImGui::SetCursorPos(ImVec2(34.0f, 216.0f));
-					if (checkAt("##GeneralJoystickTimed", "Intervalos temporizados del joystick", &generalJoystickTimedEnabled, 125.0f, 216.0f, 330.0f)) SofiVideoSetSetting("dosbox_pure_joystick_timed", generalJoystickTimedEnabled ? "true" : "false");
+					if (checkAt("##GeneralJoystickTimed", SofiText("Intervalos temporizados del joystick", "Joystick timed intervals"), &generalJoystickTimedEnabled, 125.0f, 216.0f, 330.0f)) SofiVideoSetSetting("dosbox_pure_joystick_timed", generalJoystickTimedEnabled ? "true" : "false");
 					frame("Mouse",18.0f,255.0f,460.0f,220.0f);
 
 					// Mouse: controles visuales originales, ahora vinculados a las opciones reales.
@@ -12729,7 +12729,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					bool mouseDisableX = horizontalActive == "0", mouseDisableY = horizontalActive == "only";
 
 					// Entrada del mouse: habilitada por defecto; Auto es el modo inicial.
-					if (checkAt("##MaquetaInputMouseEnabled", "Habilitado", &mouseEnabled, 34.0f, 285.0f, 180.0f)) SofiVideoSetSetting("dosbox_pure_mouse_input", mouseEnabled ? "true" : "false");
+					if (checkAt("##MaquetaInputMouseEnabled", SofiText("Habilitado", "Enabled"), &mouseEnabled, 34.0f, 285.0f, 180.0f)) SofiVideoSetSetting("dosbox_pure_mouse_input", mouseEnabled ? "true" : "false");
 					static const char* mouseModeLabels[] = { "Auto", "Virtual", SofiText("Directo", "Direct"), "Touchpad" };
 					ImGui::BeginDisabled(!mouseEnabled);
 					static const char* mouseModeValues[] = { "true", "virtual", "direct", "pad" };
@@ -12785,8 +12785,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						mouseHorizontalSensitivitySelection < IM_ARRAYSIZE(mouseSensitivityValues) - 1)
 						{ ++mouseHorizontalSensitivitySelection; SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", optionValue("dosbox_pure_mouse_speed_factor_x", closestPercentIndex("dosbox_pure_mouse_speed_factor_x", mouseSensitivityValues[mouseHorizontalSensitivitySelection]))); }
 					ImGui::EndDisabled();
-					if (checkAt("##MaquetaInputMouseDisableX", "Desactivar X", &mouseDisableX, 220.0f, 437.0f, 130.0f)) { mouseDisableY = false; SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", mouseDisableX ? "0" : "1.0"); }
-					if (checkAt("##MaquetaInputMouseDisableY", "Desactivar Y", &mouseDisableY, 350.0f, 437.0f, 130.0f)) { mouseDisableX = false; SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", mouseDisableY ? "only" : "1.0"); }
+					if (checkAt("##MaquetaInputMouseDisableX", SofiText("Desactivar X", "Disable X"), &mouseDisableX, 220.0f, 437.0f, 130.0f)) { mouseDisableY = false; SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", mouseDisableX ? "0" : "1.0"); }
+					if (checkAt("##MaquetaInputMouseDisableY", SofiText("Desactivar Y", "Disable Y"), &mouseDisableY, 350.0f, 437.0f, 130.0f)) { mouseDisableX = false; SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", mouseDisableY ? "only" : "1.0"); }
 
 					ImGui::EndDisabled();
 					ImGui::SetCursorPos(ImVec2(298.0f, 510.0f));
