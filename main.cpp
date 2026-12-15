@@ -14309,11 +14309,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						SofiWin3xFontRoleSettings& settings = SofiWin3xTypography.roles[role];
 						ImGui::PushID(role);
+						const float rowY = wp.y + 154.0f + (float)role * 30.0f;
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, rowY));
 						ImGui::TextUnformatted(roleNames[role]);
-						ImGui::SameLine(140.0f);
 						char sizeLabel[16];
 						snprintf(sizeLabel, sizeof(sizeLabel), "%.0f px", settings.size);
-						ImGui::SetNextItemWidth(88.0f);
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 126.0f, rowY - 2.0f));
+						ImGui::SetNextItemWidth(76.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
 						if (ImGui::BeginCombo("##FontRoleSize", sizeLabel))
 						{
 							SofiWin3xComboOpened();
@@ -14327,17 +14331,26 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							}
 							ImGui::EndCombo();
 						}
+						ImGui::PopStyleColor();
+						ImGui::PopStyleVar();
 						bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
-						ImGui::SameLine(0.0f, 10.0f);
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 222.0f, rowY));
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
 						if (ImGui::Checkbox(SofiText("Negrita", "Bold"), &bold))
 						{
 							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
 							SofiPlaySystemSound("ENTER");
 						}
-						ImGui::SameLine(0.0f, 8.0f);
+						ImGui::PopStyleColor();
+						ImGui::PopStyleVar();
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 318.0f, rowY));
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
 						if (ImGui::Checkbox(SofiText("Mayúsculas", "Uppercase"), &settings.uppercase)) SofiPlaySystemSound("ENTER");
+						ImGui::PopStyleColor();
+						ImGui::PopStyleVar();
 						ImGui::PopID();
-						ImGui::Spacing();
 					}
 
 					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
