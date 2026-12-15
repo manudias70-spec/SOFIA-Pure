@@ -253,7 +253,7 @@ static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpe
 
 	struct Entry { const char* id; const char* title; bool open; };
 	Entry entries[] = {
-		{ "##Win3xCorePanel", SofiSkinSelection == 4 ? "CONTROL PANEL" : "PANEL DE CONTROL", coreOpen },
+		{ "##Win3xCorePanelOld", SofiSkinSelection == 4 ? "CONTROL PANEL" : "PANEL DE CONTROL", coreOpen },
 		{ "##Win3xAudioPanel", "AUDIO", audioOpen },
 		{ "##Win3xVideoPanel", "VIDEO", videoOpen },
 		{ "##Win3xInputPanel", SofiSkinSelection == 4 ? "INPUT" : "ENTRADA", inputOpen },
@@ -397,9 +397,9 @@ static bool SofiLauncherCyclesMaxPreviousOverrideCaptured = false;
 static bool SofiLauncherCyclesMaxHadPreviousOverride = false;
 static std::string SofiLauncherCyclesMaxPreviousOverride;
 static bool SofiWin3xTestPanelOpen = false;
-static bool SofiWin3xTestPanel2Open = false;
+static bool SofiWin3xTestPanel2OldOpen = false;
 static bool SofiWin3xTestPanelVOpen = false;
-static bool SofiWin3xMaquetaOpen = false;
+static bool SofiWin3xMaquetaOldOpen = false;
 static bool SofiWin3xMaquetaOSDOpen = false;
 static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
 static bool SofiWin3xFontsPanelOpen = false;
@@ -638,7 +638,7 @@ static void SofiToggleMainPanel(bool& panelOpen)
 
 	SofiVideoPanelOpen = false;
 	SofiWin3xTestPanelOpen = false;
-	SofiWin3xTestPanel2Open = false;
+	SofiWin3xTestPanel2OldOpen = false;
 	SofiWin3xTestPanelVOpen = false;
 	SofiAudioPanelOpen = false;
 	SofiOSDPanelOpen = false;
@@ -11106,7 +11106,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// PANEL DE PRUEBA 2: prototipo visual e independiente del panel CORE.
 			// Clon independiente: conserva estados locales propios y no comparte controles con PRUEBA.
-			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xTestPanel2Open)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xTestPanel2OldOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
@@ -11167,7 +11167,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
 				ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128,128,128,255));
 				ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0,0,128,255));
-				if (ImGui::Begin("##Win3xTestPanel2", NULL, flags))
+				if (ImGui::Begin("##Win3xTestPanel2Old", NULL, flags))
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					const ImVec2 ws = ImGui::GetWindowSize();
@@ -11191,7 +11191,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
 					}
 					else dragging = false;
-					if (minimizeRequested || closeRequested) SofiWin3xTestPanel2Open = false;
+					if (minimizeRequested || closeRequested) SofiWin3xTestPanel2OldOpen = false;
 
 					ImDrawList* dl = ImGui::GetWindowDrawList();
 					auto frame = [&](const char* title, float x, float y, float w, float h)
@@ -11394,10 +11394,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanel2Accept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
-						SofiWin3xTestPanel2Open = false;
+						SofiWin3xTestPanel2OldOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
 					if (SofiWin3xDrawBeveledButton("##TestPanel2Cancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
-						SofiWin3xTestPanel2Open = false;
+						SofiWin3xTestPanel2OldOpen = false;
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(18);
@@ -11845,7 +11845,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						// MAQUETA: copia independiente de PRUEBAV; conserva el molde de diseño.
 // PANEL MAQUETA: copia independiente del diseño de PRUEBAV para conservar el molde.
 			// No comparte estado ni identificadores con PRUEBAV.
-			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xMaquetaOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xMaquetaOldOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
@@ -11888,7 +11888,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
 				ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128,128,128,255));
 				ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0,0,128,255));
-				if (ImGui::Begin("##Win3xMaqueta", NULL, flags))
+				if (ImGui::Begin("##Win3xMaquetaOld", NULL, flags))
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					const ImVec2 ws = ImGui::GetWindowSize();
@@ -11909,7 +11909,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
 					}
 					else dragging = false;
-					if (minimizeRequested || closeRequested) SofiWin3xMaquetaOpen = false;
+					if (minimizeRequested || closeRequested) SofiWin3xMaquetaOldOpen = false;
 
 					ImDrawList* dl = ImGui::GetWindowDrawList();
 					auto frame = [&](const char* title, float x, float y, float w, float h)
@@ -12250,10 +12250,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					if (SofiWin3xDrawBeveledButton("##MaquetaAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
-						SofiWin3xMaquetaOpen = false;
+						SofiWin3xMaquetaOldOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
 					if (SofiWin3xDrawBeveledButton("##MaquetaCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
-						SofiWin3xMaquetaOpen = false;
+						SofiWin3xMaquetaOldOpen = false;
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(18);
@@ -13446,7 +13446,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128, 128, 128, 255));
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160, 160, 160, 255));
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96, 96, 96, 255));
-					if (ImGui::Begin("##Win3xCorePanel", NULL, coreFlags))
+					if (ImGui::Begin("##Win3xCorePanelOld", NULL, coreFlags))
 					{
 						const ImVec2 wp = ImGui::GetWindowPos();
 						const ImVec2 ws = ImGui::GetWindowSize();
