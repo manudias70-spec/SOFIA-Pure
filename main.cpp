@@ -2566,7 +2566,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 				ImGui::PushID(i);
 				const float soundRowY = soundWindowPos.y + 122.0f + (float)i * 36.0f;
 				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 42.0f, soundRowY + 4.0f));
-				ImGui::TextUnformatted(SofiWin3xSoundLabels[i][SofiIsEnglish() ? 1 : 0]);
+				ImGui::TextUnformatted(SofiWin3xSoundLabels[i][SofiSkinSelection == 4 ? 1 : 0]);
 				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 174.0f, soundRowY));
 				const size_t currentSlash = SofiWin3xSoundPaths[i].find_last_of("\\/");
 				const std::string currentName = SofiWin3xSoundPaths[i].empty() ? "" : SofiWin3xSoundPaths[i].substr(currentSlash == std::string::npos ? 0 : currentSlash + 1);
