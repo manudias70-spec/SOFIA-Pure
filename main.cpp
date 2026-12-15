@@ -12608,69 +12608,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						return selection != (active ? 1 : 0);
 					};
 
-					// General Input: controles visuales independientes, sin conexión al core.
+					// General Input: cada control consulta la definición y el valor activo del core.
 					frame("General Input",18.0f,48.0f,460.0f,195.0f);
-					static const char* generalKeyboardLayoutItems[] = {
-						"US", "UK", "Bélgica", "Brasil", "Croacia", "República Checa", "Dinamarca",
-						"Finlandia", "Francia", "Alemania", "Grecia", "Hungría", "Islandia", "Italia",
-						"Países Bajos", "Noruega", "Polonia", "Portugal", "Rusia", "Eslovaquia",
-						"Eslovenia", "España", "Suecia", "Suiza (alemán)", "Suiza (francés)", "Turquía"
-					};
-					static bool generalAutoMappingEnabled = true; // Activado (predeterminado).
-					static bool generalAutoMappingNotice = false;
-					static int generalKeyboardLayoutSelection = 0;
-					static int generalDeadzoneValue = 15;
-					static bool generalJoystickTimedEnabled = true; // Activado (predeterminado).
+					SofiWin3xCoreOptionCombo("Automatic Game Pad Mappings", "dosbox_pure_auto_mapping");
+					SofiWin3xCoreOptionCombo("Keyboard Layout", "dosbox_pure_keyboard_layout");
+					SofiWin3xCoreOptionCombo("Joystick Analog Deadzone", "dosbox_pure_joystick_analog_deadzone");
+					SofiWin3xCoreOptionCombo("Enable Joystick Timed Intervals", "dosbox_pure_joystick_timed");
 
-					// Mapeo automático: el aviso solo puede activarse si la asignación está habilitada.
-					checkAt("##GeneralAutoMappingEnabled", "Asignación automática del control",
-						&generalAutoMappingEnabled, 34.0f, 78.0f, 285.0f);
-					if (!generalAutoMappingEnabled)
-						generalAutoMappingNotice = false;
-					ImGui::BeginDisabled(!generalAutoMappingEnabled);
-					checkAt("##GeneralAutoMappingNotice", "Aviso", &generalAutoMappingNotice, 280.0f, 78.0f, 90.0f);
-					ImGui::EndDisabled();
-
-					ImGui::SetCursorPos(ImVec2(34.0f, 124.0f));
-					ImGui::TextUnformatted("Distribución del teclado");
-					ImGui::SetCursorPos(ImVec2(230.0f, 121.0f));
-					ImGui::SetNextItemWidth(200.0f);
-					ImGui::Combo("##GeneralKeyboardLayout", &generalKeyboardLayoutSelection,
-						generalKeyboardLayoutItems, IM_ARRAYSIZE(generalKeyboardLayoutItems));
-
-					// Slider con la misma pista y el mismo indicador visual del grupo Imagen.
-					ImGui::SetCursorPos(ImVec2(34.0f, 170.0f));
-					ImGui::TextUnformatted("Zona muerta analógica del joystick");
-					ImGui::SetCursorPos(ImVec2(230.0f, 167.0f));
-					const float generalDeadzoneSliderWidth = 170.0f;
-					ImGui::SetNextItemWidth(generalDeadzoneSliderWidth);
-					const ImVec2 generalDeadzoneSliderPos = ImGui::GetCursorScreenPos();
-					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
-					ImGui::SliderInt("##GeneralDeadzone", &generalDeadzoneValue, 0, 40, "");
-					const ImVec2 generalDeadzoneItemMin = ImGui::GetItemRectMin();
-					const ImVec2 generalDeadzoneItemMax = ImGui::GetItemRectMax();
-					const float generalDeadzoneTrackY = generalDeadzoneItemMin.y +
-						(generalDeadzoneItemMax.y - generalDeadzoneItemMin.y) * 0.5f;
-					dl->AddLine(ImVec2(generalDeadzoneSliderPos.x + 4.0f, generalDeadzoneTrackY),
-						ImVec2(generalDeadzoneSliderPos.x + generalDeadzoneSliderWidth - 4.0f, generalDeadzoneTrackY),
-						IM_COL32(0, 0, 0, 255), 1.0f);
-					const float generalDeadzoneGrabHalf = ImGui::GetStyle().GrabMinSize * 0.5f;
-					const float generalDeadzoneT = ImClamp(generalDeadzoneValue / 40.0f, 0.0f, 1.0f);
-					const float generalDeadzoneGrabCenter = generalDeadzoneSliderPos.x + generalDeadzoneGrabHalf +
-						generalDeadzoneT * (generalDeadzoneSliderWidth - 2.0f * generalDeadzoneGrabHalf);
-					dl->AddRectFilled(ImVec2(generalDeadzoneGrabCenter - generalDeadzoneGrabHalf, generalDeadzoneItemMin.y + 2.0f),
-						ImVec2(generalDeadzoneGrabCenter + generalDeadzoneGrabHalf, generalDeadzoneItemMax.y - 2.0f),
-						ImGui::GetColorU32(ImGuiCol_SliderGrab));
-					ImGui::PopStyleColor(2);
-					ImGui::PopStyleVar();
-					ImGui::SetCursorPos(ImVec2(410.0f, 170.0f));
-					ImGui::Text("%d%%", generalDeadzoneValue);
-
-					ImGui::SetCursorPos(ImVec2(34.0f, 216.0f));
-					checkAt("##GeneralJoystickTimed", "Intervalos temporizados del joystick",
-						&generalJoystickTimedEnabled, 125.0f, 216.0f, 330.0f);
 					frame("Mouse",18.0f,255.0f,460.0f,220.0f);
 
 					// MAQUETA INPUT refleja siempre las opciones compartidas con el panel INPUT original.
