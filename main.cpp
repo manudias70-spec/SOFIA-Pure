@@ -14073,7 +14073,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImDrawList* themeDraw = ImGui::GetWindowDrawList();
 					const ImVec2 themeGroupMin(wp.x + 18.0f, wp.y + 58.0f);
 					const ImVec2 themeGroupMax(wp.x + 412.0f, wp.y + 166.0f);
-					const char* themeGroupTitle = SofiText("SELECCIONAR TEMA", "SELECT SKIN");
+					const char* themeGroupTitle = SofiText("Seleccionar tema", "Select skin");
 					const ImVec2 themeTitleSize = ImGui::CalcTextSize(themeGroupTitle);
 					const float themeLabelLeft = themeGroupMin.x + 8.0f;
 					const float themeLabelRight = themeGroupMin.x + themeTitleSize.x + 16.0f;
@@ -14325,22 +14325,30 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::PopStyleColor();
 						ImGui::PopStyleVar();
 						bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + 222.0f, rowY));
-						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
-						if (ImGui::Checkbox(SofiText("Negrita", "Bold"), &bold))
+						auto drawFontCheck = [&](const char* id, const char* label, bool* checked, float x)
 						{
-							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
-							SofiPlaySystemSound("ENTER");
-						}
-						ImGui::PopStyleColor();
-						ImGui::PopStyleVar();
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + 318.0f, rowY));
-						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
-						if (ImGui::Checkbox(SofiText("Mayúsculas", "Uppercase"), &settings.uppercase)) SofiPlaySystemSound("ENTER");
-						ImGui::PopStyleColor();
-						ImGui::PopStyleVar();
+							ImGui::SetCursorScreenPos(ImVec2(wp.x + x, rowY));
+							if (ImGui::InvisibleButton(id, ImVec2(88.0f, 20.0f)))
+							{
+								*checked = !*checked;
+								SofiPlaySystemSound("ENTER");
+							}
+							const ImVec2 p = ImGui::GetItemRectMin();
+							const ImVec2 boxMin(p.x, p.y + 2.0f);
+							const ImVec2 boxMax(p.x + 14.0f, p.y + 16.0f);
+							ImDrawList* draw = ImGui::GetWindowDrawList();
+							draw->AddRectFilled(boxMin, boxMax, IM_COL32(255, 255, 255, 255));
+							draw->AddRect(boxMin, boxMax, IM_COL32(0, 0, 0, 255), 0.0f, 0, 1.0f);
+							if (*checked)
+							{
+								draw->AddLine(ImVec2(p.x + 3.0f, p.y + 9.0f), ImVec2(p.x + 6.0f, p.y + 13.0f), IM_COL32(0, 0, 128, 255), 1.8f);
+								draw->AddLine(ImVec2(p.x + 6.0f, p.y + 13.0f), ImVec2(p.x + 12.0f, p.y + 4.0f), IM_COL32(0, 0, 128, 255), 1.8f);
+							}
+							draw->AddText(ImVec2(p.x + 22.0f, p.y + 2.0f), IM_COL32(0, 0, 0, 255), label);
+						};
+						drawFontCheck("##FontBold", SofiText("Negrita", "Bold"), &bold, 222.0f);
+						settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
+						drawFontCheck("##FontUppercase", SofiText("Mayúsculas", "Uppercase"), &settings.uppercase, 318.0f);
 						ImGui::PopID();
 					}
 
