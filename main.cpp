@@ -14068,7 +14068,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,0));
 					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61,133,224,255));
 					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26,102,191,255));
-					if (ImGui::SliderInt("##Win3xIconSize", &iconSize, 36, 96, "%d px", ImGuiSliderFlags_AlwaysClamp))
+					if (ImGui::SliderInt("##Win3xIconSize", &iconSize, 36, 96, " ", ImGuiSliderFlags_AlwaysClamp))
 					{
 						SofiWin3xIconDisplaySize = (float)iconSize;
 						char iconSizeValue[16];
@@ -14084,6 +14084,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float t = ImClamp((iconSize - 36.0f) / 60.0f, 0.0f, 1.0f);
 					const float grabCenter = iconSliderPos.x + grabHalf + t * (iconSliderWidth - 2.0f * grabHalf);
 					backgroundDraw->AddRectFilled(ImVec2(grabCenter-grabHalf, sliderMin.y+2.0f), ImVec2(grabCenter+grabHalf, sliderMax.y-2.0f), IM_COL32(61,133,224,255));
+					char iconSizeLabel[24]; snprintf(iconSizeLabel, sizeof(iconSizeLabel), "%d px", iconSize);
+					const ImVec2 iconLabelSize = ImGui::CalcTextSize(iconSizeLabel);
+					const float iconLabelX = grabCenter + 12.0f + iconLabelSize.x < sliderMax.x ? grabCenter + 12.0f : grabCenter - iconLabelSize.x - 12.0f;
+					backgroundDraw->AddText(ImVec2(iconLabelX, trackY - iconLabelSize.y * 0.5f), IM_COL32(0,0,0,255), iconSizeLabel);
 					ImGui::PopStyleColor(5);
 					ImGui::PopStyleVar(2);
 				}
@@ -14227,11 +14231,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(16.0f, 6.0f));
 					ImGui::BeginChild("##Win3xCustomIconList", ImVec2(278.0f, 190.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 					ImGui::PopStyleVar();
+					ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0, 0, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(32, 64, 160, 255));
+					ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 128, 255));
 					for (int icon = 0; icon < 18; ++icon)
 					{
 						ImGui::SetCursorPosX(16.0f); // Margen interior visible, equivalente a dos espacios.
-						if (SofiWin3xSoundSelectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon)) SofiWin3xSelectedCustomIcon = icon;
+						const bool selected = SofiWin3xSelectedCustomIcon == icon;
+						if (selected) ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
+						const bool activated = SofiWin3xSoundSelectable(iconNames[icon], selected);
+						if (selected) ImGui::PopStyleColor();
+						if (activated) SofiWin3xSelectedCustomIcon = icon;
 					}
+					ImGui::PopStyleColor(3);
 					ImGui::EndChild();
 
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 278.0f));
@@ -14250,7 +14262,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,0));
 					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61,133,224,255));
 					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26,102,191,255));
-					if (ImGui::SliderInt("##Win3xGameCoverSize", &gameCoverSize, 44, 110, "%d px", ImGuiSliderFlags_AlwaysClamp))
+					if (ImGui::SliderInt("##Win3xGameCoverSize", &gameCoverSize, 44, 110, " ", ImGuiSliderFlags_AlwaysClamp))
 					{
 						char coverSizeValue[16];
 						snprintf(coverSizeValue, sizeof(coverSizeValue), "%d", gameCoverSize);
@@ -14265,6 +14277,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float coverT = ImClamp((gameCoverSize - 44.0f) / 66.0f, 0.0f, 1.0f);
 					const float coverGrabCenter = coverSliderPos.x + coverGrabHalf + coverT * (coverSliderWidth - 2.0f * coverGrabHalf);
 					draw->AddRectFilled(ImVec2(coverGrabCenter-coverGrabHalf, coverSliderMin.y+2.0f), ImVec2(coverGrabCenter+coverGrabHalf, coverSliderMax.y-2.0f), IM_COL32(61,133,224,255));
+					char coverSizeLabel[24]; snprintf(coverSizeLabel, sizeof(coverSizeLabel), "%d px", gameCoverSize);
+					const ImVec2 coverLabelSize = ImGui::CalcTextSize(coverSizeLabel);
+					const float coverLabelX = coverGrabCenter + 12.0f + coverLabelSize.x < coverSliderMax.x ? coverGrabCenter + 12.0f : coverGrabCenter - coverLabelSize.x - 12.0f;
+					draw->AddText(ImVec2(coverLabelX, coverTrackY - coverLabelSize.y * 0.5f), IM_COL32(0,0,0,255), coverSizeLabel);
 					ImGui::PopStyleColor(5);
 					ImGui::PopStyleVar(2);
 					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
