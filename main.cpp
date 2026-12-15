@@ -958,11 +958,11 @@ static void SofiToggleCorePanel()
 {
 	if (SofiIsWin3xSkin(SofiSkinSelection))
 	{
-		const bool wasOpen = SofiCorePanelOpen;
-		SofiToggleMainPanel(SofiCorePanelOpen);
-		if (!wasOpen && SofiCorePanelOpen)
+		const bool wasOpen = SofiWin3xTestPanelOpen;
+		SofiToggleMainPanel(SofiWin3xTestPanelOpen);
+		if (!wasOpen && SofiWin3xTestPanelOpen)
 			SofiWin3xControlPanelVideoActive = SofiWin3xChibiVideo.PlayAction(L"04_panel_de_control.mp4");
-		else if (wasOpen && !SofiCorePanelOpen && SofiWin3xControlPanelVideoActive)
+		else if (wasOpen && !SofiWin3xTestPanelOpen && SofiWin3xControlPanelVideoActive)
 		{
 			SofiWin3xChibiVideo.ReturnToRest();
 			SofiWin3xControlPanelVideoActive = false;
@@ -14165,7 +14165,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(3);
 			}
 
-			if (SofiWin3xControlPanelVideoActive && !SofiCorePanelOpen)
+			if (SofiWin3xControlPanelVideoActive && !SofiCorePanelOpen && !SofiWin3xTestPanelOpen)
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xControlPanelVideoActive = false;
