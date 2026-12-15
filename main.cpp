@@ -253,17 +253,17 @@ static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpe
 
 	struct Entry { const char* id; const char* title; bool open; };
 	Entry entries[] = {
-		{ "##Win3xCorePanel", "PANEL DE CONTROL", coreOpen },
+		{ "##Win3xCorePanel", SofiIsEnglish() ? "CONTROL PANEL" : "PANEL DE CONTROL", coreOpen },
 		{ "##Win3xAudioPanel", "AUDIO", audioOpen },
 		{ "##Win3xVideoPanel", "VIDEO", videoOpen },
-		{ "##Win3xInputPanel", "ENTRADA", inputOpen },
+		{ "##Win3xInputPanel", SofiIsEnglish() ? "INPUT" : "ENTRADA", inputOpen },
 		{ "##Win3xOSDPanel", "OSD", osdOpen },
 		{ "SOFI Commander", "MS-DOS COMMANDER", commanderOpen },
-		{ "##Win3xFontsPanel", "FUENTES", fontsOpen },
-		{ "##Win3xThemePanel", "TEMA", themeOpen },
-		{ "##Win3xIconsPanel", "ICONOS", iconsOpen },
-		{ "##Win3xSoundSelector", "SONIDOS DEL SISTEMA", soundSelectorOpen },
-		{ "##Win3xBackgroundsPanel", "FONDOS", backgroundsOpen }
+		{ "##Win3xFontsPanel", SofiIsEnglish() ? "FONTS" : "FUENTES", fontsOpen },
+		{ "##Win3xThemePanel", SofiIsEnglish() ? "THEME" : "TEMA", themeOpen },
+		{ "##Win3xIconsPanel", SofiIsEnglish() ? "ICONS" : "ICONOS", iconsOpen },
+		{ "##Win3xSoundSelector", SofiIsEnglish() ? "SYSTEM SOUNDS" : "SONIDOS DEL SISTEMA", soundSelectorOpen },
+		{ "##Win3xBackgroundsPanel", SofiIsEnglish() ? "BACKGROUNDS" : "FONDOS", backgroundsOpen }
 	};
 	const float duration = 0.24f;
 	const float dt = ImGui::GetIO().DeltaTime;
@@ -744,7 +744,7 @@ static bool SofiWin3xExitSoundPlayed = false;
 static bool SofiWin3xSoundSelectorOpen = false;
 static bool SofiWin3xSoundSelectorRequested = false;
 static const char* SofiWin3xSoundIds[] = { "select", "enter", "confirm", "error", "notification" };
-static const char* SofiWin3xSoundLabels[] = { "Selección", "Aceptar / Enter", "Inicio", "Error", "Salir de Windows" };
+static const char* SofiWin3xSoundLabels[][2] = { {"Selección", "Selection"}, {"Aceptar / Enter", "Accept / Enter"}, {"Inicio", "Start"}, {"Error", "Error"}, {"Salir de Windows", "Exit Windows"} };
 static std::string SofiWin3xSoundPaths[5];
 static std::vector<std::string> SofiWin3xAvailableSounds;
 static std::string SofiWin3xSoundDirectory;
@@ -1098,10 +1098,10 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 	if (ImGui::BeginPopup("##Win3xWindowSystemMenu"))
 	{
-		if (ImGui::MenuItem("Minimize")) { minimizeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
-		if (ImGui::MenuItem(maximized ? "Restore" : "Maximize")) { maximizeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
+		if (ImGui::MenuItem(SofiIsEnglish() ? "Minimize" : "Minimizar")) { minimizeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
+		if (ImGui::MenuItem(maximized ? (SofiIsEnglish() ? "Restore" : "Restaurar") : (SofiIsEnglish() ? "Maximize" : "Maximizar"))) { maximizeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
 		ImGui::Separator();
-		if (ImGui::MenuItem("Close")) { closeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
+		if (ImGui::MenuItem(SofiIsEnglish() ? "Close" : "Cerrar")) { closeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
 		ImGui::EndPopup();
 	}
 	ImGui::PopStyleColor(7);
@@ -1222,9 +1222,9 @@ static bool SofiWin3xDrawMainWindowButtons()
 		return clicked;
 	};
 
-	const bool accept = drawButton("ACEPTAR");
+	const bool accept = drawButton(SofiIsEnglish() ? "OK" : "ACEPTAR");
 	ImGui::SameLine(0.0f, 8.0f);
-	const bool cancel = drawButton("CANCELAR");
+	const bool cancel = drawButton(SofiIsEnglish() ? "CANCEL" : "CANCELAR");
 	ImGui::PopID();
 	return accept || cancel;
 }
@@ -2234,7 +2234,7 @@ static bool SofiBrowseWin3xSoundFile(std::string& selectedPath, bool& cancelled)
 {
 	cancelled = false;
 	wchar_t selected[32768] = {};
-	static const wchar_t* filter = L"Archivos WAV (*.wav)\0*.wav\0Todos los archivos (*.*)\0*.*\0\0";
+	static const wchar_t* filter = (SofiIsEnglish() ? L"WAV files (*.wav)\0*.wav\0All files (*.*)\0*.*\0\0" : L"Archivos WAV (*.wav)\0*.wav\0Todos los archivos (*.*)\0*.*\0\0");
 	HWND owner = GetActiveWindow();
 	if (!owner) owner = GetForegroundWindow();
 	OPENFILENAMEW dialog = {};
@@ -2243,7 +2243,7 @@ static bool SofiBrowseWin3xSoundFile(std::string& selectedPath, bool& cancelled)
 	dialog.lpstrFilter = filter;
 	dialog.lpstrFile = selected;
 	dialog.nMaxFile = (DWORD)(sizeof(selected) / sizeof(selected[0]));
-	dialog.lpstrTitle = L"Seleccionar sonido del sistema";
+	dialog.lpstrTitle = SofiIsEnglish() ? L"Select system sound" : L"Seleccionar sonido del sistema";
 	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
 	HMODULE commonDialogs = LoadLibraryW(L"comdlg32.dll");
 	if (!commonDialogs) return false;
@@ -2566,7 +2566,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 				ImGui::PushID(i);
 				const float soundRowY = soundWindowPos.y + 122.0f + (float)i * 36.0f;
 				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 42.0f, soundRowY + 4.0f));
-				ImGui::TextUnformatted(SofiWin3xSoundLabels[i]);
+				ImGui::TextUnformatted(SofiWin3xSoundLabels[i][SofiIsEnglish() ? 1 : 0]);
 				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 174.0f, soundRowY));
 				const size_t currentSlash = SofiWin3xSoundPaths[i].find_last_of("\\/");
 				const std::string currentName = SofiWin3xSoundPaths[i].empty() ? "" : SofiWin3xSoundPaths[i].substr(currentSlash == std::string::npos ? 0 : currentSlash + 1);
@@ -9281,7 +9281,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection))
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
 								const ImU32 mainSelectedText = IM_COL32(255,255,255,255);
-								const char* mainIconNames[11] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","SOFI OSD","Ms-dos\ncommander","Fuentes",SofiIsEnglish() ? "Theme" : "Tema","Fondos","Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos"};
+								const char* mainIconNames[11] = {SofiIsEnglish() ? "Control\npanel" : "Panel de\ncontrol","Audio","Video",SofiIsEnglish() ? "Input" : "Entrada","SOFI OSD","MS-DOS\nCommander",SofiIsEnglish() ? "Fonts" : "Fuentes",SofiIsEnglish() ? "Theme" : "Tema",SofiIsEnglish() ? "Backgrounds" : "Fondos",SofiIsEnglish() ? "Icons" : "Iconos",SofiIsEnglish() ? "System sounds" : "Sonidos"};
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
 								const int mainIconDisplayOrder[11] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10};
