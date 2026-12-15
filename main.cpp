@@ -12428,7 +12428,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiVideoSetSetting("interface_fastrate", value);
 					}
 					ImGui::SameLine(0.0f, 5.0f);
-					ImGui::TextUnformatted(fastRatePercent == 0 ? "Maximum speed" : "%");
+					ImGui::TextUnformatted(fastRatePercent == 0 ? "Velocidad máxima" : "%");
 
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 207.0f));
 					ImGui::TextUnformatted("Velocidad de cámara lenta");
