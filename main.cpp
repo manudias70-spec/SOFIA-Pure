@@ -2511,7 +2511,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 		// The custom Win3x chrome places invisible title-bar hit targets. Keep this
 		// window at a fixed initial size so ImGui cannot include those targets in
 		// an AlwaysAutoResize calculation and stretch the right edge indefinitely.
-		ImGui::SetNextWindowSize(ImVec2(700.0f, 420.0f), ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(646.0f, 354.0f), ImGuiCond_Always);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
