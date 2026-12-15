@@ -12381,8 +12381,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const char* osdHotkeyLines[] = {
 						SofiText("F1: Pausa", "F1: Pause"), SofiText("F2: Cámara lenta", "F2: Slow motion"), SofiText("F3: Avance rápido", "F3: Fast forward"),
 						SofiText("F5: Guardado rápido", "F5: Quick save"), SofiText("F7: Pantalla completa", "F7: Fullscreen"), SofiText("F9: Carga rápida", "F9: Quick load"),
-						"MIDI NEXT: Scroll Lock  |  " + SofiText("Modificador de atajo", "Hotkey modifier") + " + F12",
-						"Controller Mapper: " + SofiText("Modificador de atajo", "Hotkey modifier") + " + F11"
+						SofiText("MIDI NEXT: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey modifier + F12"),
+						SofiText("Controller Mapper: Modificador de atajo + F11", "Controller Mapper: Hotkey modifier + F11")
 					};
 					for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyLines); ++i)
 					{
@@ -12430,7 +12430,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiVideoSetSetting("interface_fastrate", value);
 					}
 					ImGui::SameLine(0.0f, 5.0f);
-					ImGui::TextUnformatted(fastRatePercent == 0 ? "Velocidad máxima" : "%");
+					ImGui::TextUnformatted(fastRatePercent == 0 ? SofiText("Velocidad máxima", "Maximum speed") : "%");
 
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 207.0f));
 					ImGui::TextUnformatted(SofiText("Velocidad de cámara lenta", "Slow motion speed"));
@@ -12464,8 +12464,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (fpsValue == osdMockupFpsValues[i]) { fpsIndex = i; break; }
 					const std::string strictValue = readOSDSetting("dosbox_pure_strict_mode", "false");
 					bool strictMode = strictValue == "true" || strictValue == "1";
-					const float osdFpsLabelWidth = ImGui::CalcTextSize("Forzar FPS de salida").x;
-					const float osdStrictLabelWidth = ImGui::CalcTextSize("Usar modo estricto").x;
+					const float osdFpsLabelWidth = ImGui::CalcTextSize(SofiText("Forzar FPS de salida", "Force output FPS")).x;
+					const float osdStrictLabelWidth = ImGui::CalcTextSize(SofiText("Usar modo estricto", "Use strict mode")).x;
 					const float osdStrictControlWidth = ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + osdStrictLabelWidth;
 					const float osdStatsRowWidth = osdFpsLabelWidth + 8.0f + 112.0f + 48.0f + osdStrictControlWidth;
 					const float osdStatsGroupX = 18.0f;
@@ -12481,7 +12481,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiVideoSetSetting("dosbox_pure_strict_mode", strictMode ? "true" : "false");
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 462.0f));
-					if (SofiWin3xDrawBeveledButton("##MaquetaOSDAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##MaquetaOSDAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
 						SofiWin3xMaquetaOSDOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
 					if (SofiWin3xDrawBeveledButton("##MaquetaOSDCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
