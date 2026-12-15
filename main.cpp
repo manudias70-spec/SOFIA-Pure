@@ -171,7 +171,7 @@ static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
 static int SofiWin3xLanguage = 0; // 0 = Spanish, 1 = English. Isolated from the other skins.
 static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
-static bool SofiIsWin3xSkin(int skin) { return SofiIsWin3xSkin(skin) || skin == 4; }
+static bool SofiIsWin3xSkin(int skin) { return skin == 3 || skin == 4; }
 static float SofiWin3xZoom = 1.0f;
 static float SofiWin3xIconDisplaySize = 36.0f;
 static float SofiUIScale = 1.0f;
@@ -2664,7 +2664,7 @@ static void SofiApplyPendingSkinSelection()
 	SofiPendingSkinSelection = -1;
 	if (nextSkin == SofiSkinSelection) return;
 
-	if (SofiIsWin3xSkin(SofiSkinSelection) && nextSkin != 3)
+	if (SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsWin3xSkin(nextSkin))
 		SofiPlayWin3xExitSound();
 	SofiCloseSkinWindows();
 	SofiSaveBackgroundForSkin(SofiSkinSelection);
