@@ -2548,14 +2548,14 @@ static void SofiDrawWin3xSystemVolumeControl()
 			bool soundMinimizeRequested = false, soundMaximizeRequested = false, soundCloseRequested = false;
 			SofiWin3xDrawWindowChrome(SofiText("SONIDOS DEL SISTEMA", "SYSTEM SOUNDS"), "SYSTEM SOUNDS", false, soundMinimizeRequested, soundMaximizeRequested, soundCloseRequested, true, false);
 			if (soundMinimizeRequested || soundCloseRequested) SofiWin3xSoundSelectorOpen = false;
-			ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 14.0f, soundWindowPos.y + 39.0f));
+			ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 24.0f, soundWindowPos.y + 39.0f));
 			ImGui::TextWrapped(SofiText("La biblioteca está en audio/win3x. Agregá tus WAV allí;\nlas asignaciones se conservan al actualizar SOFIA Space.", "The library is in audio/win3x. Add your WAV files there;\nassignments are preserved when SOFIA Space is updated."));
 			ImDrawList* soundDraw = ImGui::GetWindowDrawList();
 			const ImU32 soundGroupBorder = IM_COL32(96,96,96,255);
 			const ImU32 soundGroupText = IM_COL32(0,0,0,255);
 			const char* soundGroupTitle = SofiText("Sonidos", "Sounds");
 			const ImVec2 soundGroupMin(soundWindowPos.x + 24.0f, soundWindowPos.y + 96.0f);
-			const ImVec2 soundGroupMax(soundWindowPos.x + 676.0f, soundWindowPos.y + 330.0f);
+			const ImVec2 soundGroupMax(soundWindowPos.x + 622.0f, soundWindowPos.y + 310.0f);
 			soundDraw->AddRect(soundGroupMin, soundGroupMax, soundGroupBorder, 0.0f, 0, 1.0f);
 			soundDraw->AddRectFilled(ImVec2(soundGroupMin.x + 8.0f, soundGroupMin.y - 7.0f),
 				ImVec2(soundGroupMin.x + ImGui::CalcTextSize(soundGroupTitle).x + 16.0f, soundGroupMin.y + 7.0f), IM_COL32(255,255,255,255));
