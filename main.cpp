@@ -12623,8 +12623,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"Países Bajos", "Noruega", "Polonia", "Portugal", "Rusia", "Eslovaquia",
 						"Eslovenia", "España", "Suecia", "Suiza (alemán)", "Suiza (francés)", "Turquía"
 					};
-					bool generalAutoMappingEnabled = readOption("dosbox_pure_auto_mapping") != "false";
-					static bool generalAutoMappingNotice = false;
+					const retro_core_option_v2_definition* autoMappingDef = optionFor("dosbox_pure_auto_mapping");
+					const std::string autoMappingActive = readOption("dosbox_pure_auto_mapping");
+					int autoMappingValueCount = 0;
+					if (autoMappingDef && autoMappingDef->values)
+						while (autoMappingDef->values[autoMappingValueCount].value) ++autoMappingValueCount;
+					// DOSBox Pure exposes three states in this order: disabled, enabled, enabled with notice.
+					const char* autoMappingDisabledValue = autoMappingValueCount > 0 ? autoMappingDef->values[0].value : "false";
+					const char* autoMappingEnabledValue = autoMappingValueCount > 1 ? autoMappingDef->values[1].value : "true";
+					const char* autoMappingNoticeValue = autoMappingValueCount > 2 ? autoMappingDef->values[2].value : autoMappingEnabledValue;
+					bool generalAutoMappingEnabled = autoMappingActive != autoMappingDisabledValue;
+					bool generalAutoMappingNotice = autoMappingActive == autoMappingNoticeValue;
 					int generalKeyboardLayoutSelection = 0;
 					const std::string keyboardActive = readOption("dosbox_pure_keyboard_layout");
 					const retro_core_option_v2_definition* keyboardDef = optionFor("dosbox_pure_keyboard_layout");
@@ -12633,12 +12642,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int generalDeadzoneValue = deadzoneActive.empty() ? 15 : atoi(deadzoneActive.c_str());
 					bool generalJoystickTimedEnabled = readOption("dosbox_pure_joystick_timed") != "false";
 
-					// Mapeo automático: el aviso solo puede activarse si la asignación está habilitada.
-					if (checkAt("##GeneralAutoMappingEnabled", "Asignación automática del control", &generalAutoMappingEnabled, 34.0f, 78.0f, 285.0f)) SofiVideoSetSetting("dosbox_pure_auto_mapping", generalAutoMappingEnabled ? "true" : "false");
-					if (!generalAutoMappingEnabled)
-						generalAutoMappingNotice = false;
-					ImGui::BeginDisabled(!generalAutoMappingEnabled);
-					checkAt("##GeneralAutoMappingNotice", "Aviso", &generalAutoMappingNotice, 280.0f, 78.0f, 90.0f);
+					// Las dos casillas representan los tres estados de dosbox_pure_auto_mapping.
+					// Aviso solo se puede elegir cuando la asignación automática está activa.
+					if (checkAt("##GeneralAutoMappingEnabled", "Asignación automática del control", &generalAutoMappingEnabled, 34.0f, 78.0f, 285.0f) && autoMappingValueCount >= 3)
+						SofiVideoSetSetting("dosbox_pure_auto_mapping", generalAutoMappingEnabled ? autoMappingEnabledValue : autoMappingDisabledValue);
+					ImGui::BeginDisabled(!generalAutoMappingEnabled || autoMappingValueCount < 3);
+					if (checkAt("##GeneralAutoMappingNotice", "Aviso", &generalAutoMappingNotice, 280.0f, 78.0f, 90.0f))
+						SofiVideoSetSetting("dosbox_pure_auto_mapping", generalAutoMappingNotice ? autoMappingNoticeValue : autoMappingEnabledValue);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(34.0f, 124.0f));
