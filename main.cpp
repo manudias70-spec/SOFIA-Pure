@@ -12610,9 +12610,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// General Input: cada control consulta la definición y el valor activo del core.
 					frame("General Input",18.0f,48.0f,460.0f,195.0f);
+					ImGui::SetCursorPos(ImVec2(34.0f, 78.0f));
 					SofiWin3xCoreOptionCombo("Automatic Game Pad Mappings", "dosbox_pure_auto_mapping");
+					ImGui::SetCursorPos(ImVec2(34.0f, 118.0f));
 					SofiWin3xCoreOptionCombo("Keyboard Layout", "dosbox_pure_keyboard_layout");
+					ImGui::SetCursorPos(ImVec2(34.0f, 158.0f));
 					SofiWin3xCoreOptionCombo("Joystick Analog Deadzone", "dosbox_pure_joystick_analog_deadzone");
+					ImGui::SetCursorPos(ImVec2(34.0f, 198.0f));
 					SofiWin3xCoreOptionCombo("Enable Joystick Timed Intervals", "dosbox_pure_joystick_timed");
 
 					frame("Mouse",18.0f,255.0f,460.0f,220.0f);
@@ -12627,6 +12631,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						return result;
 					};
 
+					ImGui::SetCursorPos(ImVec2(34.0f, 278.0f));
 					std::string mouseMode = readInputSetting("dosbox_pure_mouse_input", "true");
 					bool mouseEnabled = mouseMode != "false";
 					if (ImGui::Checkbox("Ratón habilitado", &mouseEnabled)) {
@@ -12639,18 +12644,22 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int mouseModeSelection = 0;
 					for (int i = 0; i < IM_ARRAYSIZE(mouseModes); ++i)
 						if (mouseMode == mouseModes[i]) mouseModeSelection = i;
+					ImGui::SetCursorPos(ImVec2(34.0f, 310.0f));
 					for (int i = 0; i < IM_ARRAYSIZE(mouseModes); ++i) {
 						if (i) ImGui::SameLine();
 						if (ImGui::RadioButton(mouseModeLabels[i], mouseModeSelection == i))
 							SofiVideoSetSetting("dosbox_pure_mouse_input", mouseModes[i]);
 					}
+					ImGui::SetCursorPos(ImVec2(34.0f, 345.0f));
 					SofiWin3xCoreOptionCombo("Mouse Sensitivity", "dosbox_pure_mouse_speed_factor");
 					const std::string horizontalSensitivity = readInputSetting("dosbox_pure_mouse_speed_factor_x", "1.0");
 					bool disableMouseX = horizontalSensitivity == "0";
 					bool disableMouseY = horizontalSensitivity == "only";
 					ImGui::BeginDisabled(disableMouseX || disableMouseY);
+					ImGui::SetCursorPos(ImVec2(34.0f, 385.0f));
 					SofiWin3xCoreOptionCombo("Horizontal Mouse Sensitivity", "dosbox_pure_mouse_speed_factor_x");
 					ImGui::EndDisabled();
+					ImGui::SetCursorPos(ImVec2(220.0f, 430.0f));
 					if (ImGui::Checkbox("Desactivar X", &disableMouseX))
 						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableMouseX ? "0" : "1.0");
 					ImGui::SameLine();
