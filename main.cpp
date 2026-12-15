@@ -12617,8 +12617,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					frame("Mouse",18.0f,255.0f,460.0f,220.0f);
 
-					// MAQUETA INPUT refleja siempre las opciones compartidas con el panel INPUT original.
-					// No mantiene estados locales: cada frame vuelve a leer los valores activos.
+					// MAQUETA INPUT refleja los valores activos del panel INPUT original.
+					// Se usan las mismas opciones, definiciones y ruta de escritura del core.
 					auto readInputSetting = [](const char* key, const char* fallback) -> std::string {
 						mtxCoreOptions.Lock();
 						const char* current = GetSetting(key, fallback);
@@ -12626,101 +12626,36 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						mtxCoreOptions.Unlock();
 						return result;
 					};
-					static const int mouseSensitivityValues[] = {
-						20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95,
-						100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200,
-						220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420, 440, 460, 480, 500
-					};
-					auto sensitivityIndex = [&](const std::string& value) {
-						const int percent = (int)(atof(value.c_str()) * 100.0f + 0.5f);
-						int best = 16;
-						int distance = INT_MAX;
-						for (int i = 0; i < IM_ARRAYSIZE(mouseSensitivityValues); ++i) {
-							const int d = abs(mouseSensitivityValues[i] - percent);
-							if (d < distance) { distance = d; best = i; }
-						}
-						return best;
-					};
-					auto writeSensitivity = [&](const char* key, int index) {
-						char value[24];
-						snprintf(value, sizeof(value), "%.2f", mouseSensitivityValues[index] / 100.0f);
-						SofiVideoSetSetting(key, value);
-					};
 
-					const std::string mouseMode = readInputSetting("dosbox_pure_mouse_input", "true");
+					std::string mouseMode = readInputSetting("dosbox_pure_mouse_input", "true");
 					bool mouseEnabled = mouseMode != "false";
-					if (ImGui::Checkbox("Habilitado", &mouseEnabled))
+					if (ImGui::Checkbox("Ratón habilitado", &mouseEnabled)) {
 						SofiVideoSetSetting("dosbox_pure_mouse_input", mouseEnabled ? "true" : "false");
+						mouseMode = mouseEnabled ? "true" : "false";
+					}
+					ImGui::BeginDisabled(!mouseEnabled);
 					static const char* mouseModes[] = { "true", "virtual", "direct", "pad" };
 					static const char* mouseModeLabels[] = { "Auto", "Virtual", "Directo", "Touchpad" };
 					int mouseModeSelection = 0;
 					for (int i = 0; i < IM_ARRAYSIZE(mouseModes); ++i)
 						if (mouseMode == mouseModes[i]) mouseModeSelection = i;
-					ImGui::BeginDisabled(!mouseEnabled);
-					for (int i = 0; i < IM_ARRAYSIZE(mouseModeLabels); ++i)
-						compactRadioAt(mouseModeLabels[i], i, &mouseModeSelection, 155.0f + i * 72.0f, 285.0f, 72.0f);
-					if (mouseModeSelection >= 0 && mouseModeSelection < IM_ARRAYSIZE(mouseModes) &&
-						mouseMode != mouseModes[mouseModeSelection])
-						SofiVideoSetSetting("dosbox_pure_mouse_input", mouseModes[mouseModeSelection]);
-					ImGui::EndDisabled();
-
-					const std::string mouseSensitivity = readInputSetting("dosbox_pure_mouse_speed_factor", "1.0");
-					int mouseSensitivitySelection = sensitivityIndex(mouseSensitivity);
-					ImGui::SetCursorPos(ImVec2(34.0f, 335.0f));
-					ImGui::TextUnformatted("Sensibilidad del mouse");
-					ImGui::SetCursorPos(ImVec2(220.0f, 332.0f));
-					const float mouseSensitivitySliderWidth = 115.0f;
-					ImGui::SetNextItemWidth(mouseSensitivitySliderWidth);
-					const ImVec2 mouseSensitivitySliderPos = ImGui::GetCursorScreenPos();
-					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
-					if (ImGui::SliderInt("##MaquetaInputMouseSensitivity", &mouseSensitivitySelection, 0, IM_ARRAYSIZE(mouseSensitivityValues) - 1, ""))
-						writeSensitivity("dosbox_pure_mouse_speed_factor", mouseSensitivitySelection);
-					const ImVec2 mouseSensitivityItemMin = ImGui::GetItemRectMin();
-					const ImVec2 mouseSensitivityItemMax = ImGui::GetItemRectMax();
-					const float mouseSensitivityTrackY = mouseSensitivityItemMin.y + (mouseSensitivityItemMax.y - mouseSensitivityItemMin.y) * 0.5f;
-					dl->AddLine(ImVec2(mouseSensitivitySliderPos.x + 4.0f, mouseSensitivityTrackY), ImVec2(mouseSensitivitySliderPos.x + mouseSensitivitySliderWidth - 4.0f, mouseSensitivityTrackY), IM_COL32(0, 0, 0, 255), 1.0f);
-					const float mouseSensitivityGrabHalf = ImGui::GetStyle().GrabMinSize * 0.5f;
-					const float mouseSensitivityT = ImClamp(mouseSensitivitySelection / (float)(IM_ARRAYSIZE(mouseSensitivityValues) - 1), 0.0f, 1.0f);
-					const float mouseSensitivityGrabCenter = mouseSensitivitySliderPos.x + mouseSensitivityGrabHalf + mouseSensitivityT * (mouseSensitivitySliderWidth - 2.0f * mouseSensitivityGrabHalf);
-					dl->AddRectFilled(ImVec2(mouseSensitivityGrabCenter - mouseSensitivityGrabHalf, mouseSensitivityItemMin.y + 2.0f), ImVec2(mouseSensitivityGrabCenter + mouseSensitivityGrabHalf, mouseSensitivityItemMax.y - 2.0f), ImGui::GetColorU32(ImGuiCol_SliderGrab));
-					ImGui::PopStyleColor(2);
-					ImGui::PopStyleVar();
-					ImGui::SetCursorPos(ImVec2(345.0f, 335.0f));
-					ImGui::Text("%d%%", mouseSensitivityValues[mouseSensitivitySelection]);
-
+					for (int i = 0; i < IM_ARRAYSIZE(mouseModes); ++i) {
+						if (i) ImGui::SameLine();
+						if (ImGui::RadioButton(mouseModeLabels[i], mouseModeSelection == i))
+							SofiVideoSetSetting("dosbox_pure_mouse_input", mouseModes[i]);
+					}
+					SofiWin3xCoreOptionCombo("Mouse Sensitivity", "dosbox_pure_mouse_speed_factor");
 					const std::string horizontalSensitivity = readInputSetting("dosbox_pure_mouse_speed_factor_x", "1.0");
-					const bool mouseDisableX = horizontalSensitivity == "0";
-					const bool mouseDisableY = horizontalSensitivity == "only";
-					int mouseHorizontalSensitivitySelection = sensitivityIndex(horizontalSensitivity);
-					ImGui::SetCursorPos(ImVec2(34.0f, 395.0f));
-					ImGui::TextUnformatted("Sensibilidad horizontal");
-					ImGui::BeginDisabled(!mouseEnabled || mouseDisableX || mouseDisableY);
-					ImGui::SetCursorPos(ImVec2(220.0f, 391.0f));
-					if (SofiWin3xDrawBeveledButton("##MaquetaInputMouseHorizontalMinus", "-", ImVec2(28.0f, 26.0f)) && mouseHorizontalSensitivitySelection > 0) {
-						--mouseHorizontalSensitivitySelection;
-						writeSensitivity("dosbox_pure_mouse_speed_factor_x", mouseHorizontalSensitivitySelection);
-					}
-					ImGui::SameLine(0.0f, 6.0f);
-					ImGui::SetCursorPosY(391.0f);
-					ImGui::SetCursorPosX(260.0f);
-					ImGui::Text("%d%%", mouseSensitivityValues[mouseHorizontalSensitivitySelection]);
-					ImGui::SameLine(0.0f, 6.0f);
-					ImGui::SetCursorPosY(391.0f);
-					ImGui::SetCursorPosX(304.0f);
-					if (SofiWin3xDrawBeveledButton("##MaquetaInputMouseHorizontalPlus", "+", ImVec2(28.0f, 26.0f)) && mouseHorizontalSensitivitySelection < IM_ARRAYSIZE(mouseSensitivityValues) - 1) {
-						++mouseHorizontalSensitivitySelection;
-						writeSensitivity("dosbox_pure_mouse_speed_factor_x", mouseHorizontalSensitivitySelection);
-					}
+					bool disableMouseX = horizontalSensitivity == "0";
+					bool disableMouseY = horizontalSensitivity == "only";
+					ImGui::BeginDisabled(disableMouseX || disableMouseY);
+					SofiWin3xCoreOptionCombo("Horizontal Mouse Sensitivity", "dosbox_pure_mouse_speed_factor_x");
 					ImGui::EndDisabled();
-					bool disableXControl = mouseDisableX;
-					bool disableYControl = mouseDisableY;
-					ImGui::BeginDisabled(!mouseEnabled);
-					if (checkAt("##MaquetaInputMouseDisableX", "Desactivar X", &disableXControl, 220.0f, 437.0f, 130.0f))
-						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableXControl ? "0" : "1.0");
-					if (checkAt("##MaquetaInputMouseDisableY", "Desactivar Y", &disableYControl, 350.0f, 437.0f, 130.0f))
-						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableYControl ? "only" : "1.0");
+					if (ImGui::Checkbox("Desactivar X", &disableMouseX))
+						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableMouseX ? "0" : "1.0");
+					ImGui::SameLine();
+					if (ImGui::Checkbox("Desactivar Y", &disableMouseY))
+						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableMouseY ? "only" : "1.0");
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(298.0f, 510.0f));
