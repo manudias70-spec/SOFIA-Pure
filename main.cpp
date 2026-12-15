@@ -11831,10 +11831,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
-					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", SofiText("ACEPTAR", "ACCEPT"), ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelVOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
-					if (SofiWin3xDrawBeveledButton("##TestPanelVCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##TestPanelVCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f)))
 						SofiWin3xTestPanelVOpen = false;
 				}
 				ImGui::End();
@@ -12790,10 +12790,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					ImGui::EndDisabled();
 					ImGui::SetCursorPos(ImVec2(298.0f, 510.0f));
-					if (SofiWin3xDrawBeveledButton("##MaquetaInputAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##MaquetaInputAccept", SofiText("ACEPTAR", "ACCEPT"), ImVec2(88.0f, 26.0f)))
 						SofiInputPanelOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
-					if (SofiWin3xDrawBeveledButton("##MaquetaInputCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
+					if (SofiWin3xDrawBeveledButton("##MaquetaInputCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f)))
 						SofiInputPanelOpen = false;
 				}
 				ImGui::End();
