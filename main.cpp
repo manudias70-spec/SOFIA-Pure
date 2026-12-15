@@ -3244,7 +3244,7 @@ static const char* SofiTranslate(const char* text)
 		{"Emulación 3dfx Voodoo", "3dfx Voodoo Emulation"}, {"Rendimiento 3dfx Voodoo", "3dfx Voodoo Performance"},
 		{"Escalado OpenGL de 3dfx Voodoo", "3dfx Voodoo OpenGL Scaling"},
 		{"Corrección gamma de 3dfx Voodoo", "3dfx Voodoo Gamma Correction"},
-		{"Escalado", "Scaling"}, {"Filtro CRT", "CRT Filter"},
+		{"Escalado", "Scaling"}, {SofiText("Filtro CRT", "CRT Filter"), "CRT Filter"},
 		{"Intensidad de líneas de barrido CRT", "CRT Filter Scanline Intensity"},
 		{"Desenfoque/nitidez del filtro CRT", "CRT Filter Blur/Sharpness"},
 		{"Intensidad de máscara de fósforo CRT", "CRT Filter Phosphor Mask Strength"},
@@ -11454,7 +11454,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 wp = ImGui::GetWindowPos();
 					const ImVec2 ws = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("SOFI PANEL DE VIDEO", "PANEL DE PRUEBAV", false,
+					SofiWin3xDrawWindowChrome(SofiText("SOFI PANEL DE VIDEO", "SOFI VIDEO PANEL"), SofiText("PANEL DE VIDEO", "VIDEO PANEL"), false,
 						minimizeRequested, maximizeRequested, closeRequested, true, false);
 					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
 					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
@@ -11547,9 +11547,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
-					frame("Adaptador",18.0f,48.0f,687.0f,240.0f);
+					frame(SofiText("Adaptador", "Adapter"),18.0f,48.0f,687.0f,240.0f);
 					frame("Voodoo 3D",18.0f,312.0f,687.0f,174.0f);
-					frame("Imagen",18.0f,510.0f,687.0f,378.0f);
+					frame(SofiText("Imagen", "Image"),18.0f,510.0f,687.0f,378.0f);
 
 					// Adaptador: controles conectados a las opciones reales de DOSBox Pure.
 					static const char* emulatedGraphicsChipItems[] = {
@@ -11563,7 +11563,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 					int emulatedGraphicsChip = videoOptionIndex("dosbox_pure_machine");
 					ImGui::SetCursorPos(ImVec2(30.0f, 58.0f));
-					ImGui::TextUnformatted("Chip gráfico emulado (requiere reinicio)");
+					ImGui::TextUnformatted(SofiText("Chip gráfico emulado (requiere reinicio)", "Emulated graphics chip (requires restart)"));
 					ImGui::SetCursorPos(ImVec2(30.0f, 76.0f));
 					ImGui::SetNextItemWidth(330.0f);
 					if (ImGui::Combo("##VideoEmulatedGraphicsChip", &emulatedGraphicsChip,
@@ -11572,7 +11572,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Subgrupos en dos columnas: SVGA a la izquierda, CGA y Hércules a la derecha.
 					frame("SVGA",28.0f,112.0f,320.0f,165.0f);
 					frame("CGA",365.0f,112.0f,330.0f,48.0f);
-					frame("Hércules",545.0f,188.0f,150.0f,88.0f);
+					frame(SofiText("Hércules", "Hercules"),545.0f,188.0f,150.0f,88.0f);
 
 					// SVGA: controles reales conectados al core.
 					static const char* svgaModeLabels[] = {
@@ -11588,14 +11588,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const int svgaMemoryIndex = videoOptionIndex("dosbox_pure_svgamem");
 
 					ImGui::SetCursorPos(ImVec2(40.0f, 126.0f));
-					ImGui::TextUnformatted("Modo");
+					ImGui::TextUnformatted(SofiText("Modo", "Mode"));
 					for (int i = 0; i < IM_ARRAYSIZE(svgaModeLabels); ++i)
 					{
 						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 21.0f));
 						if (drawRadioButton(svgaModeLabels[i], svgaModeSelection == i)) { svgaModeSelection = i; setVideoOptionIndex("dosbox_pure_svga", i); }
 					}
 
-					frame("Memoria",195.0f,132.0f,145.0f,110.0f);
+					frame(SofiText("Memoria", "Memory"),195.0f,132.0f,145.0f,110.0f);
 					for (int i = 0; i < IM_ARRAYSIZE(svgaMemoryLabels); ++i)
 					{
 						const float x = 202.0f + (i % 2) * 67.0f;
@@ -11607,12 +11607,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// CGA: desplegable con los seis modos originales.
 					static const char* cgaModeLabels[] = {
-						"Early model, composite mode auto",
-						"Early model, composite mode on",
-						"Early model, composite mode off",
-						"Late model, composite mode auto",
-						"Late model, composite mode on",
-						"Late model, composite mode off"
+						SofiText("Modelo temprano, modo compuesto automático", "Early model, composite mode auto"),
+						SofiText("Modelo temprano, modo compuesto activado", "Early model, composite mode on"),
+						SofiText("Modelo temprano, modo compuesto desactivado", "Early model, composite mode off"),
+						SofiText("Modelo tardío, modo compuesto automático", "Late model, composite mode auto"),
+						SofiText("Modelo tardío, modo compuesto activado", "Late model, composite mode on"),
+						SofiText("Modelo tardío, modo compuesto desactivado", "Late model, composite mode off")
 					};
 					int cgaModeSelection = videoOptionIndex("dosbox_pure_cga");
 					ImGui::SetCursorPos(ImVec2(377.0f, 124.0f));
@@ -11620,7 +11620,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (ImGui::Combo("##VideoCgaMode", &cgaModeSelection, cgaModeLabels, IM_ARRAYSIZE(cgaModeLabels))) setVideoOptionIndex("dosbox_pure_cga", cgaModeSelection);
 
 					// Hércules: selección exclusiva mediante botones de opción verticales.
-					static const char* herculesModeLabels[] = { "Black & white", "Black & amber", "Black & green" };
+					static const char* herculesModeLabels[] = { SofiText("Blanco y negro", "Black & white"), SofiText("Negro y ámbar", "Black & amber"), SofiText("Negro y verde", "Black & green") };
 					int herculesModeSelection = videoOptionIndex("dosbox_pure_hercules");
 					for (int i = 0; i < IM_ARRAYSIZE(herculesModeLabels); ++i)
 					{
@@ -11634,10 +11634,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static const char* voodooMemoryLabels[] = { "8 MB", "12 MB", "4 MB" };
 					int voodooMemorySelection = (voodooMemoryIndex < 3) ? voodooMemoryIndex : 0;
 					static const char* voodooSoftwarePerfLabels[] = {
-						"Software Multi Threaded",
-						"Software Multi Threaded, low quality",
-						"Software Single Threaded, low quality",
-						"Software Single Threaded"
+						SofiText("Software multinúcleo", "Software Multi Threaded"),
+						SofiText("Software multinúcleo, baja calidad", "Software Multi Threaded, low quality"),
+						SofiText("Software mononúcleo, baja calidad", "Software Single Threaded, low quality"),
+						SofiText("Software mononúcleo", "Software Single Threaded")
 					};
 					int voodooPerformanceIndex = videoOptionIndex("dosbox_pure_voodoo_perf");
 					int voodooRenderMode = voodooPerformanceIndex == 0 ? 0 : (voodooPerformanceIndex == 1 ? 1 : 2);
@@ -11648,7 +11648,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					bool voodooGammaEnabled = voodooGammaValue != "999";
 
 					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f));
-					if (drawCheckbox("Emulación Voodoo", &voodooEmulationEnabled)) setVideoOptionIndex("dosbox_pure_voodoo", voodooEmulationEnabled ? voodooMemorySelection : 3);
+					if (drawCheckbox(SofiText("Emulación Voodoo", "Voodoo emulation"), &voodooEmulationEnabled)) setVideoOptionIndex("dosbox_pure_voodoo", voodooEmulationEnabled ? voodooMemorySelection : 3);
 					ImGui::SameLine(205.0f);
 					ImGui::BeginDisabled(!voodooEmulationEnabled);
 					for (int i = 0; i < IM_ARRAYSIZE(voodooMemoryLabels); ++i)
@@ -11674,7 +11674,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (drawRadioButton("Software", voodooRenderMode == 2)) { voodooRenderMode = 2; setVideoOptionIndex("dosbox_pure_voodoo_perf", 2 + voodooSoftwarePerfSelection); }
 
 					ImGui::SetCursorPos(ImVec2(40.0f, 419.0f));
-					ImGui::TextUnformatted("Escalado OpenGL");
+					ImGui::TextUnformatted(SofiText("Escalado OpenGL", "OpenGL Scaling"));
 					ImGui::SetCursorPos(ImVec2(40.0f, 437.0f));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::BeginDisabled(voodooRenderMode == 2);
@@ -11682,7 +11682,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(240.0f, 419.0f));
-					ImGui::TextUnformatted("Modo Software");
+					ImGui::TextUnformatted(SofiText("Modo Software", "Software Mode"));
 					ImGui::SetCursorPos(ImVec2(240.0f, 437.0f));
 					ImGui::SetNextItemWidth(210.0f);
 					ImGui::BeginDisabled(voodooRenderMode != 2);
@@ -11691,7 +11691,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(555.0f, 408.0f));
-					if (drawCheckbox("Corrección gamma", &voodooGammaEnabled)) setVideoSetting("dosbox_pure_voodoo_gamma", voodooGammaEnabled ? "-2" : "999");
+					if (drawCheckbox(SofiText("Corrección gamma", "Gamma correction"), &voodooGammaEnabled)) setVideoSetting("dosbox_pure_voodoo_gamma", voodooGammaEnabled ? "-2" : "999");
 					ImGui::SetCursorPos(ImVec2(555.0f, 435.0f));
 					ImGui::SetNextItemWidth(110.0f);
 					ImGui::BeginDisabled(!voodooGammaEnabled);
@@ -11699,14 +11699,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					// Imagen: composición completa de las opciones de presentación.
-					static const char* imageScalingItems[] = { "Sharp Scaling (default)", "Simple Scaling (nearest neighbor)", "Bilinear Scaling", "Integer Scaling", "xBRZ 4x" };
+					static const char* imageScalingItems[] = { SofiText("Escalado nítido (predeterminado)", "Sharp Scaling (default)"), SofiText("Escalado simple (vecino más cercano)", "Simple Scaling (nearest neighbor)"), "Bilinear Scaling", "Integer Scaling", "xBRZ 4x" };
 					int imageScalingSelection = videoOptionIndex("interface_scaling");
-					static const char* imageCrtItems[] = { "Only Scanlines", "TV style phosphors", "Aperture-grille phosphors", "Stretched VGA style phosphors", "VGA style phosphors" };
+					static const char* imageCrtItems[] = { SofiText("Solo líneas de barrido", "Only Scanlines"), SofiText("Fósforo estilo TV", "TV style phosphors"), SofiText("Fósforo de rejilla de apertura", "Aperture-grille phosphors"), SofiText("Fósforo VGA estirado", "Stretched VGA style phosphors"), SofiText("Fósforo estilo VGA", "VGA style phosphors") };
 					int imageCrtOptionIndex = videoOptionIndex("interface_crtfilter");
 					int imageCrtSelection = ImMax(0, imageCrtOptionIndex - 1);
 					// Cada slider representa únicamente los niveles discretos disponibles.
-					static const char* imageAspectItems[] = { "Off", "On (single-scan)", "On (double-scan when applicable)", "Padded to 4:3 (single-scan)", "Padded to 4:3 (double-scan when applicable)", "Stretch the display to fill the window" };
-					static const char* imageOverscanItems[] = { "Off", "Small", "Medium", "Large" };
+					static const char* imageAspectItems[] = { SofiText("Desactivado", "Off"), SofiText("Activado (barrido simple)", "On (single-scan)"), SofiText("Activado (doble barrido cuando corresponda)", "On (double-scan when applicable)"), SofiText("Ajustado a 4:3 (barrido simple)", "Padded to 4:3 (single-scan)"), SofiText("Ajustado a 4:3 (doble barrido cuando corresponda)", "Padded to 4:3 (double-scan when applicable)"), SofiText("Estirar la imagen para llenar la ventana", "Stretch the display to fill the window") };
+					static const char* imageOverscanItems[] = { SofiText("Desactivado", "Off"), SofiText("Pequeño", "Small"), SofiText("Mediano", "Medium"), SofiText("Grande", "Large") };
 
 					const float imageColX[] = { 30.0f, 258.0f, 486.0f };
 					auto drawImageCombo = [&](int column, float y, const char* label, int* selected, const char* const items[], int count) -> bool
@@ -11759,8 +11759,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
-					frame("Escalado",28.0f,528.0f,320.0f,98.0f);
-					frame("Relación de aspecto",460.0f,528.0f,235.0f,130.0f);
+					frame(SofiText("Escalado", "Scaling"),28.0f,528.0f,320.0f,98.0f);
+					frame(SofiText("Relación de aspecto", "Aspect Ratio"),460.0f,528.0f,235.0f,130.0f);
 
 					static const char* imageScalingLabels[] = { "Sharp", "Simple", "Bilinear", "Integer", "xBRZ 4x" };
 					// Alinear por columnas usando Bilinear (8 caracteres) como ancho de referencia.
@@ -11788,24 +11788,24 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (drawCheckbox("Activar", &imageAspectEnabled)) applyAspectSetting();
 					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f));
 					ImGui::BeginDisabled(!imageAspectEnabled);
-					if (drawRadioButton("On", imageAspectMode == 0)) { imageAspectMode = 0; applyAspectSetting(); }
+					if (drawRadioButton(SofiText("Activado", "On"), imageAspectMode == 0)) { imageAspectMode = 0; applyAspectSetting(); }
 					ImGui::SameLine(547.0f);
 					if (drawRadioButton("4:3", imageAspectMode == 1)) { imageAspectMode = 1; applyAspectSetting(); }
 					ImGui::SameLine(617.0f);
-					if (drawRadioButton("Estirar", imageAspectMode == 2)) { imageAspectMode = 2; applyAspectSetting(); }
+					if (drawRadioButton(SofiText("Estirar", "Stretch"), imageAspectMode == 2)) { imageAspectMode = 2; applyAspectSetting(); }
 					ImGui::SetCursorPos(ImVec2(472.0f, 605.0f));
-					if (drawCheckbox("Double Scan", &imageDoubleScan)) applyAspectSetting();
+					if (drawCheckbox(SofiText("Doble barrido", "Double Scan"), &imageDoubleScan)) applyAspectSetting();
 					ImGui::EndDisabled();
 
 					// Overscan queda debajo de los dos grupos superiores.
 					int imageOverscanSelection = videoOptionIndex("dosbox_pure_overscan");
-					if (drawImageCombo(0, 633.0f, "Borde overscan", &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems))) setVideoOptionIndex("dosbox_pure_overscan", imageOverscanSelection);
+					if (drawImageCombo(0, 633.0f, SofiText("Borde overscan", "Overscan border"), &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems))) setVideoOptionIndex("dosbox_pure_overscan", imageOverscanSelection);
 
 					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
 					frame("CRT",28.0f,690.0f,667.0f,190.0f);
 					bool imageCrtEnabled = imageCrtOptionIndex != 0;
 					ImGui::SetCursorPos(ImVec2(38.0f, 700.0f));
-					if (drawCheckbox("Activar filtro CRT", &imageCrtEnabled)) setVideoOptionIndex("interface_crtfilter", imageCrtEnabled ? imageCrtSelection + 1 : 0);
+					if (drawCheckbox(SofiText("Activar filtro CRT", "Enable CRT filter"), &imageCrtEnabled)) setVideoOptionIndex("interface_crtfilter", imageCrtEnabled ? imageCrtSelection + 1 : 0);
 					if (imageCrtEnabled) {
 						if (drawImageCombo(1, 700.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems))) setVideoOptionIndex("interface_crtfilter", imageCrtSelection + 1);
 					}
@@ -11823,11 +11823,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int imageMaskValue = videoOptionIndex("interface_crtmask");
 					int imageCurveValue = videoOptionIndex("interface_crtcurvature");
 					int imageCornerValue = videoOptionIndex("interface_crtcorner");
-					if (drawImageSlider(60.0f, 754.0f, "Líneas de escaneo", &imageScanlineValue, 7, 2)) setVideoOptionIndex("interface_crtscanline", imageScanlineValue);
-					if (drawImageSlider(275.0f, 754.0f, "Desenfoque / nitidez", &imageBlurValue, 6, 2)) setVideoOptionIndex("interface_crtblur", imageBlurValue);
-					if (drawImageSlider(490.0f, 754.0f, "Máscara de fósforo", &imageMaskValue, 5, 2)) setVideoOptionIndex("interface_crtmask", imageMaskValue);
-					if (drawImageSlider(169.0f, 808.0f, "Curvatura", &imageCurveValue, 5, 2)) setVideoOptionIndex("interface_crtcurvature", imageCurveValue);
-					if (drawImageSlider(384.0f, 808.0f, "Esquinas redondeadas", &imageCornerValue, 5, 2)) setVideoOptionIndex("interface_crtcorner", imageCornerValue);
+					if (drawImageSlider(60.0f, 754.0f, SofiText("Líneas de escaneo", "Scanlines"), &imageScanlineValue, 7, 2)) setVideoOptionIndex("interface_crtscanline", imageScanlineValue);
+					if (drawImageSlider(275.0f, 754.0f, SofiText("Desenfoque / nitidez", "Blur / sharpness"), &imageBlurValue, 6, 2)) setVideoOptionIndex("interface_crtblur", imageBlurValue);
+					if (drawImageSlider(490.0f, 754.0f, SofiText("Máscara de fósforo", "Phosphor mask"), &imageMaskValue, 5, 2)) setVideoOptionIndex("interface_crtmask", imageMaskValue);
+					if (drawImageSlider(169.0f, 808.0f, SofiText("Curvatura", "Curvature"), &imageCurveValue, 5, 2)) setVideoOptionIndex("interface_crtcurvature", imageCurveValue);
+					if (drawImageSlider(384.0f, 808.0f, SofiText("Esquinas redondeadas", "Rounded corners"), &imageCornerValue, 5, 2)) setVideoOptionIndex("interface_crtcorner", imageCornerValue);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
@@ -12354,7 +12354,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					frame("HOTKEYS",18.0f,48.0f,400.0f,270.0f);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 76.0f));
-					ImGui::TextUnformatted("Modificador de atajo");
+					ImGui::TextUnformatted(SofiText("Modificador de atajo", "Hotkey modifier"));
 					static const char* osdHotkeyItems[] = {
 						"CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT",
 						"ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None"
@@ -12379,24 +12379,24 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 
 					const char* osdHotkeyLines[] = {
-						"F1: Pausa", "F2: Cámara lenta", "F3: Avance rápido",
-						"F5: Guardado rápido", "F7: Pantalla completa", "F9: Carga rápida",
-						"MIDI NEXT: Scroll Lock  |  Modificador de atajo + F12",
-						"Controller Mapper: Modificador de atajo + F11"
+						SofiText("F1: Pausa", "F1: Pause"), SofiText("F2: Cámara lenta", "F2: Slow motion"), SofiText("F3: Avance rápido", "F3: Fast forward"),
+						SofiText("F5: Guardado rápido", "F5: Quick save"), SofiText("F7: Pantalla completa", "F7: Fullscreen"), SofiText("F9: Carga rápida", "F9: Quick load"),
+						"MIDI NEXT: Scroll Lock  |  " + SofiText("Modificador de atajo", "Hotkey modifier") + " + F12",
+						"Controller Mapper: " + SofiText("Modificador de atajo", "Hotkey modifier") + " + F11"
 					};
 					for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyLines); ++i)
 					{
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 132.0f + i * 18.0f));
 						ImGui::TextUnformatted(osdHotkeyLines[i]);
 					}
-					const char* osdHotkeyDosNote = "(F11 y F12 sin modificador se envían al programa DOS.)";
+					const char* osdHotkeyDosNote = SofiText("(F11 y F12 sin modificador se envían al programa DOS.)", "(F11 and F12 without a modifier are sent to the DOS program.)");
 					const ImVec2 osdHotkeyDosNoteSize = ImGui::CalcTextSize(osdHotkeyDosNote);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f + (400.0f - osdHotkeyDosNoteSize.x) * 0.5f, wp.y + 291.0f));
 					ImGui::TextDisabled("%s", osdHotkeyDosNote);
 
 					frame("SPEED HACK",434.0f,48.0f,271.0f,220.0f);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 78.0f));
-					ImGui::TextUnformatted("Modo de avance rápido / cámara lenta");
+					ImGui::TextUnformatted(SofiText("Modo de avance rápido / cámara lenta", "Fast forward / slow motion mode"));
 					const std::string speedMode = readOSDSetting("interface_speedtoggle", "toggle");
 					const bool speedHold = !speedMode.empty() && (speedMode[0] == 'h' || speedMode[0] == 'H');
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 101.0f));
@@ -12415,7 +12415,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 145.0f));
-					ImGui::TextUnformatted("Límite de avance rápido");
+					ImGui::TextUnformatted(SofiText("Límite de avance rápido", "Fast forward limit"));
 					const std::string fastValue = readOSDSetting("interface_fastrate", "5");
 					int fastRatePercent = fastValue.empty() ? 500 : (int)(atof(fastValue.c_str()) * 100.0f + 0.5f);
 					if (fastRatePercent < 0 || fastRatePercent == 0) fastRatePercent = 0;
@@ -12433,7 +12433,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::TextUnformatted(fastRatePercent == 0 ? "Velocidad máxima" : "%");
 
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 207.0f));
-					ImGui::TextUnformatted("Velocidad de cámara lenta");
+					ImGui::TextUnformatted(SofiText("Velocidad de cámara lenta", "Slow motion speed"));
 					const std::string slowValue = readOSDSetting("interface_slowrate", "0.3");
 					int slowRatePercent = slowValue.empty() ? 30 : (int)(atof(slowValue.c_str()) * 100.0f + 0.5f);
 					slowRatePercent = ImClamp(slowRatePercent, 10, 95);
@@ -12449,7 +12449,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SameLine(0.0f, 5.0f);
 					ImGui::TextUnformatted("%");
 
-					frame("STATISTICS",18.0f,334.0f,687.0f,100.0f);
+					frame(SofiText("ESTADÍSTICAS", "STATISTICS"),18.0f,334.0f,687.0f,100.0f);
 					static const char* osdMockupFpsItems[] = {
 						"Off", "10 FPS", "15 FPS", "20 FPS", "30 FPS", "35 FPS", "50 FPS",
 						"60 FPS", "70 FPS", "90 FPS", "120 FPS", "144 FPS", "240 FPS", "360 FPS"
@@ -12471,13 +12471,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float osdStatsGroupX = 18.0f;
 					const float osdStatsGroupWidth = 687.0f;
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + osdStatsGroupX + (osdStatsGroupWidth - osdStatsRowWidth) * 0.5f, wp.y + 374.0f));
-					ImGui::TextUnformatted("Forzar FPS de salida");
+					ImGui::TextUnformatted(SofiText("Forzar FPS de salida", "Force output FPS"));
 					ImGui::SameLine(0.0f, 8.0f);
 					ImGui::SetNextItemWidth(112.0f);
 					if (ImGui::Combo("##OSDMockupForceFPS", &fpsIndex, osdMockupFpsItems, IM_ARRAYSIZE(osdMockupFpsItems)))
 						SofiVideoSetSetting("dosbox_pure_force60fps", osdMockupFpsValues[fpsIndex]);
 					ImGui::SameLine(0.0f, 48.0f);
-					if (ImGui::Checkbox("Usar modo estricto", &strictMode))
+					if (ImGui::Checkbox(SofiText("Usar modo estricto", "Use strict mode"), &strictMode))
 						SofiVideoSetSetting("dosbox_pure_strict_mode", strictMode ? "true" : "false");
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 462.0f));
@@ -12627,7 +12627,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					auto closestPercentIndex = [&](const char* key, int percent) -> int { const retro_core_option_v2_definition* def = optionFor(key); if (!def || !def->values) return 0; int best = 0; float bestDelta = FLT_MAX; for (int i = 0; def->values[i].value; ++i) { char* e = NULL; float n = (float)strtod(def->values[i].value, &e); if (e == def->values[i].value || *e) continue; if (n <= 5.0f) n *= 100.0f; float d = fabsf(n - percent); if (d < bestDelta) { bestDelta = d; best = i; } } return best; };
 
 					// General Input: controles originales conectados al core.
-					frame("General Input",18.0f,48.0f,460.0f,195.0f);
+					frame(SofiText("ENTRADA GENERAL", "GENERAL INPUT"),18.0f,48.0f,460.0f,195.0f);
 					static const char* generalKeyboardLayoutItems[] = {
 						"US", "UK", "Bélgica", "Brasil", "Croacia", "República Checa", "Dinamarca",
 						"Finlandia", "Francia", "Alemania", "Grecia", "Hungría", "Islandia", "Italia",
@@ -12671,7 +12671,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(34.0f, 124.0f));
-					ImGui::TextUnformatted("Distribución del teclado");
+					ImGui::TextUnformatted(SofiText("Distribución del teclado", "Keyboard layout"));
 					ImGui::SetCursorPos(ImVec2(230.0f, 121.0f));
 					ImGui::SetNextItemWidth(230.0f);
 					const char* keyboardPreview = keyboardDef && keyboardDef->values ? SofiTranslate(optionLabel("dosbox_pure_keyboard_layout", generalKeyboardLayoutSelection)) : "Unavailable";
@@ -12679,7 +12679,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Slider con la misma pista y el mismo indicador visual del grupo Imagen.
 					ImGui::SetCursorPos(ImVec2(34.0f, 170.0f));
-					ImGui::TextUnformatted("Zona muerta analógica del joystick");
+					ImGui::TextUnformatted(SofiText("Zona muerta analógica del joystick", "Joystick analog deadzone"));
 					ImGui::SetCursorPos(ImVec2(230.0f, 167.0f));
 					const float generalDeadzoneSliderWidth = 170.0f;
 					ImGui::SetNextItemWidth(generalDeadzoneSliderWidth);
@@ -12730,14 +12730,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Entrada del mouse: habilitada por defecto; Auto es el modo inicial.
 					if (checkAt("##MaquetaInputMouseEnabled", "Habilitado", &mouseEnabled, 34.0f, 285.0f, 180.0f)) SofiVideoSetSetting("dosbox_pure_mouse_input", mouseEnabled ? "true" : "false");
-					static const char* mouseModeLabels[] = { "Auto", "Virtual", "Directo", "Touchpad" };
+					static const char* mouseModeLabels[] = { "Auto", "Virtual", SofiText("Directo", "Direct"), "Touchpad" };
 					ImGui::BeginDisabled(!mouseEnabled);
 					static const char* mouseModeValues[] = { "true", "virtual", "direct", "pad" };
 					for (int i = 0; i < IM_ARRAYSIZE(mouseModeLabels); ++i) { int before = mouseModeSelection; compactRadioAt(mouseModeLabels[i], i, &mouseModeSelection, 155.0f + i * 72.0f, 285.0f, 72.0f); if (before != mouseModeSelection) SofiVideoSetSetting("dosbox_pure_mouse_input", mouseModeValues[mouseModeSelection]); }
 
 					// Sensibilidad general: mismos colores, pista e indicador que Zona muerta del joystick.
 					ImGui::SetCursorPos(ImVec2(34.0f, 335.0f));
-					ImGui::TextUnformatted("Sensibilidad del mouse");
+					ImGui::TextUnformatted(SofiText("Sensibilidad del mouse", "Mouse sensitivity"));
 					ImGui::SetCursorPos(ImVec2(220.0f, 332.0f));
 					const float mouseSensitivitySliderWidth = 115.0f;
 					ImGui::SetNextItemWidth(mouseSensitivitySliderWidth);
@@ -12768,7 +12768,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Sensibilidad horizontal: selector numérico; X o Y desactivados bloquean el selector.
 					ImGui::SetCursorPos(ImVec2(34.0f, 395.0f));
-					ImGui::TextUnformatted("Sensibilidad horizontal");
+					ImGui::TextUnformatted(SofiText("Sensibilidad horizontal", "Horizontal sensitivity"));
 					ImGui::BeginDisabled(mouseDisableX || mouseDisableY);
 					ImGui::SetCursorPos(ImVec2(220.0f, 391.0f));
 					if (SofiWin3xDrawBeveledButton("##MaquetaInputMouseHorizontalMinus", "-", ImVec2(28.0f, 26.0f)) &&
