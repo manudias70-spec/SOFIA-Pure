@@ -2511,7 +2511,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 		// The custom Win3x chrome places invisible title-bar hit targets. Keep this
 		// window at a fixed initial size so ImGui cannot include those targets in
 		// an AlwaysAutoResize calculation and stretch the right edge indefinitely.
-		ImGui::SetNextWindowSize(ImVec2(700.0f, 390.0f), ImGuiCond_Appearing);
+		ImGui::SetNextWindowSize(ImVec2(700.0f, 420.0f), ImGuiCond_Appearing);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
@@ -2549,13 +2549,13 @@ static void SofiDrawWin3xSystemVolumeControl()
 			SofiWin3xDrawWindowChrome(SofiText("SONIDOS DEL SISTEMA", "SYSTEM SOUNDS"), "SYSTEM SOUNDS", false, soundMinimizeRequested, soundMaximizeRequested, soundCloseRequested, true, false);
 			if (soundMinimizeRequested || soundCloseRequested) SofiWin3xSoundSelectorOpen = false;
 			ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 14.0f, soundWindowPos.y + 39.0f));
-			ImGui::TextWrapped(SofiText("La biblioteca está en audio/win3x. Agregá tus WAV allí; las asignaciones se conservan al actualizar SOFIA Space.", "The library is in audio/win3x. Add your WAV files there; assignments are preserved when SOFIA Space is updated."));
+			ImGui::TextWrapped(SofiText("La biblioteca está en audio/win3x. Agregá tus WAV allí;\nlas asignaciones se conservan al actualizar SOFIA Space.", "The library is in audio/win3x. Add your WAV files there;\nassignments are preserved when SOFIA Space is updated."));
 			ImDrawList* soundDraw = ImGui::GetWindowDrawList();
 			const ImU32 soundGroupBorder = IM_COL32(96,96,96,255);
 			const ImU32 soundGroupText = IM_COL32(0,0,0,255);
 			const char* soundGroupTitle = SofiText("Sonidos", "Sounds");
-			const ImVec2 soundGroupMin(soundWindowPos.x + 12.0f, soundWindowPos.y + 76.0f);
-			const ImVec2 soundGroupMax(soundWindowPos.x + 688.0f, soundWindowPos.y + 310.0f);
+			const ImVec2 soundGroupMin(soundWindowPos.x + 24.0f, soundWindowPos.y + 96.0f);
+			const ImVec2 soundGroupMax(soundWindowPos.x + 676.0f, soundWindowPos.y + 330.0f);
 			soundDraw->AddRect(soundGroupMin, soundGroupMax, soundGroupBorder, 0.0f, 0, 1.0f);
 			soundDraw->AddRectFilled(ImVec2(soundGroupMin.x + 8.0f, soundGroupMin.y - 7.0f),
 				ImVec2(soundGroupMin.x + ImGui::CalcTextSize(soundGroupTitle).x + 16.0f, soundGroupMin.y + 7.0f), IM_COL32(255,255,255,255));
@@ -2563,10 +2563,10 @@ static void SofiDrawWin3xSystemVolumeControl()
 			for (int i = 0; i < 5; ++i)
 			{
 				ImGui::PushID(i);
-				const float soundRowY = soundWindowPos.y + 102.0f + (float)i * 36.0f;
-				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 28.0f, soundRowY + 4.0f));
+				const float soundRowY = soundWindowPos.y + 122.0f + (float)i * 36.0f;
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 42.0f, soundRowY + 4.0f));
 				ImGui::TextUnformatted(SofiWin3xSoundLabels[i]);
-				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 164.0f, soundRowY));
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 174.0f, soundRowY));
 				const size_t currentSlash = SofiWin3xSoundPaths[i].find_last_of("\\/");
 				const std::string currentName = SofiWin3xSoundPaths[i].empty() ? "" : SofiWin3xSoundPaths[i].substr(currentSlash == std::string::npos ? 0 : currentSlash + 1);
 				ImGui::SetNextItemWidth(220.0f);
@@ -2604,7 +2604,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 					}
 					DirtySettings();
 				}
-				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 392.0f, soundRowY));
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 404.0f, soundRowY));
 				if (ImGui::Button(SofiText("Agregar WAV...", "Add WAV..."), ImVec2(112.0f, 0.0f)))
 				{
 					bool fileDialogCancelled = false;
@@ -2631,7 +2631,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 						SofiSystemSoundLog(std::string("SELECT FILE failed id=") + SofiWin3xSoundIds[i]);
 					}
 				}
-				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 514.0f, soundRowY));
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 526.0f, soundRowY));
 				if (ImGui::Button(SofiText("Probar", "Test"), ImVec2(78.0f, 0.0f)))
 					SofiPlaySystemSound(SofiWin3xSoundIds[i]);
 				ImGui::PopID();
