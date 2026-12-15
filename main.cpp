@@ -171,6 +171,7 @@ static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
 static int SofiWin3xLanguage = 0; // 0 = Spanish, 1 = English. Isolated from the other skins.
 static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
+static bool SofiIsWin3xSkin(int skin) { return SofiIsWin3xSkin(skin) || skin == 4; }
 static float SofiWin3xZoom = 1.0f;
 static float SofiWin3xIconDisplaySize = 36.0f;
 static float SofiUIScale = 1.0f;
@@ -190,7 +191,7 @@ static void SofiUpdateUIScaling(ImGuiIO& io)
 	SofiUIScale = (scaleX < scaleY ? scaleX : scaleY);
 	if (SofiUIScale <= 0.0f) SofiUIScale = 1.0f;
 	// The Win3x zoom enlarges only the ImGui/OpenGL skin layer. The game framebuffer is untouched.
-	if (SofiSkinSelection == 3) SofiUIScale *= SofiWin3xZoom;
+	if (SofiIsWin3xSkin(SofiSkinSelection)) SofiUIScale *= SofiWin3xZoom;
 
 	const int scaledWidth = (int)(SOFI_UI_REFERENCE_WIDTH * SofiUIScale);
 	const int scaledHeight = (int)(SOFI_UI_REFERENCE_HEIGHT * SofiUIScale);
@@ -238,7 +239,7 @@ static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpe
 			targetPos(0,0), targetSize(440,300), lastPos(0,0), lastSize(440,300), launchPos(0,0) {}
 	};
 	static std::map<std::string, ChildWindowTransition> states;
-	if (SofiSkinSelection != 3)
+	if (!SofiIsWin3xSkin(SofiSkinSelection))
 	{
 		for (std::map<std::string, ChildWindowTransition>::iterator it = states.begin(); it != states.end(); ++it)
 		{
@@ -355,7 +356,7 @@ static ImVec2 SofiMapPointerToLogical(float x, float y)
 static void SofiActivateImGuiContextForCurrentSkin()
 {
 	if (!ImGuiReady) return;
-	ImGuiContext* target = (SofiSkinSelection == 3 ? SofiWin3xImGuiContext : SofiLegacyImGuiContext);
+	ImGuiContext* target = (SofiIsWin3xSkin(SofiSkinSelection) ? SofiWin3xImGuiContext : SofiLegacyImGuiContext);
 	if (!target || ImGui::GetCurrentContext() == target) return;
 
 	if (ImGuiContext* previous = ImGui::GetCurrentContext())
@@ -555,7 +556,7 @@ static ImVec2 SofiWin3xChibiSize(380.0f, 310.0f);
 static void SofiToggleMainPanel(bool& panelOpen)
 {
 	const bool shouldOpen = !panelOpen;
-	if (SofiSkinSelection == 3)
+	if (SofiIsWin3xSkin(SofiSkinSelection))
 	{
 		panelOpen = shouldOpen;
 		if (&panelOpen == &SofiOSDPanelOpen)
@@ -754,7 +755,7 @@ static void SofiSystemSoundLog(const std::string& message);
 static bool SofiPlayWin3xExitSound()
 {
 #if defined(_WIN32)
-	if (SofiSkinSelection != 3 || SofiWin3xExitSoundPlayed || !SofiSystemSounds().IsInitialized())
+	if (!SofiIsWin3xSkin(SofiSkinSelection) || SofiWin3xExitSoundPlayed || !SofiSystemSounds().IsInitialized())
 		return false;
 	SofiWin3xExitSoundPlayed = true;
 	return SofiSystemSounds().PlayAndWait("notification");
@@ -766,7 +767,7 @@ static bool SofiPlayWin3xExitSound()
 static bool SofiNavigationButton(const char* id, const char* label, int icon, const ImVec2& size, bool useRajdhani = false)
 {
 	const bool pressed = ImGui::Button(id, size);
-	if (pressed && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+	if (pressed && SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("SELECT");
 	const ImVec2 buttonMin = ImGui::GetItemRectMin();
 	const ImVec2 buttonMax = ImGui::GetItemRectMax();
 	const ImVec2 iconCenter(buttonMin.x + 30.0f, (buttonMin.y + buttonMax.y) * 0.5f);
@@ -920,7 +921,7 @@ static std::string SofiWin3xUppercaseUtf8(const char* text)
 
 static const char* SofiWin3xMaybeUppercaseText(const char* text)
 {
-	if (!text || SofiSkinSelection != 3 || !SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].uppercase) return text;
+	if (!text || !SofiIsWin3xSkin(SofiSkinSelection) || !SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].uppercase) return text;
 	static std::string buffers[16]; static unsigned int nextBuffer = 0;
 	std::string& buffer = buffers[nextBuffer++ % 16]; buffer = SofiWin3xUppercaseUtf8(text);
 	return buffer.c_str();
@@ -955,7 +956,7 @@ static void SofiWin3xDrawRoleText(ImDrawList* drawList, int role, const ImVec2& 
 // CORE's Win3x title bar and frame are isolated from the shared skin window wrapper.
 static void SofiToggleCorePanel()
 {
-	if (SofiSkinSelection == 3)
+	if (SofiIsWin3xSkin(SofiSkinSelection))
 	{
 		const bool wasOpen = SofiCorePanelOpen;
 		SofiToggleMainPanel(SofiCorePanelOpen);
@@ -980,7 +981,7 @@ static std::map<std::string, unsigned int> SofiWin3xBackgroundTextures;
 static std::map<std::string, unsigned int>& SofiGetBackgroundTextureCache(int skin)
 {
 	if (skin == 1) return SofiNoneBackgroundTextures;
-	if (skin == 3) return SofiWin3xBackgroundTextures;
+	if (SofiIsWin3xSkin(skin)) return SofiWin3xBackgroundTextures;
 	return SofiNeonBackgroundTextures;
 }
 
@@ -989,7 +990,7 @@ static void SofiSaveBackgroundForSkin(int skin)
 	const std::string backgroundKey = "space_background_skin_" + std::to_string(skin);
 	const std::string customKey = "space_background_custom_skin_" + std::to_string(skin);
 	const char* backgroundValue = "neon_blue";
-	if (skin == 3)
+	if (SofiIsWin3xSkin(skin))
 	{
 		backgroundValue = SofiBackgroundSelection == 3 ? "sofi_chibi" :
 			(SofiBackgroundSelection == 4 ? "win3x_modern" :
@@ -1015,7 +1016,7 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 		savedBackground = ZL_Application::SettingsGet("space_background");
 		savedCustomPath = ZL_Application::SettingsGet("space_background_custom");
 	}
-	if (skin == 3)
+	if (SofiIsWin3xSkin(skin))
 	{
 		SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "sofi_chibi") ? 3 :
 			(!strcmp(savedBackground.c_str(), "win3x_modern") ? 4 :
@@ -1030,7 +1031,7 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 			SofiBackgroundSelection = 0;
 	}
 	SofiCustomBackgroundPath.assign(savedCustomPath.c_str());
-	if (!savedBackground.c_str()[0] && !allowLegacyFallback && skin != 3)
+	if (!savedBackground.c_str()[0] && !allowLegacyFallback && !SofiIsWin3xSkin(skin))
 		SofiCustomBackgroundPath.clear();
 	SofiSaveBackgroundForSkin(skin);
 }
@@ -1076,7 +1077,7 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	ImGui::InvisibleButton("##Win3xSystemMenuButton", ImVec2(20.0f,20.0f));
 	const bool systemMenuClicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
 	const bool systemMenuActivated = ImGui::IsItemActivated();
-	if (systemMenuActivated && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+	if (systemMenuActivated && SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("SELECT");
 	d->AddRectFilled(sysMin,sysMax,gray);
 	d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),white);
 	d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),white);
@@ -1097,10 +1098,10 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128,128,128,255));
 	if (ImGui::BeginPopup("##Win3xWindowSystemMenu"))
 	{
-		if (ImGui::MenuItem("Minimize")) { minimizeRequested = true; if (SofiSkinSelection == 3) SofiPlaySystemSound("ENTER"); }
-		if (ImGui::MenuItem(maximized ? "Restore" : "Maximize")) { maximizeRequested = true; if (SofiSkinSelection == 3) SofiPlaySystemSound("ENTER"); }
+		if (ImGui::MenuItem("Minimize")) { minimizeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
+		if (ImGui::MenuItem(maximized ? "Restore" : "Maximize")) { maximizeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
 		ImGui::Separator();
-		if (ImGui::MenuItem("Close")) { closeRequested = true; if (SofiSkinSelection == 3) SofiPlaySystemSound("ENTER"); }
+		if (ImGui::MenuItem("Close")) { closeRequested = true; if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("ENTER"); }
 		ImGui::EndPopup();
 	}
 	ImGui::PopStyleColor(7);
@@ -1150,8 +1151,8 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 		};
 		drawControl(minMin,false,minDown,true);
 		drawControl(maxMin,maximized,maxDown,false);
-		if (minActivated && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
-		if (maxActivated && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+		if (minActivated && SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("SELECT");
+		if (maxActivated && SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("SELECT");
 		if (doMin) minimizeRequested = true;
 		if (doMax) maximizeRequested = true;
 		dragRight = end.x - 61.0f;
@@ -1183,7 +1184,7 @@ static bool SofiWin3xDrawMainWindowButtons()
 		const ImVec2 a = ImGui::GetCursorScreenPos();
 		const bool clicked = ImGui::InvisibleButton(label, size);
 		const bool activated = ImGui::IsItemActivated();
-		if (activated && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+		if (activated && SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("SELECT");
 		const bool pressed = ImGui::IsItemActive();
 		ImDrawList* draw = ImGui::GetWindowDrawList();
 		const ImVec2 b(a.x + size.x, a.y + size.y);
@@ -1233,7 +1234,7 @@ static bool SofiWin3xDrawBeveledButton(const char* id, const char* label, const 
 	const ImVec2 a = ImGui::GetCursorScreenPos();
 	const bool clicked = ImGui::InvisibleButton(id, size);
 	const bool activated = ImGui::IsItemActivated();
-	if (activated && SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+	if (activated && SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("SELECT");
 	const bool pressed = ImGui::IsItemActive();
 	ImDrawList* draw = ImGui::GetWindowDrawList();
 	const ImVec2 b(a.x + size.x, a.y + size.y);
@@ -1482,7 +1483,7 @@ static bool SofiBeginNeonCommanderWindow(const char* name, ImGuiWindowFlags flag
 
 	// SOFI Win3x: classic square outer frame and navy title bar.
 	// The style is popped immediately so Commander's original interior remains untouched.
-	if (SofiSkinSelection == 3)
+	if (SofiIsWin3xSkin(SofiSkinSelection))
 	{
 		flags |= ImGuiWindowFlags_NoTitleBar;
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
@@ -1954,7 +1955,7 @@ static void SofiWin3xSaveSession();
 
 static void SofiCloseSkinWindows()
 {
-	if (SofiSkinSelection == 3) SofiWin3xSaveSession();
+	if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xSaveSession();
 	SofiWin3xIconsPanelOpen = false;
 	SofiWin3xBackgroundsPanelOpen = false;
 	// Close every skin-owned window without changing saved window geometry or emulator settings.
@@ -2047,7 +2048,7 @@ static void SofiWin3xCommitTypographyEdit()
 
 static void SofiWin3xSaveSession()
 {
-	if (SofiSkinSelection != 3) return;
+	if (!SofiIsWin3xSkin(SofiSkinSelection)) return;
 
 	ZL_Application::SettingsSet("win3x_chibi_visible", SofiWin3xChibiVisible ? "1" : "0");
 	ZL_Application::SettingsSet("win3x_chibi_minimized", SofiWin3xChibiMinimized ? "1" : "0");
@@ -2310,19 +2311,19 @@ static bool SofiAssignWin3xSound(int index, bool& cancelled)
 
 static void SofiWin3xComboOpened()
 {
-	if (SofiSkinSelection == 3) SofiPlaySystemSound("SELECT");
+	if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("SELECT");
 }
 
 static void SofiWin3xSoundItemFeedback(bool activated)
 {
-	if (SofiSkinSelection != 3 || !activated) return;
+	if (!SofiIsWin3xSkin(SofiSkinSelection) || !activated) return;
 	SofiPlaySystemSound("ENTER");
 }
 
 static bool SofiWin3xSoundSelectable(const char* label, bool selected)
 {
 	const bool activated = ImGui::Selectable(label, selected);
-	if (SofiSkinSelection == 3 && activated)
+	if (SofiIsWin3xSkin(SofiSkinSelection) && activated)
 		SofiPlaySystemSound("ENTER");
 	return activated;
 }
@@ -2332,7 +2333,7 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 #if defined(_WIN32)
 	SofiSoundManager& sounds = SofiSystemSounds();
 	SofiSystemSoundLog(std::string("CONFIG skin=") + std::to_string(skin));
-	if (skin != 3)
+	if (!SofiIsWin3xSkin(skin))
 	{
 		sounds.SetEnabled(false);
 		sounds.Shutdown();
@@ -2429,7 +2430,7 @@ static const char* SofiText(const char* spanish, const char* english);
 static void SofiDrawWin3xSystemVolumeControl()
 {
 #if defined(_WIN32)
-	if (SofiSkinSelection != 3) return;
+	if (!SofiIsWin3xSkin(SofiSkinSelection)) return;
 
 	if (SofiSystemSounds().IsInitialized())
 	{
@@ -2663,13 +2664,13 @@ static void SofiApplyPendingSkinSelection()
 	SofiPendingSkinSelection = -1;
 	if (nextSkin == SofiSkinSelection) return;
 
-	if (SofiSkinSelection == 3 && nextSkin != 3)
+	if (SofiIsWin3xSkin(SofiSkinSelection) && nextSkin != 3)
 		SofiPlayWin3xExitSound();
 	SofiCloseSkinWindows();
 	SofiSaveBackgroundForSkin(SofiSkinSelection);
 	SofiSkinSelection = nextSkin;
 	SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
-	if (SofiSkinSelection == 3)
+	if (SofiIsWin3xSkin(SofiSkinSelection))
 	{
 		SofiWin3xLoadSession();
 		SofiBeginWin3xSplash();
@@ -2678,7 +2679,7 @@ static void SofiApplyPendingSkinSelection()
 
 	const char* skinSetting = (SofiSkinSelection == 0) ? "neon_blue" :
 		((SofiSkinSelection == 2) ? "neon_blue_eng" :
-		((SofiSkinSelection == 3) ? "sofi_win3x" : "none"));
+		((SofiSkinSelection == 4) ? "sofi_win3x_eng" : ((SofiSkinSelection == 3) ? "sofi_win3x" : "none")));
 	ZL_Application::SettingsSet("interface_skin", skinSetting);
 	DirtySettings();
 }
@@ -3195,7 +3196,7 @@ static void SofiVideoSetSetting(const char* key, const char* value)
 static bool SofiIsEnglish()
 {
 	// Win3x owns an independent language preference; the other skins retain their original language behavior.
-	return SofiSkinSelection == 3 ? SofiWin3xLanguage == 1 : SofiSkinSelection == 2;
+	return SofiSkinSelection == 4 || (SofiSkinSelection == 3 ? SofiWin3xLanguage == 1 : SofiSkinSelection == 2);
 }
 
 static const char* SofiText(const char* spanish, const char* english)
@@ -3663,7 +3664,7 @@ static void SofiVideoCombo(const char* label, const char* key,
 	translatedItems.reserve(count);
 	for (int i = 0; i < count; ++i) translatedItems.push_back(SofiTranslate(items[i]));
 
-	if (labelLeft && SofiSkinSelection == 3)
+	if (labelLeft && SofiIsWin3xSkin(SofiSkinSelection))
 	{
 		ImGui::PushID(key);
 		if (ImGui::BeginTable("##Win3xOSDOption", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoSavedSettings))
@@ -4088,7 +4089,7 @@ static void SofiCoreOptionCombo(const char* label, const char* key)
 		preview = SofiTranslate(option->values[selected].label ? option->values[selected].label : option->values[selected].value);
 	}
 	mtxCoreOptions.Unlock();
-	if (SofiSkinSelection == 3)
+	if (SofiIsWin3xSkin(SofiSkinSelection))
 	{
 		ImGui::PushID(key);
 		if (ImGui::BeginTable("##Win3xControlPanelOption", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoSavedSettings))
@@ -6147,7 +6148,7 @@ static bool SofiSelectCustomBackground()
 	static const wchar_t filter[]=L"JPEG images (*.jpg;*.jpeg)\0*.jpg;*.jpeg\0\0";
 	HWND owner=GetActiveWindow();if(!owner)owner=GetForegroundWindow();
 	OPENFILENAMEW d={};d.lStructSize=sizeof(d);d.hwndOwner=owner;d.lpstrFilter=filter;d.lpstrFile=selected;d.nMaxFile=32768;
-	d.lpstrTitle=(SofiSkinSelection == 2) ? L"Select custom background" : L"Seleccionar fondo personalizado";
+	d.lpstrTitle=(SofiSkinSelection == 2 || SofiSkinSelection == 4) ? L"Select custom background" : L"Seleccionar fondo personalizado";
 	d.Flags=OFN_EXPLORER|OFN_FILEMUSTEXIST|OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
 	HMODULE lib=LoadLibraryW(L"comdlg32.dll");if(!lib)return false;
 	typedef BOOL(WINAPI*OpenFn)(LPOPENFILENAMEW);OpenFn open=(OpenFn)GetProcAddress(lib,"GetOpenFileNameW");
@@ -6843,7 +6844,7 @@ static void OnDraw()
 	// SOFI CHIBI watchdog: libVLC must yield whenever DOSBox owns the session,
 	// the Win3x UI is hidden, the Chibi window is closed/minimized, or the app
 	// itself has lost keyboard focus. This is UI-side only; the core is untouched.
-	if (SofiSkinSelection == 3)
+	if (SofiIsWin3xSkin(SofiSkinSelection))
 	{
 		const bool appHasFocus = SDL_GetKeyboardFocus() != NULL;
 		const bool chibiShouldPlay = SofiWin3xChibiVisible && !SofiWin3xChibiMinimized &&
@@ -7040,7 +7041,7 @@ static void OnDraw()
 		if (!n.y)
 		{
 			n.y = 10;
-			if (SofiSkinSelection == 3)
+			if (SofiIsWin3xSkin(SofiSkinSelection))
 				SofiPlaySystemSound(n.level == RETRO_LOG_ERROR ? "error" : "notification");
 			restart: for (SNotify& nn : vecNotify)
 				if (&n != &nn && nn.y && n.y > (nn.y - 5) && n.y < nn.y + nn.txt.GetHeight() + 30)
@@ -7205,8 +7206,8 @@ static struct sDOSBoxPure : public ZL_Application
 		ZL_String savedWin3xLanguage = ZL_Application::SettingsGet("sofi_win3x_language");
 		SofiWin3xLanguage = !strcmp(savedWin3xLanguage.c_str(), "english") ? 1 : 0;
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
-		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : 0));
-		if (SofiSkinSelection == 3) SofiWin3xLoadSession();
+		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x_eng")) ? 4 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : 0)));
+		if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xLoadSession();
 		ZL_String savedWin3xZoom = ZL_Application::SettingsGet("sofi_win3x_zoom");
 		if (savedWin3xZoom.c_str()[0])
 		{
@@ -7299,7 +7300,7 @@ static struct sDOSBoxPure : public ZL_Application
 		// Initialize Win3x system sounds only after the application audio subsystem is ready.
 		SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
 		// Play CONFIRM once the Win3x ImGui splash has completed.
-		if (SofiSkinSelection == 3) SofiBeginWin3xSplash();
+		if (SofiIsWin3xSkin(SofiSkinSelection)) SofiBeginWin3xSplash();
 	}
 
 	virtual void AfterFrame()
@@ -7309,7 +7310,7 @@ static struct sDOSBoxPure : public ZL_Application
 		if (ImGuiReady && srfOSD.GetGLTexture() && DBPS_IsShowingOSD())
 		{
 			ImGuiIO& io = ImGui::GetIO();
-			io.FontGlobalScale = (SofiSkinSelection == 3) ? SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].size / 18.0f : 1.0f;
+			io.FontGlobalScale = (SofiIsWin3xSkin(SofiSkinSelection)) ? SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].size / 18.0f : 1.0f;
 			SofiUpdateUIScaling(io);
 			io.DeltaTime = (float)ZL_Application::Elapsed;
 			if (io.DeltaTime <= 0.0f) io.DeltaTime = 1.0f / 60.0f;
@@ -7321,14 +7322,14 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 			ImGui::NewFrame();
 			ImFont* win3xFrameFont = NULL;
-			if (SofiSkinSelection == 3)
+			if (SofiIsWin3xSkin(SofiSkinSelection))
 				win3xFrameFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_TEXT);
 			if (win3xFrameFont) ImGui::PushFont(win3xFrameFont);
 			// Exactly one software cursor owner: SOFI outside Commander, Pure inside it.
 			io.MouseDrawCursor = SofiUIVisible && !SofiCommanderCaptured;
 
 			#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-			const bool drawWin3xStartupSplash = SofiWin3xSplashActive && SofiSkinSelection == 3;
+			const bool drawWin3xStartupSplash = SofiWin3xSplashActive && SofiIsWin3xSkin(SofiSkinSelection);
 			if (drawWin3xStartupSplash && SofiWin3xSplashStartTime < 0.0)
 				SofiWin3xSplashStartTime = ImGui::GetTime();
 			else
@@ -7339,7 +7340,7 @@ static struct sDOSBoxPure : public ZL_Application
 			{
 				ImDrawList* bg = ImGui::GetBackgroundDrawList();
 				const float w = io.DisplaySize.x, h = io.DisplaySize.y;
-				if (SofiSkinSelection == 3)
+				if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
 					// Win3x keeps its classic tiled desktop unless a custom image was selected.
 					unsigned int customTexture = (SofiBackgroundSelection == 2)
@@ -7395,7 +7396,7 @@ static struct sDOSBoxPure : public ZL_Application
 
 			// Neon Blue skin taskbar: full-width bottom strip with a right-aligned clock and date.
 			// This visual element belongs to the skin and is hidden when the skin is set to None.
-			if (SofiSkinSelection != 1 && SofiSkinSelection != 3)
+			if (SofiSkinSelection != 1 && !SofiIsWin3xSkin(SofiSkinSelection))
 			{
 				ImDrawList* taskbar = ImGui::GetForegroundDrawList();
 				const float taskbarHeight = 44.0f;
@@ -7428,7 +7429,7 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 
 			// Neon Blue INFO panel: two clearly separated sections above the taskbar.
-			if (SofiSkinSelection != 1 && SofiSkinSelection != 3)
+			if (SofiSkinSelection != 1 && !SofiIsWin3xSkin(SofiSkinSelection))
 			{
 				SYSTEM_INFO systemInfo = {};
 				GetSystemInfo(&systemInfo);
@@ -7545,7 +7546,7 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 
 			// Independent SOFI Space background selector: compact control in the empty upper-left workspace.
-			if (SofiSkinSelection != 3)
+			if (!SofiIsWin3xSkin(SofiSkinSelection))
 			{
 			ImGui::SetNextWindowPos(ImVec2(132.0f, 16.0f), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(330.0f, 44.0f), ImGuiCond_Always);
@@ -7553,7 +7554,7 @@ static struct sDOSBoxPure : public ZL_Application
 				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 				ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
 				ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoFocusOnAppearing);
-			const bool backgroundEnglish = (SofiSkinSelection == 2);
+			const bool backgroundEnglish = (SofiSkinSelection == 2 || SofiSkinSelection == 4);
 			ImGui::TextDisabled(backgroundEnglish ? "BACKGROUND" : "FONDO");
 			ImGui::SameLine(0.0f, 8.0f);
 			ImGui::SetNextItemWidth(150.0f);
@@ -7585,10 +7586,10 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 
 			// Global skin selection is handled by THEME while Win3x is active.
-			if (SofiSkinSelection != 3)
+			if (!SofiIsWin3xSkin(SofiSkinSelection))
 			{
 				// Skin selector: anchored at the upper-right, below the application title bar.
-				ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 190.0f, (SofiSkinSelection == 3) ? 8.0f : 114.0f), ImGuiCond_Always);
+				ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 190.0f, (SofiIsWin3xSkin(SofiSkinSelection)) ? 8.0f : 114.0f), ImGuiCond_Always);
 				ImGui::SetNextWindowSize(ImVec2(180.0f, 42.0f), ImGuiCond_Always);
 				ImGui::Begin("##SofiSkinSelectorWindow", NULL,
 					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
@@ -7599,7 +7600,7 @@ static struct sDOSBoxPure : public ZL_Application
 				ImGui::SameLine(0.0f, 8.0f);
 				ImGui::SetNextItemWidth(112.0f);
 				const char* skinPreview = (SofiSkinSelection == 0) ? "Neon Blue" :
-					((SofiSkinSelection == 2) ? "Neon Blue ENG" : ((SofiSkinSelection == 3) ? "SOFI Win3x" : "None"));
+					((SofiSkinSelection == 2) ? "Neon Blue ENG" : ((SofiSkinSelection == 4) ? "Win3x ENG" : ((SofiSkinSelection == 3) ? "Win3x" : "None")));
 				if (ImGui::BeginCombo("##SofiSkinSelector", skinPreview))
 				{
 					if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
@@ -7611,9 +7612,11 @@ static struct sDOSBoxPure : public ZL_Application
 					if (ImGui::Selectable("None", SofiSkinSelection == 1))
 						SofiRequestSkinSelection(1);
 					if (SofiSkinSelection == 1) ImGui::SetItemDefaultFocus();
-					if (ImGui::Selectable("SOFI Win3x", SofiSkinSelection == 3))
+					if (ImGui::Selectable("Win3x", SofiSkinSelection == 3))
 						SofiRequestSkinSelection(3);
 					if (SofiSkinSelection == 3) ImGui::SetItemDefaultFocus();
+					if (ImGui::Selectable("Win3x ENG", SofiSkinSelection == 4)) SofiRequestSkinSelection(4);
+					if (SofiSkinSelection == 4) ImGui::SetItemDefaultFocus();
 					ImGui::EndCombo();
 				}
 				ImGui::End();
@@ -7621,7 +7624,7 @@ static struct sDOSBoxPure : public ZL_Application
 
 
 			// SOFI Space navigation: center the Neon Blue rail vertically; preserve None geometry.
-			if (SofiSkinSelection != 3)
+			if (!SofiIsWin3xSkin(SofiSkinSelection))
 			{
 			const float navigationWindowHeight = (SofiSkinSelection != 1) ? 780.0f : 390.0f;
 			const float navigationWindowY = (SofiSkinSelection != 1)
@@ -7822,7 +7825,7 @@ const bool osdSelected = SofiOSDPanelOpen;
 						else
 						{
 							SofiConfigResetDialog = 5;
-							if (SofiSkinSelection == 3) SofiPlaySystemSound("error");
+							if (SofiIsWin3xSkin(SofiSkinSelection)) SofiPlaySystemSound("error");
 						}
 					}
 					ImGui::SameLine();
@@ -8199,7 +8202,7 @@ if (SofiSkinSelection == 1)
 				ImGui::End();
 			}
 }
-else if (SofiSkinSelection != 3)
+else if (!SofiIsWin3xSkin(SofiSkinSelection))
 {
 // Permanent launcher hub workspace. The active skin will own its visual treatment;
 			// game cards remain children of this stable, transparent area.
@@ -8564,7 +8567,7 @@ else if (SofiSkinSelection != 3)
 
 
 			// Initial SOFI Win3x Program Manager shell. Existing skins keep their own drawing paths.
-			if (SofiSkinSelection == 3 && SofiUIVisible)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiUIVisible)
 			{
 				bool& minimized = SofiWin3xSession.pmMinimized;
 				bool& maximized = SofiWin3xSession.pmMaximized;
@@ -9351,7 +9354,7 @@ else if (SofiSkinSelection != 3)
 												SofiWin3xFontsVideoActive = SofiWin3xChibiVideo.PlayAction(L"03_fuentes.mp4");
 												break;
 											case 7:
-												SofiWin3xThemePendingSkin = (SofiSkinSelection == 2) ? 2 : 0;
+												SofiWin3xThemePendingSkin = SofiSkinSelection == 2 ? 2 : (SofiSkinSelection == 4 ? 4 : 0);
 												SofiWin3xThemePanelOpen = true;
 												SofiWin3xThemeVideoActive = SofiWin3xChibiVideo.PlayAction(L"01_temas.mp4");
 												break;
@@ -9984,7 +9987,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 
 			// Neon Blue quick actions: centered under the HUB and in the free space above the taskbar.
 			// This row is deliberately skin-scoped; None keeps its original layout untouched.
-			if (SofiSkinSelection != 1 && SofiSkinSelection != 3 && SofiUIVisible)
+			if (SofiSkinSelection != 1 && !SofiIsWin3xSkin(SofiSkinSelection) && SofiUIVisible)
 			{
 				ImGuiWindow* hubWindow = ImGui::FindWindowByName("##SofiLauncherHub");
 				if (hubWindow && hubWindow->Active)
@@ -10095,7 +10098,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			if (SofiLauncherPropertiesOpen)
 			{
-				const bool win3xProperties = (SofiSkinSelection == 3);
+				const bool win3xProperties = (SofiIsWin3xSkin(SofiSkinSelection));
 				static bool win3xPropertiesGeometryInitialized = false;
 				static bool win3xPropertiesMaximized = false;
 				static bool win3xPropertiesApplyGeometry = false;
@@ -10421,7 +10424,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// AUDIO Win3x: only the window frame and geometry change; all audio controls remain shared.
 			if (SofiAudioPanelOpen)
 			{
-				if (SofiSkinSelection == 3)
+				if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					const ImVec2 fixedSize(610.0f, 776.0f); // +1 cm aprox. de alto para dar espacio al pie
@@ -10771,7 +10774,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// PANEL DE PRUEBA: prototipo visual e independiente del panel CORE.
 			// Todos los widgets usan estado local; no leen ni escriben opciones del core.
-			if (SofiSkinSelection == 3 && SofiWin3xTestPanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xTestPanelOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
@@ -11103,7 +11106,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// PANEL DE PRUEBA 2: prototipo visual e independiente del panel CORE.
 			// Clon independiente: conserva estados locales propios y no comparte controles con PRUEBA.
-			if (SofiSkinSelection == 3 && SofiWin3xTestPanel2Open)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xTestPanel2Open)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
@@ -11403,7 +11406,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// PANEL PRUEBAV: clon visual independiente de PRUEBA 2 para diseñar VIDEO.
 			// No contiene controles conectados ni estados heredados del panel CORE.
-			if (SofiSkinSelection == 3 && SofiWin3xTestPanelVOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xTestPanelVOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
@@ -11842,7 +11845,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						// MAQUETA: copia independiente de PRUEBAV; conserva el molde de diseño.
 // PANEL MAQUETA: copia independiente del diseño de PRUEBAV para conservar el molde.
 			// No comparte estado ni identificadores con PRUEBAV.
-			if (SofiSkinSelection == 3 && SofiWin3xMaquetaOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xMaquetaOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
@@ -12263,7 +12266,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// PANEL MAQUETA OSD: copia independiente de MAQUETA para diseñar OSD.
 			// No comparte estado ni identificadores con MAQUETA.
-			if (SofiSkinSelection == 3 && SofiWin3xMaquetaOSDOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xMaquetaOSDOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
@@ -12493,7 +12496,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						// MAQUETA INPUT: copia independiente de MAQUETA; conserva el molde de diseño.
 // PANEL MAQUETA INPUT: copia independiente de MAQUETA para conservar el molde.
 			// No comparte estado ni identificadores con PRUEBAV.
-			if (SofiSkinSelection == 3 && SofiInputPanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiInputPanelOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
@@ -12806,7 +12809,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// through the same settings path used by the Libretro environment callbacks.
 			if (SofiVideoPanelOpen)
 			{
-				if (SofiSkinSelection == 3)
+				if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					if (!SofiWin3xVideoGeometryInitialized)
@@ -12941,7 +12944,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				auto drawOSDControls = [&]()
 				{
-					if (SofiSkinSelection == 3)
+					if (SofiIsWin3xSkin(SofiSkinSelection))
 					{
 						static const char* win3xLanguages[] = { "Español", "English" };
 						if (ImGui::Combo(SofiText("Idioma de SOFI Win3x", "SOFI Win3x Language"), &SofiWin3xLanguage, win3xLanguages, IM_ARRAYSIZE(win3xLanguages)))
@@ -12997,7 +13000,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Text("%s", SofiText("MIDI SIGUIENTE: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12"));
 					ImGui::TextDisabled(SofiText("F12 sin modificador se envía al programa DOS.", "F12 without a modifier is sent to the DOS program."));
 				};
-				if (SofiSkinSelection == 3)
+				if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					if (!SofiWin3xOSDGeometryInitialized)
@@ -13123,7 +13126,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// INPUT controls use DOSBox Pure's live core-option definitions.
 			// Controller assignments use the existing frontend capture/binding API.
-			if (SofiInputPanelOpen && SofiSkinSelection != 3)
+			if (SofiInputPanelOpen && !SofiIsWin3xSkin(SofiSkinSelection))
 			{
 				auto drawInputControls = [&]()
 				{
@@ -13247,7 +13250,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					}
 				};
-				if (SofiSkinSelection == 3)
+				if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					if (!SofiWin3xInputGeometryInitialized)
@@ -13367,15 +13370,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 
 			// INPUT panel owns the Win3x entry animation while its window is visible.
-			if (SofiSkinSelection == 3 && SofiInputPanelOpen && !SofiWin3xInputVideoActive)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiInputPanelOpen && !SofiWin3xInputVideoActive)
 				SofiWin3xInputVideoActive = SofiWin3xChibiVideo.PlayAction(L"09_entrada.mp4");
-			else if (SofiWin3xInputVideoActive && (SofiSkinSelection != 3 || !SofiInputPanelOpen))
+			else if (SofiWin3xInputVideoActive && (!SofiIsWin3xSkin(SofiSkinSelection) || !SofiInputPanelOpen))
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xInputVideoActive = false;
 			}
 
-			if (SofiWin3xGamesVideoActive && (SofiSkinSelection != 3 || !SofiWin3xGroupOpen[1] || SofiWin3xGroupMinimized[1]))
+			if (SofiWin3xGamesVideoActive && (!SofiIsWin3xSkin(SofiSkinSelection) || !SofiWin3xGroupOpen[1] || SofiWin3xGroupMinimized[1]))
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xGamesVideoActive = false;
@@ -13387,7 +13390,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// receives the isolated classic window frame used by MAIN/GAMES/INFO.
 			if (SofiCorePanelOpen)
 			{
-				if (SofiSkinSelection == 3)
+				if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					if (!SofiWin3xCoreGeometryInitialized)
@@ -13612,7 +13615,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiCommanderRestorePos = windowPos;
 					}
 
-					if (SofiSkinSelection == 3)
+					if (SofiIsWin3xSkin(SofiSkinSelection))
 					{
 						SofiWin3xDrawWindowChrome("SOFI Commander", "COMMANDER", SofiCommanderMaximized,
 							commanderMinimizeClicked, commanderRestoreClicked, commanderCloseClicked, false);
@@ -13645,7 +13648,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float restoreCy = (restoreMin.y + restoreMax.y) * 0.5f;
 						const float closeCx = (closeMin.x + closeMax.x) * 0.5f;
 						const float closeCy = (closeMin.y + closeMax.y) * 0.5f;
-						if (SofiSkinSelection == 3)
+						if (SofiIsWin3xSkin(SofiSkinSelection))
 						{
 							const ImU32 face = IM_COL32(192, 192, 192, 255);
 							const ImU32 light = IM_COL32(255, 255, 255, 255);
@@ -13702,7 +13705,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					if (commanderVisible)
 					{
-						if (SofiSkinSelection == 3)
+						if (SofiIsWin3xSkin(SofiSkinSelection))
 							ImGui::SetCursorScreenPos(ImVec2(windowPos.x + 8.0f, windowPos.y + 39.0f));
 						const ImVec2 imageSize = ImGui::GetContentRegionAvail();
 						if (imageSize.x > 0.0f && imageSize.y > 0.0f)
@@ -13756,7 +13759,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// The Commander action stays active only while its window is visible.
 			// Minimize, close, or returning to the desktop restores the idle playlist.
-			const bool commanderVisible = (SofiSkinSelection == 3 && SofiCommanderOpen && !SofiCommanderMinimized);
+			const bool commanderVisible = (SofiIsWin3xSkin(SofiSkinSelection) && SofiCommanderOpen && !SofiCommanderMinimized);
 			if (commanderVisible && !SofiWin3xCommanderVideoActive)
 				SofiWin3xCommanderVideoActive = SofiWin3xChibiVideo.PlayAction(L"08_MSDOS_commander.mp4");
 			else if (!commanderVisible && SofiWin3xCommanderVideoActive)
@@ -13766,7 +13769,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 
 			// Modern host controls are hidden in the classic Win3x desktop.
-			if (SofiSkinSelection != 3)
+			if (!SofiIsWin3xSkin(SofiSkinSelection))
 			{
 				// Native application controls are drawn last so Commander cannot cover their hit targets.
 				ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 132.0f, 18.0f), ImGuiCond_Always);
@@ -13842,7 +13845,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// Win3x-only zoom dock: collapsed to a small icon while idle.
 			// The expanded slider auto-hides after the pointer leaves it.
-			if (SofiSkinSelection == 3 && SofiUIVisible)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiUIVisible)
 			{
 				static bool zoomExpanded = false;
 				static double zoomLastInteraction = 0.0;
@@ -13910,7 +13913,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 
 
-			if (SofiSkinSelection == 3 && SofiWin3xBackgroundsPanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xBackgroundsPanelOpen)
 			{
 				ImGui::SetNextWindowPos(ImVec2(280.0f, 190.0f), ImGuiCond_FirstUseEver);
 				ImGui::SetNextWindowSize(ImVec2(560.0f, 440.0f), ImGuiCond_Always);
@@ -14095,7 +14098,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(3);
 			}
 
-			if (SofiSkinSelection == 3 && SofiWin3xThemePanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xThemePanelOpen)
 			{
 				ImGui::SetNextWindowPos(ImVec2(250.0f, 170.0f), ImGuiCond_FirstUseEver);
 				ImGui::SetNextWindowSize(ImVec2(430.0f, 250.0f), ImGuiCond_FirstUseEver);
@@ -14168,13 +14171,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				SofiWin3xControlPanelVideoActive = false;
 			}
 
-			if (SofiWin3xIconsVideoActive && (SofiSkinSelection != 3 || !SofiWin3xIconsPanelOpen))
+			if (SofiWin3xIconsVideoActive && (!SofiIsWin3xSkin(SofiSkinSelection) || !SofiWin3xIconsPanelOpen))
 			{
 				SofiWin3xChibiVideo.ReturnToRest();
 				SofiWin3xIconsVideoActive = false;
 			}
 
-			if (SofiSkinSelection == 3 && SofiWin3xIconsPanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xIconsPanelOpen)
 			{
 				const char* iconNames[18] = {
 					SofiText("PANEL DE CONTROL", "CONTROL PANEL"), "AUDIO", "VIDEO", SofiText("ENTRADA", "INPUT"), "OSD",
@@ -14309,7 +14312,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(3);
 			}
 
-			if (SofiSkinSelection == 3 && SofiWin3xFontsPanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xFontsPanelOpen)
 			{
 				if (!SofiWin3xFontsSnapshotValid) SofiWin3xBeginTypographyEdit();
 				const char* familyNames[SOFI_WIN3X_FONT_FAMILY_COUNT] = {
@@ -14473,7 +14476,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// Sofi Chibi desktop window. This block is rendered only in the
 			// private Win3x ImGui context and does not affect legacy skins.
-			if (SofiSkinSelection == 3)
+			if (SofiIsWin3xSkin(SofiSkinSelection))
 			{
 				const ImVec2 chibiDisplay = ImGui::GetIO().DisplaySize;
 				if (!SofiWin3xChibiGeometryLoaded)
@@ -14635,7 +14638,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			#endif
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-			if (SofiSkinSelection == 3 && SofiWin3xFontAtlasRebuildPending)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xFontAtlasRebuildPending)
 			{
 				ImGui_ImplOpenGL3_DestroyFontsTexture();
 				ImGui::GetIO().Fonts->Build();
@@ -14657,7 +14660,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 		{
 			// Persist skin-specific state and each context's independent ImGui layout.
 			SofiCommanderSaveGeometry();
-			if (SofiSkinSelection == 3) SofiWin3xSaveSession();
+			if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xSaveSession();
 
 			ImGui::SetCurrentContext(SofiLegacyImGuiContext);
 			if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
