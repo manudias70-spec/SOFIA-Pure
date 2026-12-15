@@ -13904,7 +13904,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (SofiSkinSelection == 3 && SofiWin3xBackgroundsPanelOpen)
 			{
 				ImGui::SetNextWindowPos(ImVec2(280.0f, 190.0f), ImGuiCond_FirstUseEver);
-				ImGui::SetNextWindowSize(ImVec2(560.0f, 400.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowSize(ImVec2(560.0f, 440.0f), ImGuiCond_Always);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
@@ -13921,15 +13921,32 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0, 0, 160, 255));
 				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 96, 255));
 				if (ImGui::Begin("##Win3xBackgroundsPanel", &SofiWin3xBackgroundsPanelOpen,
-					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize))
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 					SofiWin3xDrawWindowChrome("FONDOS", "BACKGROUNDS", false, minimizeRequested, maximizeRequested, closeRequested);
 					if (closeRequested) SofiWin3xBackgroundsPanelOpen = false;
 
+					// Dos grupos Win3x: fondos disponibles y estilos de iconos.
+					ImDrawList* backgroundDraw = ImGui::GetWindowDrawList();
+					const ImU32 groupBorder = IM_COL32(96, 96, 96, 255);
+					const ImU32 groupText = IM_COL32(0, 0, 0, 255);
+					const char* backgroundsTitle = SofiText("Seleccionar fondos", "Select backgrounds");
+					const char* stylesTitle = SofiText("Estilos", "Styles");
+					const ImVec2 group1Min(wp.x + 12.0f, wp.y + 52.0f);
+					const ImVec2 group1Max(wp.x + 548.0f, wp.y + 264.0f);
+					const ImVec2 group2Min(wp.x + 12.0f, wp.y + 282.0f);
+					const ImVec2 group2Max(wp.x + 548.0f, wp.y + 414.0f);
+					backgroundDraw->AddRect(group1Min, group1Max, groupBorder, 0.0f, 0, 1.0f);
+					backgroundDraw->AddRect(group2Min, group2Max, groupBorder, 0.0f, 0, 1.0f);
+					const float title1Right = group1Min.x + ImGui::CalcTextSize(backgroundsTitle).x + 16.0f;
+					const float title2Right = group2Min.x + ImGui::CalcTextSize(stylesTitle).x + 16.0f;
+					backgroundDraw->AddRectFilled(ImVec2(group1Min.x + 8.0f, group1Min.y - 7.0f), ImVec2(title1Right, group1Min.y + 7.0f), IM_COL32(192,192,192,255));
+					backgroundDraw->AddRectFilled(ImVec2(group2Min.x + 8.0f, group2Min.y - 7.0f), ImVec2(title2Right, group2Min.y + 7.0f), IM_COL32(192,192,192,255));
+					backgroundDraw->AddText(ImVec2(group1Min.x + 11.0f, group1Min.y - 7.0f), groupText, backgroundsTitle);
+					backgroundDraw->AddText(ImVec2(group2Min.x + 11.0f, group2Min.y - 7.0f), groupText, stylesTitle);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 58.0f));
-					ImGui::TextUnformatted(SofiText("SELECCIONAR FONDO", "SELECT BACKGROUND"));
 
 					const int backgroundIds[3] = { 3, 4, 5 };
 					const char* backgroundLabels[3] = {
@@ -13987,9 +14004,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 
 					// Icon artwork is independent from the selected desktop background.
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 276.0f));
-					ImGui::TextUnformatted(SofiText("ESTILO DE ICONOS", "ICON STYLE"));
-					ImGui::SameLine(0.0f, 16.0f);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 310.0f));
+					ImGui::TextUnformatted(SofiText("Estilo de iconos", "Icon style"));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 190.0f, wp.y + 304.0f));
 					ZL_String savedIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
 					const char* iconStyle = savedIconStyle.c_str();
 					if (!iconStyle[0]) iconStyle = "classic";
@@ -14025,9 +14042,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (savedIconSize.c_str()[0] != '\0') SofiWin3xIconDisplaySize = (float)atof(savedIconSize.c_str());
 					else SofiWin3xIconDisplaySize = !strcmp(activeStyle, "chibi") ? 72.0f : (!strcmp(activeStyle, "modern") ? 64.0f : 36.0f);
 					if (SofiWin3xIconDisplaySize < 36.0f || SofiWin3xIconDisplaySize > 96.0f) SofiWin3xIconDisplaySize = 36.0f;
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 326.0f));
-					ImGui::TextUnformatted(SofiText("TAMAÑO DE ICONOS", "ICON SIZE"));
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 350.0f));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 354.0f));
+					ImGui::TextUnformatted(SofiText("Tamaño de iconos", "Icon size"));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 190.0f, wp.y + 348.0f));
 					ImGui::SetNextItemWidth(300.0f);
 					int iconSize = (int)(SofiWin3xIconDisplaySize + 0.5f);
 					if (ImGui::SliderInt("##Win3xIconSize", &iconSize, 36, 96, "%d px", ImGuiSliderFlags_AlwaysClamp))
@@ -14278,6 +14295,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 63.0f));
 					const int selected = SofiWin3xTypography.selectedFamily;
 					ImGui::SetNextItemWidth(280.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
 					if (ImGui::BeginCombo(SofiText("Familia", "Family"), familyNames[selected]))
 					{
 						SofiWin3xComboOpened();
@@ -14296,6 +14315,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						ImGui::EndCombo();
 					}
+					ImGui::PopStyleColor();
+					ImGui::PopStyleVar();
 					ImGui::SameLine(0.0f, 8.0f);
 					if (ImGui::Button(SofiText("CARGAR TTF...", "LOAD TTF..."), ImVec2(128.0f, 0.0f)))
 						SofiWin3xSelectCustomFont();
