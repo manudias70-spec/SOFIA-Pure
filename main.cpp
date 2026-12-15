@@ -2511,7 +2511,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 		// The custom Win3x chrome places invisible title-bar hit targets. Keep this
 		// window at a fixed initial size so ImGui cannot include those targets in
 		// an AlwaysAutoResize calculation and stretch the right edge indefinitely.
-		ImGui::SetNextWindowSize(ImVec2(700.0f, 420.0f), ImGuiCond_Appearing);
+		ImGui::SetNextWindowSize(ImVec2(700.0f, 420.0f), ImGuiCond_Always);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
@@ -2542,7 +2542,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128,128,128,255));
 		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
 		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96,96,96,255));
-		if (ImGui::Begin("##Win3xSoundSelector", &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
+		if (ImGui::Begin("##Win3xSoundSelector", &SofiWin3xSoundSelectorOpen, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize))
 		{
 			const ImVec2 soundWindowPos = ImGui::GetWindowPos();
 			bool soundMinimizeRequested = false, soundMaximizeRequested = false, soundCloseRequested = false;
@@ -14107,7 +14107,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192, 192, 192, 255));
 				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
 				if (ImGui::Begin("##Win3xThemePanel", &SofiWin3xThemePanelOpen,
-					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize))
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
