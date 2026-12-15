@@ -14232,7 +14232,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWin3xTypography.selectedFamily >= SOFI_WIN3X_FONT_FAMILY_COUNT)
 					SofiWin3xTypography.selectedFamily = SOFI_WIN3X_FONT_IBM_PLEX;
 
-				ImGui::SetNextWindowSize(ImVec2(560.0f, 470.0f), ImGuiCond_FirstUseEver);
+				ImGui::SetNextWindowSize(ImVec2(520.0f, 400.0f), ImGuiCond_Always);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
@@ -14253,7 +14253,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128, 128, 128, 255));
 				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
 				if (ImGui::Begin("##Win3xFontsPanel", &SofiWin3xFontsPanelOpen,
-					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize))
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
@@ -14269,10 +14269,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImU32 groupText = IM_COL32(0, 0, 0, 255);
 					const char* familyGroupTitle = SofiText("Familia tipográfica", "Font family");
 					const char* sectionGroupTitle = SofiText("Ajustes por sección", "Section settings");
-					fontsDraw->AddRect(ImVec2(wp.x + 12.0f, wp.y + 52.0f), ImVec2(wp.x + 548.0f, wp.y + 126.0f), groupBorder, 0.0f, 0, 1.0f);
+					fontsDraw->AddRect(ImVec2(wp.x + 12.0f, wp.y + 52.0f), ImVec2(wp.x + 488.0f, wp.y + 126.0f), groupBorder, 0.0f, 0, 1.0f);
 					fontsDraw->AddRectFilled(ImVec2(wp.x + 20.0f, wp.y + 45.0f), ImVec2(wp.x + 20.0f + ImGui::CalcTextSize(familyGroupTitle).x + 8.0f, wp.y + 59.0f), IM_COL32(255,255,255,255));
 					fontsDraw->AddText(ImVec2(wp.x + 24.0f, wp.y + 45.0f), groupText, familyGroupTitle);
-					fontsDraw->AddRect(ImVec2(wp.x + 12.0f, wp.y + 142.0f), ImVec2(wp.x + 548.0f, wp.y + 414.0f), groupBorder, 0.0f, 0, 1.0f);
+					fontsDraw->AddRect(ImVec2(wp.x + 12.0f, wp.y + 142.0f), ImVec2(wp.x + 488.0f, wp.y + 348.0f), groupBorder, 0.0f, 0, 1.0f);
 					fontsDraw->AddRectFilled(ImVec2(wp.x + 20.0f, wp.y + 135.0f), ImVec2(wp.x + 20.0f + ImGui::CalcTextSize(sectionGroupTitle).x + 8.0f, wp.y + 149.0f), IM_COL32(255,255,255,255));
 					fontsDraw->AddText(ImVec2(wp.x + 24.0f, wp.y + 135.0f), groupText, sectionGroupTitle);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 63.0f));
