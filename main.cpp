@@ -12608,65 +12608,158 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						return selection != (active ? 1 : 0);
 					};
 
-					// General Input: cada control consulta la definición y el valor activo del core.
-					frame("General Input",18.0f,48.0f,460.0f,195.0f);
-					ImGui::SetCursorPos(ImVec2(34.0f, 78.0f));
-					SofiWin3xCoreOptionCombo("Automatic Game Pad Mappings", "dosbox_pure_auto_mapping");
-					ImGui::SetCursorPos(ImVec2(34.0f, 118.0f));
-					SofiWin3xCoreOptionCombo("Keyboard Layout", "dosbox_pure_keyboard_layout");
-					ImGui::SetCursorPos(ImVec2(34.0f, 158.0f));
-					SofiWin3xCoreOptionCombo("Joystick Analog Deadzone", "dosbox_pure_joystick_analog_deadzone");
-					ImGui::SetCursorPos(ImVec2(34.0f, 198.0f));
-					SofiWin3xCoreOptionCombo("Enable Joystick Timed Intervals", "dosbox_pure_joystick_timed");
+					// Helpers de opciones activas del core. La presentación del panel se conserva.
+					auto optionFor = [&](const char* key) -> const retro_core_option_v2_definition* { for (const retro_core_option_v2_definition* it = SofiCoreOptionDefinitions; it && it->key; ++it) if (!strcmp(it->key, key)) return it; return NULL; };
+					auto readOption = [&](const char* key) -> std::string { std::string value; mtxCoreOptions.Lock(); const retro_core_option_v2_definition* def = optionFor(key); const char* active = GetSetting(key, def ? def->default_value : ""); value = active ? active : ""; mtxCoreOptions.Unlock(); return value; };
+					auto optionValue = [&](const char* key, int index) -> const char* { const retro_core_option_v2_definition* def = optionFor(key); if (!def || !def->values || !def->values[0].value) return ""; int count = 0; while (def->values[count].value) ++count; return def->values[ImClamp(index, 0, count - 1)].value; };
+					auto optionLabel = [&](const char* key, int index) -> const char* { const retro_core_option_v2_definition* def = optionFor(key); if (!def || !def->values || !def->values[0].value) return ""; int count = 0; while (def->values[count].value) ++count; int safe = ImClamp(index, 0, count - 1); const char* label = def->values[safe].label; return label && label[0] ? label : def->values[safe].value; };
+					auto closestPercentIndex = [&](const char* key, int percent) -> int { const retro_core_option_v2_definition* def = optionFor(key); if (!def || !def->values) return 0; int best = 0; float bestDelta = FLT_MAX; for (int i = 0; def->values[i].value; ++i) { char* e = NULL; float n = (float)strtod(def->values[i].value, &e); if (e == def->values[i].value || *e) continue; if (n <= 5.0f) n *= 100.0f; float d = fabsf(n - percent); if (d < bestDelta) { bestDelta = d; best = i; } } return best; };
 
+					// General Input: controles originales conectados al core.
+					frame("General Input",18.0f,48.0f,460.0f,195.0f);
+					static const char* generalKeyboardLayoutItems[] = {
+						"US", "UK", "Bélgica", "Brasil", "Croacia", "República Checa", "Dinamarca",
+						"Finlandia", "Francia", "Alemania", "Grecia", "Hungría", "Islandia", "Italia",
+						"Países Bajos", "Noruega", "Polonia", "Portugal", "Rusia", "Eslovaquia",
+						"Eslovenia", "España", "Suecia", "Suiza (alemán)", "Suiza (francés)", "Turquía"
+					};
+					bool generalAutoMappingEnabled = readOption("dosbox_pure_auto_mapping") != "false";
+					static bool generalAutoMappingNotice = false;
+					int generalKeyboardLayoutSelection = 0;
+					const std::string keyboardActive = readOption("dosbox_pure_keyboard_layout");
+					const retro_core_option_v2_definition* keyboardDef = optionFor("dosbox_pure_keyboard_layout");
+					if (keyboardDef && keyboardDef->values) for (int i = 0; keyboardDef->values[i].value; ++i) if (keyboardActive == keyboardDef->values[i].value) { generalKeyboardLayoutSelection = i; break; }
+					const std::string deadzoneActive = readOption("dosbox_pure_joystick_analog_deadzone");
+					int generalDeadzoneValue = deadzoneActive.empty() ? 15 : atoi(deadzoneActive.c_str());
+					bool generalJoystickTimedEnabled = readOption("dosbox_pure_joystick_timed") != "false";
+
+					// Mapeo automático: el aviso solo puede activarse si la asignación está habilitada.
+					if (checkAt("##GeneralAutoMappingEnabled", "Asignación automática del control", &generalAutoMappingEnabled, 34.0f, 78.0f, 285.0f)) SofiVideoSetSetting("dosbox_pure_auto_mapping", generalAutoMappingEnabled ? "true" : "false");
+					if (!generalAutoMappingEnabled)
+						generalAutoMappingNotice = false;
+					ImGui::BeginDisabled(!generalAutoMappingEnabled);
+					checkAt("##GeneralAutoMappingNotice", "Aviso", &generalAutoMappingNotice, 280.0f, 78.0f, 90.0f);
+					ImGui::EndDisabled();
+
+					ImGui::SetCursorPos(ImVec2(34.0f, 124.0f));
+					ImGui::TextUnformatted("Distribución del teclado");
+					ImGui::SetCursorPos(ImVec2(230.0f, 121.0f));
+					ImGui::SetNextItemWidth(200.0f);
+					const char* keyboardPreview = keyboardDef && keyboardDef->values ? SofiTranslate(optionLabel("dosbox_pure_keyboard_layout", generalKeyboardLayoutSelection)) : "Unavailable";
+					if (ImGui::BeginCombo("##GeneralKeyboardLayout", keyboardPreview)) { if (keyboardDef && keyboardDef->values) for (int i = 0; keyboardDef->values[i].value; ++i) { bool selected = i == generalKeyboardLayoutSelection; if (SofiWin3xSoundSelectable(SofiTranslate(optionLabel("dosbox_pure_keyboard_layout", i)), selected)) SofiVideoSetSetting("dosbox_pure_keyboard_layout", optionValue("dosbox_pure_keyboard_layout", i)); if (selected) ImGui::SetItemDefaultFocus(); } ImGui::EndCombo(); }
+
+					// Slider con la misma pista y el mismo indicador visual del grupo Imagen.
+					ImGui::SetCursorPos(ImVec2(34.0f, 170.0f));
+					ImGui::TextUnformatted("Zona muerta analógica del joystick");
+					ImGui::SetCursorPos(ImVec2(230.0f, 167.0f));
+					const float generalDeadzoneSliderWidth = 170.0f;
+					ImGui::SetNextItemWidth(generalDeadzoneSliderWidth);
+					const ImVec2 generalDeadzoneSliderPos = ImGui::GetCursorScreenPos();
+					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
+					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
+					const retro_core_option_v2_definition* deadzoneDef = optionFor("dosbox_pure_joystick_analog_deadzone"); int deadzoneMin = 0, deadzoneMax = 40;
+					if (deadzoneDef && deadzoneDef->values && deadzoneDef->values[0].value) { deadzoneMin = 999999; deadzoneMax = -999999; for (int i = 0; deadzoneDef->values[i].value; ++i) { int v = atoi(deadzoneDef->values[i].value); deadzoneMin = ImMin(deadzoneMin, v); deadzoneMax = ImMax(deadzoneMax, v); } generalDeadzoneValue = ImClamp(generalDeadzoneValue, deadzoneMin, deadzoneMax); }
+					if (ImGui::SliderInt("##GeneralDeadzone", &generalDeadzoneValue, deadzoneMin, deadzoneMax, "")) { int best = 0, delta = 999999; if (deadzoneDef && deadzoneDef->values) for (int i = 0; deadzoneDef->values[i].value; ++i) { int d = abs(atoi(deadzoneDef->values[i].value) - generalDeadzoneValue); if (d < delta) { delta = d; best = i; } } SofiVideoSetSetting("dosbox_pure_joystick_analog_deadzone", optionValue("dosbox_pure_joystick_analog_deadzone", best)); }
+					const ImVec2 generalDeadzoneItemMin = ImGui::GetItemRectMin();
+					const ImVec2 generalDeadzoneItemMax = ImGui::GetItemRectMax();
+					const float generalDeadzoneTrackY = generalDeadzoneItemMin.y +
+						(generalDeadzoneItemMax.y - generalDeadzoneItemMin.y) * 0.5f;
+					dl->AddLine(ImVec2(generalDeadzoneSliderPos.x + 4.0f, generalDeadzoneTrackY),
+						ImVec2(generalDeadzoneSliderPos.x + generalDeadzoneSliderWidth - 4.0f, generalDeadzoneTrackY),
+						IM_COL32(0, 0, 0, 255), 1.0f);
+					const float generalDeadzoneGrabHalf = ImGui::GetStyle().GrabMinSize * 0.5f;
+					const float generalDeadzoneT = deadzoneMax > deadzoneMin ? ImClamp((generalDeadzoneValue - deadzoneMin) / (float)(deadzoneMax - deadzoneMin), 0.0f, 1.0f) : 0.0f;
+					const float generalDeadzoneGrabCenter = generalDeadzoneSliderPos.x + generalDeadzoneGrabHalf +
+						generalDeadzoneT * (generalDeadzoneSliderWidth - 2.0f * generalDeadzoneGrabHalf);
+					dl->AddRectFilled(ImVec2(generalDeadzoneGrabCenter - generalDeadzoneGrabHalf, generalDeadzoneItemMin.y + 2.0f),
+						ImVec2(generalDeadzoneGrabCenter + generalDeadzoneGrabHalf, generalDeadzoneItemMax.y - 2.0f),
+						ImGui::GetColorU32(ImGuiCol_SliderGrab));
+					ImGui::PopStyleColor(2);
+					ImGui::PopStyleVar();
+					ImGui::SetCursorPos(ImVec2(410.0f, 170.0f));
+					ImGui::Text("%d%%", generalDeadzoneValue);
+
+					ImGui::SetCursorPos(ImVec2(34.0f, 216.0f));
+					if (checkAt("##GeneralJoystickTimed", "Intervalos temporizados del joystick", &generalJoystickTimedEnabled, 125.0f, 216.0f, 330.0f)) SofiVideoSetSetting("dosbox_pure_joystick_timed", generalJoystickTimedEnabled ? "true" : "false");
 					frame("Mouse",18.0f,255.0f,460.0f,220.0f);
 
-					// MAQUETA INPUT refleja los valores activos del panel INPUT original.
-					// Se usan las mismas opciones, definiciones y ruta de escritura del core.
-					auto readInputSetting = [](const char* key, const char* fallback) -> std::string {
-						mtxCoreOptions.Lock();
-						const char* current = GetSetting(key, fallback);
-						std::string result = current ? current : fallback;
-						mtxCoreOptions.Unlock();
-						return result;
+					// Mouse: controles visuales originales, ahora vinculados a las opciones reales.
+					const std::string mouseModeActive = readOption("dosbox_pure_mouse_input"); bool mouseEnabled = mouseModeActive != "false";
+					int mouseModeSelection = mouseModeActive == "virtual" ? 1 : mouseModeActive == "direct" ? 2 : mouseModeActive == "pad" ? 3 : 0;
+					static const int mouseSensitivityValues[] = {
+						20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95,
+						100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200,
+						220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420, 440, 460, 480, 500
 					};
+					const std::string mouseSensitivityActive = readOption("dosbox_pure_mouse_speed_factor"), horizontalActive = readOption("dosbox_pure_mouse_speed_factor_x");
+					char* pe = NULL; float pv = (float)strtod(mouseSensitivityActive.c_str(), &pe) * 100.0f; int mouseSensitivitySelection = 16; float pd = FLT_MAX;
+					for (int i = 0; i < IM_ARRAYSIZE(mouseSensitivityValues); ++i) { float d = fabsf(mouseSensitivityValues[i] - pv); if (d < pd) { pd = d; mouseSensitivitySelection = i; } }
+					char* he = NULL; float hv = (float)strtod(horizontalActive.c_str(), &he) * 100.0f; int mouseHorizontalSensitivitySelection = 16; float hd = FLT_MAX;
+					for (int i = 0; i < IM_ARRAYSIZE(mouseSensitivityValues); ++i) { float d = fabsf(mouseSensitivityValues[i] - hv); if (d < hd) { hd = d; mouseHorizontalSensitivitySelection = i; } }
+					bool mouseDisableX = horizontalActive == "0", mouseDisableY = horizontalActive == "only";
 
-					ImGui::SetCursorPos(ImVec2(34.0f, 278.0f));
-					std::string mouseMode = readInputSetting("dosbox_pure_mouse_input", "true");
-					bool mouseEnabled = mouseMode != "false";
-					if (ImGui::Checkbox("Ratón habilitado", &mouseEnabled)) {
-						SofiVideoSetSetting("dosbox_pure_mouse_input", mouseEnabled ? "true" : "false");
-						mouseMode = mouseEnabled ? "true" : "false";
-					}
-					ImGui::BeginDisabled(!mouseEnabled);
-					static const char* mouseModes[] = { "true", "virtual", "direct", "pad" };
+					// Entrada del mouse: habilitada por defecto; Auto es el modo inicial.
+					if (checkAt("##MaquetaInputMouseEnabled", "Habilitado", &mouseEnabled, 34.0f, 285.0f, 180.0f)) SofiVideoSetSetting("dosbox_pure_mouse_input", mouseEnabled ? "true" : "false");
 					static const char* mouseModeLabels[] = { "Auto", "Virtual", "Directo", "Touchpad" };
-					int mouseModeSelection = 0;
-					for (int i = 0; i < IM_ARRAYSIZE(mouseModes); ++i)
-						if (mouseMode == mouseModes[i]) mouseModeSelection = i;
-					ImGui::SetCursorPos(ImVec2(34.0f, 310.0f));
-					for (int i = 0; i < IM_ARRAYSIZE(mouseModes); ++i) {
-						if (i) ImGui::SameLine();
-						if (ImGui::RadioButton(mouseModeLabels[i], mouseModeSelection == i))
-							SofiVideoSetSetting("dosbox_pure_mouse_input", mouseModes[i]);
-					}
-					ImGui::SetCursorPos(ImVec2(34.0f, 345.0f));
-					SofiWin3xCoreOptionCombo("Mouse Sensitivity", "dosbox_pure_mouse_speed_factor");
-					const std::string horizontalSensitivity = readInputSetting("dosbox_pure_mouse_speed_factor_x", "1.0");
-					bool disableMouseX = horizontalSensitivity == "0";
-					bool disableMouseY = horizontalSensitivity == "only";
-					ImGui::BeginDisabled(disableMouseX || disableMouseY);
-					ImGui::SetCursorPos(ImVec2(34.0f, 385.0f));
-					SofiWin3xCoreOptionCombo("Horizontal Mouse Sensitivity", "dosbox_pure_mouse_speed_factor_x");
-					ImGui::EndDisabled();
-					ImGui::SetCursorPos(ImVec2(220.0f, 430.0f));
-					if (ImGui::Checkbox("Desactivar X", &disableMouseX))
-						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableMouseX ? "0" : "1.0");
-					ImGui::SameLine();
-					if (ImGui::Checkbox("Desactivar Y", &disableMouseY))
-						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableMouseY ? "only" : "1.0");
-					ImGui::EndDisabled();
+					ImGui::BeginDisabled(!mouseEnabled);
+					static const char* mouseModeValues[] = { "true", "virtual", "direct", "pad" };
+					for (int i = 0; i < IM_ARRAYSIZE(mouseModeLabels); ++i) { int before = mouseModeSelection; compactRadioAt(mouseModeLabels[i], i, &mouseModeSelection, 155.0f + i * 72.0f, 285.0f, 72.0f); if (before != mouseModeSelection) SofiVideoSetSetting("dosbox_pure_mouse_input", mouseModeValues[mouseModeSelection]); }
 
+					// Sensibilidad general: mismos colores, pista e indicador que Zona muerta del joystick.
+					ImGui::SetCursorPos(ImVec2(34.0f, 335.0f));
+					ImGui::TextUnformatted("Sensibilidad del mouse");
+					ImGui::SetCursorPos(ImVec2(220.0f, 332.0f));
+					const float mouseSensitivitySliderWidth = 115.0f;
+					ImGui::SetNextItemWidth(mouseSensitivitySliderWidth);
+					const ImVec2 mouseSensitivitySliderPos = ImGui::GetCursorScreenPos();
+					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
+					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
+					if (ImGui::SliderInt("##MaquetaInputMouseSensitivity", &mouseSensitivitySelection, 0, IM_ARRAYSIZE(mouseSensitivityValues) - 1, "")) SofiVideoSetSetting("dosbox_pure_mouse_speed_factor", optionValue("dosbox_pure_mouse_speed_factor", closestPercentIndex("dosbox_pure_mouse_speed_factor", mouseSensitivityValues[mouseSensitivitySelection])));
+					const ImVec2 mouseSensitivityItemMin = ImGui::GetItemRectMin();
+					const ImVec2 mouseSensitivityItemMax = ImGui::GetItemRectMax();
+					const float mouseSensitivityTrackY = mouseSensitivityItemMin.y +
+						(mouseSensitivityItemMax.y - mouseSensitivityItemMin.y) * 0.5f;
+					dl->AddLine(ImVec2(mouseSensitivitySliderPos.x + 4.0f, mouseSensitivityTrackY),
+						ImVec2(mouseSensitivitySliderPos.x + mouseSensitivitySliderWidth - 4.0f, mouseSensitivityTrackY),
+						IM_COL32(0, 0, 0, 255), 1.0f);
+					const float mouseSensitivityGrabHalf = ImGui::GetStyle().GrabMinSize * 0.5f;
+					const float mouseSensitivityT = ImClamp(mouseSensitivitySelection /
+						(float)(IM_ARRAYSIZE(mouseSensitivityValues) - 1), 0.0f, 1.0f);
+					const float mouseSensitivityGrabCenter = mouseSensitivitySliderPos.x + mouseSensitivityGrabHalf +
+						mouseSensitivityT * (mouseSensitivitySliderWidth - 2.0f * mouseSensitivityGrabHalf);
+					dl->AddRectFilled(ImVec2(mouseSensitivityGrabCenter - mouseSensitivityGrabHalf, mouseSensitivityItemMin.y + 2.0f),
+						ImVec2(mouseSensitivityGrabCenter + mouseSensitivityGrabHalf, mouseSensitivityItemMax.y - 2.0f),
+						ImGui::GetColorU32(ImGuiCol_SliderGrab));
+					ImGui::PopStyleColor(2);
+					ImGui::PopStyleVar();
+					ImGui::SetCursorPos(ImVec2(345.0f, 335.0f));
+					ImGui::Text("%d%%", mouseSensitivityValues[mouseSensitivitySelection]);
+
+					// Sensibilidad horizontal: selector numérico; X o Y desactivados bloquean el selector.
+					ImGui::SetCursorPos(ImVec2(34.0f, 395.0f));
+					ImGui::TextUnformatted("Sensibilidad horizontal");
+					ImGui::BeginDisabled(mouseDisableX || mouseDisableY);
+					ImGui::SetCursorPos(ImVec2(220.0f, 391.0f));
+					if (SofiWin3xDrawBeveledButton("##MaquetaInputMouseHorizontalMinus", "-", ImVec2(28.0f, 26.0f)) &&
+						mouseHorizontalSensitivitySelection > 0)
+						{ --mouseHorizontalSensitivitySelection; SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", optionValue("dosbox_pure_mouse_speed_factor_x", closestPercentIndex("dosbox_pure_mouse_speed_factor_x", mouseSensitivityValues[mouseHorizontalSensitivitySelection]))); }
+					ImGui::SameLine(0.0f, 6.0f);
+					ImGui::SetCursorPosY(391.0f);
+					ImGui::SetCursorPosX(260.0f);
+					ImGui::Text("%d%%", mouseSensitivityValues[mouseHorizontalSensitivitySelection]);
+					ImGui::SameLine(0.0f, 6.0f);
+					ImGui::SetCursorPosY(391.0f);
+					ImGui::SetCursorPosX(304.0f);
+					if (SofiWin3xDrawBeveledButton("##MaquetaInputMouseHorizontalPlus", "+", ImVec2(28.0f, 26.0f)) &&
+						mouseHorizontalSensitivitySelection < IM_ARRAYSIZE(mouseSensitivityValues) - 1)
+						{ ++mouseHorizontalSensitivitySelection; SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", optionValue("dosbox_pure_mouse_speed_factor_x", closestPercentIndex("dosbox_pure_mouse_speed_factor_x", mouseSensitivityValues[mouseHorizontalSensitivitySelection]))); }
+					ImGui::EndDisabled();
+					if (checkAt("##MaquetaInputMouseDisableX", "Desactivar X", &mouseDisableX, 220.0f, 437.0f, 130.0f)) { mouseDisableY = false; SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", mouseDisableX ? "0" : "1.0"); }
+					if (checkAt("##MaquetaInputMouseDisableY", "Desactivar Y", &mouseDisableY, 350.0f, 437.0f, 130.0f)) { mouseDisableX = false; SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", mouseDisableY ? "only" : "1.0"); }
+
+					ImGui::EndDisabled();
 					ImGui::SetCursorPos(ImVec2(298.0f, 510.0f));
 					if (SofiWin3xDrawBeveledButton("##MaquetaInputAccept", "ACEPTAR", ImVec2(88.0f, 26.0f)))
 						SofiWin3xMaquetaInputOpen = false;
