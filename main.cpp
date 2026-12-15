@@ -2550,7 +2550,16 @@ static void SofiDrawWin3xSystemVolumeControl()
 			if (soundMinimizeRequested || soundCloseRequested) SofiWin3xSoundSelectorOpen = false;
 			ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 14.0f, soundWindowPos.y + 39.0f));
 			ImGui::TextWrapped(SofiText("La biblioteca está en audio/win3x. Agregá tus WAV allí; las asignaciones se conservan al actualizar SOFIA Space.", "The library is in audio/win3x. Add your WAV files there; assignments are preserved when SOFIA Space is updated."));
-			ImGui::Separator();
+			ImDrawList* soundDraw = ImGui::GetWindowDrawList();
+			const ImU32 soundGroupBorder = IM_COL32(96,96,96,255);
+			const ImU32 soundGroupText = IM_COL32(0,0,0,255);
+			const char* soundGroupTitle = SofiText("Sonidos", "Sounds");
+			const ImVec2 soundGroupMin(soundWindowPos.x + 160.0f, soundWindowPos.y + 76.0f);
+			const ImVec2 soundGroupMax(soundWindowPos.x + 684.0f, soundWindowPos.y + 310.0f);
+			soundDraw->AddRect(soundGroupMin, soundGroupMax, soundGroupBorder, 0.0f, 0, 1.0f);
+			soundDraw->AddRectFilled(ImVec2(soundGroupMin.x + 8.0f, soundGroupMin.y - 7.0f),
+				ImVec2(soundGroupMin.x + ImGui::CalcTextSize(soundGroupTitle).x + 16.0f, soundGroupMin.y + 7.0f), IM_COL32(255,255,255,255));
+			soundDraw->AddText(ImVec2(soundGroupMin.x + 11.0f, soundGroupMin.y - 7.0f), soundGroupText, soundGroupTitle);
 			for (int i = 0; i < 5; ++i)
 			{
 				ImGui::PushID(i);
@@ -2623,7 +2632,6 @@ static void SofiDrawWin3xSystemVolumeControl()
 				ImGui::SameLine();
 				if (ImGui::Button(SofiText("Probar", "Test"), ImVec2(78.0f, 0.0f)))
 					SofiPlaySystemSound(SofiWin3xSoundIds[i]);
-				ImGui::Separator();
 				ImGui::PopID();
 			}
 			const ImVec2 soundWindowSize = ImGui::GetWindowSize();
@@ -14214,7 +14222,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 48.0f));
 					ImGui::TextUnformatted(SofiText("ICONOS PERSONALIZABLES", "CUSTOMIZABLE ICONS"));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 72.0f));
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 4.0f));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(16.0f, 6.0f));
 					ImGui::BeginChild("##Win3xCustomIconList", ImVec2(278.0f, 190.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 					ImGui::PopStyleVar();
 					for (int icon = 0; icon < 18; ++icon)
