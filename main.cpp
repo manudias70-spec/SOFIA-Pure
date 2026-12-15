@@ -14301,35 +14301,26 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWin3xSelectCustomFont();
 					const bool selectedAvailable =
 						SofiWin3xTypography.library[SofiWin3xTypography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 88.0f));
 					ImGui::Text(SofiText("Estado: %s", "Status: %s"), selectedAvailable ? SofiText("FUENTE CARGADA", "FONT LOADED") : SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 153.0f));
+					
 					const char* roleNames[SOFI_WIN3X_FONT_ROLE_COUNT] = { SofiText("TÍTULOS", "TITLES"), SofiText("ICONOS", "ICONS"), SofiText("MENÚS", "MENUS"), SofiText("GRUPOS", "GROUPS"), SofiText("TEXTO", "TEXT") };
-					const float fontSizes[] = { 10.0f, 12.0f, 14.0f, 16.0f, 18.0f, 20.0f, 22.0f, 24.0f, 28.0f, 32.0f, 36.0f };
 					for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 					{
 						SofiWin3xFontRoleSettings& settings = SofiWin3xTypography.roles[role];
 						ImGui::PushID(role);
-						const float rowY = wp.y + 154.0f + (float)role * 30.0f;
+						const float rowY = wp.y + 174.0f + (float)role * 30.0f;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, rowY));
 						ImGui::TextUnformatted(roleNames[role]);
-						char sizeLabel[16];
-						snprintf(sizeLabel, sizeof(sizeLabel), "%.0f px", settings.size);
+						int sizeValue = (int)(settings.size + 0.5f);
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 126.0f, rowY - 2.0f));
 						ImGui::SetNextItemWidth(76.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
 						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
-						if (ImGui::BeginCombo("##FontRoleSize", sizeLabel))
+						if (ImGui::InputInt("##FontRoleSize", &sizeValue, 1, 2))
 						{
-							SofiWin3xComboOpened();
-							for (int sizeIndex = 0; sizeIndex < (int)(sizeof(fontSizes) / sizeof(fontSizes[0])); ++sizeIndex)
-							{
-								char sizeOption[16];
-								snprintf(sizeOption, sizeof(sizeOption), "%.0f px", fontSizes[sizeIndex]);
-								if (SofiWin3xSoundSelectable(sizeOption, settings.size == fontSizes[sizeIndex]))
-									settings.size = fontSizes[sizeIndex];
-								if (settings.size == fontSizes[sizeIndex]) ImGui::SetItemDefaultFocus();
-							}
-							ImGui::EndCombo();
+							sizeValue = (sizeValue < 8) ? 8 : ((sizeValue > 72) ? 72 : sizeValue);
+							settings.size = (float)sizeValue;
 						}
 						ImGui::PopStyleColor();
 						ImGui::PopStyleVar();
