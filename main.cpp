@@ -12628,10 +12628,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int autoMappingValueCount = 0;
 					if (autoMappingDef && autoMappingDef->values)
 						while (autoMappingDef->values[autoMappingValueCount].value) ++autoMappingValueCount;
-					// DOSBox Pure exposes three states in this order: disabled, enabled, enabled with notice.
-					const char* autoMappingDisabledValue = autoMappingValueCount > 0 ? autoMappingDef->values[0].value : "false";
-					const char* autoMappingEnabledValue = autoMappingValueCount > 1 ? autoMappingDef->values[1].value : "true";
-					const char* autoMappingNoticeValue = autoMappingValueCount > 2 ? autoMappingDef->values[2].value : autoMappingEnabledValue;
+					// Core values: "true" = enabled, "notify" = enabled with notice, "false" = disabled.
+					const char* autoMappingDisabledValue = "false";
+					const char* autoMappingEnabledValue = "true";
+					const char* autoMappingNoticeValue = "notify";
+					if (autoMappingDef && autoMappingDef->values)
+						for (int i = 0; autoMappingDef->values[i].value; ++i)
+						{
+							const char* value = autoMappingDef->values[i].value;
+							if (!strcmp(value, "false")) autoMappingDisabledValue = value;
+							else if (!strcmp(value, "true")) autoMappingEnabledValue = value;
+							else if (!strcmp(value, "notify")) autoMappingNoticeValue = value;
+						}
 					bool generalAutoMappingEnabled = autoMappingActive != autoMappingDisabledValue;
 					bool generalAutoMappingNotice = autoMappingActive == autoMappingNoticeValue;
 					int generalKeyboardLayoutSelection = 0;
