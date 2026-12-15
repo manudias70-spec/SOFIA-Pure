@@ -2554,8 +2554,8 @@ static void SofiDrawWin3xSystemVolumeControl()
 			const ImU32 soundGroupBorder = IM_COL32(96,96,96,255);
 			const ImU32 soundGroupText = IM_COL32(0,0,0,255);
 			const char* soundGroupTitle = SofiText("Sonidos", "Sounds");
-			const ImVec2 soundGroupMin(soundWindowPos.x + 160.0f, soundWindowPos.y + 76.0f);
-			const ImVec2 soundGroupMax(soundWindowPos.x + 684.0f, soundWindowPos.y + 310.0f);
+			const ImVec2 soundGroupMin(soundWindowPos.x + 12.0f, soundWindowPos.y + 76.0f);
+			const ImVec2 soundGroupMax(soundWindowPos.x + 688.0f, soundWindowPos.y + 310.0f);
 			soundDraw->AddRect(soundGroupMin, soundGroupMax, soundGroupBorder, 0.0f, 0, 1.0f);
 			soundDraw->AddRectFilled(ImVec2(soundGroupMin.x + 8.0f, soundGroupMin.y - 7.0f),
 				ImVec2(soundGroupMin.x + ImGui::CalcTextSize(soundGroupTitle).x + 16.0f, soundGroupMin.y + 7.0f), IM_COL32(255,255,255,255));
@@ -2563,8 +2563,10 @@ static void SofiDrawWin3xSystemVolumeControl()
 			for (int i = 0; i < 5; ++i)
 			{
 				ImGui::PushID(i);
+				const float soundRowY = soundWindowPos.y + 102.0f + (float)i * 36.0f;
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 28.0f, soundRowY + 4.0f));
 				ImGui::TextUnformatted(SofiWin3xSoundLabels[i]);
-				ImGui::SameLine(175.0f);
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 164.0f, soundRowY));
 				const size_t currentSlash = SofiWin3xSoundPaths[i].find_last_of("\\/");
 				const std::string currentName = SofiWin3xSoundPaths[i].empty() ? "" : SofiWin3xSoundPaths[i].substr(currentSlash == std::string::npos ? 0 : currentSlash + 1);
 				ImGui::SetNextItemWidth(220.0f);
@@ -2602,7 +2604,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 					}
 					DirtySettings();
 				}
-				ImGui::SameLine();
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 392.0f, soundRowY));
 				if (ImGui::Button(SofiText("Agregar WAV...", "Add WAV..."), ImVec2(112.0f, 0.0f)))
 				{
 					bool fileDialogCancelled = false;
@@ -2629,7 +2631,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 						SofiSystemSoundLog(std::string("SELECT FILE failed id=") + SofiWin3xSoundIds[i]);
 					}
 				}
-				ImGui::SameLine();
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 514.0f, soundRowY));
 				if (ImGui::Button(SofiText("Probar", "Test"), ImVec2(78.0f, 0.0f)))
 					SofiPlaySystemSound(SofiWin3xSoundIds[i]);
 				ImGui::PopID();
@@ -14226,7 +14228,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::BeginChild("##Win3xCustomIconList", ImVec2(278.0f, 190.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 					ImGui::PopStyleVar();
 					for (int icon = 0; icon < 18; ++icon)
+					{
+						ImGui::SetCursorPosX(16.0f); // Margen interior visible, equivalente a dos espacios.
 						if (SofiWin3xSoundSelectable(iconNames[icon], SofiWin3xSelectedCustomIcon == icon)) SofiWin3xSelectedCustomIcon = icon;
+					}
 					ImGui::EndChild();
 
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 278.0f));
