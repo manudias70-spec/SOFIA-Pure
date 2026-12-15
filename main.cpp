@@ -14258,9 +14258,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWin3xCancelTypographyEdit();
 						SofiWin3xFontsPanelOpen = false;
 					}
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 16.0f, wp.y + 43.0f));
-					ImGui::TextUnformatted(SofiText("FAMILIA TIPOGRÁFICA", "FONT FAMILY"));
-					ImGui::Separator();
+					// Dos grupos Win3x: selección de familia y ajustes tipográficos.
+					ImDrawList* fontsDraw = ImGui::GetWindowDrawList();
+					const ImU32 groupBorder = IM_COL32(96, 96, 96, 255);
+					const ImU32 groupText = IM_COL32(0, 0, 0, 255);
+					const char* familyGroupTitle = SofiText("FAMILIA TIPOGRÁFICA", "FONT FAMILY");
+					const char* sectionGroupTitle = SofiText("AJUSTES POR SECCIÓN", "SECTION SETTINGS");
+					fontsDraw->AddRect(ImVec2(wp.x + 12.0f, wp.y + 52.0f), ImVec2(wp.x + 548.0f, wp.y + 126.0f), groupBorder, 0.0f, 0, 1.0f);
+					fontsDraw->AddRectFilled(ImVec2(wp.x + 20.0f, wp.y + 45.0f), ImVec2(wp.x + 20.0f + ImGui::CalcTextSize(familyGroupTitle).x + 8.0f, wp.y + 59.0f), IM_COL32(255,255,255,255));
+					fontsDraw->AddText(ImVec2(wp.x + 24.0f, wp.y + 45.0f), groupText, familyGroupTitle);
+					fontsDraw->AddRect(ImVec2(wp.x + 12.0f, wp.y + 142.0f), ImVec2(wp.x + 548.0f, wp.y + 414.0f), groupBorder, 0.0f, 0, 1.0f);
+					fontsDraw->AddRectFilled(ImVec2(wp.x + 20.0f, wp.y + 135.0f), ImVec2(wp.x + 20.0f + ImGui::CalcTextSize(sectionGroupTitle).x + 8.0f, wp.y + 149.0f), IM_COL32(255,255,255,255));
+					fontsDraw->AddText(ImVec2(wp.x + 24.0f, wp.y + 135.0f), groupText, sectionGroupTitle);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 63.0f));
 					const int selected = SofiWin3xTypography.selectedFamily;
 					ImGui::SetNextItemWidth(280.0f);
 					if (ImGui::BeginCombo(SofiText("Familia", "Family"), familyNames[selected]))
@@ -14287,9 +14297,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const bool selectedAvailable =
 						SofiWin3xTypography.library[SofiWin3xTypography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
 					ImGui::Text(SofiText("Estado: %s", "Status: %s"), selectedAvailable ? SofiText("FUENTE CARGADA", "FONT LOADED") : SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
-					ImGui::Separator();
-					ImGui::TextUnformatted(SofiText("AJUSTES POR SECCIÓN", "SECTION SETTINGS"));
-					ImGui::Separator();
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 153.0f));
 					const char* roleNames[SOFI_WIN3X_FONT_ROLE_COUNT] = { SofiText("TÍTULOS", "TITLES"), SofiText("ICONOS", "ICONS"), SofiText("MENÚS", "MENUS"), SofiText("GRUPOS", "GROUPS"), SofiText("TEXTO", "TEXT") };
 					const float fontSizes[] = { 10.0f, 12.0f, 14.0f, 16.0f, 18.0f, 20.0f, 22.0f, 24.0f, 28.0f, 32.0f, 36.0f };
 					for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
