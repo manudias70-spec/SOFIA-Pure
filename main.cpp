@@ -12773,10 +12773,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					bool disableXControl = mouseDisableX;
 					bool disableYControl = mouseDisableY;
 					ImGui::BeginDisabled(!mouseEnabled);
-					if (checkAt("##MaquetaInputMouseDisableX", "Desactivar X", &disableXControl, 220.0f, 437.0f, 130.0f) && disableXControl)
-						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", "0");
-					if (checkAt("##MaquetaInputMouseDisableY", "Desactivar Y", &disableYControl, 350.0f, 437.0f, 130.0f) && disableYControl)
-						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", "only");
+					if (checkAt("##MaquetaInputMouseDisableX", "Desactivar X", &disableXControl, 220.0f, 437.0f, 130.0f))
+						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableXControl ? "0" : "1.0");
+					if (checkAt("##MaquetaInputMouseDisableY", "Desactivar Y", &disableYControl, 350.0f, 437.0f, 130.0f))
+						SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x", disableYControl ? "only" : "1.0");
 					ImGui::EndDisabled();
 
 					ImGui::SetCursorPos(ImVec2(298.0f, 510.0f));
