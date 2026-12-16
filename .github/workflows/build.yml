@@ -176,6 +176,15 @@ jobs:
         cd main
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=x64
     - run: |
+        # Package the isolated OS/2 Warp 4 Workplace Shell toolbar resources.
+        $os2ToolbarZip = "assets/os2/os2_warp4_toolbar_assets.zip"
+        $os2ToolbarDestination = "main/dist/SOFI Space/os2"
+        if (-not (Test-Path -LiteralPath $os2ToolbarZip -PathType Leaf)) { throw "Missing OS/2 Warp 4 toolbar assets: $os2ToolbarZip" }
+        New-Item -ItemType Directory -Force -Path $os2ToolbarDestination | Out-Null
+        Expand-Archive -LiteralPath $os2ToolbarZip -DestinationPath $os2ToolbarDestination -Force
+        $os2ToolbarPngs = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -Filter "*.png" -File)
+        if ($os2ToolbarPngs.Count -lt 13) { throw "Expected 13 OS/2 toolbar PNG assets, found $($os2ToolbarPngs.Count)" }
+        Write-Host "Packaged $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
         $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         $backgroundDirectory = "main/SOFI Space/backgrounds"
         if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
@@ -524,6 +533,15 @@ jobs:
         cd main
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=Win32
     - run: |
+        # Package the isolated OS/2 Warp 4 Workplace Shell toolbar resources.
+        $os2ToolbarZip = "assets/os2/os2_warp4_toolbar_assets.zip"
+        $os2ToolbarDestination = "main/dist/SOFI Space/os2"
+        if (-not (Test-Path -LiteralPath $os2ToolbarZip -PathType Leaf)) { throw "Missing OS/2 Warp 4 toolbar assets: $os2ToolbarZip" }
+        New-Item -ItemType Directory -Force -Path $os2ToolbarDestination | Out-Null
+        Expand-Archive -LiteralPath $os2ToolbarZip -DestinationPath $os2ToolbarDestination -Force
+        $os2ToolbarPngs = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -Filter "*.png" -File)
+        if ($os2ToolbarPngs.Count -lt 13) { throw "Expected 13 OS/2 toolbar PNG assets, found $($os2ToolbarPngs.Count)" }
+        Write-Host "Packaged $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
         $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         $backgroundDirectory = "main/SOFI Space/backgrounds"
         if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
