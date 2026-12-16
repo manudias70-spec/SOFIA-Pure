@@ -10569,7 +10569,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							dl->AddRect(ImVec2(a.x-1.0f,a.y-1.0f),ImVec2(b.x-stepButtonsWidth+1.0f,b.y+1.0f),IM_COL32(0,0,0,255));
 						}
 						const float generalRightColumnX=rightX+14.0f;
-						check("##StereoSwap","Intercambiar canales estéreo","dosbox_pure_swapstereo","false","true",generalRightColumnX,generalY+42);
+						check("##StereoSwap",SofiText("Intercambiar canales estéreo","Swap stereo channels"),"dosbox_pure_swapstereo","false","true",generalRightColumnX,generalY+42);
 						check("##GUS","Gravis Ultrasound","dosbox_pure_gus","false","true",generalRightColumnX,generalY+78);
 						check("##Tandy","Tandy Sound","dosbox_pure_tandysound","auto","on",generalRightColumnX,generalY+114);
 						ImGui::SetCursorScreenPos(ImVec2(wp.x+margin+14,wp.y+generalY+151));
