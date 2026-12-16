@@ -182,9 +182,23 @@ jobs:
         if (-not (Test-Path -LiteralPath $os2ToolbarZip -PathType Leaf)) { throw "Missing OS/2 Warp 4 toolbar assets: $os2ToolbarZip" }
         New-Item -ItemType Directory -Force -Path $os2ToolbarDestination | Out-Null
         Expand-Archive -LiteralPath $os2ToolbarZip -DestinationPath $os2ToolbarDestination -Force
-        $os2ToolbarPngs = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -Filter "*.png" -File)
-        if ($os2ToolbarPngs.Count -lt 13) { throw "Expected 13 OS/2 toolbar PNG assets, found $($os2ToolbarPngs.Count)" }
-        Write-Host "Packaged $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
+        # The ZIP stores the PNGs inside os2_warp4_toolbar/. Flatten that folder
+        # into SOFI Space/os2 because the runtime loader expects files there.
+        $os2ToolbarPngs = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -Filter "*.png" -File -Recurse)
+        $expectedOS2ToolbarPngs = @(
+          "00_os2_warp_logo.png","01_switch_application.png","02_lockup.png","03_find.png",
+          "04_shutdown.png","06_object_tray.png","07_drives.png","08_printer.png",
+          "09_voice_manager.png","10_volume.png","11_system_setup.png","12_command_prompt.png","13_help.png"
+        )
+        foreach ($name in $expectedOS2ToolbarPngs) {
+          $asset = $os2ToolbarPngs | Where-Object { $_.Name -eq $name } | Select-Object -First 1
+          if (-not $asset) { throw "OS/2 toolbar archive is missing expected PNG: $name" }
+          $target = Join-Path $os2ToolbarDestination $name
+          if ($asset.FullName -ne $target) { Copy-Item -LiteralPath $asset.FullName -Destination $target -Force }
+        }
+        $os2ToolbarPngs = @($expectedOS2ToolbarPngs | ForEach-Object { Join-Path $os2ToolbarDestination $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+        if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
+        Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
         $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         $backgroundDirectory = "main/SOFI Space/backgrounds"
         if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
@@ -539,9 +553,23 @@ jobs:
         if (-not (Test-Path -LiteralPath $os2ToolbarZip -PathType Leaf)) { throw "Missing OS/2 Warp 4 toolbar assets: $os2ToolbarZip" }
         New-Item -ItemType Directory -Force -Path $os2ToolbarDestination | Out-Null
         Expand-Archive -LiteralPath $os2ToolbarZip -DestinationPath $os2ToolbarDestination -Force
-        $os2ToolbarPngs = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -Filter "*.png" -File)
-        if ($os2ToolbarPngs.Count -lt 13) { throw "Expected 13 OS/2 toolbar PNG assets, found $($os2ToolbarPngs.Count)" }
-        Write-Host "Packaged $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
+        # The ZIP stores the PNGs inside os2_warp4_toolbar/. Flatten that folder
+        # into SOFI Space/os2 because the runtime loader expects files there.
+        $os2ToolbarPngs = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -Filter "*.png" -File -Recurse)
+        $expectedOS2ToolbarPngs = @(
+          "00_os2_warp_logo.png","01_switch_application.png","02_lockup.png","03_find.png",
+          "04_shutdown.png","06_object_tray.png","07_drives.png","08_printer.png",
+          "09_voice_manager.png","10_volume.png","11_system_setup.png","12_command_prompt.png","13_help.png"
+        )
+        foreach ($name in $expectedOS2ToolbarPngs) {
+          $asset = $os2ToolbarPngs | Where-Object { $_.Name -eq $name } | Select-Object -First 1
+          if (-not $asset) { throw "OS/2 toolbar archive is missing expected PNG: $name" }
+          $target = Join-Path $os2ToolbarDestination $name
+          if ($asset.FullName -ne $target) { Copy-Item -LiteralPath $asset.FullName -Destination $target -Force }
+        }
+        $os2ToolbarPngs = @($expectedOS2ToolbarPngs | ForEach-Object { Join-Path $os2ToolbarDestination $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+        if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
+        Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
         $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         $backgroundDirectory = "main/SOFI Space/backgrounds"
         if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
