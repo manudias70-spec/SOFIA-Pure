@@ -806,7 +806,7 @@ static void SofiOS2LoadDesktopFont()
 	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
 	if (!directoryEnd) return;
 	*(directoryEnd + 1) = '\0';
-	const std::string fontPath = std::string(executablePath) + "SOFI Space\\fonts\\os2-warp-4.ttf";
+	const std::string fontPath = std::string(executablePath) + "SOFI Space\\fonts\\wpgothb.ttf";
 	FILE* fontFile = fopen(fontPath.c_str(), "rb");
 	if (!fontFile) return;
 	fclose(fontFile);
