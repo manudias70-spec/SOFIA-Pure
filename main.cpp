@@ -7620,9 +7620,10 @@ static struct sDOSBoxPure : public ZL_Application
 					ImVec2 p(x*s,y*s);
 					if(selected){
 						const float hatch=5.0f*s;
-						for(float d=-iconSize;d<iconSize*2;d+=hatch){
-							ImVec2 a(p.x+d,p.y),b(p.x+d+iconSize,p.y+iconSize);
-							os2->AddLine(a,b,IM_COL32(230,230,230,235),1.0f*s);
+						for(float k=0.0f;k<=iconSize*2.0f;k+=hatch){
+							const float x1=(k>iconSize)?(k-iconSize):0.0f, y1=k-x1;
+							const float x2=(k<iconSize)?k:iconSize, y2=k-x2;
+							os2->AddLine(ImVec2(p.x+x1,p.y+iconSize-y1),ImVec2(p.x+x2,p.y+iconSize-y2),IM_COL32(230,230,230,235),1.0f*s);
 						}
 					}
 					unsigned int tex=SofiLoadOS2DesktopTexture(textureIndex);
