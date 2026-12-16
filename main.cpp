@@ -7496,7 +7496,7 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 
 			// Neon Blue INFO panel: two clearly separated sections above the taskbar.
-			if (SofiSkinSelection != 1 && !SofiIsWin3xSkin(SofiSkinSelection))
+			if (SofiSkinSelection != 1 && !SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				SYSTEM_INFO systemInfo = {};
 				GetSystemInfo(&systemInfo);
