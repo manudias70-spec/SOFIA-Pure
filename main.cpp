@@ -8271,7 +8271,7 @@ if (SofiSkinSelection == 1)
 				ImGui::End();
 			}
 }
-else if (!SofiIsWin3xSkin(SofiSkinSelection))
+else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection))
 {
 // Permanent launcher hub workspace. The active skin will own its visual treatment;
 			// game cards remain children of this stable, transparent area.
@@ -10056,7 +10056,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 
 			// Neon Blue quick actions: centered under the HUB and in the free space above the taskbar.
 			// This row is deliberately skin-scoped; None keeps its original layout untouched.
-			if (SofiSkinSelection != 1 && !SofiIsWin3xSkin(SofiSkinSelection) && SofiUIVisible)
+			if (SofiSkinSelection != 1 && !SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection) && SofiUIVisible)
 			{
 				ImGuiWindow* hubWindow = ImGui::FindWindowByName("##SofiLauncherHub");
 				if (hubWindow && hubWindow->Active)
@@ -13839,8 +13839,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				SofiWin3xCommanderVideoActive = false;
 			}
 
-			// Modern host controls are hidden in the classic Win3x desktop.
-			if (!SofiIsWin3xSkin(SofiSkinSelection))
+			// Modern host controls are hidden in the classic Win3x desktop and the clean OS/2 workspace.
+			if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				// Native application controls are drawn last so Commander cannot cover their hit targets.
 				ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - 132.0f, 18.0f), ImGuiCond_Always);
