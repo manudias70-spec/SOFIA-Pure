@@ -11665,6 +11665,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f));
 					if (drawCheckbox(SofiText("Emulación Voodoo", "Voodoo emulation"), &voodooEmulationEnabled)) setVideoOptionIndex("dosbox_pure_voodoo", voodooEmulationEnabled ? voodooMemorySelection : 3);
+					ImGui::BeginDisabled(!voodooEmulationEnabled);
 					ImGui::SameLine(205.0f);
 					ImGui::BeginDisabled(!voodooEmulationEnabled);
 					for (int i = 0; i < IM_ARRAYSIZE(voodooMemoryLabels); ++i)
@@ -11712,6 +11713,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetNextItemWidth(110.0f);
 					ImGui::BeginDisabled(!voodooGammaEnabled);
 					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1)) { voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10); setVideoSetting("dosbox_pure_voodoo_gamma", std::to_string(voodooGammaSelection).c_str()); }
+					ImGui::EndDisabled();
 					ImGui::EndDisabled();
 
 					// Imagen: composición completa de las opciones de presentación.
