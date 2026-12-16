@@ -7472,27 +7472,88 @@ static struct sDOSBoxPure : public ZL_Application
 				}
 			}
 
-			// OS/2 Warp 4 initial desktop furniture: top system bar and OS/2 System object.
+			// OS/2 Warp 4 Workplace Shell: compact beveled system bar, modeled on the reference capture.
 			if (SofiIsOS2Skin(SofiSkinSelection))
 			{
 				ImDrawList* os2 = ImGui::GetForegroundDrawList();
-				const float barHeight = 58.0f;
-				os2->AddRectFilledMultiColor(ImVec2(0.0f, 0.0f), ImVec2(io.DisplaySize.x, barHeight),
-					IM_COL32(214, 220, 230, 255), IM_COL32(188, 199, 216, 255),
-					IM_COL32(151, 166, 190, 255), IM_COL32(174, 187, 207, 255));
-				os2->AddLine(ImVec2(0.0f, barHeight - 2.0f), ImVec2(io.DisplaySize.x, barHeight - 2.0f), IM_COL32(70, 91, 123, 255), 2.0f);
-				os2->AddLine(ImVec2(0.0f, 2.0f), ImVec2(io.DisplaySize.x, 2.0f), IM_COL32(248, 250, 255, 255), 2.0f);
-				os2->AddText(ImVec2(18.0f, 19.0f), IM_COL32(28, 43, 67, 255), "OS/2 Warp 4");
-				os2->AddText(ImVec2(150.0f, 19.0f), IM_COL32(35, 48, 70, 255), "Workplace Shell");
+				const float sx = io.DisplaySize.x / 1920.0f;
+				const float barHeight = 54.0f * sx;
+				const float unit = sx;
+				const ImU32 face = IM_COL32(192, 198, 207, 255);
+				const ImU32 light = IM_COL32(250, 252, 255, 255);
+				const ImU32 mid = IM_COL32(160, 169, 182, 255);
+				const ImU32 dark = IM_COL32(75, 83, 96, 255);
+				const ImU32 ink = IM_COL32(20, 25, 35, 255);
+				os2->AddRectFilled(ImVec2(0, 0), ImVec2(io.DisplaySize.x, barHeight), face);
+				os2->AddLine(ImVec2(0, 0), ImVec2(io.DisplaySize.x, 0), light, 2.0f * unit);
+				os2->AddLine(ImVec2(0, barHeight - unit), ImVec2(io.DisplaySize.x, barHeight - unit), dark, 1.0f * unit);
+				os2->AddLine(ImVec2(0, barHeight - 2.0f * unit), ImVec2(io.DisplaySize.x, barHeight - 2.0f * unit), light, 1.0f * unit);
 
+				// OS/2 system menu button at the far left.
+				os2->AddRectFilled(ImVec2(2*unit, 2*unit), ImVec2(112*unit, 51*unit), face);
+				os2->AddLine(ImVec2(3*unit, 3*unit), ImVec2(111*unit, 3*unit), light, unit);
+				os2->AddLine(ImVec2(3*unit, 3*unit), ImVec2(3*unit, 50*unit), light, unit);
+				os2->AddLine(ImVec2(3*unit, 50*unit), ImVec2(111*unit, 50*unit), dark, unit);
+				os2->AddLine(ImVec2(111*unit, 3*unit), ImVec2(111*unit, 50*unit), dark, unit);
+				os2->AddText(ImVec2(9*unit, 17*unit), ink, "OS/2");
+				os2->AddTriangleFilled(ImVec2(83*unit, 17*unit), ImVec2(83*unit, 34*unit), ImVec2(101*unit, 25*unit), dark);
+
+				// Small raised tool cells, matching the dense OS/2 Warp toolbar.
+				auto toolCell = [&](float x, const char* glyph, ImU32 color)
+				{
+					os2->AddRectFilled(ImVec2(x, 2*unit), ImVec2(x + 48*unit, 51*unit), face);
+					os2->AddLine(ImVec2(x+1*unit, 3*unit), ImVec2(x+47*unit, 3*unit), light, unit);
+					os2->AddLine(ImVec2(x+1*unit, 3*unit), ImVec2(x+1*unit, 50*unit), light, unit);
+					os2->AddLine(ImVec2(x+1*unit, 50*unit), ImVec2(x+47*unit, 50*unit), dark, unit);
+					os2->AddLine(ImVec2(x+47*unit, 3*unit), ImVec2(x+47*unit, 50*unit), dark, unit);
+					os2->AddText(ImVec2(x+12*unit, 12*unit), color, glyph);
+				};
+				toolCell(114*unit, "▤", IM_COL32(0, 40, 150, 255));
+				toolCell(164*unit, "▣", IM_COL32(20, 35, 120, 255));
+				toolCell(214*unit, "✎", IM_COL32(0, 70, 150, 255));
+				toolCell(264*unit, "×", IM_COL32(190, 20, 20, 255));
+
+				// Activity monitor: a recessed strip with the characteristic blue trace.
+				const float graphLeft = 314*unit, graphRight = 846*unit;
+				os2->AddRectFilled(ImVec2(graphLeft, 3*unit), ImVec2(graphRight, 50*unit), IM_COL32(226, 230, 237, 255));
+				os2->AddLine(ImVec2(graphLeft, 3*unit), ImVec2(graphRight, 3*unit), dark, unit);
+				os2->AddLine(ImVec2(graphLeft, 3*unit), ImVec2(graphLeft, 50*unit), dark, unit);
+				for (int i=0; i<18; ++i)
+				{
+					const float x = graphLeft + (float)i * (graphRight-graphLeft) / 18.0f;
+					const float pulse = (i%3==0) ? 8.0f : ((i%4==0) ? 18.0f : 34.0f);
+					os2->AddLine(ImVec2(x, 48*unit), ImVec2(x, pulse*unit), IM_COL32(0, 25, 210, 255), 2.0f*unit);
+					os2->AddLine(ImVec2(x, pulse*unit), ImVec2(x+8*unit, pulse*unit), IM_COL32(0, 25, 210, 255), 1.5f*unit);
+				}
+
+				toolCell(850*unit, "▥", IM_COL32(0, 35, 150, 255));
+				toolCell(900*unit, "▱", IM_COL32(50, 55, 65, 255));
+				toolCell(950*unit, "▧", IM_COL32(130, 80, 0, 255));
+				toolCell(1000*unit, "▣", IM_COL32(0, 90, 60, 255));
+				toolCell(1050*unit, "◆", IM_COL32(160, 25, 20, 255));
+				toolCell(1100*unit, "▣", IM_COL32(20, 60, 160, 255));
+
+				// Information object and the right-aligned digital clock.
+				os2->AddRectFilled(ImVec2(1152*unit, 2*unit), ImVec2(1204*unit, 51*unit), face);
+				os2->AddText(ImVec2(1165*unit, 11*unit), IM_COL32(0, 55, 180, 255), "i");
+				const float clockLeft = io.DisplaySize.x - 205*unit;
+				os2->AddLine(ImVec2(clockLeft, 3*unit), ImVec2(clockLeft, 50*unit), light, 2*unit);
+				os2->AddLine(ImVec2(clockLeft+2*unit, 3*unit), ImVec2(clockLeft+2*unit, 50*unit), dark, unit);
+				const std::time_t now = std::time(NULL);
+				const std::tm* localTime = std::localtime(&now);
+				if (localTime)
+				{
+					char clockText[24] = {};
+					std::strftime(clockText, sizeof(clockText), "%I:%M:%S %p", localTime);
+					const ImVec2 clockSize = ImGui::CalcTextSize(clockText);
+					os2->AddText(ImVec2(io.DisplaySize.x - 12*unit - clockSize.x, 16*unit), ink, clockText);
+				}
+				// Desktop object remains separate from the system bar.
 				const ImVec2 iconPos(54.0f, 104.0f);
 				os2->AddRectFilled(ImVec2(iconPos.x + 5.0f, iconPos.y + 9.0f), ImVec2(iconPos.x + 36.0f, iconPos.y + 20.0f), IM_COL32(245, 199, 76, 255));
 				os2->AddRectFilled(ImVec2(iconPos.x + 3.0f, iconPos.y + 17.0f), ImVec2(iconPos.x + 63.0f, iconPos.y + 49.0f), IM_COL32(219, 169, 54, 255));
 				os2->AddRect(ImVec2(iconPos.x + 3.0f, iconPos.y + 17.0f), ImVec2(iconPos.x + 63.0f, iconPos.y + 49.0f), IM_COL32(255, 238, 170, 255), 1.0f);
-				os2->AddLine(ImVec2(iconPos.x + 7.0f, iconPos.y + 21.0f), ImVec2(iconPos.x + 58.0f, iconPos.y + 21.0f), IM_COL32(255, 246, 205, 255), 2.0f);
-				const char* systemLabel = "OS/2 System";
-				const ImVec2 labelSize = ImGui::CalcTextSize(systemLabel);
-				os2->AddText(ImVec2(iconPos.x + (68.0f - labelSize.x) * 0.5f, iconPos.y + 65.0f), IM_COL32(255, 255, 255, 255), systemLabel);
+				os2->AddText(ImVec2(iconPos.x + 4.0f, iconPos.y + 65.0f), IM_COL32(255, 255, 255, 255), "OS/2 System");
 			}
 
 			// Neon Blue INFO panel: two clearly separated sections above the taskbar.
