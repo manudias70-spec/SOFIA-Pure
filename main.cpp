@@ -119,6 +119,7 @@ static int SofiPendingSkinSelection = -1;
 static std::string SofiWin3xIniPath;
 static std::string SofiOS2IniPath;
 static ImFont* SofiNavigationFont = NULL;
+static ImFont* SofiOS2DesktopFont = NULL;
 static bool SofiWin3xFontAtlasRebuildPending = false;
 static bool SofiWin3xSplashActive = false;
 static bool SofiWin3xSplashConfirmPending = false;
@@ -791,6 +792,27 @@ static void SofiDrawNavigationButtonBorder(ImU32 color)
 	const ImVec2 buttonMin = ImGui::GetItemRectMin();
 	const ImVec2 buttonMax = ImGui::GetItemRectMax();
 	ImGui::GetWindowDrawList()->AddRect(buttonMin, buttonMax, color, 10.0f, 0, 1.0f);
+}
+
+static void SofiOS2LoadDesktopFont()
+{
+	SofiOS2DesktopFont = NULL;
+#if defined(_WIN32)
+	char executablePath[MAX_PATH] = {};
+	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
+	if (pathLength == 0 || pathLength >= MAX_PATH) return;
+	char* directoryEnd = strrchr(executablePath, '\\');
+	char* forwardSlash = strrchr(executablePath, '/');
+	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
+	if (!directoryEnd) return;
+	*(directoryEnd + 1) = '\0';
+	const std::string fontPath = std::string(executablePath) + "SOFI Space\\fonts\\os2-warp-4.ttf";
+	FILE* fontFile = fopen(fontPath.c_str(), "rb");
+	if (!fontFile) return;
+	fclose(fontFile);
+	static const ImWchar os2Glyphs[] = { 0x0020, 0x007E, 0 };
+	SofiOS2DesktopFont = ImGui::GetIO().Fonts->AddFontFromFileTTF(fontPath.c_str(), 18.0f, NULL, os2Glyphs);
+#endif
 }
 
 static void SofiLoadNavigationFont()
@@ -7208,6 +7230,7 @@ static void OnLoad(int argc, char *argv[])
 			ImGui::SetCurrentContext(SofiOS2ImGuiContext);
 			ImGui::GetIO().IniFilename = SofiOS2IniPath.empty() ? NULL : SofiOS2IniPath.c_str();
 			ImGui::StyleColorsDark();
+			SofiOS2LoadDesktopFont();
 			if (ImGui_ImplOpenGL3_Init("#version 130"))
 			{
 				ImGuiReady = true;
