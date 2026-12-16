@@ -810,7 +810,7 @@ static void SofiOS2LoadDesktopFont()
 	FILE* fontFile = fopen(fontPath.c_str(), "rb");
 	if (!fontFile) return;
 	fclose(fontFile);
-	static const ImWchar os2Glyphs[] = { 0x0020, 0x007E, 0 };
+	static const ImWchar os2Glyphs[] = { 0x0020, 0x00FF, 0x0100, 0x017F, 0 };
 	SofiOS2DesktopFont = ImGui::GetIO().Fonts->AddFontFromFileTTF(fontPath.c_str(), 18.0f, NULL, os2Glyphs);
 #endif
 }
@@ -7561,6 +7561,7 @@ static struct sDOSBoxPure : public ZL_Application
 				const ImU32 face=IM_COL32(190,192,194,255), hi=IM_COL32(250,250,250,255), lo=IM_COL32(91,94,98,255), ink=IM_COL32(28,29,32,255);
 				const char* os2HoveredTip=nullptr;
 				ImVec2 os2TipMouse(0.0f,0.0f);
+				ImFont* os2Font=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
 				os2->AddRectFilled(ImVec2(0,0),ImVec2(io.DisplaySize.x,bh),face);
 				os2->AddLine(ImVec2(0,0),ImVec2(io.DisplaySize.x,0),hi,s);
 				os2->AddLine(ImVec2(0,bh-s),ImVec2(io.DisplaySize.x,bh-s),lo,s);
@@ -7630,7 +7631,7 @@ static struct sDOSBoxPure : public ZL_Application
 				if(const std::tm* local=std::localtime(&nowTime))tmNow=*local;
 				#endif
 				char clock[24]={};std::strftime(clock,sizeof(clock),"%I:%M:%S %p",&tmNow);
-				ImFont* clockFont=ImGui::GetFont();
+				ImFont* clockFont=os2Font;
 				const float clockSize=22.0f*s;
 				ImVec2 cs=clockFont->CalcTextSizeA(clockSize,FLT_MAX,0.0f,clock);
 				const ImVec2 clockPos(cl+(clockWidth-cs.x)*0.5f,(bh-clockSize)*0.5f-1*s);
@@ -7651,8 +7652,8 @@ static struct sDOSBoxPure : public ZL_Application
 					}
 					unsigned int tex=SofiLoadOS2DesktopTexture(textureIndex);
 					if(tex)os2->AddImage((ImTextureID)(intptr_t)tex,ImVec2(p.x+(iconSize-40*s)*0.5f,p.y+(iconSize-40*s)*0.5f),ImVec2(p.x+(iconSize+40*s)*0.5f,p.y+(iconSize+40*s)*0.5f));
-					ImVec2 ts=ImGui::GetFont()->CalcTextSizeA(16.0f*s,FLT_MAX,0.0f,label);
-					os2->AddText(ImGui::GetFont(),16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
+					ImVec2 ts=os2Font->CalcTextSizeA(16.0f*s,FLT_MAX,0.0f,label);
+					os2->AddText(os2Font,16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
 				desktopObject(0,"Sistema OS/2",136,148);
 				desktopObject(1,"Centro de asistencia",136,398);
@@ -7663,13 +7664,13 @@ static struct sDOSBoxPure : public ZL_Application
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
 				if(os2HoveredTip){
 					const float fs=13.0f*s, padX=5.0f*s, padY=3.0f*s;
-					ImVec2 ts=ImGui::GetFont()->CalcTextSizeA(fs,FLT_MAX,0.0f,os2HoveredTip);
+					ImVec2 ts=os2Font->CalcTextSizeA(fs,FLT_MAX,0.0f,os2HoveredTip);
 					ImVec2 p(os2TipMouse.x+8.0f*s,os2TipMouse.y+12.0f*s);
 					if(p.x+ts.x+padX*2>io.DisplaySize.x)p.x=io.DisplaySize.x-ts.x-padX*2-2*s;
 					if(p.y+ts.y+padY*2>io.DisplaySize.y)p.y=os2TipMouse.y-ts.y-padY*2-4*s;
 					os2->AddRectFilled(ImVec2(p.x,p.y),ImVec2(p.x+ts.x+padX*2,p.y+ts.y+padY*2),IM_COL32(255,255,0,255));
 					os2->AddRect(ImVec2(p.x,p.y),ImVec2(p.x+ts.x+padX*2,p.y+ts.y+padY*2),IM_COL32(0,0,0,255),0.0f,s);
-					os2->AddText(ImGui::GetFont(),fs,ImVec2(p.x+padX,p.y+padY),IM_COL32(0,0,0,255),os2HoveredTip);
+					os2->AddText(os2Font,fs,ImVec2(p.x+padX,p.y+padY),IM_COL32(0,0,0,255),os2HoveredTip);
 				}
 			}
 
