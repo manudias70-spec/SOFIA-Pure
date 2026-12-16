@@ -10165,7 +10165,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				}
 			}
 
-			if (SofiLauncherPropertiesOpen)
+			if (SofiLauncherPropertiesOpen && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				const bool win3xProperties = (SofiIsWin3xSkin(SofiSkinSelection));
 				static bool win3xPropertiesGeometryInitialized = false;
@@ -10491,7 +10491,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (!SofiLauncherPropertiesOpen) SofiLauncherDiscardPropertiesDrafts();
 
 			// AUDIO Win3x: only the window frame and geometry change; all audio controls remain shared.
-			if (SofiAudioPanelOpen)
+			if (SofiAudioPanelOpen && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
@@ -12878,7 +12878,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// VIDEO controls read the active DOSBox Pure settings and write changes back
 			// through the same settings path used by the Libretro environment callbacks.
-			if (SofiVideoPanelOpen)
+			if (SofiVideoPanelOpen && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
@@ -13011,7 +13011,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 			// SOFI OSD owns the approved GENERAL controls and writes through the
 			// same settings/update path used by the DOSBox Pure core options.
-			if (SofiOSDPanelOpen)
+			if (SofiOSDPanelOpen && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				auto drawOSDControls = [&]()
 				{
@@ -13197,7 +13197,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// INPUT controls use DOSBox Pure's live core-option definitions.
 			// Controller assignments use the existing frontend capture/binding API.
-			if (SofiInputPanelOpen && !SofiIsWin3xSkin(SofiSkinSelection))
+			if (SofiInputPanelOpen && !SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				auto drawInputControls = [&]()
 				{
@@ -13459,7 +13459,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// CORE keeps its original options and live-setting path. Only SOFI Win3x
 			// receives the isolated classic window frame used by MAIN/GAMES/INFO.
-			if (SofiCorePanelOpen)
+			if (SofiCorePanelOpen && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
@@ -13630,7 +13630,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// Explorer opens Commander at its saved normal size, restores it when minimized,
 			// and minimizes it when already visible.
 			SofiCommanderHovered = false;
-			if (SofiCommanderOpen)
+			if (SofiCommanderOpen && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				// A minimized Commander is not submitted to ImGui at all, so no title bar
 				// or residual window remains over the SOFI Space interface.
