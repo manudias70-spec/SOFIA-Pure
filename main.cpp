@@ -6318,6 +6318,7 @@ static bool SofiLauncherSelectImage()
 	return texture!=0;
 }
 #else
+static unsigned int SofiLoadOS2ToolbarTexture(int){return 0;}
 static unsigned int SofiLoadRetroBackgroundTexture(int){return 0;}
 static unsigned int SofiLoadBackgroundFileTexture(const std::string&, int){return 0;}
 static bool SofiSelectCustomBackground(){return false;}
@@ -7519,16 +7520,24 @@ static struct sDOSBoxPure : public ZL_Application
 				os2->AddLine(ImVec2(gl,gt),ImVec2(gr,gt),lo,s);os2->AddLine(ImVec2(gl,gt),ImVec2(gl,gb),lo,s);
 				static FILETIME pi={},pk={},pu={};static bool primed=false;static float usage=0,samples[180]={};static int head=0;static double sampledAt=0;
 				double now=ImGui::GetTime();
+				#if defined(_WIN32)
 				if(now-sampledAt>=.20){FILETIME idle={},kernel={},user={};if(GetSystemTimes(&idle,&kernel,&user)){
 					auto ticks=[](const FILETIME& f)->unsigned long long{return ((unsigned long long)f.dwHighDateTime<<32)|f.dwLowDateTime;};
 					if(primed){unsigned long long di=ticks(idle)-ticks(pi),total=(ticks(kernel)-ticks(pk))+(ticks(user)-ticks(pu));if(total)usage=(float)(100.0*(double)(total>di?total-di:0)/(double)total);}
 					pi=idle;pk=kernel;pu=user;primed=true;}samples[head]=usage;head=(head+1)%180;sampledAt=now;}
+				#endif
 				for(int i=1;i<180;++i){int a=(head+i-1)%180,b=(head+i)%180;float x1=gl+(i-1)/179.0f*(gr-gl),x2=gl+i/179.0f*(gr-gl);float y1=gb-2*s-samples[a]/100.0f*(gb-gt-4*s),y2=gb-2*s-samples[b]/100.0f*(gb-gt-4*s);os2->AddLine(ImVec2(x1,y1),ImVec2(x2,y2),IM_COL32(0,24,205,255),1.5f*s);}
 				const int ids[7]={6,7,8,9,10,11,12};for(int i=0;i<7;++i)button(756+i*55,53,ids[i],34,29);
 				button(1647,54,13,32,29);
 				const float cl=1704*s;os2->AddRectFilled(ImVec2(cl,3*s),ImVec2(io.DisplaySize.x-2*s,bh-3*s),IM_COL32(211,213,215,255));
 				os2->AddLine(ImVec2(cl,3*s),ImVec2(io.DisplaySize.x-2*s,3*s),lo,s);os2->AddLine(ImVec2(cl,3*s),ImVec2(cl,bh-3*s),lo,s);
-				std::time_t nowTime=std::time(NULL);std::tm tmNow={};localtime_s(&tmNow,&nowTime);char clock[24]={};std::strftime(clock,sizeof(clock),"%I:%M:%S %p",&tmNow);ImVec2 cs=ImGui::CalcTextSize(clock);os2->AddText(ImVec2(io.DisplaySize.x-12*s-cs.x,16*s),ink,clock);
+				std::time_t nowTime=std::time(NULL);std::tm tmNow={};
+				#if defined(_WIN32)
+				localtime_s(&tmNow,&nowTime);
+				#else
+				if(const std::tm* local=std::localtime(&nowTime))tmNow=*local;
+				#endif
+				char clock[24]={};std::strftime(clock,sizeof(clock),"%I:%M:%S %p",&tmNow);ImVec2 cs=ImGui::CalcTextSize(clock);os2->AddText(ImVec2(io.DisplaySize.x-12*s-cs.x,16*s),ink,clock);
 				// Existing desktop object is kept separate from the toolbar.
 				const ImVec2 ip(54,104);os2->AddRectFilled(ImVec2(ip.x+5,ip.y+9),ImVec2(ip.x+36,ip.y+20),IM_COL32(245,199,76,255));os2->AddRectFilled(ImVec2(ip.x+3,ip.y+17),ImVec2(ip.x+63,ip.y+49),IM_COL32(219,169,54,255));os2->AddRect(ImVec2(ip.x+3,ip.y+17),ImVec2(ip.x+63,ip.y+49),IM_COL32(255,238,170,255),1);os2->AddText(ImVec2(ip.x+4,ip.y+65),IM_COL32(255,255,255,255),"OS/2 System");
 			}
