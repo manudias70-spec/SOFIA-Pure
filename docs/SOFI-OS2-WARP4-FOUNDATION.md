@@ -89,3 +89,24 @@ The OS/2 port must preserve the modernized/remastered panel organization already
 - Treat panel window geometry and desktop chrome as skin-owned presentation state. Treat emulator options and controller bindings as shared authoritative functionality.
 
 In short: **OS/2 gets the Warp 4 look, but keeps the remastered SOFIA-Pure panel experience. No return to tab groups.**
+
+
+## Required panel port workflow: disconnect, restyle, reconnect
+
+Each configuration panel must be ported independently using this exact staged workflow:
+
+1. **Disconnect the panel from the Win3x visual shell.** Extract/isolate its panel presentation and skin-owned visual state without changing the existing Win3x implementation or the authoritative emulator/frontend behavior.
+2. **Create an isolated OS/2 panel instance from the remastered layout.** Preserve the remastered information architecture, section arrangement, dimensions/proportions, control inventory, and interaction model. Do not revert to legacy tab groups.
+3. **Restyle the isolated instance for OS/2 Warp 4.** Change only skin presentation: window chrome, typography, colors, icons, button/control appearance, and OS/2-specific visual details.
+4. **Run a visual-only review while disconnected.** Confirm layout and interactions in the isolated panel without writing emulator settings. Keep connector and option controls represented, but inert during this stage.
+5. **Reconnect functional behavior.** Bind controls to the existing authoritative emulator/frontend settings and APIs, including the complete controller connector/device/port and assignment-capture support where relevant. Do not create parallel copies of emulator settings.
+6. **Validate the connected panel.** Verify each control, persistence path, connector type, and relevant interaction before marking that panel complete.
+
+Complete and validate one panel at a time. A panel is not considered ported merely because it renders, and it is not considered connected merely because its controls look correct.
+
+### Isolation boundaries
+
+- Win3x Spanish and Win3x ENG remain untouched and continue to use their existing visual implementations.
+- The OS/2 panel copy owns its own window geometry, open/closed state, visual resources, and OS/2 styling.
+- Emulator option values and frontend controller bindings remain authoritative and shared through their existing APIs.
+- Do not connect the OS/2 visual-only stage to the emulator until its appearance has been reviewed.
