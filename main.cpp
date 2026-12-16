@@ -3848,7 +3848,7 @@ static const char* SofiWin3xVideoDescription(const char* key)
 	return "";
 }
 
-static void SofiDrawWin3xVideoCombo(const SofiVideoOptionDef& def)
+static void SofiDrawWin3xVideoCombo(const SofiVideoOptionDef& def, bool disabled = false)
 {
 	int selected = 0;
 	mtxCoreOptions.Lock();
@@ -3861,17 +3861,20 @@ static void SofiDrawWin3xVideoCombo(const SofiVideoOptionDef& def)
 	translatedItems.reserve(def.count);
 	for (int i = 0; i < def.count; ++i) translatedItems.push_back(SofiTranslate(def.items[i]));
 
-	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.91f, 0.94f, 0.98f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4(0.86f, 0.90f, 0.96f, 1.0f));
+	ImGui::BeginDisabled(disabled);
+	const ImVec4 textColor = disabled ? ImVec4(0.45f, 0.45f, 0.45f, 1.0f) : ImVec4(0.0f, 0.0f, 0.0f, 1.0f);
+	const ImVec4 frameColor = disabled ? ImVec4(0.82f, 0.82f, 0.82f, 1.0f) : ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
+	ImGui::PushStyleColor(ImGuiCol_Text, textColor);
+	ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.0f, 0.0f, 0.0f, disabled ? 0.45f : 1.0f));
+	ImGui::PushStyleColor(ImGuiCol_FrameBg, frameColor);
+	ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, disabled ? frameColor : ImVec4(0.91f, 0.94f, 0.98f, 1.0f));
+	ImGui::PushStyleColor(ImGuiCol_FrameBgActive, disabled ? frameColor : ImVec4(0.86f, 0.90f, 0.96f, 1.0f));
 	ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
 	ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
 	ImGui::PushID(def.key);
 	if (ImGui::BeginCombo("##Win3xVideoValue", translatedItems[selected]))
 	{
-				SofiWin3xComboOpened();
+		SofiWin3xComboOpened();
 		for (int i = 0; i < def.count; ++i)
 		{
 			const bool isSelected = (i == selected);
@@ -3884,6 +3887,7 @@ static void SofiDrawWin3xVideoCombo(const SofiVideoOptionDef& def)
 	ImGui::PopID();
 	ImGui::PopStyleVar();
 	ImGui::PopStyleColor(5);
+	ImGui::EndDisabled();
 }
 
 static void SofiDrawWin3xVideoGroup(int group)
@@ -3894,7 +3898,10 @@ static void SofiDrawWin3xVideoGroup(int group)
 	{
 		mtxCoreOptions.Lock();
 		const char* voodooSetting = GetSetting("dosbox_pure_voodoo", "8mb");
-		voodooEnabled = voodooSetting && strcmp(voodooSetting, "off") != 0;
+		const char* voodooValue = voodooSetting ? voodooSetting : "8mb";
+		voodooEnabled = strcmp(voodooValue, "off") != 0 &&
+			strcmp(voodooValue, "false") != 0 && strcmp(voodooValue, "0") != 0 &&
+			strcmp(voodooValue, "disabled") != 0;
 		mtxCoreOptions.Unlock();
 	}
 	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
@@ -3909,15 +3916,13 @@ static void SofiDrawWin3xVideoGroup(int group)
 		{
 			if (def.group != group) continue;
 			const bool disableVoodooOption = (group == 1 && strcmp(def.key, "dosbox_pure_voodoo") != 0 && !voodooEnabled);
-			if (disableVoodooOption) ImGui::BeginDisabled();
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
-			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_Text, disableVoodooOption ? ImVec4(0.50f, 0.50f, 0.50f, 1.0f) : ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
 			ImGui::TextWrapped("%s", SofiWin3xVideoDescription(def.key));
 			ImGui::PopStyleColor();
 			ImGui::TableSetColumnIndex(1);
-			SofiDrawWin3xVideoCombo(def);
-			if (disableVoodooOption) ImGui::EndDisabled();
+			SofiDrawWin3xVideoCombo(def, disableVoodooOption);
 		}
 		ImGui::EndTable();
 	}
