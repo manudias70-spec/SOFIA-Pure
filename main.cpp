@@ -7517,6 +7517,33 @@ static struct sDOSBoxPure : public ZL_Application
 					os2->AddLine(ImVec2(a.x+2*s,a.y+2*s),ImVec2(a.x+2*s,b.y-2*s),IM_COL32(225,226,228,255),s);
 					unsigned int t=SofiLoadOS2ToolbarTexture(id);
 					if(t){ImVec2 c((a.x+b.x)*.5f,(a.y+b.y)*.5f);os2->AddImage((ImTextureID)(intptr_t)t,ImVec2(c.x-iw*s*.5f,c.y-ih*s*.5f),ImVec2(c.x+iw*s*.5f,c.y+ih*s*.5f));}
+					const char* tip=nullptr;
+					switch(id){
+						case 0: tip="Iniciar la aplicación o abrir el objeto"; break;
+						case 1: tip="Conmutar a otra aplicación"; break;
+						case 2: tip="Bloquear"; break;
+						case 3: tip="Buscar objetos"; break;
+						case 4: tip="Concluir OS/2"; break;
+						case 6: tip="Seleccionar opciones de bandeja de objetos"; break;
+						case 7: tip="Unidades"; break;
+						case 8: tip="Impresoras"; break;
+						case 9: tip="Gestor de Voz"; break;
+						case 10: tip="Volumen"; break;
+						case 11: tip="Configuración del sistema"; break;
+						case 12: tip="Indicadores de mandatos"; break;
+						case 13: tip="Centro de asistencia"; break;
+					}
+					if(tip && ImGui::IsMouseHoveringRect(a,b,false)){
+						const ImVec2 mouse=io.MousePos;
+						const float fs=13.0f*s, padX=5.0f*s, padY=3.0f*s;
+						ImVec2 ts=ImGui::GetFont()->CalcTextSizeA(fs,FLT_MAX,0.0f,tip);
+						ImVec2 p(mouse.x+8.0f*s,mouse.y+12.0f*s);
+						if(p.x+ts.x+padX*2>io.DisplaySize.x)p.x=io.DisplaySize.x-ts.x-padX*2-2*s;
+						if(p.y+ts.y+padY*2>io.DisplaySize.y)p.y=mouse.y-ts.y-padY*2-4*s;
+						os2->AddRectFilled(ImVec2(p.x,p.y),ImVec2(p.x+ts.x+padX*2,p.y+ts.y+padY*2),IM_COL32(255,255,0,255));
+						os2->AddRect(ImVec2(p.x,p.y),ImVec2(p.x+ts.x+padX*2,p.y+ts.y+padY*2),IM_COL32(0,0,0,255),0.0f,s);
+						os2->AddText(ImGui::GetFont(),fs,ImVec2(p.x+padX,p.y+padY),IM_COL32(0,0,0,255),tip);
+					}
 				};
 				button(2,104,0,96,25.3f);
 				for(int i=0;i<4;++i)button(108+i*55,53,i+1,34,29);
