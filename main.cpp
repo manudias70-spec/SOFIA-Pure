@@ -7501,6 +7501,8 @@ static struct sDOSBoxPure : public ZL_Application
 				ImDrawList* os2=ImGui::GetForegroundDrawList();
 				const float s=io.DisplaySize.x/1920.0f, bh=50.0f*s;
 				const ImU32 face=IM_COL32(190,192,194,255), hi=IM_COL32(250,250,250,255), lo=IM_COL32(91,94,98,255), ink=IM_COL32(28,29,32,255);
+				const char* os2HoveredTip=nullptr;
+				ImVec2 os2TipMouse(0.0f,0.0f);
 				os2->AddRectFilled(ImVec2(0,0),ImVec2(io.DisplaySize.x,bh),face);
 				os2->AddLine(ImVec2(0,0),ImVec2(io.DisplaySize.x,0),hi,s);
 				os2->AddLine(ImVec2(0,bh-s),ImVec2(io.DisplaySize.x,bh-s),lo,s);
@@ -7534,15 +7536,8 @@ static struct sDOSBoxPure : public ZL_Application
 						case 13: tip="Centro de asistencia"; break;
 					}
 					if(tip && ImGui::IsMouseHoveringRect(a,b,false)){
-						const ImVec2 mouse=io.MousePos;
-						const float fs=13.0f*s, padX=5.0f*s, padY=3.0f*s;
-						ImVec2 ts=ImGui::GetFont()->CalcTextSizeA(fs,FLT_MAX,0.0f,tip);
-						ImVec2 p(mouse.x+8.0f*s,mouse.y+12.0f*s);
-						if(p.x+ts.x+padX*2>io.DisplaySize.x)p.x=io.DisplaySize.x-ts.x-padX*2-2*s;
-						if(p.y+ts.y+padY*2>io.DisplaySize.y)p.y=mouse.y-ts.y-padY*2-4*s;
-						os2->AddRectFilled(ImVec2(p.x,p.y),ImVec2(p.x+ts.x+padX*2,p.y+ts.y+padY*2),IM_COL32(255,255,0,255));
-						os2->AddRect(ImVec2(p.x,p.y),ImVec2(p.x+ts.x+padX*2,p.y+ts.y+padY*2),IM_COL32(0,0,0,255),0.0f,s);
-						os2->AddText(ImGui::GetFont(),fs,ImVec2(p.x+padX,p.y+padY),IM_COL32(0,0,0,255),tip);
+						os2HoveredTip=tip;
+						os2TipMouse=io.MousePos;
 					}
 				};
 				button(2,104,0,96,25.3f);
@@ -7586,6 +7581,17 @@ static struct sDOSBoxPure : public ZL_Application
 				os2->AddText(clockFont,clockSize,clockPos,clockInk,clock);
 				// Existing desktop object is kept separate from the toolbar.
 				const ImVec2 ip(54,104);os2->AddRectFilled(ImVec2(ip.x+5,ip.y+9),ImVec2(ip.x+36,ip.y+20),IM_COL32(245,199,76,255));os2->AddRectFilled(ImVec2(ip.x+3,ip.y+17),ImVec2(ip.x+63,ip.y+49),IM_COL32(219,169,54,255));os2->AddRect(ImVec2(ip.x+3,ip.y+17),ImVec2(ip.x+63,ip.y+49),IM_COL32(255,238,170,255),1);os2->AddText(ImVec2(ip.x+4,ip.y+65),IM_COL32(255,255,255,255),"OS/2 System");
+				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
+				if(os2HoveredTip){
+					const float fs=13.0f*s, padX=5.0f*s, padY=3.0f*s;
+					ImVec2 ts=ImGui::GetFont()->CalcTextSizeA(fs,FLT_MAX,0.0f,os2HoveredTip);
+					ImVec2 p(os2TipMouse.x+8.0f*s,os2TipMouse.y+12.0f*s);
+					if(p.x+ts.x+padX*2>io.DisplaySize.x)p.x=io.DisplaySize.x-ts.x-padX*2-2*s;
+					if(p.y+ts.y+padY*2>io.DisplaySize.y)p.y=os2TipMouse.y-ts.y-padY*2-4*s;
+					os2->AddRectFilled(ImVec2(p.x,p.y),ImVec2(p.x+ts.x+padX*2,p.y+ts.y+padY*2),IM_COL32(255,255,0,255));
+					os2->AddRect(ImVec2(p.x,p.y),ImVec2(p.x+ts.x+padX*2,p.y+ts.y+padY*2),IM_COL32(0,0,0,255),0.0f,s);
+					os2->AddText(ImGui::GetFont(),fs,ImVec2(p.x+padX,p.y+padY),IM_COL32(0,0,0,255),os2HoveredTip);
+				}
 			}
 
 			// Neon Blue INFO panel: two clearly separated sections above the taskbar.
