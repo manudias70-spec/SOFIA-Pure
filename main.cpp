@@ -5871,6 +5871,28 @@ static unsigned int SofiCreateBackgroundTexture(const std::vector<unsigned char>
 	return texture;
 }
 
+static unsigned int SofiOS2ToolbarTextures[14] = {};
+static bool SofiOS2ToolbarTextureAttempted[14] = {};
+static unsigned int SofiLoadOS2ToolbarTexture(int index)
+{
+ if(index<0||index>=14)return 0;
+ if(SofiOS2ToolbarTextures[index]||SofiOS2ToolbarTextureAttempted[index])return SofiOS2ToolbarTextures[index];
+ static const char* files[14]={"00_os2_warp_logo.png","01_switch_application.png","02_lockup.png","03_find.png","04_shutdown.png",NULL,"06_object_tray.png","07_drives.png","08_printer.png","09_voice_manager.png","10_volume.png","11_system_setup.png","12_command_prompt.png","13_help.png"};
+ if(!files[index])return 0;
+ wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
+ std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
+ path.resize(slash+1);path.append(L"SOFI Space\\os2\\");
+ int nn=MultiByteToWideChar(CP_UTF8,0,files[index],-1,NULL,0);if(nn<=1)return 0;
+ std::vector<wchar_t> wide((size_t)nn);if(!MultiByteToWideChar(CP_UTF8,0,files[index],-1,wide.data(),nn))return 0;path.append(wide.data());
+ std::vector<unsigned char> bytes;if(!SofiReadImageBytes(path,bytes)){SofiOS2ToolbarTextureAttempted[index]=true;return 0;}
+ int w=0,h=0,c=0;unsigned char* px=stbi_load_from_memory(bytes.data(),(int)bytes.size(),&w,&h,&c,4);
+ if(!px||w<=0||h<=0){if(px)stbi_image_free(px);SofiOS2ToolbarTextureAttempted[index]=true;return 0;}
+ typedef void(APIENTRY*GenFn)(int,unsigned int*);typedef void(APIENTRY*BindFn)(unsigned int,unsigned int);typedef void(APIENTRY*ParamFn)(unsigned int,unsigned int,int);typedef void(APIENTRY*ImageFn)(unsigned int,int,int,int,int,int,unsigned int,unsigned int,const void*);typedef void(APIENTRY*PixelFn)(unsigned int,int);
+ GenFn gen=(GenFn)SDL_GL_GetProcAddress("glGenTextures");BindFn bind=(BindFn)SDL_GL_GetProcAddress("glBindTexture");ParamFn param=(ParamFn)SDL_GL_GetProcAddress("glTexParameteri");ImageFn image=(ImageFn)SDL_GL_GetProcAddress("glTexImage2D");PixelFn pixel=(PixelFn)SDL_GL_GetProcAddress("glPixelStorei");
+ if(!gen||!bind||!param||!image||!pixel){stbi_image_free(px);return 0;}
+ unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2ToolbarTextures[index]=tex;}
+ bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2ToolbarTextureAttempted[index]=true;return tex;
+}
 static unsigned int SofiLoadWin3xSplashTexture()
 {
 	static unsigned int texture = 0;
@@ -7472,88 +7494,43 @@ static struct sDOSBoxPure : public ZL_Application
 				}
 			}
 
-			// OS/2 Warp 4 Workplace Shell: compact beveled system bar, modeled on the reference capture.
+			// OS/2 Warp 4 Workplace Shell: continuous gray bar with subtle raised controls.
 			if (SofiIsOS2Skin(SofiSkinSelection))
 			{
-				ImDrawList* os2 = ImGui::GetForegroundDrawList();
-				const float sx = io.DisplaySize.x / 1920.0f;
-				const float barHeight = 54.0f * sx;
-				const float unit = sx;
-				const ImU32 face = IM_COL32(192, 198, 207, 255);
-				const ImU32 light = IM_COL32(250, 252, 255, 255);
-				const ImU32 mid = IM_COL32(160, 169, 182, 255);
-				const ImU32 dark = IM_COL32(75, 83, 96, 255);
-				const ImU32 ink = IM_COL32(20, 25, 35, 255);
-				os2->AddRectFilled(ImVec2(0, 0), ImVec2(io.DisplaySize.x, barHeight), face);
-				os2->AddLine(ImVec2(0, 0), ImVec2(io.DisplaySize.x, 0), light, 2.0f * unit);
-				os2->AddLine(ImVec2(0, barHeight - unit), ImVec2(io.DisplaySize.x, barHeight - unit), dark, 1.0f * unit);
-				os2->AddLine(ImVec2(0, barHeight - 2.0f * unit), ImVec2(io.DisplaySize.x, barHeight - 2.0f * unit), light, 1.0f * unit);
-
-				// OS/2 system menu button at the far left.
-				os2->AddRectFilled(ImVec2(2*unit, 2*unit), ImVec2(112*unit, 51*unit), face);
-				os2->AddLine(ImVec2(3*unit, 3*unit), ImVec2(111*unit, 3*unit), light, unit);
-				os2->AddLine(ImVec2(3*unit, 3*unit), ImVec2(3*unit, 50*unit), light, unit);
-				os2->AddLine(ImVec2(3*unit, 50*unit), ImVec2(111*unit, 50*unit), dark, unit);
-				os2->AddLine(ImVec2(111*unit, 3*unit), ImVec2(111*unit, 50*unit), dark, unit);
-				os2->AddText(ImVec2(9*unit, 17*unit), ink, "OS/2");
-				os2->AddTriangleFilled(ImVec2(83*unit, 17*unit), ImVec2(83*unit, 34*unit), ImVec2(101*unit, 25*unit), dark);
-
-				// Small raised tool cells, matching the dense OS/2 Warp toolbar.
-				auto toolCell = [&](float x, const char* glyph, ImU32 color)
-				{
-					os2->AddRectFilled(ImVec2(x, 2*unit), ImVec2(x + 48*unit, 51*unit), face);
-					os2->AddLine(ImVec2(x+1*unit, 3*unit), ImVec2(x+47*unit, 3*unit), light, unit);
-					os2->AddLine(ImVec2(x+1*unit, 3*unit), ImVec2(x+1*unit, 50*unit), light, unit);
-					os2->AddLine(ImVec2(x+1*unit, 50*unit), ImVec2(x+47*unit, 50*unit), dark, unit);
-					os2->AddLine(ImVec2(x+47*unit, 3*unit), ImVec2(x+47*unit, 50*unit), dark, unit);
-					os2->AddText(ImVec2(x+12*unit, 12*unit), color, glyph);
+				ImDrawList* os2=ImGui::GetForegroundDrawList();
+				const float s=io.DisplaySize.x/1920.0f, bh=50.0f*s;
+				const ImU32 face=IM_COL32(190,192,194,255), hi=IM_COL32(250,250,250,255), lo=IM_COL32(91,94,98,255), ink=IM_COL32(28,29,32,255);
+				os2->AddRectFilled(ImVec2(0,0),ImVec2(io.DisplaySize.x,bh),face);
+				os2->AddLine(ImVec2(0,0),ImVec2(io.DisplaySize.x,0),hi,s);
+				os2->AddLine(ImVec2(0,bh-s),ImVec2(io.DisplaySize.x,bh-s),lo,s);
+				auto button=[&](float x,float w,int id,float iw,float ih){
+					ImVec2 a(x*s,2*s),b((x+w)*s,bh-3*s);
+					os2->AddRectFilled(a,b,face);
+					os2->AddLine(a,ImVec2(b.x-s,a.y),hi,s);os2->AddLine(a,ImVec2(a.x,b.y-s),hi,s);
+					os2->AddLine(ImVec2(a.x,b.y),b,lo,s);
+					unsigned int t=SofiLoadOS2ToolbarTexture(id);
+					if(t){ImVec2 c((a.x+b.x)*.5f,(a.y+b.y)*.5f);os2->AddImage((ImTextureID)(intptr_t)t,ImVec2(c.x-iw*s*.5f,c.y-ih*s*.5f),ImVec2(c.x+iw*s*.5f,c.y+ih*s*.5f));}
 				};
-				toolCell(114*unit, "▤", IM_COL32(0, 40, 150, 255));
-				toolCell(164*unit, "▣", IM_COL32(20, 35, 120, 255));
-				toolCell(214*unit, "✎", IM_COL32(0, 70, 150, 255));
-				toolCell(264*unit, "×", IM_COL32(190, 20, 20, 255));
-
-				// Activity monitor: a recessed strip with the characteristic blue trace.
-				const float graphLeft = 314*unit, graphRight = 846*unit;
-				os2->AddRectFilled(ImVec2(graphLeft, 3*unit), ImVec2(graphRight, 50*unit), IM_COL32(226, 230, 237, 255));
-				os2->AddLine(ImVec2(graphLeft, 3*unit), ImVec2(graphRight, 3*unit), dark, unit);
-				os2->AddLine(ImVec2(graphLeft, 3*unit), ImVec2(graphLeft, 50*unit), dark, unit);
-				for (int i=0; i<18; ++i)
-				{
-					const float x = graphLeft + (float)i * (graphRight-graphLeft) / 18.0f;
-					const float pulse = (i%3==0) ? 8.0f : ((i%4==0) ? 18.0f : 34.0f);
-					os2->AddLine(ImVec2(x, 48*unit), ImVec2(x, pulse*unit), IM_COL32(0, 25, 210, 255), 2.0f*unit);
-					os2->AddLine(ImVec2(x, pulse*unit), ImVec2(x+8*unit, pulse*unit), IM_COL32(0, 25, 210, 255), 1.5f*unit);
-				}
-
-				toolCell(850*unit, "▥", IM_COL32(0, 35, 150, 255));
-				toolCell(900*unit, "▱", IM_COL32(50, 55, 65, 255));
-				toolCell(950*unit, "▧", IM_COL32(130, 80, 0, 255));
-				toolCell(1000*unit, "▣", IM_COL32(0, 90, 60, 255));
-				toolCell(1050*unit, "◆", IM_COL32(160, 25, 20, 255));
-				toolCell(1100*unit, "▣", IM_COL32(20, 60, 160, 255));
-
-				// Information object and the right-aligned digital clock.
-				os2->AddRectFilled(ImVec2(1152*unit, 2*unit), ImVec2(1204*unit, 51*unit), face);
-				os2->AddText(ImVec2(1165*unit, 11*unit), IM_COL32(0, 55, 180, 255), "i");
-				const float clockLeft = io.DisplaySize.x - 205*unit;
-				os2->AddLine(ImVec2(clockLeft, 3*unit), ImVec2(clockLeft, 50*unit), light, 2*unit);
-				os2->AddLine(ImVec2(clockLeft+2*unit, 3*unit), ImVec2(clockLeft+2*unit, 50*unit), dark, unit);
-				const std::time_t now = std::time(NULL);
-				const std::tm* localTime = std::localtime(&now);
-				if (localTime)
-				{
-					char clockText[24] = {};
-					std::strftime(clockText, sizeof(clockText), "%I:%M:%S %p", localTime);
-					const ImVec2 clockSize = ImGui::CalcTextSize(clockText);
-					os2->AddText(ImVec2(io.DisplaySize.x - 12*unit - clockSize.x, 16*unit), ink, clockText);
-				}
-				// Desktop object remains separate from the system bar.
-				const ImVec2 iconPos(54.0f, 104.0f);
-				os2->AddRectFilled(ImVec2(iconPos.x + 5.0f, iconPos.y + 9.0f), ImVec2(iconPos.x + 36.0f, iconPos.y + 20.0f), IM_COL32(245, 199, 76, 255));
-				os2->AddRectFilled(ImVec2(iconPos.x + 3.0f, iconPos.y + 17.0f), ImVec2(iconPos.x + 63.0f, iconPos.y + 49.0f), IM_COL32(219, 169, 54, 255));
-				os2->AddRect(ImVec2(iconPos.x + 3.0f, iconPos.y + 17.0f), ImVec2(iconPos.x + 63.0f, iconPos.y + 49.0f), IM_COL32(255, 238, 170, 255), 1.0f);
-				os2->AddText(ImVec2(iconPos.x + 4.0f, iconPos.y + 65.0f), IM_COL32(255, 255, 255, 255), "OS/2 System");
+				button(2,104,0,96,25.3f);
+				for(int i=0;i<4;++i)button(108+i*55,53,i+1,34,29);
+				// Recessed CPU usage graph, sampled from the host's real processor counters.
+				const float gl=328*s,gr=754*s,gt=4*s,gb=bh-4*s;
+				os2->AddRectFilled(ImVec2(gl,gt),ImVec2(gr,gb),IM_COL32(207,209,211,255));
+				os2->AddLine(ImVec2(gl,gt),ImVec2(gr,gt),lo,s);os2->AddLine(ImVec2(gl,gt),ImVec2(gl,gb),lo,s);
+				static FILETIME pi={},pk={},pu={};static bool primed=false;static float usage=0,samples[180]={};static int head=0;static double sampledAt=0;
+				double now=ImGui::GetTime();
+				if(now-sampledAt>=.20){FILETIME idle={},kernel={},user={};if(GetSystemTimes(&idle,&kernel,&user)){
+					auto ticks=[](const FILETIME& f)->unsigned long long{return ((unsigned long long)f.dwHighDateTime<<32)|f.dwLowDateTime;};
+					if(primed){unsigned long long di=ticks(idle)-ticks(pi),total=(ticks(kernel)-ticks(pk))+(ticks(user)-ticks(pu));if(total)usage=(float)(100.0*(double)(total>di?total-di:0)/(double)total);}
+					pi=idle;pk=kernel;pu=user;primed=true;}samples[head]=usage;head=(head+1)%180;sampledAt=now;}
+				for(int i=1;i<180;++i){int a=(head+i-1)%180,b=(head+i)%180;float x1=gl+(i-1)/179.0f*(gr-gl),x2=gl+i/179.0f*(gr-gl);float y1=gb-2*s-samples[a]/100.0f*(gb-gt-4*s),y2=gb-2*s-samples[b]/100.0f*(gb-gt-4*s);os2->AddLine(ImVec2(x1,y1),ImVec2(x2,y2),IM_COL32(0,24,205,255),1.5f*s);}
+				const int ids[7]={6,7,8,9,10,11,12};for(int i=0;i<7;++i)button(756+i*55,53,ids[i],34,29);
+				button(1647,54,13,32,29);
+				const float cl=1704*s;os2->AddRectFilled(ImVec2(cl,3*s),ImVec2(io.DisplaySize.x-2*s,bh-3*s),IM_COL32(211,213,215,255));
+				os2->AddLine(ImVec2(cl,3*s),ImVec2(io.DisplaySize.x-2*s,3*s),lo,s);os2->AddLine(ImVec2(cl,3*s),ImVec2(cl,bh-3*s),lo,s);
+				std::time_t nowTime=std::time(NULL);std::tm tmNow={};localtime_s(&tmNow,&nowTime);char clock[24]={};std::strftime(clock,sizeof(clock),"%I:%M:%S %p",&tmNow);ImVec2 cs=ImGui::CalcTextSize(clock);os2->AddText(ImVec2(io.DisplaySize.x-12*s-cs.x,16*s),ink,clock);
+				// Existing desktop object is kept separate from the toolbar.
+				const ImVec2 ip(54,104);os2->AddRectFilled(ImVec2(ip.x+5,ip.y+9),ImVec2(ip.x+36,ip.y+20),IM_COL32(245,199,76,255));os2->AddRectFilled(ImVec2(ip.x+3,ip.y+17),ImVec2(ip.x+63,ip.y+49),IM_COL32(219,169,54,255));os2->AddRect(ImVec2(ip.x+3,ip.y+17),ImVec2(ip.x+63,ip.y+49),IM_COL32(255,238,170,255),1);os2->AddText(ImVec2(ip.x+4,ip.y+65),IM_COL32(255,255,255,255),"OS/2 System");
 			}
 
 			// Neon Blue INFO panel: two clearly separated sections above the taskbar.
