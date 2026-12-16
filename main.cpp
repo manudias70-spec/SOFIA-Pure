@@ -5893,6 +5893,36 @@ static unsigned int SofiLoadOS2ToolbarTexture(int index)
  unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2ToolbarTextures[index]=tex;}
  bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2ToolbarTextureAttempted[index]=true;return tex;
 }
+static unsigned int SofiOS2DesktopTextures[9] = {};
+static bool SofiOS2DesktopTextureAttempted[9] = {};
+static unsigned int SofiLoadOS2DesktopTexture(int index)
+{
+	static const char* files[9]={"W4_OS2SYS.png","W4_WP_ASSISTANCE.png","W4_WP_CONNECTIONSFOLDER.png","W4_WP_PROGRAMSFOLDER.png","W4_WP_START.png","W4_WP_DRIVES.png","W4_WP_PROMPTS2.png","W4_WP_CONFIG.png","W4_WP_SHREDDER.png"};
+	if(index<0||index>=9)return 0;
+	if(SofiOS2DesktopTextures[index]||SofiOS2DesktopTextureAttempted[index])return SofiOS2DesktopTextures[index];
+	wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
+	std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
+	path.resize(slash+1);path.append(L"SOFI Space\\os2\\");
+	int nn=MultiByteToWideChar(CP_UTF8,0,files[index],-1,NULL,0);if(nn<=1)return 0;
+	std::vector<wchar_t> wide((size_t)nn);if(!MultiByteToWideChar(CP_UTF8,0,files[index],-1,wide.data(),nn))return 0;path.append(wide.data());
+	std::vector<unsigned char> bytes;if(!SofiReadImageBytes(path,bytes)){SofiOS2DesktopTextureAttempted[index]=true;return 0;}
+	int w=0,h=0,c=0;unsigned char* px=stbi_load_from_memory(bytes.data(),(int)bytes.size(),&w,&h,&c,4);
+	if(!px||w<=0||h<=0){if(px)stbi_image_free(px);SofiOS2DesktopTextureAttempted[index]=true;return 0;}
+	typedef void(APIENTRY*GenFn)(int,unsigned int*);typedef void(APIENTRY*BindFn)(unsigned int,unsigned int);typedef void(APIENTRY*ParamFn)(unsigned int,unsigned int,int);typedef void(APIENTRY*ImageFn)(unsigned int,int,int,int,int,int,unsigned int,unsigned int,const void*);typedef void(APIENTRY*PixelFn)(unsigned int,int);
+	GenFn gen=(GenFn)SDL_GL_GetProcAddress("glGenTextures");BindFn bind=(BindFn)SDL_GL_GetProcAddress("glBindTexture");ParamFn param=(ParamFn)SDL_GL_GetProcAddress("glTexParameteri");ImageFn image=(ImageFn)SDL_GL_GetProcAddress("glTexImage2D");PixelFn pixel=(PixelFn)SDL_GL_GetProcAddress("glPixelStorei");
+	if(!gen||!bind||!param||!image||!pixel){stbi_image_free(px);return 0;}
+	unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2DesktopTextures[index]=tex;}
+	bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2DesktopTextureAttempted[index]=true;return tex;
+}
+static unsigned int SofiLoadOS2WallpaperTexture()
+{
+	static unsigned int texture=0;static bool attempted=false;if(texture||attempted)return texture;attempted=true;
+	wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
+	std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
+	path.resize(slash+1);path.append(L"SOFI Space\\os2\\toplight.gif");
+	std::vector<unsigned char> bytes;if(!SofiReadImageBytes(path,bytes))return 0;
+	texture=SofiCreateBackgroundTexture(bytes);return texture;
+}
 static unsigned int SofiLoadWin3xSplashTexture()
 {
 	static unsigned int texture = 0;
@@ -7404,8 +7434,11 @@ static struct sDOSBoxPure : public ZL_Application
 				const float w = io.DisplaySize.x, h = io.DisplaySize.y;
 				if (SofiIsOS2Skin(SofiSkinSelection))
 				{
-					// Initial OS/2 Warp 4 desktop canvas. The shell is intentionally visual-only at this stage.
-					bg->AddRectFilledMultiColor(ImVec2(0.0f, 0.0f), ImVec2(w, h), IM_COL32(20, 54, 104, 255), IM_COL32(36, 78, 132, 255), IM_COL32(8, 28, 68, 255), IM_COL32(18, 48, 92, 255));
+					// Authentic OS/2 Warp 4 wallpaper, kept below the independent top toolbar.
+					const float top=50.0f*(w/1920.0f);
+					const unsigned int wallpaper=SofiLoadOS2WallpaperTexture();
+					if(wallpaper)bg->AddImage((ImTextureID)(intptr_t)wallpaper,ImVec2(0.0f,top),ImVec2(w,h));
+					else bg->AddRectFilled(ImVec2(0.0f,top),ImVec2(w,h),IM_COL32(0,20,100,255));
 				}
 				else if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
@@ -7579,8 +7612,28 @@ static struct sDOSBoxPure : public ZL_Application
 				const ImU32 clockInk=IM_COL32(24,25,27,255);
 				os2->AddText(clockFont,clockSize,ImVec2(clockPos.x+0.7f*s,clockPos.y),clockInk,clock);
 				os2->AddText(clockFont,clockSize,clockPos,clockInk,clock);
-				// Existing desktop object is kept separate from the toolbar.
-				const ImVec2 ip(54,104);os2->AddRectFilled(ImVec2(ip.x+5,ip.y+9),ImVec2(ip.x+36,ip.y+20),IM_COL32(245,199,76,255));os2->AddRectFilled(ImVec2(ip.x+3,ip.y+17),ImVec2(ip.x+63,ip.y+49),IM_COL32(219,169,54,255));os2->AddRect(ImVec2(ip.x+3,ip.y+17),ImVec2(ip.x+63,ip.y+49),IM_COL32(255,238,170,255),1);os2->AddText(ImVec2(ip.x+4,ip.y+65),IM_COL32(255,255,255,255),"OS/2 System");
+				// Workplace Shell desktop objects, positioned from the user's Warp 4 reference.
+				auto desktopObject=[&](int textureIndex,const char* label,float x,float y,bool selected=false){
+					const float iconSize=64.0f*s;
+					ImVec2 p(x*s,y*s);
+					if(selected){
+						const float hatch=5.0f*s;
+						for(float d=-iconSize;d<iconSize*2;d+=hatch){
+							ImVec2 a(p.x+d,p.y),b(p.x+d+iconSize,p.y+iconSize);
+							os2->AddLine(a,b,IM_COL32(230,230,230,235),1.0f*s);
+						}
+					}
+					unsigned int tex=SofiLoadOS2DesktopTexture(textureIndex);
+					if(tex)os2->AddImage((ImTextureID)(intptr_t)tex,ImVec2(p.x+(iconSize-40*s)*0.5f,p.y+(iconSize-40*s)*0.5f),ImVec2(p.x+(iconSize+40*s)*0.5f,p.y+(iconSize+40*s)*0.5f));
+					ImVec2 ts=ImGui::GetFont()->CalcTextSizeA(16.0f*s,FLT_MAX,0.0f,label);
+					os2->AddText(ImGui::GetFont(),16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
+				};
+				desktopObject(0,"Sistema OS/2",136,148);
+				desktopObject(1,"Centro de asistencia",136,398);
+				desktopObject(2,"Conexiones",136,602,true);
+				desktopObject(3,"Programas",136,830);
+				desktopObject(4,"WebExplorer",136,1050);
+				desktopObject(8,"Troc(e)adora",1610,1210);
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
 				if(os2HoveredTip){
 					const float fs=13.0f*s, padX=5.0f*s, padY=3.0f*s;
