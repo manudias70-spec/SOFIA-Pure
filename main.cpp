@@ -113,9 +113,11 @@ static ZL_Shader shdrCore, shdrOSD;
 static bool ImGuiReady = false;
 static ImGuiContext* SofiLegacyImGuiContext = NULL;
 static ImGuiContext* SofiWin3xImGuiContext = NULL;
+static ImGuiContext* SofiOS2ImGuiContext = NULL;
 static bool SofiImGuiKeyboardCaptured = false;
 static int SofiPendingSkinSelection = -1;
 static std::string SofiWin3xIniPath;
+static std::string SofiOS2IniPath;
 static ImFont* SofiNavigationFont = NULL;
 static bool SofiWin3xFontAtlasRebuildPending = false;
 static bool SofiWin3xSplashActive = false;
@@ -172,6 +174,7 @@ static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG,
 static int SofiWin3xLanguage = 0; // 0 = Spanish, 1 = English. Isolated from the other skins.
 static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
 static bool SofiIsWin3xSkin(int skin) { return skin == 3 || skin == 4; }
+static bool SofiIsOS2Skin(int skin) { return skin == 5; }
 static float SofiWin3xZoom = 1.0f;
 static float SofiWin3xIconDisplaySize = 36.0f;
 static float SofiUIScale = 1.0f;
@@ -356,7 +359,8 @@ static ImVec2 SofiMapPointerToLogical(float x, float y)
 static void SofiActivateImGuiContextForCurrentSkin()
 {
 	if (!ImGuiReady) return;
-	ImGuiContext* target = (SofiIsWin3xSkin(SofiSkinSelection) ? SofiWin3xImGuiContext : SofiLegacyImGuiContext);
+	ImGuiContext* target = SofiIsOS2Skin(SofiSkinSelection) ? SofiOS2ImGuiContext :
+		(SofiIsWin3xSkin(SofiSkinSelection) ? SofiWin3xImGuiContext : SofiLegacyImGuiContext);
 	if (!target || ImGui::GetCurrentContext() == target) return;
 
 	if (ImGuiContext* previous = ImGui::GetCurrentContext())
@@ -7143,8 +7147,26 @@ static void OnLoad(int argc, char *argv[])
 		SofiWin3xLoadFontLibrary();
 		if (ImGui_ImplOpenGL3_Init("#version 130"))
 		{
-			ImGuiReady = true;
-			SofiActivateImGuiContextForCurrentSkin();
+			// OS/2 owns a third ImGui context and INI file. Its shell and assets
+			// will be introduced independently; this context is not Win3x-derived.
+			SofiOS2ImGuiContext = ImGui::CreateContext();
+			ImGui::SetCurrentContext(SofiOS2ImGuiContext);
+			ImGui::GetIO().IniFilename = SofiOS2IniPath.empty() ? NULL : SofiOS2IniPath.c_str();
+			ImGui::StyleColorsDark();
+			if (ImGui_ImplOpenGL3_Init("#version 130"))
+			{
+				ImGuiReady = true;
+				SofiActivateImGuiContextForCurrentSkin();
+			}
+			else
+			{
+				ImGui::SetCurrentContext(SofiWin3xImGuiContext);
+				ImGui::DestroyContext(SofiOS2ImGuiContext);
+				SofiOS2ImGuiContext = NULL;
+				ImGui::SetCurrentContext(SofiLegacyImGuiContext);
+				ImGuiReady = true;
+				SofiActivateImGuiContextForCurrentSkin();
+			}
 		}
 		else
 		{
@@ -7240,6 +7262,7 @@ static struct sDOSBoxPure : public ZL_Application
 		// Keep the Commander layout beside DOSBox Pure's own configuration file.
 		SofiCommanderIniPath.assign(basePath.c_str()).append(".imgui.ini");
 		SofiWin3xIniPath.assign(basePath.c_str()).append(".sofi-win3x.imgui.ini");
+		SofiOS2IniPath.assign(basePath.c_str()).append(".sofi-os2-warp4.imgui.ini");
 		SofiCommanderGeometryPath.assign(SofiCommanderIniPath).append(".geometry");
 		SofiCommanderLoadGeometry();
 		ZL_String customPathSaves = ZL_Application::SettingsGet("path_saves"), customPathSystem = ZL_Application::SettingsGet("path_system");
@@ -14684,9 +14707,21 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
 			ImGui::SetCurrentContext(SofiWin3xImGuiContext);
 			if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+			if (SofiOS2ImGuiContext)
+			{
+				ImGui::SetCurrentContext(SofiOS2ImGuiContext);
+				if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+			}
 
 			ImGui::SetCurrentContext(SofiLegacyImGuiContext);
 			SofiReleaseNeonBlueTexture();
+			if (SofiOS2ImGuiContext)
+			{
+				ImGui::SetCurrentContext(SofiOS2ImGuiContext);
+				ImGui_ImplOpenGL3_Shutdown();
+				ImGui::DestroyContext(SofiOS2ImGuiContext);
+				SofiOS2ImGuiContext = NULL;
+			}
 			ImGui::SetCurrentContext(SofiWin3xImGuiContext);
 			ImGui_ImplOpenGL3_Shutdown();
 			ImGui::DestroyContext(SofiWin3xImGuiContext);
