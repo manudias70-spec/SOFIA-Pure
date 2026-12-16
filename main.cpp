@@ -3889,6 +3889,14 @@ static void SofiDrawWin3xVideoCombo(const SofiVideoOptionDef& def)
 static void SofiDrawWin3xVideoGroup(int group)
 {
 	const char* headings[] = { "ADAPTADORES DE VIDEO", "3DFX VOODOO", "PRESENTACIÓN DE IMAGEN" };
+	bool voodooEnabled = true;
+	if (group == 1)
+	{
+		mtxCoreOptions.Lock();
+		const char* voodooSetting = GetSetting("dosbox_pure_voodoo", "8mb");
+		voodooEnabled = voodooSetting && strcmp(voodooSetting, "off") != 0;
+		mtxCoreOptions.Unlock();
+	}
 	ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
 	ImGui::Text("%s", SofiTranslate(headings[group]));
 	ImGui::PopStyleColor();
@@ -3900,6 +3908,8 @@ static void SofiDrawWin3xVideoGroup(int group)
 		for (const SofiVideoOptionDef& def : SofiGetVideoOptionDefs())
 		{
 			if (def.group != group) continue;
+			const bool disableVoodooOption = (group == 1 && strcmp(def.key, "dosbox_pure_voodoo") != 0 && !voodooEnabled);
+			if (disableVoodooOption) ImGui::BeginDisabled();
 			ImGui::TableNextRow();
 			ImGui::TableSetColumnIndex(0);
 			ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
@@ -3907,6 +3917,7 @@ static void SofiDrawWin3xVideoGroup(int group)
 			ImGui::PopStyleColor();
 			ImGui::TableSetColumnIndex(1);
 			SofiDrawWin3xVideoCombo(def);
+			if (disableVoodooOption) ImGui::EndDisabled();
 		}
 		ImGui::EndTable();
 	}
