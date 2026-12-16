@@ -199,6 +199,27 @@ jobs:
         $os2ToolbarPngs = @($expectedOS2ToolbarPngs | ForEach-Object { Join-Path $os2ToolbarDestination $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
         if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
         Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
+        # Package the separate original Workplace Shell desktop resources.
+        $os2DesktopZip = "main/assets/os2/os2_warp4_resources.zip"
+        $os2DesktopExtract = "main/dist/SOFI Space/os2_resources_extract"
+        if (-not (Test-Path -LiteralPath $os2DesktopZip -PathType Leaf)) { throw "Missing OS/2 Warp 4 desktop resources: $os2DesktopZip" }
+        New-Item -ItemType Directory -Force -Path $os2DesktopExtract | Out-Null
+        Expand-Archive -LiteralPath $os2DesktopZip -DestinationPath $os2DesktopExtract -Force
+        $os2DesktopSource = Join-Path $os2DesktopExtract "os2"
+        if (-not (Test-Path -LiteralPath $os2DesktopSource -PathType Container)) { throw "OS/2 desktop ZIP does not contain the expected os2/ folder." }
+        $os2DesktopNames = @(
+          "W4_OS2SYS.png","W4_WP_ASSISTANCE.png","W4_WP_CONNECTIONSFOLDER.png",
+          "W4_WP_PROGRAMSFOLDER.png","W4_WP_START.png","W4_WP_DRIVES.png",
+          "W4_WP_PROMPTS2.png","W4_WP_CONFIG.png","W4_WP_SHREDDER.png","toplight.gif"
+        )
+        foreach ($name in $os2DesktopNames) {
+          $source = Join-Path $os2DesktopSource $name
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 desktop ZIP is missing expected resource: $name" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2ToolbarDestination $name) -Force
+        }
+        $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
+        if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
+        Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
         $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         $backgroundDirectory = "main/SOFI Space/backgrounds"
         if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
@@ -570,6 +591,27 @@ jobs:
         $os2ToolbarPngs = @($expectedOS2ToolbarPngs | ForEach-Object { Join-Path $os2ToolbarDestination $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
         if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
         Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
+        # Package the separate original Workplace Shell desktop resources.
+        $os2DesktopZip = "main/assets/os2/os2_warp4_resources.zip"
+        $os2DesktopExtract = "main/dist/SOFI Space/os2_resources_extract"
+        if (-not (Test-Path -LiteralPath $os2DesktopZip -PathType Leaf)) { throw "Missing OS/2 Warp 4 desktop resources: $os2DesktopZip" }
+        New-Item -ItemType Directory -Force -Path $os2DesktopExtract | Out-Null
+        Expand-Archive -LiteralPath $os2DesktopZip -DestinationPath $os2DesktopExtract -Force
+        $os2DesktopSource = Join-Path $os2DesktopExtract "os2"
+        if (-not (Test-Path -LiteralPath $os2DesktopSource -PathType Container)) { throw "OS/2 desktop ZIP does not contain the expected os2/ folder." }
+        $os2DesktopNames = @(
+          "W4_OS2SYS.png","W4_WP_ASSISTANCE.png","W4_WP_CONNECTIONSFOLDER.png",
+          "W4_WP_PROGRAMSFOLDER.png","W4_WP_START.png","W4_WP_DRIVES.png",
+          "W4_WP_PROMPTS2.png","W4_WP_CONFIG.png","W4_WP_SHREDDER.png","toplight.gif"
+        )
+        foreach ($name in $os2DesktopNames) {
+          $source = Join-Path $os2DesktopSource $name
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 desktop ZIP is missing expected resource: $name" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2ToolbarDestination $name) -Force
+        }
+        $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
+        if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
+        Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
         $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         $backgroundDirectory = "main/SOFI Space/backgrounds"
         if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
