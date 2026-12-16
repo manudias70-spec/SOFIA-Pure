@@ -2683,7 +2683,7 @@ static void SofiApplyPendingSkinSelection()
 
 	const char* skinSetting = (SofiSkinSelection == 0) ? "neon_blue" :
 		((SofiSkinSelection == 2) ? "neon_blue_eng" :
-		((SofiSkinSelection == 4) ? "sofi_win3x_eng" : ((SofiSkinSelection == 3) ? "sofi_win3x" : "none")));
+		((SofiSkinSelection == 4) ? "sofi_win3x_eng" : ((SofiSkinSelection == 3) ? "sofi_win3x" : ((SofiSkinSelection == 5) ? "os2_warp4" : "none"))));
 	ZL_Application::SettingsSet("interface_skin", skinSetting);
 	DirtySettings();
 }
@@ -7244,7 +7244,7 @@ static struct sDOSBoxPure : public ZL_Application
 		ZL_String savedWin3xLanguage = ZL_Application::SettingsGet("sofi_win3x_language");
 		SofiWin3xLanguage = !strcmp(savedWin3xLanguage.c_str(), "english") ? 1 : 0;
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
-		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x_eng")) ? 4 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : 0)));
+		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x_eng")) ? 4 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : ((!strcmp(savedSofiSkin.c_str(), "os2_warp4")) ? 5 : 0))));
 		if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xLoadSession();
 		ZL_String savedWin3xZoom = ZL_Application::SettingsGet("sofi_win3x_zoom");
 		if (savedWin3xZoom.c_str()[0])
@@ -7379,7 +7379,12 @@ static struct sDOSBoxPure : public ZL_Application
 			{
 				ImDrawList* bg = ImGui::GetBackgroundDrawList();
 				const float w = io.DisplaySize.x, h = io.DisplaySize.y;
-				if (SofiIsWin3xSkin(SofiSkinSelection))
+				if (SofiIsOS2Skin(SofiSkinSelection))
+				{
+					// Initial OS/2 Warp 4 desktop canvas. The shell is intentionally visual-only at this stage.
+					bg->AddRectFilledMultiColor(ImVec2(0.0f, 0.0f), ImVec2(w, h), IM_COL32(20, 54, 104, 255), IM_COL32(36, 78, 132, 255), IM_COL32(8, 28, 68, 255), IM_COL32(18, 48, 92, 255));
+				}
+				else if (SofiIsWin3xSkin(SofiSkinSelection))
 				{
 					// Win3x keeps its classic tiled desktop unless a custom image was selected.
 					unsigned int customTexture = (SofiBackgroundSelection == 2)
@@ -7435,7 +7440,7 @@ static struct sDOSBoxPure : public ZL_Application
 
 			// Neon Blue skin taskbar: full-width bottom strip with a right-aligned clock and date.
 			// This visual element belongs to the skin and is hidden when the skin is set to None.
-			if (SofiSkinSelection != 1 && !SofiIsWin3xSkin(SofiSkinSelection))
+			if (SofiSkinSelection != 1 && !SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				ImDrawList* taskbar = ImGui::GetForegroundDrawList();
 				const float taskbarHeight = 44.0f;
@@ -7465,6 +7470,29 @@ static struct sDOSBoxPure : public ZL_Application
 					taskbar->AddText(ImVec2(io.DisplaySize.x - rightPadding - dateSize.x, taskbarTop + 23.0f),
 						IM_COL32(130, 175, 205, 255), dateText);
 				}
+			}
+
+			// OS/2 Warp 4 initial desktop furniture: top system bar and OS/2 System object.
+			if (SofiIsOS2Skin(SofiSkinSelection))
+			{
+				ImDrawList* os2 = ImGui::GetForegroundDrawList();
+				const float barHeight = 58.0f;
+				os2->AddRectFilledMultiColor(ImVec2(0.0f, 0.0f), ImVec2(io.DisplaySize.x, barHeight),
+					IM_COL32(214, 220, 230, 255), IM_COL32(188, 199, 216, 255),
+					IM_COL32(151, 166, 190, 255), IM_COL32(174, 187, 207, 255));
+				os2->AddLine(ImVec2(0.0f, barHeight - 2.0f), ImVec2(io.DisplaySize.x, barHeight - 2.0f), IM_COL32(70, 91, 123, 255), 2.0f);
+				os2->AddLine(ImVec2(0.0f, 2.0f), ImVec2(io.DisplaySize.x, 2.0f), IM_COL32(248, 250, 255, 255), 2.0f);
+				os2->AddText(ImVec2(18.0f, 19.0f), IM_COL32(28, 43, 67, 255), "OS/2 Warp 4");
+				os2->AddText(ImVec2(150.0f, 19.0f), IM_COL32(35, 48, 70, 255), "Workplace Shell");
+
+				const ImVec2 iconPos(54.0f, 104.0f);
+				os2->AddRectFilled(ImVec2(iconPos.x + 5.0f, iconPos.y + 9.0f), ImVec2(iconPos.x + 36.0f, iconPos.y + 20.0f), IM_COL32(245, 199, 76, 255));
+				os2->AddRectFilled(ImVec2(iconPos.x + 3.0f, iconPos.y + 17.0f), ImVec2(iconPos.x + 63.0f, iconPos.y + 49.0f), IM_COL32(219, 169, 54, 255));
+				os2->AddRect(ImVec2(iconPos.x + 3.0f, iconPos.y + 17.0f), ImVec2(iconPos.x + 63.0f, iconPos.y + 49.0f), IM_COL32(255, 238, 170, 255), 1.0f);
+				os2->AddLine(ImVec2(iconPos.x + 7.0f, iconPos.y + 21.0f), ImVec2(iconPos.x + 58.0f, iconPos.y + 21.0f), IM_COL32(255, 246, 205, 255), 2.0f);
+				const char* systemLabel = "OS/2 System";
+				const ImVec2 labelSize = ImGui::CalcTextSize(systemLabel);
+				os2->AddText(ImVec2(iconPos.x + (68.0f - labelSize.x) * 0.5f, iconPos.y + 65.0f), IM_COL32(255, 255, 255, 255), systemLabel);
 			}
 
 			// Neon Blue INFO panel: two clearly separated sections above the taskbar.
@@ -7585,7 +7613,7 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 
 			// Independent SOFI Space background selector: compact control in the empty upper-left workspace.
-			if (!SofiIsWin3xSkin(SofiSkinSelection))
+			if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 			ImGui::SetNextWindowPos(ImVec2(132.0f, 16.0f), ImGuiCond_Always);
 			ImGui::SetNextWindowSize(ImVec2(330.0f, 44.0f), ImGuiCond_Always);
@@ -7639,7 +7667,7 @@ static struct sDOSBoxPure : public ZL_Application
 				ImGui::SameLine(0.0f, 8.0f);
 				ImGui::SetNextItemWidth(112.0f);
 				const char* skinPreview = (SofiSkinSelection == 0) ? "Neon Blue" :
-					((SofiSkinSelection == 2) ? "Neon Blue ENG" : ((SofiSkinSelection == 4) ? "Win3x ENG" : ((SofiSkinSelection == 3) ? "Win3x" : "None")));
+					((SofiSkinSelection == 2) ? "Neon Blue ENG" : ((SofiSkinSelection == 4) ? "Win3x ENG" : ((SofiSkinSelection == 3) ? "Win3x" : ((SofiSkinSelection == 5) ? "OS/2 Warp 4" : "None"))));
 				if (ImGui::BeginCombo("##SofiSkinSelector", skinPreview))
 				{
 					if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
@@ -7656,6 +7684,8 @@ static struct sDOSBoxPure : public ZL_Application
 					if (SofiSkinSelection == 3) ImGui::SetItemDefaultFocus();
 					if (ImGui::Selectable("Win3x ENG", SofiSkinSelection == 4)) SofiRequestSkinSelection(4);
 					if (SofiSkinSelection == 4) ImGui::SetItemDefaultFocus();
+					if (ImGui::Selectable("OS/2 Warp 4", SofiSkinSelection == 5)) SofiRequestSkinSelection(5);
+					if (SofiSkinSelection == 5) ImGui::SetItemDefaultFocus();
 					ImGui::EndCombo();
 				}
 				ImGui::End();
@@ -7663,7 +7693,7 @@ static struct sDOSBoxPure : public ZL_Application
 
 
 			// SOFI Space navigation: center the Neon Blue rail vertically; preserve None geometry.
-			if (!SofiIsWin3xSkin(SofiSkinSelection))
+			if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 			const float navigationWindowHeight = (SofiSkinSelection != 1) ? 780.0f : 390.0f;
 			const float navigationWindowY = (SofiSkinSelection != 1)
