@@ -7512,7 +7512,7 @@ static struct sDOSBoxPure : public ZL_Application
 					os2->AddLine(a,ImVec2(b.x-s,a.y),IM_COL32(255,255,255,255),2*s);
 					os2->AddLine(a,ImVec2(a.x,b.y-s),IM_COL32(255,255,255,255),2*s);
 					os2->AddLine(ImVec2(a.x+2*s,b.y-2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(105,108,112,255),2*s);
-					os2->AddLine(ImVec2(b.x-2*s,a.y+2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(105,108,112,255),2*s);
+					os2->AddLine(ImVec2(b.x-2*s,a.y+2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(0,0,0,255),2*s);
 					os2->AddLine(ImVec2(a.x+2*s,a.y+2*s),ImVec2(b.x-2*s,a.y+2*s),IM_COL32(225,226,228,255),s);
 					os2->AddLine(ImVec2(a.x+2*s,a.y+2*s),ImVec2(a.x+2*s,b.y-2*s),IM_COL32(225,226,228,255),s);
 					unsigned int t=SofiLoadOS2ToolbarTexture(id);
