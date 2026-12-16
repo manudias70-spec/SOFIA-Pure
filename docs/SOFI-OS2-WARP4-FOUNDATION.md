@@ -46,3 +46,32 @@ Build OS/2 Warp 4 as an independent SOFIA-Pure skin. The desktop, window chrome,
 ## Current status
 
 This commit records the agreed architecture and verified starting points only. It does not yet register the OS/2 skin or change runtime behavior. The next code change must implement the isolated OS/2 session/context boundary after the remaining Win3x state and preference accesses have been inventoried.
+
+
+## Confirmed feature scope from the current main.cpp review
+
+The OS/2 port must include the complete existing SOFIA-Pure user-facing feature set, not only the five primary emulator panels:
+
+- All Main configuration panels and their live connections to the existing emulator/frontend settings: AUDIO, VIDEO, CORE, INPUT, SOFI OSD, and the additional Main panels for fonts, themes, backgrounds, icons, and related configuration.
+- The Games Hub, including its existing game profiles, profile creation/edit/delete flows, setup/executable paths, filtering, and launch/exit handling.
+- Solitaire, including its game logic and both existing deck/resource families as reusable source material. OS/2 gets its own visual deck/table presentation and must not overwrite Win3x assets or preferences.
+- Existing controller/input connector support and binding types.
+
+### Input connector and binding inventory verified in main.cpp
+
+The current INPUT implementation exposes four controller ports (Port 1 through Port 4), checks controller availability through `DBPS_HaveJoy()`, reads existing assignments through `DBPS_GetJoyBind()`, and starts assignment capture through `DBPS_StartCaptureJoyBind()`.
+
+The binding table currently includes:
+- Digital joypad controls: D-Pad directions, A/B/X/Y, Select, Start, L1/R1/L2/R2, L3/R3.
+- Analog controls: left and right stick directions, with axis index, axis ID, and direction polarity represented separately.
+
+The implementation uses the libretro device types `RETRO_DEVICE_JOYPAD` and `RETRO_DEVICE_ANALOG`. These device types, all four ports, assignment/capture behavior, and the existing frontend binding API are part of the required OS/2 feature carry-over. Preserve the full set; do not replace it with a simplified visual-only selector.
+
+The INPUT panel also exposes mouse enablement and modes (Auto, Virtual, Direct, Touchpad), mouse sensitivity and axis disabling, keyboard layout, joystick analog deadzone, and timed joystick intervals. These existing option mappings must remain intact when the panel receives an OS/2 visual shell.
+
+### Reuse boundary
+
+- Reuse the authoritative emulator/frontend option and binding APIs. Do not create parallel OS/2-only copies of emulator configuration.
+- Separate only desktop presentation state: panel/window geometry, open/minimized/maximized state, selected visual resources, typography, and skin-specific preferences.
+- For the Games Hub, distinguish game/profile data and launch behavior from the skin-specific hub layout and visual state. Preserve existing user data and avoid silently changing its storage format.
+- For Solitaire, separate gameplay rules/state from skin-specific cards, backs, table art, and presentation settings.
