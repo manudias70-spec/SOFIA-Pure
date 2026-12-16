@@ -7653,7 +7653,7 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 
 			// Global skin selection is handled by THEME while Win3x is active.
-			if (!SofiIsWin3xSkin(SofiSkinSelection))
+			if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection))
 			{
 				// Skin selector: anchored at the upper-right, below the application title bar.
 				ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 190.0f, (SofiIsWin3xSkin(SofiSkinSelection)) ? 8.0f : 114.0f), ImGuiCond_Always);
