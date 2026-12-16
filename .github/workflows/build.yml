@@ -177,7 +177,7 @@ jobs:
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=x64
     - run: |
         # Package the isolated OS/2 Warp 4 Workplace Shell toolbar resources.
-        $os2ToolbarZip = "assets/os2/os2_warp4_toolbar_assets.zip"
+        $os2ToolbarZip = "main/assets/os2/os2_warp4_toolbar_assets.zip"
         $os2ToolbarDestination = "main/dist/SOFI Space/os2"
         if (-not (Test-Path -LiteralPath $os2ToolbarZip -PathType Leaf)) { throw "Missing OS/2 Warp 4 toolbar assets: $os2ToolbarZip" }
         New-Item -ItemType Directory -Force -Path $os2ToolbarDestination | Out-Null
@@ -534,7 +534,7 @@ jobs:
         MSBuild.exe DOSBoxPure-vs.vcxproj /p:Configuration=ReleaseGLCORE /p:Platform=Win32
     - run: |
         # Package the isolated OS/2 Warp 4 Workplace Shell toolbar resources.
-        $os2ToolbarZip = "assets/os2/os2_warp4_toolbar_assets.zip"
+        $os2ToolbarZip = "main/assets/os2/os2_warp4_toolbar_assets.zip"
         $os2ToolbarDestination = "main/dist/SOFI Space/os2"
         if (-not (Test-Path -LiteralPath $os2ToolbarZip -PathType Leaf)) { throw "Missing OS/2 Warp 4 toolbar assets: $os2ToolbarZip" }
         New-Item -ItemType Directory -Force -Path $os2ToolbarDestination | Out-Null
