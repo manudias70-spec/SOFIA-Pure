@@ -10047,7 +10047,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						SofiLauncherActivateProfile(*launchableProfiles[randomIndex], false);
 					}
 					else
-						SofiLauncherProfileStatus = "No hay juegos con ejecutable disponibles para JUGAR YA.";
+						SofiLauncherProfileStatus = SofiText("No hay juegos con ejecutable disponibles para JUGAR YA.", "No games with an available executable are ready to PLAY NOW.");
 				}
 				
 					ImGui::SameLine(0.0f, quickButtonGap);
@@ -10401,9 +10401,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							SofiLauncherVideoDraftCyclesMax = cyclesMax;
 							SofiLauncherVideoDraftDirty = false; SofiLauncherAudioDraftDirty = false; SofiLauncherCoreDraftDirty = false;
-							SofiLauncherProfileStatus = "Perfil completo guardado para este juego.";
+							SofiLauncherProfileStatus = SofiText("Perfil completo guardado para este juego.", "Complete profile saved for this game.");
 						}
-						else SofiLauncherProfileStatus = "No se pudo guardar el perfil del juego.";
+						else SofiLauncherProfileStatus = SofiText("No se pudo guardar el perfil del juego.", "Could not save the game profile.");
 					}
 					if (resetProperties) SofiLauncherResetPropertiesDraftsToDefaults();
 					if (cancelProperties)
@@ -14581,7 +14581,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							draw->AddRectFilled(volumeMin, volumeMax, IM_COL32(8,12,24,190), 3.0f);
 							ImGui::SetCursorScreenPos(ImVec2(contentMin.x + 14.0f, contentMax.y - 27.0f));
 							ImGui::SetNextItemWidth(194.0f);
-							if (ImGui::SliderInt("##ChibiVolume", &chibiVolume, 0, 100, "Volumen %d%%"))
+							if (ImGui::SliderInt("##ChibiVolume", &chibiVolume, 0, 100, SofiText("Volumen %d%%", "Volume %d%%")))
 							{
 								SofiWin3xChibiVideo.SetVolume(chibiVolume);
 								ZL_Application::SettingsSet("win3x_chibi_volume", std::to_string(chibiVolume).c_str());
