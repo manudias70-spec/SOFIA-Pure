@@ -75,3 +75,17 @@ The INPUT panel also exposes mouse enablement and modes (Auto, Virtual, Direct, 
 - Separate only desktop presentation state: panel/window geometry, open/minimized/maximized state, selected visual resources, typography, and skin-specific preferences.
 - For the Games Hub, distinguish game/profile data and launch behavior from the skin-specific hub layout and visual state. Preserve existing user data and avoid silently changing its storage format.
 - For Solitaire, separate gameplay rules/state from skin-specific cards, backs, table art, and presentation settings.
+
+
+## Non-negotiable UI requirement: remastered panel layout
+
+The OS/2 port must preserve the modernized/remastered panel organization already developed for SOFIA-Pure. This is a product requirement, not a cosmetic preference.
+
+- Do not regress to the old tab-group configuration layout.
+- Do not replace the remastered panel composition with tab bars, tab pages, or grouped legacy tabs.
+- Preserve the current panel information architecture: the individual configuration panels remain directly accessible as their own panels, with their current organized sections, controls, and layout hierarchy.
+- Port the remastered panel structure and interaction model as the functional/layout baseline, then restyle its window frame, typography, colors, icons, and controls for OS/2 Warp 4.
+- Keep each panel's existing control set, option bindings, connector/device choices, and live behavior. Visual restyling must not simplify or remove them.
+- Treat panel window geometry and desktop chrome as skin-owned presentation state. Treat emulator options and controller bindings as shared authoritative functionality.
+
+In short: **OS/2 gets the Warp 4 look, but keeps the remastered SOFIA-Pure panel experience. No return to tab groups.**
