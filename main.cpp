@@ -13937,7 +13937,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("FONDOS", "BACKGROUNDS", false, minimizeRequested, maximizeRequested, closeRequested);
+					SofiWin3xDrawWindowChrome(SofiText("FONDOS", "BACKGROUNDS"), "BACKGROUNDS", false, minimizeRequested, maximizeRequested, closeRequested);
 					if (closeRequested) SofiWin3xBackgroundsPanelOpen = false;
 
 					// Dos grupos Win3x: fondos disponibles y estilos de iconos.
@@ -14117,7 +14117,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("TEMA", "THEME", false, minimizeRequested, maximizeRequested, closeRequested);
+					SofiWin3xDrawWindowChrome(SofiText("TEMA", "THEME"), "THEME", false, minimizeRequested, maximizeRequested, closeRequested);
 					if (closeRequested)
 					{
 						SofiWin3xThemePanelOpen = false;
@@ -14204,7 +14204,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("ICONOS", "ICONS", false, minimizeRequested, maximizeRequested, closeRequested);
+					SofiWin3xDrawWindowChrome(SofiText("ICONOS", "ICONS"), "ICONS", false, minimizeRequested, maximizeRequested, closeRequested);
 					if (minimizeRequested || closeRequested) SofiWin3xIconsPanelOpen = false;
 
 					ImDrawList* draw = ImGui::GetWindowDrawList();
@@ -14347,7 +14347,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWin3xDrawWindowChrome("FUENTES", "FONTS", false, minimizeRequested, maximizeRequested, closeRequested);
+					SofiWin3xDrawWindowChrome(SofiText("FUENTES", "FONTS"), "FONTS", false, minimizeRequested, maximizeRequested, closeRequested);
 					if (minimizeRequested || closeRequested)
 					{
 						SofiWin3xCancelTypographyEdit();
