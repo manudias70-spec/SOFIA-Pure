@@ -3215,7 +3215,7 @@ static const char* SofiTranslate(const char* text)
 		{"Puerto del control", "Controller Port"},
 		{"AUDIO", "AUDIO"}, {"VIDEO", "VIDEO"}, {"ENTRADA", "INPUT"}, {"NÚCLEO", "CORE"},
 		{"Versión independiente: la frecuencia de muestreo queda fijada por la compilación; la latencia se puede configurar.", "Standalone build: sample rate is fixed by the build; latency is configurable."},
-		{SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.","Requires awe32.raw beside DOSBoxPure.exe."), "Requires awe32.raw beside DOSBoxPure.exe."},
+		{SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.","Place awe32.raw next to DOSBoxPure.exe."), "Place awe32.raw next to DOSBoxPure.exe."},
 		{"Conectá un control para configurar sus entradas.", "Connect a controller to configure its inputs."},
 		{"Seleccioná Asignar y luego presioná una entrada del control. El clic derecho cancela.", "Select Assign, then press a controller input. Right-click cancels."},
 		
@@ -10284,7 +10284,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::BeginChild("##SofiGameAudioOptions",ImVec2(0.0f,-104.0f),false,(win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* groups[]={"AUDIO","SOUNDBLASTER","VOLUMEN","AVANZADO"};
 							for(int group=0;group<4;++group){if(group)ImGui::Spacing();ImGui::TextColored(ImVec4(0.25f,0.75f,1.0f,1.0f),SofiTranslate(groups[group]));
-								for(const SofiAudioOptionDef& d:SofiGetAudioOptionDefs())if(d.group==group){std::string& v=SofiLauncherAudioDraft[d.key];int selected=0;for(int i=0;i<d.count;++i)if(v==d.values[i]){selected=i;break;}std::vector<const char*> labels;for(int i=0;i<d.count;++i)labels.push_back(SofiTranslate(d.items[i]));ImGui::SetNextItemWidth(300.0f);const bool audioOptionChanged=ImGui::Combo(SofiTranslate(d.label),&selected,labels.data(),d.count);propertiesItemFeedback(audioOptionChanged);if(audioOptionChanged){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}if(!strcmp(d.key,"dosbox_pure_sblaster_type")&&v=="awe32")ImGui::TextDisabled(SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.","Requires awe32.raw beside DOSBoxPure.exe."));}
+								for(const SofiAudioOptionDef& d:SofiGetAudioOptionDefs())if(d.group==group){std::string& v=SofiLauncherAudioDraft[d.key];int selected=0;for(int i=0;i<d.count;++i)if(v==d.values[i]){selected=i;break;}std::vector<const char*> labels;for(int i=0;i<d.count;++i)labels.push_back(SofiTranslate(d.items[i]));ImGui::SetNextItemWidth(300.0f);const bool audioOptionChanged=ImGui::Combo(SofiTranslate(d.label),&selected,labels.data(),d.count);propertiesItemFeedback(audioOptionChanged);if(audioOptionChanged){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}if(!strcmp(d.key,"dosbox_pure_sblaster_type")&&v=="awe32")ImGui::TextDisabled(SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.","Place awe32.raw next to DOSBoxPure.exe."));}
 								if(group==1){const retro_core_option_v2_definition* o=NULL;int selected=0;const char* preview=NULL;mtxCoreOptions.Lock();o=SofiLauncherFindCoreOption("dosbox_pure_midi");if(o&&o->values&&o->values[0].value){const char* active=SofiLauncherAudioDraft.count("dosbox_pure_midi")?SofiLauncherAudioDraft["dosbox_pure_midi"].c_str():o->default_value;for(int i=0;o->values[i].value;++i)if(!strcmp(active,o->values[i].value)){selected=i;break;}preview=o->values[selected].label?o->values[selected].label:o->values[selected].value;}mtxCoreOptions.Unlock();if(o&&o->values&&o->values[0].value){ImGui::SetNextItemWidth(300.0f);if(ImGui::BeginCombo(SofiTranslate("MIDI Output"),SofiTranslate(preview))){SofiWin3xComboOpened();for(int i=0;o->values[i].value;++i){const char* label=SofiTranslate(o->values[i].label?o->values[i].label:o->values[i].value);if(SofiWin3xSoundSelectable(label,i==selected)){SofiLauncherAudioDraft["dosbox_pure_midi"]=o->values[i].value;SofiLauncherAudioDraftDirty=true;}if(i==selected)ImGui::SetItemDefaultFocus();}ImGui::EndCombo();}}else ImGui::TextDisabled("%s",SofiTranslate("MIDI options unavailable."));}
 							}
 							ImGui::EndChild();if (!win3xProperties) ImGui::EndTabItem();
@@ -10602,7 +10602,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						comboAt("fm","dosbox_pure_sblaster_adlib_mode",fmItems,fmValues,IM_ARRAYSIZE(fmItems),"auto",ix,lowerY+180,iw);
 						check("##NukedOPL3","High quality Nuked OPL3","dosbox_pure_sblaster_adlib_emu","default","nuked",ix,lowerY+224);
 						mtxCoreOptions.Lock(); const char* activeType=GetSetting("dosbox_pure_sblaster_type","sb16"); bool awe=activeType&&!strcmp(activeType,"awe32"); mtxCoreOptions.Unlock();
-						if(awe){ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+lowerY+258));dl->AddText(ImGui::GetFont(),ImGui::GetFontSize()*0.82f,ImGui::GetCursorScreenPos(),IM_COL32(96,96,96,255),SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.","Requires awe32.raw beside DOSBoxPure.exe."));}
+						if(awe){ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+lowerY+258));dl->AddText(ImGui::GetFont(),ImGui::GetFontSize()*0.82f,ImGui::GetCursorScreenPos(),IM_COL32(96,96,96,255),SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.","Place awe32.raw next to DOSBoxPure.exe."));}
 
 						label(SofiText("Salida MIDI","MIDI output"),ix,midiY+20);
 						{
@@ -10739,7 +10739,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const char* activeType = GetSetting("dosbox_pure_sblaster_type", "sb16");
 						const bool awe32Active = activeType && !strcmp(activeType, "awe32");
 						mtxCoreOptions.Unlock();
-						if (awe32Active) ImGui::TextDisabled(SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.", "Requires awe32.raw beside DOSBoxPure.exe."));
+						if (awe32Active) ImGui::TextDisabled(SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.", "Place awe32.raw next to DOSBoxPure.exe."));
 					}
 					SofiVideoCombo("SoundBlaster Adlib/FM Mode", "dosbox_pure_sblaster_adlib_mode", fmModeItems, fmModeValues, IM_ARRAYSIZE(fmModeItems), "auto");
 					SofiVideoCombo("SoundBlaster Adlib Provider", "dosbox_pure_sblaster_adlib_emu", adlibProviderItems, adlibProviderValues, IM_ARRAYSIZE(adlibProviderItems), "default");
