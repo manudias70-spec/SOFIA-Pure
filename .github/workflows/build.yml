@@ -220,6 +220,19 @@ jobs:
         $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
         if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
+        # OS/2-only typeface. Download the approved archive from the repository's main branch.
+        $os2FontZip = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI.zip"
+        $os2FontExtract = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/main/assets/os2/fonts/Workplace-Gothic-OS2-SOFI.zip" -OutFile $os2FontZip
+        Expand-Archive -LiteralPath $os2FontZip -DestinationPath $os2FontExtract -Force
+        $os2FontSource = Join-Path $os2FontExtract "fonts/wpgothb.ttf"
+        if (-not (Test-Path -LiteralPath $os2FontSource -PathType Leaf)) { throw "Workplace Gothic Bold is missing from the OS/2 font archive." }
+        $os2RuntimeFontDir = "main/dist/SOFI Space/fonts"
+        New-Item -ItemType Directory -Force -Path $os2RuntimeFontDir | Out-Null
+        Copy-Item -LiteralPath $os2FontSource -Destination (Join-Path $os2RuntimeFontDir "wpgothb.ttf") -Force
+        Copy-Item -LiteralPath (Join-Path $os2FontExtract "LICENSE-OFL-1.1.txt") -Destination (Join-Path $os2RuntimeFontDir "Workplace-Gothic-OFL-1.1.txt") -Force
+        if (-not (Test-Path -LiteralPath (Join-Path $os2RuntimeFontDir "wpgothb.ttf") -PathType Leaf)) { throw "OS/2 Workplace Gothic Bold was not packaged." }
+        Write-Host "Packaged Workplace Gothic Bold for the OS/2 desktop."
         $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         $backgroundDirectory = "main/SOFI Space/backgrounds"
         if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
@@ -612,6 +625,19 @@ jobs:
         $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
         if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
+        # OS/2-only typeface. Download the approved archive from the repository's main branch.
+        $os2FontZip = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI.zip"
+        $os2FontExtract = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/main/assets/os2/fonts/Workplace-Gothic-OS2-SOFI.zip" -OutFile $os2FontZip
+        Expand-Archive -LiteralPath $os2FontZip -DestinationPath $os2FontExtract -Force
+        $os2FontSource = Join-Path $os2FontExtract "fonts/wpgothb.ttf"
+        if (-not (Test-Path -LiteralPath $os2FontSource -PathType Leaf)) { throw "Workplace Gothic Bold is missing from the OS/2 font archive." }
+        $os2RuntimeFontDir = "main/dist/SOFI Space/fonts"
+        New-Item -ItemType Directory -Force -Path $os2RuntimeFontDir | Out-Null
+        Copy-Item -LiteralPath $os2FontSource -Destination (Join-Path $os2RuntimeFontDir "wpgothb.ttf") -Force
+        Copy-Item -LiteralPath (Join-Path $os2FontExtract "LICENSE-OFL-1.1.txt") -Destination (Join-Path $os2RuntimeFontDir "Workplace-Gothic-OFL-1.1.txt") -Force
+        if (-not (Test-Path -LiteralPath (Join-Path $os2RuntimeFontDir "wpgothb.ttf") -PathType Leaf)) { throw "OS/2 Workplace Gothic Bold was not packaged." }
+        Write-Host "Packaged Workplace Gothic Bold for the OS/2 desktop."
         $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         $backgroundDirectory = "main/SOFI Space/backgrounds"
         if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
