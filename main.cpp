@@ -3215,7 +3215,7 @@ static const char* SofiTranslate(const char* text)
 		{"Puerto del control", "Controller Port"},
 		{"AUDIO", "AUDIO"}, {"VIDEO", "VIDEO"}, {"ENTRADA", "INPUT"}, {"NÚCLEO", "CORE"},
 		{"Versión independiente: la frecuencia de muestreo queda fijada por la compilación; la latencia se puede configurar.", "Standalone build: sample rate is fixed by the build; latency is configurable."},
-		{"Requiere awe32.raw junto a DOSBoxPure.exe.", "Requires awe32.raw beside DOSBoxPure.exe."},
+		{SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.","Requires awe32.raw beside DOSBoxPure.exe."), "Requires awe32.raw beside DOSBoxPure.exe."},
 		{"Conectá un control para configurar sus entradas.", "Connect a controller to configure its inputs."},
 		{"Seleccioná Asignar y luego presioná una entrada del control. El clic derecho cancela.", "Select Assign, then press a controller input. Right-click cancels."},
 		
@@ -10547,9 +10547,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						frame("Sound Blaster",leftX,lowerY,colW,sbH);
 						frame("MIDI",leftX,midiY,colW,midiH);
 						const float volumeFrameH = lowerH + 28.0f; // extender solo el cuadro Volumen 0,75 cm aprox.
-						frame("Volumen",rightX,lowerY,colW,volumeFrameH);
+						frame(SofiText("Volumen","Volume"),rightX,lowerY,colW,volumeFrameH);
 
-						label("Latencia de audio (ms)",margin+14,generalY+22);
+						label(SofiText("Latencia de audio (ms)","Audio latency (ms)"),margin+14,generalY+22);
 						int latency=25;
 						mtxCoreOptions.Lock();
 						const char* latencySetting=GetSetting("interface_audiolatency","25");
@@ -10573,7 +10573,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						check("##GUS","Gravis Ultrasound","dosbox_pure_gus","false","true",generalRightColumnX,generalY+78);
 						check("##Tandy","Tandy Sound","dosbox_pure_tandysound","auto","on",generalRightColumnX,generalY+114);
 						ImGui::SetCursorScreenPos(ImVec2(wp.x+margin+14,wp.y+generalY+151));
-						ImGui::TextDisabled("Gravis Ultrasound requiere reiniciar el emulador. Puerto 0x240, IRQ 5, DMA 3.");
+						ImGui::TextDisabled(SofiText("Gravis Ultrasound requiere reiniciar el emulador. Puerto 0x240, IRQ 5, DMA 3.","Gravis Ultrasound requires an emulator restart. Port 0x240, IRQ 5, DMA 3."));
 
 						const float ix=leftX+14, iw=colW-28;
 						static const char* sbTypeItems[]={"SoundBlaster 16 (default)","SoundBlaster AWE32 / EMU8000","SoundBlaster Pro 2","SoundBlaster Pro","SoundBlaster 2.0","SoundBlaster 1.0","GameBlaster","none"};
@@ -10582,9 +10582,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						static const char* sbConfigValues[]={"A220 I7 D1 H5","A220 I5 D1 H5","A240 I7 D1 H5","A240 I7 D3 H7","A240 I2 D3 H7","A240 I5 D3 H5","A240 I5 D1 H5","A240 I10 D3 H7","A280 I10 D0 H6","A280 I5 D1 H5"};
 						static const char* fmItems[]={"Auto (based on SoundBlaster type)","CMS","OPL-2","Dual OPL-2","OPL-3","OPL-3 Gold","Disabled"};
 						static const char* fmValues[]={"auto","cms","opl2","dualopl2","opl3","opl3gold","none"};
-						label("Tipo de Sound Blaster",ix,lowerY+20);
+						label(SofiText("Tipo de Sound Blaster","Sound Blaster type"),ix,lowerY+20);
 						comboAt("sbtype","dosbox_pure_sblaster_type",sbTypeItems,sbTypeValues,IM_ARRAYSIZE(sbTypeItems),"sb16",ix,lowerY+42,iw);
-						label("Configuración (1-10)",ix,lowerY+91);
+						label(SofiText("Configuración (1-10)","Configuration (1-10)"),ix,lowerY+91);
 						int configIndex=1;
 						mtxCoreOptions.Lock(); const char* config=GetSetting("dosbox_pure_sblaster_conf","A220 I7 D1 H5");
 						for(int i=0;i<IM_ARRAYSIZE(sbConfigValues);++i) if(config&&!strcmp(config,sbConfigValues[i])) configIndex=i+1;
@@ -10598,13 +10598,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						configIndex=ImClamp(configIndex,1,10);
 						ImGui::SameLine(); ImGui::TextWrapped("%s",sbConfigItems[configIndex-1]);
-						label("Modo AdLib / FM",ix,lowerY+158);
+						label(SofiText("Modo AdLib / FM","AdLib / FM mode"),ix,lowerY+158);
 						comboAt("fm","dosbox_pure_sblaster_adlib_mode",fmItems,fmValues,IM_ARRAYSIZE(fmItems),"auto",ix,lowerY+180,iw);
 						check("##NukedOPL3","High quality Nuked OPL3","dosbox_pure_sblaster_adlib_emu","default","nuked",ix,lowerY+224);
 						mtxCoreOptions.Lock(); const char* activeType=GetSetting("dosbox_pure_sblaster_type","sb16"); bool awe=activeType&&!strcmp(activeType,"awe32"); mtxCoreOptions.Unlock();
 						if(awe){ImGui::SetCursorScreenPos(ImVec2(wp.x+ix,wp.y+lowerY+258));dl->AddText(ImGui::GetFont(),ImGui::GetFontSize()*0.82f,ImGui::GetCursorScreenPos(),IM_COL32(96,96,96,255),"Requiere awe32.raw junto a DOSBoxPure.exe.");}
 
-						label("Salida MIDI",ix,midiY+20);
+						label(SofiText("Salida MIDI","MIDI output"),ix,midiY+20);
 						{
 							const retro_core_option_v2_definition* midiOption=NULL; int midiSelected=0; const char* midiPreview="MIDI options unavailable";
 							mtxCoreOptions.Lock();
