@@ -7506,9 +7506,15 @@ static struct sDOSBoxPure : public ZL_Application
 				os2->AddLine(ImVec2(0,bh-s),ImVec2(io.DisplaySize.x,bh-s),lo,s);
 				auto button=[&](float x,float w,int id,float iw,float ih){
 					ImVec2 a(x*s,2*s),b((x+w)*s,bh-3*s);
+					// OS/2-style raised 3D button: outer shadow, bright bevel, and inner edge.
+					os2->AddRectFilled(ImVec2(a.x+s,a.y+s),ImVec2(b.x+s,b.y+s),IM_COL32(72,74,77,150));
 					os2->AddRectFilled(a,b,face);
-					os2->AddLine(a,ImVec2(b.x-s,a.y),hi,s);os2->AddLine(a,ImVec2(a.x,b.y-s),hi,s);
-					os2->AddLine(ImVec2(a.x,b.y),b,lo,s);
+					os2->AddLine(a,ImVec2(b.x-s,a.y),IM_COL32(255,255,255,255),2*s);
+					os2->AddLine(a,ImVec2(a.x,b.y-s),IM_COL32(255,255,255,255),2*s);
+					os2->AddLine(ImVec2(a.x+2*s,b.y-2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(105,108,112,255),2*s);
+					os2->AddLine(ImVec2(b.x-2*s,a.y+2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(105,108,112,255),2*s);
+					os2->AddLine(ImVec2(a.x+2*s,a.y+2*s),ImVec2(b.x-2*s,a.y+2*s),IM_COL32(225,226,228,255),s);
+					os2->AddLine(ImVec2(a.x+2*s,a.y+2*s),ImVec2(a.x+2*s,b.y-2*s),IM_COL32(225,226,228,255),s);
 					unsigned int t=SofiLoadOS2ToolbarTexture(id);
 					if(t){ImVec2 c((a.x+b.x)*.5f,(a.y+b.y)*.5f);os2->AddImage((ImTextureID)(intptr_t)t,ImVec2(c.x-iw*s*.5f,c.y-ih*s*.5f),ImVec2(c.x+iw*s*.5f,c.y+ih*s*.5f));}
 				};
@@ -7529,15 +7535,23 @@ static struct sDOSBoxPure : public ZL_Application
 				for(int i=1;i<180;++i){int a=(head+i-1)%180,b=(head+i)%180;float x1=gl+(i-1)/179.0f*(gr-gl),x2=gl+i/179.0f*(gr-gl);float y1=gb-2*s-samples[a]/100.0f*(gb-gt-4*s),y2=gb-2*s-samples[b]/100.0f*(gb-gt-4*s);os2->AddLine(ImVec2(x1,y1),ImVec2(x2,y2),IM_COL32(0,24,205,255),1.5f*s);}
 				const int ids[7]={6,7,8,9,10,11,12};for(int i=0;i<7;++i)button(756+i*55,53,ids[i],34,29);
 				button(1647,54,13,32,29);
-				const float cl=1704*s;os2->AddRectFilled(ImVec2(cl,3*s),ImVec2(io.DisplaySize.x-2*s,bh-3*s),IM_COL32(211,213,215,255));
-				os2->AddLine(ImVec2(cl,3*s),ImVec2(io.DisplaySize.x-2*s,3*s),lo,s);os2->AddLine(ImVec2(cl,3*s),ImVec2(cl,bh-3*s),lo,s);
+				const float cl=1704*s, cr=io.DisplaySize.x-2*s;
+				os2->AddRectFilled(ImVec2(cl,3*s),ImVec2(cr,bh-3*s),IM_COL32(202,204,206,255));
+				// Clock well uses the compact, dark inset treatment seen on the real Warp toolbar.
+				os2->AddLine(ImVec2(cl,3*s),ImVec2(cr,3*s),lo,s);
+				os2->AddLine(ImVec2(cl,3*s),ImVec2(cl,bh-3*s),lo,s);
+				os2->AddLine(ImVec2(cl+1*s,bh-4*s),ImVec2(cr-1*s,bh-4*s),hi,s);
 				std::time_t nowTime=std::time(NULL);std::tm tmNow={};
 				#if defined(_WIN32)
 				localtime_s(&tmNow,&nowTime);
 				#else
 				if(const std::tm* local=std::localtime(&nowTime))tmNow=*local;
 				#endif
-				char clock[24]={};std::strftime(clock,sizeof(clock),"%I:%M:%S %p",&tmNow);ImVec2 cs=ImGui::CalcTextSize(clock);os2->AddText(ImVec2(io.DisplaySize.x-12*s-cs.x,16*s),ink,clock);
+				char clock[24]={};std::strftime(clock,sizeof(clock),"%I:%M:%S %p",&tmNow);
+				ImFont* clockFont=ImGui::GetFont();
+				const float clockSize=10.0f*s;
+				ImVec2 cs=clockFont->CalcTextSizeA(clockSize,FLT_MAX,0.0f,clock);
+				os2->AddText(clockFont,clockSize,ImVec2(cr-9*s-cs.x,(bh-clockSize)*0.5f),IM_COL32(35,36,39,255),clock);
 				// Existing desktop object is kept separate from the toolbar.
 				const ImVec2 ip(54,104);os2->AddRectFilled(ImVec2(ip.x+5,ip.y+9),ImVec2(ip.x+36,ip.y+20),IM_COL32(245,199,76,255));os2->AddRectFilled(ImVec2(ip.x+3,ip.y+17),ImVec2(ip.x+63,ip.y+49),IM_COL32(219,169,54,255));os2->AddRect(ImVec2(ip.x+3,ip.y+17),ImVec2(ip.x+63,ip.y+49),IM_COL32(255,238,170,255),1);os2->AddText(ImVec2(ip.x+4,ip.y+65),IM_COL32(255,255,255,255),"OS/2 System");
 			}
