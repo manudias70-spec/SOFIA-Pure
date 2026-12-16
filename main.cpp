@@ -11066,7 +11066,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						labelAt(SofiText("Tipo de CPU", "CPU Type"),26.0f,211.0f);
 						if(comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,26.0f,229.0f,280.0f)) writeCoreValue("dosbox_pure_cpu_type",cpuTypeCoreValues[cpuType]);
 						{ int old=cpuCore; compactRadioAt("Auto##CpuCoreAuto",0,&cpuCore,418.0f,251.0f,80.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
-						{ int old=cpuCore; compactRadioAt("Dinámico##CpuCoreDynamic",1,&cpuCore,506.0f,251.0f,100.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
+						{ int old=cpuCore; compactRadioAt(SofiText("Dinámico##CpuCoreDynamic","Dynamic##CpuCoreDynamic"),1,&cpuCore,506.0f,251.0f,100.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
 						{ int old=cpuCore; compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,418.0f,283.0f,80.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
 						{ int old=cpuCore; compactRadioAt("Simple##CpuCoreSimple",3,&cpuCore,506.0f,283.0f,100.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
 						if(checkAt("##HardwareStandardModem",SofiText("Módem estándar", "Standard modem"),&standardModem,387.0f,355.0f,220.0f)) writeCoreValue("dosbox_pure_modem",standardModem?"dial":"null");
@@ -11807,14 +11807,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorPos(ImVec2(38.0f, 700.0f));
 					if (drawCheckbox(SofiText("Activar filtro CRT", "Enable CRT filter"), &imageCrtEnabled)) setVideoOptionIndex("interface_crtfilter", imageCrtEnabled ? imageCrtSelection + 1 : 0);
 					if (imageCrtEnabled) {
-						if (drawImageCombo(1, 700.0f, "Filtro CRT", &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems))) setVideoOptionIndex("interface_crtfilter", imageCrtSelection + 1);
+						if (drawImageCombo(1, 700.0f, SofiText("Filtro CRT", "CRT Filter"), &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems))) setVideoOptionIndex("interface_crtfilter", imageCrtSelection + 1);
 					}
 					else
 					{
 						static int imageCrtOffPreview = 0;
 						static const char* imageCrtOffItems[] = { "Off" };
 						ImGui::BeginDisabled();
-						drawImageCombo(1, 700.0f, "Filtro CRT", &imageCrtOffPreview, imageCrtOffItems, IM_ARRAYSIZE(imageCrtOffItems));
+						drawImageCombo(1, 700.0f, SofiText("Filtro CRT", "CRT Filter"), &imageCrtOffPreview, imageCrtOffItems, IM_ARRAYSIZE(imageCrtOffItems));
 						ImGui::EndDisabled();
 					}
 					ImGui::BeginDisabled(!imageCrtEnabled);
