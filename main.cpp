@@ -11089,7 +11089,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// ESTADÍSTICAS: visible simultáneamente a la derecha de Otros SO.
 					frame(SofiText("Estadísticas", "Statistics"),473.0f,400.0f,231.0f,70.0f);
-					if(checkAt("##ShowPerformanceStatistics",SofiText("Mostrar estadísticas de rendimiento", "Show Performance Statistics"),&showPerformanceStatistics,493.0f,424.0f,205.0f)) writeCoreValue("dosbox_pure_perfstats",showPerformanceStatistics?"simple":"none");
+					if(checkAt("##ShowPerformanceStatistics",SofiText("Mostrar métricas", "Show metrics"),&showPerformanceStatistics,493.0f,424.0f,205.0f)) writeCoreValue("dosbox_pure_perfstats",showPerformanceStatistics?"simple":"none");
 
 					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
