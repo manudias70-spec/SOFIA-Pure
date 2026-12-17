@@ -7674,14 +7674,27 @@ static struct sDOSBoxPure : public ZL_Application
 					os2->AddText(os2Font,16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
 				desktopObject(0,"Sistema OS/2",136,148);
-				ImGui::SetCursorScreenPos(ImVec2(136.0f*s,148.0f*s));
-				if (ImGui::InvisibleButton("##OS2SystemDesktopOpen", ImVec2(64.0f*s,88.0f*s)))
+				// Own the desktop object's hit target in a dedicated transparent ImGui window.
+				// Do not attach this InvisibleButton to whichever window happened to be current
+				// (for example, the ImGui Debug window).
+				ImGui::SetNextWindowPos(ImVec2(136.0f*s,148.0f*s), ImGuiCond_Always);
+				ImGui::SetNextWindowSize(ImVec2(64.0f*s,88.0f*s), ImGuiCond_Always);
+				const ImGuiWindowFlags os2DesktopHitFlags =
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+					ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoFocusOnAppearing |
+					ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav;
+				if (ImGui::Begin("##WINOS2SystemDesktopHitTarget", NULL, os2DesktopHitFlags))
 				{
-					SofiWinOS2MainOpen = true;
-					SofiCurrentWin3xSession().groupOpen[0] = true;
-					SofiCurrentWin3xSession().groupMinimized[0] = false;
-					SofiCurrentWin3xSession().groupApplyPosition[0] = true;
+					if (ImGui::InvisibleButton("##WINOS2SystemDesktopOpen", ImVec2(64.0f*s,88.0f*s)))
+					{
+						SofiWinOS2MainOpen = true;
+						SofiCurrentWin3xSession().groupOpen[0] = true;
+						SofiCurrentWin3xSession().groupMinimized[0] = false;
+						SofiCurrentWin3xSession().groupApplyPosition[0] = true;
+					}
 				}
+				ImGui::End();
 				// WINOS2 is the independent visual instance of the Win3x shell.
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
 				if(os2HoveredTip){
