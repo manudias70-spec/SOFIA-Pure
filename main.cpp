@@ -2191,7 +2191,7 @@ static void SofiWin3xSaveSession()
 	ImVec2* panelSize[5] = { &SofiWin3xAudioRestoreSize, &SofiWin3xVideoRestoreSize, &SofiWin3xOSDRestoreSize, &SofiWin3xInputRestoreSize, &SofiWin3xCoreRestoreSize };
 	for (int panel = 0; panel < 5; ++panel)
 	{
-		const std::string prefix = std::string("win3x_panel_") + panelNames[panel] + "_";
+		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "panel_" + panelNames[panel] + "_";
 		const bool panelGeometryInitialized = panel == 0 ? SofiWin3xAudioGeometryInitialized :
 			(panel == 1 ? SofiWin3xVideoGeometryInitialized : (panel == 2 ? SofiWin3xOSDGeometryInitialized :
 			(panel == 3 ? SofiWin3xInputGeometryInitialized : SofiWin3xCoreGeometryInitialized)));
@@ -2273,8 +2273,8 @@ static void SofiWin3xLoadSession()
 		*panelMaximized[panel] = SofiWin3xReadBoolSetting(prefix + "maximized", false);
 	}
 
-	SofiCurrentWin3xSession().pmMinimized = SofiWin3xReadBoolSetting("win3x_pm_minimized", false);
-	SofiCurrentWin3xSession().pmMaximized = SofiWin3xReadBoolSetting("win3x_pm_maximized", SofiCurrentWin3xSession().pmMaximized);
+	SofiCurrentWin3xSession().pmMinimized = SofiWin3xReadBoolSetting(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_minimized" : "win3x_pm_minimized", false);
+	SofiCurrentWin3xSession().pmMaximized = SofiWin3xReadBoolSetting(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_maximized" : "win3x_pm_maximized", SofiCurrentWin3xSession().pmMaximized);
 	SofiCurrentWin3xSession().pmGeometryLoaded = false;
 }
 
