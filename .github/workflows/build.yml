@@ -418,7 +418,11 @@ jobs:
         $sofiSpaceDestination = "main/dist/SOFI Space"
         New-Item -ItemType Directory -Force -Path $sofiSpaceDestination | Out-Null
         robocopy $sofiSpaceSource $sofiSpaceDestination /E /COPY:DAT /R:2 /W:1
-        if ($LASTEXITCODE -ge 8) { throw "SOFI Space asset merge failed with robocopy exit code $LASTEXITCODE" }
+        $robocopyExitCode = $LASTEXITCODE
+        if ($robocopyExitCode -ge 8) { throw "SOFI Space asset merge failed with robocopy exit code $robocopyExitCode" }
+        # Robocopy uses 0-7 for successful copies; reset its nonzero success code
+        # so the GitHub Actions PowerShell step does not report a false failure.
+        $LASTEXITCODE = 0
         $expectedWin3xAssets = @(
           "fonts/IBMPlexSans-Regular.ttf",
           "fonts/WorkSans-Regular.ttf",
@@ -832,7 +836,11 @@ jobs:
         $sofiSpaceDestination = "main/dist/SOFI Space"
         New-Item -ItemType Directory -Force -Path $sofiSpaceDestination | Out-Null
         robocopy $sofiSpaceSource $sofiSpaceDestination /E /COPY:DAT /R:2 /W:1
-        if ($LASTEXITCODE -ge 8) { throw "SOFI Space asset merge failed with robocopy exit code $LASTEXITCODE" }
+        $robocopyExitCode = $LASTEXITCODE
+        if ($robocopyExitCode -ge 8) { throw "SOFI Space asset merge failed with robocopy exit code $robocopyExitCode" }
+        # Robocopy uses 0-7 for successful copies; reset its nonzero success code
+        # so the GitHub Actions PowerShell step does not report a false failure.
+        $LASTEXITCODE = 0
         $expectedWin3xAssets = @(
           "fonts/IBMPlexSans-Regular.ttf",
           "fonts/WorkSans-Regular.ttf",
