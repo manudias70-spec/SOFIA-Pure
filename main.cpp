@@ -121,6 +121,7 @@ static std::string SofiOS2IniPath;
 static ImFont* SofiNavigationFont = NULL;
 static ImFont* SofiOS2DesktopFont = NULL;
 static bool SofiWin3xFontAtlasRebuildPending = false;
+static bool SofiOS2FontAtlasRebuildPending = false;
 static bool SofiWin3xSplashActive = false;
 static bool SofiWin3xSplashConfirmPending = false;
 static double SofiWin3xSplashStartTime = -1.0;
@@ -586,6 +587,10 @@ static float SofiWinOS2PopupSlideOffset(const char* id,bool open) {
 
 
 static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon);
+static ImFont* SofiWinOS2GetRoleFont(int role);
+static std::string SofiWinOS2FormatRoleText(int role,const char* text);
+static ImVec2 SofiWinOS2RoleTextSize(int role,const char* text);
+static void SofiWinOS2DrawRoleText(ImDrawList* drawList,int role,const ImVec2& pos,ImU32 color,const char* text);
 static unsigned int SofiLoadOS2DesktopTexture(int index);
 static unsigned int SofiLoadOS2TitleControlTexture(int index);
 static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
@@ -593,7 +598,8 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
  const std::string os2Caption = std::string(title ? title : "") + " - Vista de iconos";
- d->AddText(ImVec2(p.x+40.0f,p.y+9),w,os2Caption.c_str());
+ const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
+ SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+40.0f,p.y+7.0f+(24.0f-os2TitleSize.y)*0.5f),w,os2Caption.c_str());
  ImGui::PushID(id);float x=e.x-67;
  // One uninterrupted OS/2 gray title-control field: no top/bottom strokes,
  // no side outline, and absolutely no separators between the three controls.
@@ -636,6 +642,16 @@ struct SofiWinOS2SystemWindowState
  ImVec2 restoredPos, restoredSize;
  SofiWinOS2SystemWindowState() : maximized(false), restoredPos(14.0f,58.0f), restoredSize(640.0f,560.0f) {}
 };
+
+struct SofiWinOS2FontsWindowState
+{
+ bool geometryLoaded, maximized;
+ ImVec2 pos, size, restoredPos, restoredSize;
+ SofiWinOS2FontsWindowState() : geometryLoaded(false), maximized(false),
+  pos(140.0f,110.0f), size(520.0f,400.0f),
+  restoredPos(140.0f,110.0f), restoredSize(520.0f,400.0f) {}
+};
+static SofiWinOS2FontsWindowState SofiWinOS2FontsWindow;
 static SofiWinOS2SystemWindowState SofiWinOS2SystemState;
 // WINOS2 owns its own panel open/close flags. Other skins keep their original flags.
 #define SofiCorePanelOpen  (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.corePanelOpen  : SofiLegacyCorePanelOpen)
@@ -1051,6 +1067,60 @@ static void SofiWin3xLoadFontLibrary()
 	typography.libraryLoaded = true;
 }
 
+
+static const ImWchar* SofiWinOS2GetGlyphRanges()
+{
+ static const ImWchar ranges[]={0x0020,0x00FF,0x0100,0x017F,0};
+ return ranges;
+}
+
+static void SofiWinOS2LoadFontLibrary()
+{
+ SofiWin3xTypographyState& typography=SofiWinOS2Typography;
+ if(typography.libraryLoaded) return;
+#if defined(_WIN32)
+ char executablePath[MAX_PATH]={};
+ const DWORD pathLength=GetModuleFileNameA(NULL,executablePath,MAX_PATH);
+ if(pathLength==0 || pathLength>=MAX_PATH) return;
+ char* directoryEnd=strrchr(executablePath,'\\');
+ char* forwardSlash=strrchr(executablePath,'/');
+ if(forwardSlash && (!directoryEnd || forwardSlash>directoryEnd)) directoryEnd=forwardSlash;
+ if(!directoryEnd) return;
+ *(directoryEnd+1)='\0';
+ typography.fontDirectory=std::string(executablePath)+"SOFI Space\\fonts\\winos2\\";
+#else
+ typography.fontDirectory="SOFI Space/fonts/winos2/";
+#endif
+ ImFontAtlas* atlas=ImGui::GetIO().Fonts;
+ for(int family=0;family<SOFI_WIN3X_FONT_FAMILY_COUNT;++family)
+ {
+  const char* prefix=SofiWin3xFontFamilyPrefix(family);
+  if(!prefix) continue;
+  for(int style=0;style<SOFI_WIN3X_FONT_STYLE_COUNT;++style)
+  {
+   if(family==SOFI_WIN3X_FONT_VT323 && style!=SOFI_WIN3X_FONT_REGULAR) continue;
+   const std::string path=typography.fontDirectory+prefix+SofiWin3xFontStyleSuffix(style);
+   FILE* f=fopen(path.c_str(),"rb");
+   if(!f) continue;
+   fclose(f);
+   typography.library[family][style]=atlas->AddFontFromFileTTF(path.c_str(),18.0f,NULL,SofiWinOS2GetGlyphRanges());
+  }
+ }
+ ZL_String customPathValue=ZL_Application::SettingsGet("winos2_custom_font_path");
+ const std::string customPath=customPathValue.c_str();
+ if(!customPath.empty())
+ {
+  FILE* f=fopen(customPath.c_str(),"rb");
+  if(f)
+  {
+   fclose(f);
+   typography.library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR]=
+    atlas->AddFontFromFileTTF(customPath.c_str(),18.0f,NULL,SofiWinOS2GetGlyphRanges());
+  }
+ }
+ typography.libraryLoaded=true;
+}
+
 static ImFont* SofiWin3xGetRoleFont(int role)
 {
 	if (role < 0 || role >= SOFI_WIN3X_FONT_ROLE_COUNT)
@@ -1118,6 +1188,43 @@ static void SofiWin3xDrawRoleText(ImDrawList* drawList, int role, const ImVec2& 
 	ImFont* font = SofiWin3xGetRoleFont(role);
 	const float size = (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiCurrentWin3xTypography().roles[role].size : ImGui::GetFontSize();
 	drawList->AddText(font ? font : ImGui::GetFont(), size, pos, color, formatted.c_str());
+}
+
+
+static std::string SofiWinOS2FormatRoleText(int role,const char* text)
+{
+ if(!text) return std::string();
+ if(role<0 || role>=SOFI_WIN3X_FONT_ROLE_COUNT) return std::string(text);
+ return SofiWinOS2Typography.roles[role].uppercase?SofiWin3xUppercaseUtf8(text):std::string(text);
+}
+
+static ImFont* SofiWinOS2GetRoleFont(int role)
+{
+ if(role<0 || role>=SOFI_WIN3X_FONT_ROLE_COUNT) return SofiOS2DesktopFont;
+ const SofiWin3xFontRoleSettings& settings=SofiWinOS2Typography.roles[role];
+ if(settings.family<0 || settings.family>=SOFI_WIN3X_FONT_FAMILY_COUNT ||
+    settings.style<0 || settings.style>=SOFI_WIN3X_FONT_STYLE_COUNT) return SofiOS2DesktopFont;
+ ImFont* selected=SofiWinOS2Typography.library[settings.family][settings.style];
+ if(!selected && settings.style!=SOFI_WIN3X_FONT_REGULAR)
+  selected=SofiWinOS2Typography.library[settings.family][SOFI_WIN3X_FONT_REGULAR];
+ return selected?selected:SofiOS2DesktopFont;
+}
+
+static ImVec2 SofiWinOS2RoleTextSize(int role,const char* text)
+{
+ const std::string formatted=SofiWinOS2FormatRoleText(role,text);
+ ImFont* font=SofiWinOS2GetRoleFont(role);
+ const float size=(role>=0 && role<SOFI_WIN3X_FONT_ROLE_COUNT)?SofiWinOS2Typography.roles[role].size:ImGui::GetFontSize();
+ return font?font->CalcTextSizeA(size,FLT_MAX,0.0f,formatted.c_str()):ImGui::CalcTextSize(formatted.c_str());
+}
+
+static void SofiWinOS2DrawRoleText(ImDrawList* drawList,int role,const ImVec2& pos,ImU32 color,const char* text)
+{
+ if(!drawList || !text) return;
+ const std::string formatted=SofiWinOS2FormatRoleText(role,text);
+ ImFont* font=SofiWinOS2GetRoleFont(role);
+ const float size=(role>=0 && role<SOFI_WIN3X_FONT_ROLE_COUNT)?SofiWinOS2Typography.roles[role].size:ImGui::GetFontSize();
+ drawList->AddText(font?font:ImGui::GetFont(),size,pos,color,formatted.c_str());
 }
 
 // SofiSkinSelection is declared with the UI scaling state above.
@@ -9872,16 +9979,17 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 									SofiWin3xDrawMainProgramIcon(mainGroupDrawList, icon, ImVec2(iconPos.x + (cellWidth - iconSize) * 0.5f, iconPos.y + 3.0f));
 									// MAIN labels keep their source casing. Typography's global uppercase
 									// preference must not force this group into all-caps.
-									ImFont* mainLabelFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_ICON);
-									const float mainLabelFontSize = SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_ICON].size;
-									const ImVec2 labelSize = mainLabelFont
-										? mainLabelFont->CalcTextSizeA(mainLabelFontSize, FLT_MAX, 0.0f, mainIconNames[icon])
-										: ImGui::CalcTextSize(mainIconNames[icon]);
+									const bool os2DesktopTypography=SofiIsOS2Skin(SofiSkinSelection);
+									const std::string formattedMainIconName=os2DesktopTypography?SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON,mainIconNames[icon]):std::string(mainIconNames[icon]);
+									const char* displayedMainIconName=formattedMainIconName.c_str();
+									ImFont* mainLabelFont=os2DesktopTypography?SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_ICON):SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_ICON);
+									const float mainLabelFontSize=os2DesktopTypography?SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_ICON].size:SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_ICON].size;
+									const ImVec2 labelSize=mainLabelFont?mainLabelFont->CalcTextSizeA(mainLabelFontSize,FLT_MAX,0.0f,displayedMainIconName):ImGui::CalcTextSize(displayedMainIconName);
 									const ImVec2 labelPos(iconPos.x + (cellWidth - labelSize.x) * 0.5f, iconPos.y + iconSize + 21.0f);
 									if (SofiWin3xMainIconSelected == icon)
 										mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x - 3, labelPos.y - 1), ImVec2(labelPos.x + labelSize.x + 3, labelPos.y + labelSize.y + 1), mainSelectionBlue);
 									mainGroupDrawList->AddText(mainLabelFont ? mainLabelFont : ImGui::GetFont(), mainLabelFontSize,
-										labelPos, SofiWin3xMainIconSelected == icon ? mainSelectedText : IM_COL32(0,0,0,255), mainIconNames[icon]);
+										labelPos, SofiWin3xMainIconSelected == icon ? mainSelectedText : IM_COL32(0,0,0,255), displayedMainIconName);
 									if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										SofiPlaySystemSound("enter");
@@ -10655,12 +10763,12 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
                     const char* menuLabels[4]={"Carpeta","Editar","Ventana","Ayuda"};
                     const char* menuEnglish[4]={"Folder","Edit","Window","Help"};
                     const int mnemonic[4]={0,0,0,3}; // C, E, V, Y
-                    const float menuGap=ImGui::CalcTextSize("   ").x;
+                    const float menuGap=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,"   ").x;
                     float menuXs[4]={p.x+9.0f,0,0,0};
                     float menuWs[4]={0,0,0,0};
                     for(int i=0;i<4;i++){
                         const char* label=SofiIsEnglish()?menuEnglish[i]:menuLabels[i];
-                        menuWs[i]=ImGui::CalcTextSize(label).x+12.0f;
+                        menuWs[i]=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,label).x+12.0f;
                         if(i<3)menuXs[i+1]=menuXs[i]+menuWs[i]+menuGap;
                     }
                     ImGui::SetCursorScreenPos(ImVec2(menuXs[0],menuY));const bool fileMenuClicked=ImGui::InvisibleButton("##WinOS2SystemFileMenu",ImVec2(menuWs[0],menuH));
@@ -10687,15 +10795,16 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
                     if(helpActive)systemDraw->AddRectFilled(helpMenuMin,helpMenuMax,menuSelectedBg);
                     auto drawOS2MenuLabel=[&](int i,bool active){
                         const char* label=SofiIsEnglish()?menuEnglish[i]:menuLabels[i];
-                        const ImVec2 pos(menuXs[i]+6.0f,menuY+4.0f);
+                        const ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,label);
+                        const ImVec2 pos(menuXs[i]+6.0f,menuY+(menuH-labelSize.y)*0.5f);
                         const ImU32 color=active?menuSelectedText:menuText;
-                        systemDraw->AddText(pos,color,label);
+                        SofiWinOS2DrawRoleText(systemDraw,SOFI_WIN3X_FONT_MENU,pos,color,label);
                         if(!SofiIsEnglish()){
                             char prefix[16]={0},letter[2]={menuLabels[i][mnemonic[i]],0};
                             memcpy(prefix,menuLabels[i],(size_t)mnemonic[i]);
-                            const float left=ImGui::CalcTextSize(prefix).x;
-                            const float width=ImGui::CalcTextSize(letter).x;
-                            systemDraw->AddLine(ImVec2(pos.x+left,pos.y+ImGui::GetFontSize()-1.0f),ImVec2(pos.x+left+width,pos.y+ImGui::GetFontSize()-1.0f),color,1.0f);
+                            const float left=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,prefix).x;
+                            const float width=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,letter).x;
+                            systemDraw->AddLine(ImVec2(pos.x+left,pos.y+labelSize.y-1.0f),ImVec2(pos.x+left+width,pos.y+labelSize.y-1.0f),color,1.0f);
                         }
                     };
                     drawOS2MenuLabel(0,fileActive);drawOS2MenuLabel(1,optionsActive);
