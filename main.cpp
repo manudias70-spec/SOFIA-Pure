@@ -583,16 +583,72 @@ static float SofiWinOS2PopupSlideOffset(const char* id,bool open) {
  struct S{float p;bool was;S():p(0),was(false){}}; static std::map<std::string,S> m; S& s=m[id];
  if(!open){s.was=false;s.p=0;return 0;} if(!s.was){s.was=true;s.p=0;} s.p=ImMin(1.0f,s.p+ImGui::GetIO().DeltaTime/0.14f);return 12.0f*(1.0f-s.p);
 }
-static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,bool& maximized,bool& minimize,bool& maximize,bool& close) {
+static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon)
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	if (icon < 0 || icon >= 18) return 0;
+	static std::map<int, std::string> loadedPaths;
+	static std::map<int, unsigned int> textures;
+	const std::string key = "winos2_custom_icon_" + std::to_string(icon);
+	ZL_String saved = ZL_Application::SettingsGet(key.c_str());
+	const std::string customPath(saved.c_str());
+	ZL_String savedStyle = ZL_Application::SettingsGet("winos2_icon_style");
+	std::string style(savedStyle.c_str());
+	if (style != "modern" && style != "chibi") style = "classic";
+	const std::string packPath = std::string("SOFI Space/icons/winos2/") + style +
+		"/winos2_icon_" + std::to_string(icon) + ".png";
+	std::string path = customPath.empty() ? packPath : customPath;
+	auto cached = textures.find(icon);
+	if (cached != textures.end() && loadedPaths[icon] == path) return cached->second;
+	auto readIcon = [](const std::string& candidate, std::vector<unsigned char>& bytes) -> bool
+	{
+		std::wstring wide;
+		if (!SofiUtf8ToWide(candidate, wide)) return false;
+		if (wide.find(L":") == std::wstring::npos && (wide.empty() || (wide[0] != L'\\' && wide[0] != L'/')))
+		{
+			wchar_t executablePath[MAX_PATH] = {};
+			const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+			if (!executableLength || executableLength >= MAX_PATH) return false;
+			std::wstring base(executablePath, executableLength);
+			const size_t separator = base.find_last_of(L"\\/");
+			if (separator == std::wstring::npos) return false;
+			base.resize(separator + 1);
+			wide = base + wide;
+		}
+		return SofiReadImageBytes(wide, bytes);
+	};
+	std::vector<unsigned char> bytes;
+	if (!readIcon(path, bytes))
+	{
+		if (path == packPath || !readIcon(packPath, bytes)) return 0;
+		path = packPath;
+	}
+	const unsigned int texture = SofiCreateIconTexture(bytes);
+	if (!texture) return 0;
+	loadedPaths[icon] = path;
+	textures[icon] = texture;
+	return texture;
+#else
+	(void)icon; return 0;
+#endif
+}
+
+static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(192,192,192,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
- d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+7),ImVec2(e.x-7,p.y+31),b);
+ d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+7),ImVec2(e.x-7,p.y+31),b);
  ImVec2 t=ImGui::CalcTextSize(title);d->AddText(ImVec2(p.x+(z.x-t.x)*0.5f,p.y+9),w,title);
  ImGui::PushID(id);float x=e.x-67;
  ImGui::SetCursorScreenPos(ImVec2(x,p.y+8));if(ImGui::InvisibleButton("##OS2Min",ImVec2(18,18)))minimize=true;d->AddLine(ImVec2(x+3,p.y+19),ImVec2(x+14,p.y+19),w);
  ImGui::SetCursorScreenPos(ImVec2(x+21,p.y+8));if(ImGui::InvisibleButton("##OS2Max",ImVec2(18,18)))maximize=true;d->AddRect(ImVec2(x+25,p.y+11),ImVec2(x+35,p.y+20),w);
  ImGui::SetCursorScreenPos(ImVec2(x+42,p.y+8));if(ImGui::InvisibleButton("##OS2Close",ImVec2(18,18)))close=true;d->AddLine(ImVec2(x+46,p.y+12),ImVec2(x+56,p.y+21),w);d->AddLine(ImVec2(x+56,p.y+12),ImVec2(x+46,p.y+21),w);
- ImGui::SetCursorScreenPos(ImVec2(p.x+8,p.y+7));if(ImGui::InvisibleButton("##OS2Sys",ImVec2(20,20)))ImGui::OpenPopup("##OS2SysPopup");
+ const ImVec2 sysMin(p.x+8,p.y+7),sysMax(p.x+28,p.y+27);
+ ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(20,20));
+ d->AddRectFilled(sysMin,sysMax,g);d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),w);d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),w);d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dk);d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dk);
+ const unsigned int iconTexture=SofiWinOS2LoadApplicationIconTexture(applicationIcon);
+ if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x+2,sysMin.y+2),ImVec2(sysMax.x-2,sysMax.y-2));
+ else {d->AddRectFilled(ImVec2(sysMin.x+5,sysMin.y+6),ImVec2(sysMin.x+15,sysMin.y+14),b);d->AddLine(ImVec2(sysMin.x+6,sysMin.y+6),ImVec2(sysMin.x+14,sysMin.y+6),w);}
+ if(sysClicked)ImGui::OpenPopup("##OS2SysPopup");
  if(ImGui::BeginPopup("##OS2SysPopup")){if(ImGui::MenuItem("Minimize"))minimize=true;if(ImGui::MenuItem(maximized?"Restore":"Maximize"))maximize=true;if(ImGui::MenuItem("Close"))close=true;ImGui::EndPopup();}
  ImGui::SetCursorScreenPos(ImVec2(p.x+30,p.y+7));ImGui::InvisibleButton("##OS2Drag",ImVec2(ImMax(1.0f,z.x-105),23));
  if(ImGui::IsItemActive()&&ImGui::IsMouseDragging(ImGuiMouseButton_Left))ImGui::SetWindowPos(ImVec2(p.x+ImGui::GetIO().MouseDelta.x,p.y+ImGui::GetIO().MouseDelta.y));
@@ -10495,7 +10551,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							DirtySettings();
 						}
 					}
-					SofiWinOS2DrawWindowChrome("OS/2 System", "WinOS2System", systemMaximized,
+					SofiWinOS2DrawWindowChrome("OS/2 System", "WinOS2System", 0, systemMaximized,
 						minimizeRequested, maximizeRequested, closeRequested);
 
 					// Persist the position after title-bar dragging; otherwise SetNextWindowPos
