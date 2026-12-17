@@ -10403,10 +10403,16 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 				bool applyInitialSystemSize = false;
 				if (!SofiWinOS2SystemGeometryInitialized)
 				{
+					ZL_String savedSystemX = ZL_Application::SettingsGet("winos2_system_x");
+					ZL_String savedSystemY = ZL_Application::SettingsGet("winos2_system_y");
 					ZL_String savedSystemWidth = ZL_Application::SettingsGet("winos2_system_width");
 					ZL_String savedSystemHeight = ZL_Application::SettingsGet("winos2_system_height");
+					const float savedX = (float)atof(savedSystemX.c_str());
+					const float savedY = (float)atof(savedSystemY.c_str());
 					const float savedWidth = (float)atof(savedSystemWidth.c_str());
 					const float savedHeight = (float)atof(savedSystemHeight.c_str());
+					if (savedSystemX.c_str()[0] && savedSystemY.c_str()[0])
+						SofiWinOS2SystemWindowPos = ImVec2(savedX, savedY);
 					if (savedSystemWidth.c_str()[0] && savedSystemHeight.c_str()[0] &&
 						savedWidth >= 360.0f && savedHeight >= 420.0f)
 						SofiWinOS2SystemWindowSize = ImVec2(savedWidth, savedHeight);
@@ -10443,6 +10449,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const ImVec2 z = ImGui::GetWindowSize();
 					if (!systemMaximized)
 					{
+						const bool systemPositionChanged =
+							fabsf(p.x - SofiWinOS2SystemWindowPos.x) > 0.5f ||
+							fabsf(p.y - SofiWinOS2SystemWindowPos.y) > 0.5f;
 						const bool systemSizeChanged =
 							fabsf(z.x - SofiWinOS2SystemWindowSize.x) > 0.5f ||
 							fabsf(z.y - SofiWinOS2SystemWindowSize.y) > 0.5f;
@@ -10450,10 +10459,18 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						SofiWinOS2SystemWindowSize = z;
 						systemRestoredPos = p;
 						systemRestoredSize = z;
-						if (systemSizeChanged)
+						if (systemPositionChanged || systemSizeChanged)
 						{
-							ZL_Application::SettingsSet("winos2_system_width", std::to_string(z.x).c_str());
-							ZL_Application::SettingsSet("winos2_system_height", std::to_string(z.y).c_str());
+							if (systemPositionChanged)
+							{
+								ZL_Application::SettingsSet("winos2_system_x", std::to_string(p.x).c_str());
+								ZL_Application::SettingsSet("winos2_system_y", std::to_string(p.y).c_str());
+							}
+							if (systemSizeChanged)
+							{
+								ZL_Application::SettingsSet("winos2_system_width", std::to_string(z.x).c_str());
+								ZL_Application::SettingsSet("winos2_system_height", std::to_string(z.y).c_str());
+							}
 							DirtySettings();
 						}
 					}
