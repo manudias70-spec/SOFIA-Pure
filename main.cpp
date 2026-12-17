@@ -7761,7 +7761,7 @@ static struct sDOSBoxPure : public ZL_Application
 									if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										SofiPlaySystemSound("enter");
-										SofiWin3xMarkMainIconLaunch(ImVec2(iconPos.x + 16.0f, iconPos.y + 8.0f));
+										
 										switch (icon)
 										{
 											case 0: SofiToggleCorePanel(); break;
