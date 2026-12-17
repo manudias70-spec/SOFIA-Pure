@@ -4157,7 +4157,7 @@ static void SofiCoreOptionCombo(const char* label, const char* key)
 		preview = SofiTranslate(option->values[selected].label ? option->values[selected].label : option->values[selected].value);
 	}
 	mtxCoreOptions.Unlock();
-	if (SofiIsWin3xSkin(SofiSkinSelection))
+	if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 	{
 		ImGui::PushID(key);
 		if (ImGui::BeginTable("##Win3xControlPanelOption", 2, ImGuiTableFlags_SizingStretchProp | ImGuiTableFlags_NoSavedSettings))
