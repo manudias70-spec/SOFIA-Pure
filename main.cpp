@@ -7707,7 +7707,6 @@ static struct sDOSBoxPure : public ZL_Application
 					float os2MainIconDisplaySize=36.0f;
 					bool minimizeOnUse=false, minimized=false;
 
-							if (group == 0)
 							{
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
