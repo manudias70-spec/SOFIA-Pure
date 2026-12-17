@@ -2413,7 +2413,7 @@ static bool SofiAssignWin3xSound(int index, bool& cancelled)
 		return false;
 	}
 	SofiWin3xSoundPaths[index] = destination;
-	const std::string settingKey = std::string(skin == 5 ? "winos2_system_sound_" : "win3x_system_sound_") + id;
+	const std::string settingKey = std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_" + id;
 	ZL_Application::SettingsSet(settingKey.c_str(), fileName.c_str());
 	DirtySettings();
 	SofiSystemSoundLog(std::string("SELECT FILE loaded id=") + id + " path=" + destination);
