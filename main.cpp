@@ -1150,73 +1150,6 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 	SofiSaveBackgroundForSkin(skin);
 }
 
-
-static const char* SofiWinOS2MenuText(const char* text)
-{
-	return text ? text : "";
-}
-
-static void SofiWinOS2DrawSystemChrome(const char* title, const char* id, bool maximized,
-	bool& minimizeRequested, bool& maximizeRequested, bool& closeRequested)
-{
-	const ImVec2 p = ImGui::GetWindowPos();
-	const ImVec2 z = ImGui::GetWindowSize();
-	const ImVec2 end(p.x+z.x,p.y+z.y);
-	ImDrawList* d = ImGui::GetWindowDrawList();
-	const ImU32 gray=IM_COL32(192,192,192,255), dark=IM_COL32(64,64,64,255);
-	const ImU32 white=IM_COL32(255,255,255,255), blue=IM_COL32(0,0,128,255);
-	d->AddRectFilled(p,end,gray);
-	d->AddRect(p,end,dark,0.0f,0,1.0f);
-	d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(end.x-1,p.y+2.2f),white);
-	d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(p.x+2.2f,end.y-1),white);
-	d->AddRectFilled(ImVec2(p.x+1,end.y-2.2f),ImVec2(end.x-1,end.y-1),dark);
-	d->AddRectFilled(ImVec2(end.x-2.2f,p.y+1),ImVec2(end.x-1,end.y-1),dark);
-	d->AddRectFilled(ImVec2(p.x+2.4f,p.y+2.4f),ImVec2(end.x-2.4f,p.y+3.0f),IM_COL32(128,128,128,255));
-	d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f),ImVec2(end.x-2.4f,end.y-2.4f),IM_COL32(128,128,128,255));
-	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f),ImVec2(end.x-7.2f,end.y-7.2f),white);
-	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f),ImVec2(end.x-7.2f,p.y+31.2f),blue);
-	const ImVec2 ts=ImGui::CalcTextSize(title ? title : "");
-	d->AddText(ImVec2(p.x+(z.x-ts.x)*0.5f,p.y+9.2f),white,title ? title : "");
-	ImGui::PushID(id);
-	const ImVec2 sysMin(p.x+8.0f,p.y+7.2f),sysMax(p.x+28.0f,p.y+27.2f);
-	ImGui::SetCursorScreenPos(sysMin);
-	ImGui::InvisibleButton("##OS2SystemMenuButton",ImVec2(20.0f,20.0f));
-	const bool sysClicked=ImGui::IsItemClicked(ImGuiMouseButton_Left);
-	d->AddRectFilled(sysMin,sysMax,gray);
-	d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),white); d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),white);
-	d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dark); d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dark);
-	d->AddRectFilled(ImVec2(p.x+13,p.y+14.25f),ImVec2(p.x+23,p.y+18.75f),blue);
-	if(sysClicked) ImGui::OpenPopup("##OS2SystemWindowMenu");
-	ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(8.0f,4.0f));
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
-	ImGui::PushStyleColor(ImGuiCol_PopupBg,gray);
-	ImGui::PushStyleColor(ImGuiCol_Border,dark);
-	ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
-	ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(224,224,224,255));
-	ImGui::PushStyleColor(ImGuiCol_HeaderHovered,gray);
-	ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(160,160,160,255));
-	ImGui::PushStyleColor(ImGuiCol_Separator,IM_COL32(128,128,128,255));
-	if(ImGui::BeginPopup("##OS2SystemWindowMenu"))
-	{
-		if(ImGui::MenuItem("Minimizar")) minimizeRequested=true;
-		if(ImGui::MenuItem(maximized ? "Restaurar" : "Maximizar")) maximizeRequested=true;
-		ImGui::Separator();
-		if(ImGui::MenuItem("Cerrar")) closeRequested=true;
-		ImGui::EndPopup();
-	}
-	ImGui::PopStyleColor(7); ImGui::PopStyleVar(3);
-	const ImVec2 dragMin(p.x+32.0f,p.y+6.0f),dragMax(end.x-7.2f,p.y+29.0f);
-	ImGui::SetCursorScreenPos(dragMin);
-	ImGui::InvisibleButton("##OS2SystemTitleDrag",ImVec2(dragMax.x-dragMin.x,dragMax.y-dragMin.y));
-	if(!maximized && ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-	{
-		const ImVec2 delta=ImGui::GetIO().MouseDelta;
-		ImGui::SetWindowPos(ImVec2(p.x+delta.x,p.y+delta.y));
-	}
-	ImGui::PopID();
-}
-
 // Shared classic Windows 3.1 chrome for every SOFI Win3x window.
 // The caller owns each window's geometry and state; this helper only draws chrome and reports actions.
 static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool maximized,
@@ -9330,7 +9263,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 						const float menuRoleSize=SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_MENU].size;
 						const float menuBaseSize=menuRoleFont ? menuRoleFont->FontSize : ImGui::GetFontSize();
 						if(menuRoleFont) ImGui::PushFont(menuRoleFont);
-						ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(192,192,192,255));
+						ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(255,255,255,255));
 						ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
 						ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
 						ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));
@@ -10397,7 +10330,73 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						SofiWin3xProgramInfoVideoActive = false;
 					}
 
-						// OS/2 System window: independent OS/2 chrome, menu rendering and session state.
+					// README is embedded as a Windows RCDATA resource; About never depends on a sidecar file.
+					if (win3xAboutReadmeOpen)
+					{
+						ImGui::SetNextWindowSize(ImVec2(760.0f, 560.0f), ImGuiCond_FirstUseEver);
+						ImGui::SetNextWindowPos(ImVec2(display.x*0.5f-380.0f, display.y*0.5f-280.0f), ImGuiCond_FirstUseEver);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+						ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+						if (ImGui::Begin("##Win3xAboutReadmeWindow",&win3xAboutReadmeOpen,
+							ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
+						{
+							bool minimizeRequested=false, maximizeRequested=false, closeRequested=false;
+							SofiWin3xDrawWindowChrome(SofiIsEnglish() ? "ABOUT SOFIA SPACE" : "ACERCA DE SOFIA SPACE",
+								"Win3xAboutReadme",false,minimizeRequested,maximizeRequested,closeRequested);
+							if (closeRequested) win3xAboutReadmeOpen=false;
+							const ImVec2 p=ImGui::GetWindowPos(), z=ImGui::GetWindowSize();
+							ImGui::SetCursorScreenPos(ImVec2(p.x+16.0f,p.y+40.0f));
+							ImGui::BeginChild("##Win3xAboutReadmeScroll",ImVec2(z.x-32.0f,z.y-88.0f),true);
+							static std::string embeddedReadme;
+							static bool embeddedReadmeLoaded=false;
+							if (!embeddedReadmeLoaded)
+							{
+								embeddedReadmeLoaded=true;
+								HMODULE appModule=GetModuleHandleA(NULL);
+								HRSRC readmeResource=FindResourceA(appModule,MAKEINTRESOURCEA(201),RT_RCDATA);
+								if (readmeResource)
+								{
+									HGLOBAL readmeHandle=LoadResource(appModule,readmeResource);
+									const DWORD readmeSize=SizeofResource(appModule,readmeResource);
+									const char* readmeData=readmeHandle ? (const char*)LockResource(readmeHandle) : NULL;
+									if (readmeData && readmeSize) embeddedReadme.assign(readmeData,readmeSize);
+								}
+							}
+							if (!embeddedReadme.empty())
+							{
+								ImGui::PushTextWrapPos(0.0f);
+								ImGui::TextUnformatted(embeddedReadme.c_str(),embeddedReadme.c_str()+embeddedReadme.size());
+								ImGui::PopTextWrapPos();
+							}
+							else ImGui::TextUnformatted(SofiIsEnglish() ? "The embedded README resource could not be loaded." : "No se pudo cargar el README integrado.");
+							ImGui::EndChild();
+							ImGui::SetCursorScreenPos(ImVec2(p.x+z.x-132.0f,p.y+z.y-39.0f));
+							if (SofiWin3xDrawBeveledButton("##Win3xAboutReadmeClose",SofiIsEnglish() ? "Close" : "Cerrar",ImVec2(108.0f,26.0f)))
+							{
+								SofiPlaySystemSound("ENTER");
+								win3xAboutReadmeOpen=false;
+							}
+						}
+						ImGui::End();
+						ImGui::PopStyleColor(2);
+						ImGui::PopStyleVar(3);
+					}
+					if (win3xSolitaireOpen)
+					{
+						SofiSolitaire::Render(&win3xSolitaireOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiLoadSolitaireCardTexture, SofiPlaySystemSound);
+					}
+					if (win3xMinesweeperOpen)
+					{
+						SofiMinesweeperUI::Render(&win3xMinesweeperOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiWin3xDrawRoleText, SofiWin3xGetRoleFont, SOFI_WIN3X_FONT_MENU, SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_MENU].size, SofiLoadMinesweeperChibiTvTexture(), SofiGetMinesweeperChibiAnimationTexture, SofiPlaySystemSound);
+					}
+				}
+			}
+
+			// OS/2 System window: use the shared Win3x chrome helper so its frame,
+			// title bar, system menu and title dragging match Program Manager exactly.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SystemOpen && SofiUIVisible)
 			{
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
@@ -10455,8 +10454,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							DirtySettings();
 						}
 					}
-					SofiWinOS2DrawSystemChrome("systemos2", "WinOS2System", systemMaximized,
-						minimizeRequested, maximizeRequested, closeRequested);
+					SofiWin3xDrawWindowChrome("systemos2", "WinOS2System", systemMaximized,
+						minimizeRequested, maximizeRequested, closeRequested, true, false);
 
 					// Persist the position after title-bar dragging; otherwise SetNextWindowPos
 					// would restore the previous coordinates on the following frame.
@@ -10480,7 +10479,6 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const ImU32 menuSelectedBg = IM_COL32(0,0,128,255);
 					const ImU32 menuSelectedText = IM_COL32(255,255,255,255);
 					ImDrawList* systemDraw = ImGui::GetWindowDrawList();
-					systemDraw->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f),ImVec2(p.x+z.x-7.2f,p.y+55.0f),IM_COL32(192,192,192,255));
 
 					ImGui::SetCursorScreenPos(ImVec2(p.x+9.0f,p.y+32.0f));
 					const bool fileMenuClicked = ImGui::InvisibleButton("##WinOS2SystemFileMenu",ImVec2(58.0f,23.0f));
@@ -10508,17 +10506,17 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					if (optionsActive) systemDraw->AddRectFilled(ImVec2(p.x+70,p.y+32),ImVec2(p.x+145,p.y+55),menuSelectedBg);
 					if (windowActive) systemDraw->AddRectFilled(ImVec2(p.x+148,p.y+32),ImVec2(p.x+218,p.y+55),menuSelectedBg);
 					if (helpActive) systemDraw->AddRectFilled(ImVec2(p.x+221,p.y+32),ImVec2(p.x+275,p.y+55),menuSelectedBg);
-					systemDraw->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(p.x+15,p.y+36),fileActive ? menuSelectedText : menuText,SofiIsEnglish() ? "File" : "Archivo");
-					systemDraw->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(p.x+76,p.y+36),optionsActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Options" : "Opciones");
-					systemDraw->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(p.x+154,p.y+36),windowActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Window" : "Ventana");
-					systemDraw->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(p.x+227,p.y+36),helpActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Help" : "Ayuda");
+					SofiWin3xDrawRoleText(systemDraw,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+15,p.y+36),fileActive ? menuSelectedText : menuText,SofiIsEnglish() ? "File" : "Archivo");
+					SofiWin3xDrawRoleText(systemDraw,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+76,p.y+36),optionsActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Options" : "Opciones");
+					SofiWin3xDrawRoleText(systemDraw,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+154,p.y+36),windowActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Window" : "Ventana");
+					SofiWin3xDrawRoleText(systemDraw,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+227,p.y+36),helpActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Help" : "Ayuda");
 
 					ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5.0f,4.0f));
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
-					ImFont* menuRoleFont = NULL;
-					const float menuRoleSize = ImGui::GetFontSize();
+					ImFont* menuRoleFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_MENU);
+					const float menuRoleSize = SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_MENU].size;
 					const float menuBaseSize = menuRoleFont ? menuRoleFont->FontSize : ImGui::GetFontSize();
 					if (menuRoleFont) ImGui::PushFont(menuRoleFont);
 					ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(255,255,255,255));
@@ -10528,20 +10526,20 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));
 					ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
 
-					ImGui::SetNextWindowPos(ImVec2(fileMenuMin.x,fileMenuMax.y-0.0f),ImGuiCond_Always);
+					ImGui::SetNextWindowPos(ImVec2(fileMenuMin.x,fileMenuMax.y-SofiWin3xPopupSlideOffset("os2-pm-file",fileActive)),ImGuiCond_Always);
 					if (ImGui::BeginPopup("##WinOS2SystemFilePopup"))
 					{
 						ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
-						if (ImGui::MenuItem(SofiWinOS2MenuText(SofiIsEnglish() ? "Open" : "Abrir")))
+						if (ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Open" : "Abrir")))
 						{
 							SofiPlaySystemSound("ENTER");
-							SofiWinOS2Session.groupApplyGeometry[os2SelectedProgramGroup] = true;
-							SofiWinOS2Session.groupApplyGeometry[os2SelectedProgramGroup] = false;
-							SofiWinOS2Session.groupApplyGeometry[os2SelectedProgramGroup] = true;
+							SofiWin3xGroupOpen[os2SelectedProgramGroup] = true;
+							SofiWin3xGroupMinimized[os2SelectedProgramGroup] = false;
+							SofiWin3xGroupApplyPosition[os2SelectedProgramGroup] = true;
 							if (os2MinimizeOnUse) SofiWinOS2SystemOpen = false;
 						}
 						ImGui::Separator();
-						if (ImGui::MenuItem(SofiWinOS2MenuText(SofiIsEnglish() ? "Quit OS/2" : "Salir de OS/2")))
+						if (ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Quit OS/2" : "Salir de OS/2")))
 						{
 							SofiPlaySystemSound("ENTER");
 							ZL_Application::Quit();
@@ -10549,11 +10547,11 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::EndPopup();
 					}
 
-					ImGui::SetNextWindowPos(ImVec2(optionsMenuMin.x,optionsMenuMax.y-0.0f),ImGuiCond_Always);
+					ImGui::SetNextWindowPos(ImVec2(optionsMenuMin.x,optionsMenuMax.y-SofiWin3xPopupSlideOffset("os2-pm-options",optionsActive)),ImGuiCond_Always);
 					if (ImGui::BeginPopup("##WinOS2SystemOptionsPopup"))
 					{
 						ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
-						if (ImGui::MenuItem(SofiWinOS2MenuText(SofiIsEnglish() ? "Minimize on Use" : "Minimizar al usar"),nullptr,&os2MinimizeOnUse))
+						if (ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Minimize on Use" : "Minimizar al usar"),nullptr,&os2MinimizeOnUse))
 						{
 							SofiPlaySystemSound("ENTER");
 							ZL_Application::SettingsSet("winos2_pm_minimize_on_use",os2MinimizeOnUse ? "1" : "0");
@@ -10562,109 +10560,23 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::EndPopup();
 					}
 
-					ImGui::SetNextWindowPos(ImVec2(windowMenuMin.x,windowMenuMax.y-0.0f),ImGuiCond_Always);
+					ImGui::SetNextWindowPos(ImVec2(windowMenuMin.x,windowMenuMax.y-SofiWin3xPopupSlideOffset("os2-pm-window",windowActive)),ImGuiCond_Always);
 					if (ImGui::BeginPopup("##WinOS2SystemWindowPopup"))
 					{
 						ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
-						if (ImGui::MenuItem(SofiWinOS2MenuText(SofiIsEnglish() ? "Cascade" : "Cascada")))
+						if (ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Cascade" : "Cascada")))
 						{
 							SofiPlaySystemSound("ENTER");
 							for (int group=0; group<3; ++group)
-								if (SofiWinOS2Session.groupApplyGeometry[group])
+								if (SofiWin3xGroupOpen[group])
 								{
-									SofiWinOS2Session.groupApplyGeometry[group] = false;
-									SofiWinOS2Session.groupApplyGeometry[group] = ImVec2(36.0f+group*36.0f,52.0f+group*36.0f);
-									SofiWinOS2Session.groupApplyGeometry[group] = true;
+									SofiWin3xGroupMinimized[group] = false;
+									SofiWin3xGroupRestoredPos[group] = ImVec2(36.0f+group*36.0f,52.0f+group*36.0f);
+									SofiWin3xGroupApplyGeometry[group] = true;
 								}
 						}
 						int openGroupCount = 0;
-						for (int group=0; group<3; ++group) if (SofiWinOS2Session.groupApplyGeometry[group]) ++openGroupCount;
-						const bool canTile = openGroupCount>0 && display.y>=openGroupCount*244.0f+42.0f;
-						if (canTile && ImGui::MenuItem(SofiWinOS2MenuText(SofiIsEnglish() ? "Tile" : "Mosaico")))
-						{
-							SofiPlaySystemSound("ENTER");
-							int visibleGroups = 0;
-							for (int group=0; group<3; ++group) if (SofiWinOS2Session.groupApplyGeometry[group]) ++visibleGroups;
-							if (visibleGroups>0)
-							{
-								const float tileHeight = (display.y-42.0f)/visibleGroups;
-								int slot = 0;
-								for (int group=0; group<3; ++group) if (SofiWinOS2Session.groupApplyGeometry[group])
-								{
-									SofiWinOS2Session.groupApplyGeometry[group] = false;
-									SofiWinOS2Session.groupApplyGeometry[group] = false;
-									SofiWinOS2Session.groupApplyGeometry[group] = ImVec2(4.0f,4.0f+slot*tileHeight);
-									SofiWinOS2Session.groupApplyGeometry[group] = ImVec2(display.x-8.0f,tileHeight-4.0f);
-									SofiWinOS2Session.groupApplyGeometry[group] = true;
-									++slot;
-								}
-							}
-						}
-						ImGui::Separator();
-						const char* os2GroupNames[3] = {SofiIsEnglish() ? "Main" : "Principal",SofiIsEnglish() ? "GAMES" : "JUEGOS",SofiIsEnglish() ? "HELP" : "AYUDA"};
-						for (int group=0; group<3; ++group)
-							if (ImGui::MenuItem(os2GroupNames[group],nullptr,os2SelectedProgramGroup==group))
-							{
-								SofiPlaySystemSound("ENTER");
-								os2SelectedProgramGroup = group;
-								SofiWinOS2Session.groupApplyGeometry[group] = true;
-								SofiWinOS2Session.groupApplyGeometry[group] = false;
-								SofiWinOS2Session.groupApplyGeometry[group] = true;
-								if (os2MinimizeOnUse) SofiWinOS2SystemOpen = false;
-							}
-						ImGui::EndPopup();
-					}
-
-					ImGui::SetNextWindowPos(ImVec2(helpMenuMin.x,helpMenuMax.y-0.0f),ImGuiCond_Always);
-					if (ImGui::BeginPopup("##WinOS2SystemHelpPopup"))
-					{
-						ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
-						if (ImGui::MenuItem(SofiWinOS2MenuText(SofiIsEnglish() ? "About" : "Acerca de")))
-						{
-							SofiPlaySystemSound("ENTER");
-							os2AboutRequested = true;
-						}
-						ImGui::EndPopup();
-					}
-					if (os2AboutRequested) ImGui::OpenPopup("##WinOS2SystemAboutPopup");
-					if (ImGui::BeginPopupModal("##WinOS2SystemAboutPopup",NULL,ImGuiWindowFlags_AlwaysAutoResize))
-					{
-						ImGui::TextUnformatted(SofiWinOS2MenuText(SofiIsEnglish() ? "ABOUT OS/2 SYSTEM" : "ACERCA DE SISTEMA OS/2"));
-						ImGui::Separator();
-						ImGui::TextUnformatted(SofiIsEnglish() ? "OS/2 System window." : "Ventana Sistema OS/2.");
-						ImGui::Spacing();
-						if (ImGui::Button(SofiIsEnglish() ? "CLOSE" : "CERRAR",ImVec2(120.0f,30.0f)))
-						{
-							SofiPlaySystemSound("ENTER");
-							ImGui::CloseCurrentPopup();
-						}
-						ImGui::EndPopup();
-					}
-					ImGui::SetWindowFontScale(1.0f);
-					if (menuRoleFont) ImGui::PopFont();
-					ImGui::PopStyleColor(6);
-					ImGui::PopStyleVar(4);
-
-					if (maximizeRequested)
-					{
-						if (!systemMaximized)
-						{
-							systemRestoredPos = ImGui::GetWindowPos();
-							systemRestoredSize = z;
-							systemMaximized = true;
-						}
-						else
-						{
-							systemMaximized = false;
-							SofiWinOS2SystemWindowPos = systemRestoredPos;
-							SofiWinOS2SystemWindowSize = systemRestoredSize;
-						}
-					}
-					if (minimizeRequested) SofiWinOS2SystemOpen = false;
-					if (closeRequested) { SofiWinOS2SystemOpen = false; systemMaximized = false; }
-				}
-				ImGui::End();
-			}pOpen[group]) ++openGroupCount;
+						for (int group=0; group<3; ++group) if (SofiWin3xGroupOpen[group]) ++openGroupCount;
 						const bool canTile = openGroupCount>0 && display.y>=openGroupCount*244.0f+42.0f;
 						if (canTile && ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Tile" : "Mosaico")))
 						{
