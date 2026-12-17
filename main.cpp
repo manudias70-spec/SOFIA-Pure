@@ -114,6 +114,8 @@ static bool ImGuiReady = false;
 static ImGuiContext* SofiLegacyImGuiContext = NULL;
 static ImGuiContext* SofiWin3xImGuiContext = NULL;
 static ImGuiContext* SofiOS2ImGuiContext = NULL;
+static bool SofiOS2MainOpen = false;
+static int SofiOS2MainIconSelected = -1;
 static bool SofiImGuiKeyboardCaptured = false;
 static int SofiPendingSkinSelection = -1;
 static std::string SofiWin3xIniPath;
@@ -7656,11 +7658,72 @@ static struct sDOSBoxPure : public ZL_Application
 					os2->AddText(os2Font,16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
 				desktopObject(0,"Sistema OS/2",136,148);
+				// The OS/2 System desktop object launches a private copy of Main.
+				ImGui::SetCursorScreenPos(ImVec2(132.0f*s,146.0f*s));
+				if(ImGui::InvisibleButton("##OS2SystemDesktopOpen",ImVec2(72.0f*s,92.0f*s)))
+				{
+					SofiOS2MainOpen=true;
+					SofiOS2MainIconSelected=-1;
+				}
 				desktopObject(1,"Centro de asistencia",136,398);
 				desktopObject(2,"Conexiones",136,602,true);
 				desktopObject(3,"Programas",136,830);
 				desktopObject(4,"WebExplorer",136,1050);
 				desktopObject(8,"Troc(e)adora",1610,1210);
+
+				// Independent OS/2 copy of the SOFI Main window. This is a window only:
+				// it has its own visibility, selection, geometry and OS/2 context state.
+				if(SofiOS2MainOpen)
+				{
+					ImGui::SetNextWindowSize(ImVec2(720.0f,455.0f),ImGuiCond_FirstUseEver);
+					ImGui::SetNextWindowPos(ImVec2(430.0f,250.0f),ImGuiCond_FirstUseEver);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,2.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(12.0f,12.0f));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(190,192,194,255));
+					ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(32,32,32,255));
+					ImGui::PushStyleColor(ImGuiCol_TitleBg,IM_COL32(0,0,128,255));
+					ImGui::PushStyleColor(ImGuiCol_TitleBgActive,IM_COL32(0,0,128,255));
+					ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed,IM_COL32(80,80,80,255));
+					if(ImGui::Begin("Sistema OS/2 - Main",&SofiOS2MainOpen,ImGuiWindowFlags_NoCollapse))
+					{
+						const char* labels[11]={
+							"Panel de control","Audio","Video","Entrada","SOFI OSD",
+							"MS-DOS Commander","Fuentes","Tema","Fondos","Iconos","Sonidos"
+						};
+					const int order[11]={0,2,1,4,3,5,6,7,8,9,10};
+					const float cellW=166.0f,cellH=126.0f,iconSize=42.0f;
+					const ImVec2 origin=ImGui::GetCursorScreenPos();
+					ImDrawList* mainDraw=ImGui::GetWindowDrawList();
+					const float oldIconSize=SofiWin3xIconDisplaySize;
+					SofiWin3xIconDisplaySize=iconSize;
+					for(int slot=0;slot<11;++slot)
+					{
+						const int icon=order[slot];
+						const int col=slot%4,row=slot/4;
+						const ImVec2 cell(origin.x+col*cellW,origin.y+row*cellH);
+						ImGui::SetCursorScreenPos(cell);
+						ImGui::PushID(icon);
+						ImGui::InvisibleButton("##OS2MainIcon",ImVec2(cellW-8.0f,cellH-6.0f));
+						if(ImGui::IsItemClicked(ImGuiMouseButton_Left))
+							SofiOS2MainIconSelected=icon;
+						const ImVec2 iconPos(cell.x+(cellW-iconSize)*0.5f,cell.y+5.0f);
+						SofiWin3xDrawMainProgramIcon(mainDraw,icon,iconPos);
+						const ImVec2 labelSize=ImGui::CalcTextSize(labels[icon]);
+						const ImVec2 labelPos(cell.x+(cellW-labelSize.x)*0.5f,iconPos.y+iconSize+12.0f);
+						if(SofiOS2MainIconSelected==icon)
+							mainDraw->AddRectFilled(ImVec2(labelPos.x-4.0f,labelPos.y-2.0f),
+								ImVec2(labelPos.x+labelSize.x+4.0f,labelPos.y+labelSize.y+2.0f),IM_COL32(0,0,128,255));
+						mainDraw->AddText(labelPos,SofiOS2MainIconSelected==icon?
+							IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),labels[icon]);
+						ImGui::PopID();
+					}
+					SofiWin3xIconDisplaySize=oldIconSize;
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(5);
+				ImGui::PopStyleVar(3);
+				}
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
 				if(os2HoveredTip){
 					const float fs=13.0f*s, padX=5.0f*s, padY=3.0f*s;
