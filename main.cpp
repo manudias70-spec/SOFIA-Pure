@@ -170,10 +170,6 @@ struct SofiWin3xTypographyState
 };
 static SofiWin3xTypographyState SofiWin3xTypography;
 static SofiWin3xTypographyState SofiWinOS2Typography;
-static SofiWin3xTypographyState& SofiCurrentWin3xTypography()
-{
-	return SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Typography : SofiWin3xTypography;
-}
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
@@ -181,6 +177,10 @@ static int SofiWin3xLanguage = 0; // 0 = Spanish, 1 = English. Isolated from the
 static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
 static bool SofiIsWin3xSkin(int skin) { return skin == 3 || skin == 4; }
 static bool SofiIsOS2Skin(int skin) { return skin == 5; }
+static SofiWin3xTypographyState& SofiCurrentWin3xTypography()
+{
+	return SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Typography : SofiWin3xTypography;
+}
 static float SofiWin3xZoom = 1.0f;
 static float SofiWin3xIconDisplaySize = 36.0f;
 static float SofiUIScale = 1.0f;
