@@ -2065,6 +2065,9 @@ static std::string SofiCommanderIniPath, SofiCommanderGeometryPath;
 #define SofiActiveCommanderRestorePos (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.commanderRestorePos : (SofiIsWin3xSkin(SofiSkinSelection) ? SofiWin3xSession.commanderRestorePos : SofiCommanderRestorePos))
 
 static void SofiWin3xSaveSession();
+static void SofiCommanderSetGeometryPathForSkin();
+static void SofiCommanderLoadGeometry();
+static void SofiCommanderSaveGeometry();
 
 static void SofiCloseSkinWindows()
 {
