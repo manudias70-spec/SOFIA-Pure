@@ -116,6 +116,12 @@ static ImGuiContext* SofiWin3xImGuiContext = NULL;
 static ImGuiContext* SofiOS2ImGuiContext = NULL;
 static bool SofiOS2MainOpen = false;
 static int SofiOS2MainIconSelected = -1;
+static bool SofiOS2MainMaximized = false;
+static bool SofiOS2MainMinimized = false;
+static ImVec2 SofiOS2MainPos(0.0f, 0.0f);
+static ImVec2 SofiOS2MainSize(620.0f, 430.0f);
+static ImVec2 SofiOS2MainRestorePos(0.0f, 0.0f);
+static ImVec2 SofiOS2MainRestoreSize(620.0f, 430.0f);
 static bool SofiImGuiKeyboardCaptured = false;
 static int SofiPendingSkinSelection = -1;
 static std::string SofiWin3xIniPath;
@@ -7671,59 +7677,159 @@ static struct sDOSBoxPure : public ZL_Application
 				desktopObject(4,"WebExplorer",136,1050);
 				desktopObject(8,"Troc(e)adora",1610,1210);
 
-				// Independent OS/2 copy of the SOFI Main window. This is a window only:
-				// it has its own visibility, selection, geometry and OS/2 context state.
-				if(SofiOS2MainOpen)
+				// OS/2 Main is a separate instance of the real SOFI Main window.
+				// It keeps its own visibility, selection and window geometry.
+				if(SofiOS2MainOpen && !SofiOS2MainMinimized)
 				{
-					ImGui::SetNextWindowSize(ImVec2(720.0f,455.0f),ImGuiCond_FirstUseEver);
-					ImGui::SetNextWindowPos(ImVec2(430.0f,250.0f),ImGuiCond_FirstUseEver);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,2.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(12.0f,12.0f));
-					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(190,192,194,255));
-					ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(32,32,32,255));
-					ImGui::PushStyleColor(ImGuiCol_TitleBg,IM_COL32(0,0,128,255));
-					ImGui::PushStyleColor(ImGuiCol_TitleBgActive,IM_COL32(0,0,128,255));
-					ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed,IM_COL32(80,80,80,255));
-					if(ImGui::Begin("Sistema OS/2 - Main",&SofiOS2MainOpen,ImGuiWindowFlags_NoCollapse))
+					if(SofiOS2MainPos.x == 0.0f && SofiOS2MainPos.y == 0.0f)
+						SofiOS2MainPos = ImVec2(io.DisplaySize.x * 0.5f - 310.0f, io.DisplaySize.y * 0.5f - 215.0f);
+					if(SofiOS2MainMaximized)
 					{
-						const char* labels[11]={
-							"Panel de control","Audio","Video","Entrada","SOFI OSD",
-							"MS-DOS Commander","Fuentes","Tema","Fondos","Iconos","Sonidos"
-						};
-					const int order[11]={0,2,1,4,3,5,6,7,8,9,10};
-					const float cellW=166.0f,cellH=126.0f,iconSize=42.0f;
-					const ImVec2 origin=ImGui::GetCursorScreenPos();
-					ImDrawList* mainDraw=ImGui::GetWindowDrawList();
-					const float oldIconSize=SofiWin3xIconDisplaySize;
-					SofiWin3xIconDisplaySize=iconSize;
-					for(int slot=0;slot<11;++slot)
-					{
-						const int icon=order[slot];
-						const int col=slot%4,row=slot/4;
-						const ImVec2 cell(origin.x+col*cellW,origin.y+row*cellH);
-						ImGui::SetCursorScreenPos(cell);
-						ImGui::PushID(icon);
-						ImGui::InvisibleButton("##OS2MainIcon",ImVec2(cellW-8.0f,cellH-6.0f));
-						if(ImGui::IsItemClicked(ImGuiMouseButton_Left))
-							SofiOS2MainIconSelected=icon;
-						const ImVec2 iconPos(cell.x+(cellW-iconSize)*0.5f,cell.y+5.0f);
-						SofiWin3xDrawMainProgramIcon(mainDraw,icon,iconPos);
-						const ImVec2 labelSize=ImGui::CalcTextSize(labels[icon]);
-						const ImVec2 labelPos(cell.x+(cellW-labelSize.x)*0.5f,iconPos.y+iconSize+12.0f);
-						if(SofiOS2MainIconSelected==icon)
-							mainDraw->AddRectFilled(ImVec2(labelPos.x-4.0f,labelPos.y-2.0f),
-								ImVec2(labelPos.x+labelSize.x+4.0f,labelPos.y+labelSize.y+2.0f),IM_COL32(0,0,128,255));
-						mainDraw->AddText(labelPos,SofiOS2MainIconSelected==icon?
-							IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),labels[icon]);
-						ImGui::PopID();
+						ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x - 8.0f, io.DisplaySize.y - 8.0f), ImGuiCond_Always);
 					}
-					SofiWin3xIconDisplaySize=oldIconSize;
+					else
+					{
+						ImGui::SetNextWindowPos(SofiOS2MainPos, ImGuiCond_Always);
+						ImGui::SetNextWindowSize(SofiOS2MainSize, ImGuiCond_Always);
+					}
+					ImGui::SetNextWindowSizeConstraints(ImVec2(420.0f, 300.0f), ImVec2(io.DisplaySize.x - 8.0f, io.DisplaySize.y - 8.0f));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+					if(ImGui::Begin("##OS2MainProgramWindow", NULL, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings))
+					{
+						const ImVec2 p = ImGui::GetWindowPos();
+						const ImVec2 z = ImGui::GetWindowSize();
+						const ImVec2 e(p.x + z.x, p.y + z.y);
+						if(!SofiOS2MainMaximized) { SofiOS2MainPos = p; SofiOS2MainSize = z; }
+						ImDrawList* d = ImGui::GetWindowDrawList();
+						const ImU32 face = IM_COL32(192,192,192,255), dark = IM_COL32(64,64,64,255);
+						const ImU32 white = IM_COL32(255,255,255,255), blue = IM_COL32(0,0,128,255), black = IM_COL32(0,0,0,255);
+						// Same Main window frame, title bar and menu-strip proportions as Win3x.
+						d->AddRectFilled(p, e, face);
+						d->AddRect(p, e, dark);
+						d->AddRectFilled(ImVec2(p.x+1,p.y+1), ImVec2(e.x-1,p.y+2), white);
+						d->AddRectFilled(ImVec2(p.x+1,p.y+1), ImVec2(p.x+2,e.y-1), white);
+						d->AddRectFilled(ImVec2(p.x+1,e.y-2), ImVec2(e.x-1,e.y-1), dark);
+						d->AddRectFilled(ImVec2(e.x-2,p.y+1), ImVec2(e.x-1,e.y-1), dark);
+						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f), ImVec2(e.x-7.2f,e.y-7.2f), white);
+						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f), ImVec2(e.x-7.2f,p.y+31.2f), blue);
+						const char* title = "Main";
+						ImFont* font = SofiOS2DesktopFont ? SofiOS2DesktopFont : ImGui::GetFont();
+						const float titleFontSize = ImGui::GetFontSize();
+						ImVec2 titleSize = font->CalcTextSizeA(titleFontSize, FLT_MAX, 0.0f, title);
+						d->AddText(font, titleFontSize, ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+9.0f), white, title);
+						// System-menu button and standard window controls.
+						const ImVec2 sysMin(p.x+8,p.y+7), sysMax(p.x+28,p.y+27);
+						ImGui::SetCursorScreenPos(sysMin);
+						const bool sysClick = ImGui::InvisibleButton("##OS2MainSystemMenu", ImVec2(20,20));
+						d->AddRectFilled(sysMin,sysMax,face); d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),white); d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),white);
+						d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dark); d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dark);
+						d->AddRectFilled(ImVec2(p.x+13,p.y+14),ImVec2(p.x+23,p.y+19),blue);
+						if(sysClick) ImGui::OpenPopup("##OS2MainSystemPopup");
+						if(ImGui::BeginPopup("##OS2MainSystemPopup"))
+						{
+							if(ImGui::MenuItem("Minimizar")) SofiOS2MainMinimized = true;
+							if(ImGui::MenuItem(SofiOS2MainMaximized ? "Restaurar" : "Maximizar"))
+							{
+								if(!SofiOS2MainMaximized) { SofiOS2MainRestorePos = SofiOS2MainPos; SofiOS2MainRestoreSize = SofiOS2MainSize; }
+								SofiOS2MainMaximized = !SofiOS2MainMaximized;
+								if(!SofiOS2MainMaximized) { SofiOS2MainPos = SofiOS2MainRestorePos; SofiOS2MainSize = SofiOS2MainRestoreSize; }
+							}
+							ImGui::Separator();
+							if(ImGui::MenuItem("Cerrar")) SofiOS2MainOpen = false;
+							ImGui::EndPopup();
+						}
+						const ImVec2 minPos(e.x-58,p.y+7), maxPos(e.x-31,p.y+7);
+						ImGui::SetCursorScreenPos(minPos); const bool minClick = ImGui::InvisibleButton("##OS2MainMin",ImVec2(24,20));
+						ImGui::SetCursorScreenPos(maxPos); const bool maxClick = ImGui::InvisibleButton("##OS2MainMax",ImVec2(24,20));
+						auto drawControl = [&](ImVec2 a, bool restore, bool minimize)
+						{
+							ImVec2 b(a.x+24,a.y+20); d->AddRectFilled(a,b,face);
+							d->AddLine(a,ImVec2(b.x,a.y),white); d->AddLine(a,ImVec2(a.x,b.y),white);
+							d->AddLine(ImVec2(a.x,b.y),b,dark); d->AddLine(ImVec2(b.x,a.y),b,dark);
+							if(restore) { d->AddRect(ImVec2(a.x+6,a.y+5),ImVec2(a.x+18,a.y+15),dark); d->AddLine(ImVec2(a.x+8,a.y+7),ImVec2(a.x+16,a.y+7),dark); }
+							else if(minimize) d->AddLine(ImVec2(a.x+6,a.y+14),ImVec2(a.x+18,a.y+14),dark,2.0f);
+							else d->AddRect(ImVec2(a.x+6,a.y+5),ImVec2(a.x+18,a.y+15),dark);
+						};
+						drawControl(minPos,false,true); drawControl(maxPos,SofiOS2MainMaximized,false);
+						if(minClick) SofiOS2MainMinimized = true;
+						if(maxClick)
+						{
+							if(!SofiOS2MainMaximized) { SofiOS2MainRestorePos = SofiOS2MainPos; SofiOS2MainRestoreSize = SofiOS2MainSize; }
+							SofiOS2MainMaximized = !SofiOS2MainMaximized;
+							if(!SofiOS2MainMaximized) { SofiOS2MainPos = SofiOS2MainRestorePos; SofiOS2MainSize = SofiOS2MainRestoreSize; }
+						}
+						// Title-bar drag zone.
+						ImGui::SetCursorScreenPos(ImVec2(p.x+32,p.y+6));
+						ImGui::InvisibleButton("##OS2MainTitleDrag",ImVec2(z.x-94,23));
+						if(!SofiOS2MainMaximized && ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+						{
+							const ImVec2 delta = ImGui::GetIO().MouseDelta;
+							SofiOS2MainPos = ImVec2(p.x+delta.x,p.y+delta.y);
+							ImGui::SetWindowPos(SofiOS2MainPos);
+						}
+						// Main menu strip mirrors the real Win3x Main menu placement.
+						const char* menuLabels[4] = {"Archivo","Opciones","Ventana","Ayuda"};
+						const float menuX[4] = {p.x+15,p.x+76,p.x+154,p.x+227};
+						const float menuW[4] = {58,75,70,54};
+						for(int m=0;m<4;++m)
+						{
+							ImGui::SetCursorScreenPos(ImVec2(menuX[m]-6,p.y+32));
+							ImGui::InvisibleButton((std::string("##OS2MainMenu")+std::to_string(m)).c_str(),ImVec2(menuW[m],23));
+							d->AddText(font,titleFontSize,ImVec2(menuX[m],p.y+36),black,menuLabels[m]);
+						}
+						// The same 11 Main shortcuts, order, adaptive columns and selection treatment.
+						const char* labels[11] = {"Panel de\ncontrol","Audio","Video","Entrada","SOFI OSD","MS-DOS\nCommander","Fuentes","Tema","Fondos","Iconos","Sonidos"};
+						const int order[11] = {0,2,1,4,3,5,6,7,8,9,10};
+						const float iconSize = SofiWin3xIconDisplaySize >= 36.0f ? SofiWin3xIconDisplaySize : 36.0f;
+						const float cellWidth = ImMax(76.0f,iconSize+40.0f), cellHeight = iconSize+52.0f, gapX=12.0f, gapY=12.0f;
+						const float startX=p.x+22.0f, startY=p.y+58.0f, availableWidth=z.x-44.0f;
+						int columns=(int)((availableWidth+gapX)/(cellWidth+gapX)); if(columns<1) columns=1;
+						const float oldIconSize=SofiWin3xIconDisplaySize; SofiWin3xIconDisplaySize=iconSize;
+						for(int slot=0;slot<11;++slot)
+						{
+							const int icon=order[slot], col=slot%columns, row=slot/columns;
+							const ImVec2 iconPos(startX+col*(cellWidth+gapX),startY+row*(cellHeight+gapY));
+							ImGui::SetCursorScreenPos(iconPos); ImGui::PushID(icon);
+							ImGui::InvisibleButton("##OS2MainShortcut",ImVec2(cellWidth,cellHeight));
+							const bool hovered=ImGui::IsItemHovered();
+							if(ImGui::IsItemClicked(ImGuiMouseButton_Left)) SofiOS2MainIconSelected=icon;
+							SofiWin3xDrawMainProgramIcon(d,icon,ImVec2(iconPos.x+(cellWidth-iconSize)*0.5f,iconPos.y+3.0f));
+							ImVec2 labelSize=font->CalcTextSizeA(titleFontSize,FLT_MAX,0.0f,labels[icon]);
+							const ImVec2 labelPos(iconPos.x+(cellWidth-labelSize.x)*0.5f,iconPos.y+iconSize+21.0f);
+							if(SofiOS2MainIconSelected==icon) d->AddRectFilled(ImVec2(labelPos.x-3,labelPos.y-1),ImVec2(labelPos.x+labelSize.x+3,labelPos.y+labelSize.y+1),blue);
+							d->AddText(font,titleFontSize,labelPos,SofiOS2MainIconSelected==icon?white:black,labels[icon]);
+							if(hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+							{
+								SofiOS2MainIconSelected=icon;
+								switch(icon)
+								{
+									case 0: SofiToggleCorePanel(); break;
+									case 1: SofiToggleMainPanel(SofiAudioPanelOpen); break;
+									case 2: SofiWin3xTestPanelVOpen=true; break;
+									case 3: SofiToggleMainPanel(SofiInputPanelOpen); break;
+									case 4: SofiWin3xMaquetaOSDOpen=true; break;
+									case 5: SofiCommanderOpen=true; SofiCommanderMinimized=false; SofiCommanderFocusRequested=true; break;
+									case 6: SofiWin3xFontsPanelOpen=true; break;
+									case 7: SofiWin3xThemePanelOpen=true; break;
+									case 8: SofiWin3xBackgroundsPanelOpen=true; break;
+									case 9: SofiWin3xIconsPanelOpen=true; break;
+									case 10: SofiWin3xSoundSelectorOpen=true; break;
+								}
+							}
+							ImGui::PopID();
+						}
+						SofiWin3xIconDisplaySize=oldIconSize;
+					}
+					ImGui::End();
+					ImGui::PopStyleColor(2);
+					ImGui::PopStyleVar(3);
 				}
-				ImGui::End();
-				ImGui::PopStyleColor(5);
-				ImGui::PopStyleVar(3);
-				}
+	}
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
 				if(os2HoveredTip){
 					const float fs=13.0f*s, padX=5.0f*s, padY=3.0f*s;
