@@ -10623,36 +10623,50 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const ImU32 menuSelectedText = IM_COL32(255,255,255,255);
 					ImDrawList* systemDraw = ImGui::GetWindowDrawList();
 
-					ImGui::SetCursorScreenPos(ImVec2(p.x+9.0f,p.y+32.0f));
-					const bool fileMenuClicked = ImGui::InvisibleButton("##WinOS2SystemFileMenu",ImVec2(58.0f,23.0f));
-					const ImVec2 fileMenuMin = ImGui::GetItemRectMin(), fileMenuMax = ImGui::GetItemRectMax();
-					ImGui::SetCursorScreenPos(ImVec2(p.x+70.0f,p.y+32.0f));
-					const bool optionsMenuClicked = ImGui::InvisibleButton("##WinOS2SystemOptionsMenu",ImVec2(75.0f,23.0f));
-					const ImVec2 optionsMenuMin = ImGui::GetItemRectMin(), optionsMenuMax = ImGui::GetItemRectMax();
-					ImGui::SetCursorScreenPos(ImVec2(p.x+148.0f,p.y+32.0f));
-					const bool windowMenuClicked = ImGui::InvisibleButton("##WinOS2SystemWindowMenu",ImVec2(70.0f,23.0f));
-					const ImVec2 windowMenuMin = ImGui::GetItemRectMin(), windowMenuMax = ImGui::GetItemRectMax();
-					ImGui::SetCursorScreenPos(ImVec2(p.x+221.0f,p.y+32.0f));
-					const bool helpMenuClicked = ImGui::InvisibleButton("##WinOS2SystemHelpMenu",ImVec2(54.0f,23.0f));
-					const ImVec2 helpMenuMin = ImGui::GetItemRectMin(), helpMenuMax = ImGui::GetItemRectMax();
+                    // OS/2 menu bar: localized labels, generous spacing and single-letter mnemonics.
+                    const float menuY=p.y+32.0f, menuH=23.0f;
+                    const float menuXs[4]={p.x+9.0f,p.x+91.0f,p.x+163.0f,p.x+248.0f};
+                    const float menuWs[4]={70.0f,62.0f,74.0f,62.0f};
+                    const char* menuLabels[4]={"Carpeta","Editar","Ventana","Ayuda"};
+                    const char* menuEnglish[4]={"Folder","Edit","Window","Help"};
+                    const int mnemonic[4]={0,0,0,3}; // C, E, V, Y
+                    ImGui::SetCursorScreenPos(ImVec2(menuXs[0],menuY));const bool fileMenuClicked=ImGui::InvisibleButton("##WinOS2SystemFileMenu",ImVec2(menuWs[0],menuH));
+                    const ImVec2 fileMenuMin=ImGui::GetItemRectMin(),fileMenuMax=ImGui::GetItemRectMax();
+                    ImGui::SetCursorScreenPos(ImVec2(menuXs[1],menuY));const bool optionsMenuClicked=ImGui::InvisibleButton("##WinOS2SystemOptionsMenu",ImVec2(menuWs[1],menuH));
+                    const ImVec2 optionsMenuMin=ImGui::GetItemRectMin(),optionsMenuMax=ImGui::GetItemRectMax();
+                    ImGui::SetCursorScreenPos(ImVec2(menuXs[2],menuY));const bool windowMenuClicked=ImGui::InvisibleButton("##WinOS2SystemWindowMenu",ImVec2(menuWs[2],menuH));
+                    const ImVec2 windowMenuMin=ImGui::GetItemRectMin(),windowMenuMax=ImGui::GetItemRectMax();
+                    ImGui::SetCursorScreenPos(ImVec2(menuXs[3],menuY));const bool helpMenuClicked=ImGui::InvisibleButton("##WinOS2SystemHelpMenu",ImVec2(menuWs[3],menuH));
+                    const ImVec2 helpMenuMin=ImGui::GetItemRectMin(),helpMenuMax=ImGui::GetItemRectMax();
 
-					if (fileMenuClicked) { SofiPlaySystemSound("SELECT"); ImGui::OpenPopup("##WinOS2SystemFilePopup"); }
-					if (optionsMenuClicked) { SofiPlaySystemSound("SELECT"); ImGui::OpenPopup("##WinOS2SystemOptionsPopup"); }
-					if (windowMenuClicked) { SofiPlaySystemSound("SELECT"); ImGui::OpenPopup("##WinOS2SystemWindowPopup"); }
-					if (helpMenuClicked) { SofiPlaySystemSound("SELECT"); ImGui::OpenPopup("##WinOS2SystemHelpPopup"); }
+                    if(fileMenuClicked){SofiPlaySystemSound("SELECT");ImGui::OpenPopup("##WinOS2SystemFilePopup");}
+                    if(optionsMenuClicked){SofiPlaySystemSound("SELECT");ImGui::OpenPopup("##WinOS2SystemOptionsPopup");}
+                    if(windowMenuClicked){SofiPlaySystemSound("SELECT");ImGui::OpenPopup("##WinOS2SystemWindowPopup");}
+                    if(helpMenuClicked){SofiPlaySystemSound("SELECT");ImGui::OpenPopup("##WinOS2SystemHelpPopup");}
 
-					const bool fileActive = ImGui::IsPopupOpen("##WinOS2SystemFilePopup");
-					const bool optionsActive = ImGui::IsPopupOpen("##WinOS2SystemOptionsPopup");
-					const bool windowActive = ImGui::IsPopupOpen("##WinOS2SystemWindowPopup");
-					const bool helpActive = ImGui::IsPopupOpen("##WinOS2SystemHelpPopup");
-					if (fileActive) systemDraw->AddRectFilled(ImVec2(p.x+9,p.y+32),ImVec2(p.x+67,p.y+55),menuSelectedBg);
-					if (optionsActive) systemDraw->AddRectFilled(ImVec2(p.x+70,p.y+32),ImVec2(p.x+145,p.y+55),menuSelectedBg);
-					if (windowActive) systemDraw->AddRectFilled(ImVec2(p.x+148,p.y+32),ImVec2(p.x+218,p.y+55),menuSelectedBg);
-					if (helpActive) systemDraw->AddRectFilled(ImVec2(p.x+221,p.y+32),ImVec2(p.x+275,p.y+55),menuSelectedBg);
-					systemDraw->AddText(ImVec2(p.x+15,p.y+36),fileActive ? menuSelectedText : menuText,SofiIsEnglish() ? "File" : "Archivo");
-					systemDraw->AddText(ImVec2(p.x+76,p.y+36),optionsActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Options" : "Opciones");
-					systemDraw->AddText(ImVec2(p.x+154,p.y+36),windowActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Window" : "Ventana");
-					systemDraw->AddText(ImVec2(p.x+227,p.y+36),helpActive ? menuSelectedText : menuText,SofiIsEnglish() ? "Help" : "Ayuda");
+                    const bool fileActive=ImGui::IsPopupOpen("##WinOS2SystemFilePopup");
+                    const bool optionsActive=ImGui::IsPopupOpen("##WinOS2SystemOptionsPopup");
+                    const bool windowActive=ImGui::IsPopupOpen("##WinOS2SystemWindowPopup");
+                    const bool helpActive=ImGui::IsPopupOpen("##WinOS2SystemHelpPopup");
+                    if(fileActive)systemDraw->AddRectFilled(fileMenuMin,fileMenuMax,menuSelectedBg);
+                    if(optionsActive)systemDraw->AddRectFilled(optionsMenuMin,optionsMenuMax,menuSelectedBg);
+                    if(windowActive)systemDraw->AddRectFilled(windowMenuMin,windowMenuMax,menuSelectedBg);
+                    if(helpActive)systemDraw->AddRectFilled(helpMenuMin,helpMenuMax,menuSelectedBg);
+                    auto drawOS2MenuLabel=[&](int i,bool active){
+                        const char* label=SofiIsEnglish()?menuEnglish[i]:menuLabels[i];
+                        const ImVec2 pos(menuXs[i]+6.0f,menuY+4.0f);
+                        const ImU32 color=active?menuSelectedText:menuText;
+                        systemDraw->AddText(pos,color,label);
+                        if(!SofiIsEnglish()){
+                            char prefix[16]={0},letter[2]={menuLabels[i][mnemonic[i]],0};
+                            memcpy(prefix,menuLabels[i],(size_t)mnemonic[i]);
+                            const float left=ImGui::CalcTextSize(prefix).x;
+                            const float width=ImGui::CalcTextSize(letter).x;
+                            systemDraw->AddLine(ImVec2(pos.x+left,pos.y+ImGui::GetFontSize()-1.0f),ImVec2(pos.x+left+width,pos.y+ImGui::GetFontSize()-1.0f),color,1.0f);
+                        }
+                    };
+                    drawOS2MenuLabel(0,fileActive);drawOS2MenuLabel(1,optionsActive);
+                    drawOS2MenuLabel(2,windowActive);drawOS2MenuLabel(3,helpActive);
 
 					ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
