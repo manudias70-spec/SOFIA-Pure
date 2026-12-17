@@ -2098,6 +2098,7 @@ static void SofiCloseSkinWindows()
 
 
 static inline void DirtySettings();
+static const char* SofiCurrentSkinSettingsPrefix();
 
 static bool SofiWin3xReadBoolSetting(const std::string& key, bool fallback)
 {
