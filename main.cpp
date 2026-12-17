@@ -10232,9 +10232,14 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 												}
 												break;
 											case 7:
-												SofiActiveThemePendingSkin = SofiSkinSelection == 2 ? 2 : (SofiSkinSelection == 4 ? 4 : 0);
-												SofiActiveThemePanelOpen = true;
-												if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xThemeVideoActive = SofiWin3xChibiVideo.PlayAction(L"01_temas.mp4");
+												if (SofiIsOS2Skin(SofiSkinSelection))
+													SofiWinOS2Session.themePanelOpen = true;
+												else
+												{
+													SofiActiveThemePendingSkin = SofiSkinSelection == 2 ? 2 : (SofiSkinSelection == 4 ? 4 : 0);
+													SofiActiveThemePanelOpen = true;
+													if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xThemeVideoActive = SofiWin3xChibiVideo.PlayAction(L"01_temas.mp4");
+												}
 												break;
 											case 8: SofiActiveBackgroundsPanelOpen = true; break;
 											case 9:
