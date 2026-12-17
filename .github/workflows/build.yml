@@ -233,19 +233,38 @@ jobs:
           Copy-Item -LiteralPath $source -Destination (Join-Path $os2ToolbarDestination $name) -Force
         }
         Write-Host "Packaged original OS/2 Warp 4 title controls: Close | Minimize/Restore | Maximize."
-        # OS/2-only typeface. Download the approved archive from the repository's main branch.
-        $os2FontZip = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI.zip"
-        $os2FontExtract = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI"
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/main/assets/os2/fonts/Workplace-Gothic-OS2-SOFI.zip" -OutFile $os2FontZip
-        Expand-Archive -LiteralPath $os2FontZip -DestinationPath $os2FontExtract -Force
-        $os2FontSource = Join-Path $os2FontExtract "fonts/wpgothb.ttf"
-        if (-not (Test-Path -LiteralPath $os2FontSource -PathType Leaf)) { throw "Workplace Gothic Bold is missing from the OS/2 font archive." }
-        $os2RuntimeFontDir = "main/dist/SOFI Space/fonts"
+        # OS/2-only typography: package exactly the two approved Workplace families
+        # inside fonts/winos2. Keep these binaries, names and licenses isolated from Win3x.
+        $os2RuntimeFontDir = "main/dist/SOFI Space/fonts/winos2"
         New-Item -ItemType Directory -Force -Path $os2RuntimeFontDir | Out-Null
-        Copy-Item -LiteralPath $os2FontSource -Destination (Join-Path $os2RuntimeFontDir "wpgothb.ttf") -Force
-        Copy-Item -LiteralPath (Join-Path $os2FontExtract "LICENSE-OFL-1.1.txt") -Destination (Join-Path $os2RuntimeFontDir "Workplace-Gothic-OFL-1.1.txt") -Force
-        if (-not (Test-Path -LiteralPath (Join-Path $os2RuntimeFontDir "wpgothb.ttf") -PathType Leaf)) { throw "OS/2 Workplace Gothic Bold was not packaged." }
-        Write-Host "Packaged Workplace Gothic Bold for the OS/2 desktop."
+
+        $os2GothicZip = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI.zip"
+        $os2GothicExtract = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/main/assets/os2/fonts/Workplace-Gothic-OS2-SOFI.zip" -OutFile $os2GothicZip
+        Expand-Archive -LiteralPath $os2GothicZip -DestinationPath $os2GothicExtract -Force
+        foreach ($font in @("wpgoth.ttf", "wpgothb.ttf")) {
+          $source = Join-Path $os2GothicExtract ("fonts/" + $font)
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 Workplace Gothic font is missing: $font" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2RuntimeFontDir $font) -Force
+        }
+        Copy-Item -LiteralPath (Join-Path $os2GothicExtract "LICENSE-OFL-1.1.txt") -Destination (Join-Path $os2RuntimeFontDir "Workplace-Gothic-OFL-1.1.txt") -Force
+
+        $os2SansZip = Join-Path $env:RUNNER_TEMP "Workplace-Sans-SOFI.zip"
+        $os2SansExtract = Join-Path $env:RUNNER_TEMP "Workplace-Sans-SOFI"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/main/assets/os2/fonts/Workplace-Sans-SOFI.zip" -OutFile $os2SansZip
+        Expand-Archive -LiteralPath $os2SansZip -DestinationPath $os2SansExtract -Force
+        foreach ($font in @("wpsu.ttf", "wpsub.ttf")) {
+          $source = Join-Path $os2SansExtract ("fonts/" + $font)
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 Workplace Sans font is missing: $font" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2RuntimeFontDir $font) -Force
+        }
+        Copy-Item -LiteralPath (Join-Path $os2SansExtract "OFL.txt") -Destination (Join-Path $os2RuntimeFontDir "Workplace-Sans-OFL.txt") -Force
+        Copy-Item -LiteralPath (Join-Path $os2SansExtract "CREDITS.txt") -Destination (Join-Path $os2RuntimeFontDir "Workplace-Sans-CREDITS.txt") -Force
+
+        foreach ($font in @("wpgoth.ttf", "wpgothb.ttf", "wpsu.ttf", "wpsub.ttf")) {
+          if (-not (Test-Path -LiteralPath (Join-Path $os2RuntimeFontDir $font) -PathType Leaf)) { throw "OS/2 font package is incomplete: $font" }
+        }
+        Write-Host "Verified and packaged only Workplace Gothic and Workplace Sans in SOFI Space/fonts/winos2."
         $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         $backgroundDirectory = "main/SOFI Space/backgrounds"
         if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }
@@ -679,19 +698,38 @@ jobs:
           Copy-Item -LiteralPath $source -Destination (Join-Path $os2ToolbarDestination $name) -Force
         }
         Write-Host "Packaged original OS/2 Warp 4 title controls: Close | Minimize/Restore | Maximize."
-        # OS/2-only typeface. Download the approved archive from the repository's main branch.
-        $os2FontZip = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI.zip"
-        $os2FontExtract = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI"
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/main/assets/os2/fonts/Workplace-Gothic-OS2-SOFI.zip" -OutFile $os2FontZip
-        Expand-Archive -LiteralPath $os2FontZip -DestinationPath $os2FontExtract -Force
-        $os2FontSource = Join-Path $os2FontExtract "fonts/wpgothb.ttf"
-        if (-not (Test-Path -LiteralPath $os2FontSource -PathType Leaf)) { throw "Workplace Gothic Bold is missing from the OS/2 font archive." }
-        $os2RuntimeFontDir = "main/dist/SOFI Space/fonts"
+        # OS/2-only typography: package exactly the two approved Workplace families
+        # inside fonts/winos2. Keep these binaries, names and licenses isolated from Win3x.
+        $os2RuntimeFontDir = "main/dist/SOFI Space/fonts/winos2"
         New-Item -ItemType Directory -Force -Path $os2RuntimeFontDir | Out-Null
-        Copy-Item -LiteralPath $os2FontSource -Destination (Join-Path $os2RuntimeFontDir "wpgothb.ttf") -Force
-        Copy-Item -LiteralPath (Join-Path $os2FontExtract "LICENSE-OFL-1.1.txt") -Destination (Join-Path $os2RuntimeFontDir "Workplace-Gothic-OFL-1.1.txt") -Force
-        if (-not (Test-Path -LiteralPath (Join-Path $os2RuntimeFontDir "wpgothb.ttf") -PathType Leaf)) { throw "OS/2 Workplace Gothic Bold was not packaged." }
-        Write-Host "Packaged Workplace Gothic Bold for the OS/2 desktop."
+
+        $os2GothicZip = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI.zip"
+        $os2GothicExtract = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/main/assets/os2/fonts/Workplace-Gothic-OS2-SOFI.zip" -OutFile $os2GothicZip
+        Expand-Archive -LiteralPath $os2GothicZip -DestinationPath $os2GothicExtract -Force
+        foreach ($font in @("wpgoth.ttf", "wpgothb.ttf")) {
+          $source = Join-Path $os2GothicExtract ("fonts/" + $font)
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 Workplace Gothic font is missing: $font" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2RuntimeFontDir $font) -Force
+        }
+        Copy-Item -LiteralPath (Join-Path $os2GothicExtract "LICENSE-OFL-1.1.txt") -Destination (Join-Path $os2RuntimeFontDir "Workplace-Gothic-OFL-1.1.txt") -Force
+
+        $os2SansZip = Join-Path $env:RUNNER_TEMP "Workplace-Sans-SOFI.zip"
+        $os2SansExtract = Join-Path $env:RUNNER_TEMP "Workplace-Sans-SOFI"
+        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/main/assets/os2/fonts/Workplace-Sans-SOFI.zip" -OutFile $os2SansZip
+        Expand-Archive -LiteralPath $os2SansZip -DestinationPath $os2SansExtract -Force
+        foreach ($font in @("wpsu.ttf", "wpsub.ttf")) {
+          $source = Join-Path $os2SansExtract ("fonts/" + $font)
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 Workplace Sans font is missing: $font" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2RuntimeFontDir $font) -Force
+        }
+        Copy-Item -LiteralPath (Join-Path $os2SansExtract "OFL.txt") -Destination (Join-Path $os2RuntimeFontDir "Workplace-Sans-OFL.txt") -Force
+        Copy-Item -LiteralPath (Join-Path $os2SansExtract "CREDITS.txt") -Destination (Join-Path $os2RuntimeFontDir "Workplace-Sans-CREDITS.txt") -Force
+
+        foreach ($font in @("wpgoth.ttf", "wpgothb.ttf", "wpsu.ttf", "wpsub.ttf")) {
+          if (-not (Test-Path -LiteralPath (Join-Path $os2RuntimeFontDir $font) -PathType Leaf)) { throw "OS/2 font package is incomplete: $font" }
+        }
+        Write-Host "Verified and packaged only Workplace Gothic and Workplace Sans in SOFI Space/fonts/winos2."
         $backgroundArchive = "main/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         $backgroundDirectory = "main/SOFI Space/backgrounds"
         if (-not (Test-Path -LiteralPath $backgroundArchive)) { throw "Missing SOFI Win3x official backgrounds archive: $backgroundArchive" }

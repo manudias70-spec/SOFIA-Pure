@@ -136,6 +136,7 @@ static void SofiBeginWin3xSplash()
 // Win3x typography is owned by its private ImGui context and font atlas.
 // The legacy skins never read or write this state.
 enum SofiWin3xFontFamily { SOFI_WIN3X_FONT_IBM_PLEX = 0, SOFI_WIN3X_FONT_WORK_SANS, SOFI_WIN3X_FONT_VT323, SOFI_WIN3X_FONT_CUSTOM, SOFI_WIN3X_FONT_FAMILY_COUNT };
+enum SofiWinOS2FontFamily { SOFI_WINOS2_FONT_WORKPLACE_GOTHIC = 0, SOFI_WINOS2_FONT_WORKPLACE_SANS, SOFI_WINOS2_FONT_FAMILY_COUNT };
 enum SofiWin3xFontStyle { SOFI_WIN3X_FONT_REGULAR = 0, SOFI_WIN3X_FONT_BOLD, SOFI_WIN3X_FONT_ITALIC, SOFI_WIN3X_FONT_BOLD_ITALIC, SOFI_WIN3X_FONT_STYLE_COUNT };
 enum SofiWin3xFontRole { SOFI_WIN3X_FONT_TITLE = 0, SOFI_WIN3X_FONT_ICON, SOFI_WIN3X_FONT_MENU, SOFI_WIN3X_FONT_GROUP, SOFI_WIN3X_FONT_TEXT, SOFI_WIN3X_FONT_ROLE_COUNT };
 
@@ -587,8 +588,22 @@ static float SofiWinOS2PopupSlideOffset(const char* id,bool open) {
 
 
 static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon);
-static ImFont* SofiWinOS2GetRoleFont(int role);
-static std::string SofiWinOS2FormatRoleText(int role,const char* text);
+static ImFont* SofiWinOS2GetRoleFont(int role)
+{
+ if(role<0 || role>=SOFI_WIN3X_FONT_ROLE_COUNT) return SofiOS2DesktopFont;
+ const SofiWin3xFontRoleSettings& settings=SofiWinOS2Typography.roles[role];
+ const bool isOS2Family=settings.family>=SOFI_WINOS2_FONT_WORKPLACE_GOTHIC &&
+                       settings.family<SOFI_WINOS2_FONT_FAMILY_COUNT;
+ const bool isCustomFamily=settings.family==SOFI_WIN3X_FONT_CUSTOM;
+ if((!isOS2Family && !isCustomFamily) ||
+    settings.style<SOFI_WIN3X_FONT_REGULAR || settings.style>SOFI_WIN3X_FONT_BOLD)
+  return SofiOS2DesktopFont;
+ ImFont* selected=SofiWinOS2Typography.library[settings.family][settings.style];
+ if(!selected && settings.style!=SOFI_WIN3X_FONT_REGULAR)
+  selected=SofiWinOS2Typography.library[settings.family][SOFI_WIN3X_FONT_REGULAR];
+ return selected?selected:SofiOS2DesktopFont;
+}
+
 static ImVec2 SofiWinOS2RoleTextSize(int role,const char* text);
 static void SofiWinOS2DrawRoleText(ImDrawList* drawList,int role,const ImVec2& pos,ImU32 color,const char* text);
 static unsigned int SofiLoadOS2DesktopTexture(int index);
@@ -968,7 +983,7 @@ static void SofiOS2LoadDesktopFont()
 	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
 	if (!directoryEnd) return;
 	*(directoryEnd + 1) = '\0';
-	const std::string fontPath = std::string(executablePath) + "SOFI Space\\fonts\\wpgothb.ttf";
+	const std::string fontPath = std::string(executablePath) + "SOFI Space\\fonts\\winos2\\wpgothb.ttf";
 	FILE* fontFile = fopen(fontPath.c_str(), "rb");
 	if (!fontFile) return;
 	fclose(fontFile);
@@ -1103,21 +1118,24 @@ static void SofiWinOS2LoadFontLibrary()
 #else
  typography.fontDirectory="SOFI Space/fonts/winos2/";
 #endif
+ // OS/2 uses only its two approved Workplace families. Never scan or reuse Win3x fonts.
+ static const char* os2FontFiles[SOFI_WINOS2_FONT_FAMILY_COUNT][2] = {
+  {"wpgoth.ttf","wpgothb.ttf"},
+  {"wpsu.ttf","wpsub.ttf"}
+ };
  ImFontAtlas* atlas=ImGui::GetIO().Fonts;
- for(int family=0;family<SOFI_WIN3X_FONT_FAMILY_COUNT;++family)
+ for(int family=0;family<SOFI_WINOS2_FONT_FAMILY_COUNT;++family)
  {
-  const char* prefix=SofiWin3xFontFamilyPrefix(family);
-  if(!prefix) continue;
-  for(int style=0;style<SOFI_WIN3X_FONT_STYLE_COUNT;++style)
+  for(int style=0;style<2;++style)
   {
-   if(family==SOFI_WIN3X_FONT_VT323 && style!=SOFI_WIN3X_FONT_REGULAR) continue;
-   const std::string path=typography.fontDirectory+prefix+SofiWin3xFontStyleSuffix(style);
+   const std::string path=typography.fontDirectory+os2FontFiles[family][style];
    FILE* f=fopen(path.c_str(),"rb");
    if(!f) continue;
    fclose(f);
    typography.library[family][style]=atlas->AddFontFromFileTTF(path.c_str(),18.0f,NULL,SofiWinOS2GetGlyphRanges());
   }
  }
+ // An explicitly loaded user TTF remains a separate OS/2-only custom choice.
  ZL_String customPathValue=ZL_Application::SettingsGet("winos2_custom_font_path");
  const std::string customPath=customPathValue.c_str();
  if(!customPath.empty())
@@ -2501,7 +2519,12 @@ static void SofiWin3xLoadSession()
 	const std::string fontFamilyKey = std::string(SofiCurrentSkinSettingsPrefix()) + "font_family";
 	const std::string savedFontFamily = ZL_Application::SettingsGet(fontFamilyKey.c_str()).c_str();
 	const int savedFamily = savedFontFamily.empty() ? SOFI_WIN3X_FONT_IBM_PLEX : atoi(savedFontFamily.c_str());
-	SofiCurrentWin3xTypography().selectedFamily = (savedFamily >= 0 && savedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT) ? savedFamily : SOFI_WIN3X_FONT_IBM_PLEX;
+	const bool validSavedFamily = SofiIsOS2Skin(SofiSkinSelection)
+		? ((savedFamily >= SOFI_WINOS2_FONT_WORKPLACE_GOTHIC && savedFamily < SOFI_WINOS2_FONT_FAMILY_COUNT) ||
+		   savedFamily == SOFI_WIN3X_FONT_CUSTOM)
+		: (savedFamily >= 0 && savedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT);
+	SofiCurrentWin3xTypography().selectedFamily = validSavedFamily ? savedFamily :
+		(SofiIsOS2Skin(SofiSkinSelection) ? SOFI_WINOS2_FONT_WORKPLACE_GOTHIC : SOFI_WIN3X_FONT_IBM_PLEX);
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 	{
 		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "font_role_" + std::to_string(role) + "_";
@@ -15693,12 +15716,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				if (!SofiWinOS2Typography.libraryLoaded) SofiWinOS2LoadFontLibrary();
 				if (!SofiWinOS2Session.fontsSnapshotValid) SofiWinOS2BeginTypographyEdit();
-				const char* familyNames[SOFI_WIN3X_FONT_FAMILY_COUNT] = {
-					"IBM Plex Sans", "Work Sans", "VT323", SofiText("PERSONALIZADA", "CUSTOM")
+				const char* familyNames[SOFI_WINOS2_FONT_FAMILY_COUNT] = {
+					"Workplace Gothic", "Workplace Sans"
 				};
-				if (SofiWinOS2Typography.selectedFamily < 0 ||
-					SofiWinOS2Typography.selectedFamily >= SOFI_WIN3X_FONT_FAMILY_COUNT)
-					SofiWinOS2Typography.selectedFamily = SOFI_WIN3X_FONT_IBM_PLEX;
+				if ((SofiWinOS2Typography.selectedFamily < 0 ||
+					 SofiWinOS2Typography.selectedFamily >= SOFI_WINOS2_FONT_FAMILY_COUNT) &&
+					SofiWinOS2Typography.selectedFamily != SOFI_WIN3X_FONT_CUSTOM)
+					SofiWinOS2Typography.selectedFamily = SOFI_WINOS2_FONT_WORKPLACE_GOTHIC;
 
 				if(!SofiWinOS2FontsWindow.geometryLoaded)
 				{
@@ -15791,13 +15815,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2DrawRoleText(fontsDraw,SOFI_WIN3X_FONT_GROUP,ImVec2(wp.x+24.0f,wp.y+135.0f),groupText,sectionGroupTitle);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 63.0f));
 					const int selected = SofiWinOS2Typography.selectedFamily;
+					const char* selectedFamilyName = selected == SOFI_WIN3X_FONT_CUSTOM
+						? SofiText("PERSONALIZADA", "CUSTOM")
+						: familyNames[selected];
 					ImGui::SetNextItemWidth(280.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
 					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
-					if (ImGui::BeginCombo(SofiText("Familia", "Family"), familyNames[selected]))
+					if (ImGui::BeginCombo(SofiText("Familia", "Family"), selectedFamilyName))
 					{
 						SofiWinOS2ComboOpened();
-						for (int family = 0; family < SOFI_WIN3X_FONT_FAMILY_COUNT; ++family)
+						for (int family = 0; family < SOFI_WINOS2_FONT_FAMILY_COUNT; ++family)
 						{
 							const bool available = SofiWinOS2Typography.library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
 							if (!available) ImGui::BeginDisabled();
