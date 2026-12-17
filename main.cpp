@@ -10400,17 +10400,28 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SystemOpen && SofiUIVisible)
 			{
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				bool applyInitialSystemSize = false;
 				if (!SofiWinOS2SystemGeometryInitialized)
 				{
-					SofiWinOS2SystemWindowSize = ImVec2(display.x - 28.0f, display.y - 72.0f);
+					ZL_String savedSystemWidth = ZL_Application::SettingsGet("winos2_system_width");
+					ZL_String savedSystemHeight = ZL_Application::SettingsGet("winos2_system_height");
+					const float savedWidth = (float)atof(savedSystemWidth.c_str());
+					const float savedHeight = (float)atof(savedSystemHeight.c_str());
+					if (savedSystemWidth.c_str()[0] && savedSystemHeight.c_str()[0] &&
+						savedWidth >= 360.0f && savedHeight >= 420.0f)
+						SofiWinOS2SystemWindowSize = ImVec2(savedWidth, savedHeight);
+					else
+						SofiWinOS2SystemWindowSize = ImVec2(display.x - 28.0f, display.y - 72.0f);
 					SofiWinOS2SystemGeometryInitialized = true;
+					applyInitialSystemSize = true;
 				}
 				SofiWinOS2SystemWindowSize.x = ImMax(360.0f, ImMin(SofiWinOS2SystemWindowSize.x, display.x - 8.0f));
 				SofiWinOS2SystemWindowSize.y = ImMax(420.0f, ImMin(SofiWinOS2SystemWindowSize.y, display.y - 8.0f));
 				SofiWinOS2SystemWindowPos.x = ImMax(4.0f, ImMin(SofiWinOS2SystemWindowPos.x, display.x - SofiWinOS2SystemWindowSize.x - 4.0f));
 				SofiWinOS2SystemWindowPos.y = ImMax(4.0f, ImMin(SofiWinOS2SystemWindowPos.y, display.y - SofiWinOS2SystemWindowSize.y - 4.0f));
 				ImGui::SetNextWindowPos(SofiWinOS2SystemWindowPos, ImGuiCond_Always);
-				ImGui::SetNextWindowSize(SofiWinOS2SystemWindowSize, ImGuiCond_Always);
+				if (applyInitialSystemSize)
+					ImGui::SetNextWindowSize(SofiWinOS2SystemWindowSize, ImGuiCond_Always);
 				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,420.0f), ImVec2(display.x-8.0f,display.y-8.0f));
 				const ImGuiWindowFlags systemFlags = ImGuiWindowFlags_NoTitleBar |
 					ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar |
@@ -10436,6 +10447,12 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						SofiWinOS2SystemWindowSize = z;
 						systemRestoredPos = p;
 						systemRestoredSize = z;
+						if (ImGui::IsWindowResized())
+						{
+							ZL_Application::SettingsSet("winos2_system_width", std::to_string(z.x).c_str());
+							ZL_Application::SettingsSet("winos2_system_height", std::to_string(z.y).c_str());
+							DirtySettings();
+						}
 					}
 					SofiWin3xDrawWindowChrome("systemos2", "WinOS2System", systemMaximized,
 						minimizeRequested, maximizeRequested, closeRequested, true, false);
