@@ -169,6 +169,11 @@ struct SofiWin3xTypographyState
 	}
 };
 static SofiWin3xTypographyState SofiWin3xTypography;
+static SofiWin3xTypographyState SofiWinOS2Typography;
+static SofiWin3xTypographyState& SofiCurrentWin3xTypography()
+{
+	return SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Typography : SofiWin3xTypography;
+}
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
@@ -509,6 +514,12 @@ struct SofiWin3xSessionState
 	}
 };
 static SofiWin3xSessionState SofiWin3xSession;
+static SofiWin3xSessionState SofiWinOS2Session;
+static SofiWin3xSessionState& SofiCurrentWin3xSession()
+{
+	return SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session : SofiWin3xSession;
+}
+static bool SofiWinOS2MainOpen = false;
 
 // Sofi Chibi is a Win3x-only desktop resident. Its artwork and animation
 // player are added in a later, separately testable step.
@@ -518,7 +529,7 @@ static bool SofiWin3xChibiGeometryLoaded = false;
 static ImVec2 SofiWin3xChibiPosition(-1.0f, -1.0f);
 static ImVec2 SofiWin3xChibiSize(380.0f, 310.0f);
 
-#define SofiWin3xGroupOpen (SofiWin3xSession.groupOpen)
+#define SofiWin3xGroupOpen (SofiCurrentWin3xSession().groupOpen)
 #define SofiWin3xGroupMinimized (SofiWin3xSession.groupMinimized)
 #define SofiWin3xGroupMaximized (SofiWin3xSession.groupMaximized)
 #define SofiWin3xGroupGeometryInitialized (SofiWin3xSession.groupGeometryInitialized)
@@ -913,7 +924,7 @@ static void SofiWin3xLoadFontLibrary()
 static ImFont* SofiWin3xGetRoleFont(int role)
 {
 	if (role < 0 || role >= SOFI_WIN3X_FONT_ROLE_COUNT) return NULL;
-	const SofiWin3xFontRoleSettings& settings = SofiWin3xTypography.roles[role];
+	const SofiWin3xFontRoleSettings& settings = SofiCurrentWin3xTypography().roles[role];
 	if (settings.family < 0 || settings.family >= SOFI_WIN3X_FONT_FAMILY_COUNT) return NULL;
 	if (settings.style < 0 || settings.style >= SOFI_WIN3X_FONT_STYLE_COUNT) return NULL;
 	ImFont* selected = SofiWin3xTypography.library[settings.family][settings.style];
@@ -947,7 +958,7 @@ static std::string SofiWin3xUppercaseUtf8(const char* text)
 
 static const char* SofiWin3xMaybeUppercaseText(const char* text)
 {
-	if (!text || !SofiIsWin3xSkin(SofiSkinSelection) || !SofiWin3xTypography.roles[SOFI_WIN3X_FONT_TEXT].uppercase) return text;
+	if (!text || !SofiIsWin3xSkin(SofiSkinSelection) || !SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_TEXT].uppercase) return text;
 	static std::string buffers[16]; static unsigned int nextBuffer = 0;
 	std::string& buffer = buffers[nextBuffer++ % 16]; buffer = SofiWin3xUppercaseUtf8(text);
 	return buffer.c_str();
@@ -2121,7 +2132,7 @@ static void SofiWin3xSaveSession()
 	}
 
 	ZL_Application::SettingsSet("win3x_pm_minimized", SofiWin3xSession.pmMinimized ? "1" : "0");
-	ZL_Application::SettingsSet("win3x_pm_maximized", SofiWin3xSession.pmMaximized ? "1" : "0");
+	ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_maximized" : "win3x_pm_maximized", SofiWin3xSession.pmMaximized ? "1" : "0");
 	if (!SofiWin3xFontsSnapshotValid) SofiWin3xSaveTypographySettings();
 	DirtySettings();
 }
@@ -7656,7 +7667,15 @@ static struct sDOSBoxPure : public ZL_Application
 					os2->AddText(os2Font,16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
 				desktopObject(0,"Sistema OS/2",136,148);
-				// OS/2 Main is being replaced by the independent instance of the real Win3x Main block.
+				ImGui::SetCursorScreenPos(ImVec2(136.0f*s,148.0f*s));
+				if (ImGui::InvisibleButton("##OS2SystemDesktopOpen", ImVec2(64.0f*s,88.0f*s)))
+				{
+					SofiWinOS2MainOpen = true;
+					SofiCurrentWin3xSession().groupOpen[0] = true;
+					SofiCurrentWin3xSession().groupMinimized[0] = false;
+					SofiCurrentWin3xSession().groupApplyPosition[0] = true;
+				}
+				// WINOS2 is the independent visual instance of the Win3x shell.
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
 				if(os2HoveredTip){
 					const float fs=13.0f*s, padX=5.0f*s, padY=3.0f*s;
@@ -8811,7 +8830,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 
 
 			// Initial SOFI Win3x Program Manager shell. Existing skins keep their own drawing paths.
-			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiUIVisible)
+			if ((SofiIsWin3xSkin(SofiSkinSelection) || (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2MainOpen)) && SofiUIVisible)
 			{
 				bool& minimized = SofiWin3xSession.pmMinimized;
 				bool& maximized = SofiWin3xSession.pmMaximized;
@@ -8831,11 +8850,11 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				if (!geometryLoaded)
 				{
-					ZL_String savedXValue = ZL_Application::SettingsGet("win3x_pm_x");
-					ZL_String savedYValue = ZL_Application::SettingsGet("win3x_pm_y");
-					ZL_String savedWValue = ZL_Application::SettingsGet("win3x_pm_width");
-					ZL_String savedHValue = ZL_Application::SettingsGet("win3x_pm_height");
-					ZL_String savedMaxValue = ZL_Application::SettingsGet("win3x_pm_maximized");
+					ZL_String savedXValue = ZL_Application::SettingsGet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_x" : "win3x_pm_x");
+					ZL_String savedYValue = ZL_Application::SettingsGet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_y" : "win3x_pm_y");
+					ZL_String savedWValue = ZL_Application::SettingsGet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_width" : "win3x_pm_width");
+					ZL_String savedHValue = ZL_Application::SettingsGet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_height" : "win3x_pm_height");
+					ZL_String savedMaxValue = ZL_Application::SettingsGet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_maximized" : "win3x_pm_maximized");
 					const char* savedX = savedXValue.c_str();
 					const char* savedY = savedYValue.c_str();
 					const char* savedW = savedWValue.c_str();
@@ -8858,10 +8877,10 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 					const bool sizeChanged = fabsf(size.x - lastSavedSize.x) > 0.5f || fabsf(size.y - lastSavedSize.y) > 0.5f;
 					int& lastSavedMaximized = SofiWin3xSession.pmLastSavedMaximized;
 					if (!positionChanged && !sizeChanged && lastSavedMaximized == (isMaximized ? 1 : 0)) return;
-					ZL_Application::SettingsSet("win3x_pm_x", std::to_string(pos.x).c_str());
-					ZL_Application::SettingsSet("win3x_pm_y", std::to_string(pos.y).c_str());
-					ZL_Application::SettingsSet("win3x_pm_width", std::to_string(size.x).c_str());
-					ZL_Application::SettingsSet("win3x_pm_height", std::to_string(size.y).c_str());
+					ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_x" : "win3x_pm_x", std::to_string(pos.x).c_str());
+					ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_y" : "win3x_pm_y", std::to_string(pos.y).c_str());
+					ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_width" : "win3x_pm_width", std::to_string(size.x).c_str());
+					ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_height" : "win3x_pm_height", std::to_string(size.y).c_str());
 					ZL_Application::SettingsSet("win3x_pm_maximized", isMaximized ? "1" : "0");
 					lastSavedPos = pos;
 					lastSavedSize = size;
@@ -8981,7 +9000,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 					static bool minimizeOnUseLoaded = false;
 					if (!minimizeOnUseLoaded)
 					{
-						ZL_String savedMinimizeOnUse = ZL_Application::SettingsGet("win3x_pm_minimize_on_use");
+						ZL_String savedMinimizeOnUse = ZL_Application::SettingsGet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_minimize_on_use" : "win3x_pm_minimize_on_use");
 						minimizeOnUse = savedMinimizeOnUse.c_str()[0] == '1';
 						minimizeOnUseLoaded = true;
 					}
@@ -9103,7 +9122,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5.0f,4.0f));
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
 						ImFont* menuRoleFont=SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_MENU);
-						const float menuRoleSize=SofiWin3xTypography.roles[SOFI_WIN3X_FONT_MENU].size;
+						const float menuRoleSize=SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_MENU].size;
 						const float menuBaseSize=menuRoleFont ? menuRoleFont->FontSize : ImGui::GetFontSize();
 						if(menuRoleFont) ImGui::PushFont(menuRoleFont);
 						ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(255,255,255,255));
@@ -9134,7 +9153,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 							if(ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Minimize on Use" : "Minimizar al usar"), nullptr, &minimizeOnUse))
 							{
 								SofiPlaySystemSound("ENTER");
-								ZL_Application::SettingsSet("win3x_pm_minimize_on_use", minimizeOnUse ? "1" : "0");
+								ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_minimize_on_use" : "win3x_pm_minimize_on_use", minimizeOnUse ? "1" : "0");
 								DirtySettings();
 							}
 							ImGui::EndPopup();
@@ -9362,8 +9381,8 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 						const ImVec2 initialPos(display.x * 0.5f - 260.0f + group * 36.0f, display.y * 0.5f - 180.0f + group * 30.0f);
 						if (!SofiWin3xGroupGeometryInitialized[group])
 						{
-							const std::string keyX = "win3x_group_" + std::to_string(group) + "_x";
-							const std::string keyY = "win3x_group_" + std::to_string(group) + "_y";
+							const std::string keyX = (SofiIsOS2Skin(SofiSkinSelection) ? "winos2_group_" : "win3x_group_") + std::to_string(group) + "_x";
+							const std::string keyY = (SofiIsOS2Skin(SofiSkinSelection) ? "winos2_group_" : "win3x_group_") + std::to_string(group) + "_y";
 							ZL_String savedX = ZL_Application::SettingsGet(keyX.c_str());
 							ZL_String savedY = ZL_Application::SettingsGet(keyY.c_str());
 							if (savedX.c_str()[0] && savedY.c_str()[0])
@@ -9529,10 +9548,10 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 								// Main uses the same automatic grid principle as Games. Keep the
 								// requested first-row order without storing per-icon coordinates.
 								const int mainIconDisplayOrder[11] = {0, 2, 1, 4, 3, 5, 6, 7, 8, 9, 10};
-								ZL_String desktopIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
+								ZL_String desktopIconStyle = ZL_Application::SettingsGet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_icon_style" : "win3x_icon_style");
 								const char* desktopStyle = desktopIconStyle.c_str();
 								if (!desktopStyle[0]) desktopStyle = "classic";
-								const char* desktopSizeKey = !strcmp(desktopStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(desktopStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
+								const char* desktopSizeKey = SofiIsOS2Skin(SofiSkinSelection) ? (!strcmp(desktopStyle, "modern") ? "winos2_icon_size_modern" : (!strcmp(desktopStyle, "chibi") ? "winos2_icon_size_chibi" : "winos2_icon_size_classic")) : (!strcmp(desktopStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(desktopStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic"));
 								ZL_String savedDesktopIconSize = ZL_Application::SettingsGet(desktopSizeKey);
 								if (savedDesktopIconSize.c_str()[0] != '\0') SofiWin3xIconDisplaySize = (float)atof(savedDesktopIconSize.c_str());
 								else SofiWin3xIconDisplaySize = !strcmp(desktopStyle, "chibi") ? 72.0f : (!strcmp(desktopStyle, "modern") ? 64.0f : 36.0f);
@@ -9563,7 +9582,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 									// MAIN labels keep their source casing. Typography's global uppercase
 									// preference must not force this group into all-caps.
 									ImFont* mainLabelFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_ICON);
-									const float mainLabelFontSize = SofiWin3xTypography.roles[SOFI_WIN3X_FONT_ICON].size;
+									const float mainLabelFontSize = SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_ICON].size;
 									const ImVec2 labelSize = mainLabelFont
 										? mainLabelFont->CalcTextSizeA(mainLabelFontSize, FLT_MAX, 0.0f, mainIconNames[icon])
 										: ImGui::CalcTextSize(mainIconNames[icon]);
