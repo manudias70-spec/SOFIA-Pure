@@ -2257,7 +2257,7 @@ static void SofiWin3xLoadSession()
 	ImVec2* panelSize[5] = { &SofiWin3xAudioRestoreSize, &SofiWin3xVideoRestoreSize, &SofiWin3xOSDRestoreSize, &SofiWin3xInputRestoreSize, &SofiWin3xCoreRestoreSize };
 	for (int panel = 0; panel < 5; ++panel)
 	{
-		const std::string prefix = std::string("win3x_panel_") + panelNames[panel] + "_";
+		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "panel_" + panelNames[panel] + "_";
 		ZL_String savedX = ZL_Application::SettingsGet((prefix + "x").c_str());
 		ZL_String savedY = ZL_Application::SettingsGet((prefix + "y").c_str());
 		ZL_String savedW = ZL_Application::SettingsGet((prefix + "width").c_str());
