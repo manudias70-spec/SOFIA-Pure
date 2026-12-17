@@ -1039,7 +1039,9 @@ static const char* SofiCurrentSkinSettingsPrefix()
 
 static void SofiWin3xLoadFontLibrary()
 {
-	SofiWin3xTypographyState& typography = SofiCurrentWin3xTypography();
+	// This loader owns only the Win3x atlas and Win3x font directory.
+	// OS/2 has a separate loader and must never be marked loaded by this function.
+	SofiWin3xTypographyState& typography = SofiWin3xTypography;
 	if (typography.libraryLoaded) return;
 
 #if defined(_WIN32)
@@ -1051,9 +1053,9 @@ static void SofiWin3xLoadFontLibrary()
 	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
 	if (!directoryEnd) return;
 	*(directoryEnd + 1) = '\0';
-	typography.fontDirectory = std::string(executablePath) + "SOFI Space\\fonts\\" + (SofiIsOS2Skin(SofiSkinSelection) ? "winos2\\" : "");
+	typography.fontDirectory = std::string(executablePath) + "SOFI Space\\fonts\\";
 #else
-	typography.fontDirectory = SofiIsOS2Skin(SofiSkinSelection) ? "SOFI Space/fonts/winos2/" : "SOFI Space/fonts/";
+	typography.fontDirectory = "SOFI Space/fonts/";
 #endif
 
 	ImFontAtlas* atlas = ImGui::GetIO().Fonts;
@@ -1071,7 +1073,7 @@ static void SofiWin3xLoadFontLibrary()
 				typography.library[family][style] = atlas->AddFontFromFileTTF(path.c_str(), 18.0f, NULL, SofiWin3xGetGlyphRanges());
 		}
 	}
-	const std::string customFontPathKey = std::string(SofiCurrentSkinSettingsPrefix()) + "custom_font_path";
+	const std::string customFontPathKey = "win3x_custom_font_path";
 	ZL_String customFontPathValue = ZL_Application::SettingsGet(customFontPathKey.c_str());
 	const std::string customFontPath = customFontPathValue.c_str();
 	if (!customFontPath.empty() && SofiWin3xFontFileExists(customFontPath))
