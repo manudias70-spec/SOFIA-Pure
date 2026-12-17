@@ -7830,7 +7830,6 @@ static struct sDOSBoxPure : public ZL_Application
 					ImGui::PopStyleColor(2);
 					ImGui::PopStyleVar(3);
 				}
-	}
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
 				if(os2HoveredTip){
 					const float fs=13.0f*s, padX=5.0f*s, padY=3.0f*s;
