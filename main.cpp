@@ -665,6 +665,16 @@ struct SofiWinOS2FontsWindowState
   restoredPos(140.0f,110.0f), restoredSize(520.0f,400.0f) {}
 };
 static SofiWinOS2FontsWindowState SofiWinOS2FontsWindow;
+
+struct SofiWinOS2ThemeWindowState
+{
+ bool geometryLoaded, maximized;
+ ImVec2 pos, size, restoredPos, restoredSize;
+ SofiWinOS2ThemeWindowState() : geometryLoaded(false), maximized(false),
+  pos(140.0f,110.0f), size(430.0f,270.0f),
+  restoredPos(140.0f,110.0f), restoredSize(430.0f,270.0f) {}
+};
+static SofiWinOS2ThemeWindowState SofiWinOS2ThemeWindow;
 static SofiWinOS2SystemWindowState SofiWinOS2SystemState;
 // WINOS2 owns its own panel open/close flags. Other skins keep their original flags.
 #define SofiCorePanelOpen  (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.corePanelOpen  : SofiLegacyCorePanelOpen)
@@ -11191,6 +11201,56 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							if (!SofiWinOS2Session.fontsPanelOpen)
 								SofiWinOS2BeginTypographyEdit();
 							SofiWinOS2Session.fontsPanelOpen = true;
+						}
+					}
+
+					// Desktop shortcut for the OS/2-only Themes panel.
+					{
+						static bool themesDesktopIconSelected = false;
+						const ImVec2 cellMin(p.x + 108.0f, p.y + 63.0f);
+						const ImVec2 cellSize(76.0f, 78.0f);
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemThemesDesktopIcon", cellSize);
+						const bool iconHovered = ImGui::IsItemHovered();
+						if (iconPressed)
+						{
+							themesDesktopIconSelected = true;
+							SofiPlaySystemSound("SELECT");
+						}
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
+							themesDesktopIconSelected = false;
+
+						const unsigned int themesIconTexture = SofiWinOS2LoadApplicationIconTexture(7);
+						const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
+						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+						if (themesIconTexture)
+							systemDraw->AddImage((ImTextureID)(intptr_t)themesIconTexture, iconMin, iconMax);
+						else
+						{
+							const ImU32 ink = IM_COL32(0,0,0,255), paper = IM_COL32(255,255,255,255);
+							systemDraw->AddRectFilled(iconMin, iconMax, paper);
+							systemDraw->AddRect(iconMin, iconMax, ink, 0.0f, 0, 1.0f);
+							systemDraw->AddRectFilled(ImVec2(iconMin.x + 6.0f, iconMin.y + 7.0f),
+								ImVec2(iconMin.x + 34.0f, iconMin.y + 32.0f), IM_COL32(0,0,128,255));
+							systemDraw->AddRect(ImVec2(iconMin.x + 10.0f, iconMin.y + 11.0f),
+								ImVec2(iconMin.x + 30.0f, iconMin.y + 28.0f), paper);
+						}
+						const char* themesLabel = SofiIsEnglish() ? "Themes" : "Temas";
+						const std::string formattedThemesLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, themesLabel);
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedThemesLabel.c_str());
+						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
+						if (themesDesktopIconSelected)
+							systemDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f),
+								ImVec2(labelMin.x + labelSize.x + 6.0f, labelMin.y + labelSize.y + 2.0f), IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON,
+							ImVec2(labelMin.x + 3.0f, labelMin.y),
+							themesDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255),
+							formattedThemesLabel.c_str());
+
+						if (iconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						{
+							SofiPlaySystemSound("ENTER");
+							SofiWinOS2Session.themePanelOpen = true;
 						}
 					}
 
