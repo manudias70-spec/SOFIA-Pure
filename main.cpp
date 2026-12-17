@@ -11021,7 +11021,6 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					if (ImGui::BeginPopup("##WinOS2SystemOptionsPopup"))
 					{
 						ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
-						ImGui::Separator();
 						if (ImGui::MenuItem(SofiIsEnglish() ? "Minimize on Use" : "Minimizar al usar",nullptr,&SofiWinOS2ProgramManager.minimizeOnUse))
 						{
 							SofiPlaySystemSound("ENTER");
