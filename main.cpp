@@ -176,14 +176,10 @@ static int SofiWin3xLanguage = 0; // 0 = Spanish, 1 = English. Isolated from the
 static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
 static bool SofiIsWin3xSkin(int skin) { return skin == 3 || skin == 4; }
 static bool SofiIsOS2Skin(int skin) { return skin == 5; }
-static bool os2MainOpen = false;
-static bool os2MainMinimized = false;
-static bool os2MainMaximized = false;
-static ImVec2 os2MainPos(180.0f,150.0f);
-static ImVec2 os2MainSize(760.0f,520.0f);
-static ImVec2 os2MainRestorePos(180.0f,150.0f);
-static ImVec2 os2MainRestoreSize(760.0f,520.0f);
-static int os2MainIconSelected = -1;
+static bool os2MainOpen=false, os2MainMinimized=false, os2MainMaximized=false;
+static ImVec2 os2MainPos(180.0f,150.0f), os2MainSize(760.0f,520.0f);
+static ImVec2 os2MainRestorePos(180.0f,150.0f), os2MainRestoreSize(760.0f,520.0f);
+static int os2MainIconSelected=-1;
 
 static float SofiWin3xZoom = 1.0f;
 static float SofiWin3xIconDisplaySize = 36.0f;
@@ -7690,41 +7686,26 @@ static struct sDOSBoxPure : public ZL_Application
 			}
 
 
-			// Independent OS/2 instance using the complete Win3x Main renderer and controls.
 			if(SofiIsOS2Skin(SofiSkinSelection) && os2MainOpen && !os2MainMinimized)
 			{
-				if(os2MainMaximized){
-					ImGui::SetNextWindowPos(ImVec2(4.0f,4.0f),ImGuiCond_Always);
-					ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x-8.0f,io.DisplaySize.y-8.0f),ImGuiCond_Always);
-				}else{
-					ImGui::SetNextWindowPos(os2MainPos,ImGuiCond_Always);
-					ImGui::SetNextWindowSize(os2MainSize,ImGuiCond_Always);
-				}
-				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,240.0f),ImVec2(FLT_MAX,FLT_MAX));
-				ImGuiWindowFlags os2MainFlags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
-				if(os2MainMaximized)os2MainFlags|=ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize;
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+				if(os2MainMaximized){ImGui::SetNextWindowPos(ImVec2(4,4),ImGuiCond_Always);ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x-8,io.DisplaySize.y-8),ImGuiCond_Always);}
+				else{ImGui::SetNextWindowPos(os2MainPos,ImGuiCond_Always);ImGui::SetNextWindowSize(os2MainSize,ImGuiCond_Always);}
+				ImGui::SetNextWindowSizeConstraints(ImVec2(360,240),ImVec2(FLT_MAX,FLT_MAX));
+				ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
+				if(os2MainMaximized)flags|=ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize;
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0,0));
 				ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
-				const char* os2MainTitle=SofiIsEnglish()?"Main":"Principal";
-				if(ImGui::Begin("##OS2IndependentMainWindow",NULL,os2MainFlags))
-				{
-					const ImVec2 wp=ImGui::GetWindowPos();
-					const ImVec2 ws=ImGui::GetWindowSize();
+				const char* title=SofiIsEnglish()?"Main":"Principal";
+				if(ImGui::Begin("##OS2IndependentMainWindow",NULL,flags)){
+					const ImVec2 wp=ImGui::GetWindowPos(),ws=ImGui::GetWindowSize();
 					if(!os2MainMaximized){os2MainPos=wp;os2MainSize=ws;}
-					bool minimizeRequested=false,maximizeRequested=false,closeRequested=false;
-					SofiWin3xDrawWindowChrome(os2MainTitle,"OS2IndependentMain",os2MainMaximized,minimizeRequested,maximizeRequested,closeRequested,true,true);
-					if(minimizeRequested)os2MainMinimized=true;
-					if(maximizeRequested){
-						if(!os2MainMaximized){os2MainRestorePos=wp;os2MainRestoreSize=ws;}
-						os2MainMaximized=!os2MainMaximized;
-						if(!os2MainMaximized){os2MainPos=os2MainRestorePos;os2MainSize=os2MainRestoreSize;}
-					}
-					if(closeRequested){os2MainOpen=false;os2MainMinimized=false;}
-					ImDrawList* mainGroupDrawList=ImGui::GetWindowDrawList();
-					bool minimizeOnUse=false;
-					bool minimized=false;
+					bool min=false,max=false,close=false;
+					SofiWin3xDrawWindowChrome(title,"OS2IndependentMain",os2MainMaximized,min,max,close,true,true);
+					if(min)os2MainMinimized=true;
+					if(max){if(!os2MainMaximized){os2MainRestorePos=wp;os2MainRestoreSize=ws;}os2MainMaximized=!os2MainMaximized;if(!os2MainMaximized){os2MainPos=os2MainRestorePos;os2MainSize=os2MainRestoreSize;}}
+					if(close){os2MainOpen=false;os2MainMinimized=false;}
+					float os2MainIconDisplaySize=36.0f;
+					bool minimizeOnUse=false, minimized=false;
 
 							if (group == 0)
 							{
@@ -7740,10 +7721,10 @@ static struct sDOSBoxPure : public ZL_Application
 								if (!desktopStyle[0]) desktopStyle = "classic";
 								const char* desktopSizeKey = !strcmp(desktopStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(desktopStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
 								ZL_String savedDesktopIconSize = ZL_Application::SettingsGet(desktopSizeKey);
-								if (savedDesktopIconSize.c_str()[0] != '\0') SofiWin3xIconDisplaySize = (float)atof(savedDesktopIconSize.c_str());
-								else SofiWin3xIconDisplaySize = !strcmp(desktopStyle, "chibi") ? 72.0f : (!strcmp(desktopStyle, "modern") ? 64.0f : 36.0f);
-								if (SofiWin3xIconDisplaySize < 36.0f || SofiWin3xIconDisplaySize > 96.0f) SofiWin3xIconDisplaySize = 36.0f;
-								const float iconSize = SofiWin3xIconDisplaySize;
+								if (savedDesktopIconSize.c_str()[0] != '\0') os2MainIconDisplaySize = (float)atof(savedDesktopIconSize.c_str());
+								else os2MainIconDisplaySize = !strcmp(desktopStyle, "chibi") ? 72.0f : (!strcmp(desktopStyle, "modern") ? 64.0f : 36.0f);
+								if (os2MainIconDisplaySize < 36.0f || os2MainIconDisplaySize > 96.0f) os2MainIconDisplaySize = 36.0f;
+								const float iconSize = os2MainIconDisplaySize;
 								const float cellWidth = ImMax(76.0f, iconSize + 40.0f), cellHeight = iconSize + 52.0f;
 								const float gapX = 12.0f, gapY = 12.0f;
 								const float startX = wp.x + 22.0f, startY = wp.y + 58.0f;
@@ -7824,9 +7805,7 @@ static struct sDOSBoxPure : public ZL_Application
 									os2MainIconSelected = -1;
 							}
 				}
-				ImGui::End();
-				ImGui::PopStyleColor();
-				ImGui::PopStyleVar(3);
+				ImGui::End();ImGui::PopStyleColor();ImGui::PopStyleVar(3);
 			}
 
 			// Neon Blue INFO panel: two clearly separated sections above the taskbar.
