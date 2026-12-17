@@ -591,7 +591,7 @@ static unsigned int SofiLoadOS2TitleControlTexture(int index);
 static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
- d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+7,p.y+7),ImVec2(e.x-7,p.y+31),b);
+ d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
  ImVec2 t=ImGui::CalcTextSize(title);d->AddText(ImVec2(p.x+(z.x-t.x)*0.5f,p.y+9),w,title);
  ImGui::PushID(id);float x=e.x-67;
  // One uninterrupted OS/2 gray title-control field: no top/bottom strokes,
@@ -610,7 +610,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  if(maximizeTex)d->AddImage((ImTextureID)(intptr_t)maximizeTex,ImVec2(x+42,p.y+9),ImVec2(x+60,p.y+27));
  const ImVec2 sysMin(p.x+7,p.y+7),sysMax(p.x+31,p.y+31);
  ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(24,24));
- d->AddRectFilled(sysMin,sysMax,g);d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),w);d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),w);d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dk);d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dk);
+ d->AddRectFilled(sysMin,sysMax,g);
  const unsigned int iconTexture=SofiLoadOS2DesktopTexture(applicationIcon);
  if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x,sysMin.y),ImVec2(sysMax.x,sysMax.y));
  else {d->AddRectFilled(ImVec2(sysMin.x+6,sysMin.y+7),ImVec2(sysMin.x+18,sysMin.y+17),b);d->AddLine(ImVec2(sysMin.x+7,sysMin.y+7),ImVec2(sysMin.x+17,sysMin.y+7),w);}
@@ -618,7 +618,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImGui::SetNextWindowPos(ImVec2(sysMin.x,sysMax.y),ImGuiCond_Appearing);ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(6.0f,4.0f));ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
  if(ImGui::BeginPopup("##OS2SysPopup")){if(ImGui::MenuItem("Cerrar"))close=true;ImGui::EndPopup();}
  ImGui::PopStyleColor(7);ImGui::PopStyleVar(4);
- ImGui::SetCursorScreenPos(ImVec2(p.x+30,p.y+7));ImGui::InvisibleButton("##OS2Drag",ImVec2(ImMax(1.0f,z.x-105),23));
+ ImGui::SetCursorScreenPos(ImVec2(p.x+35,p.y+7));ImGui::InvisibleButton("##OS2Drag",ImVec2(ImMax(1.0f,z.x-110),23));
  if(ImGui::IsItemActive()&&ImGui::IsMouseDragging(ImGuiMouseButton_Left))ImGui::SetWindowPos(ImVec2(p.x+ImGui::GetIO().MouseDelta.x,p.y+ImGui::GetIO().MouseDelta.y));
  ImGui::PopID();
 }
