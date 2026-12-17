@@ -1382,7 +1382,7 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 	const unsigned int customTexture = ((icon == 11 || icon == 12) ? 0 : SofiWin3xLoadCustomIconTexture(icon));
 	if (customTexture)
 	{
-		d->AddImage((ImTextureID)(intptr_t)customTexture, p, ImVec2(p.x+SofiWin3xIconDisplaySize,p.y+SofiWin3xIconDisplaySize));
+		d->AddImage((ImTextureID)(intptr_t)customTexture, p, ImVec2(p.x+SofiCurrentWin3xIconDisplaySize(),p.y+SofiCurrentWin3xIconDisplaySize()));
 		return;
 	}
 	// Colorful, beveled 16-bit pixel-art shortcuts, scoped only to the MAIN group.
@@ -14426,8 +14426,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (!activeStyle[0]) activeStyle = "classic";
 					const std::string activeSizeKey = std::string(SofiCurrentSkinSettingsPrefix()) + "icon_size_" + activeStyle;
 					ZL_String savedIconSize = ZL_Application::SettingsGet(activeSizeKey.c_str());
-					if (savedIconSize.c_str()[0] != '\0') SofiWin3xIconDisplaySize = (float)atof(savedIconSize.c_str());
-					else SofiWin3xIconDisplaySize = !strcmp(activeStyle, "chibi") ? 72.0f : (!strcmp(activeStyle, "modern") ? 64.0f : 36.0f);
+					if (savedIconSize.c_str()[0] != '\0') SofiCurrentWin3xIconDisplaySize() = (float)atof(savedIconSize.c_str());
+					else SofiCurrentWin3xIconDisplaySize() = !strcmp(activeStyle, "chibi") ? 72.0f : (!strcmp(activeStyle, "modern") ? 64.0f : 36.0f);
 					if (SofiCurrentWin3xIconDisplaySize() < 36.0f || SofiCurrentWin3xIconDisplaySize() > 96.0f) SofiCurrentWin3xIconDisplaySize() = 36.0f;
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 354.0f));
 					ImGui::TextUnformatted(SofiText("Tamaño de iconos", "Icon size"));
@@ -14435,7 +14435,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetNextItemWidth(300.0f);
 					const ImVec2 iconSliderPos = ImGui::GetCursorScreenPos();
 					const float iconSliderWidth = 300.0f;
-					int iconSize = (int)(SofiWin3xIconDisplaySize + 0.5f);
+					int iconSize = (int)(SofiCurrentWin3xIconDisplaySize() + 0.5f);
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 10.0f);
 					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,0));
@@ -14445,7 +14445,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26,102,191,255));
 					if (ImGui::SliderInt("##Win3xIconSize", &iconSize, 36, 96, " ", ImGuiSliderFlags_AlwaysClamp))
 					{
-						SofiWin3xIconDisplaySize = (float)iconSize;
+						SofiCurrentWin3xIconDisplaySize() = (float)iconSize;
 						char iconSizeValue[16];
 						snprintf(iconSizeValue, sizeof(iconSizeValue), "%d", iconSize);
 						ZL_Application::SettingsSet(activeSizeKey.c_str(), iconSizeValue);
