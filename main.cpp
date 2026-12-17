@@ -145,7 +145,7 @@ struct SofiWin3xFontRoleSettings
 	bool uppercase;
 };
 
-struct SofiSkinTypographyState
+struct SofiWin3xTypographyState
 {
 	SofiWin3xFontRoleSettings roles[SOFI_WIN3X_FONT_ROLE_COUNT];
 	ImFont* library[SOFI_WIN3X_FONT_FAMILY_COUNT][SOFI_WIN3X_FONT_STYLE_COUNT];
@@ -153,7 +153,7 @@ struct SofiSkinTypographyState
 	bool libraryLoaded;
 	int selectedFamily;
 
-	SofiSkinTypographyState() : libraryLoaded(false), selectedFamily(SOFI_WIN3X_FONT_IBM_PLEX)
+	SofiWin3xTypographyState() : libraryLoaded(false), selectedFamily(SOFI_WIN3X_FONT_IBM_PLEX)
 	{
 		const float defaultSizes[SOFI_WIN3X_FONT_ROLE_COUNT] = { 24.0f, 18.0f, 17.0f, 18.0f, 16.0f };
 		for (int i = 0; i < SOFI_WIN3X_FONT_ROLE_COUNT; ++i)
@@ -168,8 +168,8 @@ struct SofiSkinTypographyState
 				library[family][style] = NULL;
 	}
 };
-static SofiSkinTypographyState SofiWin3xTypography;
-static SofiSkinTypographyState SofiWinOS2Typography;
+static SofiWin3xTypographyState SofiWin3xTypography;
+static SofiWin3xTypographyState SofiWinOS2Typography;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
 static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
@@ -177,7 +177,7 @@ static int SofiWin3xLanguage = 0; // 0 = Spanish, 1 = English. Isolated from the
 static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
 static bool SofiIsWin3xSkin(int skin) { return skin == 3 || skin == 4; }
 static bool SofiIsOS2Skin(int skin) { return skin == 5; }
-static SofiSkinTypographyState& SofiCurrentSkinTypography()
+static SofiWin3xTypographyState& SofiCurrentWin3xTypography()
 {
 	return SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Typography : SofiWin3xTypography;
 }
@@ -457,7 +457,7 @@ static SofiWin3xFontRoleSettings SofiWin3xFontsSnapshotRoles[SOFI_WIN3X_FONT_ROL
 // All mutable Win3x desktop state lives in one skin-owned session object.
 // The aliases below preserve existing drawing code while preventing state from
 // being scattered among unrelated skin globals.
-struct SofiSkinSessionState
+struct SofiWin3xSessionState
 {
 	bool corePanelOpen, audioPanelOpen, videoPanelOpen, inputPanelOpen, osdPanelOpen;
 	bool fontsPanelOpen, themePanelOpen, iconsPanelOpen, backgroundsPanelOpen, soundSelectorOpen;
@@ -495,7 +495,7 @@ struct SofiSkinSessionState
 	ImVec2 pmRestoredSize, pmWindowPos, pmRestoredPos, pmLastSavedPos, pmLastSavedSize;
 	int pmLastSavedMaximized;
 
-	SofiSkinSessionState()
+	SofiWin3xSessionState()
 		: corePanelOpen(false), audioPanelOpen(false), videoPanelOpen(false), inputPanelOpen(false), osdPanelOpen(false),
 		  coreMaximized(false), coreApplyGeometry(false), coreGeometryInitialized(false),
 		  coreRestorePos(0.0f,0.0f), coreRestoreSize(560.0f,680.0f),
@@ -549,8 +549,8 @@ struct SofiSkinSessionState
 		}
 	}
 };
-static SofiSkinSessionState SofiWin3xSession;
-static SofiSkinSessionState SofiWinOS2Session;
+static SofiWin3xSessionState SofiWin3xSession;
+static SofiWin3xSessionState SofiWinOS2Session;
 
 #define SofiActiveFontsPanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.fontsPanelOpen : SofiWin3xFontsPanelOpen)
 #define SofiActiveThemePanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.themePanelOpen : SofiWin3xThemePanelOpen)
@@ -563,7 +563,7 @@ static SofiSkinSessionState SofiWinOS2Session;
 #define SofiActiveFontsSnapshotFamily (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.fontsSnapshotFamily : SofiWin3xFontsSnapshotFamily)
 #define SofiActiveFontsSnapshotRoles (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.fontsSnapshotRoles : SofiWin3xFontsSnapshotRoles)
 
-static SofiSkinSessionState& SofiCurrentDesktopSession()
+static SofiWin3xSessionState& SofiCurrentWin3xSession()
 {
 	return SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session : SofiWin3xSession;
 }
@@ -651,43 +651,43 @@ static bool SofiWin3xChibiGeometryLoaded = false;
 static ImVec2 SofiWin3xChibiPosition(-1.0f, -1.0f);
 static ImVec2 SofiWin3xChibiSize(380.0f, 310.0f);
 
-#define SofiWin3xGroupOpen (SofiCurrentDesktopSession().groupOpen)
-#define SofiWin3xGroupMinimized (SofiCurrentDesktopSession().groupMinimized)
-#define SofiWin3xGroupMaximized (SofiCurrentDesktopSession().groupMaximized)
-#define SofiWin3xGroupGeometryInitialized (SofiCurrentDesktopSession().groupGeometryInitialized)
-#define SofiWin3xGroupApplyPosition (SofiCurrentDesktopSession().groupApplyPosition)
-#define SofiWin3xGroupRestoredPos (SofiCurrentDesktopSession().groupRestoredPos)
-#define SofiWin3xGroupRestoredSize (SofiCurrentDesktopSession().groupRestoredSize)
-#define SofiWin3xGroupApplyGeometry (SofiCurrentDesktopSession().groupApplyGeometry)
-#define SofiWin3xCoreMaximized (SofiCurrentDesktopSession().coreMaximized)
-#define SofiWin3xCoreApplyGeometry (SofiCurrentDesktopSession().coreApplyGeometry)
-#define SofiWin3xCoreGeometryInitialized (SofiCurrentDesktopSession().coreGeometryInitialized)
-#define SofiWin3xCoreRestorePos (SofiCurrentDesktopSession().coreRestorePos)
-#define SofiWin3xCoreRestoreSize (SofiCurrentDesktopSession().coreRestoreSize)
-#define SofiWin3xAudioMaximized (SofiCurrentDesktopSession().audioMaximized)
-#define SofiWin3xAudioApplyGeometry (SofiCurrentDesktopSession().audioApplyGeometry)
-#define SofiWin3xAudioGeometryInitialized (SofiCurrentDesktopSession().audioGeometryInitialized)
-#define SofiWin3xAudioRestorePos (SofiCurrentDesktopSession().audioRestorePos)
-#define SofiWin3xAudioRestoreSize (SofiCurrentDesktopSession().audioRestoreSize)
-#define SofiWin3xOSDMaximized (SofiCurrentDesktopSession().osdMaximized)
-#define SofiWin3xOSDApplyGeometry (SofiCurrentDesktopSession().osdApplyGeometry)
-#define SofiWin3xOSDGeometryInitialized (SofiCurrentDesktopSession().osdGeometryInitialized)
-#define SofiWin3xOSDRestorePos (SofiCurrentDesktopSession().osdRestorePos)
-#define SofiWin3xOSDRestoreSize (SofiCurrentDesktopSession().osdRestoreSize)
-#define SofiWin3xInputMaximized (SofiCurrentDesktopSession().inputMaximized)
-#define SofiWin3xInputApplyGeometry (SofiCurrentDesktopSession().inputApplyGeometry)
-#define SofiWin3xInputGeometryInitialized (SofiCurrentDesktopSession().inputGeometryInitialized)
-#define SofiWin3xInputRestorePos (SofiCurrentDesktopSession().inputRestorePos)
-#define SofiWin3xInputRestoreSize (SofiCurrentDesktopSession().inputRestoreSize)
-#define SofiWin3xVideoMaximized (SofiCurrentDesktopSession().videoMaximized)
-#define SofiWin3xVideoApplyGeometry (SofiCurrentDesktopSession().videoApplyGeometry)
-#define SofiWin3xVideoGeometryInitialized (SofiCurrentDesktopSession().videoGeometryInitialized)
-#define SofiWin3xVideoRestorePos (SofiCurrentDesktopSession().videoRestorePos)
-#define SofiWin3xVideoRestoreSize (SofiCurrentDesktopSession().videoRestoreSize)
-#define SofiWin3xMainIconPositionsLoaded (SofiCurrentDesktopSession().mainIconPositionsLoaded)
-#define SofiWin3xMainIconOffsets (SofiCurrentDesktopSession().mainIconOffsets)
-#define SofiWin3xMainIconDragged (SofiCurrentDesktopSession().mainIconDragged)
-#define SofiWin3xMainIconSelected (SofiCurrentDesktopSession().mainIconSelected)
+#define SofiWin3xGroupOpen (SofiCurrentWin3xSession().groupOpen)
+#define SofiWin3xGroupMinimized (SofiCurrentWin3xSession().groupMinimized)
+#define SofiWin3xGroupMaximized (SofiCurrentWin3xSession().groupMaximized)
+#define SofiWin3xGroupGeometryInitialized (SofiCurrentWin3xSession().groupGeometryInitialized)
+#define SofiWin3xGroupApplyPosition (SofiCurrentWin3xSession().groupApplyPosition)
+#define SofiWin3xGroupRestoredPos (SofiCurrentWin3xSession().groupRestoredPos)
+#define SofiWin3xGroupRestoredSize (SofiCurrentWin3xSession().groupRestoredSize)
+#define SofiWin3xGroupApplyGeometry (SofiCurrentWin3xSession().groupApplyGeometry)
+#define SofiWin3xCoreMaximized (SofiCurrentWin3xSession().coreMaximized)
+#define SofiWin3xCoreApplyGeometry (SofiCurrentWin3xSession().coreApplyGeometry)
+#define SofiWin3xCoreGeometryInitialized (SofiCurrentWin3xSession().coreGeometryInitialized)
+#define SofiWin3xCoreRestorePos (SofiCurrentWin3xSession().coreRestorePos)
+#define SofiWin3xCoreRestoreSize (SofiCurrentWin3xSession().coreRestoreSize)
+#define SofiWin3xAudioMaximized (SofiCurrentWin3xSession().audioMaximized)
+#define SofiWin3xAudioApplyGeometry (SofiCurrentWin3xSession().audioApplyGeometry)
+#define SofiWin3xAudioGeometryInitialized (SofiCurrentWin3xSession().audioGeometryInitialized)
+#define SofiWin3xAudioRestorePos (SofiCurrentWin3xSession().audioRestorePos)
+#define SofiWin3xAudioRestoreSize (SofiCurrentWin3xSession().audioRestoreSize)
+#define SofiWin3xOSDMaximized (SofiCurrentWin3xSession().osdMaximized)
+#define SofiWin3xOSDApplyGeometry (SofiCurrentWin3xSession().osdApplyGeometry)
+#define SofiWin3xOSDGeometryInitialized (SofiCurrentWin3xSession().osdGeometryInitialized)
+#define SofiWin3xOSDRestorePos (SofiCurrentWin3xSession().osdRestorePos)
+#define SofiWin3xOSDRestoreSize (SofiCurrentWin3xSession().osdRestoreSize)
+#define SofiWin3xInputMaximized (SofiCurrentWin3xSession().inputMaximized)
+#define SofiWin3xInputApplyGeometry (SofiCurrentWin3xSession().inputApplyGeometry)
+#define SofiWin3xInputGeometryInitialized (SofiCurrentWin3xSession().inputGeometryInitialized)
+#define SofiWin3xInputRestorePos (SofiCurrentWin3xSession().inputRestorePos)
+#define SofiWin3xInputRestoreSize (SofiCurrentWin3xSession().inputRestoreSize)
+#define SofiWin3xVideoMaximized (SofiCurrentWin3xSession().videoMaximized)
+#define SofiWin3xVideoApplyGeometry (SofiCurrentWin3xSession().videoApplyGeometry)
+#define SofiWin3xVideoGeometryInitialized (SofiCurrentWin3xSession().videoGeometryInitialized)
+#define SofiWin3xVideoRestorePos (SofiCurrentWin3xSession().videoRestorePos)
+#define SofiWin3xVideoRestoreSize (SofiCurrentWin3xSession().videoRestoreSize)
+#define SofiWin3xMainIconPositionsLoaded (SofiCurrentWin3xSession().mainIconPositionsLoaded)
+#define SofiWin3xMainIconOffsets (SofiCurrentWin3xSession().mainIconOffsets)
+#define SofiWin3xMainIconDragged (SofiCurrentWin3xSession().mainIconDragged)
+#define SofiWin3xMainIconSelected (SofiCurrentWin3xSession().mainIconSelected)
 
 // Main SOFI panels remain mutually exclusive in legacy skins. Win3x opens
 // independent windows and cascades each panel the first time it is opened.
@@ -1009,7 +1009,7 @@ static const char* SofiCurrentSkinSettingsPrefix()
 
 static void SofiWin3xLoadFontLibrary()
 {
-	SofiSkinTypographyState& typography = SofiCurrentSkinTypography();
+	SofiWin3xTypographyState& typography = SofiCurrentWin3xTypography();
 	if (typography.libraryLoaded) return;
 
 #if defined(_WIN32)
@@ -1054,12 +1054,12 @@ static ImFont* SofiWin3xGetRoleFont(int role)
 {
 	if (role < 0 || role >= SOFI_WIN3X_FONT_ROLE_COUNT)
 		return SofiIsOS2Skin(SofiSkinSelection) ? SofiOS2DesktopFont : NULL;
-	const SofiWin3xFontRoleSettings& settings = SofiCurrentSkinTypography().roles[role];
+	const SofiWin3xFontRoleSettings& settings = SofiCurrentWin3xTypography().roles[role];
 	if (settings.family < 0 || settings.family >= SOFI_WIN3X_FONT_FAMILY_COUNT) return NULL;
 	if (settings.style < 0 || settings.style >= SOFI_WIN3X_FONT_STYLE_COUNT) return NULL;
-	ImFont* selected = SofiCurrentSkinTypography().library[settings.family][settings.style];
+	ImFont* selected = SofiCurrentWin3xTypography().library[settings.family][settings.style];
 	if (!selected && settings.style != SOFI_WIN3X_FONT_REGULAR)
-		selected = SofiCurrentSkinTypography().library[settings.family][SOFI_WIN3X_FONT_REGULAR];
+		selected = SofiCurrentWin3xTypography().library[settings.family][SOFI_WIN3X_FONT_REGULAR];
 	if (!selected && SofiIsOS2Skin(SofiSkinSelection)) return SofiOS2DesktopFont;
 	return selected;
 }
@@ -1089,7 +1089,7 @@ static std::string SofiWin3xUppercaseUtf8(const char* text)
 
 static const char* SofiWin3xMaybeUppercaseText(const char* text)
 {
-	if (!text || (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection)) || !SofiCurrentSkinTypography().roles[SOFI_WIN3X_FONT_TEXT].uppercase) return text;
+	if (!text || (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection)) || !SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_TEXT].uppercase) return text;
 	static std::string buffers[16]; static unsigned int nextBuffer = 0;
 	std::string& buffer = buffers[nextBuffer++ % 16]; buffer = SofiWin3xUppercaseUtf8(text);
 	return buffer.c_str();
@@ -1098,7 +1098,7 @@ static const char* SofiWin3xMaybeUppercaseText(const char* text)
 static std::string SofiWin3xFormatRoleText(int role, const char* text)
 {
 	if (!text) return std::string();
-	return (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT && SofiCurrentSkinTypography().roles[role].uppercase)
+	return (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT && SofiCurrentWin3xTypography().roles[role].uppercase)
 		? SofiWin3xUppercaseUtf8(text) : std::string(text);
 }
 
@@ -1106,7 +1106,7 @@ static ImVec2 SofiWin3xRoleTextSize(int role, const char* text)
 {
 	const std::string formatted = SofiWin3xFormatRoleText(role, text);
 	ImFont* font = SofiWin3xGetRoleFont(role);
-	const float size = (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiCurrentSkinTypography().roles[role].size : ImGui::GetFontSize();
+	const float size = (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiCurrentWin3xTypography().roles[role].size : ImGui::GetFontSize();
 	return font ? font->CalcTextSizeA(size, FLT_MAX, 0.0f, formatted.c_str()) : ImGui::CalcTextSize(formatted.c_str());
 }
 
@@ -1115,7 +1115,7 @@ static void SofiWin3xDrawRoleText(ImDrawList* drawList, int role, const ImVec2& 
 	if (!drawList || !text) return;
 	const std::string formatted = SofiWin3xFormatRoleText(role, text);
 	ImFont* font = SofiWin3xGetRoleFont(role);
-	const float size = (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiCurrentSkinTypography().roles[role].size : ImGui::GetFontSize();
+	const float size = (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiCurrentWin3xTypography().roles[role].size : ImGui::GetFontSize();
 	drawList->AddText(font ? font : ImGui::GetFont(), size, pos, color, formatted.c_str());
 }
 
@@ -2132,14 +2132,14 @@ static std::string SofiCommanderIniPath, SofiCommanderGeometryPath;
 #define SofiActiveCommanderRestoreSize (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.commanderRestoreSize : (SofiIsWin3xSkin(SofiSkinSelection) ? SofiWin3xSession.commanderRestoreSize : SofiCommanderRestoreSize))
 #define SofiActiveCommanderRestorePos (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.commanderRestorePos : (SofiIsWin3xSkin(SofiSkinSelection) ? SofiWin3xSession.commanderRestorePos : SofiCommanderRestorePos))
 
-static void SofiSaveDesktopSession();
+static void SofiWin3xSaveSession();
 static void SofiCommanderSetGeometryPathForSkin();
 static void SofiCommanderLoadGeometry();
 static void SofiCommanderSaveGeometry();
 
 static void SofiCloseSkinWindows()
 {
-	if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiSaveDesktopSession();
+	if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiWin3xSaveSession();
 	SofiActiveIconsPanelOpen = false;
 	SofiActiveBackgroundsPanelOpen = false;
 	SofiActiveFontsPanelOpen = false;
@@ -2198,31 +2198,31 @@ static bool SofiWin3xReadBoolSetting(const std::string& key, bool fallback)
 static void SofiWin3xSaveTypographySettings()
 {
 	const std::string familyKey = std::string(SofiCurrentSkinSettingsPrefix()) + "font_family";
-	ZL_Application::SettingsSet(familyKey.c_str(), std::to_string(SofiCurrentSkinTypography().selectedFamily).c_str());
+	ZL_Application::SettingsSet(familyKey.c_str(), std::to_string(SofiCurrentWin3xTypography().selectedFamily).c_str());
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 	{
 		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "font_role_" + std::to_string(role) + "_";
-		ZL_Application::SettingsSet((prefix + "size").c_str(), std::to_string(SofiCurrentSkinTypography().roles[role].size).c_str());
-		ZL_Application::SettingsSet((prefix + "bold").c_str(), SofiCurrentSkinTypography().roles[role].style == SOFI_WIN3X_FONT_BOLD ? "1" : "0");
-		ZL_Application::SettingsSet((prefix + "uppercase").c_str(), SofiCurrentSkinTypography().roles[role].uppercase ? "1" : "0");
+		ZL_Application::SettingsSet((prefix + "size").c_str(), std::to_string(SofiCurrentWin3xTypography().roles[role].size).c_str());
+		ZL_Application::SettingsSet((prefix + "bold").c_str(), SofiCurrentWin3xTypography().roles[role].style == SOFI_WIN3X_FONT_BOLD ? "1" : "0");
+		ZL_Application::SettingsSet((prefix + "uppercase").c_str(), SofiCurrentWin3xTypography().roles[role].uppercase ? "1" : "0");
 	}
 }
 
 static void SofiWin3xBeginTypographyEdit()
 {
 	if (SofiActiveFontsSnapshotValid) return;
-	SofiActiveFontsSnapshotFamily = SofiCurrentSkinTypography().selectedFamily;
+	SofiActiveFontsSnapshotFamily = SofiCurrentWin3xTypography().selectedFamily;
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
-		SofiActiveFontsSnapshotRoles[role] = SofiCurrentSkinTypography().roles[role];
+		SofiActiveFontsSnapshotRoles[role] = SofiCurrentWin3xTypography().roles[role];
 	SofiActiveFontsSnapshotValid = true;
 }
 
 static void SofiWin3xCancelTypographyEdit()
 {
 	if (!SofiActiveFontsSnapshotValid) return;
-	SofiCurrentSkinTypography().selectedFamily = SofiActiveFontsSnapshotFamily;
+	SofiCurrentWin3xTypography().selectedFamily = SofiActiveFontsSnapshotFamily;
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
-		SofiCurrentSkinTypography().roles[role] = SofiActiveFontsSnapshotRoles[role];
+		SofiCurrentWin3xTypography().roles[role] = SofiActiveFontsSnapshotRoles[role];
 	SofiActiveFontsSnapshotValid = false;
 }
 
@@ -2234,7 +2234,7 @@ static void SofiWin3xCommitTypographyEdit()
 	SofiActiveFontsSnapshotValid = false;
 }
 
-static void SofiSaveDesktopSession()
+static void SofiWin3xSaveSession()
 {
 	if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection)) return;
 
@@ -2285,26 +2285,26 @@ static void SofiSaveDesktopSession()
 		ZL_Application::SettingsSet((prefix + "maximized").c_str(), *panelMaximized[panel] ? "1" : "0");
 	}
 
-	ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_minimized" : "win3x_pm_minimized", SofiCurrentDesktopSession().pmMinimized ? "1" : "0");
-	ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_maximized" : "win3x_pm_maximized", SofiCurrentDesktopSession().pmMaximized ? "1" : "0");
+	ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_minimized" : "win3x_pm_minimized", SofiCurrentWin3xSession().pmMinimized ? "1" : "0");
+	ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_maximized" : "win3x_pm_maximized", SofiCurrentWin3xSession().pmMaximized ? "1" : "0");
 	if (!SofiActiveFontsSnapshotValid) SofiWin3xSaveTypographySettings();
 	DirtySettings();
 }
 
-static void SofiLoadDesktopSession()
+static void SofiWin3xLoadSession()
 {
 	const std::string fontFamilyKey = std::string(SofiCurrentSkinSettingsPrefix()) + "font_family";
 	const std::string savedFontFamily = ZL_Application::SettingsGet(fontFamilyKey.c_str()).c_str();
 	const int savedFamily = savedFontFamily.empty() ? SOFI_WIN3X_FONT_IBM_PLEX : atoi(savedFontFamily.c_str());
-	SofiCurrentSkinTypography().selectedFamily = (savedFamily >= 0 && savedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT) ? savedFamily : SOFI_WIN3X_FONT_IBM_PLEX;
+	SofiCurrentWin3xTypography().selectedFamily = (savedFamily >= 0 && savedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT) ? savedFamily : SOFI_WIN3X_FONT_IBM_PLEX;
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 	{
 		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "font_role_" + std::to_string(role) + "_";
 		const std::string savedSize = ZL_Application::SettingsGet((prefix + "size").c_str()).c_str();
-		if (!savedSize.empty()) { const float size = (float)atof(savedSize.c_str()); if (size >= 10.0f && size <= 36.0f) SofiCurrentSkinTypography().roles[role].size = size; }
-		SofiCurrentSkinTypography().roles[role].family = SofiCurrentSkinTypography().selectedFamily;
-		SofiCurrentSkinTypography().roles[role].style = SofiWin3xReadBoolSetting(prefix + "bold", false) ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
-		SofiCurrentSkinTypography().roles[role].uppercase = SofiWin3xReadBoolSetting(prefix + "uppercase", false);
+		if (!savedSize.empty()) { const float size = (float)atof(savedSize.c_str()); if (size >= 10.0f && size <= 36.0f) SofiCurrentWin3xTypography().roles[role].size = size; }
+		SofiCurrentWin3xTypography().roles[role].family = SofiCurrentWin3xTypography().selectedFamily;
+		SofiCurrentWin3xTypography().roles[role].style = SofiWin3xReadBoolSetting(prefix + "bold", false) ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
+		SofiCurrentWin3xTypography().roles[role].uppercase = SofiWin3xReadBoolSetting(prefix + "uppercase", false);
 	}
 	for (int group = 0; group < 3; ++group)
 	{
@@ -2352,9 +2352,9 @@ static void SofiLoadDesktopSession()
 		*panelMaximized[panel] = SofiWin3xReadBoolSetting(prefix + "maximized", false);
 	}
 
-	SofiCurrentDesktopSession().pmMinimized = SofiWin3xReadBoolSetting(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_minimized" : "win3x_pm_minimized", false);
-	SofiCurrentDesktopSession().pmMaximized = SofiWin3xReadBoolSetting(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_maximized" : "win3x_pm_maximized", SofiCurrentDesktopSession().pmMaximized);
-	SofiCurrentDesktopSession().pmGeometryLoaded = false;
+	SofiCurrentWin3xSession().pmMinimized = SofiWin3xReadBoolSetting(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_minimized" : "win3x_pm_minimized", false);
+	SofiCurrentWin3xSession().pmMaximized = SofiWin3xReadBoolSetting(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_maximized" : "win3x_pm_maximized", SofiCurrentWin3xSession().pmMaximized);
+	SofiCurrentWin3xSession().pmGeometryLoaded = false;
 }
 
 static void SofiSystemSoundLog(const std::string& message)
@@ -2875,12 +2875,12 @@ static void SofiApplyPendingSkinSelection()
 	SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
 	if (SofiIsWin3xSkin(SofiSkinSelection))
 	{
-		SofiLoadDesktopSession();
+		SofiWin3xLoadSession();
 		SofiBeginWin3xSplash();
 	}
 	else if (SofiIsOS2Skin(SofiSkinSelection))
 	{
-		SofiLoadDesktopSession();
+		SofiWin3xLoadSession();
 	}
 	SofiLoadBackgroundForSkin(SofiSkinSelection);
 
@@ -6400,7 +6400,7 @@ static bool SofiWin3xSelectCustomFont()
 	SofiRestoreAfterNativeFileDialog(owner);
 	if (!accepted) return false;
 	std::wstring destination;
-	if (!SofiUtf8ToWide(SofiCurrentSkinTypography().fontDirectory, destination)) return false;
+	if (!SofiUtf8ToWide(SofiCurrentWin3xTypography().fontDirectory, destination)) return false;
 	if (!CreateDirectoryW(destination.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
 	if (destination.empty() || (destination.back() != L'\\' && destination.back() != L'/')) destination += L"\\";
 	destination += L"Custom.ttf";
@@ -6413,10 +6413,10 @@ static bool SofiWin3xSelectCustomFont()
 	if (!font) return false;
 	const std::string customFontPathKey = std::string(SofiCurrentSkinSettingsPrefix()) + "custom_font_path";
 	ZL_Application::SettingsSet(customFontPathKey.c_str(), utf8Path.data());
-	SofiCurrentSkinTypography().library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] = font;
-	SofiCurrentSkinTypography().selectedFamily = SOFI_WIN3X_FONT_CUSTOM;
+	SofiCurrentWin3xTypography().library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] = font;
+	SofiCurrentWin3xTypography().selectedFamily = SOFI_WIN3X_FONT_CUSTOM;
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
-		SofiCurrentSkinTypography().roles[role].family = SOFI_WIN3X_FONT_CUSTOM;
+		SofiCurrentWin3xTypography().roles[role].family = SOFI_WIN3X_FONT_CUSTOM;
 	SofiWin3xFontAtlasRebuildPending = true;
 	DirtySettings();
 	return true;
@@ -7591,7 +7591,7 @@ static struct sDOSBoxPure : public ZL_Application
 		SofiWin3xLanguage = !strcmp(savedWin3xLanguage.c_str(), "english") ? 1 : 0;
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
 		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x_eng")) ? 4 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : ((!strcmp(savedSofiSkin.c_str(), "os2_warp4")) ? 5 : 0))));
-		if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiLoadDesktopSession();
+		if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiWin3xLoadSession();
 		ZL_String savedWin3xZoom = ZL_Application::SettingsGet("sofi_win3x_zoom");
 		if (savedWin3xZoom.c_str()[0])
 		{
@@ -7695,7 +7695,7 @@ static struct sDOSBoxPure : public ZL_Application
 		if (ImGuiReady && srfOSD.GetGLTexture() && DBPS_IsShowingOSD())
 		{
 			ImGuiIO& io = ImGui::GetIO();
-			io.FontGlobalScale = (SofiIsWin3xSkin(SofiSkinSelection)) ? SofiCurrentSkinTypography().roles[SOFI_WIN3X_FONT_TEXT].size / 18.0f : 1.0f;
+			io.FontGlobalScale = (SofiIsWin3xSkin(SofiSkinSelection)) ? SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_TEXT].size / 18.0f : 1.0f;
 			SofiUpdateUIScaling(io);
 			io.DeltaTime = (float)ZL_Application::Elapsed;
 			if (io.DeltaTime <= 0.0f) io.DeltaTime = 1.0f / 60.0f;
@@ -7938,9 +7938,9 @@ static struct sDOSBoxPure : public ZL_Application
 					ImGui::IsMouseHoveringRect(os2IconMin, os2IconMax, false))
 				{
 					SofiWinOS2MainOpen = true;
-					SofiCurrentDesktopSession().groupOpen[0] = true;
-					SofiCurrentDesktopSession().groupMinimized[0] = false;
-					SofiCurrentDesktopSession().groupApplyPosition[0] = true;
+					SofiCurrentWin3xSession().groupOpen[0] = true;
+					SofiCurrentWin3xSession().groupMinimized[0] = false;
+					SofiCurrentWin3xSession().groupApplyPosition[0] = true;
 				}
 				if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
 					ImGui::IsMouseHoveringRect(systemOS2IconMin, systemOS2IconMax, false))
@@ -9104,21 +9104,21 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 			// Initial SOFI Win3x Program Manager shell. Existing skins keep their own drawing paths.
 			if ((SofiIsWin3xSkin(SofiSkinSelection) || (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2MainOpen)) && SofiUIVisible)
 			{
-				bool& minimized = SofiCurrentDesktopSession().pmMinimized;
-				bool& maximized = SofiCurrentDesktopSession().pmMaximized;
-				int& pmAnimationMode = SofiCurrentDesktopSession().pmAnimationMode;
-				float& pmAnimationTime = SofiCurrentDesktopSession().pmAnimationTime;
-				ImVec2& pmAnimationStartPos = SofiCurrentDesktopSession().pmAnimationStartPos;
-				ImVec2& pmAnimationStartSize = SofiCurrentDesktopSession().pmAnimationStartSize;
-				ImVec2& pmAnimationTargetPos = SofiCurrentDesktopSession().pmAnimationTargetPos;
-				ImVec2& pmAnimationTargetSize = SofiCurrentDesktopSession().pmAnimationTargetSize;
-				bool& applyWindowSize = SofiCurrentDesktopSession().pmApplyWindowSize;
-				bool& geometryLoaded = SofiCurrentDesktopSession().pmGeometryLoaded;
-				ImVec2& restoredSize = SofiCurrentDesktopSession().pmRestoredSize;
-				ImVec2& windowPos = SofiCurrentDesktopSession().pmWindowPos;
-				ImVec2& restoredPos = SofiCurrentDesktopSession().pmRestoredPos;
-				ImVec2& lastSavedPos = SofiCurrentDesktopSession().pmLastSavedPos;
-				ImVec2& lastSavedSize = SofiCurrentDesktopSession().pmLastSavedSize;
+				bool& minimized = SofiCurrentWin3xSession().pmMinimized;
+				bool& maximized = SofiCurrentWin3xSession().pmMaximized;
+				int& pmAnimationMode = SofiCurrentWin3xSession().pmAnimationMode;
+				float& pmAnimationTime = SofiCurrentWin3xSession().pmAnimationTime;
+				ImVec2& pmAnimationStartPos = SofiCurrentWin3xSession().pmAnimationStartPos;
+				ImVec2& pmAnimationStartSize = SofiCurrentWin3xSession().pmAnimationStartSize;
+				ImVec2& pmAnimationTargetPos = SofiCurrentWin3xSession().pmAnimationTargetPos;
+				ImVec2& pmAnimationTargetSize = SofiCurrentWin3xSession().pmAnimationTargetSize;
+				bool& applyWindowSize = SofiCurrentWin3xSession().pmApplyWindowSize;
+				bool& geometryLoaded = SofiCurrentWin3xSession().pmGeometryLoaded;
+				ImVec2& restoredSize = SofiCurrentWin3xSession().pmRestoredSize;
+				ImVec2& windowPos = SofiCurrentWin3xSession().pmWindowPos;
+				ImVec2& restoredPos = SofiCurrentWin3xSession().pmRestoredPos;
+				ImVec2& lastSavedPos = SofiCurrentWin3xSession().pmLastSavedPos;
+				ImVec2& lastSavedSize = SofiCurrentWin3xSession().pmLastSavedSize;
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				if (!geometryLoaded)
 				{
@@ -9147,7 +9147,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 				{
 					const bool positionChanged = fabsf(pos.x - lastSavedPos.x) > 0.5f || fabsf(pos.y - lastSavedPos.y) > 0.5f;
 					const bool sizeChanged = fabsf(size.x - lastSavedSize.x) > 0.5f || fabsf(size.y - lastSavedSize.y) > 0.5f;
-					int& lastSavedMaximized = SofiCurrentDesktopSession().pmLastSavedMaximized;
+					int& lastSavedMaximized = SofiCurrentWin3xSession().pmLastSavedMaximized;
 					if (!positionChanged && !sizeChanged && lastSavedMaximized == (isMaximized ? 1 : 0)) return;
 					ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_x" : "win3x_pm_x", std::to_string(pos.x).c_str());
 					ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_y" : "win3x_pm_y", std::to_string(pos.y).c_str());
@@ -9394,7 +9394,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5.0f,4.0f));
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
 						ImFont* menuRoleFont=SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_MENU);
-						const float menuRoleSize=SofiCurrentSkinTypography().roles[SOFI_WIN3X_FONT_MENU].size;
+						const float menuRoleSize=SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_MENU].size;
 						const float menuBaseSize=menuRoleFont ? menuRoleFont->FontSize : ImGui::GetFontSize();
 						if(menuRoleFont) ImGui::PushFont(menuRoleFont);
 						ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(255,255,255,255));
@@ -9673,31 +9673,31 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 							iconPos = ImVec2(programManager->Pos.x + 22.0f + group * 82.0f,
 								programManager->Pos.y + programManager->Size.y - 77.0f);
 						const ImVec2 iconSize(58.0f, 66.0f);
-						int& animationMode = SofiCurrentDesktopSession().groupAnimationMode[group];
-						float& animationTime = SofiCurrentDesktopSession().groupAnimationTime[group];
+						int& animationMode = SofiCurrentWin3xSession().groupAnimationMode[group];
+						float& animationTime = SofiCurrentWin3xSession().groupAnimationTime[group];
 						auto beginGroupAnimation = [&](int mode, const ImVec2& fromPos, const ImVec2& fromSize,
 							const ImVec2& toPos, const ImVec2& toSize)
 						{
 							animationMode = mode;
 							animationTime = 0.0f;
-							SofiCurrentDesktopSession().groupAnimationStartPos[group] = fromPos;
-							SofiCurrentDesktopSession().groupAnimationStartSize[group] = fromSize;
-							SofiCurrentDesktopSession().groupAnimationTargetPos[group] = toPos;
-							SofiCurrentDesktopSession().groupAnimationTargetSize[group] = toSize;
+							SofiCurrentWin3xSession().groupAnimationStartPos[group] = fromPos;
+							SofiCurrentWin3xSession().groupAnimationStartSize[group] = fromSize;
+							SofiCurrentWin3xSession().groupAnimationTargetPos[group] = toPos;
+							SofiCurrentWin3xSession().groupAnimationTargetSize[group] = toSize;
 						};
 
-						if (SofiWin3xGroupOpen[group] && !SofiCurrentDesktopSession().groupAnimationWasOpen[group] && animationMode == 0)
+						if (SofiWin3xGroupOpen[group] && !SofiCurrentWin3xSession().groupAnimationWasOpen[group] && animationMode == 0)
 							beginGroupAnimation(1, iconPos, iconSize, SofiWin3xGroupRestoredPos[group], SofiWin3xGroupRestoredSize[group]);
-						else if (!SofiWin3xGroupOpen[group] && SofiCurrentDesktopSession().groupAnimationWasOpen[group] && animationMode == 0)
+						else if (!SofiWin3xGroupOpen[group] && SofiCurrentWin3xSession().groupAnimationWasOpen[group] && animationMode == 0)
 							beginGroupAnimation(3, SofiWin3xGroupRestoredPos[group], SofiWin3xGroupRestoredSize[group], iconPos, iconSize);
 
-						if (SofiWin3xGroupMinimized[group] && !SofiCurrentDesktopSession().groupAnimationWasMinimized[group] && animationMode == 0)
+						if (SofiWin3xGroupMinimized[group] && !SofiCurrentWin3xSession().groupAnimationWasMinimized[group] && animationMode == 0)
 							beginGroupAnimation(2, SofiWin3xGroupRestoredPos[group], SofiWin3xGroupRestoredSize[group], iconPos, iconSize);
-						else if (!SofiWin3xGroupMinimized[group] && SofiCurrentDesktopSession().groupAnimationWasMinimized[group] && animationMode == 0 && SofiWin3xGroupOpen[group])
+						else if (!SofiWin3xGroupMinimized[group] && SofiCurrentWin3xSession().groupAnimationWasMinimized[group] && animationMode == 0 && SofiWin3xGroupOpen[group])
 							beginGroupAnimation(1, iconPos, iconSize, SofiWin3xGroupRestoredPos[group], SofiWin3xGroupRestoredSize[group]);
 
-						SofiCurrentDesktopSession().groupAnimationWasOpen[group] = SofiWin3xGroupOpen[group];
-						SofiCurrentDesktopSession().groupAnimationWasMinimized[group] = SofiWin3xGroupMinimized[group];
+						SofiCurrentWin3xSession().groupAnimationWasOpen[group] = SofiWin3xGroupOpen[group];
+						SofiCurrentWin3xSession().groupAnimationWasMinimized[group] = SofiWin3xGroupMinimized[group];
 						if ((!SofiWin3xGroupOpen[group] && animationMode != 3) ||
 							(SofiWin3xGroupMinimized[group] && animationMode != 2 && animationMode != 1))
 							continue;
@@ -9727,10 +9727,10 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 							animationTime += ImGui::GetIO().DeltaTime;
 							const float linear = ImMin(animationTime / 0.24f, 1.0f);
 							const float eased = linear * linear * (3.0f - 2.0f * linear);
-							const ImVec2 fromPos = SofiCurrentDesktopSession().groupAnimationStartPos[group];
-							const ImVec2 fromSize = SofiCurrentDesktopSession().groupAnimationStartSize[group];
-							const ImVec2 toPos = SofiCurrentDesktopSession().groupAnimationTargetPos[group];
-							const ImVec2 toSize = SofiCurrentDesktopSession().groupAnimationTargetSize[group];
+							const ImVec2 fromPos = SofiCurrentWin3xSession().groupAnimationStartPos[group];
+							const ImVec2 fromSize = SofiCurrentWin3xSession().groupAnimationStartSize[group];
+							const ImVec2 toPos = SofiCurrentWin3xSession().groupAnimationTargetPos[group];
+							const ImVec2 toSize = SofiCurrentWin3xSession().groupAnimationTargetSize[group];
 							const ImVec2 animatedPos(fromPos.x + (toPos.x - fromPos.x) * eased,
 								fromPos.y + (toPos.y - fromPos.y) * eased);
 							const ImVec2 animatedSize(fromSize.x + (toSize.x - fromSize.x) * eased,
@@ -9854,7 +9854,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 									// MAIN labels keep their source casing. Typography's global uppercase
 									// preference must not force this group into all-caps.
 									ImFont* mainLabelFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_ICON);
-									const float mainLabelFontSize = SofiCurrentSkinTypography().roles[SOFI_WIN3X_FONT_ICON].size;
+									const float mainLabelFontSize = SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_ICON].size;
 									const ImVec2 labelSize = mainLabelFont
 										? mainLabelFont->CalcTextSizeA(mainLabelFontSize, FLT_MAX, 0.0f, mainIconNames[icon])
 										: ImGui::CalcTextSize(mainIconNames[icon]);
@@ -10180,7 +10180,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 								int columns = (int)((availableWidth + gapX) / (cellWidth + gapX));
 								if (columns < 1) columns = 1;
 								ImFont* gameNameFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_ICON);
-								const float gameNameSize = SofiCurrentSkinTypography().roles[SOFI_WIN3X_FONT_ICON].size;
+								const float gameNameSize = SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_ICON].size;
 								const float gameNameLineHeight = gameNameSize + 2.0f;
 								std::vector<std::vector<std::string> > wrappedGameNames(SofiLauncherProfiles.size());
 								std::vector<int> gameRowLineCounts((SofiLauncherProfiles.size() + (size_t)columns - 1) / (size_t)columns, 1);
@@ -10524,7 +10524,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					}
 					if (win3xMinesweeperOpen)
 					{
-						SofiMinesweeperUI::Render(&win3xMinesweeperOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiWin3xDrawRoleText, SofiWin3xGetRoleFont, SOFI_WIN3X_FONT_MENU, SofiCurrentSkinTypography().roles[SOFI_WIN3X_FONT_MENU].size, SofiLoadMinesweeperChibiTvTexture(), SofiGetMinesweeperChibiAnimationTexture, SofiPlaySystemSound);
+						SofiMinesweeperUI::Render(&win3xMinesweeperOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiWin3xDrawRoleText, SofiWin3xGetRoleFont, SOFI_WIN3X_FONT_MENU, SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_MENU].size, SofiLoadMinesweeperChibiTvTexture(), SofiGetMinesweeperChibiAnimationTexture, SofiPlaySystemSound);
 					}
 				}
 			}
@@ -15171,14 +15171,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			if ((SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) && SofiActiveFontsPanelOpen)
 			{
-				if (!SofiCurrentSkinTypography().libraryLoaded) SofiWin3xLoadFontLibrary();
+				if (!SofiCurrentWin3xTypography().libraryLoaded) SofiWin3xLoadFontLibrary();
 				if (!SofiActiveFontsSnapshotValid) SofiWin3xBeginTypographyEdit();
 				const char* familyNames[SOFI_WIN3X_FONT_FAMILY_COUNT] = {
 					"IBM Plex Sans", "Work Sans", "VT323", SofiText("PERSONALIZADA", "CUSTOM")
 				};
-				if (SofiCurrentSkinTypography().selectedFamily < 0 ||
-					SofiCurrentSkinTypography().selectedFamily >= SOFI_WIN3X_FONT_FAMILY_COUNT)
-					SofiCurrentSkinTypography().selectedFamily = SOFI_WIN3X_FONT_IBM_PLEX;
+				if (SofiCurrentWin3xTypography().selectedFamily < 0 ||
+					SofiCurrentWin3xTypography().selectedFamily >= SOFI_WIN3X_FONT_FAMILY_COUNT)
+					SofiCurrentWin3xTypography().selectedFamily = SOFI_WIN3X_FONT_IBM_PLEX;
 
 				ImGui::SetNextWindowSize(ImVec2(520.0f, 400.0f), ImGuiCond_Always);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
@@ -15224,7 +15224,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					fontsDraw->AddRectFilled(ImVec2(wp.x + 20.0f, wp.y + 135.0f), ImVec2(wp.x + 20.0f + ImGui::CalcTextSize(sectionGroupTitle).x + 8.0f, wp.y + 149.0f), IM_COL32(255,255,255,255));
 					fontsDraw->AddText(ImVec2(wp.x + 24.0f, wp.y + 135.0f), groupText, sectionGroupTitle);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 63.0f));
-					const int selected = SofiCurrentSkinTypography().selectedFamily;
+					const int selected = SofiCurrentWin3xTypography().selectedFamily;
 					ImGui::SetNextItemWidth(280.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
 					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
@@ -15233,12 +15233,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWin3xComboOpened();
 						for (int family = 0; family < SOFI_WIN3X_FONT_FAMILY_COUNT; ++family)
 						{
-							const bool available = SofiCurrentSkinTypography().library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
+							const bool available = SofiCurrentWin3xTypography().library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
 							if (!available) ImGui::BeginDisabled();
 							if (SofiWin3xSoundSelectable(familyNames[family], selected == family))
 							{
-								SofiCurrentSkinTypography().selectedFamily = family;
-								for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role) SofiCurrentSkinTypography().roles[role].family = family;
+								SofiCurrentWin3xTypography().selectedFamily = family;
+								for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role) SofiCurrentWin3xTypography().roles[role].family = family;
 								
 							}
 							if (!available) ImGui::EndDisabled();
@@ -15252,14 +15252,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (ImGui::Button(SofiText("CARGAR TTF...", "LOAD TTF..."), ImVec2(128.0f, 0.0f)))
 						SofiWin3xSelectCustomFont();
 					const bool selectedAvailable =
-						SofiCurrentSkinTypography().library[SofiCurrentSkinTypography().selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
+						SofiCurrentWin3xTypography().library[SofiCurrentWin3xTypography().selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 88.0f));
 					ImGui::Text(SofiText("Estado: %s", "Status: %s"), selectedAvailable ? SofiText("FUENTE CARGADA", "FONT LOADED") : SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
 					
 					const char* roleNames[SOFI_WIN3X_FONT_ROLE_COUNT] = { SofiText("TÍTULOS", "TITLES"), SofiText("ICONOS", "ICONS"), SofiText("MENÚS", "MENUS"), SofiText("GRUPOS", "GROUPS"), SofiText("TEXTO", "TEXT") };
 					for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 					{
-						SofiWin3xFontRoleSettings& settings = SofiCurrentSkinTypography().roles[role];
+						SofiWin3xFontRoleSettings& settings = SofiCurrentWin3xTypography().roles[role];
 						ImGui::PushID(role);
 						const float rowY = wp.y + 174.0f + (float)role * 30.0f;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, rowY));
@@ -15518,7 +15518,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 		{
 			// Persist skin-specific state and each context's independent ImGui layout.
 			SofiCommanderSaveGeometry();
-			if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiSaveDesktopSession();
+			if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiWin3xSaveSession();
 
 			ImGui::SetCurrentContext(SofiLegacyImGuiContext);
 			if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
