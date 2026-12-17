@@ -587,6 +587,7 @@ static float SofiWinOS2PopupSlideOffset(const char* id,bool open) {
 
 static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon);
 static unsigned int SofiLoadOS2DesktopTexture(int index);
+static unsigned int SofiLoadOS2TitleControlTexture(int index);
 static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(192,192,192,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
@@ -599,33 +600,17 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  d->AddLine(ImVec2(x-4,p.y+7),ImVec2(x-4,p.y+31),w);
  d->AddLine(ImVec2(x-4,p.y+31),ImVec2(e.x-7,p.y+31),dk);
  d->AddLine(ImVec2(e.x-7,p.y+7),ImVec2(e.x-7,p.y+31),dk);
- // Left: close (diagonal slash in a recessed square).
+ // OS/2 Warp 4 order: Close | Minimize/Restore | Maximize.
+ // Original cropped resources retain their authentic gray relief and highlights.
+ const unsigned int closeTex=SofiLoadOS2TitleControlTexture(0);
+ const unsigned int minRestoreTex=SofiLoadOS2TitleControlTexture(1);
+ const unsigned int maximizeTex=SofiLoadOS2TitleControlTexture(2);
  ImGui::SetCursorScreenPos(ImVec2(x,p.y+9));if(ImGui::InvisibleButton("##OS2Close",ImVec2(18,18)))close=true;
- d->AddRect(ImVec2(x+3,p.y+11),ImVec2(x+15,p.y+23),dk);
- d->AddLine(ImVec2(x+5,p.y+21),ImVec2(x+13,p.y+13),w,2.0f);
- // Center: minimize / restore. Four compact, beveled square corners.
+ if(closeTex)d->AddImage((ImTextureID)(intptr_t)closeTex,ImVec2(x,p.y+9),ImVec2(x+18,p.y+27));
  ImGui::SetCursorScreenPos(ImVec2(x+21,p.y+9));if(ImGui::InvisibleButton("##OS2Min",ImVec2(18,18)))minimize=true;
- const float cx=x+30.0f, cy=p.y+18.0f;
- const float half=4.0f, arm=2.8f;
- const ImU32 hi=IM_COL32(255,255,255,255), mid=IM_COL32(160,160,160,255), sh=IM_COL32(80,80,80,255);
- // Each corner is a small raised L: a bright bevel and a darker offset bevel,
- // leaving a clear empty center. The whole glyph fits inside the maximize square.
- auto os2BevelCorner=[&](float sx,float sy){
-     const ImVec2 a(cx+sx*half,cy+sy*half);
-     const ImVec2 h(cx+sx*(half-arm),cy+sy*half);
-     const ImVec2 v(cx+sx*half,cy+sy*(half-arm));
-     const ImVec2 ah(a.x+0.8f,a.y+0.8f), hh(h.x+0.8f,h.y+0.8f), vh(v.x+0.8f,v.y+0.8f);
-     d->AddLine(a,h,hi,1.5f); d->AddLine(a,v,hi,1.5f);
-     d->AddLine(ah,hh,sh,1.0f); d->AddLine(ah,vh,sh,1.0f);
- };
- os2BevelCorner(-1.0f,-1.0f);
- os2BevelCorner( 1.0f,-1.0f);
- os2BevelCorner(-1.0f, 1.0f);
- os2BevelCorner( 1.0f, 1.0f);
- // Right: maximize (raised square).
+ if(minRestoreTex)d->AddImage((ImTextureID)(intptr_t)minRestoreTex,ImVec2(x+21,p.y+9),ImVec2(x+39,p.y+27));
  ImGui::SetCursorScreenPos(ImVec2(x+42,p.y+9));if(ImGui::InvisibleButton("##OS2Max",ImVec2(18,18)))maximize=true;
- d->AddRect(ImVec2(x+46,p.y+12),ImVec2(x+57,p.y+23),w,0.0f,0,2.0f);
- d->AddLine(ImVec2(x+46,p.y+12),ImVec2(x+57,p.y+12),dk,1.0f);
+ if(maximizeTex)d->AddImage((ImTextureID)(intptr_t)maximizeTex,ImVec2(x+42,p.y+9),ImVec2(x+60,p.y+27));
  const ImVec2 sysMin(p.x+8,p.y+7),sysMax(p.x+28,p.y+27);
  ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(20,20));
  d->AddRectFilled(sysMin,sysMax,g);d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),w);d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),w);d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dk);d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dk);
@@ -6135,6 +6120,27 @@ static unsigned int SofiLoadOS2DesktopTexture(int index)
 	if(!gen||!bind||!param||!image||!pixel){stbi_image_free(px);return 0;}
 	unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2DesktopTextures[index]=tex;}
 	bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2DesktopTextureAttempted[index]=true;return tex;
+}
+static unsigned int SofiOS2TitleControlTextures[3] = {};
+static bool SofiOS2TitleControlTextureAttempted[3] = {};
+static unsigned int SofiLoadOS2TitleControlTexture(int index)
+{
+ if(index<0||index>=3)return 0;
+ if(SofiOS2TitleControlTextures[index]||SofiOS2TitleControlTextureAttempted[index])return SofiOS2TitleControlTextures[index];
+ static const char* files[3]={"os2_close.png","os2_minimize_restore.png","os2_maximize.png"};
+ wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
+ std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
+ path.resize(slash+1);path.append(L"SOFI Space\\os2\\");
+ int nn=MultiByteToWideChar(CP_UTF8,0,files[index],-1,NULL,0);if(nn<=1)return 0;
+ std::vector<wchar_t> wide((size_t)nn);if(!MultiByteToWideChar(CP_UTF8,0,files[index],-1,wide.data(),nn))return 0;path.append(wide.data());
+ std::vector<unsigned char> bytes;if(!SofiReadImageBytes(path,bytes)){SofiOS2TitleControlTextureAttempted[index]=true;return 0;}
+ int w=0,h=0,ch=0;unsigned char* px=stbi_load_from_memory(bytes.data(),(int)bytes.size(),&w,&h,&ch,4);
+ if(!px||w<=0||h<=0){if(px)stbi_image_free(px);SofiOS2TitleControlTextureAttempted[index]=true;return 0;}
+ typedef void(APIENTRY*GenFn)(int,unsigned int*);typedef void(APIENTRY*BindFn)(unsigned int,unsigned int);typedef void(APIENTRY*ParamFn)(unsigned int,unsigned int,int);typedef void(APIENTRY*ImageFn)(unsigned int,int,int,int,int,int,unsigned int,unsigned int,const void*);typedef void(APIENTRY*PixelFn)(unsigned int,int);
+ GenFn gen=(GenFn)SDL_GL_GetProcAddress("glGenTextures");BindFn bind=(BindFn)SDL_GL_GetProcAddress("glBindTexture");ParamFn param=(ParamFn)SDL_GL_GetProcAddress("glTexParameteri");ImageFn image=(ImageFn)SDL_GL_GetProcAddress("glTexImage2D");PixelFn pixel=(PixelFn)SDL_GL_GetProcAddress("glPixelStorei");
+ if(!gen||!bind||!param||!image||!pixel){stbi_image_free(px);return 0;}
+ unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2TitleControlTextures[index]=tex;}
+ bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2TitleControlTextureAttempted[index]=true;return tex;
 }
 static unsigned int SofiLoadOS2WallpaperTexture()
 {
