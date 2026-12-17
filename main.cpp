@@ -618,8 +618,20 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  const ImVec2 sysMin(p.x+7,p.y+7),sysMax(p.x+31,p.y+31);
  ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(24,24));
  d->AddRectFilled(sysMin,sysMax,g);
- const unsigned int iconTexture=SofiLoadOS2DesktopTexture(applicationIcon);
+ const bool isOS2FontsWindow = id && strcmp(id,"OS2Fonts")==0;
+ const unsigned int iconTexture = isOS2FontsWindow
+  ? SofiWinOS2LoadApplicationIconTexture(6)
+  : SofiLoadOS2DesktopTexture(applicationIcon);
  if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x,sysMin.y),ImVec2(sysMax.x,sysMax.y));
+ else if(isOS2FontsWindow)
+ {
+  const ImU32 paper=IM_COL32(255,255,255,255),ink=IM_COL32(0,0,0,255),blue=IM_COL32(0,0,128,255);
+  d->AddRectFilled(ImVec2(sysMin.x+1,sysMin.y+1),ImVec2(sysMax.x-1,sysMax.y-1),paper);
+  d->AddRect(ImVec2(sysMin.x+1,sysMin.y+1),ImVec2(sysMax.x-1,sysMax.y-1),ink);
+  d->AddText(ImVec2(sysMin.x+5,sysMin.y+2),blue,"A");
+  d->AddLine(ImVec2(sysMin.x+5,sysMin.y+16),ImVec2(sysMin.x+19,sysMin.y+16),ink);
+  d->AddLine(ImVec2(sysMin.x+5,sysMin.y+20),ImVec2(sysMin.x+19,sysMin.y+20),ink);
+ }
  else {d->AddRectFilled(ImVec2(sysMin.x+6,sysMin.y+7),ImVec2(sysMin.x+18,sysMin.y+17),b);d->AddLine(ImVec2(sysMin.x+7,sysMin.y+7),ImVec2(sysMin.x+17,sysMin.y+7),w);}
  if(sysClicked)ImGui::OpenPopup("##OS2SysPopup");
  ImGui::SetNextWindowPos(ImVec2(sysMin.x,sysMax.y),ImGuiCond_Appearing);ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(6.0f,4.0f));ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
