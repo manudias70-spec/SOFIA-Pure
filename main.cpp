@@ -583,56 +583,9 @@ static float SofiWinOS2PopupSlideOffset(const char* id,bool open) {
  struct S{float p;bool was;S():p(0),was(false){}}; static std::map<std::string,S> m; S& s=m[id];
  if(!open){s.was=false;s.p=0;return 0;} if(!s.was){s.was=true;s.p=0;} s.p=ImMin(1.0f,s.p+ImGui::GetIO().DeltaTime/0.14f);return 12.0f*(1.0f-s.p);
 }
-static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon)
-{
-#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-	if (icon < 0 || icon >= 18) return 0;
-	static std::map<int, std::string> loadedPaths;
-	static std::map<int, unsigned int> textures;
-	const std::string key = "winos2_custom_icon_" + std::to_string(icon);
-	ZL_String saved = ZL_Application::SettingsGet(key.c_str());
-	const std::string customPath(saved.c_str());
-	ZL_String savedStyle = ZL_Application::SettingsGet("winos2_icon_style");
-	std::string style(savedStyle.c_str());
-	if (style != "modern" && style != "chibi") style = "classic";
-	const std::string packPath = std::string("SOFI Space/icons/winos2/") + style +
-		"/winos2_icon_" + std::to_string(icon) + ".png";
-	std::string path = customPath.empty() ? packPath : customPath;
-	auto cached = textures.find(icon);
-	if (cached != textures.end() && loadedPaths[icon] == path) return cached->second;
-	auto readIcon = [](const std::string& candidate, std::vector<unsigned char>& bytes) -> bool
-	{
-		std::wstring wide;
-		if (!SofiUtf8ToWide(candidate, wide)) return false;
-		if (wide.find(L":") == std::wstring::npos && (wide.empty() || (wide[0] != L'\\' && wide[0] != L'/')))
-		{
-			wchar_t executablePath[MAX_PATH] = {};
-			const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
-			if (!executableLength || executableLength >= MAX_PATH) return false;
-			std::wstring base(executablePath, executableLength);
-			const size_t separator = base.find_last_of(L"\\/");
-			if (separator == std::wstring::npos) return false;
-			base.resize(separator + 1);
-			wide = base + wide;
-		}
-		return SofiReadImageBytes(wide, bytes);
-	};
-	std::vector<unsigned char> bytes;
-	if (!readIcon(path, bytes))
-	{
-		if (path == packPath || !readIcon(packPath, bytes)) return 0;
-		path = packPath;
-	}
-	const unsigned int texture = SofiCreateIconTexture(bytes);
-	if (!texture) return 0;
-	loadedPaths[icon] = path;
-	textures[icon] = texture;
-	return texture;
-#else
-	(void)icon; return 0;
-#endif
-}
 
+
+static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon);
 static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(192,192,192,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
@@ -6311,6 +6264,55 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 	if (!texture) return 0;
 	loadedPaths[cacheKey] = path;
 	textures[cacheKey] = texture;
+	return texture;
+#else
+	(void)icon; return 0;
+#endif
+}
+static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon)
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	if (icon < 0 || icon >= 18) return 0;
+	static std::map<int, std::string> loadedPaths;
+	static std::map<int, unsigned int> textures;
+	const std::string key = "winos2_custom_icon_" + std::to_string(icon);
+	ZL_String saved = ZL_Application::SettingsGet(key.c_str());
+	const std::string customPath(saved.c_str());
+	ZL_String savedStyle = ZL_Application::SettingsGet("winos2_icon_style");
+	std::string style(savedStyle.c_str());
+	if (style != "modern" && style != "chibi") style = "classic";
+	const std::string packPath = std::string("SOFI Space/icons/winos2/") + style +
+		"/winos2_icon_" + std::to_string(icon) + ".png";
+	std::string path = customPath.empty() ? packPath : customPath;
+	auto cached = textures.find(icon);
+	if (cached != textures.end() && loadedPaths[icon] == path) return cached->second;
+	auto readIcon = [](const std::string& candidate, std::vector<unsigned char>& bytes) -> bool
+	{
+		std::wstring wide;
+		if (!SofiUtf8ToWide(candidate, wide)) return false;
+		if (wide.find(L":") == std::wstring::npos && (wide.empty() || (wide[0] != L'\\' && wide[0] != L'/')))
+		{
+			wchar_t executablePath[MAX_PATH] = {};
+			const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+			if (!executableLength || executableLength >= MAX_PATH) return false;
+			std::wstring base(executablePath, executableLength);
+			const size_t separator = base.find_last_of(L"\\/");
+			if (separator == std::wstring::npos) return false;
+			base.resize(separator + 1);
+			wide = base + wide;
+		}
+		return SofiReadImageBytes(wide, bytes);
+	};
+	std::vector<unsigned char> bytes;
+	if (!readIcon(path, bytes))
+	{
+		if (path == packPath || !readIcon(packPath, bytes)) return 0;
+		path = packPath;
+	}
+	const unsigned int texture = SofiCreateIconTexture(bytes);
+	if (!texture) return 0;
+	loadedPaths[icon] = path;
+	textures[icon] = texture;
 	return texture;
 #else
 	(void)icon; return 0;
