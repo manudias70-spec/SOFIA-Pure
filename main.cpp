@@ -588,21 +588,7 @@ static float SofiWinOS2PopupSlideOffset(const char* id,bool open) {
 
 
 static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon);
-static ImFont* SofiWinOS2GetRoleFont(int role)
-{
- if(role<0 || role>=SOFI_WIN3X_FONT_ROLE_COUNT) return SofiOS2DesktopFont;
- const SofiWin3xFontRoleSettings& settings=SofiWinOS2Typography.roles[role];
- const bool isOS2Family=settings.family>=SOFI_WINOS2_FONT_WORKPLACE_GOTHIC &&
-                       settings.family<SOFI_WINOS2_FONT_FAMILY_COUNT;
- const bool isCustomFamily=settings.family==SOFI_WIN3X_FONT_CUSTOM;
- if((!isOS2Family && !isCustomFamily) ||
-    settings.style<SOFI_WIN3X_FONT_REGULAR || settings.style>SOFI_WIN3X_FONT_BOLD)
-  return SofiOS2DesktopFont;
- ImFont* selected=SofiWinOS2Typography.library[settings.family][settings.style];
- if(!selected && settings.style!=SOFI_WIN3X_FONT_REGULAR)
-  selected=SofiWinOS2Typography.library[settings.family][SOFI_WIN3X_FONT_REGULAR];
- return selected?selected:SofiOS2DesktopFont;
-}
+static ImFont* SofiWinOS2GetRoleFont(int role);
 
 static ImVec2 SofiWinOS2RoleTextSize(int role,const char* text);
 static void SofiWinOS2DrawRoleText(ImDrawList* drawList,int role,const ImVec2& pos,ImU32 color,const char* text);
@@ -1233,8 +1219,12 @@ static ImFont* SofiWinOS2GetRoleFont(int role)
 {
  if(role<0 || role>=SOFI_WIN3X_FONT_ROLE_COUNT) return SofiOS2DesktopFont;
  const SofiWin3xFontRoleSettings& settings=SofiWinOS2Typography.roles[role];
- if(settings.family<0 || settings.family>=SOFI_WIN3X_FONT_FAMILY_COUNT ||
-    settings.style<0 || settings.style>=SOFI_WIN3X_FONT_STYLE_COUNT) return SofiOS2DesktopFont;
+ const bool isOS2Family=settings.family>=SOFI_WINOS2_FONT_WORKPLACE_GOTHIC &&
+                       settings.family<SOFI_WINOS2_FONT_FAMILY_COUNT;
+ const bool isCustomFamily=settings.family==SOFI_WIN3X_FONT_CUSTOM;
+ if((!isOS2Family && !isCustomFamily) ||
+    settings.style<SOFI_WIN3X_FONT_REGULAR || settings.style>SOFI_WIN3X_FONT_BOLD)
+  return SofiOS2DesktopFont;
  ImFont* selected=SofiWinOS2Typography.library[settings.family][settings.style];
  if(!selected && settings.style!=SOFI_WIN3X_FONT_REGULAR)
   selected=SofiWinOS2Typography.library[settings.family][SOFI_WIN3X_FONT_REGULAR];
