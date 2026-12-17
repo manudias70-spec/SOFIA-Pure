@@ -10449,9 +10449,6 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const ImVec2 z = ImGui::GetWindowSize();
 					if (!systemMaximized)
 					{
-						const bool systemPositionChanged =
-							fabsf(p.x - SofiWinOS2SystemWindowPos.x) > 0.5f ||
-							fabsf(p.y - SofiWinOS2SystemWindowPos.y) > 0.5f;
 						const bool systemSizeChanged =
 							fabsf(z.x - SofiWinOS2SystemWindowSize.x) > 0.5f ||
 							fabsf(z.y - SofiWinOS2SystemWindowSize.y) > 0.5f;
@@ -10459,18 +10456,10 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						SofiWinOS2SystemWindowSize = z;
 						systemRestoredPos = p;
 						systemRestoredSize = z;
-						if (systemPositionChanged || systemSizeChanged)
+						if (systemSizeChanged)
 						{
-							if (systemPositionChanged)
-							{
-								ZL_Application::SettingsSet("winos2_system_x", std::to_string(p.x).c_str());
-								ZL_Application::SettingsSet("winos2_system_y", std::to_string(p.y).c_str());
-							}
-							if (systemSizeChanged)
-							{
-								ZL_Application::SettingsSet("winos2_system_width", std::to_string(z.x).c_str());
-								ZL_Application::SettingsSet("winos2_system_height", std::to_string(z.y).c_str());
-							}
+							ZL_Application::SettingsSet("winos2_system_width", std::to_string(z.x).c_str());
+							ZL_Application::SettingsSet("winos2_system_height", std::to_string(z.y).c_str());
 							DirtySettings();
 						}
 					}
@@ -10480,7 +10469,17 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					// Persist the position after title-bar dragging; otherwise SetNextWindowPos
 					// would restore the previous coordinates on the following frame.
 					if (!systemMaximized)
-						SofiWinOS2SystemWindowPos = ImGui::GetWindowPos();
+					{
+						const ImVec2 positionAfterChrome = ImGui::GetWindowPos();
+						if (fabsf(positionAfterChrome.x - p.x) > 0.5f ||
+							fabsf(positionAfterChrome.y - p.y) > 0.5f)
+						{
+							ZL_Application::SettingsSet("winos2_system_x", std::to_string(positionAfterChrome.x).c_str());
+							ZL_Application::SettingsSet("winos2_system_y", std::to_string(positionAfterChrome.y).c_str());
+							DirtySettings();
+						}
+						SofiWinOS2SystemWindowPos = positionAfterChrome;
+					}
 
 					// OS/2 owns its own menu state and actions. The layout and behavior follow
 					// Program Manager, while all geometry and group state resolve to WinOS2Session.
