@@ -486,6 +486,8 @@ struct SofiWin3xSessionState
 	bool mainIconPositionsLoaded, mainIconDragged[11];
 	ImVec2 mainIconOffsets[11];
 	int mainIconSelected;
+	bool commanderMaximized;
+	ImVec2 commanderRestorePos, commanderRestoreSize;
 	bool pmMinimized, pmMaximized, pmApplyWindowSize, pmGeometryLoaded;
 	int pmAnimationMode;
 	float pmAnimationTime;
@@ -518,6 +520,9 @@ struct SofiWin3xSessionState
 		themePendingSkin = 0;
 		fontsSnapshotValid = false;
 		fontsSnapshotFamily = SOFI_WIN3X_FONT_IBM_PLEX;
+		commanderMaximized = false;
+		commanderRestorePos = ImVec2(0.0f, 0.0f);
+		commanderRestoreSize = ImVec2(0.0f, 0.0f);
 		for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 			fontsSnapshotRoles[role] = SofiWin3xFontsSnapshotRoles[role];
 		for (int i=0;i<3;++i)
@@ -2055,6 +2060,9 @@ static ImVec2 SofiCommanderRestoreSize(0.0f, 0.0f);
 static ImVec2 SofiCommanderRestorePos(0.0f, 0.0f);
 // Commander keeps its normal geometry separately so maximizing never overwrites it in ImGui's ini.
 static std::string SofiCommanderIniPath, SofiCommanderGeometryPath;
+#define SofiActiveCommanderMaximized (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.commanderMaximized : (SofiIsWin3xSkin(SofiSkinSelection) ? SofiWin3xSession.commanderMaximized : SofiCommanderMaximized))
+#define SofiActiveCommanderRestoreSize (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.commanderRestoreSize : (SofiIsWin3xSkin(SofiSkinSelection) ? SofiWin3xSession.commanderRestoreSize : SofiCommanderRestoreSize))
+#define SofiActiveCommanderRestorePos (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.commanderRestorePos : (SofiIsWin3xSkin(SofiSkinSelection) ? SofiWin3xSession.commanderRestorePos : SofiCommanderRestorePos))
 
 static void SofiWin3xSaveSession();
 
@@ -2814,9 +2822,9 @@ static void SofiCommanderLoadGeometry()
 	float x = 0.0f, y = 0.0f, w = 0.0f, h = 0.0f;
 	if (fscanf(f, "%d %f %f %f %f", &maximized, &x, &y, &w, &h) == 5)
 	{
-		SofiCommanderMaximized = (maximized != 0);
-		SofiCommanderRestorePos = ImVec2(x, y);
-		SofiCommanderRestoreSize = ImVec2(w, h);
+		SofiActiveCommanderMaximized = (maximized != 0);
+		SofiActiveCommanderRestorePos = ImVec2(x, y);
+		SofiActiveCommanderRestoreSize = ImVec2(w, h);
 	}
 	fclose(f);
 }
@@ -2826,9 +2834,9 @@ static void SofiCommanderSaveGeometry()
 	if (SofiCommanderGeometryPath.empty()) return;
 	FILE* f = fopen_wrap(SofiCommanderGeometryPath.c_str(), "wb");
 	if (!f) return;
-	fprintf(f, "%d %.3f %.3f %.3f %.3f\n", SofiCommanderMaximized ? 1 : 0,
-		SofiCommanderRestorePos.x, SofiCommanderRestorePos.y,
-		SofiCommanderRestoreSize.x, SofiCommanderRestoreSize.y);
+	fprintf(f, "%d %.3f %.3f %.3f %.3f\n", SofiActiveCommanderMaximized ? 1 : 0,
+		SofiActiveCommanderRestorePos.x, SofiActiveCommanderRestorePos.y,
+		SofiActiveCommanderRestoreSize.x, SofiActiveCommanderRestoreSize.y);
 	fclose(f);
 }
 
@@ -8067,7 +8075,7 @@ const bool selected = SofiCommanderOpen && !SofiCommanderMinimized;
 					SofiCommanderFocusRequested = true;
 					SofiCommanderMinimized = false;
 					SofiCommanderApplyMinimized = true;
-					SofiCommanderApplyGeometry = (SofiCommanderMaximized || SofiCommanderRestoreSize.x > 0.0f);
+					SofiCommanderApplyGeometry = (SofiActiveCommanderMaximized || SofiActiveCommanderRestoreSize.x > 0.0f);
 				}
 				else if (SofiCommanderMinimized)
 				{
@@ -9714,7 +9722,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 												{
 													SofiCommanderOpen = true; SofiCommanderMinimized = false;
 													SofiCommanderFocusRequested = true; SofiCommanderApplyMinimized = true;
-													SofiCommanderApplyGeometry = (SofiCommanderMaximized || SofiCommanderRestoreSize.x > 0.0f);
+													SofiCommanderApplyGeometry = (SofiActiveCommanderMaximized || SofiActiveCommanderRestoreSize.x > 0.0f);
 												}
 												else SofiCommanderFocusRequested = true;
 												break;
@@ -13953,7 +13961,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetNextWindowSize(ImVec2(520.0f, 320.0f), ImGuiCond_FirstUseEver);
 					if (SofiCommanderApplyGeometry)
 					{
-						if (SofiCommanderMaximized)
+						if (SofiActiveCommanderMaximized)
 						{
 							const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
 							const ImVec2 maxSize(735.0f, 980.0f);
@@ -13961,10 +13969,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								(displaySize.y - maxSize.y) * 0.5f), ImGuiCond_Always);
 							ImGui::SetNextWindowSize(maxSize, ImGuiCond_Always);
 						}
-						else if (SofiCommanderRestoreSize.x > 0.0f && SofiCommanderRestoreSize.y > 0.0f)
+						else if (SofiActiveCommanderRestoreSize.x > 0.0f && SofiActiveCommanderRestoreSize.y > 0.0f)
 						{
-							ImGui::SetNextWindowPos(SofiCommanderRestorePos, ImGuiCond_Always);
-							ImGui::SetNextWindowSize(SofiCommanderRestoreSize, ImGuiCond_Always);
+							ImGui::SetNextWindowPos(SofiActiveCommanderRestorePos, ImGuiCond_Always);
+							ImGui::SetNextWindowSize(SofiActiveCommanderRestoreSize, ImGuiCond_Always);
 						}
 						SofiCommanderApplyGeometry = false;
 					}
@@ -13981,15 +13989,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					bool commanderCloseClicked = false;
 					const ImVec2 windowPos = ImGui::GetWindowPos();
 					const ImVec2 windowSize = ImGui::GetWindowSize();
-					if (!SofiCommanderMaximized)
+					if (!SofiActiveCommanderMaximized)
 					{
-						SofiCommanderRestoreSize = windowSize;
-						SofiCommanderRestorePos = windowPos;
+						SofiActiveCommanderRestoreSize = windowSize;
+						SofiActiveCommanderRestorePos = windowPos;
 					}
 
 					if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 					{
-						SofiWin3xDrawWindowChrome("SOFI Commander", "COMMANDER", SofiCommanderMaximized,
+						SofiWin3xDrawWindowChrome("SOFI Commander", "COMMANDER", SofiActiveCommanderMaximized,
 							commanderMinimizeClicked, commanderRestoreClicked, commanderCloseClicked, false);
 						// Extend the navy title bar downward to cover the gray seam below it.
 						ImGui::GetWindowDrawList()->AddRectFilled(
@@ -14040,7 +14048,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							drawClassicButton(restoreMin, restoreMax, restoreHovered && ImGui::IsMouseDown(ImGuiMouseButton_Left));
 							drawClassicButton(closeMin, closeMax, closeHovered && ImGui::IsMouseDown(ImGuiMouseButton_Left));
 							titleDraw->AddLine(ImVec2(minCx - 5.0f, minCy + 4.0f), ImVec2(minCx + 5.0f, minCy + 4.0f), ink, 2.0f);
-							if (SofiCommanderMaximized)
+							if (SofiActiveCommanderMaximized)
 							{
 								titleDraw->AddRect(ImVec2(restoreCx - 3.0f, restoreCy - 5.0f), ImVec2(restoreCx + 5.0f, restoreCy + 3.0f), ink, 0.0f, 0, 1.0f);
 								titleDraw->AddRect(ImVec2(restoreCx - 5.0f, restoreCy - 3.0f), ImVec2(restoreCx + 3.0f, restoreCy + 5.0f), ink, 0.0f, 0, 1.0f);
@@ -14059,7 +14067,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							titleDraw->AddRectFilled(closeMin, closeMax,
 								closeHovered ? IM_COL32(205, 38, 55, 255) : IM_COL32(110, 35, 48, 230), 4.0f);
 							titleDraw->AddLine(ImVec2(minCx - 5.0f, minCy + 3.0f), ImVec2(minCx + 5.0f, minCy + 3.0f), IM_COL32(235, 248, 255, 255), 2.0f);
-							if (SofiCommanderMaximized)
+							if (SofiActiveCommanderMaximized)
 							{
 								titleDraw->AddRect(ImVec2(restoreCx - 3.0f, restoreCy - 5.0f), ImVec2(restoreCx + 5.0f, restoreCy + 3.0f), IM_COL32(235, 248, 255, 255), 0.0f, 0, 1.6f);
 								titleDraw->AddRect(ImVec2(restoreCx - 5.0f, restoreCy - 3.0f), ImVec2(restoreCx + 3.0f, restoreCy + 5.0f), IM_COL32(235, 248, 255, 255), 0.0f, 0, 1.6f);
@@ -14099,7 +14107,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					else if (commanderRestoreClicked)
 					{
 						// Toggle between the exact saved normal geometry and a centered 735x980 window.
-						SofiCommanderMaximized = !SofiCommanderMaximized;
+						SofiActiveCommanderMaximized = !SofiActiveCommanderMaximized;
 						SofiCommanderFocusRequested = true;
 						SofiCommanderApplyGeometry = true;
 						SofiCommanderApplyMinimized = true;
