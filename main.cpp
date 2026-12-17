@@ -2849,7 +2849,8 @@ static void SofiCommanderLoadGeometry()
 
 static void SofiCommanderSaveGeometry()
 {
-	if (SofiCommanderGeometryPath.empty()) return;
+	if (SofiCommanderGeometryPath.empty() ||
+		SofiActiveCommanderRestoreSize.x <= 0.0f || SofiActiveCommanderRestoreSize.y <= 0.0f) return;
 	FILE* f = fopen_wrap(SofiCommanderGeometryPath.c_str(), "wb");
 	if (!f) return;
 	fprintf(f, "%d %.3f %.3f %.3f %.3f\n", SofiActiveCommanderMaximized ? 1 : 0,
