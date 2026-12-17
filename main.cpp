@@ -603,25 +603,25 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImGui::SetCursorScreenPos(ImVec2(x,p.y+9));if(ImGui::InvisibleButton("##OS2Close",ImVec2(18,18)))close=true;
  d->AddRect(ImVec2(x+3,p.y+11),ImVec2(x+15,p.y+23),dk);
  d->AddLine(ImVec2(x+5,p.y+21),ImVec2(x+13,p.y+13),w,2.0f);
- // Center: minimize / restore. Four tiny beveled square corners (OS/2 Warp).
+ // Center: minimize / restore. Four compact, beveled square corners.
  ImGui::SetCursorScreenPos(ImVec2(x+21,p.y+9));if(ImGui::InvisibleButton("##OS2Min",ImVec2(18,18)))minimize=true;
  const float cx=x+30.0f, cy=p.y+18.0f;
- const float half=3.0f, arm=2.0f;
- const ImU32 hi=IM_COL32(255,255,255,255), sh=IM_COL32(96,96,96,255);
- // Each corner is a miniature raised/recessed L: light on top/left, shadow on bottom/right.
- auto os2BevelCorner=[&](float sx,float sy,float dx,float dy){
+ const float half=4.0f, arm=2.8f;
+ const ImU32 hi=IM_COL32(255,255,255,255), mid=IM_COL32(160,160,160,255), sh=IM_COL32(80,80,80,255);
+ // Each corner is a small raised L: a bright bevel and a darker offset bevel,
+ // leaving a clear empty center. The whole glyph fits inside the maximize square.
+ auto os2BevelCorner=[&](float sx,float sy){
      const ImVec2 a(cx+sx*half,cy+sy*half);
      const ImVec2 h(cx+sx*(half-arm),cy+sy*half);
      const ImVec2 v(cx+sx*half,cy+sy*(half-arm));
-     d->AddLine(a,h,hi,1.0f);
-     d->AddLine(a,v,hi,1.0f);
-     d->AddLine(ImVec2(a.x+dx,a.y+dy),ImVec2(h.x+dx,h.y+dy),sh,1.0f);
-     d->AddLine(ImVec2(a.x+dx,a.y+dy),ImVec2(v.x+dx,v.y+dy),sh,1.0f);
+     const ImVec2 ah(a.x+0.8f,a.y+0.8f), hh(h.x+0.8f,h.y+0.8f), vh(v.x+0.8f,v.y+0.8f);
+     d->AddLine(a,h,hi,1.5f); d->AddLine(a,v,hi,1.5f);
+     d->AddLine(ah,hh,sh,1.0f); d->AddLine(ah,vh,sh,1.0f);
  };
- os2BevelCorner(-1.0f,-1.0f,0.8f,0.8f);
- os2BevelCorner( 1.0f,-1.0f,-0.8f,0.8f);
- os2BevelCorner(-1.0f, 1.0f,0.8f,-0.8f);
- os2BevelCorner( 1.0f, 1.0f,-0.8f,-0.8f);
+ os2BevelCorner(-1.0f,-1.0f);
+ os2BevelCorner( 1.0f,-1.0f);
+ os2BevelCorner(-1.0f, 1.0f);
+ os2BevelCorner( 1.0f, 1.0f);
  // Right: maximize (raised square).
  ImGui::SetCursorScreenPos(ImVec2(x+42,p.y+9));if(ImGui::InvisibleButton("##OS2Max",ImVec2(18,18)))maximize=true;
  d->AddRect(ImVec2(x+46,p.y+12),ImVec2(x+57,p.y+23),w,0.0f,0,2.0f);
