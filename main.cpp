@@ -603,7 +603,9 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x+2,sysMin.y+2),ImVec2(sysMax.x-2,sysMax.y-2));
  else {d->AddRectFilled(ImVec2(sysMin.x+5,sysMin.y+6),ImVec2(sysMin.x+15,sysMin.y+14),b);d->AddLine(ImVec2(sysMin.x+6,sysMin.y+6),ImVec2(sysMin.x+14,sysMin.y+6),w);}
  if(sysClicked)ImGui::OpenPopup("##OS2SysPopup");
+ ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(192,192,192,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
  if(ImGui::BeginPopup("##OS2SysPopup")){if(ImGui::MenuItem("Cerrar"))close=true;ImGui::EndPopup();}
+ ImGui::PopStyleColor(6);
  ImGui::SetCursorScreenPos(ImVec2(p.x+30,p.y+7));ImGui::InvisibleButton("##OS2Drag",ImVec2(ImMax(1.0f,z.x-105),23));
  if(ImGui::IsItemActive()&&ImGui::IsMouseDragging(ImGuiMouseButton_Left))ImGui::SetWindowPos(ImVec2(p.x+ImGui::GetIO().MouseDelta.x,p.y+ImGui::GetIO().MouseDelta.y));
  ImGui::PopID();
