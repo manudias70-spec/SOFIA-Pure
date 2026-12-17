@@ -15400,6 +15400,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ZL_String sw = ZL_Application::SettingsGet("winos2_theme_width");
 					ZL_String sh = ZL_Application::SettingsGet("winos2_theme_height");
 					ZL_String sm = ZL_Application::SettingsGet("winos2_theme_maximized");
+					ZL_String savedThemeSkin = ZL_Application::SettingsGet("winos2_theme_skin");
+					if (savedThemeSkin.c_str()[0])
+					{
+						const int savedSkin = atoi(savedThemeSkin.c_str());
+						if (savedSkin == 0 || savedSkin == 2) SofiWinOS2Session.themePendingSkin = savedSkin;
+					}
 					if (sx.c_str()[0] && sy.c_str()[0])
 						SofiWinOS2ThemeWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
 					else
@@ -15477,9 +15483,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					ImDrawList* themeDraw = ImGui::GetWindowDrawList();
 					const ImU32 groupBorder = IM_COL32(96,96,96,255);
-					const char* groupTitle = SofiText("Apariencia del escritorio OS/2", "OS/2 desktop appearance");
+					const char* groupTitle = SofiText("Seleccionar skin", "Select skin");
 					const ImVec2 groupMin(wp.x + 18.0f, wp.y + 62.0f);
-					const ImVec2 groupMax(wp.x + 412.0f, wp.y + 204.0f);
+					const ImVec2 groupMax(wp.x + 412.0f, wp.y + 166.0f);
 					const ImVec2 groupTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_GROUP, groupTitle);
 					themeDraw->AddLine(groupMin, ImVec2(groupMin.x + 8.0f, groupMin.y), groupBorder, 1.0f);
 					themeDraw->AddLine(ImVec2(groupMin.x + groupTitleSize.x + 18.0f, groupMin.y), ImVec2(groupMax.x, groupMin.y), groupBorder, 1.0f);
@@ -15489,29 +15495,28 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2DrawRoleText(themeDraw, SOFI_WIN3X_FONT_GROUP,
 						ImVec2(groupMin.x + 12.0f, groupMin.y - 7.0f), IM_COL32(0,0,0,255), groupTitle);
 
-					ZL_String savedThemeStyle = ZL_Application::SettingsGet("winos2_icon_style");
-					std::string themeStyle(savedThemeStyle.c_str());
-					if (themeStyle != "modern" && themeStyle != "chibi") themeStyle = "classic";
-					const char* themeNames[3] = { "Clásico", "Moderno", "Chibi" };
-					const char* themeNamesEnglish[3] = { "Classic", "Modern", "Chibi" };
-					const char* themeValues[3] = { "classic", "modern", "chibi" };
-					for (int i = 0; i < 3; ++i)
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 91.0f));
+					if (ImGui::RadioButton("Neon Blue", &SofiWinOS2Session.themePendingSkin, 0))
 					{
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + 42.0f, wp.y + 91.0f + (float)i * 34.0f));
-						const bool selected = themeStyle == themeValues[i];
-						const char* label = SofiIsEnglish() ? themeNamesEnglish[i] : themeNames[i];
-						if (ImGui::RadioButton(label, selected))
-						{
-							ZL_Application::SettingsSet("winos2_icon_style", themeValues[i]);
-							DirtySettings();
-							SofiPlaySystemSound("ENTER");
-							themeStyle = themeValues[i];
-						}
+						ZL_Application::SettingsSet("winos2_theme_skin", "0");
+						DirtySettings();
+						SofiPlaySystemSound("ENTER");
+						SofiWinOS2Session.themePanelOpen = false;
+						SofiRequestSkinSelection(0);
+					}
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 124.0f));
+					if (ImGui::RadioButton("Neon Blue ENG", &SofiWinOS2Session.themePendingSkin, 2))
+					{
+						ZL_Application::SettingsSet("winos2_theme_skin", "2");
+						DirtySettings();
+						SofiPlaySystemSound("ENTER");
+						SofiWinOS2Session.themePanelOpen = false;
+						SofiRequestSkinSelection(2);
 					}
 
-					const char* scopeText = SofiText("Este cambio afecta únicamente a OS/2.", "This change affects OS/2 only.");
+					const char* scopeText = SofiText("El cambio se aplica inmediatamente.", "The skin changes immediately.");
 					SofiWinOS2DrawRoleText(themeDraw, SOFI_WIN3X_FONT_TEXT,
-						ImVec2(wp.x + 42.0f, wp.y + 190.0f), IM_COL32(64,64,64,255), scopeText);
+						ImVec2(wp.x + 34.0f, wp.y + 187.0f), IM_COL32(64,64,64,255), scopeText);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(15);
