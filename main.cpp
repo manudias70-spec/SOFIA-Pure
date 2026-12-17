@@ -592,7 +592,8 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
- d->AddText(ImVec2(p.x+40.0f,p.y+9),w,title);
+ const std::string os2Caption = std::string(title ? title : "") + " - Vista de iconos";
+ d->AddText(ImVec2(p.x+40.0f,p.y+9),w,os2Caption.c_str());
  ImGui::PushID(id);float x=e.x-67;
  // One uninterrupted OS/2 gray title-control field: no top/bottom strokes,
  // no side outline, and absolutely no separators between the three controls.
@@ -1246,8 +1247,15 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	}
 
 	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f), ImVec2(end.x-7.2f,p.y+31.2f), blue);
-	const ImVec2 titleSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE, title);
-	SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_TITLE, ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+9.2f), white, title);
+	std::string os2WindowCaption;
+	const char* displayedTitle = title;
+	if (SofiIsOS2Skin(SofiSkinSelection))
+	{
+		os2WindowCaption = std::string(title ? title : "") + " - Vista de iconos";
+		displayedTitle = os2WindowCaption.c_str();
+	}
+	const ImVec2 titleSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE, displayedTitle);
+	SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_TITLE, ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+9.2f), white, displayedTitle);
 
 	ImGui::PushID(id);
 	const ImVec2 sysMin(p.x+8.0f,p.y+7.2f), sysMax(p.x+28.0f,p.y+27.2f);
@@ -9303,8 +9311,19 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 						d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f),ImVec2(end.x-2.4f,end.y-2.4f),IM_COL32(128,128,128,255));
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f),ImVec2(end.x-7.2f,end.y-7.2f),white);
 						d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f),ImVec2(end.x-7.2f,p.y+31.2f),blue);
-						const char* title=SofiIsEnglish() ? "Program Manager" : "Administrador de programas"; ImVec2 ts=SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE,title);
-						SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+(z.x-ts.x)*.5f,p.y+9.2f),white,title);
+						if (SofiIsOS2Skin(SofiSkinSelection))
+						{
+							const char* baseTitle = SofiIsEnglish() ? "Program Manager" : "Administrador de programas";
+							const std::string os2ProgramManagerCaption = std::string(baseTitle) + " - Vista de iconos";
+							const ImVec2 ts = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE, os2ProgramManagerCaption.c_str());
+							SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_TITLE, ImVec2(p.x+(z.x-ts.x)*.5f,p.y+9.2f), white, os2ProgramManagerCaption.c_str());
+						}
+						else
+						{
+							const char* title=SofiIsEnglish() ? "Program Manager" : "Administrador de programas";
+							ImVec2 ts=SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE,title);
+							SofiWin3xDrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+(z.x-ts.x)*.5f,p.y+9.2f),white,title);
+						}
 						// Left system-menu button, exclusive to the Win3x Program Manager.
 						const ImVec2 sysMin(p.x+8,p.y+7.2f), sysMax(p.x+28,p.y+27.2f);
 						ImGui::SetCursorScreenPos(sysMin);
@@ -10597,7 +10616,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							DirtySettings();
 						}
 					}
-					SofiWinOS2DrawWindowChrome("OS/2 System", "WinOS2System", 0, systemMaximized,
+					SofiWinOS2DrawWindowChrome("Sistema OS/2", "WinOS2System", 0, systemMaximized,
 						minimizeRequested, maximizeRequested, closeRequested);
 
 					// Persist the position after title-bar dragging; otherwise SetNextWindowPos
