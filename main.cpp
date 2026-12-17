@@ -1156,7 +1156,7 @@ static const char* SofiWinOS2MenuText(const char* text)
 	return text ? text : "";
 }
 
-static void SofiWinOS2DrawSystemChrome(const char* id, bool maximized,
+static void SofiWinOS2DrawSystemChrome(const char* title, const char* id, bool maximized,
 	bool& minimizeRequested, bool& maximizeRequested, bool& closeRequested)
 {
 	const ImVec2 p = ImGui::GetWindowPos();
@@ -1175,9 +1175,8 @@ static void SofiWinOS2DrawSystemChrome(const char* id, bool maximized,
 	d->AddRectFilled(ImVec2(p.x+2.4f,end.y-3.0f),ImVec2(end.x-2.4f,end.y-2.4f),IM_COL32(128,128,128,255));
 	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f),ImVec2(end.x-7.2f,end.y-7.2f),white);
 	d->AddRectFilled(ImVec2(p.x+7.2f,p.y+7.2f),ImVec2(end.x-7.2f,p.y+31.2f),blue);
-	const char* title="Sistema OS/2";
-	const ImVec2 ts=ImGui::CalcTextSize(title);
-	d->AddText(ImVec2(p.x+(z.x-ts.x)*0.5f,p.y+9.2f),white,title);
+	const ImVec2 ts=ImGui::CalcTextSize(title ? title : "");
+	d->AddText(ImVec2(p.x+(z.x-ts.x)*0.5f,p.y+9.2f),white,title ? title : "");
 	ImGui::PushID(id);
 	const ImVec2 sysMin(p.x+8.0f,p.y+7.2f),sysMax(p.x+28.0f,p.y+27.2f);
 	ImGui::SetCursorScreenPos(sysMin);
@@ -9331,7 +9330,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 						const float menuRoleSize=SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_MENU].size;
 						const float menuBaseSize=menuRoleFont ? menuRoleFont->FontSize : ImGui::GetFontSize();
 						if(menuRoleFont) ImGui::PushFont(menuRoleFont);
-						ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(255,255,255,255));
+						ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(192,192,192,255));
 						ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
 						ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
 						ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));
@@ -10456,7 +10455,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							DirtySettings();
 						}
 					}
-					SofiWinOS2DrawSystemChrome("WinOS2System", systemMaximized,
+					SofiWinOS2DrawSystemChrome("systemos2", "WinOS2System", systemMaximized,
 						minimizeRequested, maximizeRequested, closeRequested);
 
 					// Persist the position after title-bar dragging; otherwise SetNextWindowPos
@@ -10481,6 +10480,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const ImU32 menuSelectedBg = IM_COL32(0,0,128,255);
 					const ImU32 menuSelectedText = IM_COL32(255,255,255,255);
 					ImDrawList* systemDraw = ImGui::GetWindowDrawList();
+					systemDraw->AddRectFilled(ImVec2(p.x+7.2f,p.y+31.2f),ImVec2(p.x+z.x-7.2f,p.y+55.0f),IM_COL32(192,192,192,255));
 
 					ImGui::SetCursorScreenPos(ImVec2(p.x+9.0f,p.y+32.0f));
 					const bool fileMenuClicked = ImGui::InvisibleButton("##WinOS2SystemFileMenu",ImVec2(58.0f,23.0f));
