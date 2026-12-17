@@ -589,7 +589,7 @@ static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon);
 static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(192,192,192,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
- d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+7),ImVec2(e.x-7,p.y+31),b);
+ d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+7,p.y+7),ImVec2(e.x-7,p.y+31),b);
  ImVec2 t=ImGui::CalcTextSize(title);d->AddText(ImVec2(p.x+(z.x-t.x)*0.5f,p.y+9),w,title);
  ImGui::PushID(id);float x=e.x-67;
  ImGui::SetCursorScreenPos(ImVec2(x,p.y+8));if(ImGui::InvisibleButton("##OS2Min",ImVec2(18,18)))minimize=true;d->AddLine(ImVec2(x+3,p.y+19),ImVec2(x+14,p.y+19),w);
