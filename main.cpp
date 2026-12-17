@@ -586,19 +586,20 @@ static float SofiWinOS2PopupSlideOffset(const char* id,bool open) {
 
 
 static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon);
+static unsigned int SofiLoadOS2DesktopTexture(int index);
 static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(192,192,192,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+7,p.y+7),ImVec2(e.x-7,p.y+31),b);
  ImVec2 t=ImGui::CalcTextSize(title);d->AddText(ImVec2(p.x+(z.x-t.x)*0.5f,p.y+9),w,title);
  ImGui::PushID(id);float x=e.x-67;
- ImGui::SetCursorScreenPos(ImVec2(x,p.y+8));if(ImGui::InvisibleButton("##OS2Min",ImVec2(18,18)))minimize=true;d->AddLine(ImVec2(x+3,p.y+19),ImVec2(x+14,p.y+19),w);
- ImGui::SetCursorScreenPos(ImVec2(x+21,p.y+8));if(ImGui::InvisibleButton("##OS2Max",ImVec2(18,18)))maximize=true;d->AddRect(ImVec2(x+25,p.y+11),ImVec2(x+35,p.y+20),w);
- ImGui::SetCursorScreenPos(ImVec2(x+42,p.y+8));if(ImGui::InvisibleButton("##OS2Close",ImVec2(18,18)))close=true;d->AddLine(ImVec2(x+46,p.y+12),ImVec2(x+56,p.y+21),w);d->AddLine(ImVec2(x+56,p.y+12),ImVec2(x+46,p.y+21),w);
+ d->AddRectFilled(ImVec2(x-4,p.y+7),ImVec2(e.x-7,p.y+31),g);
+ auto os2Control=[&](const char* label,float bx,int kind,bool& action){ImGui::SetCursorScreenPos(ImVec2(bx,p.y+9));if(ImGui::InvisibleButton(label,ImVec2(18,18)))action=true;d->AddRectFilled(ImVec2(bx,p.y+9),ImVec2(bx+18,p.y+27),g);d->AddLine(ImVec2(bx+1,p.y+10),ImVec2(bx+16,p.y+10),w);d->AddLine(ImVec2(bx+1,p.y+10),ImVec2(bx+1,p.y+25),w);d->AddLine(ImVec2(bx+1,p.y+26),ImVec2(bx+16,p.y+26),dk);d->AddLine(ImVec2(bx+17,p.y+10),ImVec2(bx+17,p.y+26),dk);if(kind==0)d->AddLine(ImVec2(bx+5,p.y+21),ImVec2(bx+13,p.y+21),dk);else if(kind==1)d->AddRect(ImVec2(bx+5,p.y+13),ImVec2(bx+13,p.y+21),dk);else {d->AddLine(ImVec2(bx+5,p.y+13),ImVec2(bx+13,p.y+21),dk);d->AddLine(ImVec2(bx+13,p.y+13),ImVec2(bx+5,p.y+21),dk);}};
+ os2Control("##OS2Min",x,0,minimize);os2Control("##OS2Max",x+21,1,maximize);os2Control("##OS2Close",x+42,2,close);
  const ImVec2 sysMin(p.x+8,p.y+7),sysMax(p.x+28,p.y+27);
  ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(20,20));
  d->AddRectFilled(sysMin,sysMax,g);d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),w);d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),w);d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dk);d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dk);
- const unsigned int iconTexture=SofiWinOS2LoadApplicationIconTexture(applicationIcon);
+ const unsigned int iconTexture=SofiLoadOS2DesktopTexture(applicationIcon);
  if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x+2,sysMin.y+2),ImVec2(sysMax.x-2,sysMax.y-2));
  else {d->AddRectFilled(ImVec2(sysMin.x+5,sysMin.y+6),ImVec2(sysMin.x+15,sysMin.y+14),b);d->AddLine(ImVec2(sysMin.x+6,sysMin.y+6),ImVec2(sysMin.x+14,sysMin.y+6),w);}
  if(sysClicked)ImGui::OpenPopup("##OS2SysPopup");
