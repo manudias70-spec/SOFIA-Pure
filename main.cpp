@@ -7787,7 +7787,7 @@ static struct sDOSBoxPure : public ZL_Application
 					ImVec2 ts=os2Font->CalcTextSizeA(16.0f*s,FLT_MAX,0.0f,label);
 					os2->AddText(os2Font,16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
-				desktopObject(0,"Sistema OS/2",136,148);
+				desktopObject(0,"os2",136,148);
 				// Test the desktop object's screen-space rectangle directly. It must not
 				// depend on whichever ImGui window is active or on any debug/tools window.
 				const ImVec2 os2SystemMin(136.0f*s,148.0f*s);
