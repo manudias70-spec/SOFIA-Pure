@@ -411,7 +411,31 @@ jobs:
         Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
         Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
         Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
-        Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
+        # Merge Win3x SOFI Space assets into the existing runtime root.
+        # OS/2 has already placed its own resources in this destination; do not nest
+        # another "SOFI Space" directory and do not change any runtime asset paths.
+        $sofiSpaceSource = "main/SOFI Space"
+        $sofiSpaceDestination = "main/dist/SOFI Space"
+        New-Item -ItemType Directory -Force -Path $sofiSpaceDestination | Out-Null
+        robocopy $sofiSpaceSource $sofiSpaceDestination /E /COPY:DAT /R:2 /W:1
+        if ($LASTEXITCODE -ge 8) { throw "SOFI Space asset merge failed with robocopy exit code $LASTEXITCODE" }
+        $expectedWin3xAssets = @(
+          "fonts/IBMPlexSans-Regular.ttf",
+          "fonts/WorkSans-Regular.ttf",
+          "fonts/VT323-Regular.ttf",
+          "backgrounds/SOFI_Win3x_Sofi_Chibi_1080p.jpg",
+          "backgrounds/SOFI_Win3x_Modern_1080p.jpg",
+          "backgrounds/SOFI_Win3x_Classic_1080p.jpg"
+        )
+        foreach ($relativeAsset in $expectedWin3xAssets) {
+          if (-not (Test-Path -LiteralPath (Join-Path $sofiSpaceDestination $relativeAsset) -PathType Leaf)) {
+            throw "Win3x asset missing from package at expected path: $relativeAsset"
+          }
+        }
+        if (Test-Path -LiteralPath (Join-Path $sofiSpaceDestination "SOFI Space")) {
+          throw "Invalid nested SOFI Space directory in package."
+        }
+        Write-Host "Verified Win3x fonts and backgrounds in the expected SOFI Space package paths."
         $packagedBackgroundArchive = "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         if (Test-Path -LiteralPath $packagedBackgroundArchive -PathType Leaf) {
           Remove-Item -LiteralPath $packagedBackgroundArchive -Force
@@ -801,7 +825,31 @@ jobs:
         Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
         Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
         Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
-        Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
+        # Merge Win3x SOFI Space assets into the existing runtime root.
+        # OS/2 has already placed its own resources in this destination; do not nest
+        # another "SOFI Space" directory and do not change any runtime asset paths.
+        $sofiSpaceSource = "main/SOFI Space"
+        $sofiSpaceDestination = "main/dist/SOFI Space"
+        New-Item -ItemType Directory -Force -Path $sofiSpaceDestination | Out-Null
+        robocopy $sofiSpaceSource $sofiSpaceDestination /E /COPY:DAT /R:2 /W:1
+        if ($LASTEXITCODE -ge 8) { throw "SOFI Space asset merge failed with robocopy exit code $LASTEXITCODE" }
+        $expectedWin3xAssets = @(
+          "fonts/IBMPlexSans-Regular.ttf",
+          "fonts/WorkSans-Regular.ttf",
+          "fonts/VT323-Regular.ttf",
+          "backgrounds/SOFI_Win3x_Sofi_Chibi_1080p.jpg",
+          "backgrounds/SOFI_Win3x_Modern_1080p.jpg",
+          "backgrounds/SOFI_Win3x_Classic_1080p.jpg"
+        )
+        foreach ($relativeAsset in $expectedWin3xAssets) {
+          if (-not (Test-Path -LiteralPath (Join-Path $sofiSpaceDestination $relativeAsset) -PathType Leaf)) {
+            throw "Win3x asset missing from package at expected path: $relativeAsset"
+          }
+        }
+        if (Test-Path -LiteralPath (Join-Path $sofiSpaceDestination "SOFI Space")) {
+          throw "Invalid nested SOFI Space directory in package."
+        }
+        Write-Host "Verified Win3x fonts and backgrounds in the expected SOFI Space package paths."
         $packagedBackgroundArchive = "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         if (Test-Path -LiteralPath $packagedBackgroundArchive -PathType Leaf) {
           Remove-Item -LiteralPath $packagedBackgroundArchive -Force
