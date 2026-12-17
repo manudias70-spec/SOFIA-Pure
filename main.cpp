@@ -253,6 +253,18 @@ static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpe
 			targetPos(0,0), targetSize(440,300), lastPos(0,0), lastSize(440,300), launchPos(0,0) {}
 	};
 	static std::map<std::string, ChildWindowTransition> states;
+	static int lastSkin = -1;
+	if (lastSkin != SofiSkinSelection)
+	{
+		for (std::map<std::string, ChildWindowTransition>::iterator it = states.begin(); it != states.end(); ++it)
+		{
+			it->second.wasOpen = false;
+			it->second.mode = 0;
+			it->second.time = 0.0f;
+		}
+		lastSkin = SofiSkinSelection;
+		SofiWin3xMainLaunchPending = false;
+	}
 	if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection))
 	{
 		for (std::map<std::string, ChildWindowTransition>::iterator it = states.begin(); it != states.end(); ++it)
@@ -2041,6 +2053,8 @@ static void SofiCloseSkinWindows()
 	if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiWin3xSaveSession();
 	SofiActiveIconsPanelOpen = false;
 	SofiActiveBackgroundsPanelOpen = false;
+	SofiActiveFontsPanelOpen = false;
+	SofiActiveSoundSelectorOpen = false;
 	// Close every skin-owned window without changing saved window geometry or emulator settings.
 	SofiActiveThemePanelOpen = false;
 	SofiVideoPanelOpen = false;
