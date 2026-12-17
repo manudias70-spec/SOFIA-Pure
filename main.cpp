@@ -948,9 +948,9 @@ static void SofiWin3xLoadFontLibrary()
 	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
 	if (!directoryEnd) return;
 	*(directoryEnd + 1) = '\0';
-	SofiWin3xTypography.fontDirectory = std::string(executablePath) + "SOFI Space\\fonts\\" + (SofiIsOS2Skin(SofiSkinSelection) ? "winos2\\" : "");
+	typography.fontDirectory = std::string(executablePath) + "SOFI Space\\fonts\\" + (SofiIsOS2Skin(SofiSkinSelection) ? "winos2\\" : "");
 #else
-	SofiWin3xTypography.fontDirectory = SofiIsOS2Skin(SofiSkinSelection) ? "SOFI Space/fonts/winos2/" : "SOFI Space/fonts/";
+	typography.fontDirectory = SofiIsOS2Skin(SofiSkinSelection) ? "SOFI Space/fonts/winos2/" : "SOFI Space/fonts/";
 #endif
 
 	ImFontAtlas* atlas = ImGui::GetIO().Fonts;
@@ -14676,9 +14676,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const char* familyNames[SOFI_WIN3X_FONT_FAMILY_COUNT] = {
 					"IBM Plex Sans", "Work Sans", "VT323", SofiText("PERSONALIZADA", "CUSTOM")
 				};
-				if (SofiWin3xTypography.selectedFamily < 0 ||
-					SofiWin3xTypography.selectedFamily >= SOFI_WIN3X_FONT_FAMILY_COUNT)
-					SofiWin3xTypography.selectedFamily = SOFI_WIN3X_FONT_IBM_PLEX;
+				if (SofiCurrentWin3xTypography().selectedFamily < 0 ||
+					SofiCurrentWin3xTypography().selectedFamily >= SOFI_WIN3X_FONT_FAMILY_COUNT)
+					SofiCurrentWin3xTypography().selectedFamily = SOFI_WIN3X_FONT_IBM_PLEX;
 
 				ImGui::SetNextWindowSize(ImVec2(520.0f, 400.0f), ImGuiCond_Always);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
@@ -14724,7 +14724,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					fontsDraw->AddRectFilled(ImVec2(wp.x + 20.0f, wp.y + 135.0f), ImVec2(wp.x + 20.0f + ImGui::CalcTextSize(sectionGroupTitle).x + 8.0f, wp.y + 149.0f), IM_COL32(255,255,255,255));
 					fontsDraw->AddText(ImVec2(wp.x + 24.0f, wp.y + 135.0f), groupText, sectionGroupTitle);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 63.0f));
-					const int selected = SofiWin3xTypography.selectedFamily;
+					const int selected = SofiCurrentWin3xTypography().selectedFamily;
 					ImGui::SetNextItemWidth(280.0f);
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
 					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 255));
@@ -14733,11 +14733,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWin3xComboOpened();
 						for (int family = 0; family < SOFI_WIN3X_FONT_FAMILY_COUNT; ++family)
 						{
-							const bool available = SofiWin3xTypography.library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
+							const bool available = SofiCurrentWin3xTypography().library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
 							if (!available) ImGui::BeginDisabled();
 							if (SofiWin3xSoundSelectable(familyNames[family], selected == family))
 							{
-								SofiWin3xTypography.selectedFamily = family;
+								SofiCurrentWin3xTypography().selectedFamily = family;
 								for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role) SofiCurrentWin3xTypography().roles[role].family = family;
 								
 							}
@@ -14752,7 +14752,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (ImGui::Button(SofiText("CARGAR TTF...", "LOAD TTF..."), ImVec2(128.0f, 0.0f)))
 						SofiWin3xSelectCustomFont();
 					const bool selectedAvailable =
-						SofiWin3xTypography.library[SofiWin3xTypography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
+						SofiCurrentWin3xTypography().library[SofiCurrentWin3xTypography().selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 88.0f));
 					ImGui::Text(SofiText("Estado: %s", "Status: %s"), selectedAvailable ? SofiText("FUENTE CARGADA", "FONT LOADED") : SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
 					
