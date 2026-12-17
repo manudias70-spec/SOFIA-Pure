@@ -10627,7 +10627,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
 					const float menuRoleSize = ImGui::GetFontSize();
 					const float menuBaseSize = ImGui::GetFontSize();
-					ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(255,255,255,255));
+					ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
 					ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
 					ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
 					ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));
