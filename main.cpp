@@ -794,7 +794,7 @@ static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2&
 
 static float SofiWin3xSystemSoundVolume = 0.65f;
 static bool SofiWin3xExitSoundPlayed = false;
-static bool SofiActiveSoundSelectorOpen = false;
+static bool SofiWin3xSoundSelectorOpen = false;
 static bool SofiWin3xSoundSelectorRequested = false;
 static const char* SofiWin3xSoundIds[] = { "select", "enter", "confirm", "error", "notification" };
 static const char* SofiWin3xSoundLabels[][2] = { {"Selección", "Selection"}, {"Aceptar / Enter", "Accept / Enter"}, {"Inicio", "Start"}, {"Error", "Error"}, {"Salir de Windows", "Exit Windows"} };
@@ -975,7 +975,7 @@ static ImFont* SofiWin3xGetRoleFont(int role)
 	if (settings.style < 0 || settings.style >= SOFI_WIN3X_FONT_STYLE_COUNT) return NULL;
 	ImFont* selected = SofiCurrentWin3xTypography().library[settings.family][settings.style];
 	if (!selected && settings.style != SOFI_WIN3X_FONT_REGULAR)
-		selected = SofiWin3xTypography.library[settings.family][SOFI_WIN3X_FONT_REGULAR];
+		selected = SofiCurrentWin3xTypography().library[settings.family][SOFI_WIN3X_FONT_REGULAR];
 	return selected;
 }
 
@@ -2186,15 +2186,16 @@ static void SofiWin3xSaveSession()
 
 static void SofiWin3xLoadSession()
 {
-	const std::string savedFontFamily = ZL_Application::SettingsGet("win3x_font_family").c_str();
+	const std::string fontFamilyKey = std::string(SofiCurrentSkinSettingsPrefix()) + "font_family";
+	const std::string savedFontFamily = ZL_Application::SettingsGet(fontFamilyKey.c_str()).c_str();
 	const int savedFamily = savedFontFamily.empty() ? SOFI_WIN3X_FONT_IBM_PLEX : atoi(savedFontFamily.c_str());
 	SofiCurrentWin3xTypography().selectedFamily = (savedFamily >= 0 && savedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT) ? savedFamily : SOFI_WIN3X_FONT_IBM_PLEX;
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 	{
-		const std::string prefix = "win3x_font_role_" + std::to_string(role) + "_";
+		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "font_role_" + std::to_string(role) + "_";
 		const std::string savedSize = ZL_Application::SettingsGet((prefix + "size").c_str()).c_str();
 		if (!savedSize.empty()) { const float size = (float)atof(savedSize.c_str()); if (size >= 10.0f && size <= 36.0f) SofiCurrentWin3xTypography().roles[role].size = size; }
-		SofiCurrentWin3xTypography().roles[role].family = SofiWin3xTypography.selectedFamily;
+		SofiCurrentWin3xTypography().roles[role].family = SofiCurrentWin3xTypography().selectedFamily;
 		SofiCurrentWin3xTypography().roles[role].style = SofiWin3xReadBoolSetting(prefix + "bold", false) ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
 		SofiCurrentWin3xTypography().roles[role].uppercase = SofiWin3xReadBoolSetting(prefix + "uppercase", false);
 	}
@@ -6257,7 +6258,9 @@ static bool SofiWin3xSelectCustomIcon(int icon)
 	const std::wstring sofiSpaceDirectory = destination + L"SOFI Space";
 	if (!CreateDirectoryW(sofiSpaceDirectory.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
 	const bool os2 = SofiIsOS2Skin(SofiSkinSelection);
-	const std::wstring iconDirectory = sofiSpaceDirectory + (os2 ? L"\\icons\\winos2" : L"\\icons");
+	const std::wstring iconsRoot = sofiSpaceDirectory + L"\\icons";
+	if (!CreateDirectoryW(iconsRoot.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
+	const std::wstring iconDirectory = os2 ? iconsRoot + L"\\winos2" : iconsRoot;
 	if (!CreateDirectoryW(iconDirectory.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
 	const wchar_t* extension = wcsrchr(selected, L'.');
 	if (!extension || (_wcsicmp(extension,L".png") && _wcsicmp(extension,L".jpg") && _wcsicmp(extension,L".jpeg") && _wcsicmp(extension,L".bmp"))) return false;
@@ -14971,7 +14974,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			#endif
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xFontAtlasRebuildPending)
+			if ((SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) && SofiWin3xFontAtlasRebuildPending)
 			{
 				ImGui_ImplOpenGL3_DestroyFontsTexture();
 				ImGui::GetIO().Fonts->Build();
