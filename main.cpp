@@ -15391,7 +15391,134 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(3);
 			}
 
-			if ((SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) && SofiActiveThemePanelOpen)
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2Session.themePanelOpen)
+			{
+				if (!SofiWinOS2ThemeWindow.geometryLoaded)
+				{
+					ZL_String sx = ZL_Application::SettingsGet("winos2_theme_x");
+					ZL_String sy = ZL_Application::SettingsGet("winos2_theme_y");
+					ZL_String sw = ZL_Application::SettingsGet("winos2_theme_width");
+					ZL_String sh = ZL_Application::SettingsGet("winos2_theme_height");
+					ZL_String sm = ZL_Application::SettingsGet("winos2_theme_maximized");
+					if (sx.c_str()[0] && sy.c_str()[0])
+						SofiWinOS2ThemeWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
+					else
+						SofiWinOS2ThemeWindow.pos = ImVec2((ImGui::GetIO().DisplaySize.x - 430.0f) * 0.5f,
+							(ImGui::GetIO().DisplaySize.y - 270.0f) * 0.5f);
+					if (sw.c_str()[0] && sh.c_str()[0])
+						SofiWinOS2ThemeWindow.size = ImVec2((float)atof(sw.c_str()), (float)atof(sh.c_str()));
+					SofiWinOS2ThemeWindow.restoredPos = SofiWinOS2ThemeWindow.pos;
+					SofiWinOS2ThemeWindow.restoredSize = SofiWinOS2ThemeWindow.size;
+					SofiWinOS2ThemeWindow.maximized = sm.c_str()[0] == '1';
+					SofiWinOS2ThemeWindow.geometryLoaded = true;
+				}
+
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				ImGui::SetNextWindowPos(SofiWinOS2ThemeWindow.maximized ? ImVec2(4.0f, 4.0f) : SofiWinOS2ThemeWindow.pos, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(SofiWinOS2ThemeWindow.maximized ? ImVec2(display.x - 8.0f, display.y - 8.0f) : SofiWinOS2ThemeWindow.size, ImGuiCond_Always);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(206,206,206,255));
+				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(206,206,206,255));
+				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(206,206,206,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,128,255));
+				if (ImGui::Begin("##WinOS2ThemePanel", &SofiWinOS2Session.themePanelOpen,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings))
+				{
+					const ImVec2 wp = ImGui::GetWindowPos();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWinOS2DrawWindowChrome(SofiText("TEMAS", "THEMES"), "OS2Themes", 7,
+						SofiWinOS2ThemeWindow.maximized, minimizeRequested, maximizeRequested, closeRequested);
+
+					if (minimizeRequested || closeRequested)
+						SofiWinOS2Session.themePanelOpen = false;
+					else if (maximizeRequested)
+					{
+						if (!SofiWinOS2ThemeWindow.maximized)
+						{
+							SofiWinOS2ThemeWindow.restoredPos = ImGui::GetWindowPos();
+							SofiWinOS2ThemeWindow.restoredSize = ImGui::GetWindowSize();
+							SofiWinOS2ThemeWindow.maximized = true;
+						}
+						else
+						{
+							SofiWinOS2ThemeWindow.maximized = false;
+							SofiWinOS2ThemeWindow.pos = SofiWinOS2ThemeWindow.restoredPos;
+							SofiWinOS2ThemeWindow.size = SofiWinOS2ThemeWindow.restoredSize;
+						}
+						ZL_Application::SettingsSet("winos2_theme_maximized", SofiWinOS2ThemeWindow.maximized ? "1" : "0");
+						DirtySettings();
+					}
+
+					if (!SofiWinOS2ThemeWindow.maximized)
+					{
+						const ImVec2 themePos = ImGui::GetWindowPos();
+						if (fabsf(themePos.x - SofiWinOS2ThemeWindow.pos.x) > 0.5f || fabsf(themePos.y - SofiWinOS2ThemeWindow.pos.y) > 0.5f)
+						{
+							SofiWinOS2ThemeWindow.pos = themePos;
+							SofiWinOS2ThemeWindow.restoredPos = themePos;
+							ZL_Application::SettingsSet("winos2_theme_x", std::to_string(themePos.x).c_str());
+							ZL_Application::SettingsSet("winos2_theme_y", std::to_string(themePos.y).c_str());
+							DirtySettings();
+						}
+					}
+
+					ImDrawList* themeDraw = ImGui::GetWindowDrawList();
+					const ImU32 groupBorder = IM_COL32(96,96,96,255);
+					const char* groupTitle = SofiText("Apariencia del escritorio OS/2", "OS/2 desktop appearance");
+					const ImVec2 groupMin(wp.x + 18.0f, wp.y + 62.0f);
+					const ImVec2 groupMax(wp.x + 412.0f, wp.y + 204.0f);
+					const ImVec2 groupTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_GROUP, groupTitle);
+					themeDraw->AddLine(groupMin, ImVec2(groupMin.x + 8.0f, groupMin.y), groupBorder, 1.0f);
+					themeDraw->AddLine(ImVec2(groupMin.x + groupTitleSize.x + 18.0f, groupMin.y), ImVec2(groupMax.x, groupMin.y), groupBorder, 1.0f);
+					themeDraw->AddLine(groupMin, ImVec2(groupMin.x, groupMax.y), groupBorder, 1.0f);
+					themeDraw->AddLine(ImVec2(groupMin.x, groupMax.y), groupMax, groupBorder, 1.0f);
+					themeDraw->AddLine(ImVec2(groupMax.x, groupMin.y), groupMax, groupBorder, 1.0f);
+					SofiWinOS2DrawRoleText(themeDraw, SOFI_WIN3X_FONT_GROUP,
+						ImVec2(groupMin.x + 12.0f, groupMin.y - 7.0f), IM_COL32(0,0,0,255), groupTitle);
+
+					ZL_String savedThemeStyle = ZL_Application::SettingsGet("winos2_icon_style");
+					std::string themeStyle(savedThemeStyle.c_str());
+					if (themeStyle != "modern" && themeStyle != "chibi") themeStyle = "classic";
+					const char* themeNames[3] = { "Clásico", "Moderno", "Chibi" };
+					const char* themeNamesEnglish[3] = { "Classic", "Modern", "Chibi" };
+					const char* themeValues[3] = { "classic", "modern", "chibi" };
+					for (int i = 0; i < 3; ++i)
+					{
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 42.0f, wp.y + 91.0f + (float)i * 34.0f));
+						const bool selected = themeStyle == themeValues[i];
+						const char* label = SofiIsEnglish() ? themeNamesEnglish[i] : themeNames[i];
+						if (ImGui::RadioButton(label, selected))
+						{
+							ZL_Application::SettingsSet("winos2_icon_style", themeValues[i]);
+							DirtySettings();
+							SofiPlaySystemSound("ENTER");
+							themeStyle = themeValues[i];
+						}
+					}
+
+					const char* scopeText = SofiText("Este cambio afecta únicamente a OS/2.", "This change affects OS/2 only.");
+					SofiWinOS2DrawRoleText(themeDraw, SOFI_WIN3X_FONT_TEXT,
+						ImVec2(wp.x + 42.0f, wp.y + 190.0f), IM_COL32(64,64,64,255), scopeText);
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(15);
+				ImGui::PopStyleVar(3);
+			}
+
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiActiveThemePanelOpen)
 			{
 				ImGui::SetNextWindowPos(ImVec2(250.0f, 170.0f), ImGuiCond_FirstUseEver);
 				ImGui::SetNextWindowSize(ImVec2(430.0f, 250.0f), ImGuiCond_FirstUseEver);
