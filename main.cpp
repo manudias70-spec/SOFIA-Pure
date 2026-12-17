@@ -7669,6 +7669,7 @@ static struct sDOSBoxPure : public ZL_Application
 				if(ImGui::InvisibleButton("##OS2SystemDesktopOpen",ImVec2(72.0f*s,92.0f*s)))
 				{
 					SofiOS2MainOpen=true;
+					SofiOS2MainMinimized=false;
 					SofiOS2MainIconSelected=-1;
 				}
 				desktopObject(1,"Centro de asistencia",136,398);
