@@ -606,19 +606,20 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  // Center: minimize / restore (four square corners, OS/2 Warp symbol).
  ImGui::SetCursorScreenPos(ImVec2(x+21,p.y+9));if(ImGui::InvisibleButton("##OS2Min",ImVec2(18,18)))minimize=true;
  const float cx=x+30.0f, cy=p.y+18.0f;
- const float arm=4.0f, half=6.0f;
+ // Match the visual footprint of the close and maximize glyphs (about 9x9 px).
+ const float arm=2.8f, half=4.5f;
  // Upper-left corner
- d->AddLine(ImVec2(cx-half,cy-half),ImVec2(cx-half+arm,cy-half),dk,2.0f);
- d->AddLine(ImVec2(cx-half,cy-half),ImVec2(cx-half,cy-half+arm),dk,2.0f);
+ d->AddLine(ImVec2(cx-half,cy-half),ImVec2(cx-half+arm,cy-half),dk,1.5f);
+ d->AddLine(ImVec2(cx-half,cy-half),ImVec2(cx-half,cy-half+arm),dk,1.5f);
  // Upper-right corner
- d->AddLine(ImVec2(cx+half-arm,cy-half),ImVec2(cx+half,cy-half),dk,2.0f);
- d->AddLine(ImVec2(cx+half,cy-half),ImVec2(cx+half,cy-half+arm),dk,2.0f);
+ d->AddLine(ImVec2(cx+half-arm,cy-half),ImVec2(cx+half,cy-half),dk,1.5f);
+ d->AddLine(ImVec2(cx+half,cy-half),ImVec2(cx+half,cy-half+arm),dk,1.5f);
  // Lower-left corner
- d->AddLine(ImVec2(cx-half,cy+half-arm),ImVec2(cx-half,cy+half),dk,2.0f);
- d->AddLine(ImVec2(cx-half,cy+half),ImVec2(cx-half+arm,cy+half),dk,2.0f);
+ d->AddLine(ImVec2(cx-half,cy+half-arm),ImVec2(cx-half,cy+half),dk,1.5f);
+ d->AddLine(ImVec2(cx-half,cy+half),ImVec2(cx-half+arm,cy+half),dk,1.5f);
  // Lower-right corner
- d->AddLine(ImVec2(cx+half-arm,cy+half),ImVec2(cx+half,cy+half),dk,2.0f);
- d->AddLine(ImVec2(cx+half,cy+half-arm),ImVec2(cx+half,cy+half),dk,2.0f);
+ d->AddLine(ImVec2(cx+half-arm,cy+half),ImVec2(cx+half,cy+half),dk,1.5f);
+ d->AddLine(ImVec2(cx+half,cy+half-arm),ImVec2(cx+half,cy+half),dk,1.5f);
  // Right: maximize (raised square).
  ImGui::SetCursorScreenPos(ImVec2(x+42,p.y+9));if(ImGui::InvisibleButton("##OS2Max",ImVec2(18,18)))maximize=true;
  d->AddRect(ImVec2(x+46,p.y+12),ImVec2(x+57,p.y+23),w,0.0f,0,2.0f);
