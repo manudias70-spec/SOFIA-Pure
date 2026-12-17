@@ -7717,9 +7717,9 @@ static struct sDOSBoxPure : public ZL_Application
 							d->AddText(f?f:ImGui::GetFont(),fs,lp,os2MainIconSelected==icon?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),labels[icon]);
 							ImGui::PopID();
 						}
+						const ImVec2 actualPos=ImGui::GetWindowPos(), actualSize=ImGui::GetWindowSize();
+						if(!os2MainMaximized){os2MainPos=actualPos;os2MainSize=actualSize;}
 					}
-					const ImVec2 actualPos=ImGui::GetWindowPos(), actualSize=ImGui::GetWindowSize();
-					if(!os2MainMaximized){os2MainPos=actualPos;os2MainSize=actualSize;}
 					ImGui::End();
 					ImGui::PopStyleColor();
 					ImGui::PopStyleVar(3);
