@@ -7788,12 +7788,12 @@ static struct sDOSBoxPure : public ZL_Application
 					os2->AddText(os2Font,16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
 				desktopObject(0,"os2",136,148);
-				// Test the desktop object's screen-space rectangle directly. It must not
-				// depend on whichever ImGui window is active or on any debug/tools window.
-				const ImVec2 os2SystemMin(136.0f*s,148.0f*s);
-				const ImVec2 os2SystemMax(200.0f*s,236.0f*s);
+				desktopObject(0,"sistema os2",136,252);
+				// Both desktop objects are independent clickable targets and open OS/2 Main.
+				const ImVec2 os2DesktopObjectsMin(136.0f*s,148.0f*s);
+				const ImVec2 os2DesktopObjectsMax(200.0f*s,340.0f*s);
 				if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
-					ImGui::IsMouseHoveringRect(os2SystemMin, os2SystemMax, false))
+					ImGui::IsMouseHoveringRect(os2DesktopObjectsMin, os2DesktopObjectsMax, false))
 				{
 					SofiWinOS2MainOpen = true;
 					SofiCurrentWin3xSession().groupOpen[0] = true;
