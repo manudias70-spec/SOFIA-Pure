@@ -1072,9 +1072,11 @@ static std::string SofiCustomBackgroundPath;
 static std::map<std::string, unsigned int> SofiNeonBackgroundTextures;
 static std::map<std::string, unsigned int> SofiNoneBackgroundTextures;
 static std::map<std::string, unsigned int> SofiWin3xBackgroundTextures;
+static std::map<std::string, unsigned int> SofiOS2BackgroundTextures;
 
 static std::map<std::string, unsigned int>& SofiGetBackgroundTextureCache(int skin)
 {
+	if (SofiIsOS2Skin(skin)) return SofiOS2BackgroundTextures;
 	if (skin == 1) return SofiNoneBackgroundTextures;
 	if (SofiIsWin3xSkin(skin)) return SofiWin3xBackgroundTextures;
 	return SofiNeonBackgroundTextures;
@@ -1085,7 +1087,11 @@ static void SofiSaveBackgroundForSkin(int skin)
 	const std::string backgroundKey = "space_background_skin_" + std::to_string(skin);
 	const std::string customKey = "space_background_custom_skin_" + std::to_string(skin);
 	const char* backgroundValue = "neon_blue";
-	if (SofiIsWin3xSkin(skin))
+	if (SofiIsOS2Skin(skin))
+	{
+		backgroundValue = SofiBackgroundSelection == 2 ? "custom" : "os2_warp4";
+	}
+	else if (SofiIsWin3xSkin(skin))
 	{
 		backgroundValue = SofiBackgroundSelection == 3 ? "sofi_chibi" :
 			(SofiBackgroundSelection == 4 ? "win3x_modern" :
@@ -1111,7 +1117,11 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 		savedBackground = ZL_Application::SettingsGet("space_background");
 		savedCustomPath = ZL_Application::SettingsGet("space_background_custom");
 	}
-	if (SofiIsWin3xSkin(skin))
+	if (SofiIsOS2Skin(skin))
+	{
+		SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "custom") ? 2 : 6;
+	}
+	else if (SofiIsWin3xSkin(skin))
 	{
 		SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "sofi_chibi") ? 3 :
 			(!strcmp(savedBackground.c_str(), "win3x_modern") ? 4 :
@@ -7553,7 +7563,9 @@ static struct sDOSBoxPure : public ZL_Application
 				{
 					// Authentic OS/2 Warp 4 wallpaper, kept below the independent top toolbar.
 					const float top=50.0f*(w/1920.0f);
-					const unsigned int wallpaper=SofiLoadOS2WallpaperTexture();
+					const unsigned int wallpaper = SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty()
+						? SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath, SofiSkinSelection)
+						: SofiLoadOS2WallpaperTexture();
 					if(wallpaper)bg->AddImage((ImTextureID)(intptr_t)wallpaper,ImVec2(0.0f,top),ImVec2(w,h));
 					else bg->AddRectFilled(ImVec2(0.0f,top),ImVec2(w,h),IM_COL32(0,20,100,255));
 				}
@@ -14321,9 +14333,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					backgroundDraw->AddText(ImVec2(group2Min.x + 11.0f, group2Min.y - 7.0f), groupText, stylesTitle);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 58.0f));
 
-					const int backgroundIds[3] = { 3, 4, 5 };
+					const bool os2Backgrounds = SofiIsOS2Skin(SofiSkinSelection);
+					const int backgroundIds[3] = { os2Backgrounds ? 6 : 3, os2Backgrounds ? 6 : 4, os2Backgrounds ? 6 : 5 };
 					const char* backgroundLabels[3] = {
-						SofiText("SOFI CHIBI", "SOFI CHIBI"),
+						os2Backgrounds ? "OS/2 WARP 4" : SofiText("SOFI CHIBI", "SOFI CHIBI"),
 						SofiText("WIN3X MODERNO", "WIN3X MODERN"),
 						SofiText("WIN3X CLÁSICO", "WIN3X CLASSIC")
 					};
@@ -14333,10 +14346,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"##Win3xBackgroundClassic"
 					};
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 22.0f, wp.y + 94.0f));
-					for (int i = 0; i < 3; ++i)
+					for (int i = 0; i < (os2Backgrounds ? 1 : 3); ++i)
 					{
 						ImGui::BeginGroup();
-						const unsigned int texture = SofiLoadWin3xPresetBackgroundTexture(backgroundIds[i]);
+						const unsigned int texture = os2Backgrounds ? SofiLoadOS2WallpaperTexture() : SofiLoadWin3xPresetBackgroundTexture(backgroundIds[i]);
 						bool clicked = false;
 						if (texture)
 						{
@@ -14354,7 +14367,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (clicked)
 						{
 							SofiBackgroundSelection = backgroundIds[i];
-							SofiSaveBackgroundForSkin(3);
+							SofiSaveBackgroundForSkin(SofiSkinSelection);
 							SofiPlaySystemSound("ENTER");
 							DirtySettings();
 						}
