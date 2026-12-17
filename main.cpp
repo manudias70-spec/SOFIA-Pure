@@ -10623,13 +10623,19 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const ImU32 menuSelectedText = IM_COL32(255,255,255,255);
 					ImDrawList* systemDraw = ImGui::GetWindowDrawList();
 
-                    // OS/2 menu bar: localized labels, generous spacing and single-letter mnemonics.
+                    // OS/2 menu bar: exactly three space characters between labels.
                     const float menuY=p.y+32.0f, menuH=23.0f;
-                    const float menuXs[4]={p.x+9.0f,p.x+91.0f,p.x+163.0f,p.x+248.0f};
-                    const float menuWs[4]={70.0f,62.0f,74.0f,62.0f};
                     const char* menuLabels[4]={"Carpeta","Editar","Ventana","Ayuda"};
                     const char* menuEnglish[4]={"Folder","Edit","Window","Help"};
                     const int mnemonic[4]={0,0,0,3}; // C, E, V, Y
+                    const float menuGap=ImGui::CalcTextSize("   ").x;
+                    float menuXs[4]={p.x+9.0f,0,0,0};
+                    float menuWs[4]={0,0,0,0};
+                    for(int i=0;i<4;i++){
+                        const char* label=SofiIsEnglish()?menuEnglish[i]:menuLabels[i];
+                        menuWs[i]=ImGui::CalcTextSize(label).x+12.0f;
+                        if(i<3)menuXs[i+1]=menuXs[i]+menuWs[i]+menuGap;
+                    }
                     ImGui::SetCursorScreenPos(ImVec2(menuXs[0],menuY));const bool fileMenuClicked=ImGui::InvisibleButton("##WinOS2SystemFileMenu",ImVec2(menuWs[0],menuH));
                     const ImVec2 fileMenuMin=ImGui::GetItemRectMin(),fileMenuMax=ImGui::GetItemRectMax();
                     ImGui::SetCursorScreenPos(ImVec2(menuXs[1],menuY));const bool optionsMenuClicked=ImGui::InvisibleButton("##WinOS2SystemOptionsMenu",ImVec2(menuWs[1],menuH));
