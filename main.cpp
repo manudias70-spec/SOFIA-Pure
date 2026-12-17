@@ -628,6 +628,14 @@ static bool SofiWinOS2SystemOpen = false;
 static ImVec2 SofiWinOS2SystemWindowPos(14.0f, 58.0f);
 static ImVec2 SofiWinOS2SystemWindowSize(0.0f, 0.0f);
 static bool SofiWinOS2SystemGeometryInitialized = false;
+// System window state is independent from the OS/2 Program Manager/group state.
+struct SofiWinOS2SystemWindowState
+{
+ bool maximized;
+ ImVec2 restoredPos, restoredSize;
+ SofiWinOS2SystemWindowState() : maximized(false), restoredPos(14.0f,58.0f), restoredSize(640.0f,560.0f) {}
+};
+static SofiWinOS2SystemWindowState SofiWinOS2SystemState;
 // WINOS2 owns its own panel open/close flags. Other skins keep their original flags.
 #define SofiCorePanelOpen  (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.corePanelOpen  : SofiLegacyCorePanelOpen)
 #define SofiAudioPanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.audioPanelOpen : SofiLegacyAudioPanelOpen)
@@ -10521,8 +10529,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 				}
 			}
 
-			// OS/2 System window: use the shared Win3x chrome helper so its frame,
-			// title bar, system menu and title dragging match Program Manager exactly.
+			// OS/2 System window: all window chrome, controls and window state are owned by WinOS2.
+			// Its layout may follow OS/2 conventions, but it does not inherit Win3x components.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SystemOpen && SofiUIVisible)
 			{
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
@@ -10561,9 +10569,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 				bool minimizeRequested = false;
 				bool maximizeRequested = false;
 				bool closeRequested = false;
-				bool& systemMaximized = SofiWinOS2ProgramManager.maximized;
-				ImVec2& systemRestoredPos = SofiWinOS2ProgramManager.restoredPos;
-				ImVec2& systemRestoredSize = SofiWinOS2ProgramManager.restoredSize;
+				bool& systemMaximized = SofiWinOS2SystemState.maximized;
+				ImVec2& systemRestoredPos = SofiWinOS2SystemState.restoredPos;
+				ImVec2& systemRestoredSize = SofiWinOS2SystemState.restoredSize;
 				if (systemMaximized)
 				{
 					ImGui::SetNextWindowPos(ImVec2(4.0f,4.0f), ImGuiCond_Always);
@@ -10571,6 +10579,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 				}
 				if (ImGui::Begin("##WinOS2SystemWindow", NULL, systemFlags))
 				{
+					// The System window uses the OS/2 font resource, never the Win3x role-font helpers.
+					const bool os2SystemFontPushed = (SofiOS2DesktopFont != NULL);
+					if (os2SystemFontPushed) ImGui::PushFont(SofiOS2DesktopFont);
 					const ImVec2 p = ImGui::GetWindowPos();
 					const ImVec2 z = ImGui::GetWindowSize();
 					if (!systemMaximized)
@@ -10822,6 +10833,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					}
 					if (minimizeRequested) SofiWinOS2SystemOpen = false;
 					if (closeRequested) { SofiWinOS2SystemOpen = false; systemMaximized = false; }
+					if (os2SystemFontPushed) ImGui::PopFont();
 				}
 				ImGui::End();
 			}
