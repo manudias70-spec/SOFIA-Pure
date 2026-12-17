@@ -979,15 +979,15 @@ static void SofiWin3xLoadFontLibrary()
 
 static ImFont* SofiWin3xGetRoleFont(int role)
 {
-	if (SofiIsOS2Skin(SofiSkinSelection))
-		return SofiOS2DesktopFont;
-	if (role < 0 || role >= SOFI_WIN3X_FONT_ROLE_COUNT) return NULL;
+	if (role < 0 || role >= SOFI_WIN3X_FONT_ROLE_COUNT)
+		return SofiIsOS2Skin(SofiSkinSelection) ? SofiOS2DesktopFont : NULL;
 	const SofiWin3xFontRoleSettings& settings = SofiCurrentWin3xTypography().roles[role];
 	if (settings.family < 0 || settings.family >= SOFI_WIN3X_FONT_FAMILY_COUNT) return NULL;
 	if (settings.style < 0 || settings.style >= SOFI_WIN3X_FONT_STYLE_COUNT) return NULL;
 	ImFont* selected = SofiCurrentWin3xTypography().library[settings.family][settings.style];
 	if (!selected && settings.style != SOFI_WIN3X_FONT_REGULAR)
 		selected = SofiCurrentWin3xTypography().library[settings.family][SOFI_WIN3X_FONT_REGULAR];
+	if (!selected && SofiIsOS2Skin(SofiSkinSelection)) return SofiOS2DesktopFont;
 	return selected;
 }
 
