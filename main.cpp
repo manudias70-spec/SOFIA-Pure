@@ -13930,7 +13930,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// Explorer opens Commander at its saved normal size, restores it when minimized,
 			// and minimizes it when already visible.
 			SofiCommanderHovered = false;
-			if (SofiCommanderOpen && !SofiIsOS2Skin(SofiSkinSelection))
+			if (SofiCommanderOpen)
 			{
 				// A minimized Commander is not submitted to ImGui at all, so no title bar
 				// or residual window remains over the SOFI Space interface.
@@ -13986,7 +13986,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiCommanderRestorePos = windowPos;
 					}
 
-					if (SofiIsWin3xSkin(SofiSkinSelection))
+					if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 					{
 						SofiWin3xDrawWindowChrome("SOFI Commander", "COMMANDER", SofiCommanderMaximized,
 							commanderMinimizeClicked, commanderRestoreClicked, commanderCloseClicked, false);
@@ -14019,7 +14019,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float restoreCy = (restoreMin.y + restoreMax.y) * 0.5f;
 						const float closeCx = (closeMin.x + closeMax.x) * 0.5f;
 						const float closeCy = (closeMin.y + closeMax.y) * 0.5f;
-						if (SofiIsWin3xSkin(SofiSkinSelection))
+						if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 						{
 							const ImU32 face = IM_COL32(192, 192, 192, 255);
 							const ImU32 light = IM_COL32(255, 255, 255, 255);
@@ -14076,7 +14076,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					if (commanderVisible)
 					{
-						if (SofiIsWin3xSkin(SofiSkinSelection))
+						if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 							ImGui::SetCursorScreenPos(ImVec2(windowPos.x + 8.0f, windowPos.y + 39.0f));
 						const ImVec2 imageSize = ImGui::GetContentRegionAvail();
 						if (imageSize.x > 0.0f && imageSize.y > 0.0f)
