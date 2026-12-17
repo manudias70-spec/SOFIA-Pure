@@ -6160,7 +6160,8 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 	// available as a fallback when that pack does not contain a readable image.
 	const std::string packPath = std::string("SOFI Space/icons/") + (os2 ? "winos2/" : "") + style +
 		"/" + (os2 ? "winos2_icon_" : "win3x_icon_") + std::to_string(icon) + ".png";
-	std::string path = packPath;
+	// A user-selected icon overrides the pack; the pack remains the fallback.
+	std::string path = customPath.empty() ? packPath : customPath;
 	auto cached = textures.find(cacheKey);
 	if (cached != textures.end() && loadedPaths[cacheKey] == path) return cached->second;
 	auto readIcon = [](const std::string& candidate, std::vector<unsigned char>& bytes) -> bool
@@ -6184,8 +6185,8 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 	std::vector<unsigned char> bytes;
 	if (!readIcon(path, bytes))
 	{
-		if (customPath.empty() || !readIcon(customPath, bytes)) return 0;
-		path = customPath;
+		if (path == packPath || !readIcon(packPath, bytes)) return 0;
+		path = packPath;
 	}
 	const unsigned int texture = SofiCreateIconTexture(bytes);
 	if (!texture) return 0;
