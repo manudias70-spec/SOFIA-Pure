@@ -114,6 +114,7 @@ static bool ImGuiReady = false;
 static ImGuiContext* SofiLegacyImGuiContext = NULL;
 static ImGuiContext* SofiWin3xImGuiContext = NULL;
 static ImGuiContext* SofiOS2ImGuiContext = NULL;
+static int SofiOS2MainIconSelected = -1;
 static bool SofiImGuiKeyboardCaptured = false;
 static int SofiPendingSkinSelection = -1;
 static std::string SofiWin3xIniPath;
@@ -437,14 +438,14 @@ static SofiWin3xFontRoleSettings SofiWin3xFontsSnapshotRoles[SOFI_WIN3X_FONT_ROL
 // being scattered among unrelated skin globals.
 struct SofiWin3xSessionState
 {
-	bool groupOpen[3], groupMinimized[3], groupMaximized[3], groupGeometryInitialized[3];
-	bool groupApplyPosition[3], groupApplyGeometry[3];
-	int groupAnimationMode[3]; // 0=idle, 1=open/restore, 2=minimize, 3=close, 4=maximize/restore geometry
-	float groupAnimationTime[3];
-	bool groupAnimationWasOpen[3], groupAnimationWasMinimized[3];
-	ImVec2 groupAnimationStartPos[3], groupAnimationStartSize[3];
-	ImVec2 groupAnimationTargetPos[3], groupAnimationTargetSize[3];
-	ImVec2 groupRestoredPos[3], groupRestoredSize[3];
+	bool groupOpen[4], groupMinimized[4], groupMaximized[4], groupGeometryInitialized[4];
+	bool groupApplyPosition[4], groupApplyGeometry[4];
+	int groupAnimationMode[4]; // 0=idle, 1=open/restore, 2=minimize, 3=close, 4=maximize/restore geometry
+	float groupAnimationTime[4];
+	bool groupAnimationWasOpen[4], groupAnimationWasMinimized[4];
+	ImVec2 groupAnimationStartPos[4], groupAnimationStartSize[4];
+	ImVec2 groupAnimationTargetPos[4], groupAnimationTargetSize[4];
+	ImVec2 groupRestoredPos[4], groupRestoredSize[4];
 	bool coreMaximized, coreApplyGeometry, coreGeometryInitialized;
 	ImVec2 coreRestorePos, coreRestoreSize;
 	bool audioMaximized, audioApplyGeometry, audioGeometryInitialized;
@@ -484,7 +485,7 @@ struct SofiWin3xSessionState
 		  pmRestoredSize(0.0f,0.0f), pmWindowPos(14.0f,58.0f), pmRestoredPos(14.0f,58.0f),
 		  pmLastSavedPos(-1.0f,-1.0f), pmLastSavedSize(-1.0f,-1.0f), pmLastSavedMaximized(-1)
 	{
-		for (int i=0;i<3;++i)
+		for (int i=0;i<4;++i)
 		{
 			groupOpen[i]=groupMinimized[i]=groupMaximized[i]=groupGeometryInitialized[i]=false;
 			groupApplyPosition[i]=groupApplyGeometry[i]=false;
@@ -2010,7 +2011,7 @@ static void SofiCloseSkinWindows()
 	SofiCommanderCaptured = false;
 	SofiCommanderHovered = false;
 
-	for (int group = 0; group < 3; ++group)
+	for (int group = 0; group < 4; ++group)
 	{
 		SofiWin3xGroupOpen[group] = false;
 		SofiWin3xGroupMinimized[group] = false;
@@ -7656,6 +7657,13 @@ static struct sDOSBoxPure : public ZL_Application
 					os2->AddText(os2Font,16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
 				desktopObject(0,"Sistema OS/2",136,148);
+				ImGui::SetCursorScreenPos(ImVec2(132.0f*s,146.0f*s));
+				if(ImGui::InvisibleButton("##OS2SystemDesktopOpen",ImVec2(72.0f*s,92.0f*s)))
+				{
+					SofiWin3xGroupOpen[3] = true;
+					SofiWin3xGroupMinimized[3] = false;
+					SofiOS2MainIconSelected = -1;
+				}
 				// OS/2 Main is being replaced by the independent instance of the real Win3x Main block.
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
 				if(os2HoveredTip){
@@ -9355,15 +9363,16 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 					static bool win3xAboutReadmeOpen = false;
 					static bool win3xSolitaireOpen = false;
 					static bool win3xMinesweeperOpen = false;
-					// MAIN, GAMES and INFO are the first instances of the reusable SOFI Win3x window system.
-					for (int group = 0; group < 3; ++group)
+					// MAIN, GAMES, INFO and the independent OS/2 Main instance use the same real window implementation.
+					for (int group = 0; group < 4; ++group)
 					{
-						const char* windowId = group == 0 ? "##Win3xMainGroupWindow" : (group == 1 ? "##Win3xGamesGroupWindow" : "##Win3xInfoGroupWindow");
-						const ImVec2 initialPos(display.x * 0.5f - 260.0f + group * 36.0f, display.y * 0.5f - 180.0f + group * 30.0f);
+						const char* windowId = group == 3 ? "##OS2MainGroupWindow" : (group == 0 ? "##Win3xMainGroupWindow" : (group == 1 ? "##Win3xGamesGroupWindow" : "##Win3xInfoGroupWindow"));
+						const ImVec2 initialPos(display.x * 0.5f - 260.0f + (group == 3 ? 0 : group * 36.0f), display.y * 0.5f - 180.0f + (group == 3 ? 0 : group * 30.0f));
 						if (!SofiWin3xGroupGeometryInitialized[group])
 						{
-							const std::string keyX = "win3x_group_" + std::to_string(group) + "_x";
-							const std::string keyY = "win3x_group_" + std::to_string(group) + "_y";
+							const std::string groupPrefix = group == 3 ? "os2_main_" : ("win3x_group_" + std::to_string(group) + "_");
+							const std::string keyX = groupPrefix + "x";
+							const std::string keyY = groupPrefix + "y";
 							ZL_String savedX = ZL_Application::SettingsGet(keyX.c_str());
 							ZL_String savedY = ZL_Application::SettingsGet(keyY.c_str());
 							if (savedX.c_str()[0] && savedY.c_str()[0])
@@ -9472,7 +9481,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
 						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
-						const char* groupTitle = group == 0 ? (SofiIsEnglish() ? "Main" : "Principal") : (group == 1 ? (SofiIsEnglish() ? "GAMES" : "JUEGOS") : (SofiIsEnglish() ? "HELP" : "AYUDA"));
+						const char* groupTitle = (group == 0 || group == 3) ? (SofiIsEnglish() ? "Main" : "Principal") : (group == 1 ? (SofiIsEnglish() ? "GAMES" : "JUEGOS") : (SofiIsEnglish() ? "HELP" : "AYUDA"));
 						if (ImGui::Begin(windowId,NULL,groupFlags))
 						{
 							const ImVec2 wp = ImGui::GetWindowPos();
@@ -9520,7 +9529,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 								SofiWin3xGroupOpen[group] = false;
 								SofiWin3xGroupMinimized[group] = false;
 							}
-							if (group == 0)
+							if (group == 0 || group == 3)
 							{
 								ImDrawList* mainGroupDrawList = ImGui::GetWindowDrawList();
 								const ImU32 mainSelectionBlue = IM_COL32(0,0,128,255);
@@ -9554,9 +9563,9 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 									ImGui::PushID(icon);
 									ImGui::InvisibleButton("##Win3xMainProgramIcon", ImVec2(cellWidth, cellHeight));
 									const bool hovered = ImGui::IsItemHovered();
-									if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && SofiWin3xMainIconSelected != icon)
+									if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && (group == 3 ? SofiOS2MainIconSelected : SofiWin3xMainIconSelected) != icon)
 									{
-										SofiWin3xMainIconSelected = icon;
+										(group == 3 ? SofiOS2MainIconSelected : SofiWin3xMainIconSelected) = icon;
 										SofiPlaySystemSound("select");
 									}
 									SofiWin3xDrawMainProgramIcon(mainGroupDrawList, icon, ImVec2(iconPos.x + (cellWidth - iconSize) * 0.5f, iconPos.y + 3.0f));
@@ -9568,10 +9577,10 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 										? mainLabelFont->CalcTextSizeA(mainLabelFontSize, FLT_MAX, 0.0f, mainIconNames[icon])
 										: ImGui::CalcTextSize(mainIconNames[icon]);
 									const ImVec2 labelPos(iconPos.x + (cellWidth - labelSize.x) * 0.5f, iconPos.y + iconSize + 21.0f);
-									if (SofiWin3xMainIconSelected == icon)
+									if ((group == 3 ? SofiOS2MainIconSelected : SofiWin3xMainIconSelected) == icon)
 										mainGroupDrawList->AddRectFilled(ImVec2(labelPos.x - 3, labelPos.y - 1), ImVec2(labelPos.x + labelSize.x + 3, labelPos.y + labelSize.y + 1), mainSelectionBlue);
 									mainGroupDrawList->AddText(mainLabelFont ? mainLabelFont : ImGui::GetFont(), mainLabelFontSize,
-										labelPos, SofiWin3xMainIconSelected == icon ? mainSelectedText : IM_COL32(0,0,0,255), mainIconNames[icon]);
+										labelPos, (group == 3 ? SofiOS2MainIconSelected : SofiWin3xMainIconSelected) == icon ? mainSelectedText : IM_COL32(0,0,0,255), mainIconNames[icon]);
 									if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 									{
 										SofiPlaySystemSound("enter");
@@ -9615,7 +9624,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 									ImGui::PopID();
 								}
 								if (ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
-									SofiWin3xMainIconSelected = -1;
+									(group == 3 ? SofiOS2MainIconSelected : SofiWin3xMainIconSelected) = -1;
 							}
 							else if (group == 1)
 							{
