@@ -10517,6 +10517,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							SofiWin3xGroupOpen[os2SelectedProgramGroup] = true;
 							SofiWin3xGroupMinimized[os2SelectedProgramGroup] = false;
 							SofiWin3xGroupApplyPosition[os2SelectedProgramGroup] = true;
+							if (os2MinimizeOnUse) SofiWinOS2SystemOpen = false;
 						}
 						ImGui::Separator();
 						if (ImGui::MenuItem(SofiWin3xMaybeUppercaseText(SofiIsEnglish() ? "Quit OS/2" : "Salir de OS/2")))
@@ -10588,6 +10589,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								SofiWin3xGroupOpen[group] = true;
 								SofiWin3xGroupMinimized[group] = false;
 								SofiWin3xGroupApplyPosition[group] = true;
+								if (os2MinimizeOnUse) SofiWinOS2SystemOpen = false;
 							}
 						ImGui::EndPopup();
 					}
