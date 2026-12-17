@@ -2038,7 +2038,7 @@ static void SofiWin3xSaveSession();
 
 static void SofiCloseSkinWindows()
 {
-	if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xSaveSession();
+	if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiWin3xSaveSession();
 	SofiActiveIconsPanelOpen = false;
 	SofiActiveBackgroundsPanelOpen = false;
 	// Close every skin-owned window without changing saved window geometry or emulator settings.
@@ -2132,18 +2132,21 @@ static void SofiWin3xCommitTypographyEdit()
 
 static void SofiWin3xSaveSession()
 {
-	if (!SofiIsWin3xSkin(SofiSkinSelection)) return;
+	if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection)) return;
 
-	ZL_Application::SettingsSet("win3x_chibi_visible", SofiWin3xChibiVisible ? "1" : "0");
-	ZL_Application::SettingsSet("win3x_chibi_minimized", SofiWin3xChibiMinimized ? "1" : "0");
-	ZL_Application::SettingsSet("win3x_chibi_x", std::to_string(SofiWin3xChibiPosition.x).c_str());
-	ZL_Application::SettingsSet("win3x_chibi_y", std::to_string(SofiWin3xChibiPosition.y).c_str());
-	ZL_Application::SettingsSet("win3x_chibi_width", std::to_string(SofiWin3xChibiSize.x).c_str());
-	ZL_Application::SettingsSet("win3x_chibi_height", std::to_string(SofiWin3xChibiSize.y).c_str());
+	if (SofiIsWin3xSkin(SofiSkinSelection))
+	{
+		ZL_Application::SettingsSet("win3x_chibi_visible", SofiWin3xChibiVisible ? "1" : "0");
+		ZL_Application::SettingsSet("win3x_chibi_minimized", SofiWin3xChibiMinimized ? "1" : "0");
+		ZL_Application::SettingsSet("win3x_chibi_x", std::to_string(SofiWin3xChibiPosition.x).c_str());
+		ZL_Application::SettingsSet("win3x_chibi_y", std::to_string(SofiWin3xChibiPosition.y).c_str());
+		ZL_Application::SettingsSet("win3x_chibi_width", std::to_string(SofiWin3xChibiSize.x).c_str());
+		ZL_Application::SettingsSet("win3x_chibi_height", std::to_string(SofiWin3xChibiSize.y).c_str());
+	}
 
 	for (int group = 0; group < 3; ++group)
 	{
-		const std::string prefix = "win3x_group_" + std::to_string(group) + "_";
+		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "group_" + std::to_string(group) + "_";
 		if (SofiWin3xGroupGeometryInitialized[group])
 		{
 			ZL_Application::SettingsSet((prefix + "x").c_str(), std::to_string(SofiWin3xGroupRestoredPos[group].x).c_str());
@@ -2178,7 +2181,7 @@ static void SofiWin3xSaveSession()
 		ZL_Application::SettingsSet((prefix + "maximized").c_str(), *panelMaximized[panel] ? "1" : "0");
 	}
 
-	ZL_Application::SettingsSet("win3x_pm_minimized", SofiCurrentWin3xSession().pmMinimized ? "1" : "0");
+	ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_minimized" : "win3x_pm_minimized", SofiCurrentWin3xSession().pmMinimized ? "1" : "0");
 	ZL_Application::SettingsSet(SofiIsOS2Skin(SofiSkinSelection) ? "winos2_pm_maximized" : "win3x_pm_maximized", SofiCurrentWin3xSession().pmMaximized ? "1" : "0");
 	if (!SofiActiveFontsSnapshotValid) SofiWin3xSaveTypographySettings();
 	DirtySettings();
@@ -2201,7 +2204,7 @@ static void SofiWin3xLoadSession()
 	}
 	for (int group = 0; group < 3; ++group)
 	{
-		const std::string prefix = "win3x_group_" + std::to_string(group) + "_";
+		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "group_" + std::to_string(group) + "_";
 		const std::string keyX = prefix + "x", keyY = prefix + "y";
 		const std::string keyW = prefix + "width", keyH = prefix + "height";
 		ZL_String savedX = ZL_Application::SettingsGet(keyX.c_str());
@@ -2759,6 +2762,10 @@ static void SofiApplyPendingSkinSelection()
 	{
 		SofiWin3xLoadSession();
 		SofiBeginWin3xSplash();
+	}
+	else if (SofiIsOS2Skin(SofiSkinSelection))
+	{
+		SofiWin3xLoadSession();
 	}
 	SofiLoadBackgroundForSkin(SofiSkinSelection);
 
@@ -7389,7 +7396,7 @@ static struct sDOSBoxPure : public ZL_Application
 		SofiWin3xLanguage = !strcmp(savedWin3xLanguage.c_str(), "english") ? 1 : 0;
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
 		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x_eng")) ? 4 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : ((!strcmp(savedSofiSkin.c_str(), "os2_warp4")) ? 5 : 0))));
-		if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xLoadSession();
+		if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiWin3xLoadSession();
 		ZL_String savedWin3xZoom = ZL_Application::SettingsGet("sofi_win3x_zoom");
 		if (savedWin3xZoom.c_str()[0])
 		{
@@ -14996,7 +15003,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 		{
 			// Persist skin-specific state and each context's independent ImGui layout.
 			SofiCommanderSaveGeometry();
-			if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xSaveSession();
+			if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiWin3xSaveSession();
 
 			ImGui::SetCurrentContext(SofiLegacyImGuiContext);
 			if (ImGui::GetIO().IniFilename) ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
