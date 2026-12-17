@@ -585,10 +585,10 @@ static ImVec2 SofiWin3xChibiSize(380.0f, 310.0f);
 static void SofiToggleMainPanel(bool& panelOpen)
 {
 	const bool shouldOpen = !panelOpen;
-	if (SofiIsWin3xSkin(SofiSkinSelection))
+	if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 	{
 		panelOpen = shouldOpen;
-		if (&panelOpen == &SofiOSDPanelOpen)
+		if (&panelOpen == &SofiOSDPanelOpen && SofiIsWin3xSkin(SofiSkinSelection))
 		{
 			if (shouldOpen)
 				SofiWin3xOSDVideoActive = SofiWin3xChibiVideo.PlayAction(L"02_osd.mp4");
@@ -598,7 +598,7 @@ static void SofiToggleMainPanel(bool& panelOpen)
 				SofiWin3xOSDVideoActive = false;
 			}
 		}
-		if (&panelOpen == &SofiAudioPanelOpen)
+		if (&panelOpen == &SofiAudioPanelOpen && SofiIsWin3xSkin(SofiSkinSelection))
 		{
 			if (shouldOpen)
 				SofiWin3xAudioVideoActive = SofiWin3xChibiVideo.PlayAction(L"06_audio.mp4");
@@ -608,7 +608,7 @@ static void SofiToggleMainPanel(bool& panelOpen)
 				SofiWin3xAudioVideoActive = false;
 			}
 		}
-		if (&panelOpen == &SofiVideoPanelOpen)
+		if (&panelOpen == &SofiVideoPanelOpen && SofiIsWin3xSkin(SofiSkinSelection))
 		{
 			if (shouldOpen)
 				SofiWin3xVideoVideoActive = SofiWin3xChibiVideo.PlayAction(L"07_video.mp4");
