@@ -10749,7 +10749,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					}
 					ImGui::SetWindowFontScale(1.0f);
 					
-					ImGui::PopStyleColor(6);
+					ImGui::PopStyleColor(7);
 					ImGui::PopStyleVar(4);
 
 					if (maximizeRequested)
