@@ -1119,6 +1119,7 @@ static void SofiWinOS2LoadFontLibrary()
   }
  }
  typography.libraryLoaded=true;
+ SofiOS2FontAtlasRebuildPending=true;
 }
 
 static ImFont* SofiWin3xGetRoleFont(int role)
@@ -2493,7 +2494,13 @@ static void SofiWin3xLoadSession()
 	{
 		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "font_role_" + std::to_string(role) + "_";
 		const std::string savedSize = ZL_Application::SettingsGet((prefix + "size").c_str()).c_str();
-		if (!savedSize.empty()) { const float size = (float)atof(savedSize.c_str()); if (size >= 10.0f && size <= 36.0f) SofiCurrentWin3xTypography().roles[role].size = size; }
+		if (!savedSize.empty())
+		{
+			const float size=(float)atof(savedSize.c_str());
+			const float minSize=SofiIsOS2Skin(SofiSkinSelection)?8.0f:10.0f;
+			const float maxSize=SofiIsOS2Skin(SofiSkinSelection)?72.0f:36.0f;
+			if(size>=minSize && size<=maxSize) SofiCurrentWin3xTypography().roles[role].size=size;
+		}
 		SofiCurrentWin3xTypography().roles[role].family = SofiCurrentWin3xTypography().selectedFamily;
 		SofiCurrentWin3xTypography().roles[role].style = SofiWin3xReadBoolSetting(prefix + "bold", false) ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
 		SofiCurrentWin3xTypography().roles[role].uppercase = SofiWin3xReadBoolSetting(prefix + "uppercase", false);
@@ -6586,7 +6593,7 @@ static bool SofiWinOS2SelectCustomFont()
 {
 #if defined(_WIN32)
  wchar_t selected[32768]={};
- static const wchar_t filter[]=L"Fuentes TrueType (*.ttf)\\0*.ttf\\0\\0";
+ static const wchar_t filter[]=L"Fuentes TrueType (*.ttf)\0*.ttf\0\0";
  HWND owner=GetActiveWindow();
  if(!owner) owner=GetForegroundWindow();
  OPENFILENAMEW dialog={};
@@ -6611,7 +6618,7 @@ static bool SofiWinOS2SelectCustomFont()
  if(!CreateDirectoryW(destination.c_str(),NULL)&&GetLastError()!=ERROR_ALREADY_EXISTS) return false;
  if(!destination.empty()&&destination.back()!=L'\\'&&destination.back()!=L'/') destination+=L"\\";
  destination+=L"Custom.ttf";
- if(!CopyFileW(selected,destination.c_str(),FALSE)) return false;
+ if(!CopyFileW(selected,destination.c_str(),TRUE)) return false;
  const int utf8Length=WideCharToMultiByte(CP_UTF8,0,destination.c_str(),-1,NULL,0,NULL,NULL);
  if(utf8Length<=1) return false;
  std::vector<char> utf8Path((size_t)utf8Length);
@@ -7961,6 +7968,8 @@ static struct sDOSBoxPure : public ZL_Application
 				io.AddMousePosEvent(logicalPos.x, logicalPos.y);
 			}
 			ImGui::NewFrame();
+			if (SofiIsOS2Skin(SofiSkinSelection) && !SofiWinOS2Typography.libraryLoaded)
+				SofiWinOS2LoadFontLibrary();
 			ImFont* win3xFrameFont = NULL;
 			if (SofiIsWin3xSkin(SofiSkinSelection))
 				win3xFrameFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_TEXT);
