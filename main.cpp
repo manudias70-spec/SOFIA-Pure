@@ -9389,11 +9389,11 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
  						const char* groupNames[3] = { SofiIsEnglish() ? "MAIN" : "PRINCIPAL", SofiIsEnglish() ? "GAMES" : "JUEGOS", SofiIsEnglish() ? "HELP" : "AYUDA" };
 						for (int group = 0; group < 3; ++group)
 						{
-							ZL_String groupIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
+							ZL_String groupIconStyle = ZL_Application::SettingsGet((std::string(SofiCurrentSkinSettingsPrefix()) + "icon_style").c_str());
 							const char* groupStyle = groupIconStyle.c_str();
 							if (!groupStyle[0]) groupStyle = "classic";
-						const char* groupSizeKey = !strcmp(groupStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(groupStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
-							ZL_String groupSavedSize = ZL_Application::SettingsGet(groupSizeKey);
+						const std::string groupSizeKey = std::string(SofiCurrentSkinSettingsPrefix()) + "icon_size_" + groupStyle;
+							ZL_String groupSavedSize = ZL_Application::SettingsGet(groupSizeKey.c_str());
 							float groupIconSize = groupSavedSize.c_str()[0] ? (float)atof(groupSavedSize.c_str()) : (!strcmp(groupStyle, "chibi") ? 72.0f : (!strcmp(groupStyle, "modern") ? 64.0f : 36.0f));
 							if (groupIconSize < 36.0f || groupIconSize > 96.0f) groupIconSize = 36.0f;
 							const float groupIconHeight = groupIconSize * 0.72f;
@@ -10113,11 +10113,11 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 									SofiIsEnglish() ? "Solitaire" : "Solitario",
 									SofiIsEnglish() ? "Minesweeper" : "Buscaminas"
 								};
-								ZL_String infoIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
+								ZL_String infoIconStyle = ZL_Application::SettingsGet((std::string(SofiCurrentSkinSettingsPrefix()) + "icon_style").c_str());
 								const char* infoStyle = infoIconStyle.c_str();
 								if (!infoStyle[0]) infoStyle = "classic";
-								const char* infoSizeKey = !strcmp(infoStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(infoStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
-								ZL_String savedInfoIconSize = ZL_Application::SettingsGet(infoSizeKey);
+								const std::string infoSizeKey = std::string(SofiCurrentSkinSettingsPrefix()) + "icon_size_" + infoStyle;
+								ZL_String savedInfoIconSize = ZL_Application::SettingsGet(infoSizeKey.c_str());
 								float infoIconSize = savedInfoIconSize.c_str()[0] ? (float)atof(savedInfoIconSize.c_str()) : (!strcmp(infoStyle, "chibi") ? 72.0f : (!strcmp(infoStyle, "modern") ? 64.0f : 36.0f));
 								if (infoIconSize < 36.0f || infoIconSize > 96.0f) infoIconSize = 36.0f;
 								const float infoCellWidth = ImMax(76.0f, infoIconSize + 40.0f);
@@ -14424,8 +14424,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ZL_String activeIconStyle = ZL_Application::SettingsGet(iconStyleKey.c_str());
 					const char* activeStyle = activeIconStyle.c_str();
 					if (!activeStyle[0]) activeStyle = "classic";
-					const char* activeSizeKey = !strcmp(activeStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(activeStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
-					ZL_String savedIconSize = ZL_Application::SettingsGet(activeSizeKey);
+					const std::string activeSizeKey = std::string(SofiCurrentSkinSettingsPrefix()) + "icon_size_" + activeStyle;
+					ZL_String savedIconSize = ZL_Application::SettingsGet(activeSizeKey.c_str());
 					if (savedIconSize.c_str()[0] != '\0') SofiWin3xIconDisplaySize = (float)atof(savedIconSize.c_str());
 					else SofiWin3xIconDisplaySize = !strcmp(activeStyle, "chibi") ? 72.0f : (!strcmp(activeStyle, "modern") ? 64.0f : 36.0f);
 					if (SofiCurrentWin3xIconDisplaySize() < 36.0f || SofiCurrentWin3xIconDisplaySize() > 96.0f) SofiCurrentWin3xIconDisplaySize() = 36.0f;
@@ -14448,7 +14448,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWin3xIconDisplaySize = (float)iconSize;
 						char iconSizeValue[16];
 						snprintf(iconSizeValue, sizeof(iconSizeValue), "%d", iconSize);
-						ZL_Application::SettingsSet(activeSizeKey, iconSizeValue);
+						ZL_Application::SettingsSet(activeSizeKey.c_str(), iconSizeValue);
 						DirtySettings();
 					}
 					const ImVec2 sliderMin = ImGui::GetItemRectMin();
