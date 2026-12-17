@@ -7957,10 +7957,23 @@ static struct sDOSBoxPure : public ZL_Application
 		if (ImGuiReady && srfOSD.GetGLTexture() && DBPS_IsShowingOSD())
 		{
 			ImGuiIO& io = ImGui::GetIO();
-			io.FontGlobalScale = (SofiIsWin3xSkin(SofiSkinSelection)) ? SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_TEXT].size / 18.0f : 1.0f;
+			io.FontGlobalScale = SofiIsWin3xSkin(SofiSkinSelection)
+				? SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_TEXT].size / 18.0f
+				: (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_TEXT].size / 18.0f : 1.0f);
 			SofiUpdateUIScaling(io);
 			io.DeltaTime = (float)ZL_Application::Elapsed;
 			if (io.DeltaTime <= 0.0f) io.DeltaTime = 1.0f / 60.0f;
+			if (SofiIsOS2Skin(SofiSkinSelection) && !SofiWinOS2Typography.libraryLoaded)
+			{
+				SofiWinOS2LoadFontLibrary();
+				if (SofiOS2FontAtlasRebuildPending)
+				{
+					ImGui_ImplOpenGL3_DestroyFontsTexture();
+					ImGui::GetIO().Fonts->Build();
+					ImGui_ImplOpenGL3_CreateFontsTexture();
+					SofiOS2FontAtlasRebuildPending = false;
+				}
+			}
 			ImGui_ImplOpenGL3_NewFrame();
 			if (SofiCommanderCaptured)
 			{
@@ -7968,12 +7981,12 @@ static struct sDOSBoxPure : public ZL_Application
 				io.AddMousePosEvent(logicalPos.x, logicalPos.y);
 			}
 			ImGui::NewFrame();
-			if (SofiIsOS2Skin(SofiSkinSelection) && !SofiWinOS2Typography.libraryLoaded)
-				SofiWinOS2LoadFontLibrary();
 			ImFont* win3xFrameFont = NULL;
 			if (SofiIsWin3xSkin(SofiSkinSelection))
 				win3xFrameFont = SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_TEXT);
+			ImFont* os2FrameFont = SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_TEXT) : NULL;
 			if (win3xFrameFont) ImGui::PushFont(win3xFrameFont);
+			if (os2FrameFont) ImGui::PushFont(os2FrameFont);
 			// Exactly one software cursor owner: SOFI outside Commander, Pure inside it.
 			io.MouseDrawCursor = SofiUIVisible && !SofiCommanderCaptured;
 
@@ -15638,8 +15651,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const ImVec2 os2FontsDisplay=ImGui::GetIO().DisplaySize;
 				ImGui::SetNextWindowPos(SofiWinOS2FontsWindow.maximized?ImVec2(4.0f,4.0f):SofiWinOS2FontsWindow.pos,ImGuiCond_Always);
 				ImGui::SetNextWindowSize(SofiWinOS2FontsWindow.maximized?ImVec2(os2FontsDisplay.x-8.0f,os2FontsDisplay.y-8.0f):SofiWinOS2FontsWindow.size,ImGuiCond_Always);
-				ImFont* os2FontsTextFont=SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_TEXT);
-				if(os2FontsTextFont) ImGui::PushFont(os2FontsTextFont);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
@@ -15662,8 +15673,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				if (ImGui::Begin("##WinOS2FontsPanel", &SofiWinOS2Session.fontsPanelOpen,
 					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings))
 				{
-					const float os2TextBase=os2FontsTextFont?os2FontsTextFont->FontSize:ImGui::GetFontSize();
-					ImGui::SetWindowFontScale(os2TextBase>0.0f?SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_TEXT].size/os2TextBase:1.0f);
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 					bool& os2FontsMaximized=SofiWinOS2FontsWindow.maximized;
@@ -15814,9 +15823,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::PopStyleColor(3);
 				}
-				ImGui::SetWindowFontScale(1.0f);
 				ImGui::End();
-				if(os2FontsTextFont) ImGui::PopFont();
 				ImGui::PopStyleColor(16);
 				ImGui::PopStyleVar(3);
 			}
@@ -15974,6 +15981,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					splashDraw->AddImage((ImTextureID)(intptr_t)splashTexture, viewport, viewportEnd);
 			}
 			#endif
+			if (os2FrameFont) ImGui::PopFont();
 			if (win3xFrameFont) ImGui::PopFont();
 			#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 			if (drawWin3xStartupSplash && SofiWin3xSplashStartTime >= 0.0 &&
