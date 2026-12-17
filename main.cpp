@@ -11021,6 +11021,14 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					if (ImGui::BeginPopup("##WinOS2SystemOptionsPopup"))
 					{
 						ImGui::SetWindowFontScale(menuBaseSize>0.0f ? menuRoleSize/menuBaseSize : 1.0f);
+						if (ImGui::MenuItem(SofiIsEnglish() ? "Fonts..." : "Fuentes..."))
+						{
+							SofiPlaySystemSound("ENTER");
+							if (!SofiWinOS2Session.fontsPanelOpen)
+								SofiWinOS2BeginTypographyEdit();
+							SofiWinOS2Session.fontsPanelOpen = true;
+						}
+						ImGui::Separator();
 						if (ImGui::MenuItem(SofiIsEnglish() ? "Minimize on Use" : "Minimizar al usar",nullptr,&SofiWinOS2ProgramManager.minimizeOnUse))
 						{
 							SofiPlaySystemSound("ENTER");
