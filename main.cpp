@@ -2690,7 +2690,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 				if (ImGui::Combo("##AssignedSound", &selectedSound, soundOptions.data(), (int)soundOptions.size()))
 				{
 					const char* id = SofiWin3xSoundIds[i];
-					const std::string settingKey = std::string("win3x_system_sound_") + id;
+					const std::string settingKey = std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_" + id;
 					SofiSystemSounds().Stop(id);
 					if (selectedSound == 0)
 					{
