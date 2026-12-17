@@ -917,9 +917,15 @@ static const ImWchar* SofiWin3xGetGlyphRanges()
 	return ranges;
 }
 
+static const char* SofiCurrentSkinSettingsPrefix()
+{
+	return SofiIsOS2Skin(SofiSkinSelection) ? "winos2_" : "win3x_";
+}
+
 static void SofiWin3xLoadFontLibrary()
 {
-	if (SofiWin3xTypography.libraryLoaded) return;
+	SofiWin3xTypographyState& typography = SofiCurrentWin3xTypography();
+	if (typography.libraryLoaded) return;
 
 #if defined(_WIN32)
 	char executablePath[MAX_PATH] = {};
@@ -930,9 +936,9 @@ static void SofiWin3xLoadFontLibrary()
 	if (forwardSlash && (!directoryEnd || forwardSlash > directoryEnd)) directoryEnd = forwardSlash;
 	if (!directoryEnd) return;
 	*(directoryEnd + 1) = '\0';
-	SofiWin3xTypography.fontDirectory = std::string(executablePath) + "SOFI Space\\fonts\\";
+	SofiWin3xTypography.fontDirectory = std::string(executablePath) + "SOFI Space\\fonts\\" + (SofiIsOS2Skin(SofiSkinSelection) ? "winos2\\" : "");
 #else
-	SofiWin3xTypography.fontDirectory = "SOFI Space/fonts/";
+	SofiWin3xTypography.fontDirectory = SofiIsOS2Skin(SofiSkinSelection) ? "SOFI Space/fonts/winos2/" : "SOFI Space/fonts/";
 #endif
 
 	ImFontAtlas* atlas = ImGui::GetIO().Fonts;
@@ -945,17 +951,18 @@ static void SofiWin3xLoadFontLibrary()
 			// VT323 is intentionally regular-only; unsupported styles stay unavailable.
 			if (family == SOFI_WIN3X_FONT_VT323 && style != SOFI_WIN3X_FONT_REGULAR) continue;
 			const char* suffix = SofiWin3xFontStyleSuffix(style);
-			const std::string path = SofiWin3xTypography.fontDirectory + prefix + suffix;
+			const std::string path = typography.fontDirectory + prefix + suffix;
 			if (SofiWin3xFontFileExists(path))
-				SofiWin3xTypography.library[family][style] = atlas->AddFontFromFileTTF(path.c_str(), 18.0f, NULL, SofiWin3xGetGlyphRanges());
+				typography.library[family][style] = atlas->AddFontFromFileTTF(path.c_str(), 18.0f, NULL, SofiWin3xGetGlyphRanges());
 		}
 	}
-	ZL_String customFontPathValue = ZL_Application::SettingsGet("win3x_custom_font_path");
+	const std::string customFontPathKey = std::string(SofiCurrentSkinSettingsPrefix()) + "custom_font_path";
+	ZL_String customFontPathValue = ZL_Application::SettingsGet(customFontPathKey.c_str());
 	const std::string customFontPath = customFontPathValue.c_str();
 	if (!customFontPath.empty() && SofiWin3xFontFileExists(customFontPath))
-		SofiWin3xTypography.library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] =
+		typography.library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] =
 			atlas->AddFontFromFileTTF(customFontPath.c_str(), 18.0f, NULL, SofiWin3xGetGlyphRanges());
-	SofiWin3xTypography.libraryLoaded = true;
+	typography.libraryLoaded = true;
 }
 
 static ImFont* SofiWin3xGetRoleFont(int role)
@@ -966,7 +973,7 @@ static ImFont* SofiWin3xGetRoleFont(int role)
 	const SofiWin3xFontRoleSettings& settings = SofiCurrentWin3xTypography().roles[role];
 	if (settings.family < 0 || settings.family >= SOFI_WIN3X_FONT_FAMILY_COUNT) return NULL;
 	if (settings.style < 0 || settings.style >= SOFI_WIN3X_FONT_STYLE_COUNT) return NULL;
-	ImFont* selected = SofiWin3xTypography.library[settings.family][settings.style];
+	ImFont* selected = SofiCurrentWin3xTypography().library[settings.family][settings.style];
 	if (!selected && settings.style != SOFI_WIN3X_FONT_REGULAR)
 		selected = SofiWin3xTypography.library[settings.family][SOFI_WIN3X_FONT_REGULAR];
 	return selected;
@@ -2086,10 +2093,11 @@ static bool SofiWin3xReadBoolSetting(const std::string& key, bool fallback)
 
 static void SofiWin3xSaveTypographySettings()
 {
-	ZL_Application::SettingsSet("win3x_font_family", std::to_string(SofiWin3xTypography.selectedFamily).c_str());
+	const std::string familyKey = std::string(SofiCurrentSkinSettingsPrefix()) + "font_family";
+	ZL_Application::SettingsSet(familyKey.c_str(), std::to_string(SofiCurrentWin3xTypography().selectedFamily).c_str());
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 	{
-		const std::string prefix = "win3x_font_role_" + std::to_string(role) + "_";
+		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "font_role_" + std::to_string(role) + "_";
 		ZL_Application::SettingsSet((prefix + "size").c_str(), std::to_string(SofiCurrentWin3xTypography().roles[role].size).c_str());
 		ZL_Application::SettingsSet((prefix + "bold").c_str(), SofiCurrentWin3xTypography().roles[role].style == SOFI_WIN3X_FONT_BOLD ? "1" : "0");
 		ZL_Application::SettingsSet((prefix + "uppercase").c_str(), SofiCurrentWin3xTypography().roles[role].uppercase ? "1" : "0");
@@ -2099,7 +2107,7 @@ static void SofiWin3xSaveTypographySettings()
 static void SofiWin3xBeginTypographyEdit()
 {
 	if (SofiActiveFontsSnapshotValid) return;
-	SofiActiveFontsSnapshotFamily = SofiWin3xTypography.selectedFamily;
+	SofiActiveFontsSnapshotFamily = SofiCurrentWin3xTypography().selectedFamily;
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 		SofiActiveFontsSnapshotRoles[role] = SofiCurrentWin3xTypography().roles[role];
 	SofiActiveFontsSnapshotValid = true;
@@ -2108,7 +2116,7 @@ static void SofiWin3xBeginTypographyEdit()
 static void SofiWin3xCancelTypographyEdit()
 {
 	if (!SofiActiveFontsSnapshotValid) return;
-	SofiWin3xTypography.selectedFamily = SofiActiveFontsSnapshotFamily;
+	SofiCurrentWin3xTypography().selectedFamily = SofiActiveFontsSnapshotFamily;
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 		SofiCurrentWin3xTypography().roles[role] = SofiActiveFontsSnapshotRoles[role];
 	SofiActiveFontsSnapshotValid = false;
@@ -2180,7 +2188,7 @@ static void SofiWin3xLoadSession()
 {
 	const std::string savedFontFamily = ZL_Application::SettingsGet("win3x_font_family").c_str();
 	const int savedFamily = savedFontFamily.empty() ? SOFI_WIN3X_FONT_IBM_PLEX : atoi(savedFontFamily.c_str());
-	SofiWin3xTypography.selectedFamily = (savedFamily >= 0 && savedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT) ? savedFamily : SOFI_WIN3X_FONT_IBM_PLEX;
+	SofiCurrentWin3xTypography().selectedFamily = (savedFamily >= 0 && savedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT) ? savedFamily : SOFI_WIN3X_FONT_IBM_PLEX;
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 	{
 		const std::string prefix = "win3x_font_role_" + std::to_string(role) + "_";
@@ -6102,19 +6110,22 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 	if (icon < 0 || icon >= 18) return 0;
 	static std::map<int, std::string> loadedPaths;
 	static std::map<int, unsigned int> textures;
-	const std::string key = "win3x_custom_icon_" + std::to_string(icon);
+	const bool os2 = SofiIsOS2Skin(SofiSkinSelection);
+	const int cacheKey = icon + (os2 ? 100 : 0);
+	const std::string key = std::string(os2 ? "winos2_custom_icon_" : "win3x_custom_icon_") + std::to_string(icon);
 	ZL_String saved = ZL_Application::SettingsGet(key.c_str());
 	const std::string customPath(saved.c_str());
-	ZL_String savedStyle = ZL_Application::SettingsGet("win3x_icon_style");
+	const std::string styleKey = os2 ? "winos2_icon_style" : "win3x_icon_style";
+	ZL_String savedStyle = ZL_Application::SettingsGet(styleKey.c_str());
 	std::string style(savedStyle.c_str());
 	if (style != "modern" && style != "chibi") style = "classic";
 	// The selected pack is the active artwork set. Per-icon custom files remain
 	// available as a fallback when that pack does not contain a readable image.
-	const std::string packPath = "SOFI Space/icons/" + style +
-		"/win3x_icon_" + std::to_string(icon) + ".png";
+	const std::string packPath = std::string("SOFI Space/icons/") + (os2 ? "winos2/" : "") + style +
+		"/" + (os2 ? "winos2_icon_" : "win3x_icon_") + std::to_string(icon) + ".png";
 	std::string path = packPath;
-	auto cached = textures.find(icon);
-	if (cached != textures.end() && loadedPaths[icon] == path) return cached->second;
+	auto cached = textures.find(cacheKey);
+	if (cached != textures.end() && loadedPaths[cacheKey] == path) return cached->second;
 	auto readIcon = [](const std::string& candidate, std::vector<unsigned char>& bytes) -> bool
 	{
 		std::wstring wide;
@@ -6141,8 +6152,8 @@ static unsigned int SofiWin3xLoadCustomIconTexture(int icon)
 	}
 	const unsigned int texture = SofiCreateIconTexture(bytes);
 	if (!texture) return 0;
-	loadedPaths[icon] = path;
-	textures[icon] = texture;
+	loadedPaths[cacheKey] = path;
+	textures[cacheKey] = texture;
 	return texture;
 #else
 	(void)icon; return 0;
@@ -6186,7 +6197,7 @@ static bool SofiWin3xSelectCustomFont()
 	SofiRestoreAfterNativeFileDialog(owner);
 	if (!accepted) return false;
 	std::wstring destination;
-	if (!SofiUtf8ToWide(SofiWin3xTypography.fontDirectory, destination)) return false;
+	if (!SofiUtf8ToWide(SofiCurrentWin3xTypography().fontDirectory, destination)) return false;
 	if (!CreateDirectoryW(destination.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
 	if (destination.empty() || (destination.back() != L'\\' && destination.back() != L'/')) destination += L"\\";
 	destination += L"Custom.ttf";
@@ -6197,9 +6208,10 @@ static bool SofiWin3xSelectCustomFont()
 	if (!WideCharToMultiByte(CP_UTF8, 0, destination.c_str(), -1, utf8Path.data(), utf8Length, NULL, NULL)) return false;
 	ImFont* font = ImGui::GetIO().Fonts->AddFontFromFileTTF(utf8Path.data(), 18.0f, NULL, SofiWin3xGetGlyphRanges());
 	if (!font) return false;
-	ZL_Application::SettingsSet("win3x_custom_font_path", utf8Path.data());
-	SofiWin3xTypography.library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] = font;
-	SofiWin3xTypography.selectedFamily = SOFI_WIN3X_FONT_CUSTOM;
+	const std::string customFontPathKey = std::string(SofiCurrentSkinSettingsPrefix()) + "custom_font_path";
+	ZL_Application::SettingsSet(customFontPathKey.c_str(), utf8Path.data());
+	SofiCurrentWin3xTypography().library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] = font;
+	SofiCurrentWin3xTypography().selectedFamily = SOFI_WIN3X_FONT_CUSTOM;
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 		SofiCurrentWin3xTypography().roles[role].family = SOFI_WIN3X_FONT_CUSTOM;
 	SofiWin3xFontAtlasRebuildPending = true;
@@ -6244,17 +6256,18 @@ static bool SofiWin3xSelectCustomIcon(int icon)
 	destination.resize(separator + 1);
 	const std::wstring sofiSpaceDirectory = destination + L"SOFI Space";
 	if (!CreateDirectoryW(sofiSpaceDirectory.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
-	const std::wstring iconDirectory = sofiSpaceDirectory + L"\\icons";
+	const bool os2 = SofiIsOS2Skin(SofiSkinSelection);
+	const std::wstring iconDirectory = sofiSpaceDirectory + (os2 ? L"\\icons\\winos2" : L"\\icons");
 	if (!CreateDirectoryW(iconDirectory.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS) return false;
 	const wchar_t* extension = wcsrchr(selected, L'.');
 	if (!extension || (_wcsicmp(extension,L".png") && _wcsicmp(extension,L".jpg") && _wcsicmp(extension,L".jpeg") && _wcsicmp(extension,L".bmp"))) return false;
-	const std::wstring fileName = L"win3x_icon_" + std::to_wstring(icon) + extension;
+	const std::wstring fileName = std::wstring(os2 ? L"winos2_icon_" : L"win3x_icon_") + std::to_wstring(icon) + extension;
 	const std::wstring destinationFile = iconDirectory + L"\\" + fileName;
 	if (!CopyFileW(selected, destinationFile.c_str(), FALSE)) return false;
-	const std::string relativePath = "SOFI Space/icons/win3x_icon_" + std::to_string(icon) +
+	const std::string relativePath = std::string("SOFI Space/icons/") + (os2 ? "winos2/winos2_icon_" : "win3x_icon_") + std::to_string(icon) +
 		(extension[1] == L'p' || extension[1] == L'P' ? ".png" :
 		(extension[1] == L'j' || extension[1] == L'J' ? (_wcsicmp(extension,L".jpeg") == 0 ? ".jpeg" : ".jpg") : ".bmp"));
-	const std::string key = "win3x_custom_icon_" + std::to_string(icon);
+	const std::string key = std::string(os2 ? "winos2_custom_icon_" : "win3x_custom_icon_") + std::to_string(icon);
 	ZL_Application::SettingsSet(key.c_str(), relativePath.c_str());
 	DirtySettings();
 	return true;
@@ -14338,7 +14351,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 310.0f));
 					ImGui::TextUnformatted(SofiText("Estilo de iconos", "Icon style"));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 190.0f, wp.y + 304.0f));
-					ZL_String savedIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
+					const std::string iconStyleKey = std::string(SofiCurrentSkinSettingsPrefix()) + "icon_style";
+					ZL_String savedIconStyle = ZL_Application::SettingsGet(iconStyleKey.c_str());
 					const char* iconStyle = savedIconStyle.c_str();
 					if (!iconStyle[0]) iconStyle = "classic";
 					const char* iconStylePreview = !strcmp(iconStyle, "modern") ? "Modern" :
@@ -14348,24 +14362,24 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						if (ImGui::Selectable("Classic", !strcmp(iconStyle, "classic")))
 						{
-							ZL_Application::SettingsSet("win3x_icon_style", "classic");
+							ZL_Application::SettingsSet(iconStyleKey.c_str(), "classic");
 							DirtySettings();
 						}
 						if (ImGui::Selectable("Modern", !strcmp(iconStyle, "modern")))
 						{
-							ZL_Application::SettingsSet("win3x_icon_style", "modern");
+							ZL_Application::SettingsSet(iconStyleKey.c_str(), "modern");
 							DirtySettings();
 						}
 						if (ImGui::Selectable("Chibi", !strcmp(iconStyle, "chibi")))
 						{
-							ZL_Application::SettingsSet("win3x_icon_style", "chibi");
+							ZL_Application::SettingsSet(iconStyleKey.c_str(), "chibi");
 							DirtySettings();
 						}
 						ImGui::EndCombo();
 					}
 
 					// Each Win3x icon edition keeps its own desktop scale.
-					ZL_String activeIconStyle = ZL_Application::SettingsGet("win3x_icon_style");
+					ZL_String activeIconStyle = ZL_Application::SettingsGet(iconStyleKey.c_str());
 					const char* activeStyle = activeIconStyle.c_str();
 					if (!activeStyle[0]) activeStyle = "classic";
 					const char* activeSizeKey = !strcmp(activeStyle, "modern") ? "win3x_icon_size_modern" : (!strcmp(activeStyle, "chibi") ? "win3x_icon_size_chibi" : "win3x_icon_size_classic");
@@ -14571,7 +14585,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetNextItemWidth(278.0f);
 					const ImVec2 coverSliderPos = ImGui::GetCursorScreenPos();
 					const float coverSliderWidth = 278.0f;
-					ZL_String savedCoverSize = ZL_Application::SettingsGet("win3x_game_cover_size");
+					const std::string coverSizeKey = std::string(SofiCurrentSkinSettingsPrefix()) + "game_cover_size";
+					ZL_String savedCoverSize = ZL_Application::SettingsGet(coverSizeKey.c_str());
 					int gameCoverSize = savedCoverSize.c_str()[0] ? atoi(savedCoverSize.c_str()) : 44;
 					if (gameCoverSize < 44 || gameCoverSize > 110) gameCoverSize = 44;
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
@@ -14585,7 +14600,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						char coverSizeValue[16];
 						snprintf(coverSizeValue, sizeof(coverSizeValue), "%d", gameCoverSize);
-						ZL_Application::SettingsSet("win3x_game_cover_size", coverSizeValue);
+						ZL_Application::SettingsSet(coverSizeKey.c_str(), coverSizeValue);
 						DirtySettings();
 					}
 					const ImVec2 coverSliderMin = ImGui::GetItemRectMin();
@@ -14616,7 +14631,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SameLine(0.0f, 8.0f);
 					if (SofiWin3xDrawBeveledButton("##IconsRestore", SofiText("RESTAURAR", "RESTORE"), ImVec2(112.0f, 26.0f)))
 					{
-						const std::string key = "win3x_custom_icon_" + std::to_string(SofiActiveSelectedCustomIcon);
+						const std::string key = std::string(SofiCurrentSkinSettingsPrefix()) + "custom_icon_" + std::to_string(SofiActiveSelectedCustomIcon);
 						ZL_Application::SettingsSet(key.c_str(), "");
 						DirtySettings();
 					}
@@ -14631,6 +14646,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			if ((SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) && SofiActiveFontsPanelOpen)
 			{
+				if (!SofiCurrentWin3xTypography().libraryLoaded) SofiWin3xLoadFontLibrary();
 				if (!SofiActiveFontsSnapshotValid) SofiWin3xBeginTypographyEdit();
 				const char* familyNames[SOFI_WIN3X_FONT_FAMILY_COUNT] = {
 					"IBM Plex Sans", "Work Sans", "VT323", SofiText("PERSONALIZADA", "CUSTOM")
