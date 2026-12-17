@@ -1450,6 +1450,152 @@ static void SofiWin3xDrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& 
 	}
 }
 
+static void SofiOS2DrawMainProgramIcon(ImDrawList* d, int icon, const ImVec2& p)
+{
+	// Colorful, beveled 16-bit pixel-art shortcuts, scoped only to the MAIN group.
+	const ImU32 black = IM_COL32(0,0,0,255), shadow = IM_COL32(64,64,64,255);
+	const ImU32 white = IM_COL32(255,255,255,255), silver = IM_COL32(192,192,192,255);
+	const ImU32 light = IM_COL32(223,223,223,255), navy = IM_COL32(0,0,128,255);
+	const ImU32 blue = IM_COL32(0,0,192,255), cyan = IM_COL32(0,192,192,255);
+	const ImU32 red = IM_COL32(192,0,0,255), darkRed = IM_COL32(128,0,0,255);
+	const ImU32 yellow = IM_COL32(255,255,0,255), green = IM_COL32(0,128,0,255);
+	const ImU32 darkGreen = IM_COL32(0,64,0,255);
+	auto r = [&](float x,float y,float w,float h,ImU32 c) {
+		d->AddRectFilled(ImVec2(p.x+x,p.y+y),ImVec2(p.x+x+w,p.y+y+h),c);
+	};
+	auto edge = [&](float x,float y,float w,float h) {
+		d->AddRect(ImVec2(p.x+x,p.y+y),ImVec2(p.x+x+w,p.y+y+h),black,0.0f,0,1.0f);
+	};
+	auto bevel = [&](float x,float y,float w,float h) {
+		r(x,y,w,1,white); r(x,y,1,h,white);
+		r(x+1,y+h-1,w-1,1,shadow); r(x+w-1,y+1,1,h-1,shadow);
+	};
+	switch (icon)
+	{
+		case 0: // CONTROL PANEL: classic control-panel window with colorful controls.
+			r(4,5,27,25,shadow); r(2,3,27,25,silver); edge(2,3,27,25); bevel(3,4,25,23);
+			r(4,5,23,5,navy); r(6,7,3,1,white); r(10,7,3,1,white);
+			r(6,13,19,3,white); r(6,18,19,3,white); r(6,23,19,3,white);
+			r(8,13,4,3,red); r(17,18,5,3,cyan); r(11,23,5,3,green);
+			break;
+		case 1: // AUDIO: shaded loudspeaker with colored sound waves.
+			r(3,12,7,11,shadow); r(4,11,6,11,silver); edge(4,11,6,11);
+			d->AddTriangleFilled(ImVec2(p.x+9,p.y+11),ImVec2(p.x+23,p.y+3),ImVec2(p.x+23,p.y+28),navy);
+			d->AddTriangleFilled(ImVec2(p.x+11,p.y+12),ImVec2(p.x+21,p.y+6),ImVec2(p.x+21,p.y+25),blue);
+			r(12,13,3,2,cyan); r(15,10,3,2,cyan);
+			d->AddLine(ImVec2(p.x+24,p.y+10),ImVec2(p.x+29,p.y+16),yellow,2.0f);
+			d->AddLine(ImVec2(p.x+29,p.y+16),ImVec2(p.x+24,p.y+22),yellow,2.0f);
+			d->AddLine(ImVec2(p.x+27,p.y+6),ImVec2(p.x+31,p.y+16),red,1.5f);
+			d->AddLine(ImVec2(p.x+31,p.y+16),ImVec2(p.x+27,p.y+26),red,1.5f);
+			break;
+		case 10: // SYSTEM SOUNDS: its own icon, independent from AUDIO.
+			r(5,13,5,10,shadow); r(6,12,5,10,silver); edge(6,12,5,10);
+			d->AddLine(ImVec2(p.x+14,p.y+16),ImVec2(p.x+19,p.y+10),navy,2.0f);
+			d->AddLine(ImVec2(p.x+19,p.y+10),ImVec2(p.x+24,p.y+16),navy,2.0f);
+			d->AddLine(ImVec2(p.x+24,p.y+16),ImVec2(p.x+29,p.y+8),blue,2.0f);
+			d->AddLine(ImVec2(p.x+14,p.y+23),ImVec2(p.x+29,p.y+23),cyan,2.0f);
+			break;
+		case 11: // MAQUETA: independent design-template shortcut.
+			r(3,3,28,25,shadow); r(1,1,28,25,silver); edge(1,1,28,25); bevel(2,2,26,23);
+			r(4,4,22,5,navy); r(6,6,6,1,white); r(4,12,22,12,white); edge(4,12,22,12);
+			r(7,15,4,3,blue); r(14,15,4,3,cyan); r(21,15,2,3,red);
+			break;
+		case 12: // Independent second test panel shortcut.
+			r(3,3,28,25,shadow); r(1,1,28,25,silver); edge(1,1,28,25); bevel(2,2,26,23);
+			r(4,4,22,5,navy); r(6,6,6,1,white); r(4,12,22,12,white); edge(4,12,22,12);
+			r(7,15,4,3,blue); r(14,15,4,3,cyan); r(21,15,2,3,red);
+			break;
+		case 2: // VIDEO: classic CRT monitor with a bright phosphor screen.
+			r(4,4,27,21,shadow); r(2,2,27,21,silver); edge(2,2,27,21); bevel(3,3,25,19);
+			r(5,5,21,14,navy); r(7,7,7,2,cyan); r(7,10,12,2,green);
+			r(7,13,16,2,yellow); r(7,16,5,1,white);
+			r(13,23,6,4,shadow); r(9,27,14,2,silver); edge(9,27,14,2);
+			break;
+		case 3: // INPUT: compact keyboard with individually highlighted keys.
+			r(2,9,30,18,shadow); r(1,7,30,18,silver); edge(1,7,30,18); bevel(2,8,28,16);
+			for(int row=0;row<2;++row) for(int col=0;col<7;++col)
+			{
+				const float x=4.0f+col*3.7f, y=10.0f+row*5.0f;
+				r(x,y,3,3,(row==0 && col==1)?yellow:((row==1 && col==5)?cyan:white));
+				d->AddRect(ImVec2(p.x+x,p.y+y),ImVec2(p.x+x+3,p.y+y+3),shadow,0.0f,0,1.0f);
+			}
+			r(8,21,16,2,navy); r(10,22,12,1,blue);
+			break;
+		case 4: // OSD: small display with a classic on-screen status overlay.
+			r(3,4,28,22,shadow); r(1,2,28,22,silver); edge(1,2,28,22); bevel(2,3,26,20);
+			r(4,5,22,14,navy); r(6,7,18,3,cyan); r(6,12,7,2,green);
+			r(15,12,9,2,yellow); r(6,16,18,2,white);
+			r(11,24,8,3,shadow); r(8,27,14,2,silver); edge(8,27,14,2);
+			break;
+		case 5: // MS-DOS: original Windows 3.1 logo used by the MS-DOS Prompt shortcut.
+		{
+			static const char* glyphM[7] = { "10001","11011","10101","10101","10101","10101","10101" };
+			static const char* glyphS[7] = { "01111","11000","10000","01110","00011","00011","11110" };
+			static const char* glyphD[7] = { "11110","10011","10001","10001","10001","10011","11110" };
+			static const char* glyphO[7] = { "01110","11011","10001","10001","10001","11011","01110" };
+			auto drawLogoGlyph = [&](float gx, float gy, const char* rows[7], int palette)
+			{
+				for (int row = 0; row < 7; ++row)
+					for (int col = 0; col < 5; ++col)
+						if (rows[row][col] == '1')
+							r(gx + col * 2.0f + 1.0f, gy + row * 2.0f + 1.0f, 2.0f, 2.0f, shadow);
+				for (int row = 0; row < 7; ++row)
+					for (int col = 0; col < 5; ++col)
+					{
+						if (rows[row][col] != '1') continue;
+						const float x = gx + col * 2.0f, y = gy + row * 2.0f;
+						ImU32 face = silver, highlight = white, shade = shadow;
+						if (palette == 1) { face = IM_COL32(255,0,0,255); highlight = IM_COL32(255,96,96,255); shade = IM_COL32(128,0,0,255); }
+						else if (palette == 2) {
+							face = ((row + col) & 1) ? IM_COL32(192,0,192,255) : IM_COL32(64,0,128,255);
+							highlight = IM_COL32(255,96,255,255); shade = IM_COL32(32,0,64,255);
+						}
+						else if (palette == 3) { face = IM_COL32(255,224,0,255); highlight = IM_COL32(255,255,128,255); shade = IM_COL32(160,128,0,255); }
+						r(x, y, 2.0f, 2.0f, black);
+						r(x + 0.25f, y + 0.25f, 1.5f, 1.5f, face);
+						r(x + 0.25f, y + 0.25f, 1.5f, 0.45f, highlight);
+						r(x + 1.3f, y + 0.25f, 0.45f, 1.5f, shade);
+					}
+			};
+			// Silver MS above the overlapping red, purple-checkered and yellow DOS letters.
+			drawLogoGlyph(5.0f, 0.0f, glyphM, 0);
+			drawLogoGlyph(17.0f, 0.0f, glyphS, 0);
+			drawLogoGlyph(1.0f, 13.0f, glyphD, 1);
+			drawLogoGlyph(11.0f, 13.0f, glyphO, 2);
+			drawLogoGlyph(21.0f, 13.0f, glyphS, 3);
+			break;
+		}
+		case 6: // FUENTES: a classic font sheet with a blue letter A.
+		{
+			r(6,3,24,27,shadow); r(4,1,24,27,white); edge(4,1,24,27); bevel(5,2,22,25);
+			r(22,2,5,5,silver); d->AddLine(ImVec2(p.x+22,p.y+2),ImVec2(p.x+27,p.y+7),shadow,1.0f);
+			d->AddLine(ImVec2(p.x+10,p.y+23),ImVec2(p.x+16,p.y+8),navy,2.5f);
+			d->AddLine(ImVec2(p.x+16,p.y+8),ImVec2(p.x+23,p.y+23),navy,2.5f);
+			d->AddLine(ImVec2(p.x+12,p.y+18),ImVec2(p.x+20,p.y+18),blue,2.0f);
+			break;
+		}
+		case 7: // THEME: classic palette window.
+			r(3,4,29,25,shadow); r(1,2,29,25,silver); edge(1,2,29,25); bevel(2,3,27,23);
+			r(4,5,23,5,navy); r(6,7,8,1,white); r(6,13,8,3,blue); r(17,13,8,3,cyan);
+			r(6,19,8,3,green); r(17,19,8,3,yellow);
+			break;
+		case 8: // FONDOS: Windows image/file selector.
+			r(2,3,29,24,shadow); r(1,2,29,24,silver); edge(1,2,29,24); bevel(2,3,27,22);
+			r(4,5,23,5,navy); r(6,7,8,1,white);
+			r(5,13,21,10,white); edge(5,13,21,10);
+			r(7,19,5,2,yellow); r(13,15,5,3,cyan); r(19,14,5,4,green);
+			break;
+		case 9: // ICONOS: classic Windows icon sheet with a selected colorful tile.
+			r(3,3,29,26,shadow); r(1,1,29,26,silver); edge(1,1,29,26); bevel(2,2,27,24);
+			r(4,4,23,5,navy); r(6,6,9,1,white);
+			r(5,12,8,7,white); edge(5,12,8,7); r(7,14,4,3,blue);
+			r(16,12,8,7,white); edge(16,12,8,7); r(18,14,4,3,red);
+			r(5,21,8,3,white); edge(5,21,8,3); r(7,22,4,1,green);
+			r(16,21,8,3,white); edge(16,21,8,3); r(18,22,4,1,yellow);
+			break;
+	}
+}
+
 static bool SofiBeginNeonWindow(const char* name, bool* open, ImGuiWindowFlags flags = 0)
 {
 	if (!SofiIsNeonSkin(SofiSkinSelection)) return ImGui::Begin(name, open, flags);
@@ -7721,7 +7867,7 @@ static struct sDOSBoxPure : public ZL_Application
 								os2MainIconSelected=icon;
 								SofiPlaySystemSound("select");
 							}
-						SofiWin3xDrawMainProgramIcon(mainDraw,icon,ImVec2(iconPos.x+(cellWidth-iconSize)*0.5f,iconPos.y+3.0f));
+						SofiOS2DrawMainProgramIcon(mainDraw,icon,ImVec2(iconPos.x+(cellWidth-iconSize)*0.5f,iconPos.y+3.0f));
 						const ImVec2 labelSize=labelFont->CalcTextSizeA(labelFontSize,FLT_MAX,0.0f,labels[icon]);
 						const ImVec2 labelPos(iconPos.x+(cellWidth-labelSize.x)*0.5f,iconPos.y+iconSize+21.0f);
 						if(os2MainIconSelected==icon)
