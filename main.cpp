@@ -416,7 +416,7 @@ static bool SofiWin3xTestPanel2OldOpen = false;
 static bool SofiWin3xTestPanelVOpen = false;
 static bool SofiWin3xMaquetaOldOpen = false;
 static bool SofiWin3xMaquetaOSDOpen = false;
-static bool SofiVideoPanelOpen = false, SofiAudioPanelOpen = false, SofiOSDPanelOpen = false, SofiInputPanelOpen = false, SofiCorePanelOpen = false;
+static bool SofiLegacyVideoPanelOpen = false, SofiLegacyAudioPanelOpen = false, SofiLegacyOSDPanelOpen = false, SofiLegacyInputPanelOpen = false, SofiLegacyCorePanelOpen = false;
 static bool SofiWin3xFontsPanelOpen = false;
 static bool SofiWin3xThemePanelOpen = false;
 static bool SofiWin3xThemeVideoActive = false;
@@ -447,6 +447,7 @@ static SofiWin3xFontRoleSettings SofiWin3xFontsSnapshotRoles[SOFI_WIN3X_FONT_ROL
 // being scattered among unrelated skin globals.
 struct SofiWin3xSessionState
 {
+	bool corePanelOpen, audioPanelOpen, videoPanelOpen, inputPanelOpen, osdPanelOpen;
 	bool groupOpen[3], groupMinimized[3], groupMaximized[3], groupGeometryInitialized[3];
 	bool groupApplyPosition[3], groupApplyGeometry[3];
 	int groupAnimationMode[3]; // 0=idle, 1=open/restore, 2=minimize, 3=close, 4=maximize/restore geometry
@@ -476,7 +477,8 @@ struct SofiWin3xSessionState
 	int pmLastSavedMaximized;
 
 	SofiWin3xSessionState()
-		: coreMaximized(false), coreApplyGeometry(false), coreGeometryInitialized(false),
+		: corePanelOpen(false), audioPanelOpen(false), videoPanelOpen(false), inputPanelOpen(false), osdPanelOpen(false),
+		  coreMaximized(false), coreApplyGeometry(false), coreGeometryInitialized(false),
 		  coreRestorePos(0.0f,0.0f), coreRestoreSize(560.0f,680.0f),
 		  audioMaximized(false), audioApplyGeometry(false), audioGeometryInitialized(false),
 		  audioRestorePos(0.0f,0.0f), audioRestoreSize(560.0f,680.0f),
@@ -525,6 +527,12 @@ static SofiWin3xSessionState& SofiCurrentWin3xSession()
 	return SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session : SofiWin3xSession;
 }
 static bool SofiWinOS2MainOpen = false;
+// WINOS2 owns its own panel open/close flags. Other skins keep their original flags.
+#define SofiCorePanelOpen  (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.corePanelOpen  : SofiLegacyCorePanelOpen)
+#define SofiAudioPanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.audioPanelOpen : SofiLegacyAudioPanelOpen)
+#define SofiVideoPanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.videoPanelOpen : SofiLegacyVideoPanelOpen)
+#define SofiInputPanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.inputPanelOpen : SofiLegacyInputPanelOpen)
+#define SofiOSDPanelOpen   (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.osdPanelOpen   : SofiLegacyOSDPanelOpen)
 
 // Sofi Chibi is a Win3x-only desktop resident. Its artwork and animation
 // player are added in a later, separately testable step.
@@ -9608,11 +9616,20 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 										SofiWin3xMarkMainIconLaunch(ImVec2(iconPos.x + 16.0f, iconPos.y + 8.0f));
 										switch (icon)
 										{
-											case 0: SofiToggleCorePanel(); break;
+											case 0:
+								if (SofiIsOS2Skin(SofiSkinSelection)) SofiToggleMainPanel(SofiCorePanelOpen);
+								else SofiToggleCorePanel();
+								break;
 											case 1: SofiToggleMainPanel(SofiAudioPanelOpen); break;
-											case 2: SofiWin3xTestPanelVOpen = true; break;
+											case 2:
+								if (SofiIsOS2Skin(SofiSkinSelection)) SofiToggleMainPanel(SofiVideoPanelOpen);
+								else SofiWin3xTestPanelVOpen = true;
+								break;
 											case 3: SofiToggleMainPanel(SofiInputPanelOpen); break;
-											case 4: SofiWin3xMaquetaOSDOpen = true; break;
+											case 4:
+								if (SofiIsOS2Skin(SofiSkinSelection)) SofiToggleMainPanel(SofiOSDPanelOpen);
+								else SofiWin3xMaquetaOSDOpen = true;
+								break;
 											case 5:
 												if (!SofiCommanderOpen || SofiCommanderMinimized)
 												{
@@ -10696,9 +10713,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (!SofiLauncherPropertiesOpen) SofiLauncherDiscardPropertiesDrafts();
 
 			// AUDIO Win3x: only the window frame and geometry change; all audio controls remain shared.
-			if (SofiAudioPanelOpen && !SofiIsOS2Skin(SofiSkinSelection))
+			if (SofiAudioPanelOpen)
 			{
-				if (SofiIsWin3xSkin(SofiSkinSelection))
+				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					const ImVec2 fixedSize(610.0f, 776.0f); // +1 cm aprox. de alto para dar espacio al pie
@@ -12772,7 +12789,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						// MAQUETA INPUT: copia independiente de MAQUETA; conserva el molde de diseño.
 // PANEL MAQUETA INPUT: copia independiente de MAQUETA para conservar el molde.
 			// No comparte estado ni identificadores con PRUEBAV.
-			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiInputPanelOpen)
+			if ((SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) && SofiInputPanelOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
@@ -13083,9 +13100,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// VIDEO controls read the active DOSBox Pure settings and write changes back
 			// through the same settings path used by the Libretro environment callbacks.
-			if (SofiVideoPanelOpen && !SofiIsOS2Skin(SofiSkinSelection))
+			if (SofiVideoPanelOpen)
 			{
-				if (SofiIsWin3xSkin(SofiSkinSelection))
+				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					if (!SofiWin3xVideoGeometryInitialized)
@@ -13216,7 +13233,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 			// SOFI OSD owns the approved GENERAL controls and writes through the
 			// same settings/update path used by the DOSBox Pure core options.
-			if (SofiOSDPanelOpen && !SofiIsOS2Skin(SofiSkinSelection))
+			if (SofiOSDPanelOpen)
 			{
 				auto drawOSDControls = [&]()
 				{
@@ -13276,7 +13293,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Text("%s", SofiText("MIDI SIGUIENTE: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12"));
 					ImGui::TextDisabled(SofiText("F12 sin modificador se envía al programa DOS.", "F12 without a modifier is sent to the DOS program."));
 				};
-				if (SofiIsWin3xSkin(SofiSkinSelection))
+				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					if (!SofiWin3xOSDGeometryInitialized)
@@ -13664,9 +13681,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// CORE keeps its original options and live-setting path. Only SOFI Win3x
 			// receives the isolated classic window frame used by MAIN/GAMES/INFO.
-			if (SofiCorePanelOpen && !SofiIsOS2Skin(SofiSkinSelection))
+			if (SofiCorePanelOpen)
 			{
-				if (SofiIsWin3xSkin(SofiSkinSelection))
+				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					if (!SofiWin3xCoreGeometryInitialized)
