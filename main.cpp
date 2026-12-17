@@ -2403,7 +2403,7 @@ static bool SofiAssignWin3xSound(int index, bool& cancelled)
 		return false;
 	}
 	SofiWin3xSoundPaths[index] = destination;
-	const std::string settingKey = std::string("win3x_system_sound_") + id;
+	const std::string settingKey = std::string(skin == 5 ? "winos2_system_sound_" : "win3x_system_sound_") + id;
 	ZL_Application::SettingsSet(settingKey.c_str(), fileName.c_str());
 	DirtySettings();
 	SofiSystemSoundLog(std::string("SELECT FILE loaded id=") + id + " path=" + destination);
@@ -2426,7 +2426,7 @@ static void SofiWin3xSoundItemFeedback(bool activated)
 static bool SofiWin3xSoundSelectable(const char* label, bool selected)
 {
 	const bool activated = ImGui::Selectable(label, selected);
-	if (SofiIsWin3xSkin(SofiSkinSelection) && activated)
+	if ((SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) && activated)
 		SofiPlaySystemSound("ENTER");
 	return activated;
 }
@@ -2436,11 +2436,11 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 #if defined(_WIN32)
 	SofiSoundManager& sounds = SofiSystemSounds();
 	SofiSystemSoundLog(std::string("CONFIG skin=") + std::to_string(skin));
-	if (!SofiIsWin3xSkin(skin))
+	if (!SofiIsWin3xSkin(skin) && !SofiIsOS2Skin(skin))
 	{
 		sounds.SetEnabled(false);
 		sounds.Shutdown();
-		SofiSystemSoundLog("SOUND_ENGINE disabled for non-Win3x skin");
+		SofiSystemSoundLog("SOUND_ENGINE disabled for skin without system-sound support");
 		return;
 	}
 
@@ -2448,7 +2448,8 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	SofiSystemSoundLog(std::string("ENGINE initialize=") + (initialized ? "1" : "0"));
 	if (!initialized) return;
 	sounds.SetEnabled(true);
-	ZL_String savedSystemSoundVolume = ZL_Application::SettingsGet("win3x_system_sound_volume");
+	const std::string volumeKey = std::string(skin == 5 ? "winos2_" : "win3x_") + "system_sound_volume";
+	ZL_String savedSystemSoundVolume = ZL_Application::SettingsGet(volumeKey.c_str());
 	if (savedSystemSoundVolume.c_str()[0])
 		SofiWin3xSystemSoundVolume = (float)atof(savedSystemSoundVolume.c_str());
 	SofiWin3xSystemSoundVolume = (std::max)(0.0f, (std::min)(1.0f, SofiWin3xSystemSoundVolume));
@@ -2462,8 +2463,9 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	if (!lastSeparator) return;
 	*(lastSeparator + 1) = '\0';
 
-	// User-owned Win3x WAV library. The project package supplies only SELECT.WAV and ENTER.WAV.
-	SofiWin3xSoundDirectory = std::string(executablePath) + "audio\\win3x\\";
+	// Each classic skin owns a separate WAV library and assignment namespace.
+	const std::string soundSubdirectory = skin == 5 ? "winos2" : "win3x";
+	SofiWin3xSoundDirectory = std::string(executablePath) + "audio\\" + soundSubdirectory + "\\";
 	CreateDirectoryA((std::string(executablePath) + "audio").c_str(), NULL);
 	CreateDirectoryA(SofiWin3xSoundDirectory.c_str(), NULL);
 	sounds.UnloadAll();
@@ -2482,7 +2484,7 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	for (int i = 0; i < 5; ++i)
 	{
 		const char* id = SofiWin3xSoundIds[i];
-		const std::string settingKey = std::string("win3x_system_sound_") + id;
+		const std::string settingKey = std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_" + id;
 		ZL_String savedPath = ZL_Application::SettingsGet(settingKey.c_str());
 		std::string savedValue = savedPath.c_str()[0] ? savedPath.c_str() : "";
 		// First-run defaults: use the WAV files shipped with the Win3x package.
@@ -2501,8 +2503,8 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 		std::string soundPath;
 		if (!savedValue.empty())
 		{
-			// Migrate older absolute-path preferences into the version-independent
-			// audio/win3x library, without replacing an existing user file.
+			// Migrate older absolute-path preferences into the active skin's WAV library,
+			// without replacing an existing user file.
 			const size_t oldSlash = savedValue.find_last_of("\\/");
 			const bool wasAbsolute = oldSlash != std::string::npos;
 			const std::string fileName = wasAbsolute ? savedValue.substr(oldSlash + 1) : savedValue;
@@ -2533,7 +2535,7 @@ static const char* SofiText(const char* spanish, const char* english);
 static void SofiDrawWin3xSystemVolumeControl()
 {
 #if defined(_WIN32)
-	if (!SofiIsWin3xSkin(SofiSkinSelection)) return;
+	if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection)) return;
 
 	if (SofiSystemSounds().IsInitialized())
 	{
@@ -2590,7 +2592,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 				SofiSystemSounds().SetVolume(SofiWin3xSystemSoundVolume);
 				char volumeValue[16];
 				snprintf(volumeValue, sizeof(volumeValue), "%.3f", (double)SofiWin3xSystemSoundVolume);
-				ZL_Application::SettingsSet("win3x_system_sound_volume", volumeValue);
+				ZL_Application::SettingsSet((std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_volume").c_str(), volumeValue);
 				DirtySettings();
 			}
 			ImGui::Separator();
@@ -2653,7 +2655,9 @@ static void SofiDrawWin3xSystemVolumeControl()
 			SofiWin3xDrawWindowChrome(SofiText("SONIDOS DEL SISTEMA", "SYSTEM SOUNDS"), "SYSTEM SOUNDS", false, soundMinimizeRequested, soundMaximizeRequested, soundCloseRequested, true, false);
 			if (soundMinimizeRequested || soundCloseRequested) SofiActiveSoundSelectorOpen = false;
 			ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 24.0f, soundWindowPos.y + 39.0f));
-			ImGui::TextWrapped(SofiText("La biblioteca está en audio/win3x. Agregá tus WAV allí;\nlas asignaciones se conservan al actualizar SOFIA Space.", "The library is in audio/win3x. Add your WAV files there;\nassignments are preserved when SOFIA Space is updated."));
+			ImGui::TextWrapped(SofiIsOS2Skin(SofiSkinSelection)
+				? SofiText("La biblioteca está en audio/winos2. Agregá tus WAV allí;\nlas asignaciones son independientes de Win3x.", "The library is in audio/winos2. Add your WAV files there;\nassignments are independent from Win3x.")
+				: SofiText("La biblioteca está en audio/win3x. Agregá tus WAV allí;\nlas asignaciones se conservan al actualizar SOFIA Space.", "The library is in audio/win3x. Add your WAV files there;\nassignments are preserved when SOFIA Space is updated."));
 			ImDrawList* soundDraw = ImGui::GetWindowDrawList();
 			const ImU32 soundGroupBorder = IM_COL32(96,96,96,255);
 			const ImU32 soundGroupText = IM_COL32(0,0,0,255);
@@ -2731,7 +2735,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 					{
 						// Keep the selector available after a real loading/copy error,
 						// but restore Sofi Station after the native picker relinquishes focus.
-						SofiWin3xChibiVideo.ReturnToRest();
+						if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xChibiVideo.ReturnToRest();
 						SofiSystemSoundLog(std::string("SELECT FILE failed id=") + SofiWin3xSoundIds[i]);
 					}
 				}
@@ -2747,7 +2751,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 				SofiActiveSoundSelectorOpen = false;
 		}
 		ImGui::End();
-		if (!SofiActiveSoundSelectorOpen)
+		if (!SofiActiveSoundSelectorOpen && SofiIsWin3xSkin(SofiSkinSelection))
 			SofiWin3xChibiVideo.ReturnToRest();
 		ImGui::PopStyleColor(23);
 		ImGui::PopStyleVar(7);
