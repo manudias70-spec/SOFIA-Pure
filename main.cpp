@@ -7677,8 +7677,8 @@ static struct sDOSBoxPure : public ZL_Application
 				desktopObject(4,"WebExplorer",136,1050);
 				desktopObject(8,"Troc(e)adora",1610,1210);
 
-				// Independent OS/2 copy of the Win3x Main workspace.
-				// Same inherited appearance for this first pass; no Win3x state or actions are shared.
+				// OS/2 System object: independent window instance using the real Win3x MAIN layout.
+				// Window state and icon selection are OS/2-owned; the Win3x Program Manager state is untouched.
 				if(os2MainOpen && !os2MainMinimized){
 					if(os2MainMaximized){
 						ImGui::SetNextWindowPos(ImVec2(4.0f,54.0f*s),ImGuiCond_Always);
@@ -7695,28 +7695,70 @@ static struct sDOSBoxPure : public ZL_Application
 					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|(os2MainMaximized?ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize:0);
 					if(ImGui::Begin("##OS2MainIndependentWindow",NULL,flags)){
 						const ImVec2 wp=ImGui::GetWindowPos(), ws=ImGui::GetWindowSize();
+						// Keep the original Win3x chrome for this cloning stage; OS/2 will receive its own chrome later.
 						SofiWin3xDrawWindowChrome("Principal","OS2MainIndependent",os2MainMaximized,requestMin,requestMax,requestClose,true,true);
-						ImDrawList* d=ImGui::GetWindowDrawList();
-						const char* labels[11]={"Panel de\\ncontrol","Audio","Video","Entrada","SOFI OSD","MS-DOS\\nCommander","Fuentes","Tema","Fondos","Iconos","Sonidos"};
-						const int order[11]={0,2,1,4,3,5,6,7,8,9,10};
-						const float iconSize=36.0f, cellW=76.0f, cellH=88.0f, gapX=12.0f, gapY=10.0f;
-						const int columns=ImMax(1,(int)((ws.x-44.0f+gapX)/(cellW+gapX)));
+						ImDrawList* mainDraw=ImGui::GetWindowDrawList();
+						const ImU32 selectionBlue=IM_COL32(0,0,128,255);
+						const ImU32 selectedText=IM_COL32(255,255,255,255);
+						const char* labels[11]={"Panel de\ncontrol","Audio","Video","Entrada","SOFI OSD","MS-DOS\nCommander","Fuentes","Tema","Fondos","Iconos","Sonidos"};
+						const int displayOrder[11]={0,2,1,4,3,5,6,7,8,9,10};
+						const float iconSize=36.0f, cellWidth=76.0f, cellHeight=88.0f, gapX=12.0f, gapY=12.0f;
+						const float startX=wp.x+22.0f, startY=wp.y+58.0f;
+						const float availableWidth=ws.x-44.0f;
+						int columns=(int)((availableWidth+gapX)/(cellWidth+gapX));
+						if(columns<1) columns=1;
+						ImFont* labelFont=ImGui::GetFont();
+						const float labelFontSize=14.0f;
 						for(int slot=0;slot<11;++slot){
-							const int icon=order[slot], col=slot%columns, row=slot/columns;
-							const ImVec2 pos(wp.x+22.0f+col*(cellW+gapX),wp.y+58.0f+row*(cellH+gapY));
-							ImGui::SetCursorScreenPos(pos);
-							ImGui::PushID(icon);
-							ImGui::InvisibleButton("##OS2MainIcon",ImVec2(cellW,cellH));
-							if(ImGui::IsItemClicked(ImGuiMouseButton_Left)) os2MainIconSelected=icon;
-							SofiWin3xDrawMainProgramIcon(d,icon,ImVec2(pos.x+(cellW-iconSize)*0.5f,pos.y+3.0f));
-							ImFont* f=SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_ICON);
-							const float fs=SofiWin3xTypography.roles[SOFI_WIN3X_FONT_ICON].size;
-							const ImVec2 ts=f?f->CalcTextSizeA(fs,FLT_MAX,0.0f,labels[icon]):ImGui::CalcTextSize(labels[icon]);
-							const ImVec2 lp(pos.x+(cellW-ts.x)*0.5f,pos.y+iconSize+21.0f);
-							if(os2MainIconSelected==icon)d->AddRectFilled(ImVec2(lp.x-3,lp.y-1),ImVec2(lp.x+ts.x+3,lp.y+ts.y+1),IM_COL32(0,0,128,255));
-							d->AddText(f?f:ImGui::GetFont(),fs,lp,os2MainIconSelected==icon?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),labels[icon]);
-							ImGui::PopID();
+							const int icon=displayOrder[slot];
+							const int column=slot%columns, row=slot/columns;
+							const ImVec2 iconPos(startX+column*(cellWidth+gapX),startY+row*(cellHeight+gapY));
+							ImGui::SetCursorScreenPos(iconPos);
+							ImGui::PushID("OS2MainIcon"); ImGui::PushID(icon);
+							ImGui::InvisibleButton("##ProgramIcon",ImVec2(cellWidth,cellHeight));
+							const bool hovered=ImGui::IsItemHovered();
+							if(ImGui::IsItemClicked(ImGuiMouseButton_Left) && os2MainIconSelected!=icon){
+								os2MainIconSelected=icon;
+								SofiPlaySystemSound("select");
+							}
+						SofiWin3xDrawMainProgramIcon(mainDraw,icon,ImVec2(iconPos.x+(cellWidth-iconSize)*0.5f,iconPos.y+3.0f));
+						const ImVec2 labelSize=labelFont->CalcTextSizeA(labelFontSize,FLT_MAX,0.0f,labels[icon]);
+						const ImVec2 labelPos(iconPos.x+(cellWidth-labelSize.x)*0.5f,iconPos.y+iconSize+21.0f);
+						if(os2MainIconSelected==icon)
+							mainDraw->AddRectFilled(ImVec2(labelPos.x-3,labelPos.y-1),ImVec2(labelPos.x+labelSize.x+3,labelPos.y+labelSize.y+1),selectionBlue);
+						mainDraw->AddText(labelFont,labelFontSize,labelPos,os2MainIconSelected==icon?selectedText:IM_COL32(0,0,0,255),labels[icon]);
+						if(hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){
+							SofiPlaySystemSound("enter");
+							switch(icon){
+								case 0: SofiToggleCorePanel(); break;
+								case 1: SofiToggleMainPanel(SofiAudioPanelOpen); break;
+								case 2: SofiWin3xTestPanelVOpen=true; break;
+								case 3: SofiToggleMainPanel(SofiInputPanelOpen); break;
+								case 4: SofiWin3xMaquetaOSDOpen=true; break;
+								case 5:
+									if(!SofiCommanderOpen || SofiCommanderMinimized){
+										SofiCommanderOpen=true; SofiCommanderMinimized=false;
+										SofiCommanderFocusRequested=true; SofiCommanderApplyMinimized=true;
+										SofiCommanderApplyGeometry=(SofiCommanderMaximized || SofiCommanderRestoreSize.x>0.0f);
+									}else SofiCommanderFocusRequested=true;
+									break;
+								case 6:
+									if(!SofiWin3xFontsPanelOpen) SofiWin3xBeginTypographyEdit();
+									SofiWin3xFontsPanelOpen=true;
+									break;
+								case 7:
+									SofiWin3xThemePendingSkin=SofiSkinSelection==2?2:(SofiSkinSelection==4?4:0);
+									SofiWin3xThemePanelOpen=true;
+									break;
+								case 8: SofiWin3xBackgroundsPanelOpen=true; break;
+								case 9: SofiWin3xIconsPanelOpen=true; break;
+								case 10: SofiWin3xSoundSelectorOpen=true; break;
+							}
 						}
+						ImGui::PopID(); ImGui::PopID();
+						}
+						if(ImGui::IsWindowHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGui::IsAnyItemHovered())
+							os2MainIconSelected=-1;
 						const ImVec2 actualPos=ImGui::GetWindowPos(), actualSize=ImGui::GetWindowSize();
 						if(!os2MainMaximized){os2MainPos=actualPos;os2MainSize=actualSize;}
 					}
