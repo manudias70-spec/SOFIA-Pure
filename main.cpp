@@ -569,8 +569,9 @@ static SofiWin3xSessionState& SofiCurrentWin3xSession()
 }
 static bool SofiWinOS2MainOpen = false;
 static bool SofiWinOS2SystemOpen = false;
-static ImVec2 SofiWinOS2SystemWindowPos(84.0f, 86.0f);
-static ImVec2 SofiWinOS2SystemWindowSize(640.0f, 460.0f);
+static ImVec2 SofiWinOS2SystemWindowPos(14.0f, 58.0f);
+static ImVec2 SofiWinOS2SystemWindowSize(0.0f, 0.0f);
+static bool SofiWinOS2SystemGeometryInitialized = false;
 // WINOS2 owns its own panel open/close flags. Other skins keep their original flags.
 #define SofiCorePanelOpen  (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.corePanelOpen  : SofiLegacyCorePanelOpen)
 #define SofiAudioPanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.audioPanelOpen : SofiLegacyAudioPanelOpen)
@@ -10397,6 +10398,11 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SystemOpen && SofiUIVisible)
 			{
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				if (!SofiWinOS2SystemGeometryInitialized)
+				{
+					SofiWinOS2SystemWindowSize = ImVec2(display.x - 28.0f, display.y - 72.0f);
+					SofiWinOS2SystemGeometryInitialized = true;
+				}
 				SofiWinOS2SystemWindowSize.x = ImMax(360.0f, ImMin(SofiWinOS2SystemWindowSize.x, display.x - 8.0f));
 				SofiWinOS2SystemWindowSize.y = ImMax(420.0f, ImMin(SofiWinOS2SystemWindowSize.y, display.y - 8.0f));
 				SofiWinOS2SystemWindowPos.x = ImMax(4.0f, ImMin(SofiWinOS2SystemWindowPos.x, display.x - SofiWinOS2SystemWindowSize.x - 4.0f));
