@@ -6046,7 +6046,7 @@ static unsigned int SofiLoadOS2DesktopTexture(int index)
 	if(SofiOS2DesktopTextures[index]||SofiOS2DesktopTextureAttempted[index])return SofiOS2DesktopTextures[index];
 	wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
 	std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
-	path.resize(slash+1);path.append(L"SOFI Space\\os2\\");
+	path.resize(slash+1);path.append(L"os2\\");
 	int nn=MultiByteToWideChar(CP_UTF8,0,files[index],-1,NULL,0);if(nn<=1)return 0;
 	std::vector<wchar_t> wide((size_t)nn);if(!MultiByteToWideChar(CP_UTF8,0,files[index],-1,wide.data(),nn))return 0;path.append(wide.data());
 	std::vector<unsigned char> bytes;if(!SofiReadImageBytes(path,bytes)){SofiOS2DesktopTextureAttempted[index]=true;return 0;}
