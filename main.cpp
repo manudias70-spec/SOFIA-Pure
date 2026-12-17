@@ -6050,7 +6050,7 @@ static unsigned int SofiLoadOS2DesktopTexture(int index)
 	if(SofiOS2DesktopTextures[index]||SofiOS2DesktopTextureAttempted[index])return SofiOS2DesktopTextures[index];
 	wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
 	std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
-	path.resize(slash+1);path.append(L"os2\\");
+	path.resize(slash+1);path.append(L"SOFI Space\\os2\\");
 	int nn=MultiByteToWideChar(CP_UTF8,0,files[index],-1,NULL,0);if(nn<=1)return 0;
 	std::vector<wchar_t> wide((size_t)nn);if(!MultiByteToWideChar(CP_UTF8,0,files[index],-1,wide.data(),nn))return 0;path.append(wide.data());
 	std::vector<unsigned char> bytes;if(!SofiReadImageBytes(path,bytes)){SofiOS2DesktopTextureAttempted[index]=true;return 0;}
@@ -7775,7 +7775,10 @@ static struct sDOSBoxPure : public ZL_Application
 				os2->AddText(clockFont,clockSize,ImVec2(clockPos.x+0.7f*s,clockPos.y),clockInk,clock);
 				os2->AddText(clockFont,clockSize,clockPos,clockInk,clock);
 				// Workplace Shell desktop objects, positioned from the user's Warp 4 reference.
-				auto desktopObject=[&](int textureIndex,const char* label,float x,float y,bool selected=false){
+				// OS/2 desktop objects use their own explicit resources. The OS/2
+				// logo and the System object are different assets and are loaded
+				// from the packaged SOFI Space/os2 directory.
+				auto desktopObject=[&](unsigned int tex,const char* label,float x,float y,bool selected=false){
 					const float iconSize=64.0f*s;
 					ImVec2 p(x*s,y*s);
 					if(selected){
@@ -7786,13 +7789,12 @@ static struct sDOSBoxPure : public ZL_Application
 							os2->AddLine(ImVec2(p.x+x1,p.y+iconSize-y1),ImVec2(p.x+x2,p.y+iconSize-y2),IM_COL32(230,230,230,235),1.0f*s);
 						}
 					}
-					unsigned int tex=SofiLoadOS2DesktopTexture(textureIndex);
 					if(tex)os2->AddImage((ImTextureID)(intptr_t)tex,ImVec2(p.x+(iconSize-40*s)*0.5f,p.y+(iconSize-40*s)*0.5f),ImVec2(p.x+(iconSize+40*s)*0.5f,p.y+(iconSize+40*s)*0.5f));
 					ImVec2 ts=os2Font->CalcTextSizeA(16.0f*s,FLT_MAX,0.0f,label);
 					os2->AddText(os2Font,16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
-				desktopObject(0,"os2",136,148);
-				desktopObject(0,"sistema os2",136,252);
+				desktopObject(SofiLoadOS2ToolbarTexture(0),"os2",136,148);
+				desktopObject(SofiLoadOS2DesktopTexture(0),"sistema os2",136,252);
 				// Each desktop object has its own double-click target and opens its own window.
 				const ImVec2 os2IconMin(136.0f*s,148.0f*s);
 				const ImVec2 os2IconMax(200.0f*s,236.0f*s);
