@@ -568,6 +568,9 @@ static SofiWin3xSessionState& SofiCurrentWin3xSession()
 	return SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session : SofiWin3xSession;
 }
 static bool SofiWinOS2MainOpen = false;
+static bool SofiWinOS2SystemOpen = false;
+static ImVec2 SofiWinOS2SystemWindowPos(84.0f, 86.0f);
+static ImVec2 SofiWinOS2SystemWindowSize(640.0f, 460.0f);
 // WINOS2 owns its own panel open/close flags. Other skins keep their original flags.
 #define SofiCorePanelOpen  (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.corePanelOpen  : SofiLegacyCorePanelOpen)
 #define SofiAudioPanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.audioPanelOpen : SofiLegacyAudioPanelOpen)
@@ -7789,16 +7792,23 @@ static struct sDOSBoxPure : public ZL_Application
 				};
 				desktopObject(0,"os2",136,148);
 				desktopObject(0,"sistema os2",136,252);
-				// Both desktop objects are independent clickable targets and open OS/2 Main.
-				const ImVec2 os2DesktopObjectsMin(136.0f*s,148.0f*s);
-				const ImVec2 os2DesktopObjectsMax(200.0f*s,340.0f*s);
+				// Each desktop object has its own double-click target and opens its own window.
+				const ImVec2 os2IconMin(136.0f*s,148.0f*s);
+				const ImVec2 os2IconMax(200.0f*s,236.0f*s);
+				const ImVec2 systemOS2IconMin(136.0f*s,252.0f*s);
+				const ImVec2 systemOS2IconMax(200.0f*s,340.0f*s);
 				if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-					ImGui::IsMouseHoveringRect(os2DesktopObjectsMin, os2DesktopObjectsMax, false))
+					ImGui::IsMouseHoveringRect(os2IconMin, os2IconMax, false))
 				{
 					SofiWinOS2MainOpen = true;
 					SofiCurrentWin3xSession().groupOpen[0] = true;
 					SofiCurrentWin3xSession().groupMinimized[0] = false;
 					SofiCurrentWin3xSession().groupApplyPosition[0] = true;
+				}
+				if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
+					ImGui::IsMouseHoveringRect(systemOS2IconMin, systemOS2IconMax, false))
+				{
+					SofiWinOS2SystemOpen = true;
 				}
 				// WINOS2 is the independent visual instance of the Win3x shell.
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
@@ -10380,6 +10390,79 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						SofiMinesweeperUI::Render(&win3xMinesweeperOpen, SofiIsEnglish(), SofiWin3xDrawWindowChrome, SofiWin3xDrawRoleText, SofiWin3xGetRoleFont, SOFI_WIN3X_FONT_MENU, SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_MENU].size, SofiLoadMinesweeperChibiTvTexture(), SofiGetMinesweeperChibiAnimationTexture, SofiPlaySystemSound);
 					}
 				}
+			}
+
+			// Independent OS/2 System window. Its chrome follows the Win3x Program Manager visual language.
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SystemOpen && SofiUIVisible)
+			{
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				SofiWinOS2SystemWindowSize.x = ImMax(420.0f, ImMin(SofiWinOS2SystemWindowSize.x, display.x - 16.0f));
+				SofiWinOS2SystemWindowSize.y = ImMax(300.0f, ImMin(SofiWinOS2SystemWindowSize.y, display.y - 16.0f));
+				SofiWinOS2SystemWindowPos.x = ImMax(0.0f, ImMin(SofiWinOS2SystemWindowPos.x, display.x - SofiWinOS2SystemWindowSize.x));
+				SofiWinOS2SystemWindowPos.y = ImMax(0.0f, ImMin(SofiWinOS2SystemWindowPos.y, display.y - SofiWinOS2SystemWindowSize.y));
+				ImGui::SetNextWindowPos(SofiWinOS2SystemWindowPos, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(SofiWinOS2SystemWindowSize, ImGuiCond_Always);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+				if (ImGui::Begin("##WinOS2SystemWindow", NULL,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+					ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar |
+					ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove))
+				{
+					const ImVec2 p = ImGui::GetWindowPos();
+					const ImVec2 z = ImGui::GetWindowSize();
+					const ImVec2 end(p.x + z.x, p.y + z.y);
+					ImDrawList* d = ImGui::GetWindowDrawList();
+					const ImU32 gray = IM_COL32(192,192,192,255);
+					const ImU32 dark = IM_COL32(64,64,64,255);
+					const ImU32 white = IM_COL32(255,255,255,255);
+					const ImU32 blue = IM_COL32(0,0,128,255);
+					d->AddRectFilled(p, end, gray);
+					d->AddRect(p, end, dark, 0.0f, 0, 1.0f);
+					d->AddLine(ImVec2(p.x+1.0f,p.y+1.0f), ImVec2(end.x-1.0f,p.y+1.0f), white);
+					d->AddLine(ImVec2(p.x+1.0f,p.y+1.0f), ImVec2(p.x+1.0f,end.y-1.0f), white);
+					d->AddLine(ImVec2(p.x+1.0f,end.y-1.0f), ImVec2(end.x-1.0f,end.y-1.0f), dark);
+					d->AddLine(ImVec2(end.x-1.0f,p.y+1.0f), ImVec2(end.x-1.0f,end.y-1.0f), dark);
+					d->AddRectFilled(ImVec2(p.x+7.0f,p.y+7.0f), ImVec2(end.x-7.0f,p.y+31.0f), blue);
+					d->AddRectFilled(ImVec2(p.x+7.0f,p.y+31.0f), ImVec2(end.x-7.0f,end.y-7.0f), white);
+
+					// Draggable classic title bar.
+					ImGui::SetCursorScreenPos(ImVec2(p.x+8.0f,p.y+8.0f));
+					ImGui::InvisibleButton("##WinOS2SystemTitleDrag", ImVec2(z.x-42.0f,22.0f));
+					if (ImGui::IsItemActive() && ImGui::IsMouseDown(ImGuiMouseButton_Left))
+					{
+						SofiWinOS2SystemWindowPos.x += ImGui::GetIO().MouseDelta.x;
+						SofiWinOS2SystemWindowPos.y += ImGui::GetIO().MouseDelta.y;
+					}
+					const char* systemTitle = "systemos2";
+					ImVec2 titleSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE, systemTitle);
+					SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_TITLE,
+						ImVec2(p.x+(z.x-titleSize.x)*0.5f,p.y+9.0f), white, systemTitle);
+
+					// Close control, using the same raised/recessed button treatment as Win3x.
+					const ImVec2 closeMin(end.x-29.0f,p.y+8.0f), closeMax(end.x-9.0f,p.y+28.0f);
+					ImGui::SetCursorScreenPos(closeMin);
+					const bool closeClicked = ImGui::InvisibleButton("##WinOS2SystemClose", ImVec2(20.0f,20.0f));
+					d->AddRectFilled(closeMin,closeMax,gray);
+					d->AddLine(closeMin,ImVec2(closeMax.x,closeMin.y),white);
+					d->AddLine(closeMin,ImVec2(closeMin.x,closeMax.y),white);
+					d->AddLine(ImVec2(closeMin.x,closeMax.y),closeMax,dark);
+					d->AddLine(ImVec2(closeMax.x,closeMin.y),closeMax,dark);
+					d->AddLine(ImVec2(closeMin.x+5.0f,closeMin.y+5.0f),ImVec2(closeMax.x-5.0f,closeMax.y-5.0f),IM_COL32(0,0,0,255),1.5f);
+					d->AddLine(ImVec2(closeMax.x-5.0f,closeMin.y+5.0f),ImVec2(closeMin.x+5.0f,closeMax.y-5.0f),IM_COL32(0,0,0,255),1.5f);
+					if (closeClicked) SofiWinOS2SystemOpen = false;
+
+					// Win3x-style menu strip; menu commands are intentionally not wired yet.
+					SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_MENU, ImVec2(p.x+15.0f,p.y+36.0f), IM_COL32(0,0,0,255), SofiIsEnglish() ? "File" : "Archivo");
+					SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_MENU, ImVec2(p.x+76.0f,p.y+36.0f), IM_COL32(0,0,0,255), SofiIsEnglish() ? "Options" : "Opciones");
+					SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_MENU, ImVec2(p.x+154.0f,p.y+36.0f), IM_COL32(0,0,0,255), SofiIsEnglish() ? "Window" : "Ventana");
+					SofiWin3xDrawRoleText(d, SOFI_WIN3X_FONT_MENU, ImVec2(p.x+227.0f,p.y+36.0f), IM_COL32(0,0,0,255), SofiIsEnglish() ? "Help" : "Ayuda");
+				}
+				ImGui::End();
+				ImGui::PopStyleColor();
+				ImGui::PopStyleVar(3);
 			}
 
 			// Neon Blue quick actions: centered under the HUB and in the free space above the taskbar.
