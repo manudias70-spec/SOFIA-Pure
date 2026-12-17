@@ -594,12 +594,9 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+7,p.y+7),ImVec2(e.x-7,p.y+31),b);
  ImVec2 t=ImGui::CalcTextSize(title);d->AddText(ImVec2(p.x+(z.x-t.x)*0.5f,p.y+9),w,title);
  ImGui::PushID(id);float x=e.x-67;
- // OS/2 Warp title controls: one continuous gray plate, no separators.
+ // One uninterrupted OS/2 gray title-control field: no top/bottom strokes,
+ // no side outline, and absolutely no separators between the three controls.
  d->AddRectFilled(ImVec2(x-4,p.y+7),ImVec2(e.x-7,p.y+31),g);
- d->AddLine(ImVec2(x-4,p.y+7),ImVec2(e.x-7,p.y+7),w);
- d->AddLine(ImVec2(x-4,p.y+7),ImVec2(x-4,p.y+31),w);
- d->AddLine(ImVec2(x-4,p.y+31),ImVec2(e.x-7,p.y+31),dk);
- d->AddLine(ImVec2(e.x-7,p.y+7),ImVec2(e.x-7,p.y+31),dk);
  // OS/2 Warp 4 order: Close | Minimize/Restore | Maximize.
  // Original cropped resources retain their authentic gray relief and highlights.
  const unsigned int closeTex=SofiLoadOS2TitleControlTexture(0);
