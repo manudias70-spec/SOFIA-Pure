@@ -220,6 +220,19 @@ jobs:
         $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
         if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
+        # Package original OS/2 Warp 4 title-bar control crops for the window chrome.
+        $os2TitleControlsZip = "main/assets/os2/OS2_Warp4_Title_Controls.zip"
+        $os2TitleControlsExtract = Join-Path $env:RUNNER_TEMP "OS2_Warp4_Title_Controls"
+        if (-not (Test-Path -LiteralPath $os2TitleControlsZip -PathType Leaf)) { throw "Missing OS/2 title controls archive: $os2TitleControlsZip" }
+        New-Item -ItemType Directory -Force -Path $os2TitleControlsExtract | Out-Null
+        Expand-Archive -LiteralPath $os2TitleControlsZip -DestinationPath $os2TitleControlsExtract -Force
+        $expectedOS2TitleControls = @("os2_close.png","os2_minimize_restore.png","os2_maximize.png")
+        foreach ($name in $expectedOS2TitleControls) {
+          $source = Join-Path $os2TitleControlsExtract $name
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 title controls archive is missing: $name" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2ToolbarDestination $name) -Force
+        }
+        Write-Host "Packaged original OS/2 Warp 4 title controls: Close | Minimize/Restore | Maximize."
         # OS/2-only typeface. Download the approved archive from the repository's main branch.
         $os2FontZip = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI.zip"
         $os2FontExtract = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI"
@@ -653,6 +666,19 @@ jobs:
         $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
         if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
+        # Package original OS/2 Warp 4 title-bar control crops for the window chrome.
+        $os2TitleControlsZip = "main/assets/os2/OS2_Warp4_Title_Controls.zip"
+        $os2TitleControlsExtract = Join-Path $env:RUNNER_TEMP "OS2_Warp4_Title_Controls"
+        if (-not (Test-Path -LiteralPath $os2TitleControlsZip -PathType Leaf)) { throw "Missing OS/2 title controls archive: $os2TitleControlsZip" }
+        New-Item -ItemType Directory -Force -Path $os2TitleControlsExtract | Out-Null
+        Expand-Archive -LiteralPath $os2TitleControlsZip -DestinationPath $os2TitleControlsExtract -Force
+        $expectedOS2TitleControls = @("os2_close.png","os2_minimize_restore.png","os2_maximize.png")
+        foreach ($name in $expectedOS2TitleControls) {
+          $source = Join-Path $os2TitleControlsExtract $name
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 title controls archive is missing: $name" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2ToolbarDestination $name) -Force
+        }
+        Write-Host "Packaged original OS/2 Warp 4 title controls: Close | Minimize/Restore | Maximize."
         # OS/2-only typeface. Download the approved archive from the repository's main branch.
         $os2FontZip = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI.zip"
         $os2FontExtract = Join-Path $env:RUNNER_TEMP "Workplace-Gothic-OS2-SOFI"
