@@ -411,7 +411,19 @@ jobs:
         Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
         Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
         Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
-        Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
+        # Merge SOFI Space contents into the package root. The destination may already
+        # contain OS/2 runtime fonts, so copy files by relative path instead of nesting
+        # the source SOFI Space folder inside itself.
+        $sofiSpaceSource = (Resolve-Path "main/SOFI Space").Path
+        $sofiSpaceDestination = "main/dist/SOFI Space"
+        New-Item -ItemType Directory -Force -Path $sofiSpaceDestination | Out-Null
+        Get-ChildItem -LiteralPath $sofiSpaceSource -Recurse -File | ForEach-Object {
+          $relativePath = $_.FullName.Substring($sofiSpaceSource.Length).TrimStart([char[]]"\\/")
+          $destinationPath = Join-Path $sofiSpaceDestination $relativePath
+          $destinationDirectory = Split-Path -Parent $destinationPath
+          New-Item -ItemType Directory -Force -Path $destinationDirectory | Out-Null
+          Copy-Item -LiteralPath $_.FullName -Destination $destinationPath -Force
+        }
         $packagedBackgroundArchive = "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         if (Test-Path -LiteralPath $packagedBackgroundArchive -PathType Leaf) {
           Remove-Item -LiteralPath $packagedBackgroundArchive -Force
@@ -801,7 +813,19 @@ jobs:
         Copy-Item -LiteralPath "main/SOFI CHIBI" -Destination "main/dist/SOFI CHIBI" -Recurse
         Remove-Item -LiteralPath "main/dist/SOFI CHIBI/SOFI_STATION_LIVE_VIDEOS_organizado.zip" -Force
         Copy-Item -LiteralPath "main/Video" -Destination "main/dist/Video" -Recurse
-        Copy-Item -LiteralPath "main/SOFI Space" -Destination "main/dist/SOFI Space" -Recurse
+        # Merge SOFI Space contents into the package root. The destination may already
+        # contain OS/2 runtime fonts, so copy files by relative path instead of nesting
+        # the source SOFI Space folder inside itself.
+        $sofiSpaceSource = (Resolve-Path "main/SOFI Space").Path
+        $sofiSpaceDestination = "main/dist/SOFI Space"
+        New-Item -ItemType Directory -Force -Path $sofiSpaceDestination | Out-Null
+        Get-ChildItem -LiteralPath $sofiSpaceSource -Recurse -File | ForEach-Object {
+          $relativePath = $_.FullName.Substring($sofiSpaceSource.Length).TrimStart([char[]]"\\/")
+          $destinationPath = Join-Path $sofiSpaceDestination $relativePath
+          $destinationDirectory = Split-Path -Parent $destinationPath
+          New-Item -ItemType Directory -Force -Path $destinationDirectory | Out-Null
+          Copy-Item -LiteralPath $_.FullName -Destination $destinationPath -Force
+        }
         $packagedBackgroundArchive = "main/dist/SOFI Space/backgrounds/SOFI_Win3x_Backgrounds.zip"
         if (Test-Path -LiteralPath $packagedBackgroundArchive -PathType Leaf) {
           Remove-Item -LiteralPath $packagedBackgroundArchive -Force
