@@ -2780,6 +2780,10 @@ static void SofiDrawWin3xSystemVolumeControl()
 #endif
 }
 
+static void SofiCommanderSetGeometryPathForSkin();
+static void SofiCommanderLoadGeometry();
+static void SofiCommanderSaveGeometry();
+
 static void SofiRequestSkinSelection(int skin)
 {
 	SofiPendingSkinSelection = skin;
