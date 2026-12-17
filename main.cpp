@@ -10443,11 +10443,14 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const ImVec2 z = ImGui::GetWindowSize();
 					if (!systemMaximized)
 					{
+						const bool systemSizeChanged =
+							fabsf(z.x - SofiWinOS2SystemWindowSize.x) > 0.5f ||
+							fabsf(z.y - SofiWinOS2SystemWindowSize.y) > 0.5f;
 						SofiWinOS2SystemWindowPos = p;
 						SofiWinOS2SystemWindowSize = z;
 						systemRestoredPos = p;
 						systemRestoredSize = z;
-						if (ImGui::IsWindowResized())
+						if (systemSizeChanged)
 						{
 							ZL_Application::SettingsSet("winos2_system_width", std::to_string(z.x).c_str());
 							ZL_Application::SettingsSet("winos2_system_height", std::to_string(z.y).c_str());
