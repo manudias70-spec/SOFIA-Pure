@@ -7560,6 +7560,12 @@ static struct sDOSBoxPure : public ZL_Application
 				const float s=io.DisplaySize.x/1920.0f, bh=50.0f*s;
 				const ImU32 face=IM_COL32(190,192,194,255), hi=IM_COL32(250,250,250,255), lo=IM_COL32(91,94,98,255), ink=IM_COL32(28,29,32,255);
 				const char* os2HoveredTip=nullptr;
+				// OS/2 Main is a separate window instance. It deliberately owns no Win3x state.
+				static bool os2MainOpen = false, os2MainMinimized = false, os2MainMaximized = false;
+				static bool os2MainWasMaximized = false;
+				static int os2MainIconSelected = -1;
+				static ImVec2 os2MainPos(-1.0f, -1.0f), os2MainSize(620.0f, 430.0f), os2MainRestorePos(0.0f,0.0f), os2MainRestoreSize(620.0f,430.0f);
+
 				ImVec2 os2TipMouse(0.0f,0.0f);
 				ImFont* os2Font=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
 				os2->AddRectFilled(ImVec2(0,0),ImVec2(io.DisplaySize.x,bh),face);
@@ -7642,6 +7648,15 @@ static struct sDOSBoxPure : public ZL_Application
 				auto desktopObject=[&](int textureIndex,const char* label,float x,float y,bool selected=false){
 					const float iconSize=64.0f*s;
 					ImVec2 p(x*s,y*s);
+					if(textureIndex==0){
+						ImGui::SetCursorScreenPos(p);
+						ImGui::InvisibleButton("##OS2SystemDesktopObject",ImVec2(iconSize,iconSize+34.0f*s));
+						if(ImGui::IsItemClicked(ImGuiMouseButton_Left)) os2MainIconSelected=0;
+						if(ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){
+							os2MainOpen=true; os2MainMinimized=false; os2MainIconSelected=-1;
+							if(os2MainPos.x<0.0f) os2MainPos=ImVec2(io.DisplaySize.x*0.5f-310.0f,io.DisplaySize.y*0.5f-215.0f);
+						}
+					}
 					if(selected){
 						const float hatch=5.0f*s;
 						for(float k=0.0f;k<=iconSize*2.0f;k+=hatch){
@@ -7661,6 +7676,65 @@ static struct sDOSBoxPure : public ZL_Application
 				desktopObject(3,"Programas",136,830);
 				desktopObject(4,"WebExplorer",136,1050);
 				desktopObject(8,"Troc(e)adora",1610,1210);
+
+				// Independent OS/2 copy of the Win3x Main workspace.
+				// Same inherited appearance for this first pass; no Win3x state or actions are shared.
+				if(os2MainOpen && !os2MainMinimized){
+					if(os2MainMaximized){
+						ImGui::SetNextWindowPos(ImVec2(4.0f,54.0f*s),ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x-8.0f,io.DisplaySize.y-58.0f*s),ImGuiCond_Always);
+					}else{
+						ImGui::SetNextWindowPos(os2MainPos,ImGuiCond_Always);
+						ImGui::SetNextWindowSize(os2MainSize,ImGuiCond_Always);
+					}
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
+					bool requestMin=false,requestMax=false,requestClose=false;
+					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|(os2MainMaximized?ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize:0);
+					if(ImGui::Begin("##OS2MainIndependentWindow",NULL,flags)){
+						const ImVec2 wp=ImGui::GetWindowPos(), ws=ImGui::GetWindowSize();
+						SofiWin3xDrawWindowChrome("Principal","OS2MainIndependent",os2MainMaximized,requestMin,requestMax,requestClose,true,true);
+						ImDrawList* d=ImGui::GetWindowDrawList();
+						const char* labels[11]={"Panel de\\ncontrol","Audio","Video","Entrada","SOFI OSD","MS-DOS\\nCommander","Fuentes","Tema","Fondos","Iconos","Sonidos"};
+						const int order[11]={0,2,1,4,3,5,6,7,8,9,10};
+						const float iconSize=36.0f, cellW=76.0f, cellH=88.0f, gapX=12.0f, gapY=10.0f;
+						const int columns=ImMax(1,(int)((ws.x-44.0f+gapX)/(cellW+gapX)));
+						for(int slot=0;slot<11;++slot){
+							const int icon=order[slot], col=slot%columns, row=slot/columns;
+							const ImVec2 pos(wp.x+22.0f+col*(cellW+gapX),wp.y+58.0f+row*(cellH+gapY));
+							ImGui::SetCursorScreenPos(pos);
+							ImGui::PushID(icon);
+							ImGui::InvisibleButton("##OS2MainIcon",ImVec2(cellW,cellH));
+							if(ImGui::IsItemClicked(ImGuiMouseButton_Left)) os2MainIconSelected=icon;
+							SofiWin3xDrawMainProgramIcon(d,icon,ImVec2(pos.x+(cellW-iconSize)*0.5f,pos.y+3.0f));
+							ImFont* f=SofiWin3xGetRoleFont(SOFI_WIN3X_FONT_ICON);
+							const float fs=SofiWin3xTypography.roles[SOFI_WIN3X_FONT_ICON].size;
+							const ImVec2 ts=f?f->CalcTextSizeA(fs,FLT_MAX,0.0f,labels[icon]):ImGui::CalcTextSize(labels[icon]);
+							const ImVec2 lp(pos.x+(cellW-ts.x)*0.5f,pos.y+iconSize+21.0f);
+							if(os2MainIconSelected==icon)d->AddRectFilled(ImVec2(lp.x-3,lp.y-1),ImVec2(lp.x+ts.x+3,lp.y+ts.y+1),IM_COL32(0,0,128,255));
+							d->AddText(f?f:ImGui::GetFont(),fs,lp,os2MainIconSelected==icon?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),labels[icon]);
+							ImGui::PopID();
+						}
+					}
+					const ImVec2 actualPos=ImGui::GetWindowPos(), actualSize=ImGui::GetWindowSize();
+					if(!os2MainMaximized){os2MainPos=actualPos;os2MainSize=actualSize;}
+					ImGui::End();
+					ImGui::PopStyleColor();
+					ImGui::PopStyleVar(3);
+					if(requestMin) os2MainMinimized=true;
+					if(requestMax){
+						if(!os2MainMaximized){os2MainRestorePos=os2MainPos;os2MainRestoreSize=os2MainSize;os2MainMaximized=true;}
+						else {os2MainMaximized=false;os2MainPos=os2MainRestorePos;os2MainSize=os2MainRestoreSize;}
+					}
+					if(requestClose){os2MainOpen=false;os2MainMinimized=false;os2MainMaximized=false;os2MainIconSelected=-1;}
+				}
+				if(os2MainOpen && os2MainMinimized){
+					const ImVec2 restorePos(136.0f*s,148.0f*s);
+					ImGui::SetCursorScreenPos(restorePos);
+					if(ImGui::InvisibleButton("##OS2MainRestoreObject",ImVec2(64.0f*s,92.0f*s)) && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) os2MainMinimized=false;
+				}
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
 				if(os2HoveredTip){
 					const float fs=13.0f*s, padX=5.0f*s, padY=3.0f*s;
