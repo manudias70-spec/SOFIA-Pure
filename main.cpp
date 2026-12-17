@@ -7792,7 +7792,7 @@ static struct sDOSBoxPure : public ZL_Application
 				// Both desktop objects are independent clickable targets and open OS/2 Main.
 				const ImVec2 os2DesktopObjectsMin(136.0f*s,148.0f*s);
 				const ImVec2 os2DesktopObjectsMax(200.0f*s,340.0f*s);
-				if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
+				if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
 					ImGui::IsMouseHoveringRect(os2DesktopObjectsMin, os2DesktopObjectsMax, false))
 				{
 					SofiWinOS2MainOpen = true;
