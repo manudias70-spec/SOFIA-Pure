@@ -10579,9 +10579,6 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 				}
 				if (ImGui::Begin("##WinOS2SystemWindow", NULL, systemFlags))
 				{
-					// The System window uses the OS/2 font resource, never the Win3x role-font helpers.
-					const bool os2SystemFontPushed = (SofiOS2DesktopFont != NULL);
-					if (os2SystemFontPushed) ImGui::PushFont(SofiOS2DesktopFont);
 					const ImVec2 p = ImGui::GetWindowPos();
 					const ImVec2 z = ImGui::GetWindowSize();
 					if (!systemMaximized)
@@ -10833,7 +10830,6 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					}
 					if (minimizeRequested) SofiWinOS2SystemOpen = false;
 					if (closeRequested) { SofiWinOS2SystemOpen = false; systemMaximized = false; }
-					if (os2SystemFontPushed) ImGui::PopFont();
 				}
 				ImGui::End();
 			}
