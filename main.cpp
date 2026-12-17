@@ -2791,9 +2791,12 @@ static void SofiApplyPendingSkinSelection()
 
 	if (SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsWin3xSkin(nextSkin))
 		SofiPlayWin3xExitSound();
+	SofiCommanderSaveGeometry();
 	SofiCloseSkinWindows();
 	SofiSaveBackgroundForSkin(SofiSkinSelection);
 	SofiSkinSelection = nextSkin;
+	SofiCommanderSetGeometryPathForSkin();
+	SofiCommanderLoadGeometry();
 	SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
 	if (SofiIsWin3xSkin(SofiSkinSelection))
 	{
@@ -2811,6 +2814,14 @@ static void SofiApplyPendingSkinSelection()
 		((SofiSkinSelection == 4) ? "sofi_win3x_eng" : ((SofiSkinSelection == 3) ? "sofi_win3x" : ((SofiSkinSelection == 5) ? "os2_warp4" : "none"))));
 	ZL_Application::SettingsSet("interface_skin", skinSetting);
 	DirtySettings();
+}
+
+static void SofiCommanderSetGeometryPathForSkin()
+{
+	const std::string* iniPath = &SofiCommanderIniPath;
+	if (SofiIsOS2Skin(SofiSkinSelection)) iniPath = &SofiOS2IniPath;
+	else if (SofiIsWin3xSkin(SofiSkinSelection)) iniPath = &SofiWin3xIniPath;
+	SofiCommanderGeometryPath.assign(*iniPath).append(".commander.geometry");
 }
 
 static void SofiCommanderLoadGeometry()
@@ -7452,7 +7463,7 @@ static struct sDOSBoxPure : public ZL_Application
 		SofiCommanderIniPath.assign(basePath.c_str()).append(".imgui.ini");
 		SofiWin3xIniPath.assign(basePath.c_str()).append(".sofi-win3x.imgui.ini");
 		SofiOS2IniPath.assign(basePath.c_str()).append(".sofi-os2-warp4.imgui.ini");
-		SofiCommanderGeometryPath.assign(SofiCommanderIniPath).append(".geometry");
+		SofiCommanderSetGeometryPathForSkin();
 		SofiCommanderLoadGeometry();
 		ZL_String customPathSaves = ZL_Application::SettingsGet("path_saves"), customPathSystem = ZL_Application::SettingsGet("path_system");
 		for (bool useCustomPathSaves = !customPathSaves.empty(), useCustomPathSystem = !customPathSystem.empty();;)
