@@ -593,9 +593,31 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+7,p.y+7),ImVec2(e.x-7,p.y+31),b);
  ImVec2 t=ImGui::CalcTextSize(title);d->AddText(ImVec2(p.x+(z.x-t.x)*0.5f,p.y+9),w,title);
  ImGui::PushID(id);float x=e.x-67;
+ // OS/2 Warp title controls: one continuous gray plate, no separators.
  d->AddRectFilled(ImVec2(x-4,p.y+7),ImVec2(e.x-7,p.y+31),g);
- auto os2Control=[&](const char* label,float bx,int kind,bool& action){ImGui::SetCursorScreenPos(ImVec2(bx,p.y+9));if(ImGui::InvisibleButton(label,ImVec2(18,18)))action=true;d->AddRectFilled(ImVec2(bx,p.y+9),ImVec2(bx+18,p.y+27),g);d->AddLine(ImVec2(bx+1,p.y+10),ImVec2(bx+16,p.y+10),w);d->AddLine(ImVec2(bx+1,p.y+10),ImVec2(bx+1,p.y+25),w);d->AddLine(ImVec2(bx+1,p.y+26),ImVec2(bx+16,p.y+26),dk);d->AddLine(ImVec2(bx+17,p.y+10),ImVec2(bx+17,p.y+26),dk);if(kind==0)d->AddLine(ImVec2(bx+5,p.y+21),ImVec2(bx+13,p.y+21),dk);else if(kind==1)d->AddRect(ImVec2(bx+5,p.y+13),ImVec2(bx+13,p.y+21),dk);else {d->AddLine(ImVec2(bx+5,p.y+13),ImVec2(bx+13,p.y+21),dk);d->AddLine(ImVec2(bx+13,p.y+13),ImVec2(bx+5,p.y+21),dk);}};
- os2Control("##OS2Min",x,0,minimize);os2Control("##OS2Max",x+21,1,maximize);os2Control("##OS2Close",x+42,2,close);
+ d->AddLine(ImVec2(x-4,p.y+7),ImVec2(e.x-7,p.y+7),w);
+ d->AddLine(ImVec2(x-4,p.y+7),ImVec2(x-4,p.y+31),w);
+ d->AddLine(ImVec2(x-4,p.y+31),ImVec2(e.x-7,p.y+31),dk);
+ d->AddLine(ImVec2(e.x-7,p.y+7),ImVec2(e.x-7,p.y+31),dk);
+ // Left: close (diagonal slash in a recessed square).
+ ImGui::SetCursorScreenPos(ImVec2(x,p.y+9));if(ImGui::InvisibleButton("##OS2Close",ImVec2(18,18)))close=true;
+ d->AddRect(ImVec2(x+3,p.y+11),ImVec2(x+15,p.y+23),dk);
+ d->AddLine(ImVec2(x+5,p.y+21),ImVec2(x+13,p.y+13),w,2.0f);
+ // Center: minimize / restore (four directional arrows).
+ ImGui::SetCursorScreenPos(ImVec2(x+21,p.y+9));if(ImGui::InvisibleButton("##OS2Min",ImVec2(18,18)))minimize=true;
+ const ImVec2 cc(x+30,p.y+18);
+ d->AddLine(ImVec2(cc.x,cc.y-2),ImVec2(cc.x,cc.y-7),dk,2.0f);
+ d->AddLine(ImVec2(cc.x,cc.y-7),ImVec2(cc.x-3,cc.y-4),dk,2.0f);d->AddLine(ImVec2(cc.x,cc.y-7),ImVec2(cc.x+3,cc.y-4),dk,2.0f);
+ d->AddLine(ImVec2(cc.x,cc.y+2),ImVec2(cc.x,cc.y+7),dk,2.0f);
+ d->AddLine(ImVec2(cc.x,cc.y+7),ImVec2(cc.x-3,cc.y+4),dk,2.0f);d->AddLine(ImVec2(cc.x,cc.y+7),ImVec2(cc.x+3,cc.y+4),dk,2.0f);
+ d->AddLine(ImVec2(cc.x-2,cc.y),ImVec2(cc.x-7,cc.y),dk,2.0f);
+ d->AddLine(ImVec2(cc.x-7,cc.y),ImVec2(cc.x-4,cc.y-3),dk,2.0f);d->AddLine(ImVec2(cc.x-7,cc.y),ImVec2(cc.x-4,cc.y+3),dk,2.0f);
+ d->AddLine(ImVec2(cc.x+2,cc.y),ImVec2(cc.x+7,cc.y),dk,2.0f);
+ d->AddLine(ImVec2(cc.x+7,cc.y),ImVec2(cc.x+4,cc.y-3),dk,2.0f);d->AddLine(ImVec2(cc.x+7,cc.y),ImVec2(cc.x+4,cc.y+3),dk,2.0f);
+ // Right: maximize (raised square).
+ ImGui::SetCursorScreenPos(ImVec2(x+42,p.y+9));if(ImGui::InvisibleButton("##OS2Max",ImVec2(18,18)))maximize=true;
+ d->AddRect(ImVec2(x+46,p.y+12),ImVec2(x+57,p.y+23),w,0.0f,0,2.0f);
+ d->AddLine(ImVec2(x+46,p.y+12),ImVec2(x+57,p.y+12),dk,1.0f);
  const ImVec2 sysMin(p.x+8,p.y+7),sysMax(p.x+28,p.y+27);
  ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(20,20));
  d->AddRectFilled(sysMin,sysMax,g);d->AddLine(sysMin,ImVec2(sysMax.x,sysMin.y),w);d->AddLine(sysMin,ImVec2(sysMin.x,sysMax.y),w);d->AddLine(ImVec2(sysMin.x,sysMax.y),sysMax,dk);d->AddLine(ImVec2(sysMax.x,sysMin.y),sysMax,dk);
