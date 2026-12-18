@@ -15673,8 +15673,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Marco interior ancho: bisel clásico de tres niveles, sin trazo negro.
 					// La arista superior queda interrumpida debajo de la pestaña activa.
-					// Tres pestañas de prueba. Todas reutilizan el perfil y el relieve
-					// de la primera; cada una conserva sus bordes interiores.
+					// Tres pestañas de prueba con geometría proporcional al texto.
+					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
 					static int os2MasterActiveTab = 0;
 					const int os2MasterTabCount = 3;
 					os2MasterActiveTab = ImClamp(os2MasterActiveTab, 0, os2MasterTabCount - 1);
@@ -15684,19 +15684,30 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 					const float tabTop = p.y + 33.0f;
 					const float tabBase = pageMin.y;
-					const float tabWidth = 78.0f;
-					const float tabGap = 2.0f;
-					const float tabStart = pageMin.x + 3.0f;
-				const float tabX[3] = {
-						tabStart,
-						tabStart + tabWidth + tabGap,
-						tabStart + (tabWidth + tabGap) * 2.0f
-					};
 					const float tabLeftShoulder = 10.0f;
 					const float tabRightShoulder = 12.0f;
+					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, "  ").x;
+					const ImVec2 tabTextSizes[3] = {
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[0]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[2])
+					};
+					float tabWidths[3] = {};
+					float tabX[3] = {};
+					const float tabOverlap = 10.0f;
+					const float tabStart = pageMin.x + 3.0f;
+					for (int i = 0; i < os2MasterTabCount; ++i)
+					{
+						// Dos espacios antes + dos después, más las dos diagonales del perfil.
+						tabWidths[i] = tabTextSizes[i].x + tabTwoSpaces * 2.0f +
+							tabLeftShoulder + tabRightShoulder;
+						tabX[i] = (i == 0) ? tabStart :
+							tabX[i - 1] + tabWidths[i - 1] - tabOverlap;
+					}
 
-					// Dos marcos independientes. El contorno exterior incorpora
-					// las tres pestañas en un único recorrido, sin superponerlas.
+					// Dos marcos independientes. La pestaña activa se dibujará al final
+					// para quedar por delante de las otras, como en OS/2 Warp.
 					const ImU32 frameDark = IM_COL32(128,128,128,255);
 					const ImU32 frameLight = IM_COL32(238,238,238,255);
 					const float frameSeparation = 15.0f;
@@ -15716,44 +15727,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImVec2(b.x + ox, b.y + oy), shade, 2.0f);
 					};
 
-					// Primero se rellena cada pestaña con el mismo gris de la ventana.
-					// Sus tres aristas visibles conservan el bisel de la pestaña original.
-					for (int i = 0; i < os2MasterTabCount; ++i)
-					{
-						const ImVec2 tabShape[4] = {
-							ImVec2(tabX[i], tabBase),
-							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
-							ImVec2(tabX[i] + tabWidth - tabRightShoulder, tabTop),
-							ImVec2(tabX[i] + tabWidth, tabBase)
-						};
-						masterDraw->AddConvexPolyFilled(tabShape, 4, os2Gray);
-					}
-
-					// Borde superior exterior: se interrumpe en cada pestaña y
-					// vuelve a aparecer en los pequeños tramos interiores.
+					// Tramo izquierdo y derecho del borde superior maestro.
+					// Entre pestañas no hay huecos: sus perfiles se montan entre sí.
 					drawEdge(ImVec2(pageMin.x, pageMin.y), ImVec2(tabX[0], tabBase),
 						outerLight, 0.0f, 1.0f);
-					for (int i = 0; i < os2MasterTabCount; ++i)
-					{
-						const float x = tabX[i];
-						const float leftTop = x + tabLeftShoulder;
-						const float rightTop = x + tabWidth - tabRightShoulder;
-
-						// Lateral izquierdo, borde superior y lateral derecho de cada
-						// pestaña: ninguno de los biseles interiores queda omitido.
-						drawEdge(ImVec2(x, tabBase), ImVec2(leftTop, tabTop),
-							outerLight, 0.0f, 1.0f);
-						drawEdge(ImVec2(leftTop, tabTop), ImVec2(rightTop, tabTop),
-							outerLight, 0.0f, 1.0f);
-						drawEdge(ImVec2(rightTop, tabTop), ImVec2(x + tabWidth, tabBase),
-							outerShadow, 0.0f, 1.0f);
-
-						if (i + 1 < os2MasterTabCount)
-							drawEdge(ImVec2(x + tabWidth, tabBase),
-								ImVec2(tabX[i + 1], tabBase), outerLight, 0.0f, 1.0f);
-					}
-					drawEdge(ImVec2(tabX[os2MasterTabCount - 1] + tabWidth, tabBase),
-						ImVec2(pageMax.x, pageMin.y), outerLight, 0.0f, 1.0f);
+					const float lastTabEnd = tabX[os2MasterTabCount - 1] +
+						tabWidths[os2MasterTabCount - 1];
+					drawEdge(ImVec2(lastTabEnd, tabBase), ImVec2(pageMax.x, pageMin.y),
+						outerShadow, 0.0f, 1.0f);
 
 					// Laterales y base del marco exterior.
 					drawEdge(ImVec2(pageMax.x, pageMin.y), ImVec2(pageMax.x, pageMax.y),
@@ -15841,21 +15822,43 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							os2MasterActiveTab = ImMax(os2MasterActiveTab - 1, 0);
 					}
 
-					// Etiquetas centradas y áreas de clic independientes para las tres pestañas.
-					for (int i = 0; i < os2MasterTabCount; ++i)
+					// Dibujo de pestañas en orden de profundidad: primero las inactivas,
+					// al final la activa. Así los bordes que se montan respetan el frente.
+					auto drawMasterTab = [&](int i)
 					{
-						const ImVec2 tabTextSize = SofiWinOS2RoleTextSize(
-							SOFI_WIN3X_FONT_MENU, masterTabLabels[i]);
-						SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(tabX[i] + (tabWidth - tabTextSize.x) * 0.5f,
-								tabTop + (tabBase - tabTop - tabTextSize.y) * 0.5f - 1.0f),
-							IM_COL32(0,0,0,255), masterTabLabels[i]);
+						const ImVec2 tabShape[4] = {
+							ImVec2(tabX[i], tabBase),
+							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i], tabBase)
+						};
+						masterDraw->AddConvexPolyFilled(tabShape, 4, os2Gray);
+						drawEdge(tabShape[0], tabShape[1], outerLight, 0.0f, 1.0f);
+						drawEdge(tabShape[1], tabShape[2], outerLight, 0.0f, 1.0f);
+						drawEdge(tabShape[2], tabShape[3], outerShadow, 0.0f, 1.0f);
 
+						SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(tabX[i] + (tabWidths[i] - tabTextSizes[i].x) * 0.5f,
+								tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f - 1.0f),
+							IM_COL32(0,0,0,255), masterTabLabels[i]);
+					};
+
+					for (int i = 0; i < os2MasterTabCount; ++i)
+						if (i != os2MasterActiveTab) drawMasterTab(i);
+					drawMasterTab(os2MasterActiveTab);
+
+					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
+					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
+					auto addMasterTabButton = [&](int i)
+					{
 						ImGui::SetCursorScreenPos(ImVec2(tabX[i], tabTop));
 						if (ImGui::InvisibleButton(masterTabButtonIds[i],
-							ImVec2(tabWidth, tabBase - tabTop)))
+							ImVec2(tabWidths[i], tabBase - tabTop)))
 							os2MasterActiveTab = i;
-					}
+					};
+					for (int i = 0; i < os2MasterTabCount; ++i)
+						if (i != os2MasterActiveTab) addMasterTabButton(i);
+					addMasterTabButton(os2MasterActiveTab);
 
 					if (minimizeRequested || closeRequested)
 						SofiWinOS2MasterPanelOpen = false;
