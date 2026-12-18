@@ -635,12 +635,13 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  const unsigned int closeTex=SofiLoadOS2TitleControlTexture(0);
  const unsigned int minRestoreTex=SofiLoadOS2TitleControlTexture(1);
  const unsigned int maximizeTex=SofiLoadOS2TitleControlTexture(2);
+ const unsigned int restoreTex=maximized?SofiLoadOS2TitleControlTexture(3):maximizeTex;
  ImGui::SetCursorScreenPos(ImVec2(x,p.y+9));if(ImGui::InvisibleButton("##OS2Close",ImVec2(18,18)))close=true;
  if(closeTex)d->AddImage((ImTextureID)(intptr_t)closeTex,ImVec2(x,p.y+9),ImVec2(x+18,p.y+27));
  ImGui::SetCursorScreenPos(ImVec2(x+21,p.y+9));if(ImGui::InvisibleButton("##OS2Min",ImVec2(18,18)))minimize=true;
  if(minRestoreTex)d->AddImage((ImTextureID)(intptr_t)minRestoreTex,ImVec2(x+21,p.y+9),ImVec2(x+39,p.y+27));
  ImGui::SetCursorScreenPos(ImVec2(x+42,p.y+9));if(ImGui::InvisibleButton("##OS2Max",ImVec2(18,18)))maximize=true;
- if(maximizeTex)d->AddImage((ImTextureID)(intptr_t)maximizeTex,ImVec2(x+42,p.y+9),ImVec2(x+60,p.y+27));
+ if(restoreTex)d->AddImage((ImTextureID)(intptr_t)restoreTex,ImVec2(x+42,p.y+9),ImVec2(x+60,p.y+27));
  const ImVec2 sysMin(p.x+7,p.y+7),sysMax(p.x+31,p.y+31);
  ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(24,24));
  d->AddRectFilled(sysMin,sysMax,g);
@@ -6427,13 +6428,13 @@ static unsigned int SofiLoadOS2DesktopTexture(int index)
 	unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2DesktopTextures[index]=tex;}
 	bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2DesktopTextureAttempted[index]=true;return tex;
 }
-static unsigned int SofiOS2TitleControlTextures[3] = {};
-static bool SofiOS2TitleControlTextureAttempted[3] = {};
+static unsigned int SofiOS2TitleControlTextures[4] = {};
+static bool SofiOS2TitleControlTextureAttempted[4] = {};
 static unsigned int SofiLoadOS2TitleControlTexture(int index)
 {
- if(index<0||index>=3)return 0;
+ if(index<0||index>=4)return 0;
  if(SofiOS2TitleControlTextures[index]||SofiOS2TitleControlTextureAttempted[index])return SofiOS2TitleControlTextures[index];
- static const char* files[3]={"os2_close.png","os2_minimize_restore.png","os2_maximize.png"};
+ static const char* files[4]={"os2_close.png","os2_minimize_restore.png","os2_maximize.png","os2_restore.png"};
  wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
  std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
  path.resize(slash+1);path.append(L"SOFI Space\\os2\\");
