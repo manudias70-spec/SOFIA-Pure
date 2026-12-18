@@ -15837,7 +15837,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					auto drawMasterTab = [&](int i)
 					{
 						const bool isActive = (i == os2MasterActiveTab);
-						const float fillBaseY = isActive ? tabBase + 7.0f : tabBase;
+						// El cuerpo de la pestaña termina en tabBase. La prolongación
+						// activa se construye en franjas escalonadas: cada línea baja
+						// un píxel y se retrae un píxel por cada lado.
+						const float fillBaseY = tabBase;
 						const ImVec2 tabFill[4] = {
 							ImVec2(tabX[i], fillBaseY),
 							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
@@ -15851,6 +15854,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImVec2(tabX[i] + tabWidths[i], tabBase)
 						};
 						masterDraw->AddConvexPolyFilled(tabFill, 4, os2TabColors[i]);
+
+						if (isActive)
+						{
+							const int overhangPixels = 7;
+							for (int step = 0; step < overhangPixels; ++step)
+							{
+								const float inset = (float)step;
+								masterDraw->AddRectFilled(
+									ImVec2(tabX[i] + inset, tabBase + (float)step),
+									ImVec2(tabX[i] + tabWidths[i] - inset, tabBase + (float)step + 1.0f),
+									os2TabColors[i]);
+							}
+						}
 
 						// El marco horizontal pasa por encima de las pestañas inactivas.
 						// La pestaña activa queda abierta, integrada con el interior del panel.
