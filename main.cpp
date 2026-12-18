@@ -15729,6 +15729,36 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				drawEdge(ImVec2(innerFrameMin.x, innerFrameMax.y),
 					ImVec2(innerFrameMin.x, innerFrameMin.y), innerLight, 1.0f, 0.0f);
 
+				// Hoja interior: solo borde superior y derecho, negros y de 1 px,
+				// colocados muy cerca del marco interior.
+				const float sheetInset = 8.0f;
+				const ImVec2 sheetMin(innerFrameMin.x + sheetInset, innerFrameMin.y + sheetInset);
+				const ImVec2 sheetMax(innerFrameMax.x - sheetInset, innerFrameMax.y - sheetInset);
+				const ImU32 sheetBlack = IM_COL32(0,0,0,255);
+				const float foldSize = 72.0f;
+				const ImVec2 foldA(sheetMax.x - foldSize, sheetMin.y);
+				const ImVec2 foldB(sheetMax.x, sheetMin.y + foldSize);
+				const ImVec2 foldC(sheetMax.x - foldSize, sheetMin.y + foldSize);
+
+				// La sombra negra de 3 px queda debajo/detrás del triángulo gris.
+				const ImVec2 foldShadow[3] = {
+					ImVec2(foldA.x + 3.0f, foldA.y + 3.0f),
+					ImVec2(foldB.x + 3.0f, foldB.y + 3.0f),
+					ImVec2(foldC.x + 3.0f, foldC.y + 3.0f)
+				};
+				masterDraw->AddConvexPolyFilled(foldShadow, 3, sheetBlack);
+
+				// Triángulo pegado a la esquina: mismo gris de la hoja, contorno de 1 px.
+				const ImVec2 foldTriangle[3] = { foldA, foldB, foldC };
+				masterDraw->AddConvexPolyFilled(foldTriangle, 3, os2Gray);
+				masterDraw->AddLine(foldA, foldB, sheetBlack, 1.0f);
+				masterDraw->AddLine(foldB, foldC, sheetBlack, 1.0f);
+				masterDraw->AddLine(foldC, foldA, sheetBlack, 1.0f);
+
+				// Los dos bordes de la hoja se interrumpen donde comienza el pliegue.
+				masterDraw->AddLine(sheetMin, ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
+				masterDraw->AddLine(ImVec2(sheetMax.x, foldB.y), sheetMax, sheetBlack, 1.0f);
+
 
 				const char* sampleTabLabel = "Sonido";
 				const ImVec2 sampleTabTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, sampleTabLabel);
