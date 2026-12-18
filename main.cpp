@@ -597,7 +597,23 @@ static unsigned int SofiLoadOS2TitleControlTexture(int index);
 static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
- d->AddRectFilled(p,e,g);d->AddRect(p,e,dk);d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
+ const ImU32 frameHi=IM_COL32(255,255,255,255),frameMid=IM_COL32(160,160,160,255),frameLo=IM_COL32(96,96,96,255);
+ const bool isMasterPanelFrame = id && strcmp(id,"OS2MasterPanel")==0;
+ d->AddRectFilled(p,e,g);
+ if(isMasterPanelFrame)
+ {
+  // Marco externo OS/2: bisel elevado, iluminado desde arriba/izquierda.
+  d->AddLine(ImVec2(p.x,p.y),ImVec2(e.x-1.0f,p.y),frameHi,1.0f);
+  d->AddLine(ImVec2(p.x,p.y),ImVec2(p.x,e.y-1.0f),frameHi,1.0f);
+  d->AddLine(ImVec2(p.x+1.0f,p.y+1.0f),ImVec2(e.x-2.0f,p.y+1.0f),frameMid,1.0f);
+  d->AddLine(ImVec2(p.x+1.0f,p.y+1.0f),ImVec2(p.x+1.0f,e.y-2.0f),frameMid,1.0f);
+  d->AddLine(ImVec2(p.x+1.0f,e.y-2.0f),ImVec2(e.x-1.0f,e.y-2.0f),frameLo,1.0f);
+  d->AddLine(ImVec2(e.x-2.0f,p.y+1.0f),ImVec2(e.x-2.0f,e.y-1.0f),frameLo,1.0f);
+  d->AddLine(ImVec2(p.x,e.y-1.0f),ImVec2(e.x,e.y-1.0f),dk,1.0f);
+  d->AddLine(ImVec2(e.x-1.0f,p.y),ImVec2(e.x-1.0f,e.y),dk,1.0f);
+ }
+ else d->AddRect(p,e,dk);
+ d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
  const std::string os2Caption = std::string(title ? title : "") + " - Vista de iconos";
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
  SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+40.0f,p.y+7.0f+(24.0f-os2TitleSize.y)*0.5f),w,os2Caption.c_str());
