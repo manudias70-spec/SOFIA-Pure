@@ -15666,7 +15666,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImU32 bevelMid = IM_COL32(160,160,160,255);
 					const ImU32 bevelDark = IM_COL32(96,96,96,255);
 
-					const ImVec2 pageMin(p.x + 12.0f, p.y + 63.0f);
+					const ImVec2 pageMin(p.x + 12.0f, p.y + 57.0f);
 					const ImVec2 pageMax(p.x + z.x - 12.0f, p.y + z.y - 25.0f);
 				masterDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
 					ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f), os2Gray);
