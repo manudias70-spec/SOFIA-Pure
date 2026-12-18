@@ -15681,65 +15681,60 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const float tabRightShoulder = tabX + tabWidth - 12.0f;
 				const float tabRight = tabX + tabWidth;
 
-				// Dos marcos independientes: línea del color de fondo y sombra de 1 px.
-				// Las sombras se oponen; entre ambos marcos quedan 15 px de gris uniforme.
+				// Dos marcos independientes. El contorno exterior incorpora la pestaña
+				// como parte de su recorrido, sin dibujar una pestaña superpuesta.
 				const ImU32 frameDark = IM_COL32(128,128,128,255);
 				const ImU32 frameLight = IM_COL32(238,238,238,255);
 				const float frameSeparation = 15.0f;
 
-				auto drawFrameTop = [&](float x1, float x2, float y, ImU32 shade)
+				// El marco exterior queda elevado: luz arriba/izquierda y sombra
+				// abajo/derecha. El interior invierte exactamente ese relieve.
+				const ImU32 outerLight = frameLight;
+				const ImU32 outerShadow = frameDark;
+				const ImU32 innerLight = frameDark;
+				const ImU32 innerShadow = frameLight;
+
+				auto drawEdge = [&](const ImVec2& a, const ImVec2& b, ImU32 shade, float ox, float oy)
 				{
-					if (x2 <= x1) return;
-					masterDraw->AddRectFilled(ImVec2(x1, y), ImVec2(x2, y + 1.0f), os2Gray);
-					masterDraw->AddRectFilled(ImVec2(x1, y + 1.0f), ImVec2(x2, y + 2.0f), shade);
+					// La línea base es idéntica al fondo: solo se percibe su luz/sombra.
+					masterDraw->AddLine(a, b, os2Gray, 1.0f);
+					masterDraw->AddLine(ImVec2(a.x + ox, a.y + oy),
+						ImVec2(b.x + ox, b.y + oy), shade, 1.0f);
 				};
 
-				auto drawTwoToneFrame = [&](const ImVec2& rMin, const ImVec2& rMax, bool inner, bool openTop)
-				{
-					const ImU32 topLeft = inner ? frameLight : frameDark;
-					const ImU32 rightBottom = inner ? frameDark : frameLight;
-					if (openTop)
-					{
-						drawFrameTop(rMin.x, tabX - 1.0f, rMin.y, topLeft);
-						drawFrameTop(tabRight + 1.0f, rMax.x, rMin.y, topLeft);
-					}
-					else drawFrameTop(rMin.x, rMax.x, rMin.y, topLeft);
-					// Izquierda: línea gris + sombra adyacente.
-					masterDraw->AddRectFilled(ImVec2(rMin.x, rMin.y), ImVec2(rMin.x + 1.0f, rMax.y), os2Gray);
-					masterDraw->AddRectFilled(ImVec2(rMin.x + 1.0f, rMin.y), ImVec2(rMin.x + 2.0f, rMax.y), topLeft);
-					// Derecha: línea gris + sombra en dirección opuesta.
-					masterDraw->AddRectFilled(ImVec2(rMax.x - 1.0f, rMin.y), ImVec2(rMax.x, rMax.y), os2Gray);
-					masterDraw->AddRectFilled(ImVec2(rMax.x - 2.0f, rMin.y), ImVec2(rMax.x - 1.0f, rMax.y), rightBottom);
-					// Base: mismo principio de iluminación invertida.
-					masterDraw->AddRectFilled(ImVec2(rMin.x, rMax.y - 1.0f), ImVec2(rMax.x, rMax.y), os2Gray);
-					masterDraw->AddRectFilled(ImVec2(rMin.x, rMax.y - 2.0f), ImVec2(rMax.x, rMax.y - 1.0f), rightBottom);
-				};
+				// Geometría de pestaña integrada en el borde superior exterior.
+				const float tabX = pageMin.x + 3.0f;
+				const float tabTop = p.y + 33.0f;
+				const float tabWidth = 78.0f;
+				const float tabLeftShoulder = tabX + 10.0f;
+				const float tabRightShoulder = tabX + tabWidth - 12.0f;
+				const float tabRight = tabX + tabWidth;
+				const float tabBase = pageMin.y;
 
-				// Marco exterior invertido; marco interior con sombra oscura a la derecha.
+				// Borde superior: se interrumpe únicamente para subir, recorrer
+				// la pestaña y volver a la misma línea exterior.
+				drawEdge(ImVec2(pageMin.x, pageMin.y), ImVec2(tabX, tabBase), outerLight, 0.0f, 1.0f);
+				drawEdge(ImVec2(tabX, tabBase), ImVec2(tabLeftShoulder, tabTop), outerLight, 0.0f, 1.0f);
+				drawEdge(ImVec2(tabLeftShoulder, tabTop), ImVec2(tabRightShoulder, tabTop), outerLight, 0.0f, 1.0f);
+				drawEdge(ImVec2(tabRightShoulder, tabTop), ImVec2(tabRight, tabBase), outerShadow, 0.0f, 1.0f);
+				drawEdge(ImVec2(tabRight, tabBase), ImVec2(pageMax.x, pageMin.y), outerShadow, 0.0f, 1.0f);
+
+				// Laterales y base del marco exterior.
+				drawEdge(ImVec2(pageMax.x, pageMin.y), ImVec2(pageMax.x, pageMax.y), outerShadow, -1.0f, 0.0f);
+				drawEdge(ImVec2(pageMax.x, pageMax.y), ImVec2(pageMin.x, pageMax.y), outerShadow, 0.0f, -1.0f);
+				drawEdge(ImVec2(pageMin.x, pageMax.y), ImVec2(pageMin.x, pageMin.y), outerLight, 1.0f, 0.0f);
+
+				// Marco interior independiente: rectángulo simple, con relieve inverso.
 				const ImVec2 innerFrameMin(pageMin.x + frameSeparation, pageMin.y + frameSeparation);
 				const ImVec2 innerFrameMax(pageMax.x - frameSeparation, pageMax.y - frameSeparation);
-				drawTwoToneFrame(pageMin, pageMax, false, true);
-				drawTwoToneFrame(innerFrameMin, innerFrameMax, true, false);
-
-				// Pestaña de muestra "Sonido": silueta trapezoidal, ancho moderado,
-				// superficie gris neutra y relieves 3D. No se añade color de categoría.
-				const ImVec2 tabPoints[6] = {
-					ImVec2(tabX, tabBase),
-					ImVec2(tabLeftShoulder, tabTop),
-					ImVec2(tabRightShoulder, tabTop),
-					ImVec2(tabRight, tabBase - 1.0f),
-					ImVec2(tabRight - 3.0f, tabBase + 1.0f),
-					ImVec2(tabX + 2.0f, tabBase + 1.0f)
-				};
-				masterDraw->AddConvexPolyFilled(tabPoints, 6, os2Gray);
-
-				// Relieve superior e izquierdo: dos niveles claros; lado derecho oscuro.
-				masterDraw->AddLine(ImVec2(tabX + 1.0f, tabBase - 1.0f),
-					ImVec2(tabLeftShoulder + 1.0f, tabTop + 1.0f), bevelLight, 2.0f);
-				masterDraw->AddLine(ImVec2(tabLeftShoulder + 1.0f, tabTop + 1.0f),
-					ImVec2(tabRightShoulder - 1.0f, tabTop + 1.0f), bevelLight, 2.0f);
-				masterDraw->AddLine(ImVec2(tabRightShoulder, tabTop + 2.0f),
-					ImVec2(tabRight - 2.0f, tabBase - 1.0f), bevelDark, 2.0f);
+				drawEdge(ImVec2(innerFrameMin.x, innerFrameMin.y),
+					ImVec2(innerFrameMax.x, innerFrameMin.y), innerLight, 0.0f, 1.0f);
+				drawEdge(ImVec2(innerFrameMax.x, innerFrameMin.y),
+					ImVec2(innerFrameMax.x, innerFrameMax.y), innerShadow, -1.0f, 0.0f);
+				drawEdge(ImVec2(innerFrameMax.x, innerFrameMax.y),
+					ImVec2(innerFrameMin.x, innerFrameMax.y), innerShadow, 0.0f, -1.0f);
+				drawEdge(ImVec2(innerFrameMin.x, innerFrameMax.y),
+					ImVec2(innerFrameMin.x, innerFrameMin.y), innerLight, 1.0f, 0.0f);
 
 
 				const char* sampleTabLabel = "Sonido";
