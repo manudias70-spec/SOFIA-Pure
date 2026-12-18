@@ -15673,99 +15673,189 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Marco interior ancho: bisel clásico de tres niveles, sin trazo negro.
 					// La arista superior queda interrumpida debajo de la pestaña activa.
-					const float tabX = pageMin.x + 3.0f;
+					// Tres pestañas de prueba. Todas reutilizan el perfil y el relieve
+					// de la primera; cada una conserva sus bordes interiores.
+					static int os2MasterActiveTab = 0;
+					const int os2MasterTabCount = 3;
+					os2MasterActiveTab = ImClamp(os2MasterActiveTab, 0, os2MasterTabCount - 1);
+					const char* masterTabLabels[3] = { "Sonido", "Icono", "Habla" };
+					const char* masterTabButtonIds[3] = {
+						"##OS2MasterTab0", "##OS2MasterTab1", "##OS2MasterTab2"
+					};
 					const float tabTop = p.y + 33.0f;
 					const float tabBase = pageMin.y;
 					const float tabWidth = 78.0f;
-				const float tabLeftShoulder = tabX + 10.0f;
-				const float tabRightShoulder = tabX + tabWidth - 12.0f;
-				const float tabRight = tabX + tabWidth;
+					const float tabGap = 2.0f;
+					const float tabStart = pageMin.x + 3.0f;
+				const float tabX[3] = {
+						tabStart,
+						tabStart + tabWidth + tabGap,
+						tabStart + (tabWidth + tabGap) * 2.0f
+					};
+					const float tabLeftShoulder = 10.0f;
+					const float tabRightShoulder = 12.0f;
 
-				// Dos marcos independientes. El contorno exterior incorpora la pestaña
-				// como parte de su recorrido, sin dibujar una pestaña superpuesta.
-				const ImU32 frameDark = IM_COL32(128,128,128,255);
-				const ImU32 frameLight = IM_COL32(238,238,238,255);
-				const float frameSeparation = 15.0f;
+					// Dos marcos independientes. El contorno exterior incorpora
+					// las tres pestañas en un único recorrido, sin superponerlas.
+					const ImU32 frameDark = IM_COL32(128,128,128,255);
+					const ImU32 frameLight = IM_COL32(238,238,238,255);
+					const float frameSeparation = 15.0f;
 
-				// El marco exterior queda elevado: luz arriba/izquierda y sombra
-				// abajo/derecha. El interior invierte exactamente ese relieve.
-				const ImU32 outerLight = frameLight;
-				const ImU32 outerShadow = frameDark;
-				const ImU32 innerLight = frameDark;
-				const ImU32 innerShadow = frameLight;
+					// El marco exterior queda elevado: luz arriba/izquierda y sombra
+					// abajo/derecha. El interior invierte exactamente ese relieve.
+					const ImU32 outerLight = frameLight;
+					const ImU32 outerShadow = frameDark;
+					const ImU32 innerLight = frameDark;
+					const ImU32 innerShadow = frameLight;
 
-				auto drawEdge = [&](const ImVec2& a, const ImVec2& b, ImU32 shade, float ox, float oy)
-				{
-					// La línea base es idéntica al fondo: solo se percibe su luz/sombra.
-					masterDraw->AddLine(a, b, os2Gray, 1.0f);
-					masterDraw->AddLine(ImVec2(a.x + ox, a.y + oy),
-						ImVec2(b.x + ox, b.y + oy), shade, 2.0f);
-				};
+					auto drawEdge = [&](const ImVec2& a, const ImVec2& b, ImU32 shade, float ox, float oy)
+					{
+						// La línea base es idéntica al fondo: solo se percibe su luz/sombra.
+						masterDraw->AddLine(a, b, os2Gray, 1.0f);
+						masterDraw->AddLine(ImVec2(a.x + ox, a.y + oy),
+							ImVec2(b.x + ox, b.y + oy), shade, 2.0f);
+					};
 
-				// Geometría de pestaña integrada en el borde superior exterior.
+					// Primero se rellena cada pestaña con el mismo gris de la ventana.
+					// Sus tres aristas visibles conservan el bisel de la pestaña original.
+					for (int i = 0; i < os2MasterTabCount; ++i)
+					{
+						const ImVec2 tabShape[4] = {
+							ImVec2(tabX[i], tabBase),
+							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidth - tabRightShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidth, tabBase)
+						};
+						masterDraw->AddConvexPolyFilled(tabShape, 4, os2Gray);
+					}
 
-				// Borde superior: se interrumpe únicamente para subir, recorrer
-				// la pestaña y volver a la misma línea exterior.
-				drawEdge(ImVec2(pageMin.x, pageMin.y), ImVec2(tabX, tabBase), outerLight, 0.0f, 1.0f);
-				drawEdge(ImVec2(tabX, tabBase), ImVec2(tabLeftShoulder, tabTop), outerLight, 0.0f, 1.0f);
-				drawEdge(ImVec2(tabLeftShoulder, tabTop), ImVec2(tabRightShoulder, tabTop), outerLight, 0.0f, 1.0f);
-				drawEdge(ImVec2(tabRightShoulder, tabTop), ImVec2(tabRight, tabBase), outerShadow, 0.0f, 1.0f);
-				drawEdge(ImVec2(tabRight, tabBase), ImVec2(pageMax.x, pageMin.y), outerShadow, 0.0f, 1.0f);
+					// Borde superior exterior: se interrumpe en cada pestaña y
+					// vuelve a aparecer en los pequeños tramos interiores.
+					drawEdge(ImVec2(pageMin.x, pageMin.y), ImVec2(tabX[0], tabBase),
+						outerLight, 0.0f, 1.0f);
+					for (int i = 0; i < os2MasterTabCount; ++i)
+					{
+						const float x = tabX[i];
+						const float leftTop = x + tabLeftShoulder;
+						const float rightTop = x + tabWidth - tabRightShoulder;
 
-				// Laterales y base del marco exterior.
-				drawEdge(ImVec2(pageMax.x, pageMin.y), ImVec2(pageMax.x, pageMax.y), outerShadow, -1.0f, 0.0f);
-				drawEdge(ImVec2(pageMax.x, pageMax.y), ImVec2(pageMin.x, pageMax.y), outerShadow, 0.0f, -1.0f);
-				drawEdge(ImVec2(pageMin.x, pageMax.y), ImVec2(pageMin.x, pageMin.y), outerLight, 1.0f, 0.0f);
+						// Lateral izquierdo, borde superior y lateral derecho de cada
+						// pestaña: ninguno de los biseles interiores queda omitido.
+						drawEdge(ImVec2(x, tabBase), ImVec2(leftTop, tabTop),
+							outerLight, 0.0f, 1.0f);
+						drawEdge(ImVec2(leftTop, tabTop), ImVec2(rightTop, tabTop),
+							outerLight, 0.0f, 1.0f);
+						drawEdge(ImVec2(rightTop, tabTop), ImVec2(x + tabWidth, tabBase),
+							outerShadow, 0.0f, 1.0f);
 
-				// Marco interior independiente: rectángulo simple, con relieve inverso.
-				const ImVec2 innerFrameMin(pageMin.x + frameSeparation, pageMin.y + frameSeparation);
-				const ImVec2 innerFrameMax(pageMax.x - frameSeparation, pageMax.y - frameSeparation);
-				drawEdge(ImVec2(innerFrameMin.x, innerFrameMin.y),
-					ImVec2(innerFrameMax.x, innerFrameMin.y), innerLight, 0.0f, 1.0f);
-				drawEdge(ImVec2(innerFrameMax.x, innerFrameMin.y),
-					ImVec2(innerFrameMax.x, innerFrameMax.y), innerShadow, -1.0f, 0.0f);
-				drawEdge(ImVec2(innerFrameMax.x, innerFrameMax.y),
-					ImVec2(innerFrameMin.x, innerFrameMax.y), innerShadow, 0.0f, -1.0f);
-				drawEdge(ImVec2(innerFrameMin.x, innerFrameMax.y),
-					ImVec2(innerFrameMin.x, innerFrameMin.y), innerLight, 1.0f, 0.0f);
+						if (i + 1 < os2MasterTabCount)
+							drawEdge(ImVec2(x + tabWidth, tabBase),
+								ImVec2(tabX[i + 1], tabBase), outerLight, 0.0f, 1.0f);
+					}
+					drawEdge(ImVec2(tabX[os2MasterTabCount - 1] + tabWidth, tabBase),
+						ImVec2(pageMax.x, pageMin.y), outerLight, 0.0f, 1.0f);
 
-				// Hoja interior: solo borde superior y derecho, negros y de 1 px,
-				// colocados muy cerca del marco interior.
-				const float sheetInset = 8.0f;
-				const ImVec2 sheetMin(innerFrameMin.x + sheetInset, innerFrameMin.y + sheetInset);
-				const ImVec2 sheetMax(innerFrameMax.x - sheetInset, innerFrameMax.y - sheetInset);
-				const ImU32 sheetBlack = IM_COL32(0,0,0,255);
-				const float foldSize = 32.0f;
-				const ImVec2 foldA(sheetMax.x - foldSize, sheetMin.y);
-				const ImVec2 foldB(sheetMax.x, sheetMin.y + foldSize);
-				const ImVec2 foldC(sheetMax.x - foldSize, sheetMin.y + foldSize);
+					// Laterales y base del marco exterior.
+					drawEdge(ImVec2(pageMax.x, pageMin.y), ImVec2(pageMax.x, pageMax.y),
+						outerShadow, -1.0f, 0.0f);
+					drawEdge(ImVec2(pageMax.x, pageMax.y), ImVec2(pageMin.x, pageMax.y),
+						outerShadow, 0.0f, -1.0f);
+					drawEdge(ImVec2(pageMin.x, pageMax.y), ImVec2(pageMin.x, pageMin.y),
+						outerLight, 1.0f, 0.0f);
 
-				// La sombra negra de 3 px queda debajo/detrás del triángulo gris.
-				const ImVec2 foldShadow[3] = {
-					ImVec2(foldA.x + 3.0f, foldA.y + 3.0f),
-					ImVec2(foldB.x + 3.0f, foldB.y + 3.0f),
-					ImVec2(foldC.x + 3.0f, foldC.y + 3.0f)
-				};
-				masterDraw->AddConvexPolyFilled(foldShadow, 3, sheetBlack);
+					// Marco interior independiente: rectángulo simple, con relieve inverso.
+					const ImVec2 innerFrameMin(pageMin.x + frameSeparation, pageMin.y + frameSeparation);
+					const ImVec2 innerFrameMax(pageMax.x - frameSeparation, pageMax.y - frameSeparation);
+					drawEdge(ImVec2(innerFrameMin.x, innerFrameMin.y),
+						ImVec2(innerFrameMax.x, innerFrameMin.y), innerLight, 0.0f, 1.0f);
+					drawEdge(ImVec2(innerFrameMax.x, innerFrameMin.y),
+						ImVec2(innerFrameMax.x, innerFrameMax.y), innerShadow, -1.0f, 0.0f);
+					drawEdge(ImVec2(innerFrameMax.x, innerFrameMax.y),
+						ImVec2(innerFrameMin.x, innerFrameMax.y), innerShadow, 0.0f, -1.0f);
+					drawEdge(ImVec2(innerFrameMin.x, innerFrameMax.y),
+						ImVec2(innerFrameMin.x, innerFrameMin.y), innerLight, 1.0f, 0.0f);
 
-				// Triángulo pegado a la esquina: mismo gris de la hoja, contorno de 1 px.
-				const ImVec2 foldTriangle[3] = { foldA, foldB, foldC };
-				masterDraw->AddConvexPolyFilled(foldTriangle, 3, os2Gray);
-				masterDraw->AddLine(foldA, foldB, sheetBlack, 1.0f);
-				masterDraw->AddLine(foldB, foldC, sheetBlack, 1.0f);
-				masterDraw->AddLine(foldC, foldA, sheetBlack, 1.0f);
+					// Hoja interior: solo borde superior y derecho, negros y de 1 px,
+					// colocados muy cerca del marco interior.
+					const float sheetInset = 8.0f;
+					const ImVec2 sheetMin(innerFrameMin.x + sheetInset, innerFrameMin.y + sheetInset);
+					const ImVec2 sheetMax(innerFrameMax.x - sheetInset, innerFrameMax.y - sheetInset);
+					const ImU32 sheetBlack = IM_COL32(0,0,0,255);
+					const float foldSize = 32.0f;
+					const ImVec2 foldA(sheetMax.x - foldSize, sheetMin.y);
+					const ImVec2 foldB(sheetMax.x, sheetMin.y + foldSize);
+					const ImVec2 foldC(sheetMax.x - foldSize, sheetMin.y + foldSize);
 
-				// Los dos bordes de la hoja se interrumpen donde comienza el pliegue.
-				masterDraw->AddLine(sheetMin, ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
-				masterDraw->AddLine(ImVec2(sheetMax.x, foldB.y), sheetMax, sheetBlack, 1.0f);
+					// La sombra negra de 3 px queda debajo/detrás del triángulo gris.
+					const ImVec2 foldShadow[3] = {
+						ImVec2(foldA.x + 3.0f, foldA.y + 3.0f),
+						ImVec2(foldB.x + 3.0f, foldB.y + 3.0f),
+						ImVec2(foldC.x + 3.0f, foldC.y + 3.0f)
+					};
+					masterDraw->AddConvexPolyFilled(foldShadow, 3, sheetBlack);
 
+					// Triángulo pegado a la esquina: mismo gris de la hoja, contorno de 1 px.
+					const ImVec2 foldTriangle[3] = { foldA, foldB, foldC };
+					masterDraw->AddConvexPolyFilled(foldTriangle, 3, os2Gray);
+					masterDraw->AddLine(foldA, foldB, sheetBlack, 1.0f);
+					masterDraw->AddLine(foldB, foldC, sheetBlack, 1.0f);
+					masterDraw->AddLine(foldC, foldA, sheetBlack, 1.0f);
 
-				const char* sampleTabLabel = "Sonido";
-				const ImVec2 sampleTabTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, sampleTabLabel);
-				SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
-					ImVec2(tabX + (tabWidth - sampleTabTextSize.x) * 0.5f,
-						tabTop + (tabBase - tabTop - sampleTabTextSize.y) * 0.5f - 1.0f),
-					IM_COL32(0,0,0,255), sampleTabLabel);
+					// Los dos bordes de la hoja se interrumpen donde comienza el pliegue.
+					masterDraw->AddLine(sheetMin, ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
+					masterDraw->AddLine(ImVec2(sheetMax.x, foldB.y), sheetMax, sheetBlack, 1.0f);
+
+					// Navegador integrado en el pliegue: + al avanzar, - al retroceder.
+					// Los símbolos son pequeños relieves, no caracteres de texto planos.
+					const bool masterCanGoNext = os2MasterActiveTab < os2MasterTabCount - 1;
+					const bool masterCanGoPrevious = os2MasterActiveTab > 0;
+					const ImU32 markLight = IM_COL32(255,255,255,255);
+					const ImU32 markShadow = IM_COL32(96,96,96,255);
+					auto drawNavigatorMark = [&](float cx, float cy, bool plus)
+					{
+						masterDraw->AddLine(ImVec2(cx - 2.5f + 1.0f, cy + 1.0f),
+							ImVec2(cx + 2.5f + 1.0f, cy + 1.0f), markShadow, 1.0f);
+						masterDraw->AddLine(ImVec2(cx - 2.5f, cy),
+							ImVec2(cx + 2.5f, cy), markLight, 1.0f);
+						if (plus)
+						{
+							masterDraw->AddLine(ImVec2(cx + 1.0f, cy - 2.5f + 1.0f),
+								ImVec2(cx + 1.0f, cy + 2.5f + 1.0f), markShadow, 1.0f);
+							masterDraw->AddLine(ImVec2(cx, cy - 2.5f),
+								ImVec2(cx, cy + 2.5f), markLight, 1.0f);
+						}
+					};
+
+					if (masterCanGoNext)
+					{
+						drawNavigatorMark(foldA.x + 5.0f, foldA.y + 6.0f, true);
+						ImGui::SetCursorScreenPos(ImVec2(foldA.x, foldA.y + 1.0f));
+						if (ImGui::InvisibleButton("##OS2MasterNextTab", ImVec2(10.0f, 10.0f)))
+							os2MasterActiveTab = ImMin(os2MasterActiveTab + 1, os2MasterTabCount - 1);
+					}
+					if (masterCanGoPrevious)
+					{
+						drawNavigatorMark(foldA.x + 13.0f, foldA.y + 24.0f, false);
+						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 8.0f, foldA.y + 19.0f));
+						if (ImGui::InvisibleButton("##OS2MasterPreviousTab", ImVec2(10.0f, 10.0f)))
+							os2MasterActiveTab = ImMax(os2MasterActiveTab - 1, 0);
+					}
+
+					// Etiquetas centradas y áreas de clic independientes para las tres pestañas.
+					for (int i = 0; i < os2MasterTabCount; ++i)
+					{
+						const ImVec2 tabTextSize = SofiWinOS2RoleTextSize(
+							SOFI_WIN3X_FONT_MENU, masterTabLabels[i]);
+						SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(tabX[i] + (tabWidth - tabTextSize.x) * 0.5f,
+								tabTop + (tabBase - tabTop - tabTextSize.y) * 0.5f - 1.0f),
+							IM_COL32(0,0,0,255), masterTabLabels[i]);
+
+						ImGui::SetCursorScreenPos(ImVec2(tabX[i], tabTop));
+						if (ImGui::InvisibleButton(masterTabButtonIds[i],
+							ImVec2(tabWidth, tabBase - tabTop)))
+							os2MasterActiveTab = i;
+					}
 
 					if (minimizeRequested || closeRequested)
 						SofiWinOS2MasterPanelOpen = false;
