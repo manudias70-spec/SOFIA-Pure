@@ -15658,11 +15658,73 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						minimizeRequested, maximizeRequested, closeRequested);
 
 					// Etapa 1: fondo gris OS/2 idéntico al gris de la barra de título.
-					// Los marcos interiores y las pestañas se añadirán después.
-					ImGui::GetWindowDrawList()->AddRectFilled(
-						ImVec2(p.x + 7.0f, p.y + 55.0f),
-						ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f),
-						IM_COL32(206,206,206,255));
+					// Etapa 2: primer marco interior y una pestaña de muestra sin color.
+					// La unión pestaña/marco se resuelve con biseles 3D, no con una línea plana.
+					ImDrawList* masterDraw = ImGui::GetWindowDrawList();
+					const ImU32 os2Gray = IM_COL32(206,206,206,255);
+					const ImU32 bevelLight = IM_COL32(255,255,255,255);
+					const ImU32 bevelMid = IM_COL32(160,160,160,255);
+					const ImU32 bevelDark = IM_COL32(96,96,96,255);
+
+					const ImVec2 pageMin(p.x + 12.0f, p.y + 63.0f);
+					const ImVec2 pageMax(p.x + z.x - 12.0f, p.y + z.y - 25.0f);
+				masterDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
+					ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f), os2Gray);
+
+					// Marco interior ancho: bisel clásico de tres niveles, sin trazo negro.
+					// La arista superior queda interrumpida debajo de la pestaña activa.
+					const float tabX = pageMin.x + 3.0f;
+					const float tabTop = p.y + 33.0f;
+					const float tabBase = pageMin.y + 1.0f;
+					const float tabWidth = 78.0f;
+				const float tabLeftShoulder = tabX + 10.0f;
+				const float tabRightShoulder = tabX + tabWidth - 12.0f;
+				const float tabRight = tabX + tabWidth;
+
+				// Bisel exterior: luz en las caras superiores/izquierdas y sombra
+				// en las caras inferiores/derechas para dar profundidad al marco.
+				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMin.y), ImVec2(pageMax.x, pageMin.y + 2.0f), bevelMid);
+				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMin.y + 2.0f), ImVec2(pageMin.x + 2.0f, pageMax.y), bevelMid);
+				masterDraw->AddRectFilled(ImVec2(pageMin.x + 2.0f, pageMin.y + 2.0f), ImVec2(pageMax.x - 2.0f, pageMax.y - 2.0f), os2Gray);
+				masterDraw->AddRectFilled(ImVec2(pageMin.x + 2.0f, pageMax.y - 2.0f), ImVec2(pageMax.x, pageMax.y), bevelLight);
+				masterDraw->AddRectFilled(ImVec2(pageMax.x - 2.0f, pageMin.y + 2.0f), ImVec2(pageMax.x, pageMax.y), bevelLight);
+				masterDraw->AddRectFilled(ImVec2(pageMin.x + 2.0f, pageMin.y + 2.0f), ImVec2(pageMax.x - 2.0f, pageMin.y + 3.0f), bevelDark);
+
+				// Cortar el tramo central del bisel superior para que la pestaña
+				// nazca del marco y no quede separada por una línea horizontal.
+				masterDraw->AddRectFilled(ImVec2(pageMin.x + 3.0f, pageMin.y + 1.0f),
+					ImVec2(tabX - 1.0f, pageMin.y + 4.0f), os2Gray);
+				masterDraw->AddRectFilled(ImVec2(tabRight + 1.0f, pageMin.y + 1.0f),
+					ImVec2(pageMax.x - 2.0f, pageMin.y + 4.0f), os2Gray);
+
+				// Pestaña de muestra "Sonido": silueta trapezoidal, ancho moderado,
+				// superficie gris neutra y relieves 3D. No se añade color de categoría.
+				const ImVec2 tabPoints[6] = {
+					ImVec2(tabX, tabBase),
+					ImVec2(tabLeftShoulder, tabTop),
+					ImVec2(tabRightShoulder, tabTop),
+					ImVec2(tabRight, tabBase - 1.0f),
+					ImVec2(tabRight - 3.0f, tabBase + 1.0f),
+					ImVec2(tabX + 2.0f, tabBase + 1.0f)
+				};
+				masterDraw->AddConvexPolyFilled(tabPoints, 6, os2Gray);
+
+				// Relieve superior e izquierdo: dos niveles claros; lado derecho oscuro.
+				masterDraw->AddLine(ImVec2(tabX + 1.0f, tabBase - 1.0f),
+					ImVec2(tabLeftShoulder + 1.0f, tabTop + 1.0f), bevelLight, 2.0f);
+				masterDraw->AddLine(ImVec2(tabLeftShoulder + 1.0f, tabTop + 1.0f),
+					ImVec2(tabRightShoulder - 1.0f, tabTop + 1.0f), bevelLight, 2.0f);
+				masterDraw->AddLine(ImVec2(tabRightShoulder, tabTop + 2.0f),
+					ImVec2(tabRight - 2.0f, tabBase - 1.0f), bevelDark, 2.0f);
+				masterDraw->AddLine(ImVec2(tabX + 3.0f, tabBase - 1.0f),
+					ImVec2(tabRight - 4.0f, tabBase - 1.0f), bevelMid, 1.0f);
+
+				const char* sampleTabLabel = "Sonido";
+				const ImVec2 sampleTabTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, sampleTabLabel);
+				SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+					ImVec2(tabX + (tabWidth - sampleTabTextSize.x) * 0.5f,
+						tabTop + (tabBase - tabTop - sampleTabTextSize.y) * 0.5f - 1.0f),
+					IM_COL32(0,0,0,255), sampleTabLabel);
 
 					if (minimizeRequested || closeRequested)
 						SofiWinOS2MasterPanelOpen = false;
