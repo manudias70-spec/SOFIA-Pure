@@ -675,6 +675,19 @@ struct SofiWinOS2ThemeWindowState
   restoredPos(140.0f,110.0f), restoredSize(430.0f,270.0f) {}
 };
 static SofiWinOS2ThemeWindowState SofiWinOS2ThemeWindow;
+
+// Panel Maestro: ventana OS/2 independiente. Su tamaño inicial replica CORE
+// (560x680), pero su geometría no comparte estado ni preferencias con CORE.
+struct SofiWinOS2MasterPanelWindowState
+{
+ bool geometryLoaded, applyGeometry, maximized;
+ ImVec2 pos, size, restoredPos, restoredSize;
+ SofiWinOS2MasterPanelWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
+  pos(0.0f,0.0f), size(560.0f,680.0f),
+  restoredPos(0.0f,0.0f), restoredSize(560.0f,680.0f) {}
+};
+static SofiWinOS2MasterPanelWindowState SofiWinOS2MasterPanelWindow;
+static bool SofiWinOS2MasterPanelOpen = false;
 static SofiWinOS2SystemWindowState SofiWinOS2SystemState;
 // WINOS2 owns its own panel open/close flags. Other skins keep their original flags.
 #define SofiCorePanelOpen  (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.corePanelOpen  : SofiLegacyCorePanelOpen)
@@ -11259,6 +11272,57 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						}
 					}
 
+					// Acceso directo al Panel Maestro OS/2, independiente de Fuentes y Temas.
+					{
+						static bool masterPanelDesktopIconSelected = false;
+						const ImVec2 cellMin(p.x + 198.0f, p.y + 63.0f);
+						const ImVec2 cellSize(76.0f, 78.0f);
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemMasterPanelDesktopIcon", cellSize);
+						const bool iconHovered = ImGui::IsItemHovered();
+						if (iconPressed)
+						{
+							masterPanelDesktopIconSelected = true;
+							SofiPlaySystemSound("SELECT");
+						}
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
+							masterPanelDesktopIconSelected = false;
+
+						const unsigned int masterPanelIconTexture = SofiLoadOS2DesktopTexture(7);
+						const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
+						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+						if (masterPanelIconTexture)
+							systemDraw->AddImage((ImTextureID)(intptr_t)masterPanelIconTexture, iconMin, iconMax);
+						else
+						{
+							const ImU32 ink = IM_COL32(0,0,0,255), paper = IM_COL32(255,255,255,255);
+							systemDraw->AddRectFilled(iconMin, iconMax, paper);
+							systemDraw->AddRect(iconMin, iconMax, ink, 0.0f, 0, 1.0f);
+							systemDraw->AddRectFilled(ImVec2(iconMin.x + 5.0f, iconMin.y + 6.0f),
+								ImVec2(iconMin.x + 35.0f, iconMin.y + 15.0f), IM_COL32(0,0,128,255));
+							for (int row = 0; row < 3; ++row)
+								systemDraw->AddLine(ImVec2(iconMin.x + 8.0f, iconMin.y + 21.0f + row * 5.0f),
+									ImVec2(iconMin.x + 32.0f, iconMin.y + 21.0f + row * 5.0f), ink);
+						}
+						const char* masterPanelLabel = SofiIsEnglish() ? "Master Panel" : "Panel Maestro";
+						const std::string formattedMasterPanelLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, masterPanelLabel);
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedMasterPanelLabel.c_str());
+						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
+						if (masterPanelDesktopIconSelected)
+							systemDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f),
+								ImVec2(labelMin.x + labelSize.x + 6.0f, labelMin.y + labelSize.y + 2.0f), IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON,
+							ImVec2(labelMin.x + 3.0f, labelMin.y),
+							masterPanelDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255),
+							formattedMasterPanelLabel.c_str());
+
+						if (iconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						{
+							SofiPlaySystemSound("ENTER");
+							SofiWinOS2MasterPanelOpen = true;
+						}
+					}
+
 					if (maximizeRequested)
 					{
 						if (!systemMaximized)
@@ -15525,6 +15589,122 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(15);
+				ImGui::PopStyleVar(3);
+			}
+
+			// OS/2 Panel Maestro: por ahora solo se construye la ventana exterior.
+			// Marcos interiores, fondo gris y pestañas se incorporarán en etapas posteriores.
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2MasterPanelOpen && SofiUIVisible)
+			{
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				if (!SofiWinOS2MasterPanelWindow.geometryLoaded)
+				{
+					ZL_String sx = ZL_Application::SettingsGet("winos2_master_panel_x");
+					ZL_String sy = ZL_Application::SettingsGet("winos2_master_panel_y");
+					ZL_String sw = ZL_Application::SettingsGet("winos2_master_panel_width");
+					ZL_String sh = ZL_Application::SettingsGet("winos2_master_panel_height");
+					ZL_String sm = ZL_Application::SettingsGet("winos2_master_panel_maximized");
+					if (sx.c_str()[0] && sy.c_str()[0])
+						SofiWinOS2MasterPanelWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
+					else
+						SofiWinOS2MasterPanelWindow.pos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+					if (sw.c_str()[0] && sh.c_str()[0])
+					{
+						const float savedWidth = (float)atof(sw.c_str());
+						const float savedHeight = (float)atof(sh.c_str());
+						if (savedWidth >= 360.0f && savedHeight >= 420.0f)
+							SofiWinOS2MasterPanelWindow.size = ImVec2(savedWidth, savedHeight);
+					}
+					SofiWinOS2MasterPanelWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2MasterPanelWindow.pos.x, display.x - SofiWinOS2MasterPanelWindow.size.x - 4.0f));
+					SofiWinOS2MasterPanelWindow.pos.y = ImMax(4.0f, ImMin(SofiWinOS2MasterPanelWindow.pos.y, display.y - SofiWinOS2MasterPanelWindow.size.y - 4.0f));
+					SofiWinOS2MasterPanelWindow.size.x = ImMax(360.0f, ImMin(SofiWinOS2MasterPanelWindow.size.x, display.x - 8.0f));
+					SofiWinOS2MasterPanelWindow.size.y = ImMax(420.0f, ImMin(SofiWinOS2MasterPanelWindow.size.y, display.y - 8.0f));
+					SofiWinOS2MasterPanelWindow.restoredPos = SofiWinOS2MasterPanelWindow.pos;
+					SofiWinOS2MasterPanelWindow.restoredSize = SofiWinOS2MasterPanelWindow.size;
+					SofiWinOS2MasterPanelWindow.maximized = sm.c_str()[0] == '1';
+					SofiWinOS2MasterPanelWindow.geometryLoaded = true;
+					SofiWinOS2MasterPanelWindow.applyGeometry = true;
+				}
+
+				if (SofiWinOS2MasterPanelWindow.maximized)
+				{
+					ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
+					ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - 8.0f), ImGuiCond_Always);
+				}
+				else if (SofiWinOS2MasterPanelWindow.applyGeometry)
+				{
+					ImGui::SetNextWindowPos(SofiWinOS2MasterPanelWindow.pos, ImGuiCond_Always);
+					ImGui::SetNextWindowSize(SofiWinOS2MasterPanelWindow.size, ImGuiCond_Always);
+					SofiWinOS2MasterPanelWindow.applyGeometry = false;
+				}
+
+				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - 8.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+				const ImGuiWindowFlags masterPanelFlags = ImGuiWindowFlags_NoTitleBar |
+					ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar |
+					ImGuiWindowFlags_NoSavedSettings;
+				if (ImGui::Begin("##WinOS2MasterPanel", &SofiWinOS2MasterPanelOpen, masterPanelFlags))
+				{
+					const ImVec2 p = ImGui::GetWindowPos();
+					const ImVec2 z = ImGui::GetWindowSize();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWinOS2DrawWindowChrome(SofiText("PANEL MAESTRO", "MASTER PANEL"),
+						"OS2MasterPanel", 7, SofiWinOS2MasterPanelWindow.maximized,
+						minimizeRequested, maximizeRequested, closeRequested);
+
+					if (minimizeRequested || closeRequested)
+						SofiWinOS2MasterPanelOpen = false;
+					else if (maximizeRequested)
+					{
+						if (!SofiWinOS2MasterPanelWindow.maximized)
+						{
+							SofiWinOS2MasterPanelWindow.restoredPos = ImGui::GetWindowPos();
+							SofiWinOS2MasterPanelWindow.restoredSize = ImGui::GetWindowSize();
+							SofiWinOS2MasterPanelWindow.maximized = true;
+						}
+						else
+						{
+							SofiWinOS2MasterPanelWindow.maximized = false;
+							SofiWinOS2MasterPanelWindow.pos = SofiWinOS2MasterPanelWindow.restoredPos;
+							SofiWinOS2MasterPanelWindow.size = SofiWinOS2MasterPanelWindow.restoredSize;
+							SofiWinOS2MasterPanelWindow.applyGeometry = true;
+						}
+						ZL_Application::SettingsSet("winos2_master_panel_maximized",
+							SofiWinOS2MasterPanelWindow.maximized ? "1" : "0");
+						DirtySettings();
+					}
+
+					if (!SofiWinOS2MasterPanelWindow.maximized)
+					{
+						const ImVec2 currentPos = ImGui::GetWindowPos();
+						const ImVec2 currentSize = ImGui::GetWindowSize();
+						const bool positionChanged =
+							fabsf(currentPos.x - SofiWinOS2MasterPanelWindow.pos.x) > 0.5f ||
+							fabsf(currentPos.y - SofiWinOS2MasterPanelWindow.pos.y) > 0.5f;
+						const bool sizeChanged =
+							fabsf(currentSize.x - SofiWinOS2MasterPanelWindow.size.x) > 0.5f ||
+							fabsf(currentSize.y - SofiWinOS2MasterPanelWindow.size.y) > 0.5f;
+						if (positionChanged || sizeChanged)
+						{
+							SofiWinOS2MasterPanelWindow.pos = currentPos;
+							SofiWinOS2MasterPanelWindow.size = currentSize;
+							SofiWinOS2MasterPanelWindow.restoredPos = currentPos;
+							SofiWinOS2MasterPanelWindow.restoredSize = currentSize;
+							ZL_Application::SettingsSet("winos2_master_panel_x", std::to_string(currentPos.x).c_str());
+							ZL_Application::SettingsSet("winos2_master_panel_y", std::to_string(currentPos.y).c_str());
+							ZL_Application::SettingsSet("winos2_master_panel_width", std::to_string(currentSize.x).c_str());
+							ZL_Application::SettingsSet("winos2_master_panel_height", std::to_string(currentSize.y).c_str());
+							DirtySettings();
+						}
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(3);
 				ImGui::PopStyleVar(3);
 			}
 
