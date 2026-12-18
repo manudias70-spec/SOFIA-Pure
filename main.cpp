@@ -8291,6 +8291,7 @@ static struct sDOSBoxPure : public ZL_Application
 				// OS/2 desktop objects use their own explicit resources. The OS/2
 				// logo and the System object are different assets and are loaded
 				// from the packaged SOFI Space/os2 directory.
+				ImDrawList* desktopDraw=ImGui::GetBackgroundDrawList();
 				auto desktopObject=[&](unsigned int tex,const char* label,float x,float y,bool selected=false){
 					const float iconSize=76.0f*s;
 					ImVec2 p(x*s,y*s);
@@ -8299,12 +8300,12 @@ static struct sDOSBoxPure : public ZL_Application
 						for(float k=0.0f;k<=iconSize*2.0f;k+=hatch){
 							const float x1=(k>iconSize)?(k-iconSize):0.0f, y1=k-x1;
 							const float x2=(k<iconSize)?k:iconSize, y2=k-x2;
-							os2->AddLine(ImVec2(p.x+x1,p.y+iconSize-y1),ImVec2(p.x+x2,p.y+iconSize-y2),IM_COL32(230,230,230,235),1.0f*s);
+							desktopDraw->AddLine(ImVec2(p.x+x1,p.y+iconSize-y1),ImVec2(p.x+x2,p.y+iconSize-y2),IM_COL32(230,230,230,235),1.0f*s);
 						}
 					}
-					if(tex)os2->AddImage((ImTextureID)(intptr_t)tex,ImVec2(p.x+(iconSize-52*s)*0.5f,p.y+(iconSize-52*s)*0.5f),ImVec2(p.x+(iconSize+52*s)*0.5f,p.y+(iconSize+52*s)*0.5f));
+					if(tex)desktopDraw->AddImage((ImTextureID)(intptr_t)tex,ImVec2(p.x+(iconSize-52*s)*0.5f,p.y+(iconSize-52*s)*0.5f),ImVec2(p.x+(iconSize+52*s)*0.5f,p.y+(iconSize+52*s)*0.5f));
 				ImVec2 ts=os2Font->CalcTextSizeA(17.0f*s,FLT_MAX,0.0f,label);
-				os2->AddText(os2Font,17.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
+				desktopDraw->AddText(os2Font,17.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
 				desktopObject(SofiLoadOS2ToolbarTexture(0),"os2",os2DesktopObjectPos[0].x,os2DesktopObjectPos[0].y);
 				desktopObject(SofiLoadOS2DesktopTexture(0),"sistema os2",os2DesktopObjectPos[1].x,os2DesktopObjectPos[1].y);
@@ -15679,9 +15680,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWinOS2MasterPanelWindow.size = ImVec2(savedWidth, savedHeight);
 					}
 					SofiWinOS2MasterPanelWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2MasterPanelWindow.pos.x, display.x - SofiWinOS2MasterPanelWindow.size.x - 4.0f));
-					SofiWinOS2MasterPanelWindow.pos.y = ImMax(4.0f, ImMin(SofiWinOS2MasterPanelWindow.pos.y, display.y - SofiWinOS2MasterPanelWindow.size.y - 4.0f));
+					SofiWinOS2MasterPanelWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2MasterPanelWindow.pos.y, display.y - SofiWinOS2MasterPanelWindow.size.y - 4.0f));
 					SofiWinOS2MasterPanelWindow.size.x = ImMax(360.0f, ImMin(SofiWinOS2MasterPanelWindow.size.x, display.x - 8.0f));
-					SofiWinOS2MasterPanelWindow.size.y = ImMax(420.0f, ImMin(SofiWinOS2MasterPanelWindow.size.y, display.y - 8.0f));
+					SofiWinOS2MasterPanelWindow.size.y = ImMax(420.0f, ImMin(SofiWinOS2MasterPanelWindow.size.y, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
 					SofiWinOS2MasterPanelWindow.restoredPos = SofiWinOS2MasterPanelWindow.pos;
 					SofiWinOS2MasterPanelWindow.restoredSize = SofiWinOS2MasterPanelWindow.size;
 					SofiWinOS2MasterPanelWindow.maximized = sm.c_str()[0] == '1';
@@ -15691,8 +15692,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 				if (SofiWinOS2MasterPanelWindow.maximized)
 				{
-					ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
-					ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - 8.0f), ImGuiCond_Always);
+					const float masterWorkTop = SofiOS2WorkAreaTop(display);
+					ImGui::SetNextWindowPos(ImVec2(4.0f, masterWorkTop), ImGuiCond_Always);
+					ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - masterWorkTop - 4.0f), ImGuiCond_Always);
 				}
 				else if (SofiWinOS2MasterPanelWindow.applyGeometry)
 				{
@@ -15701,7 +15703,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2MasterPanelWindow.applyGeometry = false;
 				}
 
-				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - 8.0f));
+				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
