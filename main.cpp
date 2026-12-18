@@ -15833,7 +15833,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					auto drawMasterTab = [&](int i)
 					{
 						const bool isActive = (i == os2MasterActiveTab);
-						const float fillBaseY = isActive ? tabBase + 4.0f : tabBase;
+						const float fillBaseY = isActive ? tabBase + 7.0f : tabBase;
 						const ImVec2 tabFill[4] = {
 							ImVec2(tabX[i], fillBaseY),
 							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
