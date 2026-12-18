@@ -15675,7 +15675,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// La arista superior queda interrumpida debajo de la pestaña activa.
 					const float tabX = pageMin.x + 3.0f;
 					const float tabTop = p.y + 33.0f;
-					const float tabBase = pageMin.y + 1.0f;
+					const float tabBase = pageMin.y;
 					const float tabWidth = 78.0f;
 				const float tabLeftShoulder = tabX + 10.0f;
 				const float tabRightShoulder = tabX + tabWidth - 12.0f;
@@ -15703,13 +15703,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				};
 
 				// Geometría de pestaña integrada en el borde superior exterior.
-				const float tabX = pageMin.x + 3.0f;
-				const float tabTop = p.y + 33.0f;
-				const float tabWidth = 78.0f;
-				const float tabLeftShoulder = tabX + 10.0f;
-				const float tabRightShoulder = tabX + tabWidth - 12.0f;
-				const float tabRight = tabX + tabWidth;
-				const float tabBase = pageMin.y;
 
 				// Borde superior: se interrumpe únicamente para subir, recorrer
 				// la pestaña y volver a la misma línea exterior.
