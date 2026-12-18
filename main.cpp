@@ -622,7 +622,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  }
  else d->AddRect(p,e,dk);
  d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
- const std::string os2Caption = std::string(title ? title : "") + " - Vista de iconos";
+ const std::string os2Caption = std::string(title ? title : "") + " - Propiedades";
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
  SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+40.0f,p.y+7.0f+(24.0f-os2TitleSize.y)*0.5f),w,os2Caption.c_str());
  ImGui::PushID(id);float x=e.x-67;
@@ -679,9 +679,9 @@ static bool SofiWinOS2SystemGeometryInitialized = false;
 // System window state is independent from the OS/2 Program Manager/group state.
 struct SofiWinOS2SystemWindowState
 {
- bool maximized;
+ bool maximized, applyGeometry;
  ImVec2 restoredPos, restoredSize;
- SofiWinOS2SystemWindowState() : maximized(false), restoredPos(14.0f,58.0f), restoredSize(640.0f,560.0f) {}
+ SofiWinOS2SystemWindowState() : maximized(false), applyGeometry(false), restoredPos(14.0f,58.0f), restoredSize(640.0f,560.0f) {}
 };
 
 struct SofiWinOS2FontsWindowState
@@ -1435,7 +1435,8 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	const char* displayedTitle = title;
 	if (SofiIsOS2Skin(SofiSkinSelection))
 	{
-		os2WindowCaption = std::string(title ? title : "") + " - Vista de iconos";
+		const char* os2CaptionSuffix = (id && strcmp(id, "WinOS2System") == 0) ? " - Vista de iconos" : " - Propiedades";
+		os2WindowCaption = std::string(title ? title : "") + os2CaptionSuffix;
 		displayedTitle = os2WindowCaption.c_str();
 	}
 	const ImVec2 titleSize = SofiWin3xRoleTextSize(SOFI_WIN3X_FONT_TITLE, displayedTitle);
@@ -10974,8 +10975,11 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 				SofiWinOS2SystemWindowPos.x = ImMax(4.0f, ImMin(SofiWinOS2SystemWindowPos.x, display.x - SofiWinOS2SystemWindowSize.x - 4.0f));
 				SofiWinOS2SystemWindowPos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2SystemWindowPos.y, display.y - SofiWinOS2SystemWindowSize.y - 4.0f));
 				ImGui::SetNextWindowPos(SofiWinOS2SystemWindowPos, ImGuiCond_Always);
-				if (applyInitialSystemSize)
+				if (applyInitialSystemSize || SofiWinOS2SystemState.applyGeometry)
+				{
 					ImGui::SetNextWindowSize(SofiWinOS2SystemWindowSize, ImGuiCond_Always);
+					SofiWinOS2SystemState.applyGeometry = false;
+				}
 				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,420.0f), ImVec2(display.x-8.0f,display.y-8.0f));
 				const ImGuiWindowFlags systemFlags = ImGuiWindowFlags_NoTitleBar |
 					ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar |
@@ -11400,6 +11404,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							systemMaximized = false;
 							SofiWinOS2SystemWindowPos = systemRestoredPos;
 							SofiWinOS2SystemWindowSize = systemRestoredSize;
+							SofiWinOS2SystemState.applyGeometry = true;
 						}
 					}
 					if (minimizeRequested) SofiWinOS2SystemOpen = false;
