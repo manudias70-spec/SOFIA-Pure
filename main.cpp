@@ -15882,8 +15882,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (i != os2MasterActiveTab) drawMasterTab(i);
 					drawMasterTab(os2MasterActiveTab);
 
-					// Encabezado interior de la pestaña: repite el nombre activo en negrita.
-					const ImVec2 contentTitlePos(pageMin.x + 18.0f, pageMin.y + 17.0f);
+					// Nombre y contador comparten una misma línea vertical, centrada
+					// entre la referencia superior (a) y la nueva regla inferior (b).
+					const float headerLineA = pageMin.y + 43.0f;
+					const float headerLineB = foldB.y;
+					const ImVec2 activeTitleSize = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, masterTabLabels[os2MasterActiveTab]);
+					const float headerTextY = (headerLineA + headerLineB - activeTitleSize.y) * 0.5f;
+					const ImVec2 contentTitlePos(pageMin.x + 18.0f, headerTextY);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 						contentTitlePos, IM_COL32(0,0,0,255), masterTabLabels[os2MasterActiveTab]);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
@@ -15903,7 +15909,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Regla de 1 px gris con sombra blanca de 1 px debajo.
 					// Termina alineada con el comienzo del pliegue triangular.
-					const float headerRuleY = pageMin.y + 43.0f;
+					const float headerRuleY = headerLineB;
 					const ImVec2 headerRuleStart(pageMin.x + 18.0f, headerRuleY);
 					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
 					masterDraw->AddLine(headerRuleStart, headerRuleEnd,
