@@ -226,7 +226,7 @@ jobs:
         if (-not (Test-Path -LiteralPath $os2TitleControlsZip -PathType Leaf)) { throw "Missing OS/2 title controls archive: $os2TitleControlsZip" }
         New-Item -ItemType Directory -Force -Path $os2TitleControlsExtract | Out-Null
         Expand-Archive -LiteralPath $os2TitleControlsZip -DestinationPath $os2TitleControlsExtract -Force
-        $expectedOS2TitleControls = @("os2_close.png","os2_minimize_restore.png","os2_maximize.png")
+        $expectedOS2TitleControls = @("os2_close.png","os2_minimize_restore.png","os2_maximize.png","os2_restore.png")
         foreach ($name in $expectedOS2TitleControls) {
           $source = Join-Path $os2TitleControlsExtract $name
           if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 title controls archive is missing: $name" }
