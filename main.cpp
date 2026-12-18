@@ -15957,17 +15957,28 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					auto addMasterTabButton = [&](int i)
 					{
 						ImGui::SetCursorScreenPos(ImVec2(tabX[i], tabTop));
-						// Ocultar solo el indicador de foco de navegación de estas pestañas.
-						ImGui::PushStyleColor(ImGuiCol_NavHighlight, ImVec4(0, 0, 0, 0));
 						if (ImGui::InvisibleButton(masterTabButtonIds[i],
 							ImVec2(tabWidths[i], tabBase - tabTop)))
 							os2MasterActiveTab = i;
-						ImGui::PopStyleColor();
 					};
 					for (int i = os2MasterTabCount - 1; i >= 0; --i)
 						if (i != os2MasterActiveTab) addMasterTabButton(i);
 					addMasterTabButton(os2MasterActiveTab);
 
+					// Mantener el foco visual al seleccionar una pestaña, pero
+					// ocultar el punteado cuando el usuario hace clic fuera de ellas.
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+					{
+						const ImVec2 clickPos = ImGui::GetIO().MousePos;
+						bool clickedMasterTab = false;
+						for (int i = 0; i < os2MasterTabCount; ++i)
+						{
+							const ImRect tabRect(ImVec2(tabX[i], tabTop),
+								ImVec2(tabX[i] + tabWidths[i], tabBase));
+							if (tabRect.Contains(clickPos)) { clickedMasterTab = true; break; }
+						}
+						if (!clickedMasterTab) GImGui->NavDisableHighlight = true;
+					}
 					if (minimizeRequested || closeRequested)
 						SofiWinOS2MasterPanelOpen = false;
 					else if (maximizeRequested)
