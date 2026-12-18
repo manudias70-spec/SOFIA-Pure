@@ -15494,7 +15494,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
-				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(206,206,206,255));
 				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
 				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
 				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
@@ -15656,6 +15656,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2DrawWindowChrome(SofiText("PANEL MAESTRO", "MASTER PANEL"),
 						"OS2MasterPanel", 7, SofiWinOS2MasterPanelWindow.maximized,
 						minimizeRequested, maximizeRequested, closeRequested);
+
+					// Etapa 1: fondo gris OS/2 idéntico al gris de la barra de título.
+					// Los marcos interiores y las pestañas se añadirán después.
+					ImGui::GetWindowDrawList()->AddRectFilled(
+						ImVec2(p.x + 7.0f, p.y + 55.0f),
+						ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f),
+						IM_COL32(206,206,206,255));
 
 					if (minimizeRequested || closeRequested)
 						SofiWinOS2MasterPanelOpen = false;
