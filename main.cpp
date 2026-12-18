@@ -15813,15 +15813,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					if (masterCanGoNext)
 					{
-						drawNavigatorMark(foldA.x + 5.0f, foldA.y + 6.0f, true);
-						ImGui::SetCursorScreenPos(ImVec2(foldA.x, foldA.y + 1.0f));
+						drawNavigatorMark(foldA.x + 24.0f, foldA.y + 7.0f, true);
+						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 19.0f, foldA.y + 2.0f));
 						if (ImGui::InvisibleButton("##OS2MasterNextTab", ImVec2(10.0f, 10.0f)))
 							os2MasterActiveTab = ImMin(os2MasterActiveTab + 1, os2MasterTabCount - 1);
 					}
 					if (masterCanGoPrevious)
 					{
-						drawNavigatorMark(foldA.x + 13.0f, foldA.y + 24.0f, false);
-						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 8.0f, foldA.y + 19.0f));
+						drawNavigatorMark(foldA.x + 7.0f, foldA.y + 25.0f, false);
+						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 2.0f, foldA.y + 20.0f));
 						if (ImGui::InvisibleButton("##OS2MasterPreviousTab", ImVec2(10.0f, 10.0f)))
 							os2MasterActiveTab = ImMax(os2MasterActiveTab - 1, 0);
 					}
