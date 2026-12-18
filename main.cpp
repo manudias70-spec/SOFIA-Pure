@@ -16073,7 +16073,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						DirtySettings();
 					}
 
-					if (!SofiWinOS2MasterPanelWindow.maximized)
+					// Do not overwrite the saved restore geometry with the still-maximized
+					// ImGui geometry on the frame in which Restore was requested.
+					if (!SofiWinOS2MasterPanelWindow.maximized && !SofiWinOS2MasterPanelWindow.applyGeometry)
 					{
 						const ImVec2 currentPos = ImGui::GetWindowPos();
 						const ImVec2 currentSize = ImGui::GetWindowSize();
