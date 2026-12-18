@@ -716,6 +716,7 @@ struct SofiWinOS2MasterPanelWindowState
 };
 static SofiWinOS2MasterPanelWindowState SofiWinOS2MasterPanelWindow;
 static bool SofiWinOS2MasterPanelOpen = false;
+static bool SofiWinOS2MasterPanelFocusPending = false;
 static SofiWinOS2SystemWindowState SofiWinOS2SystemState;
 // WINOS2 owns its own panel open/close flags. Other skins keep their original flags.
 #define SofiCorePanelOpen  (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.corePanelOpen  : SofiLegacyCorePanelOpen)
@@ -11382,6 +11383,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						{
 							SofiPlaySystemSound("ENTER");
 							SofiWinOS2MasterPanelOpen = true;
+							SofiWinOS2MasterPanelFocusPending = true;
 						}
 					}
 
@@ -15688,6 +15690,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2MasterPanelWindow.maximized = sm.c_str()[0] == '1';
 					SofiWinOS2MasterPanelWindow.geometryLoaded = true;
 					SofiWinOS2MasterPanelWindow.applyGeometry = true;
+				}
+
+				if (SofiWinOS2MasterPanelFocusPending)
+				{
+					ImGui::SetNextWindowFocus();
+					SofiWinOS2MasterPanelFocusPending = false;
 				}
 
 				if (SofiWinOS2MasterPanelWindow.maximized)
