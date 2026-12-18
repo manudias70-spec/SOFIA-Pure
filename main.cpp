@@ -15687,7 +15687,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const ImU32 bevelOuterLight = IM_COL32(248,248,248,255);
 				const ImU32 bevelInnerLight = IM_COL32(224,224,224,255);
 				const ImU32 bevelMidLight = IM_COL32(192,192,192,255);
-				const ImU32 bevelMid = IM_COL32(160,160,160,255);
+
 				const ImU32 bevelInnerShadow = IM_COL32(128,128,128,255);
 				const ImU32 bevelOuterShadow = IM_COL32(96,96,96,255);
 				const float frameBand = 15.0f;
