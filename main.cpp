@@ -15682,7 +15682,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const char* masterTabButtonIds[3] = {
 						"##OS2MasterTab0", "##OS2MasterTab1", "##OS2MasterTab2"
 					};
-					const float tabTop = p.y + 33.0f;
 					const float tabBase = pageMin.y;
 					const float tabLeftShoulder = 10.0f;
 					const float tabRightShoulder = 12.0f;
@@ -15693,6 +15692,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1]),
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[2])
 					};
+					// Altura compacta: altura real de la tipografía más 6 px de aire.
+					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
+					const float tabTextHeight = ImMax(tabTextSizes[0].y,
+						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					const float tabTop = tabBase - tabTextHeight - 6.0f;
 					float tabWidths[3] = {};
 					float tabX[3] = {};
 					const float tabOverlap = 10.0f;
