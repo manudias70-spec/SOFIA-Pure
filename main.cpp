@@ -15681,50 +15681,45 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const float tabRightShoulder = tabX + tabWidth - 12.0f;
 				const float tabRight = tabX + tabWidth;
 
-				// Marco interior 3D: la banda completa mide 15 px de ancho.
-				// El volumen se construye con planos grises de luz y sombra, sin línea
-				// negra de contorno. El bisel superior queda unido a la pestaña activa.
-				const ImU32 bevelOuterLight = IM_COL32(248,248,248,255);
-				const ImU32 bevelInnerLight = IM_COL32(224,224,224,255);
-				const ImU32 bevelMidLight = IM_COL32(192,192,192,255);
+				// Dos marcos independientes: línea del color de fondo y sombra de 1 px.
+				// Las sombras se oponen; entre ambos marcos quedan 15 px de gris uniforme.
+				const ImU32 frameDark = IM_COL32(128,128,128,255);
+				const ImU32 frameLight = IM_COL32(238,238,238,255);
+				const float frameSeparation = 15.0f;
 
-				const ImU32 bevelInnerShadow = IM_COL32(128,128,128,255);
-				const ImU32 bevelOuterShadow = IM_COL32(96,96,96,255);
-				const float frameBand = 15.0f;
-
-				// Cara superior: relieve claro que desciende gradualmente hacia el interior.
-				auto drawTopBevel = [&](float x1, float x2)
+				auto drawFrameTop = [&](float x1, float x2, float y, ImU32 shade)
 				{
 					if (x2 <= x1) return;
-					masterDraw->AddRectFilled(ImVec2(x1, pageMin.y), ImVec2(x2, pageMin.y + 2.0f), bevelOuterLight);
-					masterDraw->AddRectFilled(ImVec2(x1, pageMin.y + 2.0f), ImVec2(x2, pageMin.y + 4.0f), bevelInnerLight);
-					masterDraw->AddRectFilled(ImVec2(x1, pageMin.y + 4.0f), ImVec2(x2, pageMin.y + 7.0f), bevelMidLight);
-					masterDraw->AddRectFilled(ImVec2(x1, pageMin.y + 7.0f), ImVec2(x2, pageMin.y + 10.0f), bevelMid);
-					masterDraw->AddRectFilled(ImVec2(x1, pageMin.y + 10.0f), ImVec2(x2, pageMin.y + frameBand), bevelInnerShadow);
+					masterDraw->AddRectFilled(ImVec2(x1, y), ImVec2(x2, y + 1.0f), os2Gray);
+					masterDraw->AddRectFilled(ImVec2(x1, y + 1.0f), ImVec2(x2, y + 2.0f), shade);
 				};
-				drawTopBevel(pageMin.x, tabX - 1.0f);
-				drawTopBevel(tabRight + 1.0f, pageMax.x);
 
-				// Cara izquierda: mismo ancho y relieve de luz hacia sombra.
-				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMin.y), ImVec2(pageMin.x + 2.0f, pageMax.y), bevelOuterLight);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x + 2.0f, pageMin.y), ImVec2(pageMin.x + 4.0f, pageMax.y), bevelInnerLight);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x + 4.0f, pageMin.y), ImVec2(pageMin.x + 7.0f, pageMax.y), bevelMidLight);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x + 7.0f, pageMin.y), ImVec2(pageMin.x + 10.0f, pageMax.y), bevelMid);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x + 10.0f, pageMin.y), ImVec2(pageMin.x + frameBand, pageMax.y), bevelInnerShadow);
+				auto drawTwoToneFrame = [&](const ImVec2& rMin, const ImVec2& rMax, bool inner, bool openTop)
+				{
+					const ImU32 topLeft = inner ? frameLight : frameDark;
+					const ImU32 rightBottom = inner ? frameDark : frameLight;
+					if (openTop)
+					{
+						drawFrameTop(rMin.x, tabX - 1.0f, rMin.y, topLeft);
+						drawFrameTop(tabRight + 1.0f, rMax.x, rMin.y, topLeft);
+					}
+					else drawFrameTop(rMin.x, rMax.x, rMin.y, topLeft);
+					// Izquierda: línea gris + sombra adyacente.
+					masterDraw->AddRectFilled(ImVec2(rMin.x, rMin.y), ImVec2(rMin.x + 1.0f, rMax.y), os2Gray);
+					masterDraw->AddRectFilled(ImVec2(rMin.x + 1.0f, rMin.y), ImVec2(rMin.x + 2.0f, rMax.y), topLeft);
+					// Derecha: línea gris + sombra en dirección opuesta.
+					masterDraw->AddRectFilled(ImVec2(rMax.x - 1.0f, rMin.y), ImVec2(rMax.x, rMax.y), os2Gray);
+					masterDraw->AddRectFilled(ImVec2(rMax.x - 2.0f, rMin.y), ImVec2(rMax.x - 1.0f, rMax.y), rightBottom);
+					// Base: mismo principio de iluminación invertida.
+					masterDraw->AddRectFilled(ImVec2(rMin.x, rMax.y - 1.0f), ImVec2(rMax.x, rMax.y), os2Gray);
+					masterDraw->AddRectFilled(ImVec2(rMin.x, rMax.y - 2.0f), ImVec2(rMax.x, rMax.y - 1.0f), rightBottom);
+				};
 
-				// Cara derecha: sombra exterior más profunda y luz en el borde interior.
-				masterDraw->AddRectFilled(ImVec2(pageMax.x - frameBand, pageMin.y), ImVec2(pageMax.x - 10.0f, pageMax.y), bevelInnerShadow);
-				masterDraw->AddRectFilled(ImVec2(pageMax.x - 10.0f, pageMin.y), ImVec2(pageMax.x - 7.0f, pageMax.y), bevelMid);
-				masterDraw->AddRectFilled(ImVec2(pageMax.x - 7.0f, pageMin.y), ImVec2(pageMax.x - 4.0f, pageMax.y), bevelMidLight);
-				masterDraw->AddRectFilled(ImVec2(pageMax.x - 4.0f, pageMin.y), ImVec2(pageMax.x - 2.0f, pageMax.y), bevelInnerLight);
-				masterDraw->AddRectFilled(ImVec2(pageMax.x - 2.0f, pageMin.y), ImVec2(pageMax.x, pageMax.y), bevelOuterLight);
-
-				// Cara inferior: sombra que se levanta hacia el interior y termina en luz.
-				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMax.y - frameBand), ImVec2(pageMax.x, pageMax.y - 10.0f), bevelInnerShadow);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMax.y - 10.0f), ImVec2(pageMax.x, pageMax.y - 7.0f), bevelMid);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMax.y - 7.0f), ImVec2(pageMax.x, pageMax.y - 4.0f), bevelMidLight);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMax.y - 4.0f), ImVec2(pageMax.x, pageMax.y - 2.0f), bevelInnerLight);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMax.y - 2.0f), ImVec2(pageMax.x, pageMax.y), bevelOuterLight);
+				// Marco exterior invertido; marco interior con sombra oscura a la derecha.
+				const ImVec2 innerFrameMin(pageMin.x + frameSeparation, pageMin.y + frameSeparation);
+				const ImVec2 innerFrameMax(pageMax.x - frameSeparation, pageMax.y - frameSeparation);
+				drawTwoToneFrame(pageMin, pageMax, false, true);
+				drawTwoToneFrame(innerFrameMin, innerFrameMax, true, false);
 
 				// Pestaña de muestra "Sonido": silueta trapezoidal, ancho moderado,
 				// superficie gris neutra y relieves 3D. No se añade color de categoría.
@@ -15745,8 +15740,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImVec2(tabRightShoulder - 1.0f, tabTop + 1.0f), bevelLight, 2.0f);
 				masterDraw->AddLine(ImVec2(tabRightShoulder, tabTop + 2.0f),
 					ImVec2(tabRight - 2.0f, tabBase - 1.0f), bevelDark, 2.0f);
-				masterDraw->AddLine(ImVec2(tabX + 3.0f, tabBase - 1.0f),
-					ImVec2(tabRight - 4.0f, tabBase - 1.0f), bevelMid, 1.0f);
+
 
 				const char* sampleTabLabel = "Sonido";
 				const ImVec2 sampleTabTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, sampleTabLabel);
