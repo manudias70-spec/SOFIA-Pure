@@ -15822,17 +15822,25 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							os2MasterActiveTab = ImMax(os2MasterActiveTab - 1, 0);
 					}
 
+					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
+					// El relleno baja 4 px bajo la línea base para integrarse con la página.
+					const ImU32 os2TabColors[3] = {
+						IM_COL32(65,198,220,255),
+						IM_COL32(143,218,177,255),
+						IM_COL32(138,137,225,255)
+					};
+
 					// Dibujo de pestañas en orden de profundidad: primero las inactivas,
 					// al final la activa. Así los bordes que se montan respetan el frente.
 					auto drawMasterTab = [&](int i)
 					{
 						const ImVec2 tabShape[4] = {
-							ImVec2(tabX[i], tabBase),
+							ImVec2(tabX[i], tabBase + 4.0f),
 							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
 							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
-							ImVec2(tabX[i] + tabWidths[i], tabBase)
+							ImVec2(tabX[i] + tabWidths[i], tabBase + 4.0f)
 						};
-						masterDraw->AddConvexPolyFilled(tabShape, 4, os2Gray);
+						masterDraw->AddConvexPolyFilled(tabShape, 4, os2TabColors[i]);
 						drawEdge(tabShape[0], tabShape[1], outerLight, 0.0f, 1.0f);
 						drawEdge(tabShape[1], tabShape[2], outerLight, 0.0f, 1.0f);
 						drawEdge(tabShape[2], tabShape[3], outerShadow, 0.0f, 1.0f);
@@ -15842,7 +15850,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f - 1.0f),
 							IM_COL32(0,0,0,255), masterTabLabels[i]);
 					};
-
 					// Pintar de derecha a izquierda: el borde derecho de cada pestaña
 					// queda por encima del borde izquierdo de la siguiente. La activa
 					// se repinta al final para conservar siempre el primer plano.
