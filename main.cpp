@@ -15681,21 +15681,44 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const float tabRightShoulder = tabX + tabWidth - 12.0f;
 				const float tabRight = tabX + tabWidth;
 
-				// Bisel exterior: luz en las caras superiores/izquierdas y sombra
-				// en las caras inferiores/derechas para dar profundidad al marco.
-				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMin.y), ImVec2(pageMax.x, pageMin.y + 2.0f), bevelMid);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMin.y + 2.0f), ImVec2(pageMin.x + 2.0f, pageMax.y), bevelMid);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x + 2.0f, pageMin.y + 2.0f), ImVec2(pageMax.x - 2.0f, pageMax.y - 2.0f), os2Gray);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x + 2.0f, pageMax.y - 2.0f), ImVec2(pageMax.x, pageMax.y), bevelLight);
-				masterDraw->AddRectFilled(ImVec2(pageMax.x - 2.0f, pageMin.y + 2.0f), ImVec2(pageMax.x, pageMax.y), bevelLight);
-				masterDraw->AddRectFilled(ImVec2(pageMin.x + 2.0f, pageMin.y + 2.0f), ImVec2(pageMax.x - 2.0f, pageMin.y + 3.0f), bevelDark);
+				// Marco interior 3D completo: cuatro caras biseladas, no un rectángulo
+				// delineado. Las caras superiores/izquierdas reciben luz; las inferiores/
+				// derechas reciben sombra. El hueco queda en el mismo gris OS/2.
+				const ImU32 bevelOuterLight = IM_COL32(248,248,248,255);
+				const ImU32 bevelInnerLight = IM_COL32(216,216,216,255);
+				const ImU32 bevelInnerShadow = IM_COL32(128,128,128,255);
+				const ImU32 bevelOuterShadow = IM_COL32(88,88,88,255);
+				const float bevel = 4.0f;
 
-				// Cortar el tramo central del bisel superior para que la pestaña
-				// nazca del marco y no quede separada por una línea horizontal.
-				masterDraw->AddRectFilled(ImVec2(pageMin.x + 3.0f, pageMin.y + 1.0f),
-					ImVec2(tabX - 1.0f, pageMin.y + 4.0f), os2Gray);
-				masterDraw->AddRectFilled(ImVec2(tabRight + 1.0f, pageMin.y + 1.0f),
-					ImVec2(pageMax.x - 2.0f, pageMin.y + 4.0f), os2Gray);
+				// El bisel superior se interrumpe debajo de la pestaña activa.
+				auto drawTopBevel = [&](float x1, float x2)
+				{
+					if (x2 <= x1) return;
+					masterDraw->AddRectFilled(ImVec2(x1, pageMin.y), ImVec2(x2, pageMin.y + 1.0f), bevelOuterLight);
+					masterDraw->AddRectFilled(ImVec2(x1, pageMin.y + 1.0f), ImVec2(x2, pageMin.y + 2.0f), bevelInnerLight);
+					masterDraw->AddRectFilled(ImVec2(x1, pageMin.y + 2.0f), ImVec2(x2, pageMin.y + 3.0f), bevelInnerShadow);
+					masterDraw->AddRectFilled(ImVec2(x1, pageMin.y + 3.0f), ImVec2(x2, pageMin.y + bevel), bevelOuterShadow);
+				};
+				drawTopBevel(pageMin.x, tabX - 1.0f);
+				drawTopBevel(tabRight + 1.0f, pageMax.x);
+
+				// Lateral izquierdo: luz exterior y sombra hacia el interior.
+				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMin.y), ImVec2(pageMin.x + 1.0f, pageMax.y), bevelOuterLight);
+				masterDraw->AddRectFilled(ImVec2(pageMin.x + 1.0f, pageMin.y), ImVec2(pageMin.x + 2.0f, pageMax.y), bevelInnerLight);
+				masterDraw->AddRectFilled(ImVec2(pageMin.x + 2.0f, pageMin.y), ImVec2(pageMin.x + 3.0f, pageMax.y), bevelInnerShadow);
+				masterDraw->AddRectFilled(ImVec2(pageMin.x + 3.0f, pageMin.y), ImVec2(pageMin.x + bevel, pageMax.y), bevelOuterShadow);
+
+				// Lateral derecho: orden invertido para completar el volumen 3D.
+				masterDraw->AddRectFilled(ImVec2(pageMax.x - bevel, pageMin.y), ImVec2(pageMax.x - 3.0f, pageMax.y), bevelOuterShadow);
+				masterDraw->AddRectFilled(ImVec2(pageMax.x - 3.0f, pageMin.y), ImVec2(pageMax.x - 2.0f, pageMax.y), bevelInnerShadow);
+				masterDraw->AddRectFilled(ImVec2(pageMax.x - 2.0f, pageMin.y), ImVec2(pageMax.x - 1.0f, pageMax.y), bevelInnerLight);
+				masterDraw->AddRectFilled(ImVec2(pageMax.x - 1.0f, pageMin.y), ImVec2(pageMax.x, pageMax.y), bevelOuterLight);
+
+				// Borde inferior: sombra interior y reborde luminoso exterior.
+				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMax.y - bevel), ImVec2(pageMax.x, pageMax.y - 3.0f), bevelOuterShadow);
+				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMax.y - 3.0f), ImVec2(pageMax.x, pageMax.y - 2.0f), bevelInnerShadow);
+				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMax.y - 2.0f), ImVec2(pageMax.x, pageMax.y - 1.0f), bevelInnerLight);
+				masterDraw->AddRectFilled(ImVec2(pageMin.x, pageMax.y - 1.0f), ImVec2(pageMax.x, pageMax.y), bevelOuterLight);
 
 				// Pestaña de muestra "Sonido": silueta trapezoidal, ancho moderado,
 				// superficie gris neutra y relieves 3D. No se añade color de categoría.
