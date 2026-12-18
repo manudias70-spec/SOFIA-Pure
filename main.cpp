@@ -15735,7 +15735,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const ImVec2 sheetMin(innerFrameMin.x + sheetInset, innerFrameMin.y + sheetInset);
 				const ImVec2 sheetMax(innerFrameMax.x - sheetInset, innerFrameMax.y - sheetInset);
 				const ImU32 sheetBlack = IM_COL32(0,0,0,255);
-				const float foldSize = 32.0f;
+				const float foldSize = 19.2f;
 				const ImVec2 foldA(sheetMax.x - foldSize, sheetMin.y);
 				const ImVec2 foldB(sheetMax.x, sheetMin.y + foldSize);
 				const ImVec2 foldC(sheetMax.x - foldSize, sheetMin.y + foldSize);
