@@ -16034,8 +16034,25 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						if (!clickedMasterTab) GImGui->NavCursorVisible = false;
 					}
-					if (minimizeRequested || closeRequested)
+					if (closeRequested)
 						SofiWinOS2MasterPanelOpen = false;
+					else if (minimizeRequested)
+					{
+						// OS/2 Minimize/Restore control: when maximized, restore
+						// the saved window geometry; otherwise minimize the window.
+						if (SofiWinOS2MasterPanelWindow.maximized)
+						{
+							SofiWinOS2MasterPanelWindow.maximized = false;
+							SofiWinOS2MasterPanelWindow.pos = SofiWinOS2MasterPanelWindow.restoredPos;
+							SofiWinOS2MasterPanelWindow.size = SofiWinOS2MasterPanelWindow.restoredSize;
+							SofiWinOS2MasterPanelWindow.applyGeometry = true;
+							ZL_Application::SettingsSet("winos2_master_panel_maximized", "0");
+							SofiWinOS2MasterPanelFocusPending = true;
+							DirtySettings();
+						}
+						else
+							SofiWinOS2MasterPanelOpen = false;
+					}
 					else if (maximizeRequested)
 					{
 						if (!SofiWinOS2MasterPanelWindow.maximized)
