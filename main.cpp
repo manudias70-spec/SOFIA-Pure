@@ -15843,7 +15843,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							IM_COL32(0,0,0,255), masterTabLabels[i]);
 					};
 
-					for (int i = 0; i < os2MasterTabCount; ++i)
+					// Pintar de derecha a izquierda: el borde derecho de cada pestaña
+					// queda por encima del borde izquierdo de la siguiente. La activa
+					// se repinta al final para conservar siempre el primer plano.
+					for (int i = os2MasterTabCount - 1; i >= 0; --i)
 						if (i != os2MasterActiveTab) drawMasterTab(i);
 					drawMasterTab(os2MasterActiveTab);
 
@@ -15856,7 +15859,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImVec2(tabWidths[i], tabBase - tabTop)))
 							os2MasterActiveTab = i;
 					};
-					for (int i = 0; i < os2MasterTabCount; ++i)
+					for (int i = os2MasterTabCount - 1; i >= 0; --i)
 						if (i != os2MasterActiveTab) addMasterTabButton(i);
 					addMasterTabButton(os2MasterActiveTab);
 
