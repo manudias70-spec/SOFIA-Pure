@@ -15718,7 +15718,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					float tabWidths[3] = {};
 					float tabX[3] = {};
 					const float tabOverlap = 10.0f;
-					const float tabStart = pageMin.x + 18.0f;
+					const float tabStart = pageMin.x + 7.0f;
 					for (int i = 0; i < os2MasterTabCount; ++i)
 					{
 						// Dos espacios antes + dos después, más las dos diagonales del perfil.
