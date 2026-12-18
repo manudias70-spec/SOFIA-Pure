@@ -15863,10 +15863,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						drawEdge(tabOutline[1], tabOutline[2], outerLight, 0.0f, 1.0f);
 						drawEdge(tabOutline[2], tabOutline[3], outerShadow, 0.0f, 1.0f);
 
+						const ImVec2 tabLabelPos(
+							tabX[i] + (tabWidths[i] - tabTextSizes[i].x) * 0.5f,
+							tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f - 1.0f);
 						SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(tabX[i] + (tabWidths[i] - tabTextSizes[i].x) * 0.5f,
-								tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f - 1.0f),
-							IM_COL32(0,0,0,255), masterTabLabels[i]);
+							tabLabelPos, IM_COL32(0,0,0,255), masterTabLabels[i]);
+						// OS/2 resalta la pestaña activa en negrita; duplicación subpíxel
+						// muy leve para simular el peso sin cambiar la fuente del sistema.
+						if (isActive)
+							SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(tabLabelPos.x + 0.45f, tabLabelPos.y),
+								IM_COL32(0,0,0,255), masterTabLabels[i]);
 					};
 					// Pintar de derecha a izquierda: el borde derecho de cada pestaña
 					// queda por encima del borde izquierdo de la siguiente. La activa
@@ -15874,6 +15881,36 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					for (int i = os2MasterTabCount - 1; i >= 0; --i)
 						if (i != os2MasterActiveTab) drawMasterTab(i);
 					drawMasterTab(os2MasterActiveTab);
+
+					// Encabezado interior de la pestaña: repite el nombre activo en negrita.
+					const ImVec2 contentTitlePos(pageMin.x + 18.0f, pageMin.y + 17.0f);
+					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+						contentTitlePos, IM_COL32(0,0,0,255), masterTabLabels[os2MasterActiveTab]);
+					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(contentTitlePos.x + 0.45f, contentTitlePos.y),
+						IM_COL32(0,0,0,255), masterTabLabels[os2MasterActiveTab]);
+
+					// Indicador de página: índice y cantidad total de pestañas.
+					char pageIndicator[48];
+					snprintf(pageIndicator, sizeof(pageIndicator), "Página %d de %d",
+						os2MasterActiveTab + 1, os2MasterTabCount);
+					const ImVec2 pageIndicatorSize = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, pageIndicator);
+					const ImVec2 pageIndicatorPos(
+						foldA.x - pageIndicatorSize.x - 12.0f, contentTitlePos.y);
+					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+						pageIndicatorPos, IM_COL32(0,0,0,255), pageIndicator);
+
+					// Regla de 1 px gris con sombra blanca de 1 px debajo.
+					// Termina alineada con el comienzo del pliegue triangular.
+					const float headerRuleY = pageMin.y + 43.0f;
+					const ImVec2 headerRuleStart(pageMin.x + 18.0f, headerRuleY);
+					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
+					masterDraw->AddLine(headerRuleStart, headerRuleEnd,
+						IM_COL32(128,128,128,255), 1.0f);
+					masterDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
+						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
+						IM_COL32(255,255,255,255), 1.0f);
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
