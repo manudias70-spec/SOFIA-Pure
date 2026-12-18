@@ -603,10 +603,12 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  if(isMasterPanelFrame)
  {
   // Marco externo OS/2: bisel elevado, iluminado desde arriba/izquierda.
-  d->AddLine(ImVec2(p.x,p.y),ImVec2(e.x-1.0f,p.y),frameHi,1.0f);
-  d->AddLine(ImVec2(p.x,p.y),ImVec2(p.x,e.y-1.0f),frameHi,1.0f);
-  d->AddLine(ImVec2(p.x+1.0f,p.y+1.0f),ImVec2(e.x-2.0f,p.y+1.0f),frameMid,1.0f);
-  d->AddLine(ImVec2(p.x+1.0f,p.y+1.0f),ImVec2(p.x+1.0f,e.y-2.0f),frameMid,1.0f);
+  // Las luces superior e izquierda se desplazan al interior del marco.
+  // Las sombras inferior y derecha conservan su posición para mantener relieve elevado.
+  d->AddLine(ImVec2(p.x+1.0f,p.y+1.0f),ImVec2(e.x-2.0f,p.y+1.0f),frameHi,1.0f);
+  d->AddLine(ImVec2(p.x+1.0f,p.y+1.0f),ImVec2(p.x+1.0f,e.y-2.0f),frameHi,1.0f);
+  d->AddLine(ImVec2(p.x+2.0f,p.y+2.0f),ImVec2(e.x-3.0f,p.y+2.0f),frameMid,1.0f);
+  d->AddLine(ImVec2(p.x+2.0f,p.y+2.0f),ImVec2(p.x+2.0f,e.y-3.0f),frameMid,1.0f);
   d->AddLine(ImVec2(p.x+1.0f,e.y-2.0f),ImVec2(e.x-1.0f,e.y-2.0f),frameLo,1.0f);
   d->AddLine(ImVec2(e.x-2.0f,p.y+1.0f),ImVec2(e.x-2.0f,e.y-1.0f),frameLo,1.0f);
   d->AddLine(ImVec2(p.x,e.y-1.0f),ImVec2(e.x,e.y-1.0f),dk,1.0f);
