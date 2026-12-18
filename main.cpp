@@ -15823,7 +15823,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 
 					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
-					// El relleno baja 4 px bajo la línea base para integrarse con la página.
+					// El color invade 4 px por debajo, pero la pestaña y sus bordes
+					// conservan exactamente la altura original (tabBase).
 					const ImU32 os2TabColors[3] = {
 						IM_COL32(65,198,220,255),
 						IM_COL32(143,218,177,255),
@@ -15831,19 +15832,26 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 					// Dibujo de pestañas en orden de profundidad: primero las inactivas,
-					// al final la activa. Así los bordes que se montan respetan el frente.
+					// al final la activa. El relleno baja 4 px; el contorno no.
 					auto drawMasterTab = [&](int i)
 					{
-						const ImVec2 tabShape[4] = {
+						const ImVec2 tabFill[4] = {
 							ImVec2(tabX[i], tabBase + 4.0f),
 							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
 							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
 							ImVec2(tabX[i] + tabWidths[i], tabBase + 4.0f)
 						};
-						masterDraw->AddConvexPolyFilled(tabShape, 4, os2TabColors[i]);
-						drawEdge(tabShape[0], tabShape[1], outerLight, 0.0f, 1.0f);
-						drawEdge(tabShape[1], tabShape[2], outerLight, 0.0f, 1.0f);
-						drawEdge(tabShape[2], tabShape[3], outerShadow, 0.0f, 1.0f);
+						const ImVec2 tabOutline[4] = {
+							ImVec2(tabX[i], tabBase),
+							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i], tabBase)
+						};
+						masterDraw->AddConvexPolyFilled(tabFill, 4, os2TabColors[i]);
+						// El contorno se dibuja sobre la altura original, sin estirar la pestaña.
+						drawEdge(tabOutline[0], tabOutline[1], outerLight, 0.0f, 1.0f);
+						drawEdge(tabOutline[1], tabOutline[2], outerLight, 0.0f, 1.0f);
+						drawEdge(tabOutline[2], tabOutline[3], outerShadow, 0.0f, 1.0f);
 
 						SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(tabX[i] + (tabWidths[i] - tabTextSizes[i].x) * 0.5f,
