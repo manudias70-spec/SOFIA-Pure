@@ -184,6 +184,7 @@ static SofiWin3xTypographyState& SofiCurrentWin3xTypography()
 	return SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Typography : SofiWin3xTypography;
 }
 static float SofiWin3xZoom = 1.0f;
+static const float SOFI_OS2_WORKSPACE_ZOOM = 1.30f;
 static float SofiWin3xIconDisplaySize = 36.0f;
 static float SofiWinOS2IconDisplaySize = 36.0f;
 static float& SofiCurrentWin3xIconDisplaySize()
@@ -206,15 +207,19 @@ static void SofiUpdateUIScaling(ImGuiIO& io)
 	const float scaleY = (float)displayHeight / SOFI_UI_REFERENCE_HEIGHT;
 	SofiUIScale = (scaleX < scaleY ? scaleX : scaleY);
 	if (SofiUIScale <= 0.0f) SofiUIScale = 1.0f;
-	// The Win3x zoom enlarges only the ImGui/OpenGL skin layer. The game framebuffer is untouched.
+	// Win3x keeps its own zoom. OS/2 enlarges the workspace through a smaller
+	// logical canvas; its toolbar compensates with its existing reference-width factor.
 	if (SofiIsWin3xSkin(SofiSkinSelection)) SofiUIScale *= SofiWin3xZoom;
+	const float os2WorkspaceZoom = SofiIsOS2Skin(SofiSkinSelection) ? SOFI_OS2_WORKSPACE_ZOOM : 1.0f;
+	if (SofiIsOS2Skin(SofiSkinSelection)) SofiUIScale *= os2WorkspaceZoom;
 
-	const int scaledWidth = (int)(SOFI_UI_REFERENCE_WIDTH * SofiUIScale);
-	const int scaledHeight = (int)(SOFI_UI_REFERENCE_HEIGHT * SofiUIScale);
+	io.DisplaySize = ImVec2(SOFI_UI_REFERENCE_WIDTH / os2WorkspaceZoom,
+		SOFI_UI_REFERENCE_HEIGHT / os2WorkspaceZoom);
+	const int scaledWidth = (int)(io.DisplaySize.x * SofiUIScale);
+	const int scaledHeight = (int)(io.DisplaySize.y * SofiUIScale);
 	SofiUIOffsetX = (displayWidth - scaledWidth) / 2;
 	SofiUIOffsetY = (displayHeight - scaledHeight) / 2;
 
-	io.DisplaySize = ImVec2(SOFI_UI_REFERENCE_WIDTH, SOFI_UI_REFERENCE_HEIGHT);
 	io.DisplayFramebufferScale = ImVec2(SofiUIScale, SofiUIScale);
 	ImGui_ImplOpenGL3_SetViewportOffset(SofiUIOffsetX, SofiUIOffsetY);
 }
@@ -1237,7 +1242,8 @@ static ImVec2 SofiWin3xRoleTextSize(int role, const char* text)
 {
 	const std::string formatted = SofiWin3xFormatRoleText(role, text);
 	ImFont* font = SofiWin3xGetRoleFont(role);
-	const float size = (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiCurrentWin3xTypography().roles[role].size : ImGui::GetFontSize();
+	const float textCompensation = SofiIsOS2Skin(SofiSkinSelection) ? SOFI_OS2_WORKSPACE_ZOOM : 1.0f;
+	const float size = ((role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiCurrentWin3xTypography().roles[role].size : ImGui::GetFontSize()) / textCompensation;
 	return font ? font->CalcTextSizeA(size, FLT_MAX, 0.0f, formatted.c_str()) : ImGui::CalcTextSize(formatted.c_str());
 }
 
@@ -1246,7 +1252,8 @@ static void SofiWin3xDrawRoleText(ImDrawList* drawList, int role, const ImVec2& 
 	if (!drawList || !text) return;
 	const std::string formatted = SofiWin3xFormatRoleText(role, text);
 	ImFont* font = SofiWin3xGetRoleFont(role);
-	const float size = (role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiCurrentWin3xTypography().roles[role].size : ImGui::GetFontSize();
+	const float textCompensation = SofiIsOS2Skin(SofiSkinSelection) ? SOFI_OS2_WORKSPACE_ZOOM : 1.0f;
+	const float size = ((role >= 0 && role < SOFI_WIN3X_FONT_ROLE_COUNT) ? SofiCurrentWin3xTypography().roles[role].size : ImGui::GetFontSize()) / textCompensation;
 	drawList->AddText(font ? font : ImGui::GetFont(), size, pos, color, formatted.c_str());
 }
 
@@ -1278,7 +1285,7 @@ static ImVec2 SofiWinOS2RoleTextSize(int role,const char* text)
 {
  const std::string formatted=SofiWinOS2FormatRoleText(role,text);
  ImFont* font=SofiWinOS2GetRoleFont(role);
- const float size=(role>=0 && role<SOFI_WIN3X_FONT_ROLE_COUNT)?SofiWinOS2Typography.roles[role].size:ImGui::GetFontSize();
+ const float size=((role>=0 && role<SOFI_WIN3X_FONT_ROLE_COUNT)?SofiWinOS2Typography.roles[role].size:ImGui::GetFontSize())/SOFI_OS2_WORKSPACE_ZOOM;
  return font?font->CalcTextSizeA(size,FLT_MAX,0.0f,formatted.c_str()):ImGui::CalcTextSize(formatted.c_str());
 }
 
@@ -1287,7 +1294,7 @@ static void SofiWinOS2DrawRoleText(ImDrawList* drawList,int role,const ImVec2& p
  if(!drawList || !text) return;
  const std::string formatted=SofiWinOS2FormatRoleText(role,text);
  ImFont* font=SofiWinOS2GetRoleFont(role);
- const float size=(role>=0 && role<SOFI_WIN3X_FONT_ROLE_COUNT)?SofiWinOS2Typography.roles[role].size:ImGui::GetFontSize();
+ const float size=((role>=0 && role<SOFI_WIN3X_FONT_ROLE_COUNT)?SofiWinOS2Typography.roles[role].size:ImGui::GetFontSize())/SOFI_OS2_WORKSPACE_ZOOM;
  drawList->AddText(font?font:ImGui::GetFont(),size,pos,color,formatted.c_str());
 }
 
@@ -8027,7 +8034,9 @@ static struct sDOSBoxPure : public ZL_Application
 			ImGuiIO& io = ImGui::GetIO();
 			io.FontGlobalScale = SofiIsWin3xSkin(SofiSkinSelection)
 				? SofiCurrentWin3xTypography().roles[SOFI_WIN3X_FONT_TEXT].size / 18.0f
-				: (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_TEXT].size / 18.0f : 1.0f);
+				: (SofiIsOS2Skin(SofiSkinSelection)
+					? SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_TEXT].size / (18.0f * SOFI_OS2_WORKSPACE_ZOOM)
+					: 1.0f);
 			SofiUpdateUIScaling(io);
 			io.DeltaTime = (float)ZL_Application::Elapsed;
 			if (io.DeltaTime <= 0.0f) io.DeltaTime = 1.0f / 60.0f;
@@ -8258,7 +8267,7 @@ static struct sDOSBoxPure : public ZL_Application
 				// logo and the System object are different assets and are loaded
 				// from the packaged SOFI Space/os2 directory.
 				auto desktopObject=[&](unsigned int tex,const char* label,float x,float y,bool selected=false){
-					const float iconSize=64.0f*s;
+					const float iconSize=76.0f*s;
 					ImVec2 p(x*s,y*s);
 					if(selected){
 						const float hatch=5.0f*s;
@@ -8268,17 +8277,17 @@ static struct sDOSBoxPure : public ZL_Application
 							os2->AddLine(ImVec2(p.x+x1,p.y+iconSize-y1),ImVec2(p.x+x2,p.y+iconSize-y2),IM_COL32(230,230,230,235),1.0f*s);
 						}
 					}
-					if(tex)os2->AddImage((ImTextureID)(intptr_t)tex,ImVec2(p.x+(iconSize-40*s)*0.5f,p.y+(iconSize-40*s)*0.5f),ImVec2(p.x+(iconSize+40*s)*0.5f,p.y+(iconSize+40*s)*0.5f));
-					ImVec2 ts=os2Font->CalcTextSizeA(16.0f*s,FLT_MAX,0.0f,label);
-					os2->AddText(os2Font,16.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
+					if(tex)os2->AddImage((ImTextureID)(intptr_t)tex,ImVec2(p.x+(iconSize-52*s)*0.5f,p.y+(iconSize-52*s)*0.5f),ImVec2(p.x+(iconSize+52*s)*0.5f,p.y+(iconSize+52*s)*0.5f));
+				ImVec2 ts=os2Font->CalcTextSizeA(17.0f*s,FLT_MAX,0.0f,label);
+				os2->AddText(os2Font,17.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
 				desktopObject(SofiLoadOS2ToolbarTexture(0),"os2",136,148);
 				desktopObject(SofiLoadOS2DesktopTexture(0),"sistema os2",136,252);
 				// Each desktop object has its own double-click target and opens its own window.
 				const ImVec2 os2IconMin(136.0f*s,148.0f*s);
-				const ImVec2 os2IconMax(200.0f*s,236.0f*s);
+				const ImVec2 os2IconMax(212.0f*s,250.0f*s);
 				const ImVec2 systemOS2IconMin(136.0f*s,252.0f*s);
-				const ImVec2 systemOS2IconMax(200.0f*s,340.0f*s);
+				const ImVec2 systemOS2IconMax(212.0f*s,354.0f*s);
 				if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
 					ImGui::IsMouseHoveringRect(os2IconMin, os2IconMax, false))
 				{
@@ -11806,7 +11815,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 fixedSize(610.0f, 776.0f); // +1 cm aprox. de alto para dar espacio al pie
 					if (!SofiWin3xAudioGeometryInitialized)
 					{
-						SofiWin3xAudioRestorePos = ImVec2((display.x - fixedSize.x) * 0.5f, (display.y - fixedSize.y) * 0.5f);
+						const float os2TopInset = SofiIsOS2Skin(SofiSkinSelection) ? 50.0f / SOFI_OS2_WORKSPACE_ZOOM : 0.0f;
+						SofiWin3xAudioRestorePos = ImVec2((display.x - fixedSize.x) * 0.5f,
+							os2TopInset + (display.y - os2TopInset - fixedSize.y) * 0.5f);
 						SofiWin3xAudioRestoreSize = fixedSize;
 						SofiWin3xAudioGeometryInitialized = true;
 					}
