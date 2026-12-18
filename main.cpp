@@ -15699,7 +15699,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// La línea base es idéntica al fondo: solo se percibe su luz/sombra.
 					masterDraw->AddLine(a, b, os2Gray, 1.0f);
 					masterDraw->AddLine(ImVec2(a.x + ox, a.y + oy),
-						ImVec2(b.x + ox, b.y + oy), shade, 1.0f);
+						ImVec2(b.x + ox, b.y + oy), shade, 2.0f);
 				};
 
 				// Geometría de pestaña integrada en el borde superior exterior.
