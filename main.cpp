@@ -15977,7 +15977,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								ImVec2(tabX[i] + tabWidths[i], tabBase));
 							if (tabRect.Contains(clickPos)) { clickedMasterTab = true; break; }
 						}
-						if (!clickedMasterTab) GImGui->NavDisableHighlight = true;
+						if (!clickedMasterTab) GImGui->NavCursorVisible = false;
 					}
 					if (minimizeRequested || closeRequested)
 						SofiWinOS2MasterPanelOpen = false;
