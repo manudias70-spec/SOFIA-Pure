@@ -15900,7 +15900,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Nombre y contador comparten una misma línea vertical, centrada
 					// entre la referencia superior (a) y la nueva regla inferior (b).
-					const float headerLineA = pageMin.y + 43.0f;
+					const float headerLineA = sheetMin.y;
 					const float headerLineB = foldB.y;
 					const ImVec2 activeTitleSize = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, masterTabLabels[os2MasterActiveTab]);
