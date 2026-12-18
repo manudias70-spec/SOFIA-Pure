@@ -15957,9 +15957,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					auto addMasterTabButton = [&](int i)
 					{
 						ImGui::SetCursorScreenPos(ImVec2(tabX[i], tabTop));
+						// Ocultar solo el indicador de foco de navegación de estas pestañas.
+						ImGui::PushStyleColor(ImGuiCol_NavHighlight, ImVec4(0, 0, 0, 0));
 						if (ImGui::InvisibleButton(masterTabButtonIds[i],
 							ImVec2(tabWidths[i], tabBase - tabTop)))
 							os2MasterActiveTab = i;
+						ImGui::PopStyleColor();
 					};
 					for (int i = os2MasterTabCount - 1; i >= 0; --i)
 						if (i != os2MasterActiveTab) addMasterTabButton(i);
