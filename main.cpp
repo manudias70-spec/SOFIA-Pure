@@ -15823,23 +15823,22 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 
 					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
-					// El color invade 4 px por debajo, pero la pestaña y sus bordes
-					// conservan exactamente la altura original (tabBase).
+					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
 					const ImU32 os2TabColors[3] = {
 						IM_COL32(65,198,220,255),
 						IM_COL32(143,218,177,255),
 						IM_COL32(138,137,225,255)
 					};
 
-					// Dibujo de pestañas en orden de profundidad: primero las inactivas,
-					// al final la activa. El relleno baja 4 px; el contorno no.
 					auto drawMasterTab = [&](int i)
 					{
+						const bool isActive = (i == os2MasterActiveTab);
+						const float fillBaseY = isActive ? tabBase + 4.0f : tabBase;
 						const ImVec2 tabFill[4] = {
-							ImVec2(tabX[i], tabBase + 4.0f),
+							ImVec2(tabX[i], fillBaseY),
 							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
 							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
-							ImVec2(tabX[i] + tabWidths[i], tabBase + 4.0f)
+							ImVec2(tabX[i] + tabWidths[i], fillBaseY)
 						};
 						const ImVec2 tabOutline[4] = {
 							ImVec2(tabX[i], tabBase),
@@ -15848,7 +15847,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImVec2(tabX[i] + tabWidths[i], tabBase)
 						};
 						masterDraw->AddConvexPolyFilled(tabFill, 4, os2TabColors[i]);
-						// El contorno se dibuja sobre la altura original, sin estirar la pestaña.
+
+						// El marco horizontal pasa por encima de las pestañas inactivas.
+						// La pestaña activa queda abierta, integrada con el interior del panel.
+						if (!isActive)
+							masterDraw->AddLine(ImVec2(tabX[i], tabBase),
+								ImVec2(tabX[i] + tabWidths[i], tabBase), outerShadow, 1.0f);
+
+						// El perfil conserva su altura original: solo el relleno activo baja.
 						drawEdge(tabOutline[0], tabOutline[1], outerLight, 0.0f, 1.0f);
 						drawEdge(tabOutline[1], tabOutline[2], outerLight, 0.0f, 1.0f);
 						drawEdge(tabOutline[2], tabOutline[3], outerShadow, 0.0f, 1.0f);
