@@ -12284,7 +12284,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (!SofiLauncherPropertiesOpen) SofiLauncherDiscardPropertiesDrafts();
 
 			// AUDIO Win3x: only the window frame and geometry change; all audio controls remain shared.
-			if (SofiAudioPanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiAudioPanelOpen)
 			{
 				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
@@ -14362,7 +14362,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						// MAQUETA INPUT: copia independiente de MAQUETA; conserva el molde de diseño.
 // PANEL MAQUETA INPUT: copia independiente de MAQUETA para conservar el molde.
 			// No comparte estado ni identificadores con PRUEBAV.
-			if ((SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) && SofiInputPanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiInputPanelOpen)
 			{
 				static bool geometryInitialized = false;
 				static bool dragging = false;
@@ -14673,7 +14673,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// VIDEO controls read the active DOSBox Pure settings and write changes back
 			// through the same settings path used by the Libretro environment callbacks.
-			if (SofiVideoPanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiVideoPanelOpen)
 			{
 				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
@@ -14806,7 +14806,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 			// SOFI OSD owns the approved GENERAL controls and writes through the
 			// same settings/update path used by the DOSBox Pure core options.
-			if (SofiOSDPanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiOSDPanelOpen)
 			{
 				auto drawOSDControls = [&]()
 				{
@@ -15254,7 +15254,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// CORE keeps its original options and live-setting path. Only SOFI Win3x
 			// receives the isolated classic window frame used by MAIN/GAMES/INFO.
-			if (SofiCorePanelOpen)
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiCorePanelOpen)
 			{
 				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
