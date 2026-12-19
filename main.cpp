@@ -15708,7 +15708,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWinOS2DrawWindowChrome(SofiText("TEMAS", "THEMES"), "OS2Themes", 7,
+					SofiWinOS2DrawWindowChrome(SofiText("Temas", "Themes"), "OS2Themes", 7,
 						SofiWinOS2ThemeWindow.maximized, minimizeRequested, maximizeRequested, closeRequested);
 
 					if (minimizeRequested || closeRequested)
@@ -15854,7 +15854,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 p = ImGui::GetWindowPos();
 					const ImVec2 z = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWinOS2DrawWindowChrome(SofiText("PANEL MAESTRO", "MASTER PANEL"),
+					SofiWinOS2DrawWindowChrome(SofiText("Panel maestro", "Master panel"),
 						"OS2MasterPanel", 7, SofiWinOS2MasterPanelWindow.maximized,
 						minimizeRequested, maximizeRequested, closeRequested);
 
@@ -16293,7 +16293,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 p = ImGui::GetWindowPos();
 					const ImVec2 z = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWinOS2DrawWindowChrome(SofiText("FUENTES OS/2", "FONTS OS/2"),
+					SofiWinOS2DrawWindowChrome(SofiText("Fuentes OS/2", "Fonts OS/2"),
 						"OS2FontsCopy", 7, SofiWinOS2FontsPanelWindow.maximized,
 						minimizeRequested, maximizeRequested, closeRequested);
 
@@ -16955,7 +16955,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 p = ImGui::GetWindowPos();
 					const ImVec2 z = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWinOS2DrawWindowChrome(SofiText("PANEL MAESTRO CON PIE", "MASTER PANEL WITH FOOTER"),
+					SofiWinOS2DrawWindowChrome(SofiText("Panel maestro con pie", "Master panel with footer"),
 						"OS2MasterPanelWithFooter", 7, SofiWinOS2MasterPanelWithFooterWindow.maximized,
 						minimizeRequested, maximizeRequested, closeRequested);
 
@@ -17799,7 +17799,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 wp = ImGui::GetWindowPos();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 					bool& os2FontsMaximized=SofiWinOS2FontsWindow.maximized;
-					SofiWinOS2DrawWindowChrome(SofiText("FUENTES", "FONTS"), "OS2Fonts", 6,
+					SofiWinOS2DrawWindowChrome(SofiText("Fuentes", "Fonts"), "OS2Fonts", 6,
 						os2FontsMaximized, minimizeRequested, maximizeRequested, closeRequested);
 					if (minimizeRequested || closeRequested)
 					{
