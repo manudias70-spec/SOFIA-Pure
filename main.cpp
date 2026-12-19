@@ -16318,7 +16318,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int os2FontsActiveTab = 0;
 					const int os2FontsTabCount = 3;
 					os2FontsActiveTab = ImClamp(os2FontsActiveTab, 0, os2FontsTabCount - 1);
-					const char* fontsTabLabels[3] = { "Familia tipográfica", "Icono", "Habla" };
+					const char* fontsTabLabels[3] = { "Familia tipográfica", "Ajustes por sección", "Habla" };
 					const char* fontsTabButtonIds[3] = {
 						"##OS2FontsTab0", "##OS2FontsTab1", "##OS2FontsTab2"
 					};
@@ -16677,6 +16677,86 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::TextUnformatted(SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
 						ImGui::PopStyleColor(11);
 						ImGui::PopStyleVar();
+						ImGui::PopID();
+					}
+
+					// Segunda pestaña: grupo Ajustes por sección migrado del panel Fuentes OS/2.
+					// Conserva los cinco roles y todos sus controles; no se dibuja el marco negro importado.
+					if (os2FontsActiveTab == 1)
+					{
+						const char* sectionGroupTitle = SofiText("Ajustes por sección", "Section settings");
+						const ImU32 sectionTitleColor = IM_COL32(0,0,128,255);
+						const char* roleNames[SOFI_WIN3X_FONT_ROLE_COUNT] = {
+							SofiText("TÍTULOS", "TITLES"),
+							SofiText("ICONOS", "ICONS"),
+							SofiText("MENÚS", "MENUS"),
+							SofiText("GRUPOS", "GROUPS"),
+							SofiText("TEXTO", "TEXT")
+						};
+
+						// Se ancla abajo, dejando unos 20 px tras la última fila.
+						const float sectionLastRowY = sheetMax.y - 40.0f;
+						const float sectionFirstRowY = sectionLastRowY -
+							(float)(SOFI_WIN3X_FONT_ROLE_COUNT - 1) * 30.0f;
+						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
+							ImVec2(sheetMin.x + 12.0f, sectionFirstRowY - 39.0f),
+							sectionTitleColor, sectionGroupTitle);
+
+						ImGui::PushID("OS2FontsCopySectionSettings");
+						for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
+						{
+							SofiWin3xFontRoleSettings& settings = SofiWinOS2Typography.roles[role];
+							ImGui::PushID(role);
+							const float rowY = sectionFirstRowY + (float)role * 30.0f;
+
+							ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + 12.0f, rowY));
+							SofiWinOS2DrawRoleText(ImGui::GetWindowDrawList(), SOFI_WIN3X_FONT_GROUP,
+								ImGui::GetCursorScreenPos(), IM_COL32(0,0,0,255), roleNames[role]);
+
+							int sizeValue = (int)(settings.size + 0.5f);
+							ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + 114.0f, rowY - 2.0f));
+							ImGui::SetNextItemWidth(76.0f);
+							ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+							ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+							if (ImGui::InputInt("##OS2FontRoleSize", &sizeValue, 1, 2))
+							{
+								sizeValue = (sizeValue < 8) ? 8 : ((sizeValue > 72) ? 72 : sizeValue);
+								settings.size = (float)sizeValue;
+							}
+							ImGui::PopStyleColor();
+							ImGui::PopStyleVar();
+
+							bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
+							auto drawFontCheck = [&](const char* id, const char* label, bool* checked, float x)
+							{
+								ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + x, rowY));
+								if (ImGui::InvisibleButton(id, ImVec2(88.0f, 20.0f)))
+								{
+									*checked = !*checked;
+									SofiPlaySystemSound("ENTER");
+								}
+								const ImVec2 itemMin = ImGui::GetItemRectMin();
+								const ImVec2 boxMin(itemMin.x, itemMin.y + 2.0f);
+								const ImVec2 boxMax(itemMin.x + 14.0f, itemMin.y + 16.0f);
+								ImDrawList* draw = ImGui::GetWindowDrawList();
+								draw->AddRectFilled(boxMin, boxMax, IM_COL32(255,255,255,255));
+								draw->AddRect(boxMin, boxMax, IM_COL32(0,0,0,255), 0.0f, 0, 1.0f);
+								if (*checked)
+								{
+									draw->AddLine(ImVec2(itemMin.x + 3.0f, itemMin.y + 9.0f),
+										ImVec2(itemMin.x + 6.0f, itemMin.y + 13.0f), IM_COL32(0,0,128,255), 1.8f);
+									draw->AddLine(ImVec2(itemMin.x + 6.0f, itemMin.y + 13.0f),
+										ImVec2(itemMin.x + 12.0f, itemMin.y + 4.0f), IM_COL32(0,0,128,255), 1.8f);
+								}
+								SofiWinOS2DrawRoleText(draw, SOFI_WIN3X_FONT_TEXT,
+									ImVec2(itemMin.x + 22.0f, itemMin.y + 2.0f), IM_COL32(0,0,0,255), label);
+							};
+
+							drawFontCheck("##OS2FontBold", SofiText("Negrita", "Bold"), &bold, 210.0f);
+							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
+							drawFontCheck("##OS2FontUppercase", SofiText("Mayúsculas", "Uppercase"), &settings.uppercase, 306.0f);
+							ImGui::PopID();
+						}
 						ImGui::PopID();
 					}
 
