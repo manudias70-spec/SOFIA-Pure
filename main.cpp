@@ -15981,6 +15981,74 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				bool maximized = false, minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 				SofiWinOS2DrawWindowChrome("Configuración del Sistema", "WinOS2SystemConfiguration", 0, maximized, minimizeRequested, maximizeRequested, closeRequested);
 				if (minimizeRequested || closeRequested) SofiWinOS2SystemConfigurationOpen = false;
+
+				// Accesos a los paneles de configuración OS/2. Los flags y la geometría
+				// pertenecen a SofiWinOS2Session; las ventanas originales de Win3x
+				// conservan su estado separado.
+				const ImVec2 configPos = ImGui::GetWindowPos();
+				const ImVec2 configSize = ImGui::GetWindowSize();
+				const float configLeft = configPos.x + 18.0f;
+				const float configRight = configPos.x + configSize.x - 18.0f;
+				const float iconGap = 18.0f;
+				const float iconY = configPos.y + 64.0f;
+				const char* panelLabels[5] = {"CORE", "Audio", "Video", "OSD", "Input"};
+				const char* panelIds[5] = {
+					"##WinOS2ConfigCore", "##WinOS2ConfigAudio", "##WinOS2ConfigVideo",
+					"##WinOS2ConfigOSD", "##WinOS2ConfigInput"
+				};
+				bool* panelOpenFlags[5] = {
+					&SofiWinOS2Session.corePanelOpen, &SofiWinOS2Session.audioPanelOpen,
+					&SofiWinOS2Session.videoPanelOpen, &SofiWinOS2Session.osdPanelOpen,
+					&SofiWinOS2Session.inputPanelOpen
+				};
+				float slotX = configLeft;
+				float slotY = iconY;
+				const float slotWidth = 72.0f;
+				const float slotHeight = 82.0f;
+				for (int i = 0; i < 5; ++i)
+				{
+					if (slotX > configLeft && slotX + slotWidth > configRight)
+					{
+						slotX = configLeft;
+						slotY += slotHeight + 14.0f;
+					}
+					const ImVec2 cellMin(slotX, slotY);
+					ImGui::SetCursorScreenPos(cellMin);
+					const bool pressed = ImGui::InvisibleButton(panelIds[i], ImVec2(slotWidth, slotHeight));
+					const bool hovered = ImGui::IsItemHovered();
+					static bool selected[5] = {};
+					if (pressed)
+					{
+						selected[i] = true;
+						SofiPlaySystemSound("SELECT");
+					}
+					else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered)
+						selected[i] = false;
+
+					const ImVec2 iconMin(cellMin.x + 16.0f, cellMin.y + 2.0f);
+					const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+					ImDrawList* configDraw = ImGui::GetWindowDrawList();
+					configDraw->AddRectFilled(iconMin, iconMax, IM_COL32(255,255,255,255));
+					configDraw->AddRect(iconMin, iconMax, IM_COL32(0,0,0,255));
+					configDraw->AddRectFilled(ImVec2(iconMin.x+4.0f,iconMin.y+4.0f),
+						ImVec2(iconMax.x-4.0f,iconMin.y+12.0f), IM_COL32(0,0,128,255));
+					configDraw->AddText(ImVec2(iconMin.x+7.0f,iconMin.y+17.0f),
+						IM_COL32(0,0,0,255), panelLabels[i]);
+					const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, panelLabels[i]);
+					const ImVec2 labelMin(cellMin.x + (slotWidth-labelSize.x)*0.5f-3.0f, cellMin.y+47.0f);
+					if (selected[i])
+						configDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f),
+							ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f), IM_COL32(0,0,128,255));
+					SofiWinOS2DrawRoleText(configDraw, SOFI_WIN3X_FONT_ICON,
+						ImVec2(labelMin.x+3.0f,labelMin.y),
+						selected[i] ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), panelLabels[i]);
+					if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+					{
+						SofiPlaySystemSound("ENTER");
+						*panelOpenFlags[i] = true;
+					}
+					slotX += slotWidth + iconGap;
+				}
 			}
 			ImGui::End();
 			ImGui::PopStyleColor(2);
