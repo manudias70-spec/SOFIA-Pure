@@ -16629,8 +16629,39 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::EndCombo();
 						}
 						ImGui::SameLine(0.0f, 8.0f);
-						if (ImGui::Button(SofiText("CARGAR TTF...", "LOAD TTF..."), ImVec2(128.0f, 0.0f)))
-							SofiWinOS2SelectCustomFont();
+						const char* loadTtfLabel = SofiText("CARGAR TTF...", "LOAD TTF...");
+						const ImVec2 loadTtfButtonSize(128.0f, 24.0f);
+						const bool loadTtfPressed = ImGui::InvisibleButton("##OS2FontsCopyLoadTTF", loadTtfButtonSize);
+						const ImVec2 loadTtfMin = ImGui::GetItemRectMin();
+						const ImVec2 loadTtfMax = ImGui::GetItemRectMax();
+						// Mismo relieve IBM de los botones del pie de Panel Maestro con Pie.
+						const ImU32 loadTtfBase = os2Gray;
+						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x - 2.0f, loadTtfMin.y - 2.0f),
+							ImVec2(loadTtfMax.x, loadTtfMin.y), bevelDark);
+						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x - 2.0f, loadTtfMin.y),
+							ImVec2(loadTtfMin.x, loadTtfMax.y), bevelDark);
+						fontsDraw->AddRectFilled(loadTtfMin, loadTtfMax, loadTtfBase);
+						fontsDraw->AddRect(loadTtfMin, loadTtfMax, loadTtfBase, 0.0f, 0, 1.0f);
+						// Luz interior superior/izquierda: tres líneas separadas por un píxel.
+						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMin.y + 1.0f),
+							ImVec2(loadTtfMax.x - 1.0f, loadTtfMin.y + 4.0f), bevelLight);
+						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMin.y + 1.0f),
+							ImVec2(loadTtfMin.x + 4.0f, loadTtfMax.y - 1.0f), bevelLight);
+						// Sombra interior inferior/derecha y luz exterior de apoyo, igual al pie.
+						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMax.y - 4.0f),
+							ImVec2(loadTtfMax.x - 1.0f, loadTtfMax.y - 1.0f), bevelDark);
+						fontsDraw->AddRectFilled(ImVec2(loadTtfMax.x - 4.0f, loadTtfMin.y + 1.0f),
+							ImVec2(loadTtfMax.x - 1.0f, loadTtfMax.y - 1.0f), bevelDark);
+						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMax.y),
+							ImVec2(loadTtfMax.x + 2.0f, loadTtfMax.y + 2.0f), bevelLight);
+						fontsDraw->AddRectFilled(ImVec2(loadTtfMax.x, loadTtfMin.y + 1.0f),
+							ImVec2(loadTtfMax.x + 2.0f, loadTtfMax.y), bevelLight);
+						const ImVec2 loadTtfTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, loadTtfLabel);
+						const ImVec2 loadTtfTextPos((loadTtfMin.x + loadTtfMax.x - loadTtfTextSize.x) * 0.5f,
+							(loadTtfMin.y + loadTtfMax.y - loadTtfTextSize.y) * 0.5f);
+						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+							loadTtfTextPos, IM_COL32(0,0,0,255), loadTtfLabel);
+						if (loadTtfPressed) SofiWinOS2SelectCustomFont();
 						const bool selectedAvailable =
 							SofiWinOS2Typography.library[SofiWinOS2Typography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
 						ImGui::SetCursorScreenPos(ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y + 36.0f));
