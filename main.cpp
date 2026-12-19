@@ -16547,18 +16547,32 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
-						// Primera pasada: solo línea base invisible y sombra interior clara arriba/izquierda.
+						// Línea base invisible de 1 px.
 						const ImU32 invisibleLine = os2Gray;
+						// Sombra exterior oscura de 2 px: arriba y a la izquierda de la línea.
+						masterWithFooterDraw->AddRectFilled(
+							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
+							ImVec2(bmax.x, bmin.y), bevelDark);
+						masterWithFooterDraw->AddRectFilled(
+							ImVec2(bmin.x - 2.0f, bmin.y),
+							ImVec2(bmin.x, bmax.y), bevelDark);
 						masterWithFooterDraw->AddRectFilled(bmin, bmax, os2Gray);
 						masterWithFooterDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
-						// La luz comienza inmediatamente dentro del botón: 3 px arriba y a la izquierda.
+						// Luz interior existente: 3 px arriba y a la izquierda. Se conserva intacta.
 						masterWithFooterDraw->AddRectFilled(
 							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
 							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
 						masterWithFooterDraw->AddRectFilled(
 							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
 							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
-						// Segunda sombra: luz exterior de 2 px en los lados inferior y derecho.
+						// Sombra interior oscura de 3 px: abajo y a la derecha.
+						masterWithFooterDraw->AddRectFilled(
+							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
+							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
+						masterWithFooterDraw->AddRectFilled(
+							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
+							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
+						// Luz exterior inferior/derecha agregada anteriormente: se conserva intacta.
 						masterWithFooterDraw->AddRectFilled(
 							ImVec2(bmin.x + 1.0f, bmax.y),
 							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
