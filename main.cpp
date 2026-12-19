@@ -15988,7 +15988,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					masterDraw->AddLine(foldC, foldA, sheetBlack, 1.0f);
 
 					// Los dos bordes de la hoja se interrumpen donde comienza el pliegue.
-					masterDraw->AddLine(sheetMin, ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
+					masterDraw->AddLine(ImVec2(innerFrameMin.x, sheetMin.y), ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
 					masterDraw->AddLine(ImVec2(sheetMax.x, foldB.y), sheetMax, sheetBlack, 1.0f);
 
 					// Navegador integrado en el pliegue: + al avanzar, - al retroceder.
@@ -16106,7 +16106,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 activeTitleSize = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, masterTabLabels[os2MasterActiveTab]);
 					const float headerTextY = (headerLineA + headerLineB - activeTitleSize.y) * 0.5f;
-					const ImVec2 contentTitlePos(pageMin.x + 18.0f, headerTextY);
+					const ImVec2 contentTitlePos(sheetMin.x, headerTextY);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 						contentTitlePos, IM_COL32(0,0,0,255), masterTabLabels[os2MasterActiveTab]);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
@@ -16126,10 +16126,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Regla de 1 px gris con sombra blanca de 1 px debajo.
 					// Termina alineada con el comienzo del pliegue triangular.
-					// Borde superior de la cabecera: llega hasta el marco izquierdo de la hoja.
-					masterDraw->AddLine(ImVec2(sheetMin.x, headerLineA), ImVec2(foldA.x, headerLineA), sheetBlack, 1.0f);
 					const float headerRuleY = headerLineB;
-					const ImVec2 headerRuleStart(pageMin.x + 18.0f, headerRuleY);
+					const ImVec2 headerRuleStart(sheetMin.x, headerRuleY);
 					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
 					masterDraw->AddLine(headerRuleStart, headerRuleEnd,
 						IM_COL32(128,128,128,255), 1.0f);
@@ -16429,7 +16427,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					fontsDraw->AddLine(foldC, foldA, sheetBlack, 1.0f);
 
 					// Los dos bordes de la hoja se interrumpen donde comienza el pliegue.
-					fontsDraw->AddLine(sheetMin, ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
+					fontsDraw->AddLine(ImVec2(innerFrameMin.x, sheetMin.y), ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
 					fontsDraw->AddLine(ImVec2(sheetMax.x, foldB.y), sheetMax, sheetBlack, 1.0f);
 
 					// Navegador integrado en el pliegue: + al avanzar, - al retroceder.
@@ -16547,7 +16545,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 activeTitleSize = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, fontsTabLabels[os2FontsActiveTab]);
 					const float headerTextY = (headerLineA + headerLineB - activeTitleSize.y) * 0.5f;
-					const ImVec2 contentTitlePos(pageMin.x + 18.0f, headerTextY);
+					const ImVec2 contentTitlePos(sheetMin.x, headerTextY);
 					SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
 						contentTitlePos, IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
 					SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
@@ -16567,10 +16565,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Regla de 1 px gris con sombra blanca de 1 px debajo.
 					// Termina alineada con el comienzo del pliegue triangular.
-					// Borde superior de la cabecera: llega hasta el marco izquierdo de la hoja.
-					fontsDraw->AddLine(ImVec2(sheetMin.x, headerLineA), ImVec2(foldA.x, headerLineA), sheetBlack, 1.0f);
 					const float headerRuleY = headerLineB;
-					const ImVec2 headerRuleStart(pageMin.x + 18.0f, headerRuleY);
+					const ImVec2 headerRuleStart(sheetMin.x, headerRuleY);
 					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
 					fontsDraw->AddLine(headerRuleStart, headerRuleEnd,
 						IM_COL32(128,128,128,255), 1.0f);
@@ -16935,7 +16931,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					masterWithFooterDraw->AddLine(foldC, foldA, sheetBlack, 1.0f);
 
 					// Los dos bordes de la hoja se interrumpen donde comienza el pliegue.
-					masterWithFooterDraw->AddLine(sheetMin, ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(innerFrameMin.x, sheetMin.y), ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
 					masterWithFooterDraw->AddLine(ImVec2(sheetMax.x, foldB.y), sheetMax, sheetBlack, 1.0f);
 
 					// Navegador integrado en el pliegue: + al avanzar, - al retroceder.
@@ -17053,7 +17049,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 activeTitleSize = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, masterTabLabels[os2MasterWithFooterActiveTab]);
 					const float headerTextY = (headerLineA + headerLineB - activeTitleSize.y) * 0.5f;
-					const ImVec2 contentTitlePos(footerPageMin.x + 18.0f, headerTextY);
+					const ImVec2 contentTitlePos(sheetMin.x, headerTextY);
 					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 						contentTitlePos, IM_COL32(0,0,0,255), masterTabLabels[os2MasterWithFooterActiveTab]);
 					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
@@ -17073,10 +17069,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Regla de 1 px gris con sombra blanca de 1 px debajo.
 					// Termina alineada con el comienzo del pliegue triangular.
-					// Borde superior de la cabecera: llega hasta el marco izquierdo de la hoja.
-					masterWithFooterDraw->AddLine(ImVec2(sheetMin.x, headerLineA), ImVec2(foldA.x, headerLineA), sheetBlack, 1.0f);
 					const float headerRuleY = headerLineB;
-					const ImVec2 headerRuleStart(footerPageMin.x + 18.0f, headerRuleY);
+					const ImVec2 headerRuleStart(sheetMin.x, headerRuleY);
 					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
 					masterWithFooterDraw->AddLine(headerRuleStart, headerRuleEnd,
 						IM_COL32(128,128,128,255), 1.0f);
