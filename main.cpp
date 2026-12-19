@@ -16547,25 +16547,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
-						// IBM OS/2: el contorno no se ve; el volumen lo producen dos sombras.
-						const ImU32 invisibleLine = os2Gray; // línea base de 1 px, fundida con el fondo.
-						// Sombra exterior fina (2 px), opuesta: abajo y a la izquierda.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y),
-							ImVec2(bmin.x, bmax.y + 2.0f), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x, bmax.y),
-							ImVec2(bmax.x, bmax.y + 2.0f), bevelDark);
-						// Cara del botón y línea base invisible de 1 px.
+						// Primera pasada: solo línea base invisible y sombra interior clara arriba/izquierda.
+						const ImU32 invisibleLine = os2Gray;
 						masterWithFooterDraw->AddRectFilled(bmin, bmax, os2Gray);
 						masterWithFooterDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
-						// Sombra interior clara (3 px), arriba y a la derecha.
+						// La luz comienza inmediatamente dentro del botón: 3 px arriba y a la izquierda.
 						masterWithFooterDraw->AddRectFilled(
 							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
 							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
 						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelLight);
+							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
+							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
 						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
 						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
