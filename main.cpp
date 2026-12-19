@@ -11469,6 +11469,58 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							SofiWinOS2MasterPanelWithFooterFocusPending = true;
 						}
 					}
+					// Acceso directo a Fuentes OS/2: ventana nueva e independiente del panel Fuentes original.
+					{
+						static bool fontsCopyDesktopIconSelected = false;
+						const ImVec2 cellMin(p.x + 358.0f, p.y + 63.0f);
+						const ImVec2 cellSize(76.0f, 78.0f);
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemFontsCopyDesktopIcon", cellSize);
+						const bool iconHovered = ImGui::IsItemHovered();
+						if (iconPressed)
+						{
+							fontsCopyDesktopIconSelected = true;
+							SofiPlaySystemSound("SELECT");
+						}
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
+							fontsCopyDesktopIconSelected = false;
+
+						const unsigned int fontsIconTexture = SofiLoadOS2DesktopTexture(6);
+						const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
+						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+						if (fontsIconTexture)
+							systemDraw->AddImage((ImTextureID)(intptr_t)fontsIconTexture, iconMin, iconMax);
+						else
+						{
+							const ImU32 ink = IM_COL32(0,0,0,255), paper = IM_COL32(255,255,255,255);
+							systemDraw->AddRectFilled(iconMin, iconMax, paper);
+							systemDraw->AddRect(iconMin, iconMax, ink, 0.0f, 0, 1.0f);
+							systemDraw->AddRectFilled(ImVec2(iconMin.x + 5.0f, iconMin.y + 6.0f),
+								ImVec2(iconMin.x + 35.0f, iconMin.y + 15.0f), IM_COL32(0,0,128,255));
+							for (int row = 0; row < 3; ++row)
+								systemDraw->AddLine(ImVec2(iconMin.x + 8.0f, iconMin.y + 21.0f + row * 5.0f),
+									ImVec2(iconMin.x + 32.0f, iconMin.y + 21.0f + row * 5.0f), ink);
+						}
+						const char* fontsCopyLabel = SofiIsEnglish() ? "Fonts OS/2" : "Fuentes OS/2";
+						const std::string formattedFontsCopyLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, fontsCopyLabel);
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedFontsCopyLabel.c_str());
+						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
+						if (fontsCopyDesktopIconSelected)
+							systemDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f),
+								ImVec2(labelMin.x + labelSize.x + 6.0f, labelMin.y + labelSize.y + 2.0f), IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON,
+							ImVec2(labelMin.x + 3.0f, labelMin.y),
+							fontsCopyDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255),
+							formattedFontsCopyLabel.c_str());
+
+						if (iconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						{
+							SofiPlaySystemSound("ENTER");
+							SofiWinOS2FontsPanelOpen = true;
+							SofiWinOS2FontsPanelFocusPending = true;
+						}
+					}
+
 
 					if (maximizeRequested)
 					{
