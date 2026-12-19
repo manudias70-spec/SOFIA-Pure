@@ -15867,7 +15867,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImU32 bevelMid = IM_COL32(160,160,160,255);
 					const ImU32 bevelDark = IM_COL32(96,96,96,255);
 
-					const ImVec2 pageMin(p.x + 12.0f, p.y + 57.0f);
+					const ImVec2 pageMin(p.x + 12.0f, p.y + 55.0f);
 					const ImVec2 pageMax(p.x + z.x - 12.0f, p.y + z.y - 25.0f);
 				masterDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
 					ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f), os2Gray);
@@ -16082,7 +16082,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 						const ImVec2 tabLabelPos(
 							tabX[i] + (tabWidths[i] - tabTextSizes[i].x) * 0.5f,
-							tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f - 1.0f);
+							tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f + 1.0f);
 						SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 							tabLabelPos, IM_COL32(0,0,0,255), masterTabLabels[i]);
 						// OS/2 resalta la pestaña activa en negrita; duplicación subpíxel
@@ -16301,7 +16301,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImU32 bevelMid = IM_COL32(160,160,160,255);
 					const ImU32 bevelDark = IM_COL32(96,96,96,255);
 
-					const ImVec2 pageMin(p.x + 12.0f, p.y + 57.0f);
+					const ImVec2 pageMin(p.x + 12.0f, p.y + 55.0f);
 					const ImVec2 pageMax(p.x + z.x - 12.0f, p.y + z.y - 25.0f);
 				fontsDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
 					ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f), os2Gray);
@@ -16516,7 +16516,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 						const ImVec2 tabLabelPos(
 							tabX[i] + (tabWidths[i] - tabTextSizes[i].x) * 0.5f,
-							tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f - 1.0f);
+							tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f + 1.0f);
 						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
 							tabLabelPos, IM_COL32(0,0,0,255), fontsTabLabels[i]);
 						// OS/2 resalta la pestaña activa en negrita; duplicación subpíxel
@@ -16737,7 +16737,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImU32 bevelMid = IM_COL32(160,160,160,255);
 					const ImU32 bevelDark = IM_COL32(96,96,96,255);
 
-					const ImVec2 footerPageMin(p.x + 12.0f, p.y + 57.0f);
+					const ImVec2 footerPageMin(p.x + 12.0f, p.y + 55.0f);
 					const ImVec2 footerPageMax(p.x + z.x - 12.0f, p.y + z.y - 70.0f);
 				masterWithFooterDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
 					ImVec2(p.x + z.x - 7.0f, p.y + z.y - 52.0f), os2Gray);
@@ -16952,7 +16952,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 						const ImVec2 tabLabelPos(
 							tabX[i] + (tabWidths[i] - tabTextSizes[i].x) * 0.5f,
-							tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f - 1.0f);
+							tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f + 1.0f);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							tabLabelPos, IM_COL32(0,0,0,255), masterTabLabels[i]);
 						// OS/2 resalta la pestaña activa en negrita; duplicación subpíxel
