@@ -636,7 +636,8 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  }
  else d->AddRect(p,e,dk);
  d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
- const char* os2CaptionSuffix = (id && strcmp(id, "WinOS2System") == 0) ? " - Vista de iconos" : " - Propiedades";
+ const bool isOS2IconView = id && (strcmp(id, "WinOS2System") == 0 || strcmp(id, "WinOS2SystemConfiguration") == 0 || strcmp(id, "WinOS2CommandIndicators") == 0);
+ const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : " - Propiedades";
  const std::string os2Caption = std::string(title ? title : "") + os2CaptionSuffix;
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
  SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+40.0f,p.y+7.0f+(24.0f-os2TitleSize.y)*0.5f),w,os2Caption.c_str());
@@ -1470,7 +1471,8 @@ static void SofiWin3xDrawWindowChrome(const char* title, const char* id, bool ma
 	const char* displayedTitle = title;
 	if (SofiIsOS2Skin(SofiSkinSelection))
 	{
-		const char* os2CaptionSuffix = (id && strcmp(id, "WinOS2System") == 0) ? " - Vista de iconos" : " - Propiedades";
+		const bool isOS2IconView = id && (strcmp(id, "WinOS2System") == 0 || strcmp(id, "WinOS2SystemConfiguration") == 0 || strcmp(id, "WinOS2CommandIndicators") == 0);
+ const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : " - Propiedades";
 		os2WindowCaption = std::string(title ? title : "") + os2CaptionSuffix;
 		displayedTitle = os2WindowCaption.c_str();
 	}
@@ -11794,7 +11796,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) systemConfigurationIconSelected = false;
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
-						const unsigned int texture = SofiWinOS2LoadApplicationIconTexture(11);
+						const unsigned int texture = SofiLoadOS2DesktopTexture(7);
 						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
 						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
@@ -11818,7 +11820,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) commandIndicatorsIconSelected = false;
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
-						const unsigned int texture = SofiWinOS2LoadApplicationIconTexture(11);
+						const unsigned int texture = SofiLoadOS2DesktopTexture(6);
 						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
 						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
@@ -11898,7 +11900,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					SofiWinOS2CommandIndicatorsPos = p;
 					SofiWinOS2CommandIndicatorsSize = ImGui::GetWindowSize();
 					bool maximized = false, minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWinOS2DrawWindowChrome("Indicadores de mandato", "WinOS2CommandIndicators", 0, maximized, minimizeRequested, maximizeRequested, closeRequested);
+					SofiWinOS2DrawWindowChrome("Indicadores de mandato", "WinOS2CommandIndicators", 6, maximized, minimizeRequested, maximizeRequested, closeRequested);
 					if (minimizeRequested || closeRequested) SofiWinOS2CommandIndicatorsOpen = false;
 				}
 				ImGui::End();
@@ -17694,7 +17696,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
 			{
 				bool maximized = false, minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-				SofiWinOS2DrawWindowChrome("Configuración del Sistema", "WinOS2SystemConfiguration", 0, maximized, minimizeRequested, maximizeRequested, closeRequested);
+				SofiWinOS2DrawWindowChrome("Configuración del Sistema", "WinOS2SystemConfiguration", 7, maximized, minimizeRequested, maximizeRequested, closeRequested);
 				if (minimizeRequested || closeRequested) SofiWinOS2SystemConfigurationOpen = false;
 
 				// Accesos a los paneles de configuración OS/2. Los flags y la geometría
