@@ -682,6 +682,9 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
 
 static bool SofiWinOS2MainOpen = false;
 static bool SofiWinOS2SystemOpen = false;
+static bool SofiWinOS2CommandIndicatorsOpen = false;
+static ImVec2 SofiWinOS2CommandIndicatorsPos(180.0f, 120.0f);
+static ImVec2 SofiWinOS2CommandIndicatorsSize(560.0f, 420.0f);
 static ImVec2 SofiWinOS2SystemWindowPos(14.0f, 58.0f);
 static ImVec2 SofiWinOS2SystemWindowSize(0.0f, 0.0f);
 static bool SofiWinOS2SystemGeometryInitialized = false;
@@ -11521,6 +11524,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const float os2IconsSlotWidth = ImMax(58.0f, SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, "iconos").x + 10.0f);
 					const float os2ConfigurationSlotWidth = ImMax(58.0f, SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, "Configuración del Sistema").x + 10.0f);
 					const float os2SoundsSlotWidth = ImMax(58.0f, SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, "sonidos").x + 10.0f);
+					const float os2CommandIndicatorsSlotWidth = ImMax(58.0f, SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, "Indicadores de mandato").x + 10.0f);
 					const float os2CompactSlotHeight = 78.0f;
 					const ImVec2 os2FontsCopySlotPos = nextOS2DesktopSlot(os2FontsCopySlotWidth, os2FontsCopySlotHeight);
 					const ImVec2 os2ThemesSlotPos = nextOS2DesktopSlot(os2ThemesSlotWidth, os2ThemesSlotHeight);
@@ -11530,6 +11534,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const ImVec2 os2IconsSlotPos = nextOS2DesktopSlot(os2IconsSlotWidth, os2CompactSlotHeight);
 					const ImVec2 os2ConfigurationSlotPos = nextOS2DesktopSlot(os2ConfigurationSlotWidth, os2CompactSlotHeight);
 					const ImVec2 os2SoundsSlotPos = nextOS2DesktopSlot(os2SoundsSlotWidth, os2CompactSlotHeight);
+					const ImVec2 os2CommandIndicatorsSlotPos = nextOS2DesktopSlot(os2CommandIndicatorsSlotWidth, os2CompactSlotHeight);
 					const float os2FontsCopySlotX = os2FontsCopySlotPos.x;
 					const float os2ThemesSlotX = os2ThemesSlotPos.x;
 					const float os2MasterPanelSlotX = os2MasterPanelSlotPos.x;
@@ -11798,6 +11803,30 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2SystemConfigurationOpen = true; }
 					}
 
+					// Acceso directo a Indicadores de mandato dentro de Sistema OS/2.
+					{
+						static bool commandIndicatorsIconSelected = false;
+						const char* label = "Indicadores de mandato";
+						const std::string formatted = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, label);
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formatted.c_str());
+						const ImVec2 cellMin(os2CommandIndicatorsSlotPos);
+						const ImVec2 cellSize(os2CommandIndicatorsSlotWidth, ImMax(78.0f, 54.0f + labelSize.y));
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool pressed = ImGui::InvisibleButton("##WinOS2CommandIndicatorsDesktopIcon", cellSize);
+						const bool hovered = ImGui::IsItemHovered();
+						if (pressed) { commandIndicatorsIconSelected = true; SofiPlaySystemSound("SELECT"); }
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) commandIndicatorsIconSelected = false;
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
+						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+						const unsigned int texture = SofiWinOS2LoadApplicationIconTexture(11);
+						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
+						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
+						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
+						if (commandIndicatorsIconSelected) systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f), ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f), IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x+3.0f,labelMin.y), commandIndicatorsIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), formatted.c_str());
+						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2CommandIndicatorsOpen = true; }
+					}
+
 					// Acceso directo a Sonidos dentro de Sistema OS/2.
 					{
 						static bool soundsCopyDesktopIconSelected = false;
@@ -11847,6 +11876,36 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 				}
 				ImGui::End();
 			}
+			// Ventana vacía independiente basada en systemos2.
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2CommandIndicatorsOpen && SofiUIVisible)
+			{
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				const float workTop = SofiOS2WorkAreaTop(display);
+				SofiWinOS2CommandIndicatorsPos.x = ImClamp(SofiWinOS2CommandIndicatorsPos.x, 0.0f, ImMax(0.0f, display.x - SofiWinOS2CommandIndicatorsSize.x));
+				SofiWinOS2CommandIndicatorsPos.y = ImClamp(SofiWinOS2CommandIndicatorsPos.y, workTop, ImMax(workTop, display.y - SofiWinOS2CommandIndicatorsSize.y));
+				ImGui::SetNextWindowPos(SofiWinOS2CommandIndicatorsPos, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(SofiWinOS2CommandIndicatorsSize, ImGuiCond_Always);
+				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 240.0f), ImVec2(FLT_MAX, FLT_MAX));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+				if (ImGui::Begin("##WinOS2CommandIndicators", &SofiWinOS2CommandIndicatorsOpen,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
+				{
+					const ImVec2 p = ImGui::GetWindowPos();
+					SofiWinOS2CommandIndicatorsPos = p;
+					SofiWinOS2CommandIndicatorsSize = ImGui::GetWindowSize();
+					bool maximized = false, minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWinOS2DrawWindowChrome("Indicadores de mandato", "WinOS2CommandIndicators", 0, maximized, minimizeRequested, maximizeRequested, closeRequested);
+					if (minimizeRequested || closeRequested) SofiWinOS2CommandIndicatorsOpen = false;
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(2);
+				ImGui::PopStyleVar(3);
+			}
+
 			// Neon Blue quick actions: centered under the HUB and in the free space above the taskbar.
 			// This row is deliberately skin-scoped; None keeps its original layout untouched.
 			if (SofiSkinSelection != 1 && !SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection) && SofiUIVisible)
