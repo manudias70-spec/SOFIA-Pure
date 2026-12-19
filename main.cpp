@@ -10327,8 +10327,8 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 											case 6:
 												if (SofiIsOS2Skin(SofiSkinSelection))
 												{
-													if (!SofiWinOS2Session.fontsPanelOpen) SofiWinOS2BeginTypographyEdit();
-													SofiWinOS2Session.fontsPanelOpen = true;
+													SofiWinOS2FontsPanelOpen = true;
+													SofiWinOS2FontsPanelFocusPending = true;
 												}
 												else
 												{
@@ -11266,60 +11266,62 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					ImGui::PopStyleVar(4);
 					if(os2MenuFont) ImGui::PopFont();
 
+					// Acceso antiguo Fuentes conservado como respaldo, pero oculto en el escritorio.
+					if (false) // Legacy shortcut disabled; the migrated Fuentes OS/2 panel is now canonical.
 					// Desktop object owned by the real SystemOS2 window (not the PM mockup).
-					// A single click selects it; the OS/2 double-click gesture opens its panel.
-					{
-						static bool fontsDesktopIconSelected = false;
-						const ImVec2 cellMin(p.x + 18.0f, p.y + 63.0f);
-						const ImVec2 cellSize(76.0f, 78.0f);
-						ImGui::SetCursorScreenPos(cellMin);
-						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemFontsDesktopIcon", cellSize);
-						const bool iconHovered = ImGui::IsItemHovered();
-						if (iconPressed)
+						// A single click selects it; the OS/2 double-click gesture opens its panel.
 						{
-							fontsDesktopIconSelected = true;
-							SofiPlaySystemSound("SELECT");
+							static bool fontsDesktopIconSelected = false;
+							const ImVec2 cellMin(p.x + 18.0f, p.y + 63.0f);
+							const ImVec2 cellSize(76.0f, 78.0f);
+							ImGui::SetCursorScreenPos(cellMin);
+							const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemFontsDesktopIcon", cellSize);
+							const bool iconHovered = ImGui::IsItemHovered();
+							if (iconPressed)
+							{
+								fontsDesktopIconSelected = true;
+								SofiPlaySystemSound("SELECT");
+							}
+							else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
+								fontsDesktopIconSelected = false;
+	
+							const unsigned int fontsIconTexture = SofiWinOS2LoadApplicationIconTexture(6);
+							const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
+							const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+							if (fontsIconTexture)
+								systemDraw->AddImage((ImTextureID)(intptr_t)fontsIconTexture, iconMin, iconMax);
+							else
+							{
+								const ImU32 ink = IM_COL32(0,0,0,255), paper = IM_COL32(255,255,255,255);
+								systemDraw->AddRectFilled(iconMin, iconMax, paper);
+								systemDraw->AddRect(iconMin, iconMax, ink, 0.0f, 0, 1.0f);
+								systemDraw->AddText(ImVec2(iconMin.x + 7.0f, iconMin.y + 4.0f), IM_COL32(0,0,128,255), "A");
+								systemDraw->AddLine(ImVec2(iconMin.x + 7.0f, iconMin.y + 27.0f), ImVec2(iconMin.x + 32.0f, iconMin.y + 27.0f), ink);
+								systemDraw->AddLine(ImVec2(iconMin.x + 7.0f, iconMin.y + 32.0f), ImVec2(iconMin.x + 32.0f, iconMin.y + 32.0f), ink);
+							}
+							const char* fontsLabel = SofiIsEnglish() ? "Fonts" : "Fuentes";
+							const std::string formattedFontsLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, fontsLabel);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedFontsLabel.c_str());
+							const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
+							if (fontsDesktopIconSelected)
+							{
+								systemDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f),
+									ImVec2(labelMin.x + labelSize.x + 6.0f, labelMin.y + labelSize.y + 2.0f), IM_COL32(0,0,128,255));
+							}
+							SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON,
+								ImVec2(labelMin.x + 3.0f, labelMin.y), fontsDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255),
+								formattedFontsLabel.c_str());
+	
+							if (iconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+							{
+								SofiPlaySystemSound("ENTER");
+								if (!SofiWinOS2Session.fontsPanelOpen)
+									SofiWinOS2BeginTypographyEdit();
+								SofiWinOS2Session.fontsPanelOpen = true;
+							}
 						}
-						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
-							fontsDesktopIconSelected = false;
-
-						const unsigned int fontsIconTexture = SofiWinOS2LoadApplicationIconTexture(6);
-						const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
-						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
-						if (fontsIconTexture)
-							systemDraw->AddImage((ImTextureID)(intptr_t)fontsIconTexture, iconMin, iconMax);
-						else
-						{
-							const ImU32 ink = IM_COL32(0,0,0,255), paper = IM_COL32(255,255,255,255);
-							systemDraw->AddRectFilled(iconMin, iconMax, paper);
-							systemDraw->AddRect(iconMin, iconMax, ink, 0.0f, 0, 1.0f);
-							systemDraw->AddText(ImVec2(iconMin.x + 7.0f, iconMin.y + 4.0f), IM_COL32(0,0,128,255), "A");
-							systemDraw->AddLine(ImVec2(iconMin.x + 7.0f, iconMin.y + 27.0f), ImVec2(iconMin.x + 32.0f, iconMin.y + 27.0f), ink);
-							systemDraw->AddLine(ImVec2(iconMin.x + 7.0f, iconMin.y + 32.0f), ImVec2(iconMin.x + 32.0f, iconMin.y + 32.0f), ink);
-						}
-						const char* fontsLabel = SofiIsEnglish() ? "Fonts" : "Fuentes";
-						const std::string formattedFontsLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, fontsLabel);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedFontsLabel.c_str());
-						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
-						if (fontsDesktopIconSelected)
-						{
-							systemDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f),
-								ImVec2(labelMin.x + labelSize.x + 6.0f, labelMin.y + labelSize.y + 2.0f), IM_COL32(0,0,128,255));
-						}
-						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON,
-							ImVec2(labelMin.x + 3.0f, labelMin.y), fontsDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255),
-							formattedFontsLabel.c_str());
-
-						if (iconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-						{
-							SofiPlaySystemSound("ENTER");
-							if (!SofiWinOS2Session.fontsPanelOpen)
-								SofiWinOS2BeginTypographyEdit();
-							SofiWinOS2Session.fontsPanelOpen = true;
-						}
-					}
-
-					// Desktop shortcut for the OS/2-only Themes panel.
+	
+						// Desktop shortcut for the OS/2-only Themes panel.
 					{
 						static bool themesDesktopIconSelected = false;
 						const ImVec2 cellMin(p.x + 108.0f, p.y + 63.0f);
@@ -11474,10 +11476,10 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							SofiWinOS2MasterPanelWithFooterFocusPending = true;
 						}
 					}
-					// Acceso directo a Fuentes OS/2: ventana nueva e independiente del panel Fuentes original.
+					// Acceso directo definitivo a Fuentes OS/2: ocupa el lugar original de Fuentes.
 					{
 						static bool fontsCopyDesktopIconSelected = false;
-						const ImVec2 cellMin(p.x + 358.0f, p.y + 63.0f);
+						const ImVec2 cellMin(p.x + 18.0f, p.y + 63.0f);
 						const ImVec2 cellSize(76.0f, 78.0f);
 						ImGui::SetCursorScreenPos(cellMin);
 						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemFontsCopyDesktopIcon", cellSize);
