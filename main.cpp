@@ -11946,7 +11946,11 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							}
 							else
 							{
-								SofiWinOS2SystemOpen = true;
+								// Match the OS/2 desktop "os2" icon: open the imported PManager Main window.
+								SofiWinOS2MainOpen = true;
+								SofiCurrentWin3xSession().groupOpen[0] = true;
+								SofiCurrentWin3xSession().groupMinimized[0] = false;
+								SofiCurrentWin3xSession().groupApplyPosition[0] = true;
 							}
 						}
 					}
