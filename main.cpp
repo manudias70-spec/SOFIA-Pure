@@ -287,11 +287,11 @@ static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpe
 
 	struct Entry { const char* id; const char* title; bool open; };
 	Entry entries[] = {
-		{ "##Win3xCorePanelOld", SofiSkinSelection == 4 ? "CONTROL PANEL" : "PANEL DE CONTROL", coreOpen },
+		{ SofiIsOS2Skin(SofiSkinSelection) ? "##WinOS2TestPanel" : "##Win3xTestPanel", SofiSkinSelection == 4 ? "CONTROL PANEL" : "PANEL DE CONTROL", coreOpen },
 		{ "##Win3xAudioPanel", "AUDIO", audioOpen },
-		{ "##Win3xVideoPanel", "VIDEO", videoOpen },
+		{ SofiIsOS2Skin(SofiSkinSelection) ? "##WinOS2VideoPanel" : "##Win3xVideoPanel", "VIDEO", videoOpen },
 		{ "##Win3xInputPanel", SofiSkinSelection == 4 ? "INPUT" : "ENTRADA", inputOpen },
-		{ "##Win3xOSDPanel", "OSD", osdOpen },
+		{ SofiIsOS2Skin(SofiSkinSelection) ? "##WinOS2OSDPanel" : "##Win3xOSDPanel", "OSD", osdOpen },
 		{ "SOFI Commander", "MS-DOS COMMANDER", commanderOpen },
 		{ SofiIsOS2Skin(SofiSkinSelection) ? "##WinOS2FontsPanel" : "##Win3xFontsPanel", SofiSkinSelection == 4 ? "FONTS" : "FUENTES", fontsOpen },
 		{ "##Win3xThemePanel", SofiSkinSelection == 4 ? "THEME" : "TEMA", themeOpen },
@@ -16106,7 +16106,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128, 128, 128, 255));
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160, 160, 160, 255));
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96, 96, 96, 255));
-					if (ImGui::Begin("##WinOS2VideoCopyVideoPanel", NULL, videoFlags))
+					if (ImGui::Begin("##WinOS2VideoPanel", NULL, videoFlags))
 					{
 						const ImVec2 wp = ImGui::GetWindowPos();
 						const ImVec2 ws = ImGui::GetWindowSize();
@@ -16121,7 +16121,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWin3xDrawWindowChrome("SOFI VIDEO", "VIDEO", SofiWin3xVideoMaximized,
 							minimizeRequested, maximizeRequested, closeRequested, true, true);
 						if (minimizeRequested)
-							SofiWinOS2Session.videoPanelOpen = false;
+							SofiVideoPanelOpen = false;
 						if (maximizeRequested)
 						{
 							if (!SofiWin3xVideoMaximized)
@@ -16133,9 +16133,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWin3xVideoApplyGeometry = true;
 						}
 						if (closeRequested)
-							SofiWinOS2Session.videoPanelOpen = false;
+							SofiVideoPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##WinOS2VideoCopySofiVideoOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false,
+						if (ImGui::BeginChild("##WinOS2VideoOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false,
 							0))
 						{
 							ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
@@ -16149,7 +16149,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiDrawWin3xVideoGroup(2);
 						}
 						ImGui::EndChild();
-						if (SofiWin3xDrawMainWindowButtons()) SofiWinOS2Session.videoPanelOpen = false;
+						if (SofiWin3xDrawMainWindowButtons()) SofiVideoPanelOpen = false;
 					}
 					ImGui::End();
 					ImGui::PopStyleColor(23);
@@ -16162,13 +16162,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					else
 						ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
 					ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
-					if (SofiBeginNeonWindow("SOFI VIDEO", &SofiWinOS2Session.videoPanelOpen,
+					if (SofiBeginNeonWindow("SOFI VIDEO", &SofiVideoPanelOpen,
 						ImGuiWindowFlags_NoCollapse))
 					{
 						SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
 						ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
 						ImGui::Separator();
-						ImGui::BeginChild("##WinOS2VideoCopySofiVideoOptions", ImVec2(0.0f, 0.0f), false,
+						ImGui::BeginChild("##WinOS2VideoOptions", ImVec2(0.0f, 0.0f), false,
 							ImGuiWindowFlags_AlwaysVerticalScrollbar);
 						SofiDrawGlobalVideoGroup(0);
 						ImGui::Spacing();
@@ -16187,7 +16187,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				auto drawOSDControls = [&]()
 				{
-					if ((SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)))
+					if (SofiIsWin3xSkin(SofiSkinSelection))
 					{
 						static const char* win3xLanguages[] = { "Español", "English" };
 						if (ImGui::Combo(SofiText("Idioma de SOFI Win3x", "SOFI Win3x Language"), &SofiWin3xLanguage, win3xLanguages, IM_ARRAYSIZE(win3xLanguages)))
@@ -16243,7 +16243,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::Text("%s", SofiText("MIDI SIGUIENTE: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12"));
 					ImGui::TextDisabled(SofiText("F12 sin modificador se envía al programa DOS.", "F12 without a modifier is sent to the DOS program."));
 				};
-				if ((SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) || SofiIsOS2Skin(SofiSkinSelection))
+				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					if (!SofiWin3xOSDGeometryInitialized)
@@ -16298,7 +16298,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128, 128, 128, 255));
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160, 160, 160, 255));
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96, 96, 96, 255));
-					if (ImGui::Begin("##WinOS2OSDCopyOSDPanel", NULL, osdFlags))
+					if (ImGui::Begin("##WinOS2OSDPanel", NULL, osdFlags))
 					{
 						const ImVec2 wp = ImGui::GetWindowPos();
 						const ImVec2 ws = ImGui::GetWindowSize();
@@ -16313,7 +16313,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWin3xDrawWindowChrome("SOFI OSD", "OSD", SofiWin3xOSDMaximized,
 							minimizeRequested, maximizeRequested, closeRequested, true, true);
 						if (minimizeRequested)
-							SofiWinOS2Session.osdPanelOpen = false;
+							SofiOSDPanelOpen = false;
 						if (maximizeRequested)
 						{
 							if (!SofiWin3xOSDMaximized)
@@ -16325,16 +16325,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWin3xOSDApplyGeometry = true;
 						}
 						if (closeRequested)
-							SofiWinOS2Session.osdPanelOpen = false;
+							SofiOSDPanelOpen = false;
 						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##WinOS2OSDCopySofiOSDOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false))
+						if (ImGui::BeginChild("##WinOS2OSDOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false))
 						{
 							ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
 							ImGui::Separator();
 							drawOSDControls();
 						}
 						ImGui::EndChild();
-						if (SofiWin3xDrawMainWindowButtons()) SofiWinOS2Session.osdPanelOpen = false;
+						if (SofiWin3xDrawMainWindowButtons()) SofiOSDPanelOpen = false;
 					}
 					ImGui::End();
 					ImGui::PopStyleColor(23);
@@ -16347,13 +16347,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					else
 						ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
 					ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
-					if (SofiBeginNeonWindow("SOFI OSD", &SofiWinOS2Session.osdPanelOpen,
+					if (SofiBeginNeonWindow("SOFI OSD", &SofiOSDPanelOpen,
 						ImGuiWindowFlags_NoCollapse))
 					{
 						SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
 						ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
 						ImGui::Separator();
-						ImGui::BeginChild("##WinOS2OSDCopySofiOSDOptions", ImVec2(0.0f, 0.0f), false,
+						ImGui::BeginChild("##WinOS2OSDOptions", ImVec2(0.0f, 0.0f), false,
 							ImGuiWindowFlags_AlwaysVerticalScrollbar);
 						drawOSDControls();
 						ImGui::EndChild();
@@ -16673,171 +16673,331 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// Copia OS/2 independiente del panel remasterizado Win3x: corePanelOpen.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2Session.corePanelOpen)
 			{
-				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
+				static bool geometryInitialized = false;
+				static bool dragging = false;
+				static ImVec2 restorePos(0.0f, 0.0f);
+
+				// HARDWARE: estados locales del prototipo.
+				static int emulatedPerformance = 0;
+				static int savedEmulatedPerformance = 0;
+				static bool maximumMode = false;
+				static int maximumPerformance = 0;
+				static int performanceScale = 100;
+				static int cpuUsageLimit = 100;
+				static bool performanceScaleEditing = false, cpuUsageLimitEditing = false;
+				static std::string savedCyclesValue = "auto";
+				static int memorySize = 16;
+				static int cpuType = 0;
+				static int cpuCore = 1;
+				static bool standardModem = false;
+
+				// OTROS SO: estados locales del prototipo.
+				static int osDiskModifications = 0;
+				static int freeSpaceOnD = 0;
+				static bool forceNormalCoreInOS = false;
+
+				// ESTADÍSTICAS: estado local del prototipo.
+				static bool showPerformanceStatistics = false;
+
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				const ImVec2 initialPanelSize(723.0f, 688.0f);
+				if (!geometryInitialized)
 				{
-					const ImVec2 display = ImGui::GetIO().DisplaySize;
-					if (!SofiWin3xCoreGeometryInitialized)
-					{
-						SofiWin3xCoreRestorePos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
-						SofiWin3xCoreRestoreSize = ImVec2(560.0f, 680.0f);
-						ImGui::SetNextWindowPos(SofiWin3xCoreRestorePos, ImGuiCond_Always);
-						ImGui::SetNextWindowSize(SofiWin3xCoreRestoreSize, ImGuiCond_Always);
-						SofiWin3xCoreGeometryInitialized = true;
-					}
-					if (SofiWin3xCoreMaximized)
-					{
-						ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
-						ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - 8.0f), ImGuiCond_Always);
-					}
-					else if (SofiWin3xCoreApplyGeometry)
-					{
-						ImGui::SetNextWindowPos(SofiWin3xCoreRestorePos, ImGuiCond_Always);
-						ImGui::SetNextWindowSize(SofiWin3xCoreRestoreSize, ImGuiCond_Always);
-						SofiWin3xCoreApplyGeometry = false;
-					}
-					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 240.0f), ImVec2(FLT_MAX, FLT_MAX));
-					ImGuiWindowFlags coreFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
-					if (SofiWin3xCoreMaximized)
-						coreFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f); // Wider classic Win3x scrollbar, CORE only.
-					// Solid Windows 3.x palette, scoped only to the CORE dialog and its controls.
-					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
-					ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96, 96, 96, 255));
-					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224, 224, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224, 224, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
-					ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224, 224, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0, 0, 128, 255));
-					// Classic Windows 3.x gray scrollbars, scoped to CORE only.
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160, 160, 160, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96, 96, 96, 255));
-					if (ImGui::Begin("##WinOS2CoreCopyCorePanelOld", NULL, coreFlags))
-					{
-						const ImVec2 wp = ImGui::GetWindowPos();
-						const ImVec2 ws = ImGui::GetWindowSize();
-						if (!SofiWin3xCoreMaximized)
-						{
-							SofiWin3xCoreRestorePos = wp;
-							SofiWin3xCoreRestoreSize = ws;
-						}
-						bool minimizeRequested = false;
-						bool maximizeRequested = false;
-						bool closeRequested = false;
-						SofiWin3xDrawWindowChrome(SofiText("PANEL DE CONTROL", "CONTROL PANEL"), SofiText("PANEL DE CONTROL", "CONTROL PANEL"), SofiWin3xCoreMaximized,
-							minimizeRequested, maximizeRequested, closeRequested, true, true);
-						if (minimizeRequested)
-							SofiWinOS2Session.corePanelOpen = false;
-						if (maximizeRequested)
-						{
-							if (!SofiWin3xCoreMaximized)
-							{
-								SofiWin3xCoreRestorePos = wp;
-								SofiWin3xCoreRestoreSize = ws;
-							}
-							SofiWin3xCoreMaximized = !SofiWin3xCoreMaximized;
-							SofiWin3xCoreApplyGeometry = true;
-						}
-						if (closeRequested)
-							SofiWinOS2Session.corePanelOpen = false;
-
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##WinOS2CoreCopySofiCoreOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false))
-						{
-					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
-					ImGui::Separator();
-
-
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("HARDWARE"));
-					SofiCoreOptionCombo("Emulated Performance", "dosbox_pure_cycles");
-					SofiCoreOptionCombo("Maximum Emulated Performance", "dosbox_pure_cycles_max");
-					SofiCoreOptionCombo("Performance Scale", "dosbox_pure_cycles_scale");
-					SofiCoreOptionCombo("Limit CPU Usage", "dosbox_pure_cycle_limit");
-					SofiCoreOptionCombo("Memory Size (restart required)", "dosbox_pure_memory_size");
-					SofiCoreOptionCombo("CPU Type (restart required)", "dosbox_pure_cpu_type");
-					SofiCoreOptionCombo("CPU Core", "dosbox_pure_cpu_core");
-					SofiCoreOptionCombo("Modem Type", "dosbox_pure_modem");
-
-					ImGui::Spacing();
-					ImGui::Separator();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("OTROS SO"));
-					SofiCoreOptionCombo("OS Disk Modifications (restart required)", "dosbox_pure_bootos_ramdisk");
-					SofiCoreOptionCombo("Free Space on D: in OS (restart required)", "dosbox_pure_bootos_dfreespace");
-					SofiCoreOptionCombo("Force Normal Core in OS", "dosbox_pure_bootos_forcenormal");
-
-					ImGui::Spacing();
-					ImGui::Separator();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("ESTADÍSTICAS"));
-					SofiCoreOptionCombo("Show Performance Statistics", "dosbox_pure_perfstats");
-
-
-						}
-						ImGui::EndChild();
-						if (SofiWin3xDrawMainWindowButtons()) SofiWinOS2Session.corePanelOpen = false;
-					}
-					ImGui::End();
- 					ImGui::PopStyleColor(23);
-					ImGui::PopStyleVar(4);
+					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f, (display.y - initialPanelSize.y) * 0.5f);
+					geometryInitialized = true;
 				}
-				else
+				// These prototypes have fixed content layouts: preserve their exact dimensions.
+				ImGui::SetNextWindowSizeConstraints(initialPanelSize, initialPanelSize);
+				ImGui::SetNextWindowSize(initialPanelSize, ImGuiCond_Always);
+				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
+				const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+					ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f, 4.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(232,232,232,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(216,216,216,255));
+				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
+				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128,128,128,255));
+				ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0,0,128,255));
+				if (ImGui::Begin("##WinOS2TestPanel", NULL, flags))
 				{
-				if (SofiSkinSelection != 1)
-					ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
-				else
-					ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
-				ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
-				if (SofiBeginNeonWindow("SOFI CORE", &SofiWinOS2Session.corePanelOpen,
-					ImGuiWindowFlags_NoCollapse))
-				{
-					SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
-					ImGui::TextDisabled(SofiTranslate("CORE  //  HARDWARE, OTROS SO Y ESTADÍSTICAS"));
-					ImGui::Separator();
-					ImGui::BeginChild("##WinOS2CoreCopySofiCoreOptions", ImVec2(0.0f, 0.0f), false,
-						ImGuiWindowFlags_AlwaysVerticalScrollbar);
+					const ImVec2 wp = ImGui::GetWindowPos();
+					const ImVec2 ws = ImGui::GetWindowSize();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWin3xDrawWindowChrome(SofiText("SOFI PANEL DE CONTROL", "SOFI CONTROL PANEL"), SofiText("PANEL DE CONTROL", "CONTROL PANEL"), false,
+						minimizeRequested, maximizeRequested, closeRequested, true, false);
 
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("HARDWARE"));
-					SofiCoreOptionCombo("Emulated Performance", "dosbox_pure_cycles");
-					SofiCoreOptionCombo("Maximum Emulated Performance", "dosbox_pure_cycles_max");
-					SofiCoreOptionCombo("Performance Scale", "dosbox_pure_cycles_scale");
-					SofiCoreOptionCombo("Limit CPU Usage", "dosbox_pure_cycle_limit");
-					SofiCoreOptionCombo("Memory Size (restart required)", "dosbox_pure_memory_size");
-					SofiCoreOptionCombo("CPU Type (restart required)", "dosbox_pure_cpu_type");
-					SofiCoreOptionCombo("CPU Core", "dosbox_pure_cpu_core");
-					SofiCoreOptionCombo("Modem Type", "dosbox_pure_modem");
+					// The custom title bar remains draggable exactly like the approved test window.
+					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
+					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
+						ImGui::IsMouseHoveringRect(dragMin, dragMax, false))
+					{
+						dragging = true;
+						ImGui::SetWindowFocus();
+					}
+					if (dragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
+					{
+						const ImVec2 delta = ImGui::GetIO().MouseDelta;
+						restorePos = ImVec2(wp.x + delta.x, wp.y + delta.y);
+						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
+					}
+					else dragging = false;
+					if (minimizeRequested || closeRequested) SofiWinOS2Session.corePanelOpen = false;
 
-					ImGui::Spacing();
-					ImGui::Separator();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("OTROS SO"));
-					SofiCoreOptionCombo("OS Disk Modifications (restart required)", "dosbox_pure_bootos_ramdisk");
-					SofiCoreOptionCombo("Free Space on D: in OS (restart required)", "dosbox_pure_bootos_dfreespace");
-					SofiCoreOptionCombo("Force Normal Core in OS", "dosbox_pure_bootos_forcenormal");
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					auto frame = [&](const char* title, float x, float y, float w, float h)
+					{
+						const ImVec2 p(wp.x+x,wp.y+y), q(p.x+w,p.y+h);
+						const ImVec2 ts=ImGui::CalcTextSize(title);
+						dl->AddRect(p,q,IM_COL32(0,0,0,255),0.0f,0,1.0f);
+						dl->AddRectFilled(ImVec2(p.x+8.0f,p.y-7.0f),ImVec2(p.x+ts.x+16.0f,p.y+7.0f),IM_COL32(255,255,255,255));
+						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
+					};
+					auto labelAt = [&](const char* label, float x, float y)
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::TextUnformatted(label);
+					};
+					auto comboAt = [&](const char* id, const char* label, const char* const items[], int count, int* value, float x, float y, float width) -> bool
+					{
+						bool changed = false;
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::SetNextItemWidth(width);
+						if (ImGui::BeginCombo(id, label))
+						{
+							for (int i = 0; i < count; ++i)
+							{
+								const bool selected = (*value == i);
+								if (ImGui::Selectable(items[i], selected))
+								{
+									*value = i;
+									changed = true;
+								}
+								if (selected) ImGui::SetItemDefaultFocus();
+							}
+							ImGui::EndCombo();
+						}
+						return changed;
+					};
+					auto inputAt = [&](const char* id, int* value, float x, float y, float width)
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::SetNextItemWidth(width);
+						ImGui::InputInt(id, value, 0, 0);
+					};
+					auto radioAt = [&](const char* label, int option, int* value, float x, float y)
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::RadioButton(label, value, option);
+					};
+					auto checkAt = [&](const char* id, const char* title, bool* value, float x, float y, float width) -> bool
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						const bool pressed = ImGui::InvisibleButton(id, ImVec2(width, 22.0f));
+						if (pressed) *value = !*value;
+						const ImVec2 p = ImGui::GetItemRectMin();
+						const ImVec2 b0(p.x, p.y + 3.0f), b1(p.x + 14.0f, p.y + 17.0f);
+						dl->AddRectFilled(b0, b1, IM_COL32(255,255,255,255));
+						dl->AddRect(b0, b1, IM_COL32(0,0,0,255));
+						if (*value)
+						{
+							dl->AddLine(ImVec2(b0.x+3.0f,b0.y+3.0f),ImVec2(b1.x-3.0f,b1.y-3.0f),IM_COL32(0,0,0,255),1.5f);
+							dl->AddLine(ImVec2(b0.x+3.0f,b1.y-3.0f),ImVec2(b1.x-3.0f,b0.y+3.0f),IM_COL32(0,0,0,255),1.5f);
+						}
+						dl->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),title);
+						return pressed;
+					};
+					auto compactRadioAt = [&](const char* label, int option, int* value, float x, float y, float width)
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::PushID(label);
+						if (ImGui::InvisibleButton("##CompactRadio", ImVec2(width, 22.0f))) *value = option;
+						const ImVec2 p = ImGui::GetItemRectMin();
+						const ImVec2 center(p.x + 7.0f, p.y + 10.0f);
+						dl->AddCircle(center, 7.0f, IM_COL32(0,0,0,255), 0, 1.0f);
+						if (*value == option)
+							dl->AddCircleFilled(center, 4.0f, IM_COL32(0,0,0,255), 0);
+						const char* labelEnd = strstr(label, "##");
+						dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(p.x+22.0f,p.y+2.0f),
+							IM_COL32(0,0,0,255), label, labelEnd);
+						ImGui::PopID();
+					};
 
-					ImGui::Spacing();
-					ImGui::Separator();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiTranslate("ESTADÍSTICAS"));
-					SofiCoreOptionCombo("Show Performance Statistics", "dosbox_pure_perfstats");
+					static const char* emulatedPerformanceItems[] = {
+						"Auto", "Max", "8086/8088 - 315 cps", "286 - 1320 cps", "286 - 2750 cps",
+						"386 - 4720 cps", "386DX - 7800 cps", "486DX - 13400 cps", "486DX2 - 26800 cps",
+						"Pentium - 77000 cps", "Pentium II - 200000 cps", "Pentium III - 500000 cps",
+						"AMD Athlon - 1000000 cps"
+					};
+					static const char* maximumPerformanceItems[] = {
+						"Unlimited", "8086/8088 - 315 cps", "286 - 1320 cps", "286 - 2750 cps",
+						"386 - 4720 cps", "386DX - 7800 cps", "486DX - 13400 cps", "486DX2 - 26800 cps",
+						"Pentium - 77000 cps", "Pentium II - 200000 cps", "Pentium III - 500000 cps",
+						"AMD Athlon - 1000000 cps"
+					};
+					static const char* cpuTypeItems[] = {
+						"Auto", "386", SofiText("386 (lento)", "386 (slow)"), SofiText("386 (precarga)", "386 (prefetch)"), SofiText("486 (lento)", "486 (slow)"),
+						SofiText("Pentium (lento)", "Pentium (slow)"), "Pentium MMX (slow)"
+					};
+					static const char* cpuCoreItems[] = { "Auto", SofiText("Dinámico", "Dynamic"), "Normal", "Simple" };
+					static const char* freeSpaceItems[] = {
+						SofiText("1 GB (predeterminado)", "1 GB (default)"), "2 GB", "4 GB", "8 GB",
+						SofiText("Descartar cambios en D:", "Discard changes on D:"), SofiText("Desactivar disco D: (usar solo CD-ROM)", "Disable drive D: (CD-ROM only)")
+					};
+					// Only values represented by this panel are exposed. Hidden core values remain untouched.
+					static const char* cyclesCoreValues[] = { "auto", "max", "315", "1320", "2750", "4720", "7800", "13400", "26800", "77000", "200000", "500000", "1000000" };
+					static const char* cyclesMaxCoreValues[] = { "none", "315", "1320", "2750", "4720", "7800", "13400", "26800", "77000", "200000", "500000", "1000000" };
+					static const char* memoryCoreValues[] = { "4", "8", "16", "32", "64", "128", "256", "512" };
+					static const char* cpuTypeCoreValues[] = { "auto", "386", "386_slow", "386_prefetch", "486_slow", "pentium_slow", "pentium_mmx" };
+					static const char* cpuCoreCoreValues[] = { "auto", "dynamic", "normal", "simple" };
+					static const char* diskCoreValues[] = { "false", "true", "diff" };
+					static const char* freeSpaceCoreValues[] = { "1024", "2048", "4096", "8192", "discard", "hide" };
+					auto readCoreValue = [&](const char* key, const char* fallback) -> std::string {
+						std::string result = fallback ? fallback : "";
+						mtxCoreOptions.Lock();
+						const retro_core_option_v2_definition* option = SofiLauncherFindCoreOption(key);
+						if (option && option->values && option->values[0].value) { const char* active = GetSetting(key, option->default_value); if (active) result = active; }
+						mtxCoreOptions.Unlock();
+						return result;
+					};
+					auto coreHasValue = [&](const char* key, const char* value) -> bool {
+						bool valid = false; mtxCoreOptions.Lock();
+						const retro_core_option_v2_definition* option = SofiLauncherFindCoreOption(key);
+						if (option && option->values) for (int i=0; option->values[i].value; ++i) if (!strcmp(option->values[i].value,value)) { valid=true; break; }
+						mtxCoreOptions.Unlock(); return valid;
+					};
+					auto writeCoreValue = [&](const char* key, const char* value) { if (coreHasValue(key,value)) SofiVideoSetSetting(key,value); };
+					auto coreValueIndex = [&](const std::string& value, const char* const values[], int count, int fallback) -> int {
+						for (int i=0;i<count;++i) if (value==values[i]) return i; return fallback;
+					};
+					auto corePercent = [&](const std::string& value, int fallback) -> int { return value.empty()?fallback:(int)((float)atof(value.c_str())*100.0f+0.5f); };
+					auto percentString = [&](int percent, char* out, size_t size) {
+						if (percent%10==0) snprintf(out,size,"%d.%d",percent/100,(percent%100)/10);
+						else snprintf(out,size,"%d.%02d",percent/100,percent%100);
+					};
+					const std::string cyclesValue=readCoreValue("dosbox_pure_cycles","auto");
+					const std::string cyclesMaxValue=readCoreValue("dosbox_pure_cycles_max","none");
+					const std::string memoryValue=readCoreValue("dosbox_pure_memory_size","16");
+					const std::string cpuTypeValue=readCoreValue("dosbox_pure_cpu_type","auto");
+					const std::string cpuCoreValue=readCoreValue("dosbox_pure_cpu_core","auto");
+					const std::string modemValue=readCoreValue("dosbox_pure_modem","null");
+					const std::string diskValue=readCoreValue("dosbox_pure_bootos_ramdisk","false");
+					const std::string freeSpaceValue=readCoreValue("dosbox_pure_bootos_dfreespace","1024");
+					const std::string forceNormalValue=readCoreValue("dosbox_pure_bootos_forcenormal","false");
+					const std::string statisticsValue=readCoreValue("dosbox_pure_perfstats","none");
+					emulatedPerformance=coreValueIndex(cyclesValue,cyclesCoreValues,IM_ARRAYSIZE(cyclesCoreValues),0);
+					maximumMode=(cyclesValue=="max"); if(!maximumMode) savedCyclesValue=cyclesValue;
+					maximumPerformance=coreValueIndex(cyclesMaxValue,cyclesMaxCoreValues,IM_ARRAYSIZE(cyclesMaxCoreValues),0);
+					memorySize=coreValueIndex(memoryValue,memoryCoreValues,IM_ARRAYSIZE(memoryCoreValues),-1)>=0 ? atoi(memoryValue.c_str()) : -1;
+					cpuType=coreValueIndex(cpuTypeValue,cpuTypeCoreValues,IM_ARRAYSIZE(cpuTypeCoreValues),0);
+					cpuCore=coreValueIndex(cpuCoreValue,cpuCoreCoreValues,IM_ARRAYSIZE(cpuCoreCoreValues),0);
+					standardModem=(modemValue=="dial");
+					osDiskModifications=coreValueIndex(diskValue,diskCoreValues,IM_ARRAYSIZE(diskCoreValues),0);
+					freeSpaceOnD=coreValueIndex(freeSpaceValue,freeSpaceCoreValues,IM_ARRAYSIZE(freeSpaceCoreValues),0);
+					forceNormalCoreInOS=(forceNormalValue=="true");
+					showPerformanceStatistics=(statisticsValue!="none");
+					if(!performanceScaleEditing) performanceScale=corePercent(readCoreValue("dosbox_pure_cycles_scale","1.0"),100);
+					if(!cpuUsageLimitEditing) cpuUsageLimit=corePercent(readCoreValue("dosbox_pure_cycle_limit","1.0"),100);
 
-					ImGui::EndChild();
+
+					{
+						frame(SofiText("Hardware", "Hardware"),18.0f,48.0f,687.0f,338.0f);
+						frame(SofiText("Tamaño de memoria", "Memory Size"),26.0f,112.0f,671.0f,74.0f);
+						frame(SofiText("Núcleo de CPU", "CPU Core"),387.0f,234.0f,226.0f,81.0f);
+
+						labelAt(SofiText("Rendimiento emulado", "Emulated Performance"),54.0f,57.0f);
+						if (maximumMode) { ImGui::BeginDisabled(); comboAt("##HardwarePerformance",emulatedPerformanceItems[emulatedPerformance],emulatedPerformanceItems,IM_ARRAYSIZE(emulatedPerformanceItems),&emulatedPerformance,54.0f,74.0f,218.0f); ImGui::EndDisabled(); }
+						else if (comboAt("##HardwarePerformance",emulatedPerformanceItems[emulatedPerformance],emulatedPerformanceItems,IM_ARRAYSIZE(emulatedPerformanceItems),&emulatedPerformance,54.0f,74.0f,218.0f))
+						{ if (emulatedPerformance==1) { savedCyclesValue=cyclesValue; writeCoreValue("dosbox_pure_cycles","max"); } else { savedCyclesValue=cyclesCoreValues[emulatedPerformance]; writeCoreValue("dosbox_pure_cycles",cyclesCoreValues[emulatedPerformance]); } }
+						if (checkAt("##HardwareMaximum",SofiText("Máximo", "Maximum"),&maximumMode,282.0f,74.0f,120.0f))
+						{ if(maximumMode) { if(cyclesValue!="max") savedCyclesValue=cyclesValue; emulatedPerformance=1; writeCoreValue("dosbox_pure_cycles","max"); }
+						else { const char* restoreValue=coreHasValue("dosbox_pure_cycles",savedCyclesValue.c_str())?savedCyclesValue.c_str():"auto"; writeCoreValue("dosbox_pure_cycles",restoreValue); emulatedPerformance=coreValueIndex(restoreValue,cyclesCoreValues,IM_ARRAYSIZE(cyclesCoreValues),0); } }
+						if(maximumMode && emulatedPerformance!=1) emulatedPerformance=1;
+
+						labelAt(SofiText("Rendimiento emulado máximo", "Maximum Emulated Performance"),375.0f,57.0f);
+						if(comboAt("##HardwareMaximumPerformance",maximumPerformanceItems[maximumPerformance],maximumPerformanceItems,IM_ARRAYSIZE(maximumPerformanceItems),&maximumPerformance,375.0f,74.0f,300.0f)) writeCoreValue("dosbox_pure_cycles_max",cyclesMaxCoreValues[maximumPerformance]);
+
+						labelAt(SofiText("Escala de rendimiento", "Performance Scale"),26.0f,263.0f);
+						inputAt("##HardwarePerformanceScale",&performanceScale,26.0f,281.0f,108.0f);
+						performanceScaleEditing=ImGui::IsItemActive();
+						if(ImGui::IsItemDeactivatedAfterEdit()) { performanceScale=ImClamp(((performanceScale+2)/5)*5,20,200); char v[16]; percentString(performanceScale,v,sizeof(v)); writeCoreValue("dosbox_pure_cycles_scale",v); performanceScaleEditing=false; }
+						ImGui::SetCursorPos(ImVec2(143.0f,280.0f));
+						if(ImGui::Button("-##PerformanceScale",ImVec2(22.0f,22.0f))) { performanceScale=ImClamp(performanceScale-5,20,200); char v[16]; percentString(performanceScale,v,sizeof(v)); writeCoreValue("dosbox_pure_cycles_scale",v); }
+						ImGui::SetCursorPos(ImVec2(169.0f,280.0f));
+						if(ImGui::Button("+##PerformanceScale",ImVec2(22.0f,22.0f))) { performanceScale=ImClamp(performanceScale+5,20,200); char v[16]; percentString(performanceScale,v,sizeof(v)); writeCoreValue("dosbox_pure_cycles_scale",v); }
+						labelAt(SofiText("Límite de uso de CPU", "Limit CPU Usage"),26.0f,313.0f);
+						inputAt("##HardwareCpuUsageLimit",&cpuUsageLimit,26.0f,332.0f,108.0f);
+						cpuUsageLimitEditing=ImGui::IsItemActive();
+						if(ImGui::IsItemDeactivatedAfterEdit()) { cpuUsageLimit=ImClamp(cpuUsageLimit,50,100); char v[16]; percentString(cpuUsageLimit,v,sizeof(v)); writeCoreValue("dosbox_pure_cycle_limit",v); cpuUsageLimitEditing=false; }
+						ImGui::SetCursorPos(ImVec2(143.0f,331.0f));
+						if(ImGui::Button("-##CpuUsageLimit",ImVec2(22.0f,22.0f))) { cpuUsageLimit=ImClamp(cpuUsageLimit-1,50,100); char v[16]; percentString(cpuUsageLimit,v,sizeof(v)); writeCoreValue("dosbox_pure_cycle_limit",v); }
+						ImGui::SetCursorPos(ImVec2(169.0f,331.0f));
+						if(ImGui::Button("+##CpuUsageLimit",ImVec2(22.0f,22.0f))) { cpuUsageLimit=ImClamp(cpuUsageLimit+1,50,100); char v[16]; percentString(cpuUsageLimit,v,sizeof(v)); writeCoreValue("dosbox_pure_cycle_limit",v); }
+
+						// Reserve the same three-digit label width for every memory option.
+						static const char* memoryLabels[] = { "4 MB", "8 MB", "16 MB", "32 MB", "64 MB", "128 MB", "256 MB", "512 MB" };
+						static const int memoryValues[] = { 4, 8, 16, 32, 64, 128, 256, 512 };
+						const float memorySlotWidth = 22.0f + ImGui::CalcTextSize("512 MB").x + 10.0f;
+						const float memoryRowWidth = memorySlotWidth * IM_ARRAYSIZE(memoryLabels);
+						const float memoryStartX = 26.0f + (671.0f - memoryRowWidth) * 0.5f;
+						for (int memoryIndex = 0; memoryIndex < IM_ARRAYSIZE(memoryLabels); ++memoryIndex) { const int beforeMemory=memorySize; compactRadioAt(memoryLabels[memoryIndex],memoryValues[memoryIndex],&memorySize,memoryStartX+memoryIndex*memorySlotWidth,149.0f,memorySlotWidth); if(memorySize!=beforeMemory) writeCoreValue("dosbox_pure_memory_size",memoryCoreValues[memoryIndex]); }
+
+						labelAt(SofiText("Tipo de CPU", "CPU Type"),26.0f,211.0f);
+						if(comboAt("##HardwareCpuType",cpuTypeItems[cpuType],cpuTypeItems,IM_ARRAYSIZE(cpuTypeItems),&cpuType,26.0f,229.0f,280.0f)) writeCoreValue("dosbox_pure_cpu_type",cpuTypeCoreValues[cpuType]);
+						{ int old=cpuCore; compactRadioAt("Auto##CpuCoreAuto",0,&cpuCore,418.0f,251.0f,80.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
+						{ int old=cpuCore; compactRadioAt(SofiText("Dinámico##CpuCoreDynamic","Dynamic##CpuCoreDynamic"),1,&cpuCore,506.0f,251.0f,100.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
+						{ int old=cpuCore; compactRadioAt("Normal##CpuCoreNormal",2,&cpuCore,418.0f,283.0f,80.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
+						{ int old=cpuCore; compactRadioAt("Simple##CpuCoreSimple",3,&cpuCore,506.0f,283.0f,100.0f); if(cpuCore!=old) writeCoreValue("dosbox_pure_cpu_core",cpuCoreCoreValues[cpuCore]); }
+						if(checkAt("##HardwareStandardModem",SofiText("Módem estándar", "Standard modem"),&standardModem,387.0f,355.0f,220.0f)) writeCoreValue("dosbox_pure_modem",standardModem?"dial":"null");
+					}
+			
+
+					// OTROS SO: visible junto a Estadísticas, en la misma cara del panel.
+					frame(SofiText("Otros SO", "Other OS"),18.0f,400.0f,449.0f,264.0f);
+					frame(SofiText("Modificaciones del disco del SO", "OS Disk Modifications"),28.0f,431.0f,275.0f,90.0f);
+					labelAt(SofiText("Requiere reiniciar", "Requires restart"),48.0f,446.0f);
+					{ int old=osDiskModifications; compactRadioAt(SofiText("Conservar", "Keep"),0,&osDiskModifications,38.0f,471.0f,115.0f); if(osDiskModifications!=old) writeCoreValue("dosbox_pure_bootos_ramdisk",diskCoreValues[osDiskModifications]); }
+					{ int old=osDiskModifications; compactRadioAt(SofiText("Descartar", "Discard"),1,&osDiskModifications,198.0f,471.0f,95.0f); if(osDiskModifications!=old) writeCoreValue("dosbox_pure_bootos_ramdisk",diskCoreValues[osDiskModifications]); }
+					{ int old=osDiskModifications; compactRadioAt(SofiText("Guardar diferencias por contenido", "Save content differences"),2,&osDiskModifications,38.0f,495.0f,255.0f); if(osDiskModifications!=old) writeCoreValue("dosbox_pure_bootos_ramdisk",diskCoreValues[osDiskModifications]); }
+
+					labelAt(SofiText("Espacio libre en D: del SO", "Free Space on D: in OS"),31.0f,530.0f);
+					labelAt(SofiText("Requiere reiniciar", "Requires restart"),31.0f,553.0f);
+					if(comboAt("##FreeSpaceOnD",freeSpaceItems[freeSpaceOnD],freeSpaceItems,IM_ARRAYSIZE(freeSpaceItems),&freeSpaceOnD,31.0f,574.0f,427.0f)) writeCoreValue("dosbox_pure_bootos_dfreespace",freeSpaceCoreValues[freeSpaceOnD]);
+
+					if(checkAt("##ForceNormalCoreOS",SofiText("Forzar núcleo normal en el SO", "Force Normal Core in OS"),&forceNormalCoreInOS,48.0f,628.0f,300.0f)) writeCoreValue("dosbox_pure_bootos_forcenormal",forceNormalCoreInOS?"true":"false");
+
+					// ESTADÍSTICAS: visible simultáneamente a la derecha de Otros SO.
+					frame(SofiText("Estadísticas", "Statistics"),473.0f,400.0f,231.0f,70.0f);
+					if(checkAt("##ShowPerformanceStatistics",SofiText("Mostrar métricas", "Show metrics"),&showPerformanceStatistics,493.0f,424.0f,205.0f)) writeCoreValue("dosbox_pure_perfstats",showPerformanceStatistics?"simple":"none");
+
+					ImGui::SetCursorPos(ImVec2(519.0f, 646.0f));
+					if (SofiWin3xDrawBeveledButton("##TestPanelAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
+						SofiWinOS2Session.corePanelOpen = false;
+					ImGui::SameLine(0.0f, 8.0f);
+					if (SofiWin3xDrawBeveledButton("##TestPanelCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f)))
+						SofiWinOS2Session.corePanelOpen = false;
 				}
 				ImGui::End();
-				}
+				ImGui::PopStyleColor(18);
+				ImGui::PopStyleVar(6);
 			}
 
 			// Win3x-only zoom dock: collapsed to a small icon while idle.
