@@ -16126,6 +16126,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Regla de 1 px gris con sombra blanca de 1 px debajo.
 					// Termina alineada con el comienzo del pliegue triangular.
+					// Borde superior de la cabecera: llega hasta el marco izquierdo de la hoja.
+					masterDraw->AddLine(ImVec2(sheetMin.x, headerLineA), ImVec2(foldA.x, headerLineA), sheetBlack, 1.0f);
 					const float headerRuleY = headerLineB;
 					const ImVec2 headerRuleStart(pageMin.x + 18.0f, headerRuleY);
 					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
@@ -16565,6 +16567,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Regla de 1 px gris con sombra blanca de 1 px debajo.
 					// Termina alineada con el comienzo del pliegue triangular.
+					// Borde superior de la cabecera: llega hasta el marco izquierdo de la hoja.
+					fontsDraw->AddLine(ImVec2(sheetMin.x, headerLineA), ImVec2(foldA.x, headerLineA), sheetBlack, 1.0f);
 					const float headerRuleY = headerLineB;
 					const ImVec2 headerRuleStart(pageMin.x + 18.0f, headerRuleY);
 					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
@@ -17069,6 +17073,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Regla de 1 px gris con sombra blanca de 1 px debajo.
 					// Termina alineada con el comienzo del pliegue triangular.
+					// Borde superior de la cabecera: llega hasta el marco izquierdo de la hoja.
+					masterWithFooterDraw->AddLine(ImVec2(sheetMin.x, headerLineA), ImVec2(foldA.x, headerLineA), sheetBlack, 1.0f);
 					const float headerRuleY = headerLineB;
 					const ImVec2 headerRuleStart(footerPageMin.x + 18.0f, headerRuleY);
 					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
