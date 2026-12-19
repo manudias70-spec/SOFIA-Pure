@@ -11763,7 +11763,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
 						if (systemConfigurationIconSelected) systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f), ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f), IM_COL32(0,0,128,255));
 						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x+3.0f,labelMin.y), systemConfigurationIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), formatted.c_str());
-						if (hovered && ImGui::IsMouseDoubleClick(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2SystemConfigurationOpen = true; }
+						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2SystemConfigurationOpen = true; }
 					}
 
 					// Acceso directo a Sonidos dentro de Sistema OS/2.
