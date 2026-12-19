@@ -16261,16 +16261,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2FontsPanelWindow.geometryLoaded = true;
 					SofiWinOS2FontsPanelWindow.applyGeometry = true;
 				}
+
 				if (SofiWinOS2FontsPanelFocusPending)
 				{
 					ImGui::SetNextWindowFocus();
 					SofiWinOS2FontsPanelFocusPending = false;
 				}
+
 				if (SofiWinOS2FontsPanelWindow.maximized)
 				{
-					const float workTop = SofiOS2WorkAreaTop(display);
-					ImGui::SetNextWindowPos(ImVec2(4.0f, workTop), ImGuiCond_Always);
-					ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - workTop - 4.0f), ImGuiCond_Always);
+					const float masterWorkTop = SofiOS2WorkAreaTop(display);
+					ImGui::SetNextWindowPos(ImVec2(4.0f, masterWorkTop), ImGuiCond_Always);
+					ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - masterWorkTop - 4.0f), ImGuiCond_Always);
 				}
 				else if (SofiWinOS2FontsPanelWindow.applyGeometry)
 				{
@@ -16278,6 +16280,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetNextWindowSize(SofiWinOS2FontsPanelWindow.size, ImGuiCond_Always);
 					SofiWinOS2FontsPanelWindow.applyGeometry = false;
 				}
+
 				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
@@ -16290,12 +16293,324 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGuiWindowFlags_NoSavedSettings;
 				if (ImGui::Begin("##WinOS2FontsPanelCopy", &SofiWinOS2FontsPanelOpen, fontsPanelFlags))
 				{
+					const ImVec2 p = ImGui::GetWindowPos();
+					const ImVec2 z = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWinOS2DrawWindowChrome("FUENTES OS/2", "OS2MasterPanel", 7,
-						SofiWinOS2FontsPanelWindow.maximized, minimizeRequested, maximizeRequested, closeRequested);
-					// Interior intencionalmente vacío. La migración de contenido se definirá después.
-					if (closeRequested || minimizeRequested)
+					SofiWinOS2DrawWindowChrome(SofiText("FUENTES OS/2", "FONTS OS/2"),
+						"OS2MasterPanel", 7, SofiWinOS2FontsPanelWindow.maximized,
+						minimizeRequested, maximizeRequested, closeRequested);
+
+					// Fondo gris OS/2 idéntico al Panel Maestro.
+					// Etapa 2: primer marco interior y una pestaña de muestra sin color.
+					// La unión pestaña/marco se resuelve con biseles 3D, no con una línea plana.
+					ImDrawList* fontsDraw = ImGui::GetWindowDrawList();
+					const ImU32 os2Gray = IM_COL32(206,206,206,255);
+					const ImU32 bevelLight = IM_COL32(255,255,255,255);
+					const ImU32 bevelMid = IM_COL32(160,160,160,255);
+					const ImU32 bevelDark = IM_COL32(96,96,96,255);
+
+					const ImVec2 pageMin(p.x + 12.0f, p.y + 57.0f);
+					const ImVec2 pageMax(p.x + z.x - 12.0f, p.y + z.y - 25.0f);
+				fontsDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
+					ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f), os2Gray);
+
+					// Marco interior ancho: bisel clásico de tres niveles, sin trazo negro.
+					// La arista superior queda interrumpida debajo de la pestaña activa.
+					// Tres pestañas de prueba con geometría proporcional al texto.
+					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
+					static int os2FontsActiveTab = 0;
+					const int os2FontsTabCount = 3;
+					os2FontsActiveTab = ImClamp(os2FontsActiveTab, 0, os2FontsTabCount - 1);
+					const char* fontsTabLabels[3] = { "Sonido", "Icono", "Habla" };
+					const char* fontsTabButtonIds[3] = {
+						"##OS2FontsTab0", "##OS2FontsTab1", "##OS2FontsTab2"
+					};
+					const float tabBase = pageMin.y;
+					const float tabLeftShoulder = 10.0f;
+					const float tabRightShoulder = 12.0f;
+					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, "  ").x;
+					const ImVec2 tabTextSizes[3] = {
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, fontsTabLabels[0]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, fontsTabLabels[1]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, fontsTabLabels[2])
+					};
+					// Altura compacta: altura real de la tipografía más 6 px de aire.
+					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
+					const float tabTextHeight = ImMax(tabTextSizes[0].y,
+						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					const float tabTop = tabBase - tabTextHeight - 6.0f;
+					float tabWidths[3] = {};
+					float tabX[3] = {};
+					const float tabOverlap = 10.0f;
+					const float tabStart = pageMin.x + 7.0f;
+					for (int i = 0; i < os2FontsTabCount; ++i)
+					{
+						// Dos espacios antes + dos después, más las dos diagonales del perfil.
+						tabWidths[i] = tabTextSizes[i].x + tabTwoSpaces * 2.0f +
+							tabLeftShoulder + tabRightShoulder;
+						tabX[i] = (i == 0) ? tabStart :
+							tabX[i - 1] + tabWidths[i - 1] - tabOverlap;
+					}
+
+					// Dos marcos independientes. La pestaña activa se dibujará al final
+					// para quedar por delante de las otras, como en OS/2 Warp.
+					const ImU32 frameDark = IM_COL32(128,128,128,255);
+					const ImU32 frameLight = IM_COL32(238,238,238,255);
+					const float frameSeparation = 15.0f;
+
+					// El marco exterior queda elevado: luz arriba/izquierda y sombra
+					// abajo/derecha. El interior invierte exactamente ese relieve.
+					const ImU32 outerLight = frameLight;
+					const ImU32 outerShadow = frameDark;
+					const ImU32 innerLight = frameDark;
+					const ImU32 innerShadow = frameLight;
+
+					auto drawEdge = [&](const ImVec2& a, const ImVec2& b, ImU32 shade, float ox, float oy)
+					{
+						// La línea base es idéntica al fondo: solo se percibe su luz/sombra.
+						fontsDraw->AddLine(a, b, os2Gray, 1.0f);
+						fontsDraw->AddLine(ImVec2(a.x + ox, a.y + oy),
+							ImVec2(b.x + ox, b.y + oy), shade, 2.0f);
+					};
+
+					// Tramo izquierdo y derecho del borde superior maestro.
+					// Entre pestañas no hay huecos: sus perfiles se montan entre sí.
+					drawEdge(ImVec2(pageMin.x, pageMin.y), ImVec2(tabX[0], tabBase),
+						outerLight, 0.0f, 1.0f);
+					const float lastTabEnd = tabX[os2FontsTabCount - 1] +
+						tabWidths[os2FontsTabCount - 1];
+					drawEdge(ImVec2(lastTabEnd, tabBase), ImVec2(pageMax.x, pageMin.y),
+						outerShadow, 0.0f, 1.0f);
+
+					// Laterales y base del marco exterior.
+					drawEdge(ImVec2(pageMax.x, pageMin.y), ImVec2(pageMax.x, pageMax.y),
+						outerShadow, -1.0f, 0.0f);
+					drawEdge(ImVec2(pageMax.x, pageMax.y), ImVec2(pageMin.x, pageMax.y),
+						outerShadow, 0.0f, -1.0f);
+					drawEdge(ImVec2(pageMin.x, pageMax.y), ImVec2(pageMin.x, pageMin.y),
+						outerLight, 1.0f, 0.0f);
+
+					// Marco interior independiente: rectángulo simple, con relieve inverso.
+					const ImVec2 innerFrameMin(pageMin.x + frameSeparation, pageMin.y + frameSeparation);
+					const ImVec2 innerFrameMax(pageMax.x - frameSeparation, pageMax.y - frameSeparation);
+					drawEdge(ImVec2(innerFrameMin.x, innerFrameMin.y),
+						ImVec2(innerFrameMax.x, innerFrameMin.y), innerLight, 0.0f, 1.0f);
+					drawEdge(ImVec2(innerFrameMax.x, innerFrameMin.y),
+						ImVec2(innerFrameMax.x, innerFrameMax.y), innerShadow, -1.0f, 0.0f);
+					drawEdge(ImVec2(innerFrameMax.x, innerFrameMax.y),
+						ImVec2(innerFrameMin.x, innerFrameMax.y), innerShadow, 0.0f, -1.0f);
+					drawEdge(ImVec2(innerFrameMin.x, innerFrameMax.y),
+						ImVec2(innerFrameMin.x, innerFrameMin.y), innerLight, 1.0f, 0.0f);
+
+					// Hoja interior: solo borde superior y derecho, negros y de 1 px,
+					// colocados muy cerca del marco interior.
+					const float sheetInset = 8.0f;
+					const ImVec2 sheetMin(innerFrameMin.x + sheetInset, innerFrameMin.y + sheetInset);
+					const ImVec2 sheetMax(innerFrameMax.x - sheetInset, innerFrameMax.y - sheetInset);
+					const ImU32 sheetBlack = IM_COL32(0,0,0,255);
+					const float foldSize = 32.0f;
+					const ImVec2 foldA(sheetMax.x - foldSize, sheetMin.y);
+					const ImVec2 foldB(sheetMax.x, sheetMin.y + foldSize);
+					const ImVec2 foldC(sheetMax.x - foldSize, sheetMin.y + foldSize);
+
+					// La sombra negra de 3 px queda debajo/detrás del triángulo gris.
+					const ImVec2 foldShadow[3] = {
+						ImVec2(foldA.x + 3.0f, foldA.y + 3.0f),
+						ImVec2(foldB.x + 3.0f, foldB.y + 3.0f),
+						ImVec2(foldC.x + 3.0f, foldC.y + 3.0f)
+					};
+					fontsDraw->AddConvexPolyFilled(foldShadow, 3, sheetBlack);
+
+					// Triángulo pegado a la esquina: mismo gris de la hoja, contorno de 1 px.
+					const ImVec2 foldTriangle[3] = { foldA, foldB, foldC };
+					fontsDraw->AddConvexPolyFilled(foldTriangle, 3, os2Gray);
+					fontsDraw->AddLine(foldA, foldB, sheetBlack, 1.0f);
+					fontsDraw->AddLine(foldB, foldC, sheetBlack, 1.0f);
+					fontsDraw->AddLine(foldC, foldA, sheetBlack, 1.0f);
+
+					// Los dos bordes de la hoja se interrumpen donde comienza el pliegue.
+					fontsDraw->AddLine(sheetMin, ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
+					fontsDraw->AddLine(ImVec2(sheetMax.x, foldB.y), sheetMax, sheetBlack, 1.0f);
+
+					// Navegador integrado en el pliegue: + al avanzar, - al retroceder.
+					// Los símbolos son pequeños relieves, no caracteres de texto planos.
+					const bool fontsCanGoNext = os2FontsActiveTab < os2FontsTabCount - 1;
+					const bool fontsCanGoPrevious = os2FontsActiveTab > 0;
+					const ImU32 markLight = IM_COL32(255,255,255,255);
+					const ImU32 markShadow = IM_COL32(96,96,96,255);
+					auto drawNavigatorMark = [&](float cx, float cy, bool plus)
+					{
+						fontsDraw->AddLine(ImVec2(cx - 2.5f + 1.0f, cy + 1.0f),
+							ImVec2(cx + 2.5f + 1.0f, cy + 1.0f), markShadow, 1.0f);
+						fontsDraw->AddLine(ImVec2(cx - 2.5f, cy),
+							ImVec2(cx + 2.5f, cy), markLight, 1.0f);
+						if (plus)
+						{
+							fontsDraw->AddLine(ImVec2(cx + 1.0f, cy - 2.5f + 1.0f),
+								ImVec2(cx + 1.0f, cy + 2.5f + 1.0f), markShadow, 1.0f);
+							fontsDraw->AddLine(ImVec2(cx, cy - 2.5f),
+								ImVec2(cx, cy + 2.5f), markLight, 1.0f);
+						}
+					};
+
+					if (fontsCanGoNext)
+					{
+						drawNavigatorMark(foldA.x + 24.0f, foldA.y + 7.0f, true);
+						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 19.0f, foldA.y + 2.0f));
+						if (ImGui::InvisibleButton("##OS2FontsNextTab", ImVec2(10.0f, 10.0f)))
+							os2FontsActiveTab = ImMin(os2FontsActiveTab + 1, os2FontsTabCount - 1);
+					}
+					if (fontsCanGoPrevious)
+					{
+						drawNavigatorMark(foldA.x + 7.0f, foldA.y + 25.0f, false);
+						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 2.0f, foldA.y + 20.0f));
+						if (ImGui::InvisibleButton("##OS2FontsPreviousTab", ImVec2(10.0f, 10.0f)))
+							os2FontsActiveTab = ImMax(os2FontsActiveTab - 1, 0);
+					}
+
+					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
+					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
+					const ImU32 os2TabColors[3] = {
+						IM_COL32(65,198,220,255),
+						IM_COL32(143,218,177,255),
+						IM_COL32(138,137,225,255)
+					};
+
+					auto drawMasterTab = [&](int i)
+					{
+						const bool isActive = (i == os2FontsActiveTab);
+						// El cuerpo de la pestaña termina en tabBase. La prolongación
+						// activa se construye en franjas escalonadas: cada línea baja
+						// un píxel y se retrae un píxel por cada lado.
+						const float fillBaseY = tabBase;
+						const ImVec2 tabFill[4] = {
+							ImVec2(tabX[i], fillBaseY),
+							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i], fillBaseY)
+						};
+						const ImVec2 tabOutline[4] = {
+							ImVec2(tabX[i], tabBase),
+							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i], tabBase)
+						};
+						fontsDraw->AddConvexPolyFilled(tabFill, 4, os2TabColors[i]);
+
+						if (isActive)
+						{
+							const int overhangPixels = 7;
+							for (int step = 0; step < overhangPixels; ++step)
+							{
+								const float inset = (float)step;
+								fontsDraw->AddRectFilled(
+									ImVec2(tabX[i] + inset, tabBase + (float)step),
+									ImVec2(tabX[i] + tabWidths[i] - inset, tabBase + (float)step + 1.0f),
+									os2TabColors[i]);
+							}
+						}
+
+						// El marco horizontal pasa por encima de las pestañas inactivas.
+						// La pestaña activa queda abierta, integrada con el interior del panel.
+						if (!isActive)
+							fontsDraw->AddLine(ImVec2(tabX[i], tabBase),
+								ImVec2(tabX[i] + tabWidths[i], tabBase), outerShadow, 1.0f);
+
+						// El perfil conserva su altura original: solo el relleno activo baja.
+						drawEdge(tabOutline[0], tabOutline[1], outerLight, 0.0f, 1.0f);
+						drawEdge(tabOutline[1], tabOutline[2], outerLight, 0.0f, 1.0f);
+						drawEdge(tabOutline[2], tabOutline[3], outerShadow, 0.0f, 1.0f);
+
+						const ImVec2 tabLabelPos(
+							tabX[i] + (tabWidths[i] - tabTextSizes[i].x) * 0.5f,
+							tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f - 1.0f);
+						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+							tabLabelPos, IM_COL32(0,0,0,255), fontsTabLabels[i]);
+						// OS/2 resalta la pestaña activa en negrita; duplicación subpíxel
+						// muy leve para simular el peso sin cambiar la fuente del sistema.
+						if (isActive)
+							SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(tabLabelPos.x + 0.45f, tabLabelPos.y),
+								IM_COL32(0,0,0,255), fontsTabLabels[i]);
+					};
+					// Pintar de derecha a izquierda: el borde derecho de cada pestaña
+					// queda por encima del borde izquierdo de la siguiente. La activa
+					// se repinta al final para conservar siempre el primer plano.
+					for (int i = os2FontsTabCount - 1; i >= 0; --i)
+						if (i != os2FontsActiveTab) drawMasterTab(i);
+					drawMasterTab(os2FontsActiveTab);
+
+					// Nombre y contador comparten una misma línea vertical, centrada
+					// entre la referencia superior (a) y la nueva regla inferior (b).
+					const float headerLineA = sheetMin.y;
+					const float headerLineB = foldB.y;
+					const ImVec2 activeTitleSize = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, fontsTabLabels[os2FontsActiveTab]);
+					const float headerTextY = (headerLineA + headerLineB - activeTitleSize.y) * 0.5f;
+					const ImVec2 contentTitlePos(pageMin.x + 18.0f, headerTextY);
+					SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+						contentTitlePos, IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
+					SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(contentTitlePos.x + 0.45f, contentTitlePos.y),
+						IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
+
+					// Indicador de página: índice y cantidad total de pestañas.
+					char pageIndicator[48];
+					snprintf(pageIndicator, sizeof(pageIndicator), "Página %d de %d",
+						os2FontsActiveTab + 1, os2FontsTabCount);
+					const ImVec2 pageIndicatorSize = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, pageIndicator);
+					const ImVec2 pageIndicatorPos(
+						foldA.x - pageIndicatorSize.x - 12.0f, contentTitlePos.y);
+					SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+						pageIndicatorPos, IM_COL32(0,0,0,255), pageIndicator);
+
+					// Regla de 1 px gris con sombra blanca de 1 px debajo.
+					// Termina alineada con el comienzo del pliegue triangular.
+					const float headerRuleY = headerLineB;
+					const ImVec2 headerRuleStart(pageMin.x + 18.0f, headerRuleY);
+					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
+					fontsDraw->AddLine(headerRuleStart, headerRuleEnd,
+						IM_COL32(128,128,128,255), 1.0f);
+					fontsDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
+						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
+						IM_COL32(255,255,255,255), 1.0f);
+
+					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
+					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
+					auto addMasterTabButton = [&](int i)
+					{
+						ImGui::SetCursorScreenPos(ImVec2(tabX[i], tabTop));
+						if (ImGui::InvisibleButton(fontsTabButtonIds[i],
+							ImVec2(tabWidths[i], tabBase - tabTop)))
+							os2FontsActiveTab = i;
+					};
+					for (int i = os2FontsTabCount - 1; i >= 0; --i)
+						if (i != os2FontsActiveTab) addMasterTabButton(i);
+					addMasterTabButton(os2FontsActiveTab);
+
+					// Mantener el foco visual al seleccionar una pestaña, pero
+					// ocultar el punteado cuando el usuario hace clic fuera de ellas.
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+					{
+						const ImVec2 clickPos = ImGui::GetIO().MousePos;
+						bool clickedMasterTab = false;
+						for (int i = 0; i < os2FontsTabCount; ++i)
+						{
+							const ImRect tabRect(ImVec2(tabX[i], tabTop),
+								ImVec2(tabX[i] + tabWidths[i], tabBase));
+							if (tabRect.Contains(clickPos)) { clickedMasterTab = true; break; }
+						}
+						if (!clickedMasterTab) GImGui->NavCursorVisible = false;
+					}
+					if (closeRequested)
 						SofiWinOS2FontsPanelOpen = false;
+					else if (minimizeRequested)
+					{
+						// OS/2 Minimize always hides the window, including while maximized.
+						SofiWinOS2FontsPanelOpen = false;
+					}
 					else if (maximizeRequested)
 					{
 						if (!SofiWinOS2FontsPanelWindow.maximized)
@@ -16311,17 +16626,24 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWinOS2FontsPanelWindow.size = SofiWinOS2FontsPanelWindow.restoredSize;
 							SofiWinOS2FontsPanelWindow.applyGeometry = true;
 						}
-						ZL_Application::SettingsSet("winos2_fonts_panel_maximized", SofiWinOS2FontsPanelWindow.maximized ? "1" : "0");
+						ZL_Application::SettingsSet("winos2_fonts_panel_maximized",
+							SofiWinOS2FontsPanelWindow.maximized ? "1" : "0");
 						DirtySettings();
 					}
+
+					// Do not overwrite the saved restore geometry with the still-maximized
+					// ImGui geometry on the frame in which Restore was requested.
 					if (!SofiWinOS2FontsPanelWindow.maximized && !SofiWinOS2FontsPanelWindow.applyGeometry)
 					{
 						const ImVec2 currentPos = ImGui::GetWindowPos();
 						const ImVec2 currentSize = ImGui::GetWindowSize();
-						if (fabsf(currentPos.x - SofiWinOS2FontsPanelWindow.pos.x) > 0.5f ||
-							fabsf(currentPos.y - SofiWinOS2FontsPanelWindow.pos.y) > 0.5f ||
+						const bool positionChanged =
+							fabsf(currentPos.x - SofiWinOS2FontsPanelWindow.pos.x) > 0.5f ||
+							fabsf(currentPos.y - SofiWinOS2FontsPanelWindow.pos.y) > 0.5f;
+						const bool sizeChanged =
 							fabsf(currentSize.x - SofiWinOS2FontsPanelWindow.size.x) > 0.5f ||
-							fabsf(currentSize.y - SofiWinOS2FontsPanelWindow.size.y) > 0.5f)
+							fabsf(currentSize.y - SofiWinOS2FontsPanelWindow.size.y) > 0.5f;
+						if (positionChanged || sizeChanged)
 						{
 							SofiWinOS2FontsPanelWindow.pos = currentPos;
 							SofiWinOS2FontsPanelWindow.size = currentSize;
