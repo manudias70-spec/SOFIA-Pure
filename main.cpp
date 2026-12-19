@@ -11933,7 +11933,10 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							commandDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f), ImVec2(labelMin.x + labelSize.x + 6.0f, labelMin.y + labelSize.y + 2.0f), IM_COL32(0,0,128,255));
 						SofiWinOS2DrawRoleText(commandDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x + 3.0f, labelMin.y), commandLauncherSelected[i] ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), commandLabels[i]);
 
-						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						// Use the actual icon hitbox for the double-click, matching the OS/2 desktop launcher.
+						if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
+							ImGui::IsMouseHoveringRect(iconMin, iconMax, false) &&
+							!ImGui::IsMouseDragging(ImGuiMouseButton_Left))
 						{
 							SofiPlaySystemSound("ENTER");
 							if (i == 0)
