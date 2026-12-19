@@ -10269,6 +10269,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 								for (int slot = 0; slot < 11; ++slot)
 								{
 									const int icon = mainIconDisplayOrder[slot];
+									if (SofiIsOS2Skin(SofiSkinSelection) && icon == 8) continue;
 									const int column = slot % columns;
 									const int row = slot / columns;
 									const ImVec2 iconPos(startX + column * (cellWidth + gapX), startY + row * (cellHeight + gapY));
