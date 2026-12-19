@@ -3,9 +3,11 @@ from pathlib import Path
 def replace_once(path, old, new):
     text = path.read_text(encoding="utf-8")
     count = text.count(old)
-    if count != 1:
-        raise SystemExit(f"{path}: expected exactly one patch anchor, found {count}")
-    path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="")
+    if count == 0:
+        if new and new in text:
+            return
+        raise SystemExit(f"{path}: patch anchor not found and replacement is absent")
+    path.write_text(text.replace(old, new), encoding="utf-8", newline="")
 
 main = Path("main/main.cpp")
 
@@ -17,7 +19,9 @@ replace_once(
 \t\t\t\t\tImGui::Text("%s", SofiText("MIDI SIGUIENTE: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12"));
 \t\t\t\t\tImGui::Text("%s", SofiText("Controller Mapper: Modificador de atajo + F11", "Controller Mapper: Hotkey Modifier + F11"));
 \t\t\t\t\tImGui::TextDisabled(SofiText("F11 y F12 sin modificador se envían al programa DOS.", "F11 and F12 without a modifier are sent to the DOS program."));""",
-    """\t\t\t\t\tImGui::BulletText(SofiText("F1: Pausa", "F1: Pause"));
+    """\t\t\t\t\tImGui::Separator();
+\t\t\t\t\tImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), "ATAJOS");
+\t\t\t\t\tImGui::BulletText(SofiText("F1: Pausa", "F1: Pause"));
 \t\t\t\t\tImGui::BulletText(SofiText("F2: Cámara lenta", "F2: Slow motion"));
 \t\t\t\t\tImGui::BulletText(SofiText("F3: Avance rápido", "F3: Fast forward"));
 \t\t\t\t\tImGui::BulletText(SofiText("F5: Guardado rápido", "F5: Quick save"));
