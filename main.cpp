@@ -16554,11 +16554,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImU32 footerBackground = os2Gray;
 						const ImVec2 outerMin(bmin.x - 3.0f, bmin.y - 3.0f);
 						const ImVec2 outerMax(bmax.x + 3.0f, bmax.y + 3.0f);
+						masterWithFooterDraw->AddRectFilled(outerMin, outerMax, footerBackground);
 						masterWithFooterDraw->AddLine(ImVec2(outerMin.x, outerMax.y),
 							ImVec2(outerMax.x, outerMax.y), bevelDark, 1.0f);
 						masterWithFooterDraw->AddLine(ImVec2(outerMin.x, outerMin.y),
 							ImVec2(outerMin.x, outerMax.y), bevelDark, 1.0f);
-						masterWithFooterDraw->AddRectFilled(outerMin, outerMax, footerBackground);
 						masterWithFooterDraw->AddRectFilled(bmin, bmax, os2Gray);
 						// Bisel interior: 3 líneas de luz en el borde superior y derecho.
 						for (int bevel = 0; bevel < 3; ++bevel)
