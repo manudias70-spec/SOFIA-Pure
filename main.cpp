@@ -16316,29 +16316,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Tres pestañas de prueba con geometría proporcional al texto.
 					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
 					static int os2FontsActiveTab = 0;
-					const int os2FontsTabCount = 3;
+					const int os2FontsTabCount = 2;
 					os2FontsActiveTab = ImClamp(os2FontsActiveTab, 0, os2FontsTabCount - 1);
-					const char* fontsTabLabels[3] = { "Familia tipográfica", "Ajustes por sección", "Habla" };
-					const char* fontsTabButtonIds[3] = {
-						"##OS2FontsTab0", "##OS2FontsTab1", "##OS2FontsTab2"
+					const char* fontsTabLabels[2] = { "Familia tipográfica", "Ajustes por sección" };
+					const char* fontsTabButtonIds[2] = {
+						"##OS2FontsTab0", "##OS2FontsTab1"
 					};
 					const float tabBase = pageMin.y;
 					const float tabLeftShoulder = 10.0f;
 					const float tabRightShoulder = 12.0f;
 					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, "  ").x;
-					const ImVec2 tabTextSizes[3] = {
+					const ImVec2 tabTextSizes[2] = {
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, fontsTabLabels[0]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, fontsTabLabels[1]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, fontsTabLabels[2])
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, fontsTabLabels[1])
 					};
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
-					const float tabTextHeight = ImMax(tabTextSizes[0].y,
-						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					const float tabTextHeight = ImMax(tabTextSizes[0].y, tabTextSizes[1].y);
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
-					float tabWidths[3] = {};
-					float tabX[3] = {};
+					float tabWidths[2] = {};
+					float tabX[2] = {};
 					const float tabOverlap = 10.0f;
 					const float tabStart = pageMin.x + 7.0f;
 					for (int i = 0; i < os2FontsTabCount; ++i)
@@ -16715,16 +16713,58 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 							int sizeValue = (int)(settings.size + 0.5f);
 							ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + 114.0f, rowY - 2.0f));
-							ImGui::SetNextItemWidth(76.0f);
+							ImGui::SetNextItemWidth(42.0f);
 							ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
 							ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
-							if (ImGui::InputInt("##OS2FontRoleSize", &sizeValue, 1, 2))
+							if (ImGui::InputInt("##OS2FontRoleSize", &sizeValue, 0, 0))
 							{
 								sizeValue = (sizeValue < 8) ? 8 : ((sizeValue > 72) ? 72 : sizeValue);
 								settings.size = (float)sizeValue;
 							}
 							ImGui::PopStyleColor();
 							ImGui::PopStyleVar();
+
+							// Botones +/- con el mismo relieve IBM que CARGAR TTF y el pie.
+							auto drawOS2StepButton = [&](const char* buttonId, const char* label, float x, int delta)
+							{
+								const ImVec2 buttonSize(22.0f, 22.0f);
+								ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + x, rowY - 2.0f));
+								const bool pressed = ImGui::InvisibleButton(buttonId, buttonSize);
+								const ImVec2 buttonMin = ImGui::GetItemRectMin();
+								const ImVec2 buttonMax = ImGui::GetItemRectMax();
+								const ImU32 buttonBase = os2Gray;
+								fontsDraw->AddRectFilled(ImVec2(buttonMin.x - 2.0f, buttonMin.y - 2.0f),
+									ImVec2(buttonMax.x, buttonMin.y), bevelDark);
+								fontsDraw->AddRectFilled(ImVec2(buttonMin.x - 2.0f, buttonMin.y),
+									ImVec2(buttonMin.x, buttonMax.y), bevelDark);
+								fontsDraw->AddRectFilled(buttonMin, buttonMax, buttonBase);
+								fontsDraw->AddRect(buttonMin, buttonMax, buttonBase, 0.0f, 0, 1.0f);
+								fontsDraw->AddRectFilled(ImVec2(buttonMin.x + 1.0f, buttonMin.y + 1.0f),
+									ImVec2(buttonMax.x - 1.0f, buttonMin.y + 4.0f), bevelLight);
+								fontsDraw->AddRectFilled(ImVec2(buttonMin.x + 1.0f, buttonMin.y + 1.0f),
+									ImVec2(buttonMin.x + 4.0f, buttonMax.y - 1.0f), bevelLight);
+								fontsDraw->AddRectFilled(ImVec2(buttonMin.x + 1.0f, buttonMax.y - 4.0f),
+									ImVec2(buttonMax.x - 1.0f, buttonMax.y - 1.0f), bevelDark);
+								fontsDraw->AddRectFilled(ImVec2(buttonMax.x - 4.0f, buttonMin.y + 1.0f),
+									ImVec2(buttonMax.x - 1.0f, buttonMax.y - 1.0f), bevelDark);
+								fontsDraw->AddRectFilled(ImVec2(buttonMin.x + 1.0f, buttonMax.y),
+									ImVec2(buttonMax.x + 2.0f, buttonMax.y + 2.0f), bevelLight);
+								fontsDraw->AddRectFilled(ImVec2(buttonMax.x, buttonMin.y + 1.0f),
+									ImVec2(buttonMax.x + 2.0f, buttonMax.y), bevelLight);
+								const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+								const ImVec2 labelPos((buttonMin.x + buttonMax.x - labelSize.x) * 0.5f,
+									(buttonMin.y + buttonMax.y - labelSize.y) * 0.5f);
+								SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+									labelPos, IM_COL32(0,0,0,255), label);
+								if (pressed)
+								{
+									sizeValue = ImClamp(sizeValue + delta, 8, 72);
+									settings.size = (float)sizeValue;
+									SofiPlaySystemSound("ENTER");
+								}
+							};
+							drawOS2StepButton("##OS2FontRoleMinus", "-", 160.0f, -1);
+							drawOS2StepButton("##OS2FontRolePlus", "+", 186.0f, 1);
 
 							bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
 							auto drawFontCheck = [&](const char* id, const char* label, bool* checked, float x)
