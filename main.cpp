@@ -16585,11 +16585,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImU32 groupText = IM_COL32(0,0,0,255);
 						// El grupo se apoya abajo, como en OS/2: el último renglón conserva ~20 px
 						// hasta el borde inferior del marco interior. El marco negro importado se elimina.
-						const float familyGroupTop = ImMax(sheetMin.y + 12.0f, sheetMax.y - 74.0f);
+						const float familyGroupTop = ImMax(sheetMin.y + 12.0f, sheetMax.y - 78.0f);
 						const ImVec2 familyGroupMin(sheetMin.x + 4.0f, familyGroupTop);
 
 						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
-							ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y - 7.0f), groupText, familyGroupTitle);
+							ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y - 11.0f), groupText, familyGroupTitle);
 
 						const int selected = SofiWinOS2Typography.selectedFamily;
 						const char* selectedFamilyName = selected == SOFI_WIN3X_FONT_CUSTOM
@@ -16664,7 +16664,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (loadTtfPressed) SofiWinOS2SelectCustomFont();
 						const bool selectedAvailable =
 							SofiWinOS2Typography.library[SofiWinOS2Typography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
-						ImGui::SetCursorScreenPos(ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y + 36.0f));
+						ImGui::SetCursorScreenPos(ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y + 40.0f));
 						ImGui::Text(SofiText("Estado: %s", "Status: %s"),
 							selectedAvailable ? SofiText("FUENTE CARGADA", "FONT LOADED") :
 								SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
