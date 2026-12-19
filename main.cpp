@@ -16582,7 +16582,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							"Workplace Gothic", "Workplace Sans"
 						};
 						const char* familyGroupTitle = SofiText("Familia tipográfica", "Font family");
-						const ImU32 groupText = IM_COL32(0,0,0,255);
+						const ImU32 groupText = IM_COL32(0,0,128,255);
 						// El grupo se apoya abajo, como en OS/2: el último renglón conserva ~20 px
 						// hasta el borde inferior del marco interior. El marco negro importado se elimina.
 						const float familyGroupTop = ImMax(sheetMin.y + 12.0f, sheetMax.y - 78.0f);
@@ -16665,9 +16665,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const bool selectedAvailable =
 							SofiWinOS2Typography.library[SofiWinOS2Typography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
 						ImGui::SetCursorScreenPos(ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y + 40.0f));
+						ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,128,255));
 						ImGui::Text(SofiText("Estado: %s", "Status: %s"),
 							selectedAvailable ? SofiText("FUENTE CARGADA", "FONT LOADED") :
 								SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
+						ImGui::PopStyleColor();
 						ImGui::PopStyleColor(11);
 						ImGui::PopStyleVar();
 						ImGui::PopID();
