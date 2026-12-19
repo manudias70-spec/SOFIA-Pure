@@ -3217,8 +3217,8 @@ static void SofiDrawWin3xSystemVolumeControl()
 		if (ImGui::Begin("##WinOS2SoundSelector", &SofiWinOS2Session.soundSelectorOpen, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize))
 		{
 			const ImVec2 soundWindowPos = ImGui::GetWindowPos();
-			bool soundMinimizeRequested = false, soundMaximizeRequested = false, soundCloseRequested = false;
-			SofiWinOS2DrawWindowChrome(SofiText("SONIDOS DEL SISTEMA", "SYSTEM SOUNDS"), "SYSTEM SOUNDS", false, soundMinimizeRequested, soundMaximizeRequested, soundCloseRequested, true, false);
+			bool soundMaximized = false, soundMinimizeRequested = false, soundMaximizeRequested = false, soundCloseRequested = false;
+			SofiWinOS2DrawWindowChrome(SofiText("SONIDOS DEL SISTEMA", "SYSTEM SOUNDS"), "SYSTEM SOUNDS", 0, soundMaximized, soundMinimizeRequested, soundMaximizeRequested, soundCloseRequested);
 			if (soundMinimizeRequested || soundCloseRequested) SofiWinOS2Session.soundSelectorOpen = false;
 			ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 24.0f, soundWindowPos.y + 39.0f));
 			ImGui::TextWrapped(SofiIsOS2Skin(SofiSkinSelection)
@@ -18102,8 +18102,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
 				{
 					const ImVec2 wp = ImGui::GetWindowPos();
-					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWinOS2DrawWindowChrome(SofiText("ICONOS", "ICONS"), "ICONS", false, minimizeRequested, maximizeRequested, closeRequested);
+					bool iconsMaximized = false, minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWinOS2DrawWindowChrome(SofiText("ICONOS", "ICONS"), "ICONOS", 0, iconsMaximized, minimizeRequested, maximizeRequested, closeRequested);
 					if (minimizeRequested || closeRequested) SofiWinOS2Session.iconsPanelOpen = false;
 
 					ImDrawList* draw = ImGui::GetWindowDrawList();
