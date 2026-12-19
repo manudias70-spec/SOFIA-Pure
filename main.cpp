@@ -16059,7 +16059,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const ImVec2 initialPanelSize(723.0f, 932.0f);
 				if (!geometryInitialized)
 				{
+					const float workTop = SofiOS2WorkAreaTop(display);
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
+					restorePos.x = ImMax(0.0f, ImMin(restorePos.x, display.x - initialPanelSize.x));
+					restorePos.y = ImMax(workTop, ImMin(restorePos.y, display.y - initialPanelSize.y));
 					geometryInitialized = true;
 				}
 				// These prototypes have fixed content layouts: preserve their exact dimensions.
@@ -16109,7 +16112,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (dragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
 					{
 						const ImVec2 delta = ImGui::GetIO().MouseDelta;
-						restorePos = ImVec2(wp.x + delta.x, wp.y + delta.y);
+						const float workTop = SofiOS2WorkAreaTop(display);
+						restorePos = ImVec2(
+							ImMax(0.0f, ImMin(wp.x + delta.x, display.x - ws.x)),
+							ImMax(workTop, ImMin(wp.y + delta.y, display.y - ws.y)));
 						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
 					}
 					else dragging = false;
@@ -16499,7 +16505,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const ImVec2 initialPanelSize(723.0f, 500.0f);
 				if (!geometryInitialized)
 				{
+					const float workTop = SofiOS2WorkAreaTop(display);
 					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
+					restorePos.x = ImMax(0.0f, ImMin(restorePos.x, display.x - initialPanelSize.x));
+					restorePos.y = ImMax(workTop, ImMin(restorePos.y, display.y - initialPanelSize.y));
 					geometryInitialized = true;
 				}
 				// These prototypes have fixed content layouts: preserve their exact dimensions.
@@ -16549,7 +16558,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (dragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
 					{
 						const ImVec2 delta = ImGui::GetIO().MouseDelta;
-						restorePos = ImVec2(wp.x + delta.x, wp.y + delta.y);
+						const float workTop = SofiOS2WorkAreaTop(display);
+						restorePos = ImVec2(
+							ImMax(0.0f, ImMin(wp.x + delta.x, display.x - ws.x)),
+							ImMax(workTop, ImMin(wp.y + delta.y, display.y - ws.y)));
 						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
 					}
 					else dragging = false;
