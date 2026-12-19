@@ -16547,11 +16547,40 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
+						// IBM OS/2 Warp: relieve de tres capas.
+						// 1) contorno de 1 px del mismo gris que el fondo, casi invisible.
+						// 2) bisel interior de 3 px: luz arriba y a la derecha.
+						// 3) sombra exterior opuesta de 2 px: abajo y a la izquierda.
+						const ImU32 footerBackground = os2Gray;
+						const ImVec2 outerMin(bmin.x - 3.0f, bmin.y - 3.0f);
+						const ImVec2 outerMax(bmax.x + 3.0f, bmax.y + 3.0f);
+						masterWithFooterDraw->AddLine(ImVec2(outerMin.x, outerMax.y),
+							ImVec2(outerMax.x, outerMax.y), bevelDark, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(outerMin.x, outerMin.y),
+							ImVec2(outerMin.x, outerMax.y), bevelDark, 1.0f);
+						masterWithFooterDraw->AddRectFilled(outerMin, outerMax, footerBackground);
 						masterWithFooterDraw->AddRectFilled(bmin, bmax, os2Gray);
-						masterWithFooterDraw->AddLine(bmin, ImVec2(bmax.x, bmin.y), bevelLight, 1.0f);
-						masterWithFooterDraw->AddLine(bmin, ImVec2(bmin.x, bmax.y), bevelLight, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(bmin.x, bmax.y), bmax, bevelDark, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(bmax.x, bmin.y), bmax, bevelDark, 1.0f);
+						// Bisel interior: 3 líneas de luz en el borde superior y derecho.
+						for (int bevel = 0; bevel < 3; ++bevel)
+						{
+							const float inset = (float)bevel;
+							masterWithFooterDraw->AddLine(ImVec2(bmin.x + inset, bmin.y + inset),
+								ImVec2(bmax.x - inset, bmin.y + inset), bevelLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(bmax.x - inset, bmin.y + inset),
+								ImVec2(bmax.x - inset, bmax.y - inset), bevelLight, 1.0f);
+						}
+						// Cara opuesta interior: sombra inferior e izquierda, también de 3 px.
+						for (int bevel = 0; bevel < 3; ++bevel)
+						{
+							const float inset = (float)bevel;
+							masterWithFooterDraw->AddLine(ImVec2(bmin.x + inset, bmax.y - inset),
+								ImVec2(bmax.x - inset, bmax.y - inset), bevelDark, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(bmin.x + inset, bmin.y + inset),
+								ImVec2(bmin.x + inset, bmax.y - inset), bevelDark, 1.0f);
+						}
+						// Contorno fino de 1 px, integrado al gris del fondo.
+						masterWithFooterDraw->AddRect(ImVec2(bmin.x - 1.0f, bmin.y - 1.0f),
+							ImVec2(bmax.x + 1.0f, bmax.y + 1.0f), footerBackground, 0.0f, 0, 1.0f);
 						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
 						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
