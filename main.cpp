@@ -16549,8 +16549,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
 						// IBM OS/2: el contorno no se ve; el volumen lo producen dos sombras.
 						const ImU32 invisibleLine = os2Gray; // línea base de 1 px, fundida con el fondo.
-						const ImVec2 outerMin(bmin.x - 2.0f, bmin.y - 0.0f);
-						const ImVec2 outerMax(bmax.x, bmax.y + 2.0f);
 						// Sombra exterior fina (2 px), opuesta: abajo y a la izquierda.
 						masterWithFooterDraw->AddRectFilled(
 							ImVec2(bmin.x - 2.0f, bmin.y),
