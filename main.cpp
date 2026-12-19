@@ -10347,7 +10347,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 													if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xThemeVideoActive = SofiWin3xChibiVideo.PlayAction(L"01_temas.mp4");
 												}
 												break;
-											case 8: SofiActiveBackgroundsPanelOpen = true; break;
+											case 8: if (SofiIsWin3xSkin(SofiSkinSelection)) SofiActiveBackgroundsPanelOpen = true; break;
 											case 9:
 												SofiActiveIconsPanelOpen = true;
 												if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xIconsVideoActive = SofiWin3xChibiVideo.PlayAction(L"10_iconos.mp4");
@@ -11507,6 +11507,52 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							SofiWinOS2MasterPanelWithFooterFocusPending = true;
 						}
 					}
+					// Acceso directo OS/2 a Fondos: el panel deja de abrirse desde PManager.
+					{
+						static bool backgroundsDesktopIconSelected = false;
+						const char* os2BackgroundsLabel = SofiIsEnglish() ? "Backgrounds" : "Fondos";
+						const std::string os2FormattedBackgroundsLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, os2BackgroundsLabel);
+						const ImVec2 backgroundsLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2FormattedBackgroundsLabel.c_str());
+						const float backgroundsSlotWidth = ImMax(58.0f, backgroundsLabelSize.x + 10.0f);
+						const ImVec2 cellMin(os2MasterPanelFooterSlotX + os2MasterPanelFooterSlotWidth + os2DesktopIconGap, os2DesktopIconY);
+						const ImVec2 cellSize(backgroundsSlotWidth, ImMax(78.0f, 54.0f + backgroundsLabelSize.y));
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemBackgroundsDesktopIcon", cellSize);
+						const bool iconHovered = ImGui::IsItemHovered();
+						if (iconPressed)
+						{
+							backgroundsDesktopIconSelected = true;
+							SofiPlaySystemSound("SELECT");
+						}
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
+							backgroundsDesktopIconSelected = false;
+						const unsigned int backgroundsIconTexture = SofiWinOS2LoadApplicationIconTexture(8);
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
+						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+						if (backgroundsIconTexture)
+							systemDraw->AddImage((ImTextureID)(intptr_t)backgroundsIconTexture, iconMin, iconMax);
+						else
+						{
+							const ImU32 ink = IM_COL32(0,0,0,255), paper = IM_COL32(255,255,255,255);
+							systemDraw->AddRectFilled(iconMin, iconMax, paper);
+							systemDraw->AddRect(iconMin, iconMax, ink, 0.0f, 0, 1.0f);
+							systemDraw->AddRectFilled(ImVec2(iconMin.x+5.0f,iconMin.y+5.0f),ImVec2(iconMin.x+35.0f,iconMin.y+35.0f),IM_COL32(0,0,128,255));
+							systemDraw->AddLine(ImVec2(iconMin.x+8.0f,iconMin.y+12.0f),ImVec2(iconMin.x+32.0f,iconMin.y+12.0f),paper,2.0f);
+						}
+						const ImVec2 labelMin(cellMin.x + (cellSize.x - backgroundsLabelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
+						if (backgroundsDesktopIconSelected)
+							systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f),ImVec2(labelMin.x+backgroundsLabelSize.x+6.0f,labelMin.y+backgroundsLabelSize.y+2.0f),IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw,SOFI_WIN3X_FONT_ICON,
+							ImVec2(labelMin.x+3.0f,labelMin.y),
+							backgroundsDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255),
+							os2FormattedBackgroundsLabel.c_str());
+						if (iconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						{
+							SofiPlaySystemSound("ENTER");
+							SofiWinOS2Session.backgroundsPanelOpen = true;
+						}
+					}
+
 					// Acceso directo definitivo a Fuentes OS/2: ocupa el lugar original de Fuentes.
 					{
 						static bool fontsCopyDesktopIconSelected = false;
