@@ -11552,7 +11552,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						const std::string formattedBackgroundsCopyLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, backgroundsCopyLabel);
 						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedBackgroundsCopyLabel.c_str());
 						const float slotWidth = ImMax(58.0f, labelSize.x + 10.0f);
-						const ImVec2 cellMin(os2FontsCopySlotX + os2FontsCopySlotWidth + os2DesktopIconGap, os2DesktopIconY);
+						const ImVec2 cellMin(os2MasterPanelFooterSlotX + os2MasterPanelFooterSlotWidth + os2DesktopIconGap, os2DesktopIconY);
 						const ImVec2 cellSize(slotWidth, ImMax(78.0f, 54.0f + labelSize.y));
 						ImGui::SetCursorScreenPos(cellMin);
 						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemBackgroundsCopyDesktopIcon", cellSize);
