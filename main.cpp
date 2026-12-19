@@ -11321,11 +11321,45 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							}
 						}
 	
-						// Desktop shortcut for the OS/2-only Themes panel.
+						// Distribución WPS: cada objeto reserva el ancho real de su etiqueta.
+					// El siguiente icono comienza después de ese ancho y una separación fija;
+					// las etiquetas multilínea aumentan la altura, no fuerzan columnas iguales.
+					const float os2DesktopIconGap = 18.0f;
+					const float os2DesktopIconsStartX = p.x + 18.0f;
+					const char* os2FontsCopyLabel = SofiIsEnglish() ? "Fonts OS/2" : "Fuentes OS/2";
+					const std::string os2FormattedFontsCopyLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, os2FontsCopyLabel);
+					const ImVec2 os2FontsCopyLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2FormattedFontsCopyLabel.c_str());
+					const char* os2ThemesLabel = SofiIsEnglish() ? "Themes" : "Temas";
+					const std::string os2FormattedThemesLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, os2ThemesLabel);
+					const ImVec2 os2ThemesLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2FormattedThemesLabel.c_str());
+					const char* os2MasterPanelLabel = SofiIsEnglish() ? "Master Panel" : "Panel Maestro";
+					const std::string os2FormattedMasterPanelLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, os2MasterPanelLabel);
+					const ImVec2 os2MasterPanelLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2FormattedMasterPanelLabel.c_str());
+					const char* os2MasterPanelFooterLabel = SofiIsEnglish() ? "Master Panel with Footer" : "Panel Maestro con Pie";
+					const std::string os2FormattedMasterPanelFooterLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, os2MasterPanelFooterLabel);
+					const ImVec2 os2MasterPanelFooterLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2FormattedMasterPanelFooterLabel.c_str());
+
+					const float os2FontsCopySlotWidth = ImMax(58.0f, os2FontsCopyLabelSize.x + 10.0f);
+					const float os2ThemesSlotWidth = ImMax(58.0f, os2ThemesLabelSize.x + 10.0f);
+					const float os2MasterPanelSlotWidth = ImMax(58.0f, os2MasterPanelLabelSize.x + 10.0f);
+					const float os2MasterPanelFooterSlotWidth = ImMax(58.0f, os2MasterPanelFooterLabelSize.x + 10.0f);
+
+					// Orden visual: Fuentes OS/2, Temas, Panel Maestro, Panel Maestro con Pie.
+					const float os2FontsCopySlotX = os2DesktopIconsStartX;
+					const float os2ThemesSlotX = os2FontsCopySlotX + os2FontsCopySlotWidth + os2DesktopIconGap;
+					const float os2MasterPanelSlotX = os2ThemesSlotX + os2ThemesSlotWidth + os2DesktopIconGap;
+					const float os2MasterPanelFooterSlotX = os2MasterPanelSlotX + os2MasterPanelSlotWidth + os2DesktopIconGap;
+					const float os2DesktopIconY = p.y + 63.0f;
+					const float os2FontsCopySlotHeight = ImMax(78.0f, 54.0f + os2FontsCopyLabelSize.y);
+					const float os2ThemesSlotHeight = ImMax(78.0f, 54.0f + os2ThemesLabelSize.y);
+					const float os2MasterPanelSlotHeight = ImMax(78.0f, 54.0f + os2MasterPanelLabelSize.y);
+					const float os2MasterPanelFooterSlotHeight = ImMax(78.0f, 54.0f + os2MasterPanelFooterLabelSize.y);
+
+					// Desktop shortcut for the OS/2-only Themes panel.
 					{
 						static bool themesDesktopIconSelected = false;
-						const ImVec2 cellMin(p.x + 108.0f, p.y + 63.0f);
-						const ImVec2 cellSize(76.0f, 78.0f);
+						const ImVec2 cellMin(os2ThemesSlotX, os2DesktopIconY);
+						const ImVec2 cellSize(os2ThemesSlotWidth, os2ThemesSlotHeight);
 						ImGui::SetCursorScreenPos(cellMin);
 						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemThemesDesktopIcon", cellSize);
 						const bool iconHovered = ImGui::IsItemHovered();
@@ -11338,7 +11372,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							themesDesktopIconSelected = false;
 
 						const unsigned int themesIconTexture = SofiWinOS2LoadApplicationIconTexture(7);
-						const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
 						if (themesIconTexture)
 							systemDraw->AddImage((ImTextureID)(intptr_t)themesIconTexture, iconMin, iconMax);
@@ -11352,9 +11386,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							systemDraw->AddRect(ImVec2(iconMin.x + 10.0f, iconMin.y + 11.0f),
 								ImVec2(iconMin.x + 30.0f, iconMin.y + 28.0f), paper);
 						}
-						const char* themesLabel = SofiIsEnglish() ? "Themes" : "Temas";
-						const std::string formattedThemesLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, themesLabel);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedThemesLabel.c_str());
+						const ImVec2 labelSize = os2ThemesLabelSize;
+						const std::string& formattedThemesLabel = os2FormattedThemesLabel;
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
 						if (themesDesktopIconSelected)
 							systemDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f),
@@ -11374,8 +11407,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					// Acceso directo al Panel Maestro OS/2, independiente de Fuentes y Temas.
 					{
 						static bool masterPanelDesktopIconSelected = false;
-						const ImVec2 cellMin(p.x + 198.0f, p.y + 63.0f);
-						const ImVec2 cellSize(76.0f, 78.0f);
+						const ImVec2 cellMin(os2MasterPanelSlotX, os2DesktopIconY);
+						const ImVec2 cellSize(os2MasterPanelSlotWidth, os2MasterPanelSlotHeight);
 						ImGui::SetCursorScreenPos(cellMin);
 						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemMasterPanelDesktopIcon", cellSize);
 						const bool iconHovered = ImGui::IsItemHovered();
@@ -11388,7 +11421,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							masterPanelDesktopIconSelected = false;
 
 						const unsigned int masterPanelIconTexture = SofiLoadOS2DesktopTexture(7);
-						const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
 						if (masterPanelIconTexture)
 							systemDraw->AddImage((ImTextureID)(intptr_t)masterPanelIconTexture, iconMin, iconMax);
@@ -11403,9 +11436,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								systemDraw->AddLine(ImVec2(iconMin.x + 8.0f, iconMin.y + 21.0f + row * 5.0f),
 									ImVec2(iconMin.x + 32.0f, iconMin.y + 21.0f + row * 5.0f), ink);
 						}
-						const char* masterPanelLabel = SofiIsEnglish() ? "Master Panel" : "Panel Maestro";
-						const std::string formattedMasterPanelLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, masterPanelLabel);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedMasterPanelLabel.c_str());
+						const ImVec2 labelSize = os2MasterPanelLabelSize;
+						const std::string& formattedMasterPanelLabel = os2FormattedMasterPanelLabel;
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
 						if (masterPanelDesktopIconSelected)
 							systemDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f),
@@ -11428,8 +11460,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					// Acceso directo al Panel Maestro con Pie OS/2, independiente de Fuentes y Temas.
 					{
 						static bool masterPanelWithFooterDesktopIconSelected = false;
-						const ImVec2 cellMin(p.x + 278.0f, p.y + 63.0f);
-						const ImVec2 cellSize(76.0f, 78.0f);
+						const ImVec2 cellMin(os2MasterPanelFooterSlotX, os2DesktopIconY);
+						const ImVec2 cellSize(os2MasterPanelFooterSlotWidth, os2MasterPanelFooterSlotHeight);
 						ImGui::SetCursorScreenPos(cellMin);
 						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemMasterPanelWithFooterDesktopIcon", cellSize);
 						const bool iconHovered = ImGui::IsItemHovered();
@@ -11442,7 +11474,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							masterPanelWithFooterDesktopIconSelected = false;
 
 						const unsigned int masterPanelIconTexture = SofiLoadOS2DesktopTexture(7);
-						const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
 						if (masterPanelIconTexture)
 							systemDraw->AddImage((ImTextureID)(intptr_t)masterPanelIconTexture, iconMin, iconMax);
@@ -11457,9 +11489,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								systemDraw->AddLine(ImVec2(iconMin.x + 8.0f, iconMin.y + 21.0f + row * 5.0f),
 									ImVec2(iconMin.x + 32.0f, iconMin.y + 21.0f + row * 5.0f), ink);
 						}
-						const char* masterPanelWithFooterLabel = SofiIsEnglish() ? "Master Panel with Footer" : "Panel Maestro con Pie";
-						const std::string formattedMasterPanelWithFooterLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, masterPanelWithFooterLabel);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedMasterPanelWithFooterLabel.c_str());
+						const ImVec2 labelSize = os2MasterPanelFooterLabelSize;
+						const std::string& formattedMasterPanelWithFooterLabel = os2FormattedMasterPanelFooterLabel;
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
 						if (masterPanelWithFooterDesktopIconSelected)
 							systemDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f),
@@ -11479,8 +11510,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					// Acceso directo definitivo a Fuentes OS/2: ocupa el lugar original de Fuentes.
 					{
 						static bool fontsCopyDesktopIconSelected = false;
-						const ImVec2 cellMin(p.x + 18.0f, p.y + 63.0f);
-						const ImVec2 cellSize(76.0f, 78.0f);
+						const ImVec2 cellMin(os2FontsCopySlotX, os2DesktopIconY);
+						const ImVec2 cellSize(os2FontsCopySlotWidth, os2FontsCopySlotHeight);
 						ImGui::SetCursorScreenPos(cellMin);
 						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemFontsCopyDesktopIcon", cellSize);
 						const bool iconHovered = ImGui::IsItemHovered();
@@ -11492,12 +11523,11 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
 							fontsCopyDesktopIconSelected = false;
 
-						const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
 						SofiWinOS2DrawFontsCopyIcon(systemDraw,iconMin,iconMax);
-						const char* fontsCopyLabel = SofiIsEnglish() ? "Fonts OS/2" : "Fuentes OS/2";
-						const std::string formattedFontsCopyLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, fontsCopyLabel);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedFontsCopyLabel.c_str());
+						const ImVec2 labelSize = os2FontsCopyLabelSize;
+						const std::string& formattedFontsCopyLabel = os2FormattedFontsCopyLabel;
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
 						if (fontsCopyDesktopIconSelected)
 							systemDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f),
