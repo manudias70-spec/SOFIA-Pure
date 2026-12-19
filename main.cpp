@@ -576,6 +576,8 @@ static SofiWin3xSessionState& SofiCurrentWin3xSession()
 	return SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session : SofiWin3xSession;
 }
 
+static bool SofiWinOS2SystemConfigurationOpen = false;
+
 // Independent OS/2 Program Manager state and window primitives.
 struct SofiWinOS2ProgramManagerState {
  bool groupOpen[3], groupMinimized[3], groupMaximized[3], groupApplyPosition[3], groupApplyGeometry[3];
@@ -616,7 +618,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  const ImU32 frameHi=IM_COL32(255,255,255,255),frameMid=IM_COL32(160,160,160,255),frameLo=IM_COL32(96,96,96,255);
- const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"WinOS2System")==0);
+ const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0);
  d->AddRectFilled(p,e,g);
  if(isMasterPanelFrame)
  {
@@ -11739,6 +11741,31 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x+3.0f,labelMin.y), iconsCopyDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), formatted.c_str());
 						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2Session.iconsPanelOpen = true; }
 					}
+					// Acceso directo a Configuración del Sistema dentro de Sistema OS/2.
+					{
+						static bool systemConfigurationIconSelected = false;
+						const char* label = "Configuración del Sistema";
+						const std::string formatted = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, label);
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formatted.c_str());
+						const float slotWidth = ImMax(58.0f, labelSize.x + 10.0f);
+						const ImVec2 cellMin(os2MasterPanelFooterSlotX + os2MasterPanelFooterSlotWidth + os2DesktopIconGap + 276.0f, os2DesktopIconY);
+						const ImVec2 cellSize(slotWidth, ImMax(78.0f, 54.0f + labelSize.y));
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool pressed = ImGui::InvisibleButton("##WinOS2SystemConfigurationDesktopIcon", cellSize);
+						const bool hovered = ImGui::IsItemHovered();
+						if (pressed) { systemConfigurationIconSelected = true; SofiPlaySystemSound("SELECT"); }
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) systemConfigurationIconSelected = false;
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
+						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+						const unsigned int texture = SofiWinOS2LoadApplicationIconTexture(11);
+						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
+						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
+						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
+						if (systemConfigurationIconSelected) systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f), ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f), IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x+3.0f,labelMin.y), systemConfigurationIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), formatted.c_str());
+						if (hovered && ImGui::IsMouseDoubleClick(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2SystemConfigurationOpen = true; }
+					}
+
 					// Acceso directo a Sonidos dentro de Sistema OS/2.
 					{
 						static bool soundsCopyDesktopIconSelected = false;
@@ -15908,7 +15935,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 
 			// Copia independiente del panel Fondos para Sistema OS/2.
-			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2Session.backgroundsPanelOpen)
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SystemConfigurationOpen)
+		{
+			ImGui::SetNextWindowSize(ImVec2(640.0f, 460.0f), ImGuiCond_FirstUseEver);
+			ImGui::SetNextWindowPos(ImVec2(110.0f, 90.0f), ImGuiCond_FirstUseEver);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+			ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+			ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+			if (ImGui::Begin("##WinOS2SystemConfiguration", &SofiWinOS2SystemConfigurationOpen,
+				ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
+			{
+				bool maximized = false, minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+				SofiWinOS2DrawWindowChrome("Configuración del Sistema", "WinOS2SystemConfiguration", 0, maximized, minimizeRequested, maximizeRequested, closeRequested);
+				if (minimizeRequested || closeRequested) SofiWinOS2SystemConfigurationOpen = false;
+			}
+			ImGui::End();
+			ImGui::PopStyleColor(2);
+			ImGui::PopStyleVar(2);
+		}
+
+		if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2Session.backgroundsPanelOpen)
 			{
 				ImGui::SetNextWindowPos(ImVec2(280.0f, 190.0f), ImGuiCond_FirstUseEver);
 				ImGui::SetNextWindowSize(ImVec2(560.0f, 440.0f), ImGuiCond_Always);
