@@ -16224,6 +16224,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// Copia vacía e independiente del Panel Maestro: Fuentes OS/2.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2FontsPanelOpen && SofiUIVisible)
 			{
+				if (!SofiWinOS2Typography.libraryLoaded) SofiWinOS2LoadFontLibrary();
+				if ((SofiWinOS2Typography.selectedFamily < 0 ||
+					 SofiWinOS2Typography.selectedFamily >= SOFI_WINOS2_FONT_FAMILY_COUNT) &&
+					SofiWinOS2Typography.selectedFamily != SOFI_WIN3X_FONT_CUSTOM)
+					SofiWinOS2Typography.selectedFamily = SOFI_WINOS2_FONT_WORKPLACE_GOTHIC;
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				if (!SofiWinOS2FontsPanelWindow.geometryLoaded)
 				{
@@ -16313,7 +16318,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int os2FontsActiveTab = 0;
 					const int os2FontsTabCount = 3;
 					os2FontsActiveTab = ImClamp(os2FontsActiveTab, 0, os2FontsTabCount - 1);
-					const char* fontsTabLabels[3] = { "Sonido", "Icono", "Habla" };
+					const char* fontsTabLabels[3] = { "Familia tipográfica", "Icono", "Habla" };
 					const char* fontsTabButtonIds[3] = {
 						"##OS2FontsTab0", "##OS2FontsTab1", "##OS2FontsTab2"
 					};
@@ -16568,6 +16573,78 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					fontsDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
+
+					// Primera pestaña: grupo Familia tipográfica migrado del panel Fuentes OS/2.
+					// Conserva el marco, el rótulo y los controles del grupo original.
+					if (os2FontsActiveTab == 0)
+					{
+						const char* familyNames[SOFI_WINOS2_FONT_FAMILY_COUNT] = {
+							"Workplace Gothic", "Workplace Sans"
+						};
+						const char* familyGroupTitle = SofiText("Familia tipográfica", "Font family");
+						const ImU32 groupBorder = IM_COL32(96,96,96,255);
+						const ImU32 groupText = IM_COL32(0,0,0,255);
+						const ImVec2 familyGroupMin(sheetMin.x + 4.0f, headerRuleY + 18.0f);
+						const ImVec2 familyGroupMax(sheetMax.x - 4.0f, familyGroupMin.y + 74.0f);
+
+						fontsDraw->AddRect(familyGroupMin, familyGroupMax, groupBorder, 0.0f, 0, 1.0f);
+						fontsDraw->AddRectFilled(
+							ImVec2(familyGroupMin.x + 8.0f, familyGroupMin.y - 7.0f),
+							ImVec2(familyGroupMin.x + 8.0f + SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_GROUP,familyGroupTitle).x + 8.0f,
+								familyGroupMin.y + 7.0f), os2Gray);
+						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
+							ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y - 7.0f), groupText, familyGroupTitle);
+
+						const int selected = SofiWinOS2Typography.selectedFamily;
+						const char* selectedFamilyName = selected == SOFI_WIN3X_FONT_CUSTOM
+							? SofiText("PERSONALIZADA", "CUSTOM")
+							: familyNames[selected];
+						ImGui::PushID("OS2FontsCopyFamilyGroup");
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(206,206,206,255));
+						ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(206,206,206,255));
+						ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(206,206,206,255));
+						ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
+						ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+						ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
+						ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
+						ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+						ImGui::SetCursorScreenPos(ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y + 11.0f));
+						ImGui::SetNextItemWidth(280.0f);
+						if (ImGui::BeginCombo(SofiText("Familia", "Family"), selectedFamilyName))
+						{
+							SofiWinOS2ComboOpened();
+							for (int family = 0; family < SOFI_WINOS2_FONT_FAMILY_COUNT; ++family)
+							{
+								const bool available = SofiWinOS2Typography.library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
+								if (!available) ImGui::BeginDisabled();
+								if (SofiWinOS2SoundSelectable(familyNames[family], selected == family))
+								{
+									SofiWinOS2Typography.selectedFamily = family;
+									for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
+										SofiWinOS2Typography.roles[role].family = family;
+								}
+								if (!available) ImGui::EndDisabled();
+								if (selected == family) ImGui::SetItemDefaultFocus();
+							}
+							ImGui::EndCombo();
+						}
+						ImGui::SameLine(0.0f, 8.0f);
+						if (ImGui::Button(SofiText("CARGAR TTF...", "LOAD TTF..."), ImVec2(128.0f, 0.0f)))
+							SofiWinOS2SelectCustomFont();
+						const bool selectedAvailable =
+							SofiWinOS2Typography.library[SofiWinOS2Typography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
+						ImGui::SetCursorScreenPos(ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y + 36.0f));
+						ImGui::Text(SofiText("Estado: %s", "Status: %s"),
+							selectedAvailable ? SofiText("FUENTE CARGADA", "FONT LOADED") :
+								SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
+						ImGui::PopStyleColor(11);
+						ImGui::PopStyleVar();
+						ImGui::PopID();
+					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
