@@ -11485,7 +11485,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
 							fontsCopyDesktopIconSelected = false;
 
-						const unsigned int fontsIconTexture = SofiLoadOS2DesktopTexture(6);
+						const unsigned int fontsIconTexture = SofiLoadOS2DesktopTexture(7);
 						const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
 						if (fontsIconTexture)
