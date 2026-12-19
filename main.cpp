@@ -600,6 +600,18 @@ static ImVec2 SofiWinOS2RoleTextSize(int role,const char* text);
 static void SofiWinOS2DrawRoleText(ImDrawList* drawList,int role,const ImVec2& pos,ImU32 color,const char* text);
 static unsigned int SofiLoadOS2DesktopTexture(int index);
 static unsigned int SofiLoadOS2TitleControlTexture(int index);
+static void SofiWinOS2DrawFontsCopyIcon(ImDrawList* draw, const ImVec2& min, const ImVec2& max)
+{
+	const ImU32 paper=IM_COL32(255,255,255,255), ink=IM_COL32(0,0,0,255), blue=IM_COL32(0,0,128,255);
+	draw->AddRectFilled(min,max,paper); draw->AddRect(min,max,ink,0.0f,0,1.0f);
+	const float w=max.x-min.x, h=max.y-min.y;
+	draw->AddLine(ImVec2(min.x+w*0.28f,min.y+h*0.57f),ImVec2(min.x+w*0.50f,min.y+h*0.12f),blue,ImMax(1.5f,w*0.075f));
+	draw->AddLine(ImVec2(min.x+w*0.50f,min.y+h*0.12f),ImVec2(min.x+w*0.73f,min.y+h*0.57f),blue,ImMax(1.5f,w*0.075f));
+	draw->AddLine(ImVec2(min.x+w*0.37f,min.y+h*0.42f),ImVec2(min.x+w*0.63f,min.y+h*0.42f),blue,ImMax(1.5f,w*0.065f));
+	draw->AddLine(ImVec2(min.x+w*0.20f,min.y+h*0.72f),ImVec2(min.x+w*0.80f,min.y+h*0.72f),ink,1.0f);
+	draw->AddLine(ImVec2(min.x+w*0.20f,min.y+h*0.84f),ImVec2(min.x+w*0.68f,min.y+h*0.84f),ink,1.0f);
+}
+
 static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
@@ -645,21 +657,14 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  const ImVec2 sysMin(p.x+7,p.y+7),sysMax(p.x+31,p.y+31);
  ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(24,24));
  d->AddRectFilled(sysMin,sysMax,g);
- const bool isOS2FontsWindow = id && strcmp(id,"OS2Fonts")==0;
- const unsigned int iconTexture = isOS2FontsWindow
-  ? SofiWinOS2LoadApplicationIconTexture(6)
-  : SofiLoadOS2DesktopTexture(applicationIcon);
- if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x,sysMin.y),ImVec2(sysMax.x,sysMax.y));
- else if(isOS2FontsWindow)
+ if(id && strcmp(id,"OS2FontsCopy")==0)
+  SofiWinOS2DrawFontsCopyIcon(d,ImVec2(sysMin.x+1.0f,sysMin.y+1.0f),ImVec2(sysMax.x-1.0f,sysMax.y-1.0f));
+ else
  {
-  const ImU32 paper=IM_COL32(255,255,255,255),ink=IM_COL32(0,0,0,255),blue=IM_COL32(0,0,128,255);
-  d->AddRectFilled(ImVec2(sysMin.x+1,sysMin.y+1),ImVec2(sysMax.x-1,sysMax.y-1),paper);
-  d->AddRect(ImVec2(sysMin.x+1,sysMin.y+1),ImVec2(sysMax.x-1,sysMax.y-1),ink);
-  d->AddText(ImVec2(sysMin.x+5,sysMin.y+2),blue,"A");
-  d->AddLine(ImVec2(sysMin.x+5,sysMin.y+16),ImVec2(sysMin.x+19,sysMin.y+16),ink);
-  d->AddLine(ImVec2(sysMin.x+5,sysMin.y+20),ImVec2(sysMin.x+19,sysMin.y+20),ink);
+  const unsigned int iconTexture=SofiLoadOS2DesktopTexture(applicationIcon);
+  if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x,sysMin.y),ImVec2(sysMax.x,sysMax.y));
+  else {d->AddRectFilled(ImVec2(sysMin.x+6,sysMin.y+7),ImVec2(sysMin.x+18,sysMin.y+17),b);d->AddLine(ImVec2(sysMin.x+7,sysMin.y+7),ImVec2(sysMin.x+17,sysMin.y+7),w);}
  }
- else {d->AddRectFilled(ImVec2(sysMin.x+6,sysMin.y+7),ImVec2(sysMin.x+18,sysMin.y+17),b);d->AddLine(ImVec2(sysMin.x+7,sysMin.y+7),ImVec2(sysMin.x+17,sysMin.y+7),w);}
  if(sysClicked)ImGui::OpenPopup("##OS2SysPopup");
  ImGui::SetNextWindowPos(ImVec2(sysMin.x,sysMax.y),ImGuiCond_Appearing);ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(6.0f,4.0f));ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
  if(ImGui::BeginPopup("##OS2SysPopup")){if(ImGui::MenuItem("Cerrar"))close=true;ImGui::EndPopup();}
@@ -11485,22 +11490,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
 							fontsCopyDesktopIconSelected = false;
 
-						const unsigned int fontsIconTexture = SofiLoadOS2DesktopTexture(7);
 						const ImVec2 iconMin(cellMin.x + 18.0f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
-						if (fontsIconTexture)
-							systemDraw->AddImage((ImTextureID)(intptr_t)fontsIconTexture, iconMin, iconMax);
-						else
-						{
-							const ImU32 ink = IM_COL32(0,0,0,255), paper = IM_COL32(255,255,255,255);
-							systemDraw->AddRectFilled(iconMin, iconMax, paper);
-							systemDraw->AddRect(iconMin, iconMax, ink, 0.0f, 0, 1.0f);
-							systemDraw->AddRectFilled(ImVec2(iconMin.x + 5.0f, iconMin.y + 6.0f),
-								ImVec2(iconMin.x + 35.0f, iconMin.y + 15.0f), IM_COL32(0,0,128,255));
-							for (int row = 0; row < 3; ++row)
-								systemDraw->AddLine(ImVec2(iconMin.x + 8.0f, iconMin.y + 21.0f + row * 5.0f),
-									ImVec2(iconMin.x + 32.0f, iconMin.y + 21.0f + row * 5.0f), ink);
-						}
+						SofiWinOS2DrawFontsCopyIcon(systemDraw,iconMin,iconMax);
 						const char* fontsCopyLabel = SofiIsEnglish() ? "Fonts OS/2" : "Fuentes OS/2";
 						const std::string formattedFontsCopyLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, fontsCopyLabel);
 						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formattedFontsCopyLabel.c_str());
@@ -16297,7 +16289,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 z = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 					SofiWinOS2DrawWindowChrome(SofiText("FUENTES OS/2", "FONTS OS/2"),
-						"OS2MasterPanel", 7, SofiWinOS2FontsPanelWindow.maximized,
+						"OS2FontsCopy", 7, SofiWinOS2FontsPanelWindow.maximized,
 						minimizeRequested, maximizeRequested, closeRequested);
 
 					// Fondo gris OS/2 idéntico al Panel Maestro.
