@@ -16587,7 +16587,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						// hasta el borde inferior del marco interior. El marco negro importado se elimina.
 						const float familyGroupTop = ImMax(sheetMin.y + 12.0f, sheetMax.y - 74.0f);
 						const ImVec2 familyGroupMin(sheetMin.x + 4.0f, familyGroupTop);
-						const ImVec2 familyGroupMax(sheetMax.x - 4.0f, familyGroupMin.y + 74.0f);
 
 						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
 							ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y - 7.0f), groupText, familyGroupTitle);
