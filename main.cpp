@@ -16558,6 +16558,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						masterWithFooterDraw->AddRectFilled(
 							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
 							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
+						// Segunda sombra: luz exterior de 2 px en los lados inferior y derecho.
+						masterWithFooterDraw->AddRectFilled(
+							ImVec2(bmin.x + 1.0f, bmax.y),
+							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
+						masterWithFooterDraw->AddRectFilled(
+							ImVec2(bmax.x, bmin.y + 1.0f),
+							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
 						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
 						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
