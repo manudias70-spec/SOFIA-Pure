@@ -16582,16 +16582,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							"Workplace Gothic", "Workplace Sans"
 						};
 						const char* familyGroupTitle = SofiText("Familia tipográfica", "Font family");
-						const ImU32 groupBorder = IM_COL32(96,96,96,255);
 						const ImU32 groupText = IM_COL32(0,0,0,255);
-						const ImVec2 familyGroupMin(sheetMin.x + 4.0f, headerRuleY + 18.0f);
+						// El grupo se apoya abajo, como en OS/2: el último renglón conserva ~20 px
+						// hasta el borde inferior del marco interior. El marco negro importado se elimina.
+						const float familyGroupTop = ImMax(sheetMin.y + 12.0f, sheetMax.y - 74.0f);
+						const ImVec2 familyGroupMin(sheetMin.x + 4.0f, familyGroupTop);
 						const ImVec2 familyGroupMax(sheetMax.x - 4.0f, familyGroupMin.y + 74.0f);
 
-						fontsDraw->AddRect(familyGroupMin, familyGroupMax, groupBorder, 0.0f, 0, 1.0f);
-						fontsDraw->AddRectFilled(
-							ImVec2(familyGroupMin.x + 8.0f, familyGroupMin.y - 7.0f),
-							ImVec2(familyGroupMin.x + 8.0f + SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_GROUP,familyGroupTitle).x + 8.0f,
-								familyGroupMin.y + 7.0f), os2Gray);
 						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
 							ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y - 7.0f), groupText, familyGroupTitle);
 
