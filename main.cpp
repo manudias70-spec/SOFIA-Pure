@@ -3031,8 +3031,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 	}
 
 	// Keep the configuration window independent from the tiny volume dock and its popup stack.
-	if (SofiActiveSoundSelectorOpen)
-	{
+	if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xSoundSelectorOpen){
 		// The custom Win3x chrome places invisible title-bar hit targets. Keep this
 		// window at a fixed initial size so ImGui cannot include those targets in
 		// an AlwaysAutoResize calculation and stretch the right edge indefinitely.
@@ -3171,6 +3170,152 @@ static void SofiDrawWin3xSystemVolumeControl()
 		}
 		ImGui::End();
 		if (!SofiActiveSoundSelectorOpen && SofiIsWin3xSkin(SofiSkinSelection))
+			SofiWin3xChibiVideo.ReturnToRest();
+		ImGui::PopStyleColor(23);
+		ImGui::PopStyleVar(7);
+	}
+
+	// Copia OS/2 del selector de sonidos; las dependencias se revisarán después.
+	if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2Session.soundSelectorOpen)
+	{
+		// The custom Win3x chrome places invisible title-bar hit targets. Keep this
+		// window at a fixed initial size so ImGui cannot include those targets in
+		// an AlwaysAutoResize calculation and stretch the right edge indefinitely.
+		ImGui::SetNextWindowSize(ImVec2(646.0f, 390.0f), ImGuiCond_Always);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 4.0f));
+		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.0f, 8.0f));
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+		ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+		ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(128,128,128,255));
+		ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0,0,128,255));
+		ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, IM_COL32(128,128,128,255));
+		ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+		ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+		ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(240,240,240,255));
+		ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(224,224,224,255));
+		ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+		ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+		ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+		ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
+		ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
+		ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
+		ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+		ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,128,255));
+		ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192,192,192,255));
+		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128,128,128,255));
+		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
+		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96,96,96,255));
+		if (ImGui::Begin("##WinOS2SoundSelector", &SofiWinOS2Session.soundSelectorOpen, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize))
+		{
+			const ImVec2 soundWindowPos = ImGui::GetWindowPos();
+			bool soundMinimizeRequested = false, soundMaximizeRequested = false, soundCloseRequested = false;
+			SofiWinOS2DrawWindowChrome(SofiText("SONIDOS DEL SISTEMA", "SYSTEM SOUNDS"), "SYSTEM SOUNDS", false, soundMinimizeRequested, soundMaximizeRequested, soundCloseRequested, true, false);
+			if (soundMinimizeRequested || soundCloseRequested) SofiWinOS2Session.soundSelectorOpen = false;
+			ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 24.0f, soundWindowPos.y + 39.0f));
+			ImGui::TextWrapped(SofiIsOS2Skin(SofiSkinSelection)
+				? SofiText("La biblioteca está en audio/winos2. Agregá tus WAV allí;\nlas asignaciones son independientes de Win3x.", "The library is in audio/winos2. Add your WAV files there;\nassignments are independent from Win3x.")
+				: SofiText("La biblioteca está en audio/win3x. Agregá tus WAV allí;\nlas asignaciones se conservan al actualizar SOFIA Space.", "The library is in audio/win3x. Add your WAV files there;\nassignments are preserved when SOFIA Space is updated."));
+			ImDrawList* soundDraw = ImGui::GetWindowDrawList();
+			const ImU32 soundGroupBorder = IM_COL32(96,96,96,255);
+			const ImU32 soundGroupText = IM_COL32(0,0,0,255);
+			const char* soundGroupTitle = SofiText("Sonidos", "Sounds");
+			const ImVec2 soundGroupMin(soundWindowPos.x + 24.0f, soundWindowPos.y + 96.0f);
+			const ImVec2 soundGroupMax(soundWindowPos.x + 622.0f, soundWindowPos.y + 310.0f);
+			soundDraw->AddRect(soundGroupMin, soundGroupMax, soundGroupBorder, 0.0f, 0, 1.0f);
+			soundDraw->AddRectFilled(ImVec2(soundGroupMin.x + 8.0f, soundGroupMin.y - 7.0f),
+				ImVec2(soundGroupMin.x + ImGui::CalcTextSize(soundGroupTitle).x + 16.0f, soundGroupMin.y + 7.0f), IM_COL32(255,255,255,255));
+			soundDraw->AddText(ImVec2(soundGroupMin.x + 11.0f, soundGroupMin.y - 7.0f), soundGroupText, soundGroupTitle);
+			for (int i = 0; i < 5; ++i)
+			{
+				ImGui::PushID(i);
+				const float soundRowY = soundWindowPos.y + 122.0f + (float)i * 36.0f;
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 42.0f, soundRowY + 4.0f));
+				ImGui::TextUnformatted(SofiWin3xSoundLabels[i][SofiSkinSelection == 4 ? 1 : 0]);
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 174.0f, soundRowY));
+				const size_t currentSlash = SofiWin3xSoundPaths[i].find_last_of("\\/");
+				const std::string currentName = SofiWin3xSoundPaths[i].empty() ? "" : SofiWin3xSoundPaths[i].substr(currentSlash == std::string::npos ? 0 : currentSlash + 1);
+				ImGui::SetNextItemWidth(220.0f);
+				std::vector<const char*> soundOptions;
+				soundOptions.push_back(SofiText("(Sin asignar)", "(Unassigned)"));
+				int selectedSound = 0;
+				for (size_t sound = 0; sound < SofiWin3xAvailableSounds.size(); ++sound)
+				{
+					soundOptions.push_back(SofiWin3xAvailableSounds[sound].c_str());
+					if (!currentName.empty() && _stricmp(currentName.c_str(), SofiWin3xAvailableSounds[sound].c_str()) == 0)
+						selectedSound = (int)sound + 1;
+				}
+				if (ImGui::Combo("##AssignedSound", &selectedSound, soundOptions.data(), (int)soundOptions.size()))
+				{
+					const char* id = SofiWin3xSoundIds[i];
+					const std::string settingKey = std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_" + id;
+					SofiSystemSounds().Stop(id);
+					if (selectedSound == 0)
+					{
+						SofiWin3xSoundPaths[i].clear();
+						ZL_Application::SettingsSet(settingKey.c_str(), "");
+						SofiSystemSounds().UnloadAll();
+						for (int reload = 0; reload < 5; ++reload)
+							if (!SofiWin3xSoundPaths[reload].empty()) SofiSystemSounds().LoadWav(SofiWin3xSoundIds[reload], SofiWin3xSoundPaths[reload]);
+					}
+					else
+					{
+						const std::string chosen = SofiWin3xAvailableSounds[selectedSound - 1];
+						const std::string chosenPath = SofiWin3xSoundDirectory + chosen;
+						if (SofiSystemSounds().LoadWav(id, chosenPath))
+						{
+							SofiWin3xSoundPaths[i] = chosenPath;
+							ZL_Application::SettingsSet(settingKey.c_str(), chosen.c_str());
+						}
+					}
+					DirtySettings();
+				}
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 404.0f, soundRowY));
+				if (ImGui::Button(SofiText("Agregar WAV...", "Add WAV..."), ImVec2(112.0f, 0.0f)))
+				{
+					bool fileDialogCancelled = false;
+					const bool assigned = SofiAssignWin3xSound(i, fileDialogCancelled);
+					if (assigned)
+					{
+						SofiWin3xAvailableSounds.clear();
+						WIN32_FIND_DATAA findData = {};
+						HANDLE search = FindFirstFileA((SofiWin3xSoundDirectory + "*.wav").c_str(), &findData);
+						if (search != INVALID_HANDLE_VALUE)
+						{
+							do { if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) SofiWin3xAvailableSounds.push_back(findData.cFileName); } while (FindNextFileA(search, &findData));
+							FindClose(search);
+						}
+						SofiWinOS2Session.soundSelectorOpen = false;
+					}
+					else if (fileDialogCancelled)
+						SofiWinOS2Session.soundSelectorOpen = false;
+					else
+					{
+						// Keep the selector available after a real loading/copy error,
+						// but restore Sofi Station after the native picker relinquishes focus.
+						if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xChibiVideo.ReturnToRest();
+						SofiSystemSoundLog(std::string("SELECT FILE failed id=") + SofiWin3xSoundIds[i]);
+					}
+				}
+				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 526.0f, soundRowY));
+				if (ImGui::Button(SofiText("Probar", "Test"), ImVec2(78.0f, 0.0f)))
+					SofiPlaySystemSound(SofiWin3xSoundIds[i]);
+				ImGui::PopID();
+			}
+			const ImVec2 soundWindowSize = ImGui::GetWindowSize();
+			ImGui::SetCursorPos(ImVec2(soundWindowSize.x - 128.0f, soundWindowSize.y - 42.0f));
+			if (SofiWin3xDrawBeveledButton("##WinOS2SoundSelectorClose",
+				SofiText("CERRAR", "CLOSE"), ImVec2(110.0f, 26.0f)))
+				SofiWinOS2Session.soundSelectorOpen = false;
+		}
+		ImGui::End();
+		if (!SofiWinOS2Session.soundSelectorOpen && SofiIsWin3xSkin(SofiSkinSelection))
 			SofiWin3xChibiVideo.ReturnToRest();
 		ImGui::PopStyleColor(23);
 		ImGui::PopStyleVar(7);
@@ -11570,6 +11715,56 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						if (iconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2Session.backgroundsPanelOpen = true; }
 					}
 
+					// Acceso directo a Iconos dentro de Sistema OS/2.
+					{
+						static bool iconsCopyDesktopIconSelected = false;
+						const char* label = "iconos";
+						const std::string formatted = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, label);
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formatted.c_str());
+						const float slotWidth = ImMax(58.0f, labelSize.x + 10.0f);
+						const ImVec2 cellMin(os2MasterPanelFooterSlotX + os2MasterPanelFooterSlotWidth + os2DesktopIconGap + 92.0f, os2DesktopIconY);
+						const ImVec2 cellSize(slotWidth, ImMax(78.0f, 54.0f + labelSize.y));
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool pressed = ImGui::InvisibleButton("##WinOS2SystemIconsCopyDesktopIcon", cellSize);
+						const bool hovered = ImGui::IsItemHovered();
+						if (pressed) { iconsCopyDesktopIconSelected = true; SofiPlaySystemSound("SELECT"); }
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) iconsCopyDesktopIconSelected = false;
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
+						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+						const unsigned int texture = SofiWinOS2LoadApplicationIconTexture(9);
+						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
+						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
+						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
+						if (iconsCopyDesktopIconSelected) systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f), ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f), IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x+3.0f,labelMin.y), iconsCopyDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), formatted.c_str());
+						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2Session.iconsPanelOpen = true; }
+					}
+					// Acceso directo a Sonidos dentro de Sistema OS/2.
+					{
+						static bool soundsCopyDesktopIconSelected = false;
+						const char* label = "sonidos";
+						const std::string formatted = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, label);
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, formatted.c_str());
+						const float slotWidth = ImMax(58.0f, labelSize.x + 10.0f);
+						const ImVec2 cellMin(os2MasterPanelFooterSlotX + os2MasterPanelFooterSlotWidth + os2DesktopIconGap + 184.0f, os2DesktopIconY);
+						const ImVec2 cellSize(slotWidth, ImMax(78.0f, 54.0f + labelSize.y));
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool pressed = ImGui::InvisibleButton("##WinOS2SystemSoundsCopyDesktopIcon", cellSize);
+						const bool hovered = ImGui::IsItemHovered();
+						if (pressed) { soundsCopyDesktopIconSelected = true; SofiPlaySystemSound("SELECT"); }
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) soundsCopyDesktopIconSelected = false;
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - 40.0f) * 0.5f, cellMin.y + 2.0f);
+						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+						const unsigned int texture = SofiWinOS2LoadApplicationIconTexture(10);
+						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
+						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
+						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
+						if (soundsCopyDesktopIconSelected) systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f), ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f), IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x+3.0f,labelMin.y), soundsCopyDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), formatted.c_str());
+						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2Session.soundSelectorOpen = true; }
+					}
+
+
 
 
 					if (maximizeRequested)
@@ -17698,8 +17893,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				SofiWin3xIconsVideoActive = false;
 			}
 
-			if ((SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) && SofiActiveIconsPanelOpen)
-			{
+			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xIconsPanelOpen){
 				const char* iconNames[18] = {
 					SofiText("PANEL DE CONTROL", "CONTROL PANEL"), "AUDIO", "VIDEO", SofiText("ENTRADA", "INPUT"), "OSD",
 					"MS-DOS COMMANDER", SofiText("FUENTES", "FONTS"), SofiText("TEMA", "THEME"), SofiText("FONDOS", "BACKGROUNDS"), SofiText("ICONOS", "ICONS"),
@@ -17827,6 +18021,143 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					ImGui::SetCursorPos(ImVec2(iconsWindowSize.x - 128.0f, iconsButtonY));
 					if (SofiWin3xDrawBeveledButton("##IconsClose", SofiText("CERRAR", "CLOSE"), ImVec2(110.0f, 26.0f))) SofiActiveIconsPanelOpen = false;
+					ImGui::PopStyleColor(3);
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(9);
+				ImGui::PopStyleVar(3);
+			}
+
+			// Copia OS/2 del panel Iconos; sus dependencias se revisarán en la siguiente etapa.
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2Session.iconsPanelOpen)
+			{
+				const char* iconNames[18] = {
+					SofiText("PANEL DE CONTROL", "CONTROL PANEL"), "AUDIO", "VIDEO", SofiText("ENTRADA", "INPUT"), "OSD",
+					"MS-DOS COMMANDER", SofiText("FUENTES", "FONTS"), SofiText("TEMA", "THEME"), SofiText("FONDOS", "BACKGROUNDS"), SofiText("ICONOS", "ICONS"),
+					SofiText("SONIDOS", "SYSTEM SOUNDS"), SofiText("GRUPO PRINCIPAL", "MAIN GROUP"), SofiText("GRUPO JUEGOS", "GAMES GROUP"), SofiText("GRUPO AYUDA", "HELP GROUP"),
+					"INFO", SofiText("ACERCA DE", "ABOUT"), "SOLITARIO", "BUSCAMINAS"
+				};
+				if (SofiWinOS2Session.selectedCustomIcon < 0 || SofiWinOS2Session.selectedCustomIcon >= 18) SofiWinOS2Session.selectedCustomIcon = 0;
+				ImGui::SetNextWindowSize(ImVec2(520.0f, 410.0f), ImGuiCond_Always);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(64,64,160,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+				if (ImGui::Begin("##WinOS2IconsPanel", &SofiWinOS2Session.iconsPanelOpen,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse))
+				{
+					const ImVec2 wp = ImGui::GetWindowPos();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWinOS2DrawWindowChrome(SofiText("ICONOS", "ICONS"), "ICONS", false, minimizeRequested, maximizeRequested, closeRequested);
+					if (minimizeRequested || closeRequested) SofiWinOS2Session.iconsPanelOpen = false;
+
+					ImDrawList* draw = ImGui::GetWindowDrawList();
+					const ImVec2 previewMin(wp.x + 18.0f, wp.y + 72.0f);
+					const ImVec2 previewMax(wp.x + 208.0f, wp.y + 262.0f);
+					const ImVec2 listMin(wp.x + 224.0f, wp.y + 72.0f);
+					const ImVec2 listMax(wp.x + 502.0f, wp.y + 262.0f);
+					draw->AddRectFilled(previewMin, previewMax, IM_COL32(255,255,255,255));
+					draw->AddRect(previewMin, previewMax, IM_COL32(96,96,96,255));
+					draw->AddRectFilled(listMin, listMax, IM_COL32(255,255,255,255));
+				draw->AddRect(listMin, listMax, IM_COL32(96,96,96,255));
+
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f, wp.y + 48.0f));
+					ImGui::TextUnformatted(SofiText("VISTA PREVIA", "PREVIEW"));
+					const unsigned int texture = SofiWin3xLoadCustomIconTexture(SofiWinOS2Session.selectedCustomIcon);
+					if (texture)
+						draw->AddImage((ImTextureID)(intptr_t)texture, ImVec2(wp.x + 65.0f, wp.y + 88.0f), ImVec2(wp.x + 161.0f, wp.y + 184.0f));
+					else
+						SofiWin3xDrawMainProgramIcon(draw, SofiWinOS2Session.selectedCustomIcon, ImVec2(wp.x + 94.0f, wp.y + 112.0f));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 28.0f, wp.y + 210.0f));
+					ImGui::TextWrapped("%s", iconNames[SofiWinOS2Session.selectedCustomIcon]);
+
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 48.0f));
+					ImGui::TextUnformatted(SofiText("ICONOS PERSONALIZABLES", "CUSTOMIZABLE ICONS"));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 72.0f));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(16.0f, 6.0f));
+					ImGui::BeginChild("##WinOS2CustomIconList", ImVec2(278.0f, 190.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
+					ImGui::PopStyleVar();
+					ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0, 0, 128, 255));
+					ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(32, 64, 160, 255));
+					ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 128, 255));
+					for (int icon = 0; icon < 18; ++icon)
+					{
+						ImGui::SetCursorPosX(16.0f); // Margen interior visible, equivalente a dos espacios.
+						const bool selected = SofiWinOS2Session.selectedCustomIcon == icon;
+						if (selected) ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 255, 255, 255));
+						const bool activated = SofiWin3xSoundSelectable(iconNames[icon], selected);
+						if (selected) ImGui::PopStyleColor();
+						if (activated) SofiWinOS2Session.selectedCustomIcon = icon;
+					}
+					ImGui::PopStyleColor(3);
+					ImGui::EndChild();
+
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 278.0f));
+					ImGui::TextUnformatted(SofiText("TAMAÑO DE CARÁTULAS", "GAME COVER SIZE"));
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 224.0f, wp.y + 300.0f));
+					ImGui::SetNextItemWidth(278.0f);
+					const ImVec2 coverSliderPos = ImGui::GetCursorScreenPos();
+					const float coverSliderWidth = 278.0f;
+					const std::string coverSizeKey = std::string(SofiCurrentSkinSettingsPrefix()) + "game_cover_size";
+					ZL_String savedCoverSize = ZL_Application::SettingsGet(coverSizeKey.c_str());
+					int gameCoverSize = savedCoverSize.c_str()[0] ? atoi(savedCoverSize.c_str()) : 44;
+					if (gameCoverSize < 44 || gameCoverSize > 110) gameCoverSize = 44;
+					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 10.0f);
+					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,0));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255,255,255,0));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,0));
+					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61,133,224,255));
+					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26,102,191,255));
+					if (ImGui::SliderInt("##WinOS2GameCoverSize", &gameCoverSize, 44, 110, " ", ImGuiSliderFlags_AlwaysClamp))
+					{
+						char coverSizeValue[16];
+						snprintf(coverSizeValue, sizeof(coverSizeValue), "%d", gameCoverSize);
+						ZL_Application::SettingsSet(coverSizeKey.c_str(), coverSizeValue);
+						DirtySettings();
+					}
+					const ImVec2 coverSliderMin = ImGui::GetItemRectMin();
+					const ImVec2 coverSliderMax = ImGui::GetItemRectMax();
+					const float coverTrackY = coverSliderMin.y + (coverSliderMax.y - coverSliderMin.y) * 0.5f;
+					draw->AddLine(ImVec2(coverSliderPos.x + 4.0f, coverTrackY), ImVec2(coverSliderPos.x + coverSliderWidth - 4.0f, coverTrackY), IM_COL32(0,0,0,255), 1.0f);
+					const float coverGrabHalf = 5.0f;
+					const float coverT = ImClamp((gameCoverSize - 44.0f) / 66.0f, 0.0f, 1.0f);
+					const float coverGrabCenter = coverSliderPos.x + coverGrabHalf + coverT * (coverSliderWidth - 2.0f * coverGrabHalf);
+					draw->AddRectFilled(ImVec2(coverGrabCenter-coverGrabHalf, coverSliderMin.y+2.0f), ImVec2(coverGrabCenter+coverGrabHalf, coverSliderMax.y-2.0f), IM_COL32(61,133,224,255));
+					char coverSizeLabel[24]; snprintf(coverSizeLabel, sizeof(coverSizeLabel), "%d px", gameCoverSize);
+					const ImVec2 coverLabelSize = ImGui::CalcTextSize(coverSizeLabel);
+					const float coverLabelX = coverGrabCenter + 12.0f + coverLabelSize.x < coverSliderMax.x ? coverGrabCenter + 12.0f : coverGrabCenter - coverLabelSize.x - 12.0f;
+					draw->AddText(ImVec2(coverLabelX, coverTrackY - coverLabelSize.y * 0.5f), IM_COL32(0,0,0,255), coverSizeLabel);
+					ImGui::PopStyleColor(5);
+					ImGui::PopStyleVar(2);
+					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208, 208, 208, 255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
+					const ImVec2 iconsWindowSize = ImGui::GetWindowSize();
+					const float iconsButtonY = iconsWindowSize.y - 42.0f;
+					ImGui::SetCursorPos(ImVec2(18.0f, iconsButtonY));
+					if (SofiWin3xDrawBeveledButton("##IconsChange", SofiText("CAMBIAR...", "CHANGE..."), ImVec2(112.0f, 26.0f)))
+					{
+						if (SofiWin3xSelectCustomIcon(SofiWinOS2Session.selectedCustomIcon))
+							SofiWinOS2Session.iconsPanelOpen = false;
+					}
+					ImGui::SameLine(0.0f, 8.0f);
+					if (SofiWin3xDrawBeveledButton("##IconsRestore", SofiText("RESTAURAR", "RESTORE"), ImVec2(112.0f, 26.0f)))
+					{
+						const std::string key = std::string(SofiCurrentSkinSettingsPrefix()) + "custom_icon_" + std::to_string(SofiWinOS2Session.selectedCustomIcon);
+						ZL_Application::SettingsSet(key.c_str(), "");
+						DirtySettings();
+					}
+					ImGui::SetCursorPos(ImVec2(iconsWindowSize.x - 128.0f, iconsButtonY));
+					if (SofiWin3xDrawBeveledButton("##IconsClose", SofiText("CERRAR", "CLOSE"), ImVec2(110.0f, 26.0f))) SofiWinOS2Session.iconsPanelOpen = false;
 					ImGui::PopStyleColor(3);
 				}
 				ImGui::End();
