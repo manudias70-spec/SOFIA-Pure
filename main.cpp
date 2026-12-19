@@ -11902,6 +11902,54 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					bool maximized = false, minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 					SofiWinOS2DrawWindowChrome("Indicadores de mandato", "WinOS2CommandIndicators", 6, maximized, minimizeRequested, maximizeRequested, closeRequested);
 					if (minimizeRequested || closeRequested) SofiWinOS2CommandIndicatorsOpen = false;
+
+					// OS/2 command launchers: single click selects; double-click opens.
+					ImDrawList* commandDraw = ImGui::GetWindowDrawList();
+					const char* commandLabels[2] = {"DOS Ventana", "WIN-OS/2 Ventana"};
+					const int commandIconIds[2] = {6, 0}; // PROMPTS2 and OS/2 System Manager.
+					static bool commandLauncherSelected[2] = {};
+					const float commandSlotWidth = 112.0f;
+					const float commandSlotHeight = 78.0f;
+					const float commandStartX = p.x + 22.0f;
+					const float commandStartY = p.y + 66.0f;
+					for (int i = 0; i < 2; ++i)
+					{
+						const ImVec2 cellMin(commandStartX + i * (commandSlotWidth + 12.0f), commandStartY);
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool pressed = ImGui::InvisibleButton(i == 0 ? "##OS2DOSWindowLauncher" : "##OS2WinOS2WindowLauncher", ImVec2(commandSlotWidth, commandSlotHeight));
+						const bool hovered = ImGui::IsItemHovered();
+						if (pressed) { commandLauncherSelected[i] = true; SofiPlaySystemSound("SELECT"); }
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) commandLauncherSelected[i] = false;
+
+						const ImVec2 iconMin(cellMin.x + (commandSlotWidth - 40.0f) * 0.5f, cellMin.y + 1.0f);
+						const ImVec2 iconMax(iconMin.x + 40.0f, iconMin.y + 40.0f);
+						const unsigned int iconTexture = SofiLoadOS2DesktopTexture(commandIconIds[i]);
+						if (iconTexture) commandDraw->AddImage((ImTextureID)(intptr_t)iconTexture, iconMin, iconMax);
+						else SofiWinOS2DrawFontsCopyIcon(commandDraw, iconMin, iconMax);
+
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, commandLabels[i]);
+						const ImVec2 labelMin(cellMin.x + (commandSlotWidth - labelSize.x) * 0.5f - 3.0f, cellMin.y + 46.0f);
+						if (commandLauncherSelected[i])
+							commandDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f), ImVec2(labelMin.x + labelSize.x + 6.0f, labelMin.y + labelSize.y + 2.0f), IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(commandDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x + 3.0f, labelMin.y), commandLauncherSelected[i] ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), commandLabels[i]);
+
+						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						{
+							SofiPlaySystemSound("ENTER");
+							if (i == 0)
+							{
+								SofiCommanderOpen = true;
+								SofiCommanderFocusRequested = true;
+								SofiCommanderMinimized = false;
+								SofiCommanderApplyMinimized = true;
+								SofiCommanderApplyGeometry = (SofiActiveCommanderMaximized || SofiActiveCommanderRestoreSize.x > 0.0f);
+							}
+							else
+							{
+								SofiWinOS2SystemOpen = true;
+							}
+						}
+					}
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(2);
