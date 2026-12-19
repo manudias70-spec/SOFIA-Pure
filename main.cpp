@@ -717,6 +717,17 @@ struct SofiWinOS2MasterPanelWindowState
   restoredPos(0.0f,0.0f), restoredSize(560.0f,680.0f) {}
 };
 static SofiWinOS2MasterPanelWindowState SofiWinOS2MasterPanelWindow;
+struct SofiWinOS2FontsPanelWindowState
+{
+ bool geometryLoaded, applyGeometry, maximized;
+ ImVec2 pos, size, restoredPos, restoredSize;
+ SofiWinOS2FontsPanelWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
+  pos(0.0f,0.0f), size(560.0f,680.0f),
+  restoredPos(0.0f,0.0f), restoredSize(560.0f,680.0f) {}
+};
+static SofiWinOS2FontsPanelWindowState SofiWinOS2FontsPanelWindow;
+static bool SofiWinOS2FontsPanelOpen = false;
+static bool SofiWinOS2FontsPanelFocusPending = false;
 struct SofiWinOS2MasterPanelWithFooterWindowState
 {
  bool geometryLoaded, applyGeometry, maximized;
@@ -16156,6 +16167,118 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ZL_Application::SettingsSet("winos2_master_panel_y", std::to_string(currentPos.y).c_str());
 							ZL_Application::SettingsSet("winos2_master_panel_width", std::to_string(currentSize.x).c_str());
 							ZL_Application::SettingsSet("winos2_master_panel_height", std::to_string(currentSize.y).c_str());
+							DirtySettings();
+						}
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(3);
+				ImGui::PopStyleVar(3);
+			}
+
+
+			// Copia vacía e independiente del Panel Maestro: Fuentes OS/2.
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2FontsPanelOpen && SofiUIVisible)
+			{
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				if (!SofiWinOS2FontsPanelWindow.geometryLoaded)
+				{
+					ZL_String sx = ZL_Application::SettingsGet("winos2_fonts_panel_x");
+					ZL_String sy = ZL_Application::SettingsGet("winos2_fonts_panel_y");
+					ZL_String sw = ZL_Application::SettingsGet("winos2_fonts_panel_width");
+					ZL_String sh = ZL_Application::SettingsGet("winos2_fonts_panel_height");
+					ZL_String sm = ZL_Application::SettingsGet("winos2_fonts_panel_maximized");
+					if (sx.c_str()[0] && sy.c_str()[0])
+						SofiWinOS2FontsPanelWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
+					else
+						SofiWinOS2FontsPanelWindow.pos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+					if (sw.c_str()[0] && sh.c_str()[0])
+					{
+						const float savedWidth = (float)atof(sw.c_str());
+						const float savedHeight = (float)atof(sh.c_str());
+						if (savedWidth >= 360.0f && savedHeight >= 420.0f)
+							SofiWinOS2FontsPanelWindow.size = ImVec2(savedWidth, savedHeight);
+					}
+					SofiWinOS2FontsPanelWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2FontsPanelWindow.pos.x, display.x - SofiWinOS2FontsPanelWindow.size.x - 4.0f));
+					SofiWinOS2FontsPanelWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2FontsPanelWindow.pos.y, display.y - SofiWinOS2FontsPanelWindow.size.y - 4.0f));
+					SofiWinOS2FontsPanelWindow.size.x = ImMax(360.0f, ImMin(SofiWinOS2FontsPanelWindow.size.x, display.x - 8.0f));
+					SofiWinOS2FontsPanelWindow.size.y = ImMax(420.0f, ImMin(SofiWinOS2FontsPanelWindow.size.y, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+					SofiWinOS2FontsPanelWindow.restoredPos = SofiWinOS2FontsPanelWindow.pos;
+					SofiWinOS2FontsPanelWindow.restoredSize = SofiWinOS2FontsPanelWindow.size;
+					SofiWinOS2FontsPanelWindow.maximized = sm.c_str()[0] == '1';
+					SofiWinOS2FontsPanelWindow.geometryLoaded = true;
+					SofiWinOS2FontsPanelWindow.applyGeometry = true;
+				}
+				if (SofiWinOS2FontsPanelFocusPending)
+				{
+					ImGui::SetNextWindowFocus();
+					SofiWinOS2FontsPanelFocusPending = false;
+				}
+				if (SofiWinOS2FontsPanelWindow.maximized)
+				{
+					const float workTop = SofiOS2WorkAreaTop(display);
+					ImGui::SetNextWindowPos(ImVec2(4.0f, workTop), ImGuiCond_Always);
+					ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - workTop - 4.0f), ImGuiCond_Always);
+				}
+				else if (SofiWinOS2FontsPanelWindow.applyGeometry)
+				{
+					ImGui::SetNextWindowPos(SofiWinOS2FontsPanelWindow.pos, ImGuiCond_Always);
+					ImGui::SetNextWindowSize(SofiWinOS2FontsPanelWindow.size, ImGuiCond_Always);
+					SofiWinOS2FontsPanelWindow.applyGeometry = false;
+				}
+				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+				const ImGuiWindowFlags fontsPanelFlags = ImGuiWindowFlags_NoTitleBar |
+					ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar |
+					ImGuiWindowFlags_NoSavedSettings;
+				if (ImGui::Begin("##WinOS2FontsPanelCopy", &SofiWinOS2FontsPanelOpen, fontsPanelFlags))
+				{
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWinOS2DrawWindowChrome("FUENTES OS/2", "OS2MasterPanel", 7,
+						SofiWinOS2FontsPanelWindow.maximized, minimizeRequested, maximizeRequested, closeRequested);
+					// Interior intencionalmente vacío. La migración de contenido se definirá después.
+					if (closeRequested || minimizeRequested)
+						SofiWinOS2FontsPanelOpen = false;
+					else if (maximizeRequested)
+					{
+						if (!SofiWinOS2FontsPanelWindow.maximized)
+						{
+							SofiWinOS2FontsPanelWindow.restoredPos = ImGui::GetWindowPos();
+							SofiWinOS2FontsPanelWindow.restoredSize = ImGui::GetWindowSize();
+							SofiWinOS2FontsPanelWindow.maximized = true;
+						}
+						else
+						{
+							SofiWinOS2FontsPanelWindow.maximized = false;
+							SofiWinOS2FontsPanelWindow.pos = SofiWinOS2FontsPanelWindow.restoredPos;
+							SofiWinOS2FontsPanelWindow.size = SofiWinOS2FontsPanelWindow.restoredSize;
+							SofiWinOS2FontsPanelWindow.applyGeometry = true;
+						}
+						ZL_Application::SettingsSet("winos2_fonts_panel_maximized", SofiWinOS2FontsPanelWindow.maximized ? "1" : "0");
+						DirtySettings();
+					}
+					if (!SofiWinOS2FontsPanelWindow.maximized && !SofiWinOS2FontsPanelWindow.applyGeometry)
+					{
+						const ImVec2 currentPos = ImGui::GetWindowPos();
+						const ImVec2 currentSize = ImGui::GetWindowSize();
+						if (fabsf(currentPos.x - SofiWinOS2FontsPanelWindow.pos.x) > 0.5f ||
+							fabsf(currentPos.y - SofiWinOS2FontsPanelWindow.pos.y) > 0.5f ||
+							fabsf(currentSize.x - SofiWinOS2FontsPanelWindow.size.x) > 0.5f ||
+							fabsf(currentSize.y - SofiWinOS2FontsPanelWindow.size.y) > 0.5f)
+						{
+							SofiWinOS2FontsPanelWindow.pos = currentPos;
+							SofiWinOS2FontsPanelWindow.size = currentSize;
+							SofiWinOS2FontsPanelWindow.restoredPos = currentPos;
+							SofiWinOS2FontsPanelWindow.restoredSize = currentSize;
+							ZL_Application::SettingsSet("winos2_fonts_panel_x", std::to_string(currentPos.x).c_str());
+							ZL_Application::SettingsSet("winos2_fonts_panel_y", std::to_string(currentPos.y).c_str());
+							ZL_Application::SettingsSet("winos2_fonts_panel_width", std::to_string(currentSize.x).c_str());
+							ZL_Application::SettingsSet("winos2_fonts_panel_height", std::to_string(currentSize.y).c_str());
 							DirtySettings();
 						}
 					}
