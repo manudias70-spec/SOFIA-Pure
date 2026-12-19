@@ -16051,315 +16051,668 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// Copia OS/2 independiente del panel remasterizado Win3x: videoPanelOpen.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2Session.videoPanelOpen)
 			{
-				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
+				static bool geometryInitialized = false;
+				static bool dragging = false;
+				static ImVec2 restorePos(0.0f, 0.0f);
+
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				const ImVec2 initialPanelSize(723.0f, 932.0f);
+				if (!geometryInitialized)
 				{
-					const ImVec2 display = ImGui::GetIO().DisplaySize;
-					if (!SofiWin3xVideoGeometryInitialized)
-					{
-						SofiWin3xVideoRestorePos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
-						SofiWin3xVideoRestoreSize = ImVec2(560.0f, 680.0f);
-						ImGui::SetNextWindowPos(SofiWin3xVideoRestorePos, ImGuiCond_Always);
-						ImGui::SetNextWindowSize(SofiWin3xVideoRestoreSize, ImGuiCond_Always);
-						SofiWin3xVideoGeometryInitialized = true;
-					}
-					if (SofiWin3xVideoMaximized)
-					{
-						ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
-						ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - 8.0f), ImGuiCond_Always);
-					}
-					else if (SofiWin3xVideoApplyGeometry)
-					{
-						ImGui::SetNextWindowPos(SofiWin3xVideoRestorePos, ImGuiCond_Always);
-						ImGui::SetNextWindowSize(SofiWin3xVideoRestoreSize, ImGuiCond_Always);
-						SofiWin3xVideoApplyGeometry = false;
-					}
-					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 240.0f), ImVec2(FLT_MAX, FLT_MAX));
-					ImGuiWindowFlags videoFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
-					if (SofiWin3xVideoMaximized)
-						videoFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f);
-					// Match CORE's classic Windows 3.x palette, scoped only to VIDEO.
-					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
-					ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96, 96, 96, 255));
-					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224, 224, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224, 224, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
-					ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224, 224, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0, 0, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160, 160, 160, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96, 96, 96, 255));
-					if (ImGui::Begin("##WinOS2VideoPanel", NULL, videoFlags))
-					{
-						const ImVec2 wp = ImGui::GetWindowPos();
-						const ImVec2 ws = ImGui::GetWindowSize();
-						if (!SofiWin3xVideoMaximized)
-						{
-							SofiWin3xVideoRestorePos = wp;
-							SofiWin3xVideoRestoreSize = ws;
-						}
-						bool minimizeRequested = false;
-						bool maximizeRequested = false;
-						bool closeRequested = false;
-						SofiWin3xDrawWindowChrome("SOFI VIDEO", "VIDEO", SofiWin3xVideoMaximized,
-							minimizeRequested, maximizeRequested, closeRequested, true, true);
-						if (minimizeRequested)
-							SofiVideoPanelOpen = false;
-						if (maximizeRequested)
-						{
-							if (!SofiWin3xVideoMaximized)
-							{
-								SofiWin3xVideoRestorePos = wp;
-								SofiWin3xVideoRestoreSize = ws;
-							}
-							SofiWin3xVideoMaximized = !SofiWin3xVideoMaximized;
-							SofiWin3xVideoApplyGeometry = true;
-						}
-						if (closeRequested)
-							SofiVideoPanelOpen = false;
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##WinOS2VideoOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false,
-							0))
-						{
-							ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
-							ImGui::Separator();
-							SofiDrawWin3xVideoGroup(0);
-							ImGui::Spacing();
-							ImGui::Separator();
-							SofiDrawWin3xVideoGroup(1);
-							ImGui::Spacing();
-							ImGui::Separator();
-							SofiDrawWin3xVideoGroup(2);
-						}
-						ImGui::EndChild();
-						if (SofiWin3xDrawMainWindowButtons()) SofiVideoPanelOpen = false;
-					}
-					ImGui::End();
-					ImGui::PopStyleColor(23);
-					ImGui::PopStyleVar(4);
+					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
+					geometryInitialized = true;
 				}
-				else
+				// These prototypes have fixed content layouts: preserve their exact dimensions.
+				ImGui::SetNextWindowSizeConstraints(initialPanelSize, initialPanelSize);
+				ImGui::SetNextWindowSize(initialPanelSize, ImGuiCond_Always);
+				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
+				const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+					ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f, 4.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(232,232,232,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(216,216,216,255));
+				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
+				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128,128,128,255));
+				ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0,0,128,255));
+				if (ImGui::Begin("##WinOS2VideoPanel", NULL, flags))
 				{
-					if (SofiSkinSelection != 1)
-						ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
+					const ImVec2 wp = ImGui::GetWindowPos();
+					const ImVec2 ws = ImGui::GetWindowSize();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWin3xDrawWindowChrome(SofiText("SOFI PANEL DE VIDEO", "SOFI VIDEO PANEL"), SofiText("PANEL DE VIDEO", "VIDEO PANEL"), false,
+						minimizeRequested, maximizeRequested, closeRequested, true, false);
+					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
+					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsMouseHoveringRect(dragMin, dragMax, false))
+					{
+						dragging = true;
+						ImGui::SetWindowFocus();
+					}
+					if (dragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
+					{
+						const ImVec2 delta = ImGui::GetIO().MouseDelta;
+						restorePos = ImVec2(wp.x + delta.x, wp.y + delta.y);
+						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
+					}
+					else dragging = false;
+					if (minimizeRequested || closeRequested) SofiWinOS2Session.videoPanelOpen = false;
+
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					auto readVideoSetting = [&](const char* key, const char* fallback) -> std::string {
+						std::string value; mtxCoreOptions.Lock(); const char* active = GetSetting(key, fallback);
+						value = active ? active : fallback; mtxCoreOptions.Unlock(); return value;
+					};
+					auto videoOptionIndex = [&](const char* key) -> int {
+						for (const SofiVideoOptionDef& def : SofiGetVideoOptionDefs()) if (!strcmp(def.key, key)) {
+							const std::string active = readVideoSetting(key, def.defaultValue);
+							for (int i = 0; i < def.count; ++i) if (active == def.values[i]) return i;
+							return 0;
+						} return 0;
+					};
+					auto setVideoOptionIndex = [&](const char* key, int index) {
+						for (const SofiVideoOptionDef& def : SofiGetVideoOptionDefs()) if (!strcmp(def.key, key)) {
+							SofiVideoSetSetting(key, def.values[ImClamp(index, 0, def.count - 1)]); return;
+						}
+					};
+					auto setVideoSetting = [&](const char* key, const char* value) { SofiVideoSetSetting(key, value); };
+					auto frame = [&](const char* title, float x, float y, float w, float h)
+					{
+						const ImVec2 p(wp.x+x,wp.y+y), q(p.x+w,p.y+h);
+						const ImVec2 ts=ImGui::CalcTextSize(title);
+						dl->AddRect(p,q,IM_COL32(0,0,0,255),0.0f,0,1.0f);
+						dl->AddRectFilled(ImVec2(p.x+8.0f,p.y-7.0f),ImVec2(p.x+ts.x+16.0f,p.y+7.0f),IM_COL32(255,255,255,255));
+						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
+					};
+
+					// Checkbox compacto Win3x: reduce solo el tamaño del cuadro, no altera el resto de controles.
+					auto checkAt = [&](const char* id, const char* title, bool* value, float x, float y, float width) -> bool
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						const bool pressed = ImGui::InvisibleButton(id, ImVec2(width, 22.0f));
+						if (pressed) *value = !*value;
+						const ImVec2 p = ImGui::GetItemRectMin();
+						const ImVec2 b0(p.x, p.y + 3.0f), b1(p.x + 14.0f, p.y + 17.0f);
+						dl->AddRectFilled(b0, b1, IM_COL32(255,255,255,255));
+						dl->AddRect(b0, b1, IM_COL32(0,0,0,255));
+						if (*value)
+						{
+							dl->AddLine(ImVec2(b0.x+3.0f,b0.y+3.0f),ImVec2(b1.x-3.0f,b1.y-3.0f),IM_COL32(0,0,0,255),1.5f);
+							dl->AddLine(ImVec2(b0.x+3.0f,b1.y-3.0f),ImVec2(b1.x-3.0f,b0.y+3.0f),IM_COL32(0,0,0,255),1.5f);
+						}
+						dl->AddText(ImVec2(p.x+22.0f,p.y+2.0f),IM_COL32(0,0,0,255),title);
+						return pressed;
+					};
+					auto drawCheckbox = [&](const char* label, bool* value)
+					{
+						const ImVec2 p = ImGui::GetCursorPos();
+						return checkAt(label, label, value, p.x, p.y, ImGui::CalcTextSize(label).x + 30.0f);
+					};
+					auto compactRadioAt = [&](const char* label, int option, int* value, float x, float y, float width)
+					{
+						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::PushID(label);
+						if (ImGui::InvisibleButton("##CompactRadio", ImVec2(width, 22.0f))) *value = option;
+						const ImVec2 p = ImGui::GetItemRectMin();
+						const ImVec2 center(p.x + 7.0f, p.y + 10.0f);
+						dl->AddCircle(center, 7.0f, IM_COL32(0,0,0,255), 0, 1.0f);
+						if (*value == option)
+							dl->AddCircleFilled(center, 4.0f, IM_COL32(0,0,0,255), 0);
+						const char* labelEnd = strstr(label, "##");
+						dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(p.x+22.0f,p.y+2.0f),
+							IM_COL32(0,0,0,255), label, labelEnd);
+						ImGui::PopID();
+					};
+					auto drawRadioButton = [&](const char* label, bool active)
+					{
+						int selection = active ? 1 : 0;
+						const ImVec2 p = ImGui::GetCursorPos();
+						const float width = ImGui::CalcTextSize(label).x + 30.0f;
+						compactRadioAt(label, 1, &selection, p.x, p.y, width);
+						return selection != (active ? 1 : 0);
+					};
+
+					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
+					frame(SofiText("Adaptador", "Adapter"),18.0f,48.0f,687.0f,240.0f);
+					frame("Voodoo 3D",18.0f,312.0f,687.0f,174.0f);
+					frame(SofiText("Imagen", "Image"),18.0f,510.0f,687.0f,378.0f);
+
+					// Adaptador: controles conectados a las opciones reales de DOSBox Pure.
+					static const char* emulatedGraphicsChipItems[] = {
+						"SVGA (Super Video Graphics Array)",
+						"VGA (Video Graphics Array)",
+						"EGA (Enhanced Graphics Adapter)",
+						"CGA (Color Graphics Adapter)",
+						"Tandy (Tandy Graphics Adapter)",
+						"Hercules (Hercules Graphics Card)",
+						"PCjr"
+					};
+					int emulatedGraphicsChip = videoOptionIndex("dosbox_pure_machine");
+					ImGui::SetCursorPos(ImVec2(30.0f, 58.0f));
+					ImGui::TextUnformatted(SofiText("Chip gráfico emulado (requiere reinicio)", "Emulated graphics chip (requires restart)"));
+					ImGui::SetCursorPos(ImVec2(30.0f, 76.0f));
+					ImGui::SetNextItemWidth(330.0f);
+					if (ImGui::Combo("##VideoEmulatedGraphicsChip", &emulatedGraphicsChip,
+						emulatedGraphicsChipItems, IM_ARRAYSIZE(emulatedGraphicsChipItems))) setVideoOptionIndex("dosbox_pure_machine", emulatedGraphicsChip);
+
+					// Subgrupos en dos columnas: SVGA a la izquierda, CGA y Hércules a la derecha.
+					frame("SVGA",28.0f,112.0f,320.0f,165.0f);
+					frame("CGA",365.0f,112.0f,330.0f,48.0f);
+					frame(SofiText("Hércules", "Hercules"),545.0f,188.0f,150.0f,88.0f);
+
+					// SVGA: controles reales conectados al core.
+					static const char* svgaModeLabels[] = {
+						"S3 Trio64",
+						"S3 Trio64 (no LFB)",
+						"S3 Trio64 VESA 1.3",
+						"Tseng Labs ET3000",
+						"Tseng Labs ET4000",
+						"Paradise PVGA1A"
+					};
+					int svgaModeSelection = videoOptionIndex("dosbox_pure_svga");
+					static const char* svgaMemoryLabels[] = { "512KB", "1MB", "2MB", "3MB", "4MB", "8MB" };
+					const int svgaMemoryIndex = videoOptionIndex("dosbox_pure_svgamem");
+
+					ImGui::SetCursorPos(ImVec2(40.0f, 126.0f));
+					ImGui::TextUnformatted(SofiText("Modo", "Mode"));
+					for (int i = 0; i < IM_ARRAYSIZE(svgaModeLabels); ++i)
+					{
+						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 21.0f));
+						if (drawRadioButton(svgaModeLabels[i], svgaModeSelection == i)) { svgaModeSelection = i; setVideoOptionIndex("dosbox_pure_svga", i); }
+					}
+
+					frame(SofiText("Memoria", "Memory"),195.0f,132.0f,145.0f,110.0f);
+					for (int i = 0; i < IM_ARRAYSIZE(svgaMemoryLabels); ++i)
+					{
+						const float x = 202.0f + (i % 2) * 67.0f;
+						const float y = 151.0f + (i / 2) * 27.0f;
+						ImGui::SetCursorPos(ImVec2(x, y));
+						bool selectedMemory = (svgaMemoryIndex == i);
+						if (drawCheckbox(svgaMemoryLabels[i], &selectedMemory) && selectedMemory) setVideoOptionIndex("dosbox_pure_svgamem", i);
+					}
+
+					// CGA: desplegable con los seis modos originales.
+					static const char* cgaModeLabels[] = {
+						SofiText("Modelo temprano, modo compuesto automático", "Early model, composite mode auto"),
+						SofiText("Modelo temprano, modo compuesto activado", "Early model, composite mode on"),
+						SofiText("Modelo temprano, modo compuesto desactivado", "Early model, composite mode off"),
+						SofiText("Modelo tardío, modo compuesto automático", "Late model, composite mode auto"),
+						SofiText("Modelo tardío, modo compuesto activado", "Late model, composite mode on"),
+						SofiText("Modelo tardío, modo compuesto desactivado", "Late model, composite mode off")
+					};
+					int cgaModeSelection = videoOptionIndex("dosbox_pure_cga");
+					ImGui::SetCursorPos(ImVec2(377.0f, 124.0f));
+					ImGui::SetNextItemWidth(305.0f);
+					if (ImGui::Combo("##VideoCgaMode", &cgaModeSelection, cgaModeLabels, IM_ARRAYSIZE(cgaModeLabels))) setVideoOptionIndex("dosbox_pure_cga", cgaModeSelection);
+
+					// Hércules: selección exclusiva mediante botones de opción verticales.
+					static const char* herculesModeLabels[] = { SofiText("Blanco y negro", "Black & white"), SofiText("Negro y ámbar", "Black & amber"), SofiText("Negro y verde", "Black & green") };
+					int herculesModeSelection = videoOptionIndex("dosbox_pure_hercules");
+					for (int i = 0; i < IM_ARRAYSIZE(herculesModeLabels); ++i)
+					{
+						ImGui::SetCursorPos(ImVec2(560.0f, 204.0f + i * 22.0f));
+						if (drawRadioButton(herculesModeLabels[i], herculesModeSelection == i)) { herculesModeSelection = i; setVideoOptionIndex("dosbox_pure_hercules", i); }
+					}
+ 
+					// Voodoo 3D: prototipo visual local con los formatos acordados.
+					int voodooMemoryIndex = videoOptionIndex("dosbox_pure_voodoo");
+					bool voodooEmulationEnabled = (voodooMemoryIndex != 3);
+					static const char* voodooMemoryLabels[] = { "8 MB", "12 MB", "4 MB" };
+					int voodooMemorySelection = (voodooMemoryIndex < 3) ? voodooMemoryIndex : 0;
+					static const char* voodooSoftwarePerfLabels[] = {
+						SofiText("Software multinúcleo", "Software Multi Threaded"),
+						SofiText("Software multinúcleo, baja calidad", "Software Multi Threaded, low quality"),
+						SofiText("Software mononúcleo, baja calidad", "Software Single Threaded, low quality"),
+						SofiText("Software mononúcleo", "Software Single Threaded")
+					};
+					int voodooPerformanceIndex = videoOptionIndex("dosbox_pure_voodoo_perf");
+					int voodooRenderMode = voodooPerformanceIndex == 0 ? 0 : (voodooPerformanceIndex == 1 ? 1 : 2);
+					int voodooSoftwarePerfSelection = voodooPerformanceIndex >= 2 ? voodooPerformanceIndex - 2 : 0;
+					int voodooScaleSelection = atoi(readVideoSetting("dosbox_pure_voodoo_scale", "1").c_str());
+					const std::string voodooGammaValue = readVideoSetting("dosbox_pure_voodoo_gamma", "-2");
+					int voodooGammaSelection = voodooGammaValue == "999" ? -2 : atoi(voodooGammaValue.c_str());
+					bool voodooGammaEnabled = voodooGammaValue != "999";
+
+					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f));
+					if (drawCheckbox(SofiText("Emulación Voodoo", "Voodoo emulation"), &voodooEmulationEnabled)) setVideoOptionIndex("dosbox_pure_voodoo", voodooEmulationEnabled ? voodooMemorySelection : 3);
+					ImGui::BeginDisabled(!voodooEmulationEnabled);
+					ImGui::SameLine(205.0f);
+					ImGui::BeginDisabled(!voodooEmulationEnabled);
+					for (int i = 0; i < IM_ARRAYSIZE(voodooMemoryLabels); ++i)
+					{
+						if (i) ImGui::SameLine(0.0f, 18.0f);
+						if (drawRadioButton(voodooMemoryLabels[i], voodooMemorySelection == i)) { voodooMemorySelection = i; setVideoOptionIndex("dosbox_pure_voodoo", i); }
+					}
+					ImGui::EndDisabled();
+
+					frame("Render",28.0f,370.0f,440.0f,100.0f);
+					const float renderRadioGap = 26.0f;
+					const float renderAutoWidth = ImGui::CalcTextSize("Auto").x + 30.0f;
+					const float renderOpenGLWidth = ImGui::CalcTextSize("OpenGL").x + 30.0f;
+					const float renderSoftwareWidth = ImGui::CalcTextSize("Software").x + 30.0f;
+					float renderRadioX = 28.0f + (440.0f - renderAutoWidth - renderOpenGLWidth - renderSoftwareWidth - 2.0f * renderRadioGap) * 0.5f;
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
+					if (drawRadioButton("Auto", voodooRenderMode == 0)) { voodooRenderMode = 0; setVideoOptionIndex("dosbox_pure_voodoo_perf", 0); }
+					renderRadioX += renderAutoWidth + renderRadioGap;
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
+					if (drawRadioButton("OpenGL", voodooRenderMode == 1)) { voodooRenderMode = 1; setVideoOptionIndex("dosbox_pure_voodoo_perf", 1); }
+					renderRadioX += renderOpenGLWidth + renderRadioGap;
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
+					if (drawRadioButton("Software", voodooRenderMode == 2)) { voodooRenderMode = 2; setVideoOptionIndex("dosbox_pure_voodoo_perf", 2 + voodooSoftwarePerfSelection); }
+
+					ImGui::SetCursorPos(ImVec2(40.0f, 419.0f));
+					ImGui::TextUnformatted(SofiText("Escalado OpenGL", "OpenGL Scaling"));
+					ImGui::SetCursorPos(ImVec2(40.0f, 437.0f));
+					ImGui::SetNextItemWidth(170.0f);
+					ImGui::BeginDisabled(voodooRenderMode == 2);
+					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1)) { voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8); setVideoSetting("dosbox_pure_voodoo_scale", std::to_string(voodooScaleSelection).c_str()); }
+					ImGui::EndDisabled();
+
+					ImGui::SetCursorPos(ImVec2(240.0f, 419.0f));
+					ImGui::TextUnformatted(SofiText("Modo Software", "Software Mode"));
+					ImGui::SetCursorPos(ImVec2(240.0f, 437.0f));
+					ImGui::SetNextItemWidth(210.0f);
+					ImGui::BeginDisabled(voodooRenderMode != 2);
+					ImGui::Combo("##VideoVoodooSoftwarePerformance", &voodooSoftwarePerfSelection,
+						voodooSoftwarePerfLabels, IM_ARRAYSIZE(voodooSoftwarePerfLabels));
+					ImGui::EndDisabled();
+
+					ImGui::SetCursorPos(ImVec2(555.0f, 408.0f));
+					if (drawCheckbox(SofiText("Corrección gamma", "Gamma correction"), &voodooGammaEnabled)) setVideoSetting("dosbox_pure_voodoo_gamma", voodooGammaEnabled ? "-2" : "999");
+					ImGui::SetCursorPos(ImVec2(555.0f, 435.0f));
+					ImGui::SetNextItemWidth(110.0f);
+					ImGui::BeginDisabled(!voodooGammaEnabled);
+					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1)) { voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10); setVideoSetting("dosbox_pure_voodoo_gamma", std::to_string(voodooGammaSelection).c_str()); }
+					ImGui::EndDisabled();
+					ImGui::EndDisabled();
+
+					// Imagen: composición completa de las opciones de presentación.
+					static const char* imageScalingItems[] = { SofiText("Escalado nítido (predeterminado)", "Sharp Scaling (default)"), SofiText("Escalado simple (vecino más cercano)", "Simple Scaling (nearest neighbor)"), "Bilinear Scaling", "Integer Scaling", "xBRZ 4x" };
+					int imageScalingSelection = videoOptionIndex("interface_scaling");
+					static const char* imageCrtItems[] = { SofiText("Solo líneas de barrido", "Only Scanlines"), SofiText("Fósforo estilo TV", "TV style phosphors"), SofiText("Fósforo de rejilla de apertura", "Aperture-grille phosphors"), SofiText("Fósforo VGA estirado", "Stretched VGA style phosphors"), SofiText("Fósforo estilo VGA", "VGA style phosphors") };
+					int imageCrtOptionIndex = videoOptionIndex("interface_crtfilter");
+					int imageCrtSelection = ImMax(0, imageCrtOptionIndex - 1);
+					// Cada slider representa únicamente los niveles discretos disponibles.
+					static const char* imageAspectItems[] = { SofiText("Desactivado", "Off"), SofiText("Activado (barrido simple)", "On (single-scan)"), SofiText("Activado (doble barrido cuando corresponda)", "On (double-scan when applicable)"), SofiText("Ajustado a 4:3 (barrido simple)", "Padded to 4:3 (single-scan)"), SofiText("Ajustado a 4:3 (doble barrido cuando corresponda)", "Padded to 4:3 (double-scan when applicable)"), SofiText("Estirar la imagen para llenar la ventana", "Stretch the display to fill the window") };
+					static const char* imageOverscanItems[] = { SofiText("Desactivado", "Off"), SofiText("Pequeño", "Small"), SofiText("Mediano", "Medium"), SofiText("Grande", "Large") };
+
+					const float imageColX[] = { 30.0f, 258.0f, 486.0f };
+					auto drawImageCombo = [&](int column, float y, const char* label, int* selected, const char* const items[], int count) -> bool
+					{
+						const ImVec2 pos(imageColX[column], y);
+						ImGui::SetCursorPos(pos);
+						ImGui::TextUnformatted(label);
+						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
+						ImGui::SetNextItemWidth(205.0f);
+						return ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
+					};
+					auto drawImageSlider = [&](float x, float y, const char* label, int* value, int positions, int defaultPosition) -> bool
+					{
+						const ImVec2 pos(x, y);
+						ImGui::SetCursorPos(pos);
+						ImGui::TextUnformatted(label);
+						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
+						const float sliderWidth = 165.0f;
+						ImGui::SetNextItemWidth(sliderWidth);
+						const ImVec2 sliderPos = ImGui::GetCursorScreenPos();
+						*value = ImClamp(*value, 0, positions - 1);
+						defaultPosition = ImClamp(defaultPosition, 0, positions - 1);
+						// Keep the CRT slider discrete while matching the Audio mixer track geometry.
+						int mixerValue = 5 + (positions > 1 ? (int)((*value * 495.0f / (positions - 1)) + 0.5f) : 0);
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61, 133, 224, 255));
+						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26, 102, 191, 255));
+						const bool changed = ImGui::SliderInt(("##ImageSlider" + std::to_string((int)x) + "_" + std::to_string((int)y)).c_str(),
+							&mixerValue, 5, 500, "");
+						if (changed)
+						{
+							*value = positions > 1 ? ImClamp((int)(((mixerValue - 5) * (positions - 1) / 495.0f) + 0.5f), 0, positions - 1) : 0;
+						}
+						const ImVec2 itemMin = ImGui::GetItemRectMin();
+						const ImVec2 itemMax = ImGui::GetItemRectMax();
+						const float trackY = itemMin.y + (itemMax.y - itemMin.y) * 0.5f;
+						dl->AddLine(ImVec2(sliderPos.x + 4.0f, trackY), ImVec2(sliderPos.x + sliderWidth - 4.0f, trackY), IM_COL32(0, 0, 0, 255), 1.0f);
+						const float grabHalf = ImGui::GetStyle().GrabMinSize * 0.5f;
+						const float defaultT = positions > 1 ? (float)defaultPosition / (float)(positions - 1) : 0.0f;
+						const float defaultCenter = sliderPos.x + grabHalf + defaultT * (sliderWidth - 2.0f * grabHalf);
+						// Fixed reference tick marks the factory default; the live blue grab remains independent.
+						dl->AddLine(ImVec2(defaultCenter, itemMin.y + 2.0f), ImVec2(defaultCenter, itemMax.y - 2.0f), IM_COL32(255, 255, 255, 255), 3.0f);
+						dl->AddLine(ImVec2(defaultCenter, itemMin.y + 2.0f), ImVec2(defaultCenter, itemMax.y - 2.0f), IM_COL32(25, 65, 112, 255), 1.5f);
+						const float t = ImClamp((mixerValue - 5.0f) / 495.0f, 0.0f, 1.0f);
+						const float grabCenter = sliderPos.x + grabHalf + t * (sliderWidth - 2.0f * grabHalf);
+						dl->AddRectFilled(ImVec2(grabCenter - grabHalf, itemMin.y + 2.0f), ImVec2(grabCenter + grabHalf, itemMax.y - 2.0f), ImGui::GetColorU32(ImGuiCol_SliderGrab));
+						ImGui::PopStyleColor(2);
+						ImGui::PopStyleVar();
+						return changed;
+					};
+
+					// Imagen: Escalado y Relación de aspecto como grupos hermanos.
+					frame(SofiText("Escalado", "Scaling"),28.0f,528.0f,320.0f,98.0f);
+					frame(SofiText("Relación de aspecto", "Aspect Ratio"),460.0f,528.0f,235.0f,130.0f);
+
+					static const char* imageScalingLabels[] = { "Sharp", "Simple", "Bilinear", "Integer", "xBRZ 4x" };
+					// Alinear por columnas usando Bilinear (8 caracteres) como ancho de referencia.
+					const float scalingColumnStep = ImGui::CalcTextSize("Bilinear").x + 28.0f;
+					for (int i = 0; i < 3; ++i)
+					{
+						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 550.0f));
+						if (drawRadioButton(imageScalingLabels[i], imageScalingSelection == i)) { imageScalingSelection = i; setVideoOptionIndex("interface_scaling", i); }
+					}
+					ImGui::SetCursorPos(ImVec2(38.0f, 579.0f));
+					if (drawRadioButton(imageScalingLabels[3], imageScalingSelection == 3)) { imageScalingSelection = 3; setVideoOptionIndex("interface_scaling", 3); }
+					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 579.0f));
+					if (drawRadioButton(imageScalingLabels[4], imageScalingSelection == 4)) { imageScalingSelection = 4; setVideoOptionIndex("interface_scaling", 4); }
+
+					const std::string aspectValue = readVideoSetting("dosbox_pure_aspect_correction", "false");
+					bool imageAspectEnabled = aspectValue != "false";
+					int imageAspectMode = aspectValue == "fill" ? 2 : ((aspectValue == "padded" || aspectValue == "padded-doublescan") ? 1 : 0);
+					bool imageDoubleScan = aspectValue == "doublescan" || aspectValue == "padded-doublescan";
+					auto applyAspectSetting = [&]() {
+						const char* value = !imageAspectEnabled ? "false" : (imageAspectMode == 2 ? "fill" :
+							(imageAspectMode == 1 ? (imageDoubleScan ? "padded-doublescan" : "padded") : (imageDoubleScan ? "doublescan" : "true")));
+						setVideoSetting("dosbox_pure_aspect_correction", value);
+					};
+					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f));
+					if (drawCheckbox(SofiText("Activar", "Enable"), &imageAspectEnabled)) applyAspectSetting();
+					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f));
+					ImGui::BeginDisabled(!imageAspectEnabled);
+					if (drawRadioButton(SofiText("Activado", "On"), imageAspectMode == 0)) { imageAspectMode = 0; applyAspectSetting(); }
+					ImGui::SameLine(547.0f);
+					if (drawRadioButton("4:3", imageAspectMode == 1)) { imageAspectMode = 1; applyAspectSetting(); }
+					ImGui::SameLine(617.0f);
+					if (drawRadioButton(SofiText("Estirar", "Stretch"), imageAspectMode == 2)) { imageAspectMode = 2; applyAspectSetting(); }
+					ImGui::SetCursorPos(ImVec2(472.0f, 605.0f));
+					if (drawCheckbox(SofiText("Doble barrido", "Double Scan"), &imageDoubleScan)) applyAspectSetting();
+					ImGui::EndDisabled();
+
+					// Overscan queda debajo de los dos grupos superiores.
+					int imageOverscanSelection = videoOptionIndex("dosbox_pure_overscan");
+					if (drawImageCombo(0, 633.0f, SofiText("Borde overscan", "Overscan border"), &imageOverscanSelection, imageOverscanItems, IM_ARRAYSIZE(imageOverscanItems))) setVideoOptionIndex("dosbox_pure_overscan", imageOverscanSelection);
+
+					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
+					frame("CRT",28.0f,690.0f,667.0f,190.0f);
+					bool imageCrtEnabled = imageCrtOptionIndex != 0;
+					ImGui::SetCursorPos(ImVec2(38.0f, 700.0f));
+					if (drawCheckbox(SofiText("Activar filtro CRT", "Enable CRT filter"), &imageCrtEnabled)) setVideoOptionIndex("interface_crtfilter", imageCrtEnabled ? imageCrtSelection + 1 : 0);
+					if (imageCrtEnabled) {
+						if (drawImageCombo(1, 700.0f, SofiText("Filtro CRT", "CRT Filter"), &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems))) setVideoOptionIndex("interface_crtfilter", imageCrtSelection + 1);
+					}
 					else
-						ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
-					ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
-					if (SofiBeginNeonWindow("SOFI VIDEO", &SofiVideoPanelOpen,
-						ImGuiWindowFlags_NoCollapse))
 					{
-						SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
-						ImGui::TextDisabled(SofiTranslate("CONFIGURACIÓN ACTIVA  //  CAMBIOS APLICADOS AL EMULADOR"));
-						ImGui::Separator();
-						ImGui::BeginChild("##WinOS2VideoOptions", ImVec2(0.0f, 0.0f), false,
-							ImGuiWindowFlags_AlwaysVerticalScrollbar);
-						SofiDrawGlobalVideoGroup(0);
-						ImGui::Spacing();
-						SofiDrawGlobalVideoGroup(1);
-						ImGui::Spacing();
-						SofiDrawGlobalVideoGroup(2);
-						ImGui::EndChild();
+						static int imageCrtOffPreview = 0;
+						static const char* imageCrtOffItems[] = { "Off" };
+						ImGui::BeginDisabled();
+						drawImageCombo(1, 700.0f, SofiText("Filtro CRT", "CRT Filter"), &imageCrtOffPreview, imageCrtOffItems, IM_ARRAYSIZE(imageCrtOffItems));
+						ImGui::EndDisabled();
 					}
-					ImGui::End();
+					ImGui::BeginDisabled(!imageCrtEnabled);
+					int imageScanlineValue = videoOptionIndex("interface_crtscanline");
+					int imageBlurValue = videoOptionIndex("interface_crtblur");
+					int imageMaskValue = videoOptionIndex("interface_crtmask");
+					int imageCurveValue = videoOptionIndex("interface_crtcurvature");
+					int imageCornerValue = videoOptionIndex("interface_crtcorner");
+					if (drawImageSlider(60.0f, 754.0f, SofiText("Líneas de escaneo", "Scanlines"), &imageScanlineValue, 7, 2)) setVideoOptionIndex("interface_crtscanline", imageScanlineValue);
+					if (drawImageSlider(275.0f, 754.0f, SofiText("Desenfoque / nitidez", "Blur / sharpness"), &imageBlurValue, 6, 2)) setVideoOptionIndex("interface_crtblur", imageBlurValue);
+					if (drawImageSlider(490.0f, 754.0f, SofiText("Máscara de fósforo", "Phosphor mask"), &imageMaskValue, 5, 2)) setVideoOptionIndex("interface_crtmask", imageMaskValue);
+					if (drawImageSlider(169.0f, 808.0f, SofiText("Curvatura", "Curvature"), &imageCurveValue, 5, 2)) setVideoOptionIndex("interface_crtcurvature", imageCurveValue);
+					if (drawImageSlider(384.0f, 808.0f, SofiText("Esquinas redondeadas", "Rounded corners"), &imageCornerValue, 5, 2)) setVideoOptionIndex("interface_crtcorner", imageCornerValue);
+					ImGui::EndDisabled();
+
+					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
+					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
+						SofiWinOS2Session.videoPanelOpen = false;
+					ImGui::SameLine(0.0f, 8.0f);
+					if (SofiWin3xDrawBeveledButton("##TestPanelVCancel", SofiText("CANCELAR", "CANCEL"), ImVec2(88.0f, 26.0f)))
+						SofiWinOS2Session.videoPanelOpen = false;
 				}
+				ImGui::End();
+				ImGui::PopStyleColor(18);
+				ImGui::PopStyleVar(6);
 			}
 
 
 			// Copia OS/2 independiente del panel remasterizado Win3x: osdPanelOpen.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2Session.osdPanelOpen)
 			{
-				auto drawOSDControls = [&]()
+				static bool geometryInitialized = false;
+				static bool dragging = false;
+				static ImVec2 restorePos(0.0f, 0.0f);
+
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				const ImVec2 initialPanelSize(723.0f, 500.0f);
+				if (!geometryInitialized)
 				{
-					if (SofiIsWin3xSkin(SofiSkinSelection))
+					restorePos = ImVec2((display.x - initialPanelSize.x) * 0.5f + 32.0f, (display.y - initialPanelSize.y) * 0.5f + 32.0f);
+					geometryInitialized = true;
+				}
+				// These prototypes have fixed content layouts: preserve their exact dimensions.
+				ImGui::SetNextWindowSizeConstraints(initialPanelSize, initialPanelSize);
+				ImGui::SetNextWindowSize(initialPanelSize, ImGuiCond_Always);
+				ImGui::SetNextWindowPos(restorePos, ImGuiCond_Always);
+				const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+					ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f, 4.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96,96,96,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(232,232,232,255));
+				ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(216,216,216,255));
+				ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
+				ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
+				ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,128,255));
+				ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
+				ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128,128,128,255));
+				ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0,0,128,255));
+				if (ImGui::Begin("##WinOS2MaquetaOSD", NULL, flags))
+				{
+					const ImVec2 wp = ImGui::GetWindowPos();
+					const ImVec2 ws = ImGui::GetWindowSize();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWin3xDrawWindowChrome("SOFI OSD", "SOFI OSD", false,
+						minimizeRequested, maximizeRequested, closeRequested, true, false);
+					const ImVec2 dragMin(wp.x + 32.0f, wp.y + 5.0f);
+					const ImVec2 dragMax(wp.x + ws.x - 32.0f, wp.y + 32.0f);
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImGui::IsMouseHoveringRect(dragMin, dragMax, false))
 					{
-						static const char* win3xLanguages[] = { "Español", "English" };
-						if (ImGui::Combo(SofiText("Idioma de SOFI Win3x", "SOFI Win3x Language"), &SofiWin3xLanguage, win3xLanguages, IM_ARRAYSIZE(win3xLanguages)))
-						{
-							ZL_Application::SettingsSet("sofi_win3x_language", SofiWin3xLanguage == 1 ? "english" : "spanish");
-							DirtySettings();
-						}
+						dragging = true;
+						ImGui::SetWindowFocus();
 					}
-					else
-						ImGui::TextDisabled(SofiText("El idioma depende de la skin seleccionada.", "Language follows the selected skin."));
+					if (dragging && ImGui::IsMouseDown(ImGuiMouseButton_Left))
+					{
+						const ImVec2 delta = ImGui::GetIO().MouseDelta;
+						restorePos = ImVec2(wp.x + delta.x, wp.y + delta.y);
+						ImGui::SetWindowPos(restorePos, ImGuiCond_Always);
+					}
+					else dragging = false;
+					if (minimizeRequested || closeRequested) SofiWinOS2Session.osdPanelOpen = false;
 
-					ImGui::Separator();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), SofiText("ATAJOS", "HOTKEYS"));
-					static const char* hotkeyItems[] = { "CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT", "ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None" };
-					static const char* hotkeyValues[] = { "1", "2", "4", "3", "5", "6", "7", "8", "16", "0" };
-					SofiVideoCombo(SofiText("Modificador de atajo", "Hotkey Modifier"), "interface_hotkeymod", hotkeyItems, hotkeyValues, IM_ARRAYSIZE(hotkeyItems), "1", true);
-
-					static const char* speedModeItems[] = { "Toggle", "Hold" };
-					static const char* speedModeValues[] = { "toggle", "hold" };
-					SofiVideoCombo(SofiText("Modo avance rápido / cámara lenta", "Fast Forward / Slow Motion Mode"), "interface_speedtoggle", speedModeItems, speedModeValues, IM_ARRAYSIZE(speedModeItems), "toggle", true);
-
-					static const char* fastItems[] = { "110%", "120%", "130%", "150%", "175%", "200%", "250%", "300%", "400%", "500%", "600%", "700%", "800%", "900%", "1000%", "Maximum speed" };
-					static const char* fastValues[] = { "1.1", "1.2", "1.3", "1.5", "1.75", "2", "2.5", "3", "4", "5", "6", "7", "8", "9", "10", "0" };
-					SofiVideoCombo(SofiText("Límite de avance rápido", "Fast Forward Limit"), "interface_fastrate", fastItems, fastValues, IM_ARRAYSIZE(fastItems), "5", true);
-
-					static const char* slowItems[] = { "10%", "20%", "30%", "40%", "50%", "60%", "70%", "75%", "80%", "85%", "90%", "95%" };
-					static const char* slowValues[] = { "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.75", "0.8", "0.85", "0.9", "0.95" };
-					SofiVideoCombo(SofiText("Velocidad de cámara lenta", "Slow Motion Rate"), "interface_slowrate", slowItems, slowValues, IM_ARRAYSIZE(slowItems), "0.3", true);
-
-					static const char* fpsItems[] = { "Off", "10 FPS", "15 FPS", "20 FPS", "30 FPS", "35 FPS", "50 FPS", "60 FPS", "70 FPS", "90 FPS", "120 FPS", "144 FPS", "240 FPS", "360 FPS" };
-					static const char* fpsValues[] = { "false", "10", "15", "20", "30", "35", "50", "true", "70", "90", "120", "144", "240", "360" };
-					SofiVideoCombo(SofiText("Forzar FPS de salida", "Force Output FPS"), "dosbox_pure_force60fps", fpsItems, fpsValues, IM_ARRAYSIZE(fpsItems), "false", true);
-
-					static const char* strictItems[] = { "Off", "On" };
-					static const char* strictValues[] = { "false", "true" };
-					SofiVideoCombo(SofiText("Usar modo estricto", "Use Strict Mode"), "dosbox_pure_strict_mode", strictItems, strictValues, IM_ARRAYSIZE(strictItems), "false", true);
-
-					static const char* startMenuItems[] = {
-						"Mostrar al iniciar y al terminar el juego (predeterminado)",
-						"Mostrar al iniciar y salir del emulador 5 segundos después de terminar el juego iniciado automáticamente",
-						"Mostrar al iniciar y salir del emulador 3 segundos después de terminar el juego iniciado automáticamente",
-						"Mostrar al iniciar y salir del emulador inmediatamente después de terminar el juego iniciado automáticamente",
-						"Ignorar el inicio automático y mostrar siempre el menú al iniciar y al terminar el juego"
+					ImDrawList* dl = ImGui::GetWindowDrawList();
+					auto frame = [&](const char* title, float x, float y, float w, float h)
+					{
+						const ImVec2 p(wp.x+x,wp.y+y), q(p.x+w,p.y+h);
+						const ImVec2 ts=ImGui::CalcTextSize(title);
+						dl->AddRect(p,q,IM_COL32(0,0,0,255),0.0f,0,1.0f);
+						dl->AddRectFilled(ImVec2(p.x+8.0f,p.y-7.0f),ImVec2(p.x+ts.x+16.0f,p.y+7.0f),IM_COL32(255,255,255,255));
+						dl->AddText(ImGui::GetFont(),ImGui::GetFontSize(),ImVec2(p.x+11.0f,p.y-7.0f),IM_COL32(0,0,0,255),title);
 					};
-					static const char* startMenuValues[] = { "99", "5", "3", "0", "-1" };
-					SofiVideoCombo(SofiText("Menú inicial", "Start Menu"), "dosbox_pure_menu_time",
-						startMenuItems, startMenuValues, IM_ARRAYSIZE(startMenuItems), "99", true);
 
-					ImGui::Separator();
-					ImGui::TextColored(ImVec4(0.25f, 0.75f, 1.0f, 1.0f), "ATAJOS");
-					ImGui::Text("%s", SofiText("F1  Pausa  |  F2  Cámara lenta  |  F3  Avance rápido", "F1  Pause  |  F2  Slow Motion  |  F3  Fast Forward"));
-					ImGui::Text("%s", SofiText("F5  Guardado rápido  |  F7  Pantalla completa  |  F9  Carga rápida", "F5  Quick Save  |  F7  Fullscreen  |  F9  Quick Load"));
-					ImGui::Text("%s", SofiText("MIDI SIGUIENTE: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey Modifier + F12"));
-					ImGui::TextDisabled(SofiText("F12 sin modificador se envía al programa DOS.", "F12 without a modifier is sent to the DOS program."));
-				};
-				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
-				{
-					const ImVec2 display = ImGui::GetIO().DisplaySize;
-					if (!SofiWin3xOSDGeometryInitialized)
+					// OSD: controles conectados a las opciones oficiales de SOFIA-Pure.
+					// Se leen y escriben las mismas claves que utiliza el panel OSD existente.
+					auto readOSDSetting = [](const char* key, const char* fallback) -> std::string {
+						mtxCoreOptions.Lock();
+						const char* value = GetSetting(key, fallback);
+						std::string result = value ? value : fallback;
+						mtxCoreOptions.Unlock();
+						return result;
+					};
+
+					frame("HOTKEYS",18.0f,48.0f,400.0f,270.0f);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 76.0f));
+					ImGui::TextUnformatted(SofiText("Modificador de atajo", "Hotkey modifier"));
+					static const char* osdHotkeyItems[] = {
+						"CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT",
+						"ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None"
+					};
+					static const char* osdHotkeyValues[] = { "1", "2", "4", "3", "5", "6", "7", "8", "16", "0" };
+					const std::string hotkeyValue = readOSDSetting("interface_hotkeymod", "1");
+					int hotkeyIndex = 0;
+					for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyValues); ++i)
+						if (hotkeyValue == osdHotkeyValues[i]) { hotkeyIndex = i; break; }
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 98.0f));
+					ImGui::SetNextItemWidth(210.0f);
+					if (ImGui::BeginCombo("##OSDMockupHotkeyModifier", osdHotkeyItems[hotkeyIndex]))
 					{
-						SofiWin3xOSDRestorePos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
-						SofiWin3xOSDRestoreSize = ImVec2(560.0f, 680.0f);
-						ImGui::SetNextWindowPos(SofiWin3xOSDRestorePos, ImGuiCond_Always);
-						ImGui::SetNextWindowSize(SofiWin3xOSDRestoreSize, ImGuiCond_Always);
-						SofiWin3xOSDGeometryInitialized = true;
-					}
-					if (SofiWin3xOSDMaximized)
-					{
-						ImGui::SetNextWindowPos(ImVec2(4.0f, 4.0f), ImGuiCond_Always);
-						ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - 8.0f), ImGuiCond_Always);
-					}
-					else if (SofiWin3xOSDApplyGeometry)
-					{
-						ImGui::SetNextWindowPos(SofiWin3xOSDRestorePos, ImGuiCond_Always);
-						ImGui::SetNextWindowSize(SofiWin3xOSDRestoreSize, ImGuiCond_Always);
-						SofiWin3xOSDApplyGeometry = false;
-					}
-					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 240.0f), ImVec2(FLT_MAX, FLT_MAX));
-					ImGuiWindowFlags osdFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-						ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
-					if (SofiWin3xOSDMaximized)
-						osdFlags |= ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize;
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-					ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 20.0f);
-					// Match the classic Windows 3.x palette, scoped only to SOFI OSD.
-					ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
-					ImGui::PushStyleColor(ImGuiCol_TextDisabled, IM_COL32(96, 96, 96, 255));
-					ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224, 224, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224, 224, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160, 160, 160, 255));
-					ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224, 224, 224, 255));
-					ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0, 0, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_Separator, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0, 0, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(0, 0, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192, 192, 192, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128, 128, 128, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160, 160, 160, 255));
-					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96, 96, 96, 255));
-					if (ImGui::Begin("##WinOS2OSDPanel", NULL, osdFlags))
-					{
-						const ImVec2 wp = ImGui::GetWindowPos();
-						const ImVec2 ws = ImGui::GetWindowSize();
-						if (!SofiWin3xOSDMaximized)
+						for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyItems); ++i)
 						{
-							SofiWin3xOSDRestorePos = wp;
-							SofiWin3xOSDRestoreSize = ws;
+							const bool selected = (hotkeyIndex == i);
+							if (ImGui::Selectable(osdHotkeyItems[i], selected))
+								SofiVideoSetSetting("interface_hotkeymod", osdHotkeyValues[i]);
+							if (selected) ImGui::SetItemDefaultFocus();
 						}
-						bool minimizeRequested = false;
-						bool maximizeRequested = false;
-						bool closeRequested = false;
-						SofiWin3xDrawWindowChrome("SOFI OSD", "OSD", SofiWin3xOSDMaximized,
-							minimizeRequested, maximizeRequested, closeRequested, true, true);
-						if (minimizeRequested)
-							SofiOSDPanelOpen = false;
-						if (maximizeRequested)
-						{
-							if (!SofiWin3xOSDMaximized)
-							{
-								SofiWin3xOSDRestorePos = wp;
-								SofiWin3xOSDRestoreSize = ws;
-							}
-							SofiWin3xOSDMaximized = !SofiWin3xOSDMaximized;
-							SofiWin3xOSDApplyGeometry = true;
-						}
-						if (closeRequested)
-							SofiOSDPanelOpen = false;
-						ImGui::SetCursorScreenPos(ImVec2(wp.x + 14.0f, wp.y + 39.0f));
-						if (ImGui::BeginChild("##WinOS2OSDOptions", ImVec2(ws.x - 23.6f, ws.y - 104.0f), false))
-						{
-							ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
-							ImGui::Separator();
-							drawOSDControls();
-						}
-						ImGui::EndChild();
-						if (SofiWin3xDrawMainWindowButtons()) SofiOSDPanelOpen = false;
+						ImGui::EndCombo();
 					}
-					ImGui::End();
-					ImGui::PopStyleColor(23);
-					ImGui::PopStyleVar(4);
+
+					const char* osdHotkeyLines[] = {
+						SofiText("F1: Pausa", "F1: Pause"), SofiText("F2: Cámara lenta", "F2: Slow motion"), SofiText("F3: Avance rápido", "F3: Fast forward"),
+						SofiText("F5: Guardado rápido", "F5: Quick save"), SofiText("F7: Pantalla completa", "F7: Fullscreen"), SofiText("F9: Carga rápida", "F9: Quick load"),
+						SofiText("MIDI NEXT: Scroll Lock  |  Modificador de atajo + F12", "MIDI NEXT: Scroll Lock  |  Hotkey modifier + F12"),
+						SofiText("Controller Mapper: Modificador de atajo + F11", "Controller Mapper: Hotkey modifier + F11")
+					};
+					for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyLines); ++i)
+					{
+						ImGui::SetCursorScreenPos(ImVec2(wp.x + 34.0f, wp.y + 132.0f + i * 18.0f));
+						ImGui::TextUnformatted(osdHotkeyLines[i]);
+					}
+					const char* osdHotkeyDosNote = SofiText("(F11 y F12 sin modificador se envían al programa DOS.)", "(F11 and F12 without a modifier are sent to the DOS program.)");
+					const ImVec2 osdHotkeyDosNoteSize = ImGui::CalcTextSize(osdHotkeyDosNote);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 18.0f + (400.0f - osdHotkeyDosNoteSize.x) * 0.5f, wp.y + 291.0f));
+					ImGui::TextDisabled("%s", osdHotkeyDosNote);
+
+					frame("SPEED HACK",434.0f,48.0f,271.0f,220.0f);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 78.0f));
+					ImGui::TextUnformatted(SofiText("Modo de avance rápido / cámara lenta", "Fast forward / slow motion mode"));
+					const std::string speedMode = readOSDSetting("interface_speedtoggle", "toggle");
+					const bool speedHold = !speedMode.empty() && (speedMode[0] == 'h' || speedMode[0] == 'H');
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 101.0f));
+					if (SofiWin3xDrawBeveledButton("##OSDMockupSpeedToggle", "Toggle", ImVec2(82.0f, 25.0f)))
+						SofiVideoSetSetting("interface_speedtoggle", "toggle");
+					{
+						const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+						if (!speedHold) ImGui::GetWindowDrawList()->AddRect(ImVec2(a.x+3.0f,a.y+3.0f),ImVec2(b.x-3.0f,b.y-3.0f),IM_COL32(0,0,128,255));
+					}
+					ImGui::SameLine(0.0f, 8.0f);
+					if (SofiWin3xDrawBeveledButton("##OSDMockupSpeedHold", "Hold", ImVec2(82.0f, 25.0f)))
+						SofiVideoSetSetting("interface_speedtoggle", "hold");
+					{
+						const ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
+						if (speedHold) ImGui::GetWindowDrawList()->AddRect(ImVec2(a.x+3.0f,a.y+3.0f),ImVec2(b.x-3.0f,b.y-3.0f),IM_COL32(0,0,128,255));
+					}
+
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 145.0f));
+					ImGui::TextUnformatted(SofiText("Límite de avance rápido", "Fast forward limit"));
+					const std::string fastValue = readOSDSetting("interface_fastrate", "5");
+					int fastRatePercent = fastValue.empty() ? 500 : (int)(atof(fastValue.c_str()) * 100.0f + 0.5f);
+					if (fastRatePercent < 0 || fastRatePercent == 0) fastRatePercent = 0;
+					else fastRatePercent = ImClamp(fastRatePercent, 110, 1000);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 167.0f));
+					ImGui::SetNextItemWidth(125.0f);
+					if (ImGui::InputInt("##OSDMockupFastRate", &fastRatePercent, 10, 100))
+					{
+						if (fastRatePercent != 0) fastRatePercent = ImClamp(fastRatePercent, 110, 1000);
+						char value[32];
+						snprintf(value, sizeof(value), fastRatePercent == 0 ? "0" : "%.2f", fastRatePercent == 0 ? 0.0 : fastRatePercent / 100.0);
+						SofiVideoSetSetting("interface_fastrate", value);
+					}
+					ImGui::SameLine(0.0f, 5.0f);
+					ImGui::TextUnformatted(fastRatePercent == 0 ? SofiText("Velocidad máxima", "Maximum speed") : "%");
+
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 207.0f));
+					ImGui::TextUnformatted(SofiText("Velocidad de cámara lenta", "Slow motion speed"));
+					const std::string slowValue = readOSDSetting("interface_slowrate", "0.3");
+					int slowRatePercent = slowValue.empty() ? 30 : (int)(atof(slowValue.c_str()) * 100.0f + 0.5f);
+					slowRatePercent = ImClamp(slowRatePercent, 10, 95);
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + 450.0f, wp.y + 229.0f));
+					ImGui::SetNextItemWidth(125.0f);
+					if (ImGui::InputInt("##OSDMockupSlowRate", &slowRatePercent, 5, 10))
+					{
+						slowRatePercent = ImClamp(slowRatePercent, 10, 95);
+						char value[32];
+						snprintf(value, sizeof(value), "%.2f", slowRatePercent / 100.0);
+						SofiVideoSetSetting("interface_slowrate", value);
+					}
+					ImGui::SameLine(0.0f, 5.0f);
+					ImGui::TextUnformatted("%");
+
+					frame(SofiText("ESTADÍSTICAS", "STATISTICS"),18.0f,334.0f,687.0f,100.0f);
+					static const char* osdMockupFpsItems[] = {
+						"Off", "10 FPS", "15 FPS", "20 FPS", "30 FPS", "35 FPS", "50 FPS",
+						"60 FPS", "70 FPS", "90 FPS", "120 FPS", "144 FPS", "240 FPS", "360 FPS"
+					};
+					static const char* osdMockupFpsValues[] = {
+						"false", "10", "15", "20", "30", "35", "50", "true",
+						"70", "90", "120", "144", "240", "360"
+					};
+					const std::string fpsValue = readOSDSetting("dosbox_pure_force60fps", "false");
+					int fpsIndex = 0;
+					for (int i = 0; i < IM_ARRAYSIZE(osdMockupFpsValues); ++i)
+						if (fpsValue == osdMockupFpsValues[i]) { fpsIndex = i; break; }
+					const std::string strictValue = readOSDSetting("dosbox_pure_strict_mode", "false");
+					bool strictMode = strictValue == "true" || strictValue == "1";
+					const float osdFpsLabelWidth = ImGui::CalcTextSize(SofiText("Forzar FPS de salida", "Force output FPS")).x;
+					const float osdStrictLabelWidth = ImGui::CalcTextSize(SofiText("Usar modo estricto", "Use strict mode")).x;
+					const float osdStrictControlWidth = ImGui::GetFrameHeight() + ImGui::GetStyle().ItemInnerSpacing.x + osdStrictLabelWidth;
+					const float osdStatsRowWidth = osdFpsLabelWidth + 8.0f + 112.0f + 48.0f + osdStrictControlWidth;
+					const float osdStatsGroupX = 18.0f;
+					const float osdStatsGroupWidth = 687.0f;
+					ImGui::SetCursorScreenPos(ImVec2(wp.x + osdStatsGroupX + (osdStatsGroupWidth - osdStatsRowWidth) * 0.5f, wp.y + 374.0f));
+					ImGui::TextUnformatted(SofiText("Forzar FPS de salida", "Force output FPS"));
+					ImGui::SameLine(0.0f, 8.0f);
+					ImGui::SetNextItemWidth(112.0f);
+					if (ImGui::Combo("##OSDMockupForceFPS", &fpsIndex, osdMockupFpsItems, IM_ARRAYSIZE(osdMockupFpsItems)))
+						SofiVideoSetSetting("dosbox_pure_force60fps", osdMockupFpsValues[fpsIndex]);
+					ImGui::SameLine(0.0f, 48.0f);
+					if (ImGui::Checkbox(SofiText("Usar modo estricto", "Use strict mode"), &strictMode))
+						SofiVideoSetSetting("dosbox_pure_strict_mode", strictMode ? "true" : "false");
+
+					ImGui::SetCursorPos(ImVec2(519.0f, 462.0f));
+					if (SofiWin3xDrawBeveledButton("##MaquetaOSDAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
+						SofiWinOS2Session.osdPanelOpen = false;
+					ImGui::SameLine(0.0f, 8.0f);
+					if (SofiWin3xDrawBeveledButton("##MaquetaOSDCancel", "CANCELAR", ImVec2(88.0f, 26.0f)))
+						SofiWinOS2Session.osdPanelOpen = false;
 				}
-				else
-				{
-					if (SofiSkinSelection != 1)
-						ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f), ImGuiCond_FirstUseEver, ImVec2(0.5f, 0.5f));
-					else
-						ImGui::SetNextWindowPos(ImVec2(116.0f, 104.0f), ImGuiCond_FirstUseEver);
-					ImGui::SetNextWindowSize(ImVec2(560.0f, 680.0f), ImGuiCond_FirstUseEver);
-					if (SofiBeginNeonWindow("SOFI OSD", &SofiOSDPanelOpen,
-						ImGuiWindowFlags_NoCollapse))
-					{
-						SofiCenterWindowIfAtLegacyDefault(ImVec2(116.0f, 104.0f));
-						ImGui::TextDisabled(SofiText("GENERAL  //  CONFIGURACIÓN", "GENERAL  //  SETTINGS"));
-						ImGui::Separator();
-						ImGui::BeginChild("##WinOS2OSDOptions", ImVec2(0.0f, 0.0f), false,
-							ImGuiWindowFlags_AlwaysVerticalScrollbar);
-						drawOSDControls();
-						ImGui::EndChild();
-					}
-					ImGui::End();
-				}
+				ImGui::End();
+				ImGui::PopStyleColor(18);
+				ImGui::PopStyleVar(6);
 			}
 
 
