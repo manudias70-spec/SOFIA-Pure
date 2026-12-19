@@ -3,9 +3,11 @@ from pathlib import Path
 def replace_once(path, old, new):
     text = path.read_text(encoding="utf-8")
     count = text.count(old)
-    if count != 1:
-        raise SystemExit(f"{path}: expected exactly one patch anchor, found {count}")
-    path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="")
+    if count == 0:
+        if new and new in text:
+            return
+        raise SystemExit(f"{path}: patch anchor not found and replacement is absent")
+    path.write_text(text.replace(old, new), encoding="utf-8", newline="")
 
 main = Path("main/main.cpp")
 
