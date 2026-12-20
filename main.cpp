@@ -11998,7 +11998,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							// OS/2-native clean icon workspace: same game entries and shared library as Win3x,
 							// rendered as Workplace Shell-style desktop objects rather than a text list.
 							ImGui::SetCursorScreenPos(ImVec2(p.x+9.0f,p.y+61.0f));
-							ImGui::BeginChild("##OS2GamesLibrary",ImVec2(z.x-18.0f,z.y-70.0f),false,ImGuiWindowFlags_AlwaysVerticalScrollbar);
+							ImGui::BeginChild("##OS2GamesLibrary",ImVec2(z.x-18.0f,z.y-70.0f),false,ImGuiWindowFlags_NoScrollbar);
 							ImDrawList* os2GamesDraw=ImGui::GetWindowDrawList();
 							const ImVec2 os2GamesViewportPos=ImGui::GetWindowPos();
 							const ImVec2 os2GamesViewportSize=ImGui::GetWindowSize();
@@ -12427,8 +12427,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				}
 			}
 
-			if (SofiLauncherPropertiesOpen && !SofiIsOS2Skin(SofiSkinSelection))
+			if (SofiLauncherPropertiesOpen)
 			{
+				const bool os2Properties = SofiIsOS2Skin(SofiSkinSelection);
 				const bool win3xProperties = (SofiIsWin3xSkin(SofiSkinSelection));
 				static bool win3xPropertiesGeometryInitialized = false;
 				static bool win3xPropertiesMaximized = false;
@@ -12484,6 +12485,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128,128,128,255));
 					ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
 				}
+				else if (os2Properties)
+				{
+					const float top = SofiOS2WorkAreaTop(propertiesDisplay);
+					ImGui::SetNextWindowPos(ImVec2((propertiesDisplay.x-620.0f)*0.5f, top+(propertiesDisplay.y-top-700.0f)*0.5f), ImGuiCond_FirstUseEver);
+					ImGui::SetNextWindowSize(ImVec2(620.0f,700.0f),ImGuiCond_FirstUseEver);
+				}
 				else
 				{
 					if (SofiSkinSelection != 1)
@@ -12492,12 +12499,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetNextWindowPos(ImVec2(180.0f, 150.0f), ImGuiCond_FirstUseEver);
 					ImGui::SetNextWindowSize(ImVec2(620.0f, 700.0f), ImGuiCond_FirstUseEver);
 				}
-				const ImGuiWindowFlags propertiesFlags = win3xProperties
+				const ImGuiWindowFlags propertiesFlags = (win3xProperties || os2Properties)
 					? (ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings)
 					: ImGuiWindowFlags_NoCollapse;
 				const bool propertiesWindowBegun = win3xProperties
 					? ImGui::Begin("##Win3xGameProperties", NULL, propertiesFlags)
-					: SofiBeginNeonWindow(SofiText("PROPIEDADES DEL JUEGO", "GAME PROPERTIES"), &SofiLauncherPropertiesOpen, propertiesFlags);
+					: (os2Properties ? ImGui::Begin("##OS2GameProperties", NULL, propertiesFlags)
+						: SofiBeginNeonWindow(SofiText("PROPIEDADES DEL JUEGO", "GAME PROPERTIES"), &SofiLauncherPropertiesOpen, propertiesFlags));
 				if (propertiesWindowBegun)
 				{
 					if (win3xProperties)
@@ -12524,6 +12532,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						win3xPropertiesApplyGeometry = true;
 					}
 						ImGui::SetCursorScreenPos(ImVec2(propertiesPos.x + 14.0f, propertiesPos.y + 39.0f));
+					}
+					else if (os2Properties)
+					{
+						const ImVec2 propertiesPos=ImGui::GetWindowPos();
+						static bool os2PropertiesMaximized=false;static ImVec2 os2PropertiesRestorePos(180.0f,150.0f),os2PropertiesRestoreSize(620.0f,700.0f);
+						bool minimizeRequested=false,maximizeRequested=false,closeRequested=false;
+						SofiWinOS2DrawWindowChrome(SofiText("Propiedades del juego","Game properties"),"WinOS2GameProperties",0,os2PropertiesMaximized,minimizeRequested,maximizeRequested,closeRequested);
+						if(minimizeRequested||closeRequested)SofiLauncherPropertiesOpen=false;
+						if(maximizeRequested){if(!os2PropertiesMaximized){os2PropertiesRestorePos=propertiesPos;os2PropertiesRestoreSize=ImGui::GetWindowSize();os2PropertiesMaximized=true;}else{os2PropertiesMaximized=false;ImGui::SetNextWindowPos(os2PropertiesRestorePos,ImGuiCond_Always);ImGui::SetNextWindowSize(os2PropertiesRestoreSize,ImGuiCond_Always);}}
+						if(os2PropertiesMaximized){const float top=SofiOS2WorkAreaTop(propertiesDisplay);ImGui::SetWindowPos(ImVec2(4.0f,top),ImGuiCond_Always);ImGui::SetWindowSize(ImVec2(propertiesDisplay.x-8.0f,propertiesDisplay.y-top-4.0f),ImGuiCond_Always);}
+						ImGui::SetCursorScreenPos(ImVec2(propertiesPos.x+18.0f,propertiesPos.y+42.0f));
 					}
 					else
 						SofiCenterWindowIfAtLegacyDefault(ImVec2(180.0f, 150.0f));
