@@ -8467,7 +8467,7 @@ static struct sDOSBoxPure : public ZL_Application
 				os2->AddText(clockFont,clockSize,clockPos,clockInk,clock);
 				// OS/2 Workplace Shell desktop: Sistema, Asistencia, Juegos, Programas y Troceadora.
 				// El antiguo icono "os2" se retira del escritorio; el PManager sigue disponible desde sus accesos propios.
-				static ImVec2 os2DesktopObjectPos[5] = { ImVec2(52.0f,145.0f), ImVec2(52.0f,320.0f), ImVec2(52.0f,495.0f), ImVec2(52.0f,670.0f), ImVec2(1720.0f,860.0f) };
+				static ImVec2 os2DesktopObjectPos[5] = { ImVec2(52.0f,145.0f), ImVec2(52.0f,320.0f), ImVec2(52.0f,495.0f), ImVec2(52.0f,670.0f), ImVec2(1762.0f,845.0f) };
 				static bool os2DesktopObjectPositionsLoaded = false;
 				static int os2DraggingDesktopObject = -1;
 				if (!os2DesktopObjectPositionsLoaded)
@@ -8507,8 +8507,33 @@ static struct sDOSBoxPure : public ZL_Application
 				ImVec2 desktopIconMins[5],desktopIconMaxs[5];
 				for(int i=0;i<5;++i){desktopIconMins[i]=ImVec2(os2DesktopObjectPos[i].x*s,os2DesktopObjectPos[i].y*s);desktopIconMaxs[i]=ImVec2((os2DesktopObjectPos[i].x+iconW)*s,(os2DesktopObjectPos[i].y+iconH)*s);}
 				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)){os2DraggingDesktopObject=-1;for(int i=0;i<5;++i)if(ImGui::IsMouseHoveringRect(desktopIconMins[i],desktopIconMaxs[i],false)){os2DraggingDesktopObject=i;for(int j=0;j<5;++j)os2DesktopObjectSelected[j]=(j==i);SofiPlaySystemSound("SELECT");break;}}
-				if(os2DraggingDesktopObject>=0&&ImGui::IsMouseDragging(ImGuiMouseButton_Left)){const ImVec2 delta=io.MouseDelta;const int i=os2DraggingDesktopObject;os2DesktopObjectPos[i].x=ImMax(4.0f,ImMin(os2DesktopObjectPos[i].x+delta.x/s,io.DisplaySize.x/s-80.0f));os2DesktopObjectPos[i].y=ImMax(50.0f,ImMin(os2DesktopObjectPos[i].y+delta.y/s,io.DisplaySize.y/s-110.0f));}
-				if(os2DraggingDesktopObject>=0&&ImGui::IsMouseReleased(ImGuiMouseButton_Left)){const int i=os2DraggingDesktopObject;const char* keysX[5]={"winos2_desktop_grid_system_x","winos2_desktop_grid_assistance_x","winos2_desktop_grid_games_x","winos2_desktop_grid_programs_x","winos2_desktop_grid_shredder_x"};const char* keysY[5]={"winos2_desktop_grid_system_y","winos2_desktop_grid_assistance_y","winos2_desktop_grid_games_y","winos2_desktop_grid_programs_y","winos2_desktop_grid_shredder_y"};ZL_Application::SettingsSet(keysX[i],std::to_string(os2DesktopObjectPos[i].x).c_str());ZL_Application::SettingsSet(keysY[i],std::to_string(os2DesktopObjectPos[i].y).c_str());DirtySettings();os2DraggingDesktopObject=-1;}
+				// Desktop icon layout is a fixed grid: 10 columns x 5 rows, with a reserved gap between icon cells.
+				const float gridX=52.0f,gridY=145.0f,gridStepX=190.0f,gridStepY=175.0f;
+				auto gridPosition=[&](int slot){return ImVec2(gridX+(slot%10)*gridStepX,gridY+(slot/10)*gridStepY);};
+				auto nearestFreeGridSlot=[&](int moving,float x,float y){
+					int best=-1;float bestDistance=FLT_MAX;
+					for(int slot=0;slot<50;++slot){
+						const ImVec2 candidate=gridPosition(slot);bool occupied=false;
+						for(int j=0;j<5;++j)if(j!=moving&&fabsf(os2DesktopObjectPos[j].x-candidate.x)<1.0f&&fabsf(os2DesktopObjectPos[j].y-candidate.y)<1.0f){occupied=true;break;}
+						if(occupied)continue;
+						const float dx=candidate.x-x,dy=candidate.y-y,dist=dx*dx+dy*dy;
+						if(dist<bestDistance){bestDistance=dist;best=slot;}
+					}
+					return best>=0?gridPosition(best):gridPosition(moving);
+				};
+				// Normalize saved positions once, keeping every icon in a unique grid cell.
+				static bool os2DesktopGridNormalized=false;
+				if(os2DesktopObjectPositionsLoaded&&!os2DesktopGridNormalized){
+					for(int i=0;i<5;++i){const ImVec2 snapped=nearestFreeGridSlot(i,os2DesktopObjectPos[i].x,os2DesktopObjectPos[i].y);os2DesktopObjectPos[i]=snapped;}
+					os2DesktopGridNormalized=true;
+				}
+				if(os2DraggingDesktopObject>=0&&ImGui::IsMouseDragging(ImGuiMouseButton_Left)){const ImVec2 delta=io.MouseDelta;const int i=os2DraggingDesktopObject;os2DesktopObjectPos[i].x=ImMax(gridX,ImMin(os2DesktopObjectPos[i].x+delta.x/s,gridX+9*gridStepX));os2DesktopObjectPos[i].y=ImMax(gridY,ImMin(os2DesktopObjectPos[i].y+delta.y/s,gridY+4*gridStepY));}
+				if(os2DraggingDesktopObject>=0&&ImGui::IsMouseReleased(ImGuiMouseButton_Left)){
+					const int i=os2DraggingDesktopObject;os2DesktopObjectPos[i]=nearestFreeGridSlot(i,os2DesktopObjectPos[i].x,os2DesktopObjectPos[i].y);
+					const char* keysX[5]={"winos2_desktop_grid_system_x","winos2_desktop_grid_assistance_x","winos2_desktop_grid_games_x","winos2_desktop_grid_programs_x","winos2_desktop_grid_shredder_x"};
+					const char* keysY[5]={"winos2_desktop_grid_system_y","winos2_desktop_grid_assistance_y","winos2_desktop_grid_games_y","winos2_desktop_grid_programs_y","winos2_desktop_grid_shredder_y"};
+					ZL_Application::SettingsSet(keysX[i],std::to_string(os2DesktopObjectPos[i].x).c_str());ZL_Application::SettingsSet(keysY[i],std::to_string(os2DesktopObjectPos[i].y).c_str());DirtySettings();os2DraggingDesktopObject=-1;
+				}
 				if(ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)&&!ImGui::IsMouseDragging(ImGuiMouseButton_Left)){for(int i=1;i<5;++i)if(ImGui::IsMouseHoveringRect(desktopIconMins[i],desktopIconMaxs[i],false)){SofiPlaySystemSound("ENTER");os2DesktopWindowOpen[i-1]=true;break;}if(ImGui::IsMouseHoveringRect(desktopIconMins[0],desktopIconMaxs[0],false))SofiWinOS2SystemOpen=true;}
 				// WINOS2 is the independent visual instance of the Win3x shell.
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
