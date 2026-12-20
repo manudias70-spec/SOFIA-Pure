@@ -681,9 +681,16 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImGui::PopID();
 }
 
+static void SofiWinOS2SolitaireChrome(const char* title,const char* id,bool maximized,bool& minimize,bool& maximize,bool& close,bool drawFrame,bool drawWindowControls)
+{
+	(void)drawFrame;(void)drawWindowControls;
+	SofiWinOS2DrawWindowChrome(title,id,0,maximized,minimize,maximize,close);
+}
+
 static bool SofiWinOS2MainOpen = false;
 static bool SofiWinOS2SystemOpen = false;
 static bool SofiWinOS2CommandIndicatorsOpen = false;
+static bool SofiWinOS2SolitaireOpen = false;
 // Independent state for OS/2 desktop objects and their native windows.
 static bool os2DesktopObjectSelected[6] = {};
 static bool os2DesktopWindowOpen[5] = {};
@@ -12129,7 +12136,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							const ImVec2 labelPos(cell.x+(cellSize.x-labelSize.x)*0.5f-3.0f,cell.y+51.0f);
 							if(solitaireIconSelected)iconDraw->AddRectFilled(ImVec2(labelPos.x,labelPos.y-1.0f),ImVec2(labelPos.x+labelSize.x+6.0f,labelPos.y+labelSize.y+2.0f),IM_COL32(0,0,128,255));
 							SofiWinOS2DrawRoleText(iconDraw,SOFI_WIN3X_FONT_ICON,ImVec2(labelPos.x+3.0f,labelPos.y),solitaireIconSelected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),label);
-							if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiPlaySystemSound("ENTER");os2HelpInfoOpen=true;}
+							if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiPlaySystemSound("ENTER");SofiWinOS2SolitaireOpen=true;}
 						}
 						if(i==0){
 							// Dos accesos independientes, como los iconos del grupo Ayuda de Win3x.
@@ -12165,6 +12172,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					ImGui::End();
 				}
 			}
+			if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2SolitaireOpen)
+				SofiSolitaire::Render(&SofiWinOS2SolitaireOpen,SofiIsEnglish(),SofiWinOS2SolitaireChrome,SofiLoadSolitaireCardTexture,SofiPlaySystemSound);
 				// Aplicaciones Info y Acerca de migradas del grupo Ayuda Win3x.
 				// Se conserva el contenido y comportamiento original; únicamente cambia el marco a systemos2.
 				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&os2HelpInfoOpen){
