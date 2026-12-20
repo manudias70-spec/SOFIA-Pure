@@ -19616,6 +19616,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const char* os2IconStyleKey = "winos2_icon_style";
 						ZL_String savedOS2IconStyle = ZL_Application::SettingsGet(os2IconStyleKey);
 						const char* savedStyleText = savedOS2IconStyle.c_str();
+						// El selector OS/2 ofrece solo Classic y Chibi; normalizar cualquier valor antiguo no admitido.
+						if (savedStyleText[0] && strcmp(savedStyleText, "classic") != 0 &&
+							strcmp(savedStyleText, "chibi") != 0)
+						{
+							ZL_Application::SettingsSet(os2IconStyleKey, "classic");
+							DirtySettings();
+						}
 						const char* activeOS2IconStyle =
 							(savedStyleText[0] && !strcmp(savedStyleText, "chibi")) ? "chibi" : "classic";
 						const char* activeOS2IconStyleLabel =
