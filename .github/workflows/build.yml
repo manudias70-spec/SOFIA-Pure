@@ -220,6 +220,23 @@ jobs:
         $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
         if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
+        # Install the four independent OS/2 desktop wallpapers.
+        $os2WallpapersZip = "main/SOFI Space/backgrounds/os2fondos.zip"
+        $os2WallpapersExtract = "main/dist/SOFI Space/os2_wallpapers_extract"
+        if (-not (Test-Path -LiteralPath $os2WallpapersZip -PathType Leaf)) { throw "Missing OS/2 wallpaper archive: $os2WallpapersZip" }
+        New-Item -ItemType Directory -Force -Path $os2WallpapersExtract | Out-Null
+        Expand-Archive -LiteralPath $os2WallpapersZip -DestinationPath $os2WallpapersExtract -Force
+        $expectedOS2Wallpapers = @("OS2_WARP_1080p_definida.png","OS2_WARP_multicolor_1080p.png","IBM_OS2_Warp_1080p_HD.png")
+        foreach ($name in $expectedOS2Wallpapers) {
+          $source = Get-ChildItem -LiteralPath $os2WallpapersExtract -Filter $name -File -Recurse | Select-Object -First 1
+          if (-not $source) { throw "OS/2 wallpaper archive is missing expected image: $name" }
+          Copy-Item -LiteralPath $source.FullName -Destination (Join-Path $os2ToolbarDestination $name) -Force
+        }
+        foreach ($name in $expectedOS2Wallpapers) {
+          if (-not (Test-Path -LiteralPath (Join-Path $os2ToolbarDestination $name) -PathType Leaf)) { throw "OS/2 wallpaper was not packaged: $name" }
+        }
+        Write-Host "Packaged and verified all three additional OS/2 wallpapers."
+
         # Package original OS/2 Warp 4 title-bar control crops for the window chrome.
         $os2TitleControlsZip = "main/assets/os2/OS2_Warp4_Title_Controls.zip"
         $os2TitleControlsExtract = Join-Path $env:RUNNER_TEMP "OS2_Warp4_Title_Controls"
@@ -685,6 +702,23 @@ jobs:
         $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
         if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
+        # Install the four independent OS/2 desktop wallpapers.
+        $os2WallpapersZip = "main/SOFI Space/backgrounds/os2fondos.zip"
+        $os2WallpapersExtract = "main/dist/SOFI Space/os2_wallpapers_extract"
+        if (-not (Test-Path -LiteralPath $os2WallpapersZip -PathType Leaf)) { throw "Missing OS/2 wallpaper archive: $os2WallpapersZip" }
+        New-Item -ItemType Directory -Force -Path $os2WallpapersExtract | Out-Null
+        Expand-Archive -LiteralPath $os2WallpapersZip -DestinationPath $os2WallpapersExtract -Force
+        $expectedOS2Wallpapers = @("OS2_WARP_1080p_definida.png","OS2_WARP_multicolor_1080p.png","IBM_OS2_Warp_1080p_HD.png")
+        foreach ($name in $expectedOS2Wallpapers) {
+          $source = Get-ChildItem -LiteralPath $os2WallpapersExtract -Filter $name -File -Recurse | Select-Object -First 1
+          if (-not $source) { throw "OS/2 wallpaper archive is missing expected image: $name" }
+          Copy-Item -LiteralPath $source.FullName -Destination (Join-Path $os2ToolbarDestination $name) -Force
+        }
+        foreach ($name in $expectedOS2Wallpapers) {
+          if (-not (Test-Path -LiteralPath (Join-Path $os2ToolbarDestination $name) -PathType Leaf)) { throw "OS/2 wallpaper was not packaged: $name" }
+        }
+        Write-Host "Packaged and verified all three additional OS/2 wallpapers."
+
         # Package original OS/2 Warp 4 title-bar control crops for the window chrome.
         $os2TitleControlsZip = "main/assets/os2/OS2_Warp4_Title_Controls.zip"
         $os2TitleControlsExtract = Join-Path $env:RUNNER_TEMP "OS2_Warp4_Title_Controls"
