@@ -19664,16 +19664,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int os2ControlListSelection = 0;
 					static int os2ControlListScroll = 0;
 					static int os2ControlHorizontalValue = 50;
-					const float controlScale = 0.45f;
-					const float verticalScale = 0.50f;
-					const float listX = sheetMin.x + 12.0f;
-					const float listY = headerRuleY + 14.0f;
+					const float controlScale = 0.306f; // 0.45 x 0.68: escala respecto de la barra de título OS/2
+					const float verticalScale = 0.340f; // 0.50 x 0.68: escala respecto de la barra de título OS/2
+					const float listX = sheetMin.x + 8.0f;
+					const float listY = headerRuleY + 9.5f;
 					const float verticalW = 73.0f * verticalScale;
 					const float verticalH = 326.0f * verticalScale;
 					const float horizontalW = 694.0f * controlScale;
 					const float horizontalH = 69.0f * controlScale;
 					const float availableW = sheetMax.x - sheetMin.x - 24.0f;
-					const float listW = ImMax(100.0f, ImMin(availableW - verticalW - 12.0f, 300.0f));
+					const float listW = ImMax(100.0f, ImMin(availableW - verticalW - 8.0f, 220.0f));
 					const float listH = verticalH;
 					const float rowH = listH / 5.0f;
 					const ImVec2 listMin(listX, listY);
@@ -19717,7 +19717,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					masterDraw->PopClipRect();
 
 					// Barra vertical compuesta: flechas y canal mantienen su proporción.
-					const float vX = listMax.x + 9.0f;
+					const float vX = listMax.x + 6.0f;
 					const float vArrowW = 73.0f * verticalScale;
 					const float vUpH = 93.0f * verticalScale;
 					const float vDownH = 86.0f * verticalScale;
@@ -19759,7 +19759,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						++os2ControlListScroll;
 
 					// Barra horizontal independiente, con flechas originales y cursor móvil.
-					const float hY = listMax.y + 12.0f;
+					const float hY = listMax.y + 8.0f;
 					const float hArrowLeftW = 95.0f * controlScale;
 					const float hArrowRightW = 148.0f * controlScale;
 					const float hArrowH = 67.0f * controlScale;
@@ -19790,7 +19790,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					char horizontalValueLabel[32];
 					snprintf(horizontalValueLabel, sizeof(horizontalValueLabel), "Valor: %d", os2ControlHorizontalValue);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(listX, hY + hChannelH + 8.0f), listBlack, horizontalValueLabel);
+						ImVec2(listX, hY + hChannelH + 5.5f), listBlack, horizontalValueLabel);
 
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
