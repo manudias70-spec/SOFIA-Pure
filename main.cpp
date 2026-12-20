@@ -11599,6 +11599,19 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						// Distribución WPS: cada objeto reserva el ancho real de su etiqueta.
 					// El siguiente icono comienza después de ese ancho y una separación fija;
 					// las etiquetas multilínea aumentan la altura, no fuerzan columnas iguales.
+					// Restaurar estilo y tamaño OS/2 desde sus claves propias antes de distribuir los objetos.
+					ZL_String os2SavedDesktopIconStyle = ZL_Application::SettingsGet("winos2_icon_style");
+					const char* os2SavedDesktopStyleText = os2SavedDesktopIconStyle.c_str();
+					const char* os2DesktopStyle =
+						(os2SavedDesktopStyleText[0] && !strcmp(os2SavedDesktopStyleText, "chibi")) ? "chibi" : "classic";
+					const std::string os2DesktopIconSizeKey =
+						std::string("winos2_icon_size_") + os2DesktopStyle;
+					ZL_String os2SavedDesktopIconSize = ZL_Application::SettingsGet(os2DesktopIconSizeKey.c_str());
+					const float os2DefaultDesktopIconSize = !strcmp(os2DesktopStyle, "chibi") ? 72.0f : 36.0f;
+					const float os2StoredDesktopIconSize = os2SavedDesktopIconSize.c_str()[0]
+						? (float)atof(os2SavedDesktopIconSize.c_str()) : os2DefaultDesktopIconSize;
+					SofiWinOS2IconDisplaySize = (os2StoredDesktopIconSize >= 36.0f && os2StoredDesktopIconSize <= 96.0f)
+						? os2StoredDesktopIconSize : os2DefaultDesktopIconSize;
 					const float os2DesktopIconDisplaySize = ImClamp(SofiWinOS2IconDisplaySize, 36.0f, 96.0f);
 					const float os2DesktopIconMinCellWidth = os2DesktopIconDisplaySize + 12.0f;
 					const float os2DesktopIconMinCellHeight = os2DesktopIconDisplaySize + 38.0f;
