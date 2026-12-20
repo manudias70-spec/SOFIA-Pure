@@ -11935,7 +11935,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								menuMin[m]=ImGui::GetItemRectMin();menuMax[m]=ImGui::GetItemRectMax();
 							}
 							const char* popupIds[3]={"##OS2GamesCreatePopup","##OS2GamesEditPopup","##OS2GamesConfigurePopup"};
-							for(int m=0;m<3;++m)if(clicked[m]){SofiPlaySystemSound("SELECT");for(int n=0;n<3;++n)if(n!=m)ImGui::ClosePopupToLevel(0);ImGui::OpenPopup(popupIds[m]);}
+							for(int m=0;m<3;++m)if(clicked[m]){SofiPlaySystemSound("SELECT");ImGui::OpenPopup(popupIds[m]);}
 							bool active[3]={ImGui::IsPopupOpen(popupIds[0]),ImGui::IsPopupOpen(popupIds[1]),ImGui::IsPopupOpen(popupIds[2])};
 							for(int m=0;m<3;++m){
 								if(active[m])gamesDraw->AddRectFilled(menuMin[m],menuMax[m],menuSelectedBg);
