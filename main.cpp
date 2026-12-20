@@ -19043,131 +19043,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
 
-					// Segunda pestaña: controles copiados del grupo Estilos, con estado exclusivo OS/2.
-					if (os2MasterActiveTab == 1)
-					{
-						const float styleLabelX = sheetMin.x + 12.0f;
-						const float styleControlX = sheetMin.x + 178.0f;
-						const float styleFirstRowY = sheetMax.y - 112.0f;
-						const ImU32 styleTextColor = IM_COL32(0,0,0,255);
-
-						// Estilo de iconos: OS/2 ofrece Classic y Chibi; no comparte opciones con Win3x.
-						const char* os2IconStyleKey = "winos2_icon_style";
-						ZL_String savedOS2IconStyle = ZL_Application::SettingsGet(os2IconStyleKey);
-						const char* savedStyleText = savedOS2IconStyle.c_str();
-						const char* activeOS2IconStyle =
-							(savedStyleText[0] && !strcmp(savedStyleText, "chibi")) ? "chibi" : "classic";
-						const char* activeOS2IconStyleLabel =
-							!strcmp(activeOS2IconStyle, "chibi") ? "Chibi" : "Classic";
-
-						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(styleLabelX, styleFirstRowY + 4.0f), styleTextColor,
-							SofiText("Estilo de iconos", "Icon style"));
-						ImGui::SetCursorScreenPos(ImVec2(styleControlX, styleFirstRowY));
-						ImGui::SetNextItemWidth(220.0f);
-						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
-						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
-						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
-						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(206,206,206,255));
-						ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(206,206,206,255));
-						ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
-						ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
-						ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
-						if (ImGui::BeginCombo("##OS2IconStyle", activeOS2IconStyleLabel))
-						{
-							SofiWinOS2ComboOpened();
-							if (ImGui::Selectable("Classic", !strcmp(activeOS2IconStyle, "classic")))
-							{
-								ZL_Application::SettingsSet(os2IconStyleKey, "classic");
-								ZL_String classicSize = ZL_Application::SettingsGet("winos2_icon_size_classic");
-								SofiWinOS2IconDisplaySize = classicSize.c_str()[0]
-									? (float)atof(classicSize.c_str()) : 36.0f;
-								SofiPlaySystemSound("SELECT");
-								DirtySettings();
-							}
-							if (ImGui::Selectable("Chibi", !strcmp(activeOS2IconStyle, "chibi")))
-							{
-								ZL_Application::SettingsSet(os2IconStyleKey, "chibi");
-								ZL_String chibiSize = ZL_Application::SettingsGet("winos2_icon_size_chibi");
-								SofiWinOS2IconDisplaySize = chibiSize.c_str()[0]
-									? (float)atof(chibiSize.c_str()) : 72.0f;
-								SofiPlaySystemSound("SELECT");
-								DirtySettings();
-							}
-							ImGui::EndCombo();
-						}
-						ImGui::PopStyleColor(8);
-						ImGui::PopStyleVar();
-
-						// Cada estilo conserva su propio tamaño; el slider actúa sobre el icono OS/2.
-						ZL_String currentOS2IconStyle = ZL_Application::SettingsGet(os2IconStyleKey);
-						const char* currentOS2StyleText = currentOS2IconStyle.c_str();
-						const char* currentOS2Style =
-							(currentOS2StyleText[0] && !strcmp(currentOS2StyleText, "chibi")) ? "chibi" : "classic";
-						const std::string os2IconSizeKey =
-							std::string("winos2_icon_size_") + currentOS2Style;
-						ZL_String savedOS2IconSize = ZL_Application::SettingsGet(os2IconSizeKey.c_str());
-						const float defaultOS2IconSize = !strcmp(currentOS2Style, "chibi") ? 72.0f : 36.0f;
-						SofiWinOS2IconDisplaySize = savedOS2IconSize.c_str()[0]
-							? (float)atof(savedOS2IconSize.c_str()) : defaultOS2IconSize;
-						if (SofiWinOS2IconDisplaySize < 36.0f || SofiWinOS2IconDisplaySize > 96.0f)
-							SofiWinOS2IconDisplaySize = defaultOS2IconSize;
-
-						const float styleSecondRowY = styleFirstRowY + 48.0f;
-						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(styleLabelX, styleSecondRowY + 4.0f), styleTextColor,
-							SofiText("Tamaño de iconos", "Icon size"));
-						const float os2SliderWidth = ImMax(180.0f, sheetMax.x - styleControlX - 30.0f);
-						ImGui::SetCursorScreenPos(ImVec2(styleControlX, styleSecondRowY));
-						ImGui::SetNextItemWidth(os2SliderWidth);
-						const ImVec2 os2IconSliderPos = ImGui::GetCursorScreenPos();
-						const float os2IconSliderWidth = os2SliderWidth;
-						int os2IconSize = (int)(SofiWinOS2IconDisplaySize + 0.5f);
-						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-						ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 10.0f);
-						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,0));
-						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255,255,255,0));
-						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,0));
-						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61,133,224,255));
-						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26,102,191,255));
-						if (ImGui::SliderInt("##OS2IconSize", &os2IconSize, 36, 96, " ", ImGuiSliderFlags_AlwaysClamp))
-						{
-							SofiWinOS2IconDisplaySize = (float)os2IconSize;
-							char sizeValue[16];
-							snprintf(sizeValue, sizeof(sizeValue), "%d", os2IconSize);
-							ZL_Application::SettingsSet(os2IconSizeKey.c_str(), sizeValue);
-							DirtySettings();
-						}
-						const ImVec2 os2SliderMin = ImGui::GetItemRectMin();
-						const ImVec2 os2SliderMax = ImGui::GetItemRectMax();
-						const float os2TrackY = os2SliderMin.y + (os2SliderMax.y - os2SliderMin.y) * 0.5f;
-						backgroundStylesDraw->AddLine(
-							ImVec2(os2IconSliderPos.x + 4.0f, os2TrackY),
-							ImVec2(os2IconSliderPos.x + os2IconSliderWidth - 4.0f, os2TrackY),
-							IM_COL32(0,0,0,255), 1.0f);
-						const float os2GrabHalf = 5.0f;
-						const float os2T = ImClamp((os2IconSize - 36.0f) / 60.0f, 0.0f, 1.0f);
-						const float os2GrabCenter = os2IconSliderPos.x + os2GrabHalf +
-							os2T * (os2IconSliderWidth - 2.0f * os2GrabHalf);
-						backgroundStylesDraw->AddRectFilled(
-							ImVec2(os2GrabCenter - os2GrabHalf, os2SliderMin.y + 2.0f),
-							ImVec2(os2GrabCenter + os2GrabHalf, os2SliderMax.y - 2.0f),
-							IM_COL32(61,133,224,255));
-						char os2IconSizeLabel[24];
-						snprintf(os2IconSizeLabel, sizeof(os2IconSizeLabel), "%d px", os2IconSize);
-						const ImVec2 os2IconSizeLabelSize = SofiWinOS2RoleTextSize(
-							SOFI_WIN3X_FONT_MENU, os2IconSizeLabel);
-						const float os2IconSizeLabelX =
-							os2GrabCenter + 12.0f + os2IconSizeLabelSize.x < os2SliderMax.x
-							? os2GrabCenter + 12.0f : os2GrabCenter - os2IconSizeLabelSize.x - 12.0f;
-						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(os2IconSizeLabelX, os2TrackY - os2IconSizeLabelSize.y * 0.5f),
-							styleTextColor, os2IconSizeLabel);
-						ImGui::PopStyleColor(5);
-						ImGui::PopStyleVar(2);
-					}
-
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
 					auto addMasterTabButton = [&](int i)
@@ -19710,6 +19585,131 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								pathPos, IM_COL32(0,0,0,255), SofiCustomBackgroundPath.c_str());
 							backgroundStylesDraw->PopClipRect();
 						}
+					}
+
+					// Segunda pestaña: controles copiados del grupo Estilos, con estado exclusivo OS/2.
+					if (os2MasterActiveTab == 1)
+					{
+						const float styleLabelX = sheetMin.x + 12.0f;
+						const float styleControlX = sheetMin.x + 178.0f;
+						const float styleFirstRowY = sheetMax.y - 112.0f;
+						const ImU32 styleTextColor = IM_COL32(0,0,0,255);
+
+						// Estilo de iconos: OS/2 ofrece Classic y Chibi; no comparte opciones con Win3x.
+						const char* os2IconStyleKey = "winos2_icon_style";
+						ZL_String savedOS2IconStyle = ZL_Application::SettingsGet(os2IconStyleKey);
+						const char* savedStyleText = savedOS2IconStyle.c_str();
+						const char* activeOS2IconStyle =
+							(savedStyleText[0] && !strcmp(savedStyleText, "chibi")) ? "chibi" : "classic";
+						const char* activeOS2IconStyleLabel =
+							!strcmp(activeOS2IconStyle, "chibi") ? "Chibi" : "Classic";
+
+						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(styleLabelX, styleFirstRowY + 4.0f), styleTextColor,
+							SofiText("Estilo de iconos", "Icon style"));
+						ImGui::SetCursorScreenPos(ImVec2(styleControlX, styleFirstRowY));
+						ImGui::SetNextItemWidth(220.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
+						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(206,206,206,255));
+						ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(206,206,206,255));
+						ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
+						ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
+						ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
+						if (ImGui::BeginCombo("##OS2IconStyle", activeOS2IconStyleLabel))
+						{
+							SofiWinOS2ComboOpened();
+							if (ImGui::Selectable("Classic", !strcmp(activeOS2IconStyle, "classic")))
+							{
+								ZL_Application::SettingsSet(os2IconStyleKey, "classic");
+								ZL_String classicSize = ZL_Application::SettingsGet("winos2_icon_size_classic");
+								SofiWinOS2IconDisplaySize = classicSize.c_str()[0]
+									? (float)atof(classicSize.c_str()) : 36.0f;
+								SofiPlaySystemSound("SELECT");
+								DirtySettings();
+							}
+							if (ImGui::Selectable("Chibi", !strcmp(activeOS2IconStyle, "chibi")))
+							{
+								ZL_Application::SettingsSet(os2IconStyleKey, "chibi");
+								ZL_String chibiSize = ZL_Application::SettingsGet("winos2_icon_size_chibi");
+								SofiWinOS2IconDisplaySize = chibiSize.c_str()[0]
+									? (float)atof(chibiSize.c_str()) : 72.0f;
+								SofiPlaySystemSound("SELECT");
+								DirtySettings();
+							}
+							ImGui::EndCombo();
+						}
+						ImGui::PopStyleColor(8);
+						ImGui::PopStyleVar();
+
+						// Cada estilo conserva su propio tamaño; el slider actúa sobre el icono OS/2.
+						ZL_String currentOS2IconStyle = ZL_Application::SettingsGet(os2IconStyleKey);
+						const char* currentOS2StyleText = currentOS2IconStyle.c_str();
+						const char* currentOS2Style =
+							(currentOS2StyleText[0] && !strcmp(currentOS2StyleText, "chibi")) ? "chibi" : "classic";
+						const std::string os2IconSizeKey =
+							std::string("winos2_icon_size_") + currentOS2Style;
+						ZL_String savedOS2IconSize = ZL_Application::SettingsGet(os2IconSizeKey.c_str());
+						const float defaultOS2IconSize = !strcmp(currentOS2Style, "chibi") ? 72.0f : 36.0f;
+						SofiWinOS2IconDisplaySize = savedOS2IconSize.c_str()[0]
+							? (float)atof(savedOS2IconSize.c_str()) : defaultOS2IconSize;
+						if (SofiWinOS2IconDisplaySize < 36.0f || SofiWinOS2IconDisplaySize > 96.0f)
+							SofiWinOS2IconDisplaySize = defaultOS2IconSize;
+
+						const float styleSecondRowY = styleFirstRowY + 48.0f;
+						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(styleLabelX, styleSecondRowY + 4.0f), styleTextColor,
+							SofiText("Tamaño de iconos", "Icon size"));
+						const float os2SliderWidth = ImMax(180.0f, sheetMax.x - styleControlX - 30.0f);
+						ImGui::SetCursorScreenPos(ImVec2(styleControlX, styleSecondRowY));
+						ImGui::SetNextItemWidth(os2SliderWidth);
+						const ImVec2 os2IconSliderPos = ImGui::GetCursorScreenPos();
+						const float os2IconSliderWidth = os2SliderWidth;
+						int os2IconSize = (int)(SofiWinOS2IconDisplaySize + 0.5f);
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 10.0f);
+						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,0));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255,255,255,0));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,0));
+						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61,133,224,255));
+						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26,102,191,255));
+						if (ImGui::SliderInt("##OS2IconSize", &os2IconSize, 36, 96, " ", ImGuiSliderFlags_AlwaysClamp))
+						{
+							SofiWinOS2IconDisplaySize = (float)os2IconSize;
+							char sizeValue[16];
+							snprintf(sizeValue, sizeof(sizeValue), "%d", os2IconSize);
+							ZL_Application::SettingsSet(os2IconSizeKey.c_str(), sizeValue);
+							DirtySettings();
+						}
+						const ImVec2 os2SliderMin = ImGui::GetItemRectMin();
+						const ImVec2 os2SliderMax = ImGui::GetItemRectMax();
+						const float os2TrackY = os2SliderMin.y + (os2SliderMax.y - os2SliderMin.y) * 0.5f;
+						backgroundStylesDraw->AddLine(
+							ImVec2(os2IconSliderPos.x + 4.0f, os2TrackY),
+							ImVec2(os2IconSliderPos.x + os2IconSliderWidth - 4.0f, os2TrackY),
+							IM_COL32(0,0,0,255), 1.0f);
+						const float os2GrabHalf = 5.0f;
+						const float os2T = ImClamp((os2IconSize - 36.0f) / 60.0f, 0.0f, 1.0f);
+						const float os2GrabCenter = os2IconSliderPos.x + os2GrabHalf +
+							os2T * (os2IconSliderWidth - 2.0f * os2GrabHalf);
+						backgroundStylesDraw->AddRectFilled(
+							ImVec2(os2GrabCenter - os2GrabHalf, os2SliderMin.y + 2.0f),
+							ImVec2(os2GrabCenter + os2GrabHalf, os2SliderMax.y - 2.0f),
+							IM_COL32(61,133,224,255));
+						char os2IconSizeLabel[24];
+						snprintf(os2IconSizeLabel, sizeof(os2IconSizeLabel), "%d px", os2IconSize);
+						const ImVec2 os2IconSizeLabelSize = SofiWinOS2RoleTextSize(
+							SOFI_WIN3X_FONT_MENU, os2IconSizeLabel);
+						const float os2IconSizeLabelX =
+							os2GrabCenter + 12.0f + os2IconSizeLabelSize.x < os2SliderMax.x
+							? os2GrabCenter + 12.0f : os2GrabCenter - os2IconSizeLabelSize.x - 12.0f;
+						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(os2IconSizeLabelX, os2TrackY - os2IconSizeLabelSize.y * 0.5f),
+							styleTextColor, os2IconSizeLabel);
+						ImGui::PopStyleColor(5);
+						ImGui::PopStyleVar(2);
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
