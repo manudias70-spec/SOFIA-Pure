@@ -19748,12 +19748,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (ImGui::InvisibleButton("##OS2ListScrollUp", ImVec2(vArrowW, vUpH)) && os2ControlListScroll > 0)
 						--os2ControlListScroll;
 					ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
-					if (ImGui::InvisibleButton("##OS2ListScrollTrack", ImVec2(vArrowW, vChannelH)))
-					{
-						const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.y - vChannelY) / vChannelH, 0.0f, 1.0f);
-						os2ControlListScroll = ImClamp((int)(mouseRatio * 5.0f + 0.5f), 0, 5);
-					}
-					ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
 					ImGui::InvisibleButton("##OS2ListScrollThumb", ImVec2(vArrowW, vChannelH));
 					if (ImGui::IsItemActive())
 					{
@@ -19783,12 +19777,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorScreenPos(ImVec2(listX, hY));
 					if (ImGui::InvisibleButton("##OS2HorizontalDecrease", ImVec2(hArrowLeftW, hArrowH)))
 						os2ControlHorizontalValue = ImMax(0, os2ControlHorizontalValue - 5);
-					ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
-					if (ImGui::InvisibleButton("##OS2HorizontalTrack", ImVec2(hChannelW, hChannelH)))
-					{
-						const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.x - hChannelX) / hChannelW, 0.0f, 1.0f);
-						os2ControlHorizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f), 0, 100);
-					}
 					ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
 					ImGui::InvisibleButton("##OS2HorizontalThumb", ImVec2(hChannelW, hChannelH));
 					if (ImGui::IsItemActive())
