@@ -7121,6 +7121,60 @@ static bool SofiSelectCustomBackground()
 #endif
 }
 
+// Selector personalizado independiente de OS/2 Warp 4.
+// Reproduce el retorno de foco del diálogo nativo usado por Win3x, sin tocar su ruta.
+static bool SofiOS2SelectCustomBackground()
+{
+	if (!SofiIsOS2Skin(SofiSkinSelection)) return false;
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	wchar_t selected[32768] = {};
+	static const wchar_t filter[] = L"JPEG images (*.jpg;*.jpeg)\0*.jpg;*.jpeg\0\0";
+	HWND owner = GetActiveWindow();
+	if (!owner) owner = GetForegroundWindow();
+	OPENFILENAMEW dialog = {};
+	dialog.lStructSize = sizeof(dialog);
+	dialog.hwndOwner = owner;
+	dialog.lpstrFilter = filter;
+	dialog.lpstrFile = selected;
+	dialog.nMaxFile = 32768;
+	dialog.lpstrTitle = L"Seleccionar fondo personalizado para OS/2";
+	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+	HMODULE library = LoadLibraryW(L"comdlg32.dll");
+	if (!library) return false;
+	typedef BOOL (WINAPI *OpenFn)(LPOPENFILENAMEW);
+	OpenFn openDialog = (OpenFn)GetProcAddress(library, "GetOpenFileNameW");
+	const bool accepted = openDialog && openDialog(&dialog);
+	FreeLibrary(library);
+
+	// Devolver el control completo a SOFIA-Pure tanto al aceptar como al cancelar.
+	// Este es el mismo orden usado por el selector de sonidos Win3x.
+	if (owner && IsWindow(owner))
+	{
+		ShowWindow(owner, SW_RESTORE);
+		BringWindowToTop(owner);
+		SetForegroundWindow(owner);
+		SetActiveWindow(owner);
+		SetFocus(owner);
+	}
+	if (!accepted) return false;
+
+	const int length = WideCharToMultiByte(CP_UTF8, 0, selected, -1, NULL, 0, NULL, NULL);
+	if (length <= 1) return false;
+	std::vector<char> utf8Path((size_t)length);
+	if (!WideCharToMultiByte(CP_UTF8, 0, selected, -1, utf8Path.data(), length, NULL, NULL))
+		return false;
+
+	SofiCustomBackgroundPath.assign(utf8Path.data());
+	SofiGetBackgroundTextureCache(SofiSkinSelection).erase(SofiCustomBackgroundPath);
+	SofiBackgroundSelection = 2;
+	SofiSaveBackgroundForSkin(SofiSkinSelection);
+	DirtySettings();
+	return true;
+#else
+	return false;
+#endif
+}
+
 static void SofiJpegWrite(void* ctx,void* data,int size)
 {
 	std::vector<unsigned char>* out=(std::vector<unsigned char>*)ctx;
@@ -19514,7 +19568,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							(browseBackgroundMin.y + browseBackgroundMax.y - browseBackgroundTextSize.y) * 0.5f);
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 							browseBackgroundTextPos, IM_COL32(0,0,0,255), browseBackgroundLabel);
-						if (browseBackgroundPressed && SofiSelectCustomBackground())
+						if (browseBackgroundPressed && SofiOS2SelectCustomBackground())
 							SofiPlaySystemSound("ENTER");
 
 						// La ruta queda en una línea propia, debajo del botón, con recorte al área útil.
