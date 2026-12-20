@@ -8485,6 +8485,22 @@ static struct sDOSBoxPure : public ZL_Application
 			// OS/2 Warp 4 Workplace Shell: continuous gray bar with subtle raised controls.
 			if (SofiIsOS2Skin(SofiSkinSelection))
 			{
+				// Cargar el tamaño OS/2 guardado una sola vez para aplicarlo también
+				// a los objetos que viven directamente sobre el escritorio.
+				static bool os2DesktopIconSizeLoaded = false;
+				if (!os2DesktopIconSizeLoaded)
+				{
+					ZL_String savedStyle = ZL_Application::SettingsGet("winos2_icon_style");
+					const char* styleText = savedStyle.c_str();
+					const char* style = (styleText[0] && !strcmp(styleText, "chibi")) ? "chibi" : "classic";
+					const std::string sizeKey = std::string("winos2_icon_size_") + style;
+					ZL_String savedSize = ZL_Application::SettingsGet(sizeKey.c_str());
+					const float defaultSize = !strcmp(style, "chibi") ? 72.0f : 36.0f;
+					const float storedSize = savedSize.c_str()[0] ? (float)atof(savedSize.c_str()) : defaultSize;
+					SofiWinOS2IconDisplaySize = (storedSize >= 36.0f && storedSize <= 96.0f) ? storedSize : defaultSize;
+					os2DesktopIconSizeLoaded = true;
+				}
+				const float os2DesktopIconLogicalSize = ImClamp(SofiWinOS2IconDisplaySize, 36.0f, 96.0f);
 				ImDrawList* os2=ImGui::GetForegroundDrawList();
 				const float s=io.DisplaySize.x/1920.0f, bh=50.0f*s;
 				const ImU32 face=IM_COL32(190,192,194,255), hi=IM_COL32(250,250,250,255), lo=IM_COL32(91,94,98,255), ink=IM_COL32(28,29,32,255);
@@ -8581,14 +8597,14 @@ static struct sDOSBoxPure : public ZL_Application
 				}
 				ImDrawList* desktopDraw=ImGui::GetBackgroundDrawList();
 				auto desktopObject=[&](unsigned int tex,const char* label,float x,float y,bool selected=false){
-					const float iconSize=76.0f*s; ImVec2 p(x*s,y*s);
+					const float iconSize=os2DesktopIconLogicalSize*s; ImVec2 p(x*s,y*s);
 					if(selected){const float hatch=5.0f*s;for(float k=0.0f;k<=iconSize*2.0f;k+=hatch){const float x1=(k>iconSize)?(k-iconSize):0.0f,y1=k-x1,x2=(k<iconSize)?k:iconSize,y2=k-x2;desktopDraw->AddLine(ImVec2(p.x+x1,p.y+iconSize-y1),ImVec2(p.x+x2,p.y+iconSize-y2),IM_COL32(230,230,230,235),1.0f*s);}}
-					if(tex)desktopDraw->AddImage((ImTextureID)(intptr_t)tex,ImVec2(p.x+(iconSize-52*s)*0.5f,p.y+(iconSize-52*s)*0.5f),ImVec2(p.x+(iconSize+52*s)*0.5f,p.y+(iconSize+52*s)*0.5f));
+					if(tex)desktopDraw->AddImage((ImTextureID)(intptr_t)tex,p,ImVec2(p.x+iconSize,p.y+iconSize));
 					ImVec2 ts=os2Font->CalcTextSizeA(17.0f*s,FLT_MAX,0.0f,label);desktopDraw->AddText(os2Font,17.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
 				// Juegos: icono original dibujado en pixel-art OS/2 (mando clásico).
-				auto drawGamesIcon=[&](float x,float y){
-					const float q=s; ImVec2 p(x*s,y*s); const ImU32 ink=IM_COL32(32,32,40,255), hi=IM_COL32(255,255,255,255), mid=IM_COL32(190,190,190,255), blue=IM_COL32(0,0,128,255), red=IM_COL32(180,24,24,255);
+				auto drawGamesIcon=[&](float x,float y,float scale){
+					const float q=s*scale; ImVec2 p(x*s,y*s); const ImU32 ink=IM_COL32(32,32,40,255), hi=IM_COL32(255,255,255,255), mid=IM_COL32(190,190,190,255), blue=IM_COL32(0,0,128,255), red=IM_COL32(180,24,24,255);
 					auto rect=[&](float x1,float y1,float x2,float y2,ImU32 col){desktopDraw->AddRectFilled(ImVec2(p.x+x1*q,p.y+y1*q),ImVec2(p.x+x2*q,p.y+y2*q),col);};
 					rect(13,19,63,51,ink);rect(17,16,59,47,mid);rect(21,18,55,43,hi);rect(25,22,51,39,blue);
 					rect(4,27,18,46,ink);rect(8,30,15,43,mid);rect(10,32,13,35,ink);rect(7,36,16,39,ink);
@@ -8599,13 +8615,15 @@ static struct sDOSBoxPure : public ZL_Application
 				const int desktopTextures[6]={0,1,-1,3,8,-1};
 				for(int i=0;i<6;++i){
 					if(i==2||i==5){
-						drawGamesIcon(os2DesktopObjectPos[i].x+2.0f,os2DesktopObjectPos[i].y+5.0f);
-						const float iconSize=76.0f*s;const ImVec2 p(os2DesktopObjectPos[i].x*s,os2DesktopObjectPos[i].y*s);
+						const float gameIconScale=os2DesktopIconLogicalSize/76.0f;
+						drawGamesIcon(os2DesktopObjectPos[i].x+2.0f*gameIconScale,
+							os2DesktopObjectPos[i].y+5.0f*gameIconScale,gameIconScale);
+						const float iconSize=os2DesktopIconLogicalSize*s;const ImVec2 p(os2DesktopObjectPos[i].x*s,os2DesktopObjectPos[i].y*s);
 						const ImVec2 ts=os2Font->CalcTextSizeA(17.0f*s,FLT_MAX,0.0f,desktopLabels[i]);
 						desktopDraw->AddText(os2Font,17.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),desktopLabels[i]);
 					}else desktopObject(SofiLoadOS2DesktopTexture(desktopTextures[i]),desktopLabels[i],os2DesktopObjectPos[i].x,os2DesktopObjectPos[i].y,os2DesktopObjectSelected[i]);
 				}
-				const float iconW=76.0f,iconH=102.0f;
+				const float iconW=ImMax(76.0f,os2DesktopIconLogicalSize),iconH=iconW+26.0f;
 				ImVec2 desktopIconMins[6],desktopIconMaxs[6];
 				for(int i=0;i<6;++i){desktopIconMins[i]=ImVec2(os2DesktopObjectPos[i].x*s,os2DesktopObjectPos[i].y*s);desktopIconMaxs[i]=ImVec2((os2DesktopObjectPos[i].x+iconW)*s,(os2DesktopObjectPos[i].y+iconH)*s);}
 				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)){os2DraggingDesktopObject=-1;for(int i=0;i<6;++i)if(ImGui::IsMouseHoveringRect(desktopIconMins[i],desktopIconMaxs[i],false)){os2DraggingDesktopObject=i;for(int j=0;j<6;++j)os2DesktopObjectSelected[j]=(j==i);SofiPlaySystemSound("SELECT");break;}}
