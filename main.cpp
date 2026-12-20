@@ -6676,6 +6676,74 @@ static unsigned int SofiLoadOS2TitleControlTexture(int index)
  unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2TitleControlTextures[index]=tex;}
  bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2TitleControlTextureAttempted[index]=true;return tex;
 }
+static unsigned int SofiOS2MasterControlTextures[10] = {};
+static bool SofiOS2MasterControlTextureAttempted[10] = {};
+static unsigned int SofiLoadOS2MasterControlTexture(int index)
+{
+	if (index < 0 || index >= 10) return 0;
+	if (SofiOS2MasterControlTextures[index] || SofiOS2MasterControlTextureAttempted[index])
+		return SofiOS2MasterControlTextures[index];
+	static const char* files[10] = {
+		"01_flecha_arriba.png", "02_flecha_abajo.png",
+		"03_flecha_derecha.png", "04_flecha_izquierda.png",
+		"05_boton_slider_vertical.png", "06_boton_slider_horizontal.png",
+		"07_canal_slider_horizontal.png", "08_canal_slider_vertical.png",
+		"slider_horizontal_completo.png", "slider_vertical_completo.png"
+	};
+	wchar_t exe[MAX_PATH] = {};
+	DWORD n = GetModuleFileNameW(NULL, exe, MAX_PATH);
+	if (!n || n >= MAX_PATH) { SofiOS2MasterControlTextureAttempted[index] = true; return 0; }
+	std::wstring path(exe, n);
+	const size_t slash = path.find_last_of(L"\\/");
+	if (slash == std::wstring::npos) { SofiOS2MasterControlTextureAttempted[index] = true; return 0; }
+	path.resize(slash + 1);
+	path.append(L"SOFI Space\\os2\\");
+	const int nn = MultiByteToWideChar(CP_UTF8, 0, files[index], -1, NULL, 0);
+	if (nn <= 1) { SofiOS2MasterControlTextureAttempted[index] = true; return 0; }
+	std::vector<wchar_t> wide((size_t)nn);
+	if (!MultiByteToWideChar(CP_UTF8, 0, files[index], -1, wide.data(), nn)) {
+		SofiOS2MasterControlTextureAttempted[index] = true; return 0;
+	}
+	path.append(wide.data());
+	std::vector<unsigned char> bytes;
+	if (!SofiReadImageBytes(path, bytes)) { SofiOS2MasterControlTextureAttempted[index] = true; return 0; }
+	int width = 0, height = 0, channels = 0;
+	unsigned char* pixels = stbi_load_from_memory(bytes.data(), (int)bytes.size(),
+		&width, &height, &channels, 4);
+	if (!pixels || width <= 0 || height <= 0) {
+		if (pixels) stbi_image_free(pixels);
+		SofiOS2MasterControlTextureAttempted[index] = true; return 0;
+	}
+	typedef void(APIENTRY* GenFn)(int, unsigned int*);
+	typedef void(APIENTRY* BindFn)(unsigned int, unsigned int);
+	typedef void(APIENTRY* ParamFn)(unsigned int, unsigned int, int);
+	typedef void(APIENTRY* ImageFn)(unsigned int, int, int, int, int, int, unsigned int, unsigned int, const void*);
+	typedef void(APIENTRY* PixelFn)(unsigned int, int);
+	GenFn gen = (GenFn)SDL_GL_GetProcAddress("glGenTextures");
+	BindFn bind = (BindFn)SDL_GL_GetProcAddress("glBindTexture");
+	ParamFn param = (ParamFn)SDL_GL_GetProcAddress("glTexParameteri");
+	ImageFn image = (ImageFn)SDL_GL_GetProcAddress("glTexImage2D");
+	PixelFn pixel = (PixelFn)SDL_GL_GetProcAddress("glPixelStorei");
+	if (!gen || !bind || !param || !image || !pixel) {
+		stbi_image_free(pixels); SofiOS2MasterControlTextureAttempted[index] = true; return 0;
+	}
+	unsigned int texture = 0;
+	gen(1, &texture);
+	if (texture) {
+		bind(0x0DE1, texture);
+		param(0x0DE1, 0x2801, 0x2601); param(0x0DE1, 0x2800, 0x2601);
+		param(0x0DE1, 0x2802, 0x812F); param(0x0DE1, 0x2803, 0x812F);
+		pixel(0x0CF5, 1);
+		image(0x0DE1, 0, 0x1908, width, height, 0, 0x1908, 0x1401, pixels);
+		pixel(0x0CF5, 4);
+		SofiOS2MasterControlTextures[index] = texture;
+	}
+	bind(0x0DE1, 0);
+	stbi_image_free(pixels);
+	if (!texture) SofiOS2MasterControlTextureAttempted[index] = true;
+	return texture;
+}
+
 static unsigned int SofiOS2WallpaperTextures[4] = {};
 static bool SofiOS2WallpaperTextureAttempted[4] = {};
 static unsigned int SofiLoadOS2WallpaperTexture(int index)
