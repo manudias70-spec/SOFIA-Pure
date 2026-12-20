@@ -19424,60 +19424,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
 
-					// Selector de fondo personalizado propio del panel OS/2.
-					// Conserva la función de búsqueda sin alterar el selector original.
-					const float browseBackgroundY = headerRuleY + 13.0f;
-					const char* browseBackgroundLabel = "BUSCAR FONDO...";
-					const ImVec2 browseBackgroundSize(188.0f, 27.0f);
-					ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + 8.0f, browseBackgroundY));
-					const bool browseBackgroundPressed = ImGui::InvisibleButton(
-						"##OS2BrowseBackground", browseBackgroundSize);
-					const ImVec2 browseBackgroundMin = ImGui::GetItemRectMin();
-					const ImVec2 browseBackgroundMax = ImGui::GetItemRectMax();
-					// Relieve IBM idéntico al botón CARGAR TTF y a los botones del pie del Panel Maestro.
-					backgroundStylesDraw->AddRectFilled(
-						ImVec2(browseBackgroundMin.x - 2.0f, browseBackgroundMin.y - 2.0f),
-						ImVec2(browseBackgroundMax.x, browseBackgroundMin.y), bevelDark);
-					backgroundStylesDraw->AddRectFilled(
-						ImVec2(browseBackgroundMin.x - 2.0f, browseBackgroundMin.y),
-						ImVec2(browseBackgroundMin.x, browseBackgroundMax.y), bevelDark);
-					backgroundStylesDraw->AddRectFilled(
-						browseBackgroundMin, browseBackgroundMax, os2Gray);
-					backgroundStylesDraw->AddRect(
-						browseBackgroundMin, browseBackgroundMax, os2Gray, 0.0f, 0, 1.0f);
-					backgroundStylesDraw->AddRectFilled(
-						ImVec2(browseBackgroundMin.x + 1.0f, browseBackgroundMin.y + 1.0f),
-						ImVec2(browseBackgroundMax.x - 1.0f, browseBackgroundMin.y + 4.0f), bevelLight);
-					backgroundStylesDraw->AddRectFilled(
-						ImVec2(browseBackgroundMin.x + 1.0f, browseBackgroundMin.y + 1.0f),
-						ImVec2(browseBackgroundMin.x + 4.0f, browseBackgroundMax.y - 1.0f), bevelLight);
-					backgroundStylesDraw->AddRectFilled(
-						ImVec2(browseBackgroundMin.x + 1.0f, browseBackgroundMax.y - 4.0f),
-						ImVec2(browseBackgroundMax.x - 1.0f, browseBackgroundMax.y - 1.0f), bevelDark);
-					backgroundStylesDraw->AddRectFilled(
-						ImVec2(browseBackgroundMax.x - 4.0f, browseBackgroundMin.y + 1.0f),
-						ImVec2(browseBackgroundMax.x - 1.0f, browseBackgroundMax.y - 1.0f), bevelDark);
-					backgroundStylesDraw->AddRectFilled(
-						ImVec2(browseBackgroundMin.x + 1.0f, browseBackgroundMax.y),
-						ImVec2(browseBackgroundMax.x + 2.0f, browseBackgroundMax.y + 2.0f), bevelLight);
-					backgroundStylesDraw->AddRectFilled(
-						ImVec2(browseBackgroundMax.x, browseBackgroundMin.y + 1.0f),
-						ImVec2(browseBackgroundMax.x + 2.0f, browseBackgroundMax.y), bevelLight);
-					const ImVec2 browseBackgroundTextSize = SofiWinOS2RoleTextSize(
-						SOFI_WIN3X_FONT_MENU, browseBackgroundLabel);
-					const ImVec2 browseBackgroundTextPos(
-						(browseBackgroundMin.x + browseBackgroundMax.x - browseBackgroundTextSize.x) * 0.5f,
-						(browseBackgroundMin.y + browseBackgroundMax.y - browseBackgroundTextSize.y) * 0.5f);
-					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-						browseBackgroundTextPos, IM_COL32(0,0,0,255), browseBackgroundLabel);
-					if (browseBackgroundPressed && SofiSelectCustomBackground())
-						SofiPlaySystemSound("ENTER");
-					if (SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty())
-					{
-						const ImVec2 pathPos(sheetMin.x + 208.0f, browseBackgroundY + 6.0f);
-						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							pathPos, IM_COL32(0,0,0,255), SofiCustomBackgroundPath.c_str());
-					}
+
 
 					// Cuatro fondos OS/2, distribuidos en dos columnas y dos filas.
 					// La cuadrícula queda anclada al borde inferior, con 20 px de margen.
@@ -19490,7 +19437,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float colGap = 24.0f, rowGap = 18.0f;
 						const float gridW = imageW * 2.0f + colGap;
 						const float left = sheetMin.x + ((sheetMax.x - sheetMin.x) - gridW) * 0.5f;
-						const float top = sheetMax.y - (imageH * 2.0f + labelH * 2.0f + rowGap + 20.0f);
+						const float gridHeight = imageH * 2.0f + labelH * 2.0f + rowGap + 3.0f;
+						const float top = sheetMax.y - (gridHeight + 18.0f + 27.0f + 5.0f + 18.0f + 20.0f);
 						for (int i = 0; i < 4; ++i)
 						{
 							const float x = left + (float)(i % 2) * (imageW + colGap);
@@ -19517,6 +19465,67 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								SofiPlaySystemSound("ENTER");
 								DirtySettings();
 							}
+						}
+
+						// Buscar fondo queda debajo de las cuatro miniaturas, con aire visible.
+						const float gridHeight = imageH * 2.0f + labelH * 2.0f + rowGap + 3.0f;
+						const float browseBackgroundY = top + gridHeight + 18.0f;
+						const char* browseBackgroundLabel = "BUSCAR FONDO...";
+						const ImVec2 browseBackgroundSize(188.0f, 27.0f);
+						const float browseBackgroundX = left + (gridW - browseBackgroundSize.x) * 0.5f;
+						ImGui::SetCursorScreenPos(ImVec2(browseBackgroundX, browseBackgroundY));
+						const bool browseBackgroundPressed = ImGui::InvisibleButton(
+							"##OS2BrowseBackground", browseBackgroundSize);
+						const ImVec2 browseBackgroundMin = ImGui::GetItemRectMin();
+						const ImVec2 browseBackgroundMax = ImGui::GetItemRectMax();
+						// Relieve IBM idéntico al botón CARGAR TTF y a los botones del pie del Panel Maestro.
+						backgroundStylesDraw->AddRectFilled(
+							ImVec2(browseBackgroundMin.x - 2.0f, browseBackgroundMin.y - 2.0f),
+							ImVec2(browseBackgroundMax.x, browseBackgroundMin.y), bevelDark);
+						backgroundStylesDraw->AddRectFilled(
+							ImVec2(browseBackgroundMin.x - 2.0f, browseBackgroundMin.y),
+							ImVec2(browseBackgroundMin.x, browseBackgroundMax.y), bevelDark);
+						backgroundStylesDraw->AddRectFilled(
+							browseBackgroundMin, browseBackgroundMax, os2Gray);
+						backgroundStylesDraw->AddRect(
+							browseBackgroundMin, browseBackgroundMax, os2Gray, 0.0f, 0, 1.0f);
+						backgroundStylesDraw->AddRectFilled(
+							ImVec2(browseBackgroundMin.x + 1.0f, browseBackgroundMin.y + 1.0f),
+							ImVec2(browseBackgroundMax.x - 1.0f, browseBackgroundMin.y + 4.0f), bevelLight);
+						backgroundStylesDraw->AddRectFilled(
+							ImVec2(browseBackgroundMin.x + 1.0f, browseBackgroundMin.y + 1.0f),
+							ImVec2(browseBackgroundMin.x + 4.0f, browseBackgroundMax.y - 1.0f), bevelLight);
+						backgroundStylesDraw->AddRectFilled(
+							ImVec2(browseBackgroundMin.x + 1.0f, browseBackgroundMax.y - 4.0f),
+							ImVec2(browseBackgroundMax.x - 1.0f, browseBackgroundMax.y - 1.0f), bevelDark);
+						backgroundStylesDraw->AddRectFilled(
+							ImVec2(browseBackgroundMax.x - 4.0f, browseBackgroundMin.y + 1.0f),
+							ImVec2(browseBackgroundMax.x - 1.0f, browseBackgroundMax.y - 1.0f), bevelDark);
+						backgroundStylesDraw->AddRectFilled(
+							ImVec2(browseBackgroundMin.x + 1.0f, browseBackgroundMax.y),
+							ImVec2(browseBackgroundMax.x + 2.0f, browseBackgroundMax.y + 2.0f), bevelLight);
+						backgroundStylesDraw->AddRectFilled(
+							ImVec2(browseBackgroundMax.x, browseBackgroundMin.y + 1.0f),
+							ImVec2(browseBackgroundMax.x + 2.0f, browseBackgroundMax.y), bevelLight);
+						const ImVec2 browseBackgroundTextSize = SofiWinOS2RoleTextSize(
+							SOFI_WIN3X_FONT_MENU, browseBackgroundLabel);
+						const ImVec2 browseBackgroundTextPos(
+							(browseBackgroundMin.x + browseBackgroundMax.x - browseBackgroundTextSize.x) * 0.5f,
+							(browseBackgroundMin.y + browseBackgroundMax.y - browseBackgroundTextSize.y) * 0.5f);
+						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+							browseBackgroundTextPos, IM_COL32(0,0,0,255), browseBackgroundLabel);
+						if (browseBackgroundPressed && SofiSelectCustomBackground())
+							SofiPlaySystemSound("ENTER");
+
+						// La ruta queda en una línea propia, debajo del botón, con recorte al área útil.
+						if (SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty())
+						{
+							const ImVec2 pathPos(sheetMin.x + 8.0f,
+								browseBackgroundY + browseBackgroundSize.y + 5.0f);
+							backgroundStylesDraw->PushClipRect(sheetMin, sheetMax, true);
+							SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+								pathPos, IM_COL32(0,0,0,255), SofiCustomBackgroundPath.c_str());
+							backgroundStylesDraw->PopClipRect();
 						}
 					}
 
