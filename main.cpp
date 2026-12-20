@@ -11924,7 +11924,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							const ImU32 menuText=IM_COL32(0,0,0,255),menuSelectedBg=IM_COL32(0,0,128,255),menuSelectedText=IM_COL32(255,255,255,255);
 							ImDrawList* gamesDraw=ImGui::GetWindowDrawList();
 							const float menuY=p.y+32.0f,menuH=23.0f;
-							const char* labels[3]={SofiIsEnglish()?"Create":"Crear",SofiIsEnglish()?"Edit":"Editar",SofiIsEnglish()?"Configure":"Configurar"};
+							const char* labels[3]={SofiIsEnglish()?"File":"Archivo",SofiIsEnglish()?"Edit":"Editar",SofiIsEnglish()?"Configure":"Configurar"};
 							const float gap=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,"   ").x;
 							float menuX[3]={p.x+9.0f,0,0},menuW[3]={0,0,0};
 							for(int m=0;m<3;++m){menuW[m]=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,labels[m]).x+12.0f;if(m<2)menuX[m+1]=menuX[m]+menuW[m]+gap;}
@@ -11957,7 +11957,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));
 							ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
 							auto* selectedGame=SofiLauncherFindProfile(SofiLauncherSelectedProfileId);
-							for(int m=0;m<3;++m)ImGui::SetNextWindowPos(ImVec2(menuMin[m].x,menuMax[m].y),ImGuiCond_Always);
+							ImGui::SetNextWindowPos(ImVec2(menuMin[0].x,menuMax[0].y),ImGuiCond_Always);
 							if(ImGui::BeginPopup(popupIds[0])){
 								ImGui::SetWindowFontScale(gamesMenuBaseSize>0?gamesMenuRoleSize/gamesMenuBaseSize:1.0f);
 								if(ImGui::MenuItem(SofiIsEnglish()?"New game profile...":"Nuevo juego...")){
@@ -11965,6 +11965,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								}
 								ImGui::EndPopup();
 							}
+							ImGui::SetNextWindowPos(ImVec2(menuMin[1].x,menuMax[1].y),ImGuiCond_Always);
 							if(ImGui::BeginPopup(popupIds[1])){
 								ImGui::SetWindowFontScale(gamesMenuBaseSize>0?gamesMenuRoleSize/gamesMenuBaseSize:1.0f);
 								if(ImGui::MenuItem(SofiIsEnglish()?"Add executable...":"Agregar ejecutable...",NULL,false,selectedGame!=NULL)){
@@ -11980,6 +11981,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								}
 								ImGui::EndPopup();
 							}
+							ImGui::SetNextWindowPos(ImVec2(menuMin[2].x,menuMax[2].y),ImGuiCond_Always);
 							if(ImGui::BeginPopup(popupIds[2])){
 								ImGui::SetWindowFontScale(gamesMenuBaseSize>0?gamesMenuRoleSize/gamesMenuBaseSize:1.0f);
 								if(ImGui::MenuItem(SofiIsEnglish()?"Configure game...":"Configurar juego...",NULL,false,selectedGame!=NULL)){
