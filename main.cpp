@@ -19487,10 +19487,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const char* names[4] = { "Clásico", "Tormenta", "Remolino", "IBM" };
 						const char* ids[4] = { "##OS2BackgroundClassic", "##OS2BackgroundStorm",
 							"##OS2BackgroundWhirlpool", "##OS2BackgroundIBM" };
-						const float imageW = 184.0f, imageH = 104.0f, labelH = 24.0f;
+						const float labelH = 24.0f;
 						const float colGap = 24.0f, rowGap = 18.0f;
-						const float gridW = imageW * 2.0f + colGap;
-						const float left = sheetMin.x + 8.0f;
+						// Previews amplios con márgenes laterales simétricos dentro de la hoja.
+						const float previewSideMargin = 18.0f;
+						const float gridW = (sheetMax.x - sheetMin.x) - previewSideMargin * 2.0f;
+						const float imageW = (gridW - colGap) * 0.5f;
+						const float imageH = imageW * (9.0f / 16.0f);
+						const float left = sheetMin.x + previewSideMargin;
 						const float gridHeight = imageH * 2.0f + labelH * 2.0f + rowGap + 10.0f;
 						const float top = sheetMax.y - (gridHeight + 18.0f + 27.0f + 5.0f + 18.0f + 20.0f);
 						for (int i = 0; i < 4; ++i)
