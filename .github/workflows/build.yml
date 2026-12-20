@@ -250,6 +250,25 @@ jobs:
           Copy-Item -LiteralPath $source -Destination (Join-Path $os2ToolbarDestination $name) -Force
         }
         Write-Host "Packaged original OS/2 Warp 4 title controls: Close | Minimize/Restore | Maximize."
+        # Package the ten OS/2 master-control PNGs; runtime loads them from SOFI Space/os2.
+        $os2MasterControlsZip = "main/SOFI Space/OS2/Controls/OS2_Controles_Maestros.zip"
+        $os2MasterControlsExtract = Join-Path $env:RUNNER_TEMP "OS2_Master_Controls"
+        if (-not (Test-Path -LiteralPath $os2MasterControlsZip -PathType Leaf)) { throw "Missing OS/2 master controls archive: $os2MasterControlsZip" }
+        New-Item -ItemType Directory -Force -Path $os2MasterControlsExtract | Out-Null
+        Expand-Archive -LiteralPath $os2MasterControlsZip -DestinationPath $os2MasterControlsExtract -Force
+        $expectedOS2MasterControls = @(
+          "01_flecha_arriba.png","02_flecha_abajo.png","03_flecha_derecha.png","04_flecha_izquierda.png",
+          "05_boton_slider_vertical.png","06_boton_slider_horizontal.png","07_canal_slider_horizontal.png",
+          "08_canal_slider_vertical.png","slider_horizontal_completo.png","slider_vertical_completo.png"
+        )
+        foreach ($name in $expectedOS2MasterControls) {
+          $source = Join-Path $os2MasterControlsExtract $name
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 master controls archive is missing: $name" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2ToolbarDestination $name) -Force
+        }
+        $packagedOS2MasterControls = @($expectedOS2MasterControls | Where-Object { Test-Path -LiteralPath (Join-Path $os2ToolbarDestination $_) -PathType Leaf })
+        if ($packagedOS2MasterControls.Count -ne 10) { throw "Expected 10 OS/2 master-control PNGs, found $($packagedOS2MasterControls.Count)" }
+        Write-Host "Packaged and verified all ten OS/2 master-control PNGs."
         # OS/2-only typography: package exactly the two approved Workplace families
         # inside fonts/winos2. Keep these binaries, names and licenses isolated from Win3x.
         $os2RuntimeFontDir = "main/dist/SOFI Space/fonts/winos2"
@@ -732,6 +751,25 @@ jobs:
           Copy-Item -LiteralPath $source -Destination (Join-Path $os2ToolbarDestination $name) -Force
         }
         Write-Host "Packaged original OS/2 Warp 4 title controls: Close | Minimize/Restore | Maximize."
+        # Package the ten OS/2 master-control PNGs; runtime loads them from SOFI Space/os2.
+        $os2MasterControlsZip = "main/SOFI Space/OS2/Controls/OS2_Controles_Maestros.zip"
+        $os2MasterControlsExtract = Join-Path $env:RUNNER_TEMP "OS2_Master_Controls"
+        if (-not (Test-Path -LiteralPath $os2MasterControlsZip -PathType Leaf)) { throw "Missing OS/2 master controls archive: $os2MasterControlsZip" }
+        New-Item -ItemType Directory -Force -Path $os2MasterControlsExtract | Out-Null
+        Expand-Archive -LiteralPath $os2MasterControlsZip -DestinationPath $os2MasterControlsExtract -Force
+        $expectedOS2MasterControls = @(
+          "01_flecha_arriba.png","02_flecha_abajo.png","03_flecha_derecha.png","04_flecha_izquierda.png",
+          "05_boton_slider_vertical.png","06_boton_slider_horizontal.png","07_canal_slider_horizontal.png",
+          "08_canal_slider_vertical.png","slider_horizontal_completo.png","slider_vertical_completo.png"
+        )
+        foreach ($name in $expectedOS2MasterControls) {
+          $source = Join-Path $os2MasterControlsExtract $name
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 master controls archive is missing: $name" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2ToolbarDestination $name) -Force
+        }
+        $packagedOS2MasterControls = @($expectedOS2MasterControls | Where-Object { Test-Path -LiteralPath (Join-Path $os2ToolbarDestination $_) -PathType Leaf })
+        if ($packagedOS2MasterControls.Count -ne 10) { throw "Expected 10 OS/2 master-control PNGs, found $($packagedOS2MasterControls.Count)" }
+        Write-Host "Packaged and verified all ten OS/2 master-control PNGs."
         # OS/2-only typography: package exactly the two approved Workplace families
         # inside fonts/winos2. Keep these binaries, names and licenses isolated from Win3x.
         $os2RuntimeFontDir = "main/dist/SOFI Space/fonts/winos2"
