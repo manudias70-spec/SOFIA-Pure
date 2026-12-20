@@ -19717,7 +19717,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					masterDraw->PopClipRect();
 
 					// Barra vertical compuesta: flechas y canal mantienen su proporción.
-					const float vX = listMax.x + 8.0f;
+					const float vX = listMax.x; // barra vertical al ras del borde derecho de la lista
 					const float vArrowW = 73.0f * verticalScale;
 					const float vUpH = 93.0f * verticalScale;
 					const float vDownH = 86.0f * verticalScale;
@@ -19759,8 +19759,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						++os2ControlListScroll;
 
 					// Barra horizontal independiente, con flechas originales y cursor móvil.
-					const float hY = listMax.y + 8.0f;
-					const float horizontalScale = (listW + 8.0f + verticalW) / 694.0f; // termina alineada con el extremo exterior de la barra vertical
+					const float hY = listMax.y; // barra horizontal al ras del borde inferior de la lista
+					const float horizontalScale = (listW + verticalW) / 694.0f; // termina alineada con el extremo exterior de la barra vertical
 					const float hArrowLeftW = 95.0f * horizontalScale;
 					const float hArrowRightW = 148.0f * horizontalScale;
 					const float hArrowH = 67.0f * horizontalScale;
