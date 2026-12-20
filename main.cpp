@@ -687,6 +687,8 @@ static bool SofiWinOS2CommandIndicatorsOpen = false;
 // Independent state for the four empty OS/2 desktop windows.
 static bool os2DesktopObjectSelected[5] = {};
 static bool os2DesktopWindowOpen[4] = {};
+static bool os2HelpInfoOpen = false;
+static bool os2HelpAboutOpen = false;
 static bool os2DesktopWindowMaximized[4] = {};
 static ImVec2 os2DesktopWindowPos[4] = { ImVec2(190,110), ImVec2(230,140), ImVec2(270,170), ImVec2(310,200) };
 static ImVec2 os2DesktopWindowSize[4] = { ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420) };
@@ -11915,6 +11917,12 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					if(ImGui::Begin(ids[i],NULL,flags)){
 						const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
 						SofiWinOS2DrawWindowChrome(titles[i],ids[i],icons[i],mx,minReq,maxReq,closeReq);
+						if(i==0){
+							ImGui::SetCursorScreenPos(ImVec2(p.x+28.0f,p.y+76.0f));
+							if(ImGui::Button(SofiIsEnglish()?"Information##OS2HelpInfo":"Información##OS2HelpInfo",ImVec2(150.0f,34.0f))){os2HelpInfoOpen=true;SofiPlaySystemSound("ENTER");}
+							ImGui::SetCursorScreenPos(ImVec2(p.x+198.0f,p.y+76.0f));
+							if(ImGui::Button(SofiIsEnglish()?"About##OS2HelpAbout":"Acerca de##OS2HelpAbout",ImVec2(150.0f,34.0f))){os2HelpAboutOpen=true;SofiPlaySystemSound("ENTER");}
+						}
 						if(!mx){wp=ImGui::GetWindowPos();wz=z;}
 						if(maxReq){if(!mx){os2DesktopWindowRestorePos[i]=wp;os2DesktopWindowRestoreSize[i]=wz;mx=true;}else{mx=false;wp=os2DesktopWindowRestorePos[i];wz=os2DesktopWindowRestoreSize[i];}}
 						if(minReq||closeReq)os2DesktopWindowOpen[i]=false;
@@ -11922,6 +11930,36 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					ImGui::End();
 				}
 			}
+				// Ventanas hijas OS/2 migradas desde las dos primeras entradas del grupo Ayuda Win3x.
+				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&os2HelpInfoOpen){
+					static bool maximized=false;static ImVec2 pos(250,170),size(520,410),restorePos,restoreSize;
+					const ImVec2 display=ImGui::GetIO().DisplaySize;const float top=SofiOS2WorkAreaTop(display);
+					pos.x=ImClamp(pos.x,0.0f,ImMax(0.0f,display.x-size.x));pos.y=ImClamp(pos.y,top,ImMax(top,display.y-size.y));
+					if(maximized){ImGui::SetNextWindowPos(ImVec2(4,top),ImGuiCond_Always);ImGui::SetNextWindowSize(ImVec2(display.x-8,display.y-top-4),ImGuiCond_Always);}else{ImGui::SetNextWindowPos(pos,ImGuiCond_Always);ImGui::SetNextWindowSize(size,ImGuiCond_Always);}
+					ImGui::SetNextWindowSizeConstraints(ImVec2(360,240),ImVec2(display.x-8,display.y-top-4));
+					if(ImGui::Begin("##WinOS2HelpInformation",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)){
+						bool mn=false,mx=false,cl=false;const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"SOFIA SPACE INFORMATION":"INFORMACIÓN DE SOFIA SPACE","WinOS2HelpInformation",1,maximized,mn,mx,cl);
+						if(!maximized){pos=p;size=z;}if(mx){if(!maximized){restorePos=pos;restoreSize=size;maximized=true;}else{maximized=false;pos=restorePos;size=restoreSize;}}if(mn||cl)os2HelpInfoOpen=false;
+						ImGui::SetCursorScreenPos(ImVec2(p.x+22,p.y+66));
+						SYSTEM_INFO si={};GetSystemInfo(&si);MEMORYSTATUSEX ms={};ms.dwLength=sizeof(ms);const bool mem=GlobalMemoryStatusEx(&ms)!=0;char cpu[64]={},gpu[64]={};SofiGetCpuBrand(cpu,sizeof(cpu));SofiGetGpuName(gpu,sizeof(gpu));
+						const char* arch=si.wProcessorArchitecture==PROCESSOR_ARCHITECTURE_AMD64?"x64":si.wProcessorArchitecture==PROCESSOR_ARCHITECTURE_INTEL?"x86":"Unknown";
+						ImGui::TextColored(ImVec4(0,0,0.5f,1),"%s","SOFIA SPACE");ImGui::Separator();
+						auto row=[&](const char* label,const std::string& value){ImGui::Text("%s",label);ImGui::SameLine(190);ImGui::TextUnformatted(value.c_str());};
+						row(SofiIsEnglish()?"Skin:":"Tema:","OS/2 Warp");row(SofiIsEnglish()?"Platform:":"Plataforma:","Windows");row(SofiIsEnglish()?"Engine:":"Motor:","DOSBox Pure Unleashed");
+						const int sw=GetSystemMetrics(SM_CXSCREEN),sh=GetSystemMetrics(SM_CYSCREEN);row(SofiIsEnglish()?"Resolution:":"Resolución:",std::to_string(sw)+" x "+std::to_string(sh));ImGui::Spacing();ImGui::Separator();ImGui::TextColored(ImVec4(0,0,0.5f,1),"%s",SofiIsEnglish()?"SYSTEM":"SISTEMA");ImGui::Separator();
+						row("CPU:",cpu);row(SofiIsEnglish()?"CORES / THREADS:":"NÚCLEOS / HILOS:",std::to_string(SofiGetPhysicalCoreCount())+" / "+std::to_string((unsigned int)si.dwNumberOfProcessors));row("GPU:",gpu);row(SofiIsEnglish()?"MEMORY:":"MEMORIA RAM:",mem?std::to_string((unsigned long long)((ms.ullTotalPhys+(1024ULL*1024ULL*512ULL))/(1024ULL*1024ULL*1024ULL)))+" GB":"N/D");row(SofiIsEnglish()?"Architecture:":"Arquitectura:",arch);row("BUILD:",std::string("#")+SOFI_STRINGIZE(SOFIA_SPACE_BUILD));
+					}ImGui::End();
+				}
+				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&os2HelpAboutOpen){
+					static bool maximized=false;static ImVec2 pos(290,190),size(760,560),restorePos,restoreSize;static std::string readme;static bool loaded=false;
+					if(!loaded){loaded=true;HMODULE mod=GetModuleHandleA(NULL);HRSRC res=FindResourceA(mod,MAKEINTRESOURCEA(201),RT_RCDATA);if(res){HGLOBAL h=LoadResource(mod,res);DWORD n=SizeofResource(mod,res);const char* data=h?(const char*)LockResource(h):NULL;if(data&&n)readme.assign(data,n);}}
+					const ImVec2 display=ImGui::GetIO().DisplaySize;const float top=SofiOS2WorkAreaTop(display);if(maximized){ImGui::SetNextWindowPos(ImVec2(4,top),ImGuiCond_Always);ImGui::SetNextWindowSize(ImVec2(display.x-8,display.y-top-4),ImGuiCond_Always);}else{ImGui::SetNextWindowPos(pos,ImGuiCond_Always);ImGui::SetNextWindowSize(size,ImGuiCond_Always);}ImGui::SetNextWindowSizeConstraints(ImVec2(360,240),ImVec2(display.x-8,display.y-top-4));
+					if(ImGui::Begin("##WinOS2HelpAbout",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)){
+						bool mn=false,mx=false,cl=false;const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"ABOUT SOFIA SPACE":"ACERCA DE SOFIA SPACE","WinOS2HelpAbout",1,maximized,mn,mx,cl);if(!maximized){pos=p;size=z;}if(mx){if(!maximized){restorePos=pos;restoreSize=size;maximized=true;}else{maximized=false;pos=restorePos;size=restoreSize;}}if(mn||cl)os2HelpAboutOpen=false;
+						ImGui::SetCursorScreenPos(ImVec2(p.x+18,p.y+66));ImGui::BeginChild("##WinOS2HelpAboutReadme",ImVec2(z.x-36,z.y-112),true);if(!readme.empty()){ImGui::PushTextWrapPos(0);ImGui::TextUnformatted(readme.c_str(),readme.c_str()+readme.size());ImGui::PopTextWrapPos();}else ImGui::TextUnformatted(SofiIsEnglish()?"The embedded README resource could not be be loaded.":"No se pudo cargar el README integrado.");ImGui::EndChild();ImGui::SetCursorScreenPos(ImVec2(p.x+z.x-132,p.y+z.y-39));if(ImGui::Button(SofiIsEnglish()?"Close##OS2AboutClose":"Cerrar##OS2AboutClose",ImVec2(108,26)))os2HelpAboutOpen=false;
+					}ImGui::End();
+				}
+
 			// Ventana vacía independiente basada en systemos2.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2CommandIndicatorsOpen && SofiUIVisible)
 			{
