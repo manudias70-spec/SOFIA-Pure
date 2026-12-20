@@ -11995,19 +11995,87 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							// Open modal dialogs at the OS/2 window root, not as children of a menu popup.
 							if(SofiLauncherCreateProfileOpen&&!ImGui::IsPopupOpen("##OS2CreateGameProfile"))ImGui::OpenPopup("##OS2CreateGameProfile");
 							if(SofiLauncherDeleteProfileOpen&&!ImGui::IsPopupOpen("##OS2DeleteGameProfile"))ImGui::OpenPopup("##OS2DeleteGameProfile");
-							ImGui::SetCursorScreenPos(ImVec2(p.x+14.0f,p.y+62.0f));
-							ImGui::TextUnformatted(SofiIsEnglish()?"Game library":"Biblioteca de juegos");
-							ImGui::Separator();
-							ImGui::SetCursorScreenPos(ImVec2(p.x+14.0f,p.y+88.0f));
-							ImGui::BeginChild("##OS2GamesLibrary",ImVec2(z.x-28.0f,z.y-132.0f),true);
-							if(SofiLauncherProfiles.empty())ImGui::TextWrapped("%s",SofiIsEnglish()?"No games have been added yet. Use Create > New game profile...":"Todavía no hay juegos agregados. Usá Crear > Nuevo juego...");
-							for(size_t gameIndex=0;gameIndex<SofiLauncherProfiles.size();++gameIndex){
-								auto& game=SofiLauncherProfiles[gameIndex];const bool isSelected=game.Id()==SofiLauncherSelectedProfileId;
-								if(ImGui::Selectable(game.Name().c_str(),isSelected,ImGuiSelectableFlags_AllowDoubleClick)){
-									SofiLauncherSelectedProfileId=game.Id();SofiLauncherCardSelected=true;SofiLauncherExePath=game.exePath;SofiLauncherSetupPath=game.setupPath;SofiLauncherImagePath=game.imagePath;
-									if(ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)&&!game.exePath.empty())SofiLauncherActivateProfile(game,false);
+							// OS/2-native clean icon workspace: same game entries and shared library as Win3x,
+							// rendered as Workplace Shell-style desktop objects rather than a text list.
+							ImGui::SetCursorScreenPos(ImVec2(p.x+9.0f,p.y+61.0f));
+							ImGui::BeginChild("##OS2GamesLibrary",ImVec2(z.x-18.0f,z.y-70.0f),false,ImGuiWindowFlags_AlwaysVerticalScrollbar);
+							ImDrawList* os2GamesDraw=ImGui::GetWindowDrawList();
+							const ImVec2 os2GamesViewportPos=ImGui::GetWindowPos();
+							const ImVec2 os2GamesViewportSize=ImGui::GetWindowSize();
+							ZL_String savedOS2CoverSize=ZL_Application::SettingsGet("os2_game_cover_size");
+							float os2CoverWidth=savedOS2CoverSize.c_str()[0]?(float)atof(savedOS2CoverSize.c_str()):44.0f;
+							if(os2CoverWidth<44.0f||os2CoverWidth>110.0f)os2CoverWidth=44.0f;
+							const float os2CoverHeight=os2CoverWidth*(57.0f/44.0f);
+							const float os2CellWidth=ImMax(76.0f,os2CoverWidth+32.0f),os2GapX=12.0f,os2GapY=12.0f;
+							const float os2StartX=os2GamesViewportPos.x+18.0f,os2StartY=os2GamesViewportPos.y+18.0f;
+							const float os2AvailableWidth=os2GamesViewportSize.x-36.0f;
+							int os2Columns=(int)((os2AvailableWidth+os2GapX)/(os2CellWidth+os2GapX));if(os2Columns<1)os2Columns=1;
+							ImFont* os2GameNameFont=SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_ICON);
+							const float os2GameNameSize=SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_ICON].size;
+							const float os2GameNameLineHeight=os2GameNameSize+2.0f;
+							std::vector<std::vector<std::string> > os2WrappedNames(SofiLauncherProfiles.size());
+							std::vector<int> os2RowLines((SofiLauncherProfiles.size()+(size_t)os2Columns-1)/(size_t)os2Columns,1);
+							for(size_t gi=0;gi<SofiLauncherProfiles.size();++gi){
+								const std::string name=SofiLauncherProfiles[gi].Name();
+								std::string line,word;
+								for(size_t ch=0;ch<=name.size();++ch){
+									const char c=ch<name.size()?name[ch]:' ';
+									if(c!=' '){word.push_back(c);continue;}
+									if(word.empty())continue;
+									const std::string candidate=line.empty()?word:line+" "+word;
+									const float width=os2GameNameFont?os2GameNameFont->CalcTextSizeA(os2GameNameSize,FLT_MAX,0.0f,candidate.c_str()).x:ImGui::CalcTextSize(candidate.c_str()).x;
+									if(!line.empty()&&width>os2CellWidth-4.0f){os2WrappedNames[gi].push_back(line);line=word;}else line=candidate;
+									word.clear();
 								}
-								if(ImGui::IsItemHovered()&&!game.exePath.empty())ImGui::SetTooltip("%s",game.exePath.c_str());
+								if(!line.empty())os2WrappedNames[gi].push_back(line);
+								if(os2WrappedNames[gi].empty())os2WrappedNames[gi].push_back("");
+								const size_t row=gi/(size_t)os2Columns;
+								os2RowLines[row]=(std::max)(os2RowLines[row],(int)os2WrappedNames[gi].size());
+							}
+							std::vector<float> os2RowOffsets(os2RowLines.size(),0.0f);
+							for(size_t row=1;row<os2RowOffsets.size();++row)
+								os2RowOffsets[row]=os2RowOffsets[row-1]+os2CoverHeight+5.0f+os2RowLines[row-1]*os2GameNameLineHeight+os2GapY;
+							bool os2GameEntryClicked=false;
+							for(size_t gi=0;gi<SofiLauncherProfiles.size();++gi){
+								SofiGameProfileTemplate& game=SofiLauncherProfiles[gi];
+								const int col=(int)(gi%(size_t)os2Columns),row=(int)(gi/(size_t)os2Columns);
+								const float cellHeight=os2CoverHeight+5.0f+os2RowLines[(size_t)row]*os2GameNameLineHeight;
+								const ImVec2 cell(os2StartX+col*(os2CellWidth+os2GapX),os2StartY+os2RowOffsets[(size_t)row]);
+								const ImVec2 imageMin(cell.x+(os2CellWidth-os2CoverWidth)*0.5f,cell.y),imageMax(imageMin.x+os2CoverWidth,imageMin.y+os2CoverHeight);
+								const ImVec2 hitMax(cell.x+os2CellWidth,cell.y+cellHeight);
+								ImGui::SetCursorScreenPos(cell);ImGui::PushID((int)gi);
+								ImGui::InvisibleButton("##OS2GameIcon",ImVec2(os2CellWidth,cellHeight));
+								const bool hovered=ImGui::IsItemHovered(),clicked=ImGui::IsItemClicked(ImGuiMouseButton_Left);
+								const bool doubleClicked=hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+								if(clicked){
+									os2GameEntryClicked=true;SofiPlaySystemSound("SELECT");
+									SofiLauncherSelectedProfileId=game.Id();SofiLauncherCardSelected=true;
+									SofiLauncherExePath=game.exePath;SofiLauncherSetupPath=game.setupPath;SofiLauncherImagePath=game.imagePath;
+								}
+								const bool selected=SofiLauncherSelectedProfileId==game.Id();
+								if(selected)os2GamesDraw->AddRectFilled(ImVec2(cell.x-2.0f,cell.y-2.0f),ImVec2(hitMax.x+2.0f,hitMax.y),IM_COL32(0,0,128,255));
+								if(!game.imagePath.empty()){
+									const unsigned int texture=SofiLauncherLoadImageTexture(game.imagePath);
+									if(texture)os2GamesDraw->AddImage((ImTextureID)(intptr_t)texture,imageMin,imageMax);
+									else os2GamesDraw->AddRectFilled(imageMin,imageMax,IM_COL32(192,192,192,255));
+								}else{
+									os2GamesDraw->AddRectFilled(imageMin,imageMax,IM_COL32(192,192,192,255));
+									os2GamesDraw->AddRect(imageMin,imageMax,IM_COL32(96,96,96,255));
+								}
+								for(size_t ln=0;ln<os2WrappedNames[gi].size();++ln){
+									const std::string& label=os2WrappedNames[gi][ln];
+									const float labelWidth=os2GameNameFont?os2GameNameFont->CalcTextSizeA(os2GameNameSize,FLT_MAX,0.0f,label.c_str()).x:ImGui::CalcTextSize(label.c_str()).x;
+									const ImVec2 labelPos(cell.x+(os2CellWidth-labelWidth)*0.5f,cell.y+os2CoverHeight+5.0f+ln*os2GameNameLineHeight);
+									os2GamesDraw->AddText(os2GameNameFont?os2GameNameFont:ImGui::GetFont(),os2GameNameSize,labelPos,selected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),label.c_str());
+								}
+								if(doubleClicked&&!game.exePath.empty())SofiLauncherActivateProfile(game,false);
+								if(hovered&&!game.exePath.empty())ImGui::SetTooltip("%s",game.exePath.c_str());
+								ImGui::PopID();
+							}
+							const ImVec2 os2Mouse=ImGui::GetIO().MousePos;
+							const ImVec2 os2ContentMax(os2GamesViewportPos.x+os2GamesViewportSize.x,os2GamesViewportPos.y+os2GamesViewportSize.y);
+							if(ImGui::IsWindowHovered()&&ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!os2GameEntryClicked&&os2Mouse.x>=os2GamesViewportPos.x&&os2Mouse.y>=os2GamesViewportPos.y&&os2Mouse.x<os2ContentMax.x&&os2Mouse.y<os2ContentMax.y){
+								SofiLauncherSelectedProfileId.clear();SofiLauncherCardSelected=false;
 							}
 							ImGui::EndChild();
 							if(SofiLauncherCreateProfileOpen&&ImGui::BeginPopupModal("##OS2CreateGameProfile",&SofiLauncherCreateProfileOpen,ImGuiWindowFlags_AlwaysAutoResize)){
