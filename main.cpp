@@ -8457,64 +8457,51 @@ static struct sDOSBoxPure : public ZL_Application
 				const ImU32 clockInk=IM_COL32(24,25,27,255);
 				os2->AddText(clockFont,clockSize,ImVec2(clockPos.x+0.7f*s,clockPos.y),clockInk,clock);
 				os2->AddText(clockFont,clockSize,clockPos,clockInk,clock);
-				// Workplace Shell desktop objects. Each object keeps an independent, persistent desktop position.
-				static ImVec2 os2DesktopObjectPos[2] = { ImVec2(136.0f,148.0f), ImVec2(136.0f,252.0f) };
+				// OS/2 Workplace Shell desktop: Sistema, Asistencia, Juegos, Programas y Troceadora.
+				// El antiguo icono "os2" se retira del escritorio; el PManager sigue disponible desde sus accesos propios.
+				static ImVec2 os2DesktopObjectPos[5] = { ImVec2(136.0f,148.0f), ImVec2(136.0f,252.0f), ImVec2(136.0f,356.0f), ImVec2(136.0f,460.0f), ImVec2(1640.0f,820.0f) };
 				static bool os2DesktopObjectPositionsLoaded = false;
 				static int os2DraggingDesktopObject = -1;
+				static bool os2DesktopObjectSelected[5] = {};
+				static bool os2DesktopWindowOpen[4] = {};
+				static bool os2DesktopWindowMaximized[4] = {};
+				static ImVec2 os2DesktopWindowPos[4] = { ImVec2(190,110), ImVec2(230,140), ImVec2(270,170), ImVec2(310,200) };
+				static ImVec2 os2DesktopWindowSize[4] = { ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420) };
+				static ImVec2 os2DesktopWindowRestorePos[4] = {};
+				static ImVec2 os2DesktopWindowRestoreSize[4] = {};
 				if (!os2DesktopObjectPositionsLoaded)
 				{
-					for (int i=0;i<2;++i)
-					{
-						const std::string keyX = i==0 ? "winos2_desktop_os2_x" : "winos2_desktop_system_x";
-						const std::string keyY = i==0 ? "winos2_desktop_os2_y" : "winos2_desktop_system_y";
-						ZL_String savedX=ZL_Application::SettingsGet(keyX.c_str()), savedY=ZL_Application::SettingsGet(keyY.c_str());
-						if(savedX.c_str()[0] && savedY.c_str()[0]) os2DesktopObjectPos[i]=ImVec2((float)atof(savedX.c_str()),(float)atof(savedY.c_str()));
-					}
+					const char* keysX[5]={"winos2_desktop_system_x","winos2_desktop_assistance_x","winos2_desktop_games_x","winos2_desktop_programs_x","winos2_desktop_shredder_x"};
+					const char* keysY[5]={"winos2_desktop_system_y","winos2_desktop_assistance_y","winos2_desktop_games_y","winos2_desktop_programs_y","winos2_desktop_shredder_y"};
+					for(int i=0;i<5;++i){ZL_String sx=ZL_Application::SettingsGet(keysX[i]),sy=ZL_Application::SettingsGet(keysY[i]);if(sx.c_str()[0]&&sy.c_str()[0])os2DesktopObjectPos[i]=ImVec2((float)atof(sx.c_str()),(float)atof(sy.c_str()));}
 					os2DesktopObjectPositionsLoaded=true;
 				}
-				// OS/2 desktop objects use their own explicit resources. The OS/2
-				// logo and the System object are different assets and are loaded
-				// from the packaged SOFI Space/os2 directory.
 				ImDrawList* desktopDraw=ImGui::GetBackgroundDrawList();
 				auto desktopObject=[&](unsigned int tex,const char* label,float x,float y,bool selected=false){
-					const float iconSize=76.0f*s;
-					ImVec2 p(x*s,y*s);
-					if(selected){
-						const float hatch=5.0f*s;
-						for(float k=0.0f;k<=iconSize*2.0f;k+=hatch){
-							const float x1=(k>iconSize)?(k-iconSize):0.0f, y1=k-x1;
-							const float x2=(k<iconSize)?k:iconSize, y2=k-x2;
-							desktopDraw->AddLine(ImVec2(p.x+x1,p.y+iconSize-y1),ImVec2(p.x+x2,p.y+iconSize-y2),IM_COL32(230,230,230,235),1.0f*s);
-						}
-					}
+					const float iconSize=76.0f*s; ImVec2 p(x*s,y*s);
+					if(selected){const float hatch=5.0f*s;for(float k=0.0f;k<=iconSize*2.0f;k+=hatch){const float x1=(k>iconSize)?(k-iconSize):0.0f,y1=k-x1,x2=(k<iconSize)?k:iconSize,y2=k-x2;desktopDraw->AddLine(ImVec2(p.x+x1,p.y+iconSize-y1),ImVec2(p.x+x2,p.y+iconSize-y2),IM_COL32(230,230,230,235),1.0f*s);}}
 					if(tex)desktopDraw->AddImage((ImTextureID)(intptr_t)tex,ImVec2(p.x+(iconSize-52*s)*0.5f,p.y+(iconSize-52*s)*0.5f),ImVec2(p.x+(iconSize+52*s)*0.5f,p.y+(iconSize+52*s)*0.5f));
-				ImVec2 ts=os2Font->CalcTextSizeA(17.0f*s,FLT_MAX,0.0f,label);
-				desktopDraw->AddText(os2Font,17.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
+					ImVec2 ts=os2Font->CalcTextSizeA(17.0f*s,FLT_MAX,0.0f,label);desktopDraw->AddText(os2Font,17.0f*s,ImVec2(p.x+(iconSize-ts.x)*0.5f,p.y+iconSize+5.0f*s),IM_COL32(255,255,255,255),label);
 				};
-				desktopObject(SofiLoadOS2ToolbarTexture(0),"os2",os2DesktopObjectPos[0].x,os2DesktopObjectPos[0].y);
-				desktopObject(SofiLoadOS2DesktopTexture(0),"sistema os2",os2DesktopObjectPos[1].x,os2DesktopObjectPos[1].y);
-				// Click selects; dragging moves; double-click still opens the selected desktop object.
-				const ImVec2 os2IconMin(os2DesktopObjectPos[0].x*s,os2DesktopObjectPos[0].y*s);
-				const ImVec2 os2IconMax((os2DesktopObjectPos[0].x+76.0f)*s,(os2DesktopObjectPos[0].y+102.0f)*s);
-				const ImVec2 systemOS2IconMin(os2DesktopObjectPos[1].x*s,os2DesktopObjectPos[1].y*s);
-				const ImVec2 systemOS2IconMax((os2DesktopObjectPos[1].x+76.0f)*s,(os2DesktopObjectPos[1].y+102.0f)*s);
-				const ImVec2 desktopIconMins[2]={os2IconMin,systemOS2IconMin}, desktopIconMaxs[2]={os2IconMax,systemOS2IconMax};
-				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)) { os2DraggingDesktopObject=-1; for(int i=0;i<2;++i) if(ImGui::IsMouseHoveringRect(desktopIconMins[i],desktopIconMaxs[i],false)){os2DraggingDesktopObject=i;break;} }
-				if(os2DraggingDesktopObject>=0 && ImGui::IsMouseDragging(ImGuiMouseButton_Left)) { const ImVec2 delta=io.MouseDelta; os2DesktopObjectPos[os2DraggingDesktopObject].x=ImMax(4.0f,ImMin(os2DesktopObjectPos[os2DraggingDesktopObject].x+delta.x/s,io.DisplaySize.x/s-80.0f)); os2DesktopObjectPos[os2DraggingDesktopObject].y=ImMax(50.0f,ImMin(os2DesktopObjectPos[os2DraggingDesktopObject].y+delta.y/s,io.DisplaySize.y/s-110.0f)); }
-				if(os2DraggingDesktopObject>=0 && ImGui::IsMouseReleased(ImGuiMouseButton_Left)) { const int moved=os2DraggingDesktopObject; const std::string keyX=moved==0 ? "winos2_desktop_os2_x" : "winos2_desktop_system_x", keyY=moved==0 ? "winos2_desktop_os2_y" : "winos2_desktop_system_y"; ZL_Application::SettingsSet(keyX.c_str(),std::to_string(os2DesktopObjectPos[moved].x).c_str()); ZL_Application::SettingsSet(keyY.c_str(),std::to_string(os2DesktopObjectPos[moved].y).c_str()); DirtySettings(); os2DraggingDesktopObject=-1; }
-				if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-					ImGui::IsMouseHoveringRect(os2IconMin, os2IconMax, false) && !ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-				{
-					SofiWinOS2MainOpen = true;
-					SofiCurrentWin3xSession().groupOpen[0] = true;
-					SofiCurrentWin3xSession().groupMinimized[0] = false;
-					SofiCurrentWin3xSession().groupApplyPosition[0] = true;
-				}
-				if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-					ImGui::IsMouseHoveringRect(systemOS2IconMin, systemOS2IconMax, false) && !ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-				{
-					SofiWinOS2SystemOpen = true;
-				}
+				// Juegos: icono original dibujado en pixel-art OS/2 (mando clásico).
+				auto drawGamesIcon=[&](float x,float y){
+					const float q=s; ImVec2 p(x*s,y*s); const ImU32 ink=IM_COL32(32,32,40,255), hi=IM_COL32(255,255,255,255), mid=IM_COL32(190,190,190,255), blue=IM_COL32(0,0,128,255), red=IM_COL32(180,24,24,255);
+					auto rect=[&](float x1,float y1,float x2,float y2,ImU32 col){desktopDraw->AddRectFilled(ImVec2(p.x+x1*q,p.y+y1*q),ImVec2(p.x+x2*q,p.y+y2*q),col);};
+					rect(13,19,63,51,ink);rect(17,16,59,47,mid);rect(21,18,55,43,hi);rect(25,22,51,39,blue);
+					rect(4,27,18,46,ink);rect(8,30,15,43,mid);rect(10,32,13,35,ink);rect(7,36,16,39,ink);
+					rect(58,27,72,46,ink);rect(61,30,68,43,mid);rect(63,32,66,35,red);rect(62,37,67,40,blue);
+					rect(19,48,57,54,ink);rect(22,49,54,52,mid);rect(28,51,48,53,hi);
+				};
+				const char* desktopLabels[5]={"Sistema OS/2","Centro de asistencia","Juegos","Programas","Troceadora"};
+				const int desktopTextures[5]={0,1,-1,3,8};
+				for(int i=0;i<5;++i){if(i==2)drawGamesIcon(os2DesktopObjectPos[i].x+10.0f,os2DesktopObjectPos[i].y+5.0f);else desktopObject(SofiLoadOS2DesktopTexture(desktopTextures[i]),desktopLabels[i],os2DesktopObjectPos[i].x,os2DesktopObjectPos[i].y,os2DesktopObjectSelected[i]);}
+				const float iconW=76.0f,iconH=102.0f;
+				ImVec2 desktopIconMins[5],desktopIconMaxs[5];
+				for(int i=0;i<5;++i){desktopIconMins[i]=ImVec2(os2DesktopObjectPos[i].x*s,os2DesktopObjectPos[i].y*s);desktopIconMaxs[i]=ImVec2((os2DesktopObjectPos[i].x+iconW)*s,(os2DesktopObjectPos[i].y+iconH)*s);}
+				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)){os2DraggingDesktopObject=-1;for(int i=0;i<5;++i)if(ImGui::IsMouseHoveringRect(desktopIconMins[i],desktopIconMaxs[i],false)){os2DraggingDesktopObject=i;for(int j=0;j<5;++j)os2DesktopObjectSelected[j]=(j==i);SofiPlaySystemSound("SELECT");break;}}
+				if(os2DraggingDesktopObject>=0&&ImGui::IsMouseDragging(ImGuiMouseButton_Left)){const ImVec2 delta=io.MouseDelta;const int i=os2DraggingDesktopObject;os2DesktopObjectPos[i].x=ImMax(4.0f,ImMin(os2DesktopObjectPos[i].x+delta.x/s,io.DisplaySize.x/s-80.0f));os2DesktopObjectPos[i].y=ImMax(50.0f,ImMin(os2DesktopObjectPos[i].y+delta.y/s,io.DisplaySize.y/s-110.0f));}
+				if(os2DraggingDesktopObject>=0&&ImGui::IsMouseReleased(ImGuiMouseButton_Left)){const int i=os2DraggingDesktopObject;const char* keysX[5]={"winos2_desktop_system_x","winos2_desktop_assistance_x","winos2_desktop_games_x","winos2_desktop_programs_x","winos2_desktop_shredder_x"};const char* keysY[5]={"winos2_desktop_system_y","winos2_desktop_assistance_y","winos2_desktop_games_y","winos2_desktop_programs_y","winos2_desktop_shredder_y"};ZL_Application::SettingsSet(keysX[i],std::to_string(os2DesktopObjectPos[i].x).c_str());ZL_Application::SettingsSet(keysY[i],std::to_string(os2DesktopObjectPos[i].y).c_str());DirtySettings();os2DraggingDesktopObject=-1;}
+				if(ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)&&!ImGui::IsMouseDragging(ImGuiMouseButton_Left)){for(int i=1;i<5;++i)if(ImGui::IsMouseHoveringRect(desktopIconMins[i],desktopIconMaxs[i],false)){SofiPlaySystemSound("ENTER");os2DesktopWindowOpen[i-1]=true;break;}if(ImGui::IsMouseHoveringRect(desktopIconMins[0],desktopIconMaxs[0],false))SofiWinOS2SystemOpen=true;}
 				// WINOS2 is the independent visual instance of the Win3x shell.
 				// Draw the tooltip last in the foreground layer so it stays above toolbar controls and SOFI.
 				if(os2HoveredTip){
@@ -11877,6 +11864,30 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					if (closeRequested) { SofiWinOS2SystemOpen = false; systemMaximized = false; }
 				}
 				ImGui::End();
+			}
+			// Ventanas independientes vacías de los accesos del escritorio; comparten únicamente el molde visual systemos2.
+			if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible){
+				const char* titles[4]={"Centro de asistencia","Juegos","Programas","Troceadora"};
+				const char* ids[4]={"WinOS2Assistance","WinOS2Games","WinOS2Programs","WinOS2Shredder"};
+				const int icons[4]={1,0,3,8};
+				const ImVec2 display=ImGui::GetIO().DisplaySize;const float workTop=SofiOS2WorkAreaTop(display);
+				for(int i=0;i<4;++i)if(os2DesktopWindowOpen[i]){
+					ImVec2& wp=os2DesktopWindowPos[i];ImVec2& wz=os2DesktopWindowSize[i];bool& mx=os2DesktopWindowMaximized[i];
+					wp.x=ImClamp(wp.x,0.0f,ImMax(0.0f,display.x-wz.x));wp.y=ImClamp(wp.y,workTop,ImMax(workTop,display.y-wz.y));
+					if(mx){ImGui::SetNextWindowPos(ImVec2(4.0f,workTop),ImGuiCond_Always);ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-workTop-4.0f),ImGuiCond_Always);}
+					else{ImGui::SetNextWindowPos(wp,ImGuiCond_Always);ImGui::SetNextWindowSize(wz,ImGuiCond_Always);}
+					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,240.0f),ImVec2(display.x-8.0f,display.y-workTop-4.0f));
+					const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
+					bool minReq=false,maxReq=false,closeReq=false;
+					if(ImGui::Begin(ids[i],NULL,flags)){
+						const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
+						SofiWinOS2DrawWindowChrome(titles[i],ids[i],icons[i],mx,minReq,maxReq,closeReq);
+						if(!mx){wp=ImGui::GetWindowPos();wz=z;}
+						if(maxReq){if(!mx){os2DesktopWindowRestorePos[i]=wp;os2DesktopWindowRestoreSize[i]=wz;mx=true;}else{mx=false;wp=os2DesktopWindowRestorePos[i];wz=os2DesktopWindowRestoreSize[i];}}
+						if(minReq||closeReq)os2DesktopWindowOpen[i]=false;
+					}
+					ImGui::End();
+				}
 			}
 			// Ventana vacía independiente basada en systemos2.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2CommandIndicatorsOpen && SofiUIVisible)
