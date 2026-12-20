@@ -18384,31 +18384,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 310.0f));
 					ImGui::TextUnformatted(SofiText("Estilo de iconos", "Icon style"));
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 190.0f, wp.y + 304.0f));
-					const std::string iconStyleKey = std::string(SofiCurrentSkinSettingsPrefix()) + "icon_style";
+					const std::string iconStyleKey = "win3x_icon_style";
 					ZL_String savedIconStyle = ZL_Application::SettingsGet(iconStyleKey.c_str());
 					const char* iconStyle = savedIconStyle.c_str();
-					if (!iconStyle[0]) iconStyle = "classic";
-					const char* iconStylePreview = !strcmp(iconStyle, "modern") ? "Modern" :
-						(!strcmp(iconStyle, "chibi") ? "Chibi" : "Classic");
+					int iconStyleSelection = !strcmp(iconStyle, "modern") ? 1 : (!strcmp(iconStyle, "chibi") ? 2 : 0);
+					static const char* iconStyleItems[] = { "Classic", "Modern", "Chibi" };
 					ImGui::SetNextItemWidth(180.0f);
-					if (ImGui::BeginCombo("##Win3xIconStyle", iconStylePreview))
+					if (ImGui::Combo("##Win3xIconStyle", &iconStyleSelection, iconStyleItems, IM_ARRAYSIZE(iconStyleItems)))
 					{
-						if (ImGui::Selectable("Classic", !strcmp(iconStyle, "classic")))
-						{
-							ZL_Application::SettingsSet(iconStyleKey.c_str(), "classic");
-							DirtySettings();
-						}
-						if (ImGui::Selectable("Modern", !strcmp(iconStyle, "modern")))
-						{
-							ZL_Application::SettingsSet(iconStyleKey.c_str(), "modern");
-							DirtySettings();
-						}
-						if (ImGui::Selectable("Chibi", !strcmp(iconStyle, "chibi")))
-						{
-							ZL_Application::SettingsSet(iconStyleKey.c_str(), "chibi");
-							DirtySettings();
-						}
-						ImGui::EndCombo();
+						static const char* iconStyleValues[] = { "classic", "modern", "chibi" };
+						ZL_Application::SettingsSet(iconStyleKey.c_str(), iconStyleValues[iconStyleSelection]);
+						DirtySettings();
 					}
 
 					// Each Win3x icon edition keeps its own desktop scale.
