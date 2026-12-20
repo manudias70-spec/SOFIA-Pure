@@ -11695,7 +11695,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					// Acceso independiente a Fondos y Estilos de OS/2.
 					{
 						static bool backgroundStylesDesktopIconSelected = false;
-						const ImVec2 cellMin(os2BackgroundStylesSlotX, os2DesktopIconY);
+						const ImVec2 cellMin(os2BackgroundStylesSlotPos.x, os2BackgroundStylesSlotPos.y);
 						const ImVec2 cellSize(os2BackgroundStylesSlotWidth, os2BackgroundStylesSlotHeight);
 						ImGui::SetCursorScreenPos(cellMin);
 						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemBackgroundStylesDesktopIcon", cellSize);
@@ -19131,7 +19131,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int os2MasterActiveTab = 0;
 					const int os2MasterTabCount = 3;
 					os2MasterActiveTab = ImClamp(os2MasterActiveTab, 0, os2MasterTabCount - 1);
-					const char* backgroundStylesTabLabels[3] = { "Sonido", "Icono", "Habla" };
+					const char* backgroundStylesTabLabels[3] = { "Fondos de OS/2", "Icono", "Habla" };
 					const char* backgroundStylesTabButtonIds[3] = {
 						"##OS2MasterTab0", "##OS2MasterTab1", "##OS2MasterTab2"
 					};
