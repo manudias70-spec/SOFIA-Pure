@@ -7201,6 +7201,7 @@ static bool SofiLauncherSelectImage()
 #else
 static unsigned int SofiLoadOS2ToolbarTexture(int){return 0;}
 static unsigned int SofiLoadOS2DesktopTexture(int){return 0;}
+static unsigned int SofiLoadOS2WallpaperTexture(int){return 0;}
 static unsigned int SofiLoadOS2WallpaperTexture(){return 0;}
 static unsigned int SofiLoadRetroBackgroundTexture(int){return 0;}
 static unsigned int SofiLoadBackgroundFileTexture(const std::string&, int){return 0;}
