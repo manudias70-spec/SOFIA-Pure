@@ -19424,6 +19424,23 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
 
+					// Selector de fondo personalizado propio del panel OS/2.
+					// Conserva la función de búsqueda sin alterar el selector original.
+					const float browseBackgroundY = headerRuleY + 13.0f;
+					ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + 8.0f, browseBackgroundY));
+					if (SofiWin3xDrawBeveledButton("##OS2BrowseBackground",
+						"BUSCAR FONDO...", ImVec2(188.0f, 27.0f)))
+					{
+						if (SofiSelectCustomBackground())
+							SofiPlaySystemSound("ENTER");
+					}
+					if (SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty())
+					{
+						const ImVec2 pathPos(sheetMin.x + 208.0f, browseBackgroundY + 6.0f);
+						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+							pathPos, IM_COL32(0,0,0,255), SofiCustomBackgroundPath.c_str());
+					}
+
 					// Cuatro fondos OS/2, distribuidos en dos columnas y dos filas.
 					// La cuadrícula queda anclada al borde inferior, con 20 px de margen.
 					if (os2MasterActiveTab == 0)
