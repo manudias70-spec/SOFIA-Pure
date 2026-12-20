@@ -684,6 +684,14 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
 static bool SofiWinOS2MainOpen = false;
 static bool SofiWinOS2SystemOpen = false;
 static bool SofiWinOS2CommandIndicatorsOpen = false;
+// Independent state for the four empty OS/2 desktop windows.
+static bool os2DesktopObjectSelected[5] = {};
+static bool os2DesktopWindowOpen[4] = {};
+static bool os2DesktopWindowMaximized[4] = {};
+static ImVec2 os2DesktopWindowPos[4] = { ImVec2(190,110), ImVec2(230,140), ImVec2(270,170), ImVec2(310,200) };
+static ImVec2 os2DesktopWindowSize[4] = { ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420) };
+static ImVec2 os2DesktopWindowRestorePos[4] = {};
+static ImVec2 os2DesktopWindowRestoreSize[4] = {};
 static ImVec2 SofiWinOS2CommandIndicatorsPos(180.0f, 120.0f);
 static ImVec2 SofiWinOS2CommandIndicatorsSize(560.0f, 420.0f);
 static ImVec2 SofiWinOS2SystemWindowPos(14.0f, 58.0f);
@@ -8462,13 +8470,6 @@ static struct sDOSBoxPure : public ZL_Application
 				static ImVec2 os2DesktopObjectPos[5] = { ImVec2(136.0f,148.0f), ImVec2(136.0f,252.0f), ImVec2(136.0f,356.0f), ImVec2(136.0f,460.0f), ImVec2(1640.0f,820.0f) };
 				static bool os2DesktopObjectPositionsLoaded = false;
 				static int os2DraggingDesktopObject = -1;
-				static bool os2DesktopObjectSelected[5] = {};
-				static bool os2DesktopWindowOpen[4] = {};
-				static bool os2DesktopWindowMaximized[4] = {};
-				static ImVec2 os2DesktopWindowPos[4] = { ImVec2(190,110), ImVec2(230,140), ImVec2(270,170), ImVec2(310,200) };
-				static ImVec2 os2DesktopWindowSize[4] = { ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420) };
-				static ImVec2 os2DesktopWindowRestorePos[4] = {};
-				static ImVec2 os2DesktopWindowRestoreSize[4] = {};
 				if (!os2DesktopObjectPositionsLoaded)
 				{
 					const char* keysX[5]={"winos2_desktop_system_x","winos2_desktop_assistance_x","winos2_desktop_games_x","winos2_desktop_programs_x","winos2_desktop_shredder_x"};
