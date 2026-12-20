@@ -8508,7 +8508,7 @@ static struct sDOSBoxPure : public ZL_Application
 				const float iconW=76.0f,iconH=102.0f;
 				ImVec2 desktopIconMins[6],desktopIconMaxs[6];
 				for(int i=0;i<6;++i){desktopIconMins[i]=ImVec2(os2DesktopObjectPos[i].x*s,os2DesktopObjectPos[i].y*s);desktopIconMaxs[i]=ImVec2((os2DesktopObjectPos[i].x+iconW)*s,(os2DesktopObjectPos[i].y+iconH)*s);}
-				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)){os2DraggingDesktopObject=-1;for(int i=0;i<5;++i)if(ImGui::IsMouseHoveringRect(desktopIconMins[i],desktopIconMaxs[i],false)){os2DraggingDesktopObject=i;for(int j=0;j<5;++j)os2DesktopObjectSelected[j]=(j==i);SofiPlaySystemSound("SELECT");break;}}
+				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)){os2DraggingDesktopObject=-1;for(int i=0;i<6;++i)if(ImGui::IsMouseHoveringRect(desktopIconMins[i],desktopIconMaxs[i],false)){os2DraggingDesktopObject=i;for(int j=0;j<6;++j)os2DesktopObjectSelected[j]=(j==i);SofiPlaySystemSound("SELECT");break;}}
 				// Desktop icon layout is a fixed grid: 10 columns x 5 rows, with a reserved gap between icon cells.
 				const float gridX=52.0f,gridY=145.0f,gridStepX=190.0f,gridStepY=175.0f;
 				auto gridPosition=[&](int slot){return ImVec2(gridX+(slot%10)*gridStepX,gridY+(slot/10)*gridStepY);};
@@ -12109,6 +12109,28 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							}
 						}
 
+						if(i==4){
+							// Acceso OS/2 a Solitario: icono de naipes dentro del espacio de trabajo.
+							static bool solitaireIconSelected=false;
+							const ImVec2 cell(p.x+24.0f,p.y+68.0f),cellSize(112.0f,94.0f);
+							ImGui::SetCursorScreenPos(cell);
+							ImGui::InvisibleButton("##OS2SolitaireIcon",cellSize);
+							const bool hovered=ImGui::IsItemHovered();
+							if(ImGui::IsItemClicked(ImGuiMouseButton_Left)){solitaireIconSelected=true;SofiPlaySystemSound("SELECT");}
+							else if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!hovered)solitaireIconSelected=false;
+							ImDrawList* iconDraw=ImGui::GetWindowDrawList();
+							const ImVec2 cardA(cell.x+31.0f,cell.y+5.0f),cardB(cell.x+59.0f,cell.y+43.0f);
+							const ImVec2 cardC(cell.x+45.0f,cell.y+1.0f),cardD(cell.x+73.0f,cell.y+39.0f);
+							iconDraw->AddRectFilled(cardA,cardB,IM_COL32(245,245,245,255));iconDraw->AddRect(cardA,cardB,IM_COL32(40,40,40,255));
+							iconDraw->AddRectFilled(cardC,cardD,IM_COL32(255,255,255,255));iconDraw->AddRect(cardC,cardD,IM_COL32(40,40,40,255));
+							iconDraw->AddText(ImVec2(cardC.x+4.0f,cardC.y+3.0f),IM_COL32(170,0,0,255),"A");
+							const char* label=SofiIsEnglish()?"Solitaire":"Solitario";
+							const ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,label);
+							const ImVec2 labelPos(cell.x+(cellSize.x-labelSize.x)*0.5f-3.0f,cell.y+51.0f);
+							if(solitaireIconSelected)iconDraw->AddRectFilled(ImVec2(labelPos.x,labelPos.y-1.0f),ImVec2(labelPos.x+labelSize.x+6.0f,labelPos.y+labelSize.y+2.0f),IM_COL32(0,0,128,255));
+							SofiWinOS2DrawRoleText(iconDraw,SOFI_WIN3X_FONT_ICON,ImVec2(labelPos.x+3.0f,labelPos.y),solitaireIconSelected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),label);
+							if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiPlaySystemSound("ENTER");os2HelpInfoOpen=true;}
+						}
 						if(i==0){
 							// Dos accesos independientes, como los iconos del grupo Ayuda de Win3x.
 							// La activación es por doble clic; cada icono abre su ventana OS/2 correspondiente.
