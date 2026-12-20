@@ -13119,7 +13119,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			if (!SofiLauncherPropertiesOpen) SofiLauncherDiscardPropertiesDrafts();
 
 			// AUDIO Win3x: only the window frame and geometry change; all audio controls remain shared.
-			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiAudioPanelOpen)
+			if (SofiAudioPanelOpen)
 			{
 				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
@@ -15508,7 +15508,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// VIDEO controls read the active DOSBox Pure settings and write changes back
 			// through the same settings path used by the Libretro environment callbacks.
-			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiVideoPanelOpen)
+			if (SofiVideoPanelOpen)
 			{
 				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
@@ -15641,7 +15641,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			}
 			// SOFI OSD owns the approved GENERAL controls and writes through the
 			// same settings/update path used by the DOSBox Pure core options.
-			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiOSDPanelOpen)
+			if (SofiOSDPanelOpen)
 			{
 				auto drawOSDControls = [&]()
 				{
@@ -16089,7 +16089,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 			// CORE keeps its original options and live-setting path. Only SOFI Win3x
 			// receives the isolated classic window frame used by MAIN/GAMES/INFO.
-			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiCorePanelOpen)
+			if (SofiCorePanelOpen)
 			{
 				if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection))
 				{
