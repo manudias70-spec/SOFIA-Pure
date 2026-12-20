@@ -19487,11 +19487,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const char* names[4] = { "Clásico", "Tormenta", "Remolino", "IBM" };
 						const char* ids[4] = { "##OS2BackgroundClassic", "##OS2BackgroundStorm",
 							"##OS2BackgroundWhirlpool", "##OS2BackgroundIBM" };
-						const float imageW = 164.0f, imageH = 92.0f, labelH = 20.0f;
+						const float imageW = 184.0f, imageH = 104.0f, labelH = 24.0f;
 						const float colGap = 24.0f, rowGap = 18.0f;
 						const float gridW = imageW * 2.0f + colGap;
 						const float left = sheetMin.x + ((sheetMax.x - sheetMin.x) - gridW) * 0.5f;
-						const float gridHeight = imageH * 2.0f + labelH * 2.0f + rowGap + 3.0f;
+						const float gridHeight = imageH * 2.0f + labelH * 2.0f + rowGap + 10.0f;
 						const float top = sheetMax.y - (gridHeight + 18.0f + 27.0f + 5.0f + 18.0f + 20.0f);
 						for (int i = 0; i < 4; ++i)
 						{
@@ -19508,9 +19508,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								backgroundStylesDraw->AddRect(imageMin, imageMax, IM_COL32(0,0,128,255), 0.0f, 0, 3.0f);
 							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, names[i]);
 							SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(x + (imageW - labelSize.x) * 0.5f, y + imageH + 3.0f),
+								ImVec2(x + (imageW - labelSize.x) * 0.5f, y + imageH + 10.0f),
 								IM_COL32(0,0,0,255), names[i]);
-							ImGui::SetCursorScreenPos(ImVec2(x, y + imageH + 3.0f));
+							ImGui::SetCursorScreenPos(ImVec2(x, y + imageH + 10.0f));
 							ImGui::Dummy(ImVec2(imageW, labelH));
 							if (clicked)
 							{
@@ -19522,11 +19522,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 
 						// Buscar fondo queda debajo de las cuatro miniaturas, con aire visible.
-						const float browseGridContentHeight = imageH * 2.0f + labelH * 2.0f + rowGap + 3.0f;
+						const float browseGridContentHeight = imageH * 2.0f + labelH * 2.0f + rowGap + 10.0f;
 						const float browseBackgroundY = top + browseGridContentHeight + 18.0f;
 						const char* browseBackgroundLabel = "BUSCAR FONDO...";
 						const ImVec2 browseBackgroundSize(188.0f, 27.0f);
-						const float browseBackgroundX = left + (gridW - browseBackgroundSize.x) * 0.5f;
+						const float browseBackgroundX = left;
 						ImGui::SetCursorScreenPos(ImVec2(browseBackgroundX, browseBackgroundY));
 						const bool browseBackgroundPressed = ImGui::InvisibleButton(
 							"##OS2BrowseBackground", browseBackgroundSize);
