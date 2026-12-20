@@ -19659,6 +19659,152 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
 
+					// Muestra funcional de lista y barras OS/2. Las texturas solo
+					// aportan el relieve; selección, desplazamiento y valores son ImGui.
+					static int os2ControlListSelection = 0;
+					static int os2ControlListScroll = 0;
+					static int os2ControlHorizontalValue = 50;
+					const float controlScale = 0.45f;
+					const float verticalScale = 0.50f;
+					const float listX = sheetMin.x + 12.0f;
+					const float listY = headerRuleY + 14.0f;
+					const float verticalW = 73.0f * verticalScale;
+					const float verticalH = 326.0f * verticalScale;
+					const float horizontalW = 694.0f * controlScale;
+					const float horizontalH = 69.0f * controlScale;
+					const float availableW = sheetMax.x - sheetMin.x - 24.0f;
+					const float listW = ImMax(100.0f, ImMin(availableW - verticalW - 12.0f, 300.0f));
+					const float listH = verticalH;
+					const float rowH = listH / 5.0f;
+					const ImVec2 listMin(listX, listY);
+					const ImVec2 listMax(listX + listW, listY + listH);
+					const ImU32 listWhite = IM_COL32(255,255,255,255);
+					const ImU32 listBlack = IM_COL32(0,0,0,255);
+					const ImU32 listShadow = IM_COL32(64,64,64,255);
+					const ImU32 listSelection = IM_COL32(0,0,128,255);
+					masterDraw->AddRectFilled(listMin, listMax, listWhite);
+					// Bisel hundido: sombra arriba/izquierda, sin sombra inferior/derecha.
+					masterDraw->AddLine(listMin, ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+					masterDraw->AddLine(listMin, ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+					masterDraw->AddLine(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+						ImVec2(listMax.x - 1.0f, listMin.y + 1.0f), IM_COL32(128,128,128,255), 1.0f);
+					masterDraw->AddLine(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+						ImVec2(listMin.x + 1.0f, listMax.y - 1.0f), IM_COL32(128,128,128,255), 1.0f);
+					masterDraw->PushClipRect(ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+						ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+					for (int row = 0; row < 5; ++row)
+					{
+						const int value = os2ControlListScroll + row + 1;
+						const float y = listY + row * rowH;
+						const ImVec2 rowMin(listX + 2.0f, y + 2.0f);
+						const ImVec2 rowMax(listX + listW - 2.0f, y + rowH);
+						if (value - 1 == os2ControlListSelection)
+							masterDraw->AddRectFilled(rowMin, rowMax, listSelection);
+						char valueLabel[8];
+						snprintf(valueLabel, sizeof(valueLabel), "%d", value);
+						const ImU32 textColor = (value - 1 == os2ControlListSelection) ? listWhite : listBlack;
+						const ImVec2 textSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, valueLabel);
+						SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(listX + 10.0f, y + (rowH - textSize.y) * 0.5f),
+							textColor, valueLabel);
+						ImGui::SetCursorScreenPos(rowMin);
+						if (ImGui::InvisibleButton(row == 0 ? "##OS2ListValue0" :
+							row == 1 ? "##OS2ListValue1" : row == 2 ? "##OS2ListValue2" :
+							row == 3 ? "##OS2ListValue3" : "##OS2ListValue4",
+							ImVec2(listW - 4.0f, rowH - 1.0f)))
+							os2ControlListSelection = value - 1;
+					}
+					masterDraw->PopClipRect();
+
+					// Barra vertical compuesta: flechas y canal mantienen su proporción.
+					const float vX = listMax.x + 9.0f;
+					const float vArrowW = 73.0f * verticalScale;
+					const float vUpH = 93.0f * verticalScale;
+					const float vDownH = 86.0f * verticalScale;
+					const float vChannelH = 147.0f * verticalScale;
+					const float vChannelY = listY + vUpH;
+					const float vThumbH = 90.0f * verticalScale;
+					const float vThumbTravel = ImMax(1.0f, vChannelH - vThumbH);
+					const float vRatio = (float)os2ControlListScroll / 5.0f;
+					const float vThumbY = vChannelY + vThumbTravel * vRatio;
+					auto drawMasterControlImage = [&](int index, const ImVec2& min, float scale)
+					{
+						static const float dimensions[10][2] = {
+							{73,93},{73,86},{148,67},{95,67},{53,90},
+							{366,48},{451,69},{73,147},{694,69},{73,326}
+						};
+						const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+						if (texture)
+							masterDraw->AddImage((ImTextureID)(intptr_t)texture, min,
+								ImVec2(min.x + dimensions[index][0] * scale,
+									min.y + dimensions[index][1] * scale));
+					};
+					drawMasterControlImage(0, ImVec2(vX, listY), verticalScale);
+					drawMasterControlImage(7, ImVec2(vX, vChannelY), verticalScale);
+					drawMasterControlImage(4, ImVec2(vX + (vArrowW - 53.0f * verticalScale) * 0.5f,
+						vThumbY + (vChannelH > vThumbH ? 0.0f : 0.0f)), verticalScale);
+					drawMasterControlImage(1, ImVec2(vX, vChannelY + vChannelH), verticalScale);
+					ImGui::SetCursorScreenPos(ImVec2(vX, listY));
+					if (ImGui::InvisibleButton("##OS2ListScrollUp", ImVec2(vArrowW, vUpH)) && os2ControlListScroll > 0)
+						--os2ControlListScroll;
+					ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+					if (ImGui::InvisibleButton("##OS2ListScrollTrack", ImVec2(vArrowW, vChannelH)))
+					{
+						const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.y - vChannelY) / vChannelH, 0.0f, 1.0f);
+						os2ControlListScroll = ImClamp((int)(mouseRatio * 5.0f + 0.5f), 0, 5);
+					}
+					ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+					ImGui::InvisibleButton("##OS2ListScrollThumb", ImVec2(vArrowW, vChannelH));
+					if (ImGui::IsItemActive())
+					{
+						const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) / vThumbTravel, 0.0f, 1.0f);
+						os2ControlListScroll = ImClamp((int)(mouseRatio * 5.0f + 0.5f), 0, 5);
+					}
+					ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+					if (ImGui::InvisibleButton("##OS2ListScrollDown", ImVec2(vArrowW, vDownH)) && os2ControlListScroll < 5)
+						++os2ControlListScroll;
+
+					// Barra horizontal independiente, con flechas originales y cursor móvil.
+					const float hY = listMax.y + 12.0f;
+					const float hArrowLeftW = 95.0f * controlScale;
+					const float hArrowRightW = 148.0f * controlScale;
+					const float hArrowH = 67.0f * controlScale;
+					const float hChannelW = 451.0f * controlScale;
+					const float hChannelH = 69.0f * controlScale;
+					const float hThumbW = 366.0f * controlScale;
+					const float hThumbH = 48.0f * controlScale;
+					const float hChannelX = listX + hArrowLeftW;
+					const float hTravel = ImMax(1.0f, hChannelW - hThumbW);
+					const float hThumbX = hChannelX + hTravel * ((float)os2ControlHorizontalValue / 100.0f);
+					drawMasterControlImage(3, ImVec2(listX, hY), controlScale);
+					drawMasterControlImage(6, ImVec2(hChannelX, hY), controlScale);
+					drawMasterControlImage(5, ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f), controlScale);
+					drawMasterControlImage(2, ImVec2(hChannelX + hChannelW, hY), controlScale);
+					ImGui::SetCursorScreenPos(ImVec2(listX, hY));
+					if (ImGui::InvisibleButton("##OS2HorizontalDecrease", ImVec2(hArrowLeftW, hArrowH)))
+						os2ControlHorizontalValue = ImMax(0, os2ControlHorizontalValue - 5);
+					ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+					if (ImGui::InvisibleButton("##OS2HorizontalTrack", ImVec2(hChannelW, hChannelH)))
+					{
+						const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.x - hChannelX) / hChannelW, 0.0f, 1.0f);
+						os2ControlHorizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f), 0, 100);
+					}
+					ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+					ImGui::InvisibleButton("##OS2HorizontalThumb", ImVec2(hChannelW, hChannelH));
+					if (ImGui::IsItemActive())
+					{
+						const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) / hTravel, 0.0f, 1.0f);
+						os2ControlHorizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f), 0, 100);
+					}
+					ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+					if (ImGui::InvisibleButton("##OS2HorizontalIncrease", ImVec2(hArrowRightW, hArrowH)))
+						os2ControlHorizontalValue = ImMin(100, os2ControlHorizontalValue + 5);
+					char horizontalValueLabel[32];
+					snprintf(horizontalValueLabel, sizeof(horizontalValueLabel), "Valor: %d", os2ControlHorizontalValue);
+					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(listX, hY + hChannelH + 8.0f), listBlack, horizontalValueLabel);
+
+
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
 					auto addMasterTabButton = [&](int i)
