@@ -19666,7 +19666,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int os2ControlHorizontalValue = 50;
 					const float controlScale = 0.306f; // 0.45 x 0.68: escala respecto de la barra de título OS/2
 					const float verticalScale = 0.340f; // 0.50 x 0.68: escala respecto de la barra de título OS/2
-					const float listX = sheetMin.x + 8.0f;
+					const float listX = sheetMin.x + 16.0f;
 					const float listY = headerRuleY + 9.5f;
 					const float verticalW = 73.0f * verticalScale;
 					const float verticalH = 326.0f * verticalScale;
@@ -19717,7 +19717,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					masterDraw->PopClipRect();
 
 					// Barra vertical compuesta: flechas y canal mantienen su proporción.
-					const float vX = listMax.x + 6.0f;
+					const float vX = listMax.x + 8.0f;
 					const float vArrowW = 73.0f * verticalScale;
 					const float vUpH = 93.0f * verticalScale;
 					const float vDownH = 86.0f * verticalScale;
@@ -19760,20 +19760,21 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Barra horizontal independiente, con flechas originales y cursor móvil.
 					const float hY = listMax.y + 8.0f;
-					const float hArrowLeftW = 95.0f * controlScale;
-					const float hArrowRightW = 148.0f * controlScale;
-					const float hArrowH = 67.0f * controlScale;
-					const float hChannelW = 451.0f * controlScale;
-					const float hChannelH = 69.0f * controlScale;
-					const float hThumbW = 366.0f * controlScale;
-					const float hThumbH = 48.0f * controlScale;
+					const float horizontalScale = (listW + 8.0f + verticalW) / 694.0f; // termina alineada con el extremo exterior de la barra vertical
+					const float hArrowLeftW = 95.0f * horizontalScale;
+					const float hArrowRightW = 148.0f * horizontalScale;
+					const float hArrowH = 67.0f * horizontalScale;
+					const float hChannelW = 451.0f * horizontalScale;
+					const float hChannelH = 69.0f * horizontalScale;
+					const float hThumbW = 366.0f * horizontalScale;
+					const float hThumbH = 48.0f * horizontalScale;
 					const float hChannelX = listX + hArrowLeftW;
 					const float hTravel = ImMax(1.0f, hChannelW - hThumbW);
 					const float hThumbX = hChannelX + hTravel * ((float)os2ControlHorizontalValue / 100.0f);
-					drawMasterControlImage(3, ImVec2(listX, hY), controlScale);
-					drawMasterControlImage(6, ImVec2(hChannelX, hY), controlScale);
-					drawMasterControlImage(5, ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f), controlScale);
-					drawMasterControlImage(2, ImVec2(hChannelX + hChannelW, hY), controlScale);
+					drawMasterControlImage(3, ImVec2(listX, hY), horizontalScale);
+					drawMasterControlImage(6, ImVec2(hChannelX, hY), horizontalScale);
+					drawMasterControlImage(5, ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f), horizontalScale);
+					drawMasterControlImage(2, ImVec2(hChannelX + hChannelW, hY), horizontalScale);
 					ImGui::SetCursorScreenPos(ImVec2(listX, hY));
 					if (ImGui::InvisibleButton("##OS2HorizontalDecrease", ImVec2(hArrowLeftW, hArrowH)))
 						os2ControlHorizontalValue = ImMax(0, os2ControlHorizontalValue - 5);
