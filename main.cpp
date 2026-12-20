@@ -1412,7 +1412,10 @@ static void SofiSaveBackgroundForSkin(int skin)
 	const char* backgroundValue = "neon_blue";
 	if (SofiIsOS2Skin(skin))
 	{
-		backgroundValue = SofiBackgroundSelection == 2 ? "custom" : "os2_warp4";
+		backgroundValue = SofiBackgroundSelection == 2 ? "custom" :
+			(SofiBackgroundSelection == 7 ? "os2_storm" :
+			(SofiBackgroundSelection == 8 ? "os2_whirlpool" :
+			(SofiBackgroundSelection == 9 ? "os2_ibm" : "os2_warp4")));
 	}
 	else if (SofiIsWin3xSkin(skin))
 	{
@@ -1442,7 +1445,10 @@ static void SofiLoadBackgroundForSkin(int skin, bool allowLegacyFallback = false
 	}
 	if (SofiIsOS2Skin(skin))
 	{
-		SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "custom") ? 2 : 6;
+		SofiBackgroundSelection = !strcmp(savedBackground.c_str(), "custom") ? 2 :
+			(!strcmp(savedBackground.c_str(), "os2_storm") ? 7 :
+			(!strcmp(savedBackground.c_str(), "os2_whirlpool") ? 8 :
+			(!strcmp(savedBackground.c_str(), "os2_ibm") ? 9 : 6)));
 	}
 	else if (SofiIsWin3xSkin(skin))
 	{
@@ -6658,14 +6664,33 @@ static unsigned int SofiLoadOS2TitleControlTexture(int index)
  unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2TitleControlTextures[index]=tex;}
  bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2TitleControlTextureAttempted[index]=true;return tex;
 }
+static unsigned int SofiOS2WallpaperTextures[4] = {};
+static bool SofiOS2WallpaperTextureAttempted[4] = {};
+static unsigned int SofiLoadOS2WallpaperTexture(int index)
+{
+	if (index < 0 || index >= 4) return 0;
+	if (SofiOS2WallpaperTextures[index] || SofiOS2WallpaperTextureAttempted[index])
+		return SofiOS2WallpaperTextures[index];
+	SofiOS2WallpaperTextureAttempted[index] = true;
+	static const wchar_t* files[4] = { L"toplight.gif", L"OS2_WARP_1080p_definida.png",
+		L"OS2_WARP_multicolor_1080p.png", L"IBM_OS2_Warp_1080p_HD.png" };
+	wchar_t exe[MAX_PATH] = {};
+	DWORD n = GetModuleFileNameW(NULL, exe, MAX_PATH);
+	if (!n || n >= MAX_PATH) return 0;
+	std::wstring path(exe, n);
+	const size_t slash = path.find_last_of(L"\\/");
+	if (slash == std::wstring::npos) return 0;
+	path.resize(slash + 1);
+	path.append(L"SOFI Space\\os2\\");
+	path.append(files[index]);
+	std::vector<unsigned char> bytes;
+	if (!SofiReadImageBytes(path, bytes)) return 0;
+	SofiOS2WallpaperTextures[index] = SofiCreateBackgroundTexture(bytes);
+	return SofiOS2WallpaperTextures[index];
+}
 static unsigned int SofiLoadOS2WallpaperTexture()
 {
-	static unsigned int texture=0;static bool attempted=false;if(texture||attempted)return texture;attempted=true;
-	wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
-	std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
-	path.resize(slash+1);path.append(L"SOFI Space\\os2\\toplight.gif");
-	std::vector<unsigned char> bytes;if(!SofiReadImageBytes(path,bytes))return 0;
-	texture=SofiCreateBackgroundTexture(bytes);return texture;
+	return SofiLoadOS2WallpaperTexture(0);
 }
 static unsigned int SofiLoadWin3xSplashTexture()
 {
@@ -8310,7 +8335,8 @@ static struct sDOSBoxPure : public ZL_Application
 					const float top=50.0f*(w/1920.0f);
 					const unsigned int wallpaper = SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty()
 						? SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath, SofiSkinSelection)
-						: SofiLoadOS2WallpaperTexture();
+						: SofiLoadOS2WallpaperTexture(SofiBackgroundSelection >= 6 && SofiBackgroundSelection <= 9
+							? SofiBackgroundSelection - 6 : 0);
 					if(wallpaper)bg->AddImage((ImTextureID)(intptr_t)wallpaper,ImVec2(0.0f,top),ImVec2(w,h));
 					else bg->AddRectFilled(ImVec2(0.0f,top),ImVec2(w,h),IM_COL32(0,20,100,255));
 				}
@@ -18046,73 +18072,78 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 group1Max(wp.x + 548.0f, wp.y + 264.0f);
 					const ImVec2 group2Min(wp.x + 12.0f, wp.y + 282.0f);
 					const ImVec2 group2Max(wp.x + 548.0f, wp.y + 414.0f);
-					backgroundDraw->AddRect(group1Min, group1Max, groupBorder, 0.0f, 0, 1.0f);
+					if (!SofiIsOS2Skin(SofiSkinSelection))
+					{
+						backgroundDraw->AddRect(group1Min, group1Max, groupBorder, 0.0f, 0, 1.0f);
+						const float title1Right = group1Min.x + ImGui::CalcTextSize(backgroundsTitle).x + 16.0f;
+						backgroundDraw->AddRectFilled(ImVec2(group1Min.x + 8.0f, group1Min.y - 7.0f), ImVec2(title1Right, group1Min.y + 7.0f), IM_COL32(255,255,255,255));
+						backgroundDraw->AddText(ImVec2(group1Min.x + 11.0f, group1Min.y - 7.0f), groupText, backgroundsTitle);
+					}
 					backgroundDraw->AddRect(group2Min, group2Max, groupBorder, 0.0f, 0, 1.0f);
-					const float title1Left = group1Min.x + 8.0f;
-					const float title1Right = group1Min.x + ImGui::CalcTextSize(backgroundsTitle).x + 16.0f;
-					const float title2Left = group2Min.x + 8.0f;
 					const float title2Right = group2Min.x + ImGui::CalcTextSize(stylesTitle).x + 16.0f;
-					backgroundDraw->AddRectFilled(ImVec2(group1Min.x + 8.0f, group1Min.y - 7.0f), ImVec2(title1Right, group1Min.y + 7.0f), IM_COL32(255,255,255,255));
 					backgroundDraw->AddRectFilled(ImVec2(group2Min.x + 8.0f, group2Min.y - 7.0f), ImVec2(title2Right, group2Min.y + 7.0f), IM_COL32(255,255,255,255));
-					backgroundDraw->AddText(ImVec2(group1Min.x + 11.0f, group1Min.y - 7.0f), groupText, backgroundsTitle);
 					backgroundDraw->AddText(ImVec2(group2Min.x + 11.0f, group2Min.y - 7.0f), groupText, stylesTitle);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 58.0f));
 
 					const bool os2Backgrounds = SofiIsOS2Skin(SofiSkinSelection);
+					if (!os2Backgrounds)
+					{
 					const int backgroundIds[3] = { os2Backgrounds ? 6 : 3, os2Backgrounds ? 6 : 4, os2Backgrounds ? 6 : 5 };
-					const char* backgroundLabels[3] = {
-						os2Backgrounds ? "OS/2 WARP 4" : SofiText("SOFI CHIBI", "SOFI CHIBI"),
-						SofiText("WIN3X MODERNO", "WIN3X MODERN"),
-						SofiText("WIN3X CLÁSICO", "WIN3X CLASSIC")
-					};
-					const char* backgroundImageIds[3] = {
-						"##Win3xBackgroundChibi",
-						"##Win3xBackgroundModern",
-						"##Win3xBackgroundClassic"
-					};
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 22.0f, wp.y + 94.0f));
-					for (int i = 0; i < (os2Backgrounds ? 1 : 3); ++i)
-					{
-						ImGui::BeginGroup();
-						const unsigned int texture = os2Backgrounds ? SofiLoadOS2WallpaperTexture() : SofiLoadWin3xPresetBackgroundTexture(backgroundIds[i]);
-						bool clicked = false;
-						if (texture)
-						{
-							clicked = ImGui::ImageButton(backgroundImageIds[i],
-								(ImTextureID)(intptr_t)texture, ImVec2(148.0f, 83.0f));
-							if (SofiBackgroundSelection == backgroundIds[i])
-							{
-								const ImVec2 imageMin = ImGui::GetItemRectMin();
-								const ImVec2 imageMax = ImGui::GetItemRectMax();
-								ImGui::GetWindowDrawList()->AddRect(imageMin, imageMax, IM_COL32(0, 0, 128, 255), 0.0f, 0, 3.0f);
-							}
-						}
-						else
-							clicked = ImGui::Button(backgroundLabels[i], ImVec2(148.0f, 83.0f));
-						if (clicked)
-						{
-							SofiBackgroundSelection = backgroundIds[i];
-							SofiSaveBackgroundForSkin(SofiSkinSelection);
-							SofiPlaySystemSound("ENTER");
-							DirtySettings();
-						}
-						ImGui::TextUnformatted(backgroundLabels[i]);
-						ImGui::EndGroup();
-						if (i < 2) ImGui::SameLine(0.0f, 16.0f);
-					}
-
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 232.0f));
-					if (SofiWin3xDrawBeveledButton("##Win3xBrowseBackground",
-						SofiText("BUSCAR IMAGEN...", "BROWSE IMAGE..."), ImVec2(188.0f, 27.0f)))
-					{
-						SofiSelectCustomBackground();
-						SofiPlaySystemSound("ENTER");
-					}
-					if (SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty())
-					{
-						ImGui::SameLine(0.0f, 12.0f);
-						ImGui::TextDisabled("%s", SofiCustomBackgroundPath.c_str());
-					}
+										const char* backgroundLabels[3] = {
+											os2Backgrounds ? "OS/2 WARP 4" : SofiText("SOFI CHIBI", "SOFI CHIBI"),
+											SofiText("WIN3X MODERNO", "WIN3X MODERN"),
+											SofiText("WIN3X CLÁSICO", "WIN3X CLASSIC")
+										};
+										const char* backgroundImageIds[3] = {
+											"##Win3xBackgroundChibi",
+											"##Win3xBackgroundModern",
+											"##Win3xBackgroundClassic"
+										};
+										ImGui::SetCursorScreenPos(ImVec2(wp.x + 22.0f, wp.y + 94.0f));
+										for (int i = 0; i < (os2Backgrounds ? 1 : 3); ++i)
+										{
+											ImGui::BeginGroup();
+											const unsigned int texture = os2Backgrounds ? SofiLoadOS2WallpaperTexture() : SofiLoadWin3xPresetBackgroundTexture(backgroundIds[i]);
+											bool clicked = false;
+											if (texture)
+											{
+												clicked = ImGui::ImageButton(backgroundImageIds[i],
+													(ImTextureID)(intptr_t)texture, ImVec2(148.0f, 83.0f));
+												if (SofiBackgroundSelection == backgroundIds[i])
+												{
+													const ImVec2 imageMin = ImGui::GetItemRectMin();
+													const ImVec2 imageMax = ImGui::GetItemRectMax();
+													ImGui::GetWindowDrawList()->AddRect(imageMin, imageMax, IM_COL32(0, 0, 128, 255), 0.0f, 0, 3.0f);
+												}
+											}
+											else
+												clicked = ImGui::Button(backgroundLabels[i], ImVec2(148.0f, 83.0f));
+											if (clicked)
+											{
+												SofiBackgroundSelection = backgroundIds[i];
+												SofiSaveBackgroundForSkin(SofiSkinSelection);
+												SofiPlaySystemSound("ENTER");
+												DirtySettings();
+											}
+											ImGui::TextUnformatted(backgroundLabels[i]);
+											ImGui::EndGroup();
+											if (i < 2) ImGui::SameLine(0.0f, 16.0f);
+										}
+					
+										ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 232.0f));
+										if (SofiWin3xDrawBeveledButton("##Win3xBrowseBackground",
+											SofiText("BUSCAR IMAGEN...", "BROWSE IMAGE..."), ImVec2(188.0f, 27.0f)))
+										{
+											SofiSelectCustomBackground();
+											SofiPlaySystemSound("ENTER");
+										}
+										if (SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty())
+										{
+											ImGui::SameLine(0.0f, 12.0f);
+											ImGui::TextDisabled("%s", SofiCustomBackgroundPath.c_str());
+										}
+					
+										}
 
 					// Icon artwork is independent from the selected desktop background.
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 310.0f));
@@ -18322,73 +18353,78 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 group1Max(wp.x + 548.0f, wp.y + 264.0f);
 					const ImVec2 group2Min(wp.x + 12.0f, wp.y + 282.0f);
 					const ImVec2 group2Max(wp.x + 548.0f, wp.y + 414.0f);
-					backgroundDraw->AddRect(group1Min, group1Max, groupBorder, 0.0f, 0, 1.0f);
+					if (!SofiIsOS2Skin(SofiSkinSelection))
+					{
+						backgroundDraw->AddRect(group1Min, group1Max, groupBorder, 0.0f, 0, 1.0f);
+						const float title1Right = group1Min.x + ImGui::CalcTextSize(backgroundsTitle).x + 16.0f;
+						backgroundDraw->AddRectFilled(ImVec2(group1Min.x + 8.0f, group1Min.y - 7.0f), ImVec2(title1Right, group1Min.y + 7.0f), IM_COL32(255,255,255,255));
+						backgroundDraw->AddText(ImVec2(group1Min.x + 11.0f, group1Min.y - 7.0f), groupText, backgroundsTitle);
+					}
 					backgroundDraw->AddRect(group2Min, group2Max, groupBorder, 0.0f, 0, 1.0f);
-					const float title1Left = group1Min.x + 8.0f;
-					const float title1Right = group1Min.x + ImGui::CalcTextSize(backgroundsTitle).x + 16.0f;
-					const float title2Left = group2Min.x + 8.0f;
 					const float title2Right = group2Min.x + ImGui::CalcTextSize(stylesTitle).x + 16.0f;
-					backgroundDraw->AddRectFilled(ImVec2(group1Min.x + 8.0f, group1Min.y - 7.0f), ImVec2(title1Right, group1Min.y + 7.0f), IM_COL32(255,255,255,255));
 					backgroundDraw->AddRectFilled(ImVec2(group2Min.x + 8.0f, group2Min.y - 7.0f), ImVec2(title2Right, group2Min.y + 7.0f), IM_COL32(255,255,255,255));
-					backgroundDraw->AddText(ImVec2(group1Min.x + 11.0f, group1Min.y - 7.0f), groupText, backgroundsTitle);
 					backgroundDraw->AddText(ImVec2(group2Min.x + 11.0f, group2Min.y - 7.0f), groupText, stylesTitle);
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 58.0f));
 
 					const bool os2Backgrounds = SofiIsOS2Skin(SofiSkinSelection);
+					if (!os2Backgrounds)
+					{
 					const int backgroundIds[3] = { os2Backgrounds ? 6 : 3, os2Backgrounds ? 6 : 4, os2Backgrounds ? 6 : 5 };
-					const char* backgroundLabels[3] = {
-						os2Backgrounds ? "OS/2 WARP 4" : SofiText("SOFI CHIBI", "SOFI CHIBI"),
-						SofiText("WIN3X MODERNO", "WIN3X MODERN"),
-						SofiText("WIN3X CLÁSICO", "WIN3X CLASSIC")
-					};
-					const char* backgroundImageIds[3] = {
-						"##WinOS2BackgroundChibi",
-						"##WinOS2BackgroundModern",
-						"##WinOS2BackgroundClassic"
-					};
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 22.0f, wp.y + 94.0f));
-					for (int i = 0; i < (os2Backgrounds ? 1 : 3); ++i)
-					{
-						ImGui::BeginGroup();
-						const unsigned int texture = os2Backgrounds ? SofiLoadOS2WallpaperTexture() : SofiLoadWin3xPresetBackgroundTexture(backgroundIds[i]);
-						bool clicked = false;
-						if (texture)
-						{
-							clicked = ImGui::ImageButton(backgroundImageIds[i],
-								(ImTextureID)(intptr_t)texture, ImVec2(148.0f, 83.0f));
-							if (SofiBackgroundSelection == backgroundIds[i])
-							{
-								const ImVec2 imageMin = ImGui::GetItemRectMin();
-								const ImVec2 imageMax = ImGui::GetItemRectMax();
-								ImGui::GetWindowDrawList()->AddRect(imageMin, imageMax, IM_COL32(0, 0, 128, 255), 0.0f, 0, 3.0f);
-							}
-						}
-						else
-							clicked = ImGui::Button(backgroundLabels[i], ImVec2(148.0f, 83.0f));
-						if (clicked)
-						{
-							SofiBackgroundSelection = backgroundIds[i];
-							SofiSaveBackgroundForSkin(SofiSkinSelection);
-							SofiPlaySystemSound("ENTER");
-							DirtySettings();
-						}
-						ImGui::TextUnformatted(backgroundLabels[i]);
-						ImGui::EndGroup();
-						if (i < 2) ImGui::SameLine(0.0f, 16.0f);
-					}
-
-					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 232.0f));
-					if (SofiWin3xDrawBeveledButton("##Win3xBrowseBackground",
-						SofiText("BUSCAR IMAGEN...", "BROWSE IMAGE..."), ImVec2(188.0f, 27.0f)))
-					{
-						SofiSelectCustomBackground();
-						SofiPlaySystemSound("ENTER");
-					}
-					if (SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty())
-					{
-						ImGui::SameLine(0.0f, 12.0f);
-						ImGui::TextDisabled("%s", SofiCustomBackgroundPath.c_str());
-					}
+										const char* backgroundLabels[3] = {
+											os2Backgrounds ? "OS/2 WARP 4" : SofiText("SOFI CHIBI", "SOFI CHIBI"),
+											SofiText("WIN3X MODERNO", "WIN3X MODERN"),
+											SofiText("WIN3X CLÁSICO", "WIN3X CLASSIC")
+										};
+										const char* backgroundImageIds[3] = {
+											"##WinOS2BackgroundChibi",
+											"##WinOS2BackgroundModern",
+											"##WinOS2BackgroundClassic"
+										};
+										ImGui::SetCursorScreenPos(ImVec2(wp.x + 22.0f, wp.y + 94.0f));
+										for (int i = 0; i < (os2Backgrounds ? 1 : 3); ++i)
+										{
+											ImGui::BeginGroup();
+											const unsigned int texture = os2Backgrounds ? SofiLoadOS2WallpaperTexture() : SofiLoadWin3xPresetBackgroundTexture(backgroundIds[i]);
+											bool clicked = false;
+											if (texture)
+											{
+												clicked = ImGui::ImageButton(backgroundImageIds[i],
+													(ImTextureID)(intptr_t)texture, ImVec2(148.0f, 83.0f));
+												if (SofiBackgroundSelection == backgroundIds[i])
+												{
+													const ImVec2 imageMin = ImGui::GetItemRectMin();
+													const ImVec2 imageMax = ImGui::GetItemRectMax();
+													ImGui::GetWindowDrawList()->AddRect(imageMin, imageMax, IM_COL32(0, 0, 128, 255), 0.0f, 0, 3.0f);
+												}
+											}
+											else
+												clicked = ImGui::Button(backgroundLabels[i], ImVec2(148.0f, 83.0f));
+											if (clicked)
+											{
+												SofiBackgroundSelection = backgroundIds[i];
+												SofiSaveBackgroundForSkin(SofiSkinSelection);
+												SofiPlaySystemSound("ENTER");
+												DirtySettings();
+											}
+											ImGui::TextUnformatted(backgroundLabels[i]);
+											ImGui::EndGroup();
+											if (i < 2) ImGui::SameLine(0.0f, 16.0f);
+										}
+					
+										ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 232.0f));
+										if (SofiWin3xDrawBeveledButton("##Win3xBrowseBackground",
+											SofiText("BUSCAR IMAGEN...", "BROWSE IMAGE..."), ImVec2(188.0f, 27.0f)))
+										{
+											SofiSelectCustomBackground();
+											SofiPlaySystemSound("ENTER");
+										}
+										if (SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty())
+										{
+											ImGui::SameLine(0.0f, 12.0f);
+											ImGui::TextDisabled("%s", SofiCustomBackgroundPath.c_str());
+										}
+					
+										}
 
 					// Icon artwork is independent from the selected desktop background.
 					ImGui::SetCursorScreenPos(ImVec2(wp.x + 24.0f, wp.y + 310.0f));
@@ -19387,6 +19423,47 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					backgroundStylesDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
+
+					// Cuatro fondos OS/2, distribuidos en dos columnas y dos filas.
+					// La cuadrícula queda anclada al borde inferior, con 20 px de margen.
+					if (os2MasterActiveTab == 0)
+					{
+						const char* names[4] = { "Clásico", "Tormenta", "Remolino", "IBM" };
+						const char* ids[4] = { "##OS2BackgroundClassic", "##OS2BackgroundStorm",
+							"##OS2BackgroundWhirlpool", "##OS2BackgroundIBM" };
+						const float imageW = 164.0f, imageH = 92.0f, labelH = 20.0f;
+						const float colGap = 24.0f, rowGap = 18.0f;
+						const float gridW = imageW * 2.0f + colGap;
+						const float left = sheetMin.x + ((sheetMax.x - sheetMin.x) - gridW) * 0.5f;
+						const float top = sheetMax.y - (imageH * 2.0f + labelH * 2.0f + rowGap + 20.0f);
+						for (int i = 0; i < 4; ++i)
+						{
+							const float x = left + (float)(i % 2) * (imageW + colGap);
+							const float y = top + (float)(i / 2) * (imageH + labelH + rowGap);
+							const unsigned int texture = SofiLoadOS2WallpaperTexture(i);
+							ImGui::SetCursorScreenPos(ImVec2(x, y));
+							const bool clicked = texture
+								? ImGui::ImageButton(ids[i], (ImTextureID)(intptr_t)texture, ImVec2(imageW, imageH))
+								: ImGui::Button(names[i], ImVec2(imageW, imageH));
+							const ImVec2 imageMin = ImGui::GetItemRectMin();
+							const ImVec2 imageMax = ImGui::GetItemRectMax();
+							if (SofiBackgroundSelection == 6 + i)
+								backgroundStylesDraw->AddRect(imageMin, imageMax, IM_COL32(0,0,128,255), 0.0f, 0, 3.0f);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, names[i]);
+							SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(x + (imageW - labelSize.x) * 0.5f, y + imageH + 3.0f),
+								IM_COL32(0,0,0,255), names[i]);
+							ImGui::SetCursorScreenPos(ImVec2(x, y + imageH + 3.0f));
+							ImGui::Dummy(ImVec2(imageW, labelH));
+							if (clicked)
+							{
+								SofiBackgroundSelection = 6 + i;
+								SofiSaveBackgroundForSkin(SofiSkinSelection);
+								SofiPlaySystemSound("ENTER");
+								DirtySettings();
+							}
+						}
+					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
