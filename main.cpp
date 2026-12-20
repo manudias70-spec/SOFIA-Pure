@@ -11961,7 +11961,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							if(ImGui::BeginPopup(popupIds[0])){
 								ImGui::SetWindowFontScale(gamesMenuBaseSize>0?gamesMenuRoleSize/gamesMenuBaseSize:1.0f);
 								if(ImGui::MenuItem(SofiIsEnglish()?"New game profile...":"Nuevo juego...")){
-									SofiLauncherNewProfileName[0]=0;SofiLauncherCreateProfileOpen=true;ImGui::OpenPopup("##OS2CreateGameProfile");
+									SofiLauncherNewProfileName[0]=0;SofiLauncherCreateProfileOpen=true;
 								}
 								ImGui::EndPopup();
 							}
@@ -11977,7 +11977,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 									if(SofiLauncherSelectSetup()){selectedGame->setupPath=SofiLauncherSetupPath;SofiLauncherSaveProfileLibraryEntry(*selectedGame);}
 								}
 								if(ImGui::MenuItem(SofiIsEnglish()?"Delete game...":"Eliminar juego...",NULL,false,selectedGame!=NULL)){
-									SofiLauncherDeleteProfileId=selectedGame->Id();SofiLauncherDeleteProfileOpen=true;ImGui::OpenPopup("##OS2DeleteGameProfile");
+									SofiLauncherDeleteProfileId=selectedGame->Id();SofiLauncherDeleteProfileOpen=true;
 								}
 								ImGui::EndPopup();
 							}
@@ -11992,6 +11992,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								ImGui::EndPopup();
 							}
 							ImGui::PopStyleColor(7);ImGui::PopStyleVar(4);if(gamesMenuFont)ImGui::PopFont();
+							// Open modal dialogs at the OS/2 window root, not as children of a menu popup.
+							if(SofiLauncherCreateProfileOpen&&!ImGui::IsPopupOpen("##OS2CreateGameProfile"))ImGui::OpenPopup("##OS2CreateGameProfile");
+							if(SofiLauncherDeleteProfileOpen&&!ImGui::IsPopupOpen("##OS2DeleteGameProfile"))ImGui::OpenPopup("##OS2DeleteGameProfile");
 							ImGui::SetCursorScreenPos(ImVec2(p.x+14.0f,p.y+62.0f));
 							ImGui::TextUnformatted(SofiIsEnglish()?"Game library":"Biblioteca de juegos");
 							ImGui::Separator();
