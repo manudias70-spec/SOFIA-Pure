@@ -11918,10 +11918,31 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
 						SofiWinOS2DrawWindowChrome(titles[i],ids[i],icons[i],mx,minReq,maxReq,closeReq);
 						if(i==0){
-							ImGui::SetCursorScreenPos(ImVec2(p.x+28.0f,p.y+76.0f));
-							if(SofiWinOS2DrawBeveledButton("##OS2HelpInfoLauncher",SofiIsEnglish()?"Information":"Información",ImVec2(150.0f,34.0f))){os2HelpInfoOpen=true;SofiPlaySystemSound("ENTER");}
-							ImGui::SetCursorScreenPos(ImVec2(p.x+198.0f,p.y+76.0f));
-							if(SofiWinOS2DrawBeveledButton("##OS2HelpAboutLauncher",SofiIsEnglish()?"About":"Acerca de",ImVec2(150.0f,34.0f))){os2HelpAboutOpen=true;SofiPlaySystemSound("ENTER");}
+							// Dos accesos independientes, como los iconos del grupo Ayuda de Win3x.
+							// La activación es por doble clic; cada icono abre su ventana OS/2 correspondiente.
+							const char* helpLabels[2] = { SofiIsEnglish() ? "Info" : "Info", SofiIsEnglish() ? "About" : "Acerca de" };
+							static bool helpIconSelected[2] = {};
+							ImDrawList* helpDraw = ImGui::GetWindowDrawList();
+							for(int h=0;h<2;++h){
+								const ImVec2 cell(p.x+24.0f+h*112.0f,p.y+68.0f);
+								const ImVec2 cellSize(100.0f,82.0f);
+								ImGui::SetCursorScreenPos(cell);
+								ImGui::PushID(h);
+								ImGui::InvisibleButton("##OS2HelpIcon",cellSize);
+								const bool hovered=ImGui::IsItemHovered();
+								if(ImGui::IsItemClicked(ImGuiMouseButton_Left)){helpIconSelected[h]=true;SofiPlaySystemSound("SELECT");}
+								else if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!hovered)helpIconSelected[h]=false;
+								const ImVec2 iconMin(cell.x+30.0f,cell.y+2.0f),iconMax(iconMin.x+40.0f,iconMin.y+40.0f);
+								const unsigned int iconTexture=SofiWinOS2LoadApplicationIconTexture(14+h);
+								if(iconTexture)helpDraw->AddImage((ImTextureID)(intptr_t)iconTexture,iconMin,iconMax);
+								else SofiWinOS2DrawFontsCopyIcon(helpDraw,iconMin,iconMax);
+								const ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,helpLabels[h]);
+								const ImVec2 labelMin(cell.x+(cellSize.x-labelSize.x)*0.5f-3.0f,cell.y+48.0f);
+								if(helpIconSelected[h])helpDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f),ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f),IM_COL32(0,0,128,255));
+								SofiWinOS2DrawRoleText(helpDraw,SOFI_WIN3X_FONT_ICON,ImVec2(labelMin.x+3.0f,labelMin.y),helpIconSelected[h]?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),helpLabels[h]);
+								if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiPlaySystemSound("ENTER");if(h==0)os2HelpInfoOpen=true;else os2HelpAboutOpen=true;}
+								ImGui::PopID();
+							}
 						}
 						if(!mx){wp=ImGui::GetWindowPos();wz=z;}
 						if(maxReq){if(!mx){os2DesktopWindowRestorePos[i]=wp;os2DesktopWindowRestoreSize[i]=wz;mx=true;}else{mx=false;wp=os2DesktopWindowRestorePos[i];wz=os2DesktopWindowRestoreSize[i];}}
