@@ -19468,8 +19468,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 
 						// Buscar fondo queda debajo de las cuatro miniaturas, con aire visible.
-						const float gridHeight = imageH * 2.0f + labelH * 2.0f + rowGap + 3.0f;
-						const float browseBackgroundY = top + gridHeight + 18.0f;
+						const float browseGridContentHeight = imageH * 2.0f + labelH * 2.0f + rowGap + 3.0f;
+						const float browseBackgroundY = top + browseGridContentHeight + 18.0f;
 						const char* browseBackgroundLabel = "BUSCAR FONDO...";
 						const ImVec2 browseBackgroundSize(188.0f, 27.0f);
 						const float browseBackgroundX = left + (gridW - browseBackgroundSize.x) * 0.5f;
