@@ -19798,10 +19798,23 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							radioRadius, IM_COL32(206,206,206,255), 16);
 						masterDraw->AddCircle(ImVec2(radioStartX + radioRadius, cy),
 							radioRadius, IM_COL32(96,96,96,255), 16, 1.0f);
-						masterDraw->AddArc(ImVec2(radioStartX + radioRadius, cy),
-							radioRadius - 1.5f, 3.14159f, 6.28318f, IM_COL32(255,255,255,255), 12, 1.0f);
-						masterDraw->AddArc(ImVec2(radioStartX + radioRadius, cy),
-							radioRadius - 1.5f, 0.0f, 3.14159f, IM_COL32(128,128,128,255), 12, 1.0f);
+						const ImVec2 radioCenter(radioStartX + radioRadius, cy);
+						const float arcRadius = radioRadius - 1.5f;
+						for (int segment = 0; segment < 8; ++segment)
+						{
+							const float a0 = 3.14159265f + (3.14159265f * segment / 8.0f);
+							const float a1 = 3.14159265f + (3.14159265f * (segment + 1) / 8.0f);
+							masterDraw->AddLine(
+								ImVec2(radioCenter.x + cosf(a0) * arcRadius, radioCenter.y + sinf(a0) * arcRadius),
+								ImVec2(radioCenter.x + cosf(a1) * arcRadius, radioCenter.y + sinf(a1) * arcRadius),
+								IM_COL32(255,255,255,255), 1.0f);
+							const float b0 = 3.14159265f * segment / 8.0f;
+							const float b1 = 3.14159265f * (segment + 1) / 8.0f;
+							masterDraw->AddLine(
+								ImVec2(radioCenter.x + cosf(b0) * arcRadius, radioCenter.y + sinf(b0) * arcRadius),
+								ImVec2(radioCenter.x + cosf(b1) * arcRadius, radioCenter.y + sinf(b1) * arcRadius),
+								IM_COL32(128,128,128,255), 1.0f);
+						}
 						if (os2RadioButtonSelection == radio)
 							masterDraw->AddCircleFilled(ImVec2(radioStartX + radioRadius, cy),
 								3.0f, IM_COL32(0,0,0,255), 12);
