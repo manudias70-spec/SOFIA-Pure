@@ -20202,8 +20202,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const float savedWidth = (float)atof(sw.c_str());
 						const float savedHeight = (float)atof(sh.c_str());
-						if (savedWidth >= 360.0f && savedHeight >= 420.0f)
-							SofiWinOS2BackgroundStylesPanelWindow.size = ImVec2(savedWidth, savedHeight);
+						// Tamaño de referencia fijado para el panel a 1080p.
+						SofiWinOS2BackgroundStylesPanelWindow.size = ImVec2(830.0f, 860.0f);
 					}
 					SofiWinOS2BackgroundStylesPanelWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2BackgroundStylesPanelWindow.pos.x, display.x - SofiWinOS2BackgroundStylesPanelWindow.size.x - 4.0f));
 					SofiWinOS2BackgroundStylesPanelWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2BackgroundStylesPanelWindow.pos.y, display.y - SofiWinOS2BackgroundStylesPanelWindow.size.y - 4.0f));
@@ -20903,7 +20903,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int os2WindowIconSize = ImClamp((int)(SofiWinOS2IconDisplaySize + 0.5f), 36, 96);
 					const float windowSizeLabelY = desktopSizeLabelY;
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(iconGroupX + 338.0f, windowSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
+						ImVec2(windowGroupX + 10.0f, windowSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
 						SofiText("Tamaño de iconos", "Icon size"));
 					const float windowGroupX = iconGroupX + 285.0f;
 					const float windowGroupY = windowSizeLabelY - 7.0f;
@@ -20932,7 +20932,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImVec2(styleLabelX, desktopSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
 						SofiText("Tamaño de iconos del escritorio", "Desktop icon size"));
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(iconGroupX + 338.0f, windowSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
+						ImVec2(windowGroupX + 10.0f, windowSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
 						SofiText("Tamaño de iconos", "Icon size"));
 					const float windowChannelX = windowGroupX + 12.0f;
 					const float windowChannelY = windowSizeLabelY + 25.0f;
