@@ -20747,7 +20747,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWinOS2DesktopIconDisplaySize = defaultOS2DesktopIconSize;
 						int os2DesktopIconSize = ImClamp((int)(SofiWinOS2DesktopIconDisplaySize + 0.5f), 36, 96);
 
-						const float desktopSizeLabelY = styleFirstRowY + 76.0f;
+						const float desktopSizeLabelY = styleFirstRowY + 100.0f;
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(styleLabelX, desktopSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
 							SofiText("Tamaño de iconos del escritorio", "Desktop icon size"));
@@ -20757,7 +20757,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float iconSliderScale = 1.0f;
 						const float iconGroupX = styleLabelX - 8.0f;
 						const float iconGroupY = desktopSizeLabelY - 7.0f;
-						const float iconGroupW = 315.0f;
+						const float iconGroupW = 270.0f;
 						const float iconGroupH = 91.0f;
 						const ImVec2 iconGroupMin(iconGroupX, iconGroupY + 4.0f);
 						const ImVec2 iconGroupMax(iconGroupX + iconGroupW, iconGroupY + iconGroupH);
@@ -20903,11 +20903,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int os2WindowIconSize = ImClamp((int)(SofiWinOS2IconDisplaySize + 0.5f), 36, 96);
 					const float windowSizeLabelY = desktopSizeLabelY;
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(styleLabelX, windowSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
+						ImVec2(iconGroupX + 338.0f, windowSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
 						SofiText("Tamaño de iconos", "Icon size"));
-					const float windowGroupX = iconGroupX + 330.0f;
+					const float windowGroupX = iconGroupX + 285.0f;
 					const float windowGroupY = windowSizeLabelY - 7.0f;
-					const float windowGroupW = 315.0f;
+					const float windowGroupW = 270.0f;
 					const float windowGroupH = 91.0f;
 					const ImVec2 windowGroupMin(windowGroupX, windowGroupY + 4.0f);
 					const ImVec2 windowGroupMax(windowGroupX + windowGroupW, windowGroupY + windowGroupH);
