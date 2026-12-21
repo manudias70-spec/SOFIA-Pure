@@ -1,0 +1,3 @@
+Biblioteca de sonidos del sistema OS/2 Warp 4.
+
+Colocar aquí los archivos WAV propios de OS/2. Esta carpeta es independiente de audio/win3x.
