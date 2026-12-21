@@ -20777,7 +20777,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							styleTextColor, os2IconSizeLabel);
 
 						// Referencias de escala para los límites admitidos.
-						const ImVec2 minSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "36 px");
 						const ImVec2 maxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(iconChannelX, iconChannelY + iconThumbH + 3.0f),
@@ -20786,8 +20785,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImVec2(iconChannelX + iconChannelW - maxSizeLabel.x,
 								iconChannelY + iconThumbH + 3.0f),
 							styleTextColor, "96 px");
-					}
-
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
