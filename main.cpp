@@ -20749,7 +20749,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 						const float desktopSizeLabelY = styleFirstRowY + 76.0f;
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(styleLabelX, desktopSizeLabelY), IM_COL32(0,0,128,255),
+							ImVec2(styleLabelX, desktopSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
 							SofiText("Tamaño de iconos del escritorio", "Desktop icon size"));
 
 						// Slider horizontal: canal, cursor vertical y botones de ajuste
@@ -20903,7 +20903,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int os2WindowIconSize = ImClamp((int)(SofiWinOS2IconDisplaySize + 0.5f), 36, 96);
 					const float windowSizeLabelY = iconScaleLabelY + 38.0f;
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(styleLabelX, windowSizeLabelY), IM_COL32(0,0,128,255),
+						ImVec2(styleLabelX, windowSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
 						SofiText("Tamaño de iconos", "Icon size"));
 					const float windowGroupX = styleLabelX - 8.0f;
 					const float windowGroupY = windowSizeLabelY - 7.0f;
