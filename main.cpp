@@ -21317,88 +21317,125 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWinOS2DrawRoleText(ImGui::GetWindowDrawList(), SOFI_WIN3X_FONT_GROUP,
 								ImGui::GetCursorScreenPos(), IM_COL32(0,0,0,255), roleNames[role]);
 
-							int sizeValue = (int)(settings.size + 0.5f);
-							ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + 114.0f, rowY - 2.0f));
-							ImGui::SetNextItemWidth(42.0f);
-							ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-							ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
-							if (ImGui::InputInt("##OS2FontRoleSize", &sizeValue, 0, 0))
-							{
-								sizeValue = (sizeValue < 8) ? 8 : ((sizeValue > 72) ? 72 : sizeValue);
-								settings.size = (float)sizeValue;
-							}
-							ImGui::PopStyleColor();
-							ImGui::PopStyleVar();
+							// SpinButton numérico OS/2 Warp: misma geometría del molde maestro,
+							// con el tamaño tipográfico limitado al rango original de 8 a 72.
+							int sizeValue = ImClamp((int)(settings.size + 0.5f), 8, 72);
+							const float sizeSpinX = sheetMin.x + 114.0f;
+							const float sizeSpinY = rowY - 2.0f;
+							const float sizeSpinW = 70.0f;
+							const float sizeSpinH = 27.0f;
+						const ImU32 sizeSpinBlack = IM_COL32(0,0,0,255);
+						const ImU32 sizeSpinDark = IM_COL32(96,96,96,255);
+						const ImU32 sizeSpinMid = IM_COL32(128,128,128,255);
+						const ImU32 sizeSpinLight = IM_COL32(255,255,255,255);
+						const ImVec2 sizeSpinMin(sizeSpinX, sizeSpinY);
+						const ImVec2 sizeSpinMax(sizeSpinX + sizeSpinW, sizeSpinY + sizeSpinH);
 
-							// Botones +/- con el mismo relieve IBM que CARGAR TTF y el pie.
-							auto drawOS2StepButton = [&](const char* buttonId, const char* label, float x, int delta)
-							{
-								const ImVec2 buttonSize(22.0f, 22.0f);
-								ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + x, rowY - 2.0f));
-								const bool pressed = ImGui::InvisibleButton(buttonId, buttonSize);
-								const ImVec2 buttonMin = ImGui::GetItemRectMin();
-								const ImVec2 buttonMax = ImGui::GetItemRectMax();
-								const ImU32 buttonBase = os2Gray;
-								fontsDraw->AddRectFilled(ImVec2(buttonMin.x - 2.0f, buttonMin.y - 2.0f),
-									ImVec2(buttonMax.x, buttonMin.y), bevelDark);
-								fontsDraw->AddRectFilled(ImVec2(buttonMin.x - 2.0f, buttonMin.y),
-									ImVec2(buttonMin.x, buttonMax.y), bevelDark);
-								fontsDraw->AddRectFilled(buttonMin, buttonMax, buttonBase);
-								fontsDraw->AddRect(buttonMin, buttonMax, buttonBase, 0.0f, 0, 1.0f);
-								fontsDraw->AddRectFilled(ImVec2(buttonMin.x + 1.0f, buttonMin.y + 1.0f),
-									ImVec2(buttonMax.x - 1.0f, buttonMin.y + 4.0f), bevelLight);
-								fontsDraw->AddRectFilled(ImVec2(buttonMin.x + 1.0f, buttonMin.y + 1.0f),
-									ImVec2(buttonMin.x + 4.0f, buttonMax.y - 1.0f), bevelLight);
-								fontsDraw->AddRectFilled(ImVec2(buttonMin.x + 1.0f, buttonMax.y - 4.0f),
-									ImVec2(buttonMax.x - 1.0f, buttonMax.y - 1.0f), bevelDark);
-								fontsDraw->AddRectFilled(ImVec2(buttonMax.x - 4.0f, buttonMin.y + 1.0f),
-									ImVec2(buttonMax.x - 1.0f, buttonMax.y - 1.0f), bevelDark);
-								fontsDraw->AddRectFilled(ImVec2(buttonMin.x + 1.0f, buttonMax.y),
-									ImVec2(buttonMax.x + 2.0f, buttonMax.y + 2.0f), bevelLight);
-								fontsDraw->AddRectFilled(ImVec2(buttonMax.x, buttonMin.y + 1.0f),
-									ImVec2(buttonMax.x + 2.0f, buttonMax.y), bevelLight);
-								const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
-								const ImVec2 labelPos((buttonMin.x + buttonMax.x - labelSize.x) * 0.5f,
-									(buttonMin.y + buttonMax.y - labelSize.y) * 0.5f);
-								SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
-									labelPos, IM_COL32(0,0,0,255), label);
-								if (pressed)
-								{
-									sizeValue = ImClamp(sizeValue + delta, 8, 72);
-									settings.size = (float)sizeValue;
-									SofiPlaySystemSound("ENTER");
-								}
-							};
-							drawOS2StepButton("##OS2FontRoleMinus", "-", 160.0f, -1);
-							drawOS2StepButton("##OS2FontRolePlus", "+", 186.0f, 1);
+						// Campo blanco hundido, con luz inferior/derecha como el SpinButton maestro.
+						fontsDraw->AddRectFilled(sizeSpinMin, sizeSpinMax, sizeSpinLight);
+						fontsDraw->AddLine(sizeSpinMin, ImVec2(sizeSpinMax.x, sizeSpinMin.y), sizeSpinBlack, 1.0f);
+						fontsDraw->AddLine(sizeSpinMin, ImVec2(sizeSpinMin.x, sizeSpinMax.y), sizeSpinBlack, 1.0f);
+						fontsDraw->AddLine(ImVec2(sizeSpinMin.x + 1.0f, sizeSpinMax.y - 1.0f),
+							ImVec2(sizeSpinMax.x - 1.0f, sizeSpinMax.y - 1.0f), sizeSpinLight, 1.0f);
+						fontsDraw->AddLine(ImVec2(sizeSpinMax.x - 1.0f, sizeSpinMin.y + 1.0f),
+							ImVec2(sizeSpinMax.x - 1.0f, sizeSpinMax.y - 1.0f), sizeSpinLight, 1.0f);
 
-							bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
-							auto drawFontCheck = [&](const char* id, const char* label, bool* checked, float x)
-							{
-								ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + x, rowY));
-								if (ImGui::InvisibleButton(id, ImVec2(88.0f, 20.0f)))
-								{
-									*checked = !*checked;
-									SofiPlaySystemSound("ENTER");
-								}
-								const ImVec2 itemMin = ImGui::GetItemRectMin();
-								const ImVec2 boxMin(itemMin.x, itemMin.y + 2.0f);
-								const ImVec2 boxMax(itemMin.x + 14.0f, itemMin.y + 16.0f);
-								ImDrawList* draw = ImGui::GetWindowDrawList();
-								draw->AddRectFilled(boxMin, boxMax, IM_COL32(255,255,255,255));
-								draw->AddRect(boxMin, boxMax, IM_COL32(0,0,0,255), 0.0f, 0, 1.0f);
-								if (*checked)
-								{
-									draw->AddLine(ImVec2(itemMin.x + 3.0f, itemMin.y + 9.0f),
-										ImVec2(itemMin.x + 6.0f, itemMin.y + 13.0f), IM_COL32(0,0,128,255), 1.8f);
-									draw->AddLine(ImVec2(itemMin.x + 6.0f, itemMin.y + 13.0f),
-										ImVec2(itemMin.x + 12.0f, itemMin.y + 4.0f), IM_COL32(0,0,128,255), 1.8f);
-								}
-								SofiWinOS2DrawRoleText(draw, SOFI_WIN3X_FONT_TEXT,
-									ImVec2(itemMin.x + 22.0f, itemMin.y + 2.0f), IM_COL32(0,0,0,255), label);
-							};
+						const float sizeSpinButtonW = ImMin(23.0f, sizeSpinW - 42.0f);
+						const float sizeSpinButtonX = sizeSpinMax.x - sizeSpinButtonW - 2.0f;
+						const ImVec2 sizeSpinButtonMin(sizeSpinButtonX, sizeSpinY + 2.0f);
+						const ImVec2 sizeSpinButtonMax(sizeSpinMax.x - 2.0f, sizeSpinMax.y - 2.0f);
+						fontsDraw->AddRectFilled(sizeSpinButtonMin, sizeSpinButtonMax, os2Gray);
+						fontsDraw->AddLine(sizeSpinButtonMin, ImVec2(sizeSpinButtonMax.x, sizeSpinButtonMin.y), sizeSpinLight, 1.0f);
+						fontsDraw->AddLine(sizeSpinButtonMin, ImVec2(sizeSpinButtonMin.x, sizeSpinButtonMax.y), sizeSpinLight, 1.0f);
+						fontsDraw->AddLine(ImVec2(sizeSpinButtonMin.x, sizeSpinButtonMax.y),
+							ImVec2(sizeSpinButtonMax.x, sizeSpinButtonMin.y), sizeSpinDark, 1.0f);
+						fontsDraw->AddLine(ImVec2(sizeSpinButtonMin.x + 1.0f, sizeSpinButtonMax.y - 1.0f),
+							ImVec2(sizeSpinButtonMax.x - 1.0f, sizeSpinButtonMin.y + 1.0f), sizeSpinMid, 1.0f);
 
-							drawFontCheck("##OS2FontBold", SofiText("Negrita", "Bold"), &bold, 210.0f);
+						// Flechas superior/inferior: mismas proporciones y dibujo del SpinButton maestro.
+						const float sizeSpinCenterX = sizeSpinButtonMin.x + sizeSpinButtonW * 0.28f;
+						const float sizeSpinUpperY = sizeSpinButtonMin.y + 6.0f;
+						const ImVec2 sizeSpinUpTriangle[3] = {
+							ImVec2(sizeSpinCenterX - 3.0f, sizeSpinUpperY + 3.0f),
+							ImVec2(sizeSpinCenterX + 3.0f, sizeSpinUpperY + 3.0f),
+							ImVec2(sizeSpinCenterX, sizeSpinUpperY - 2.0f)
+						};
+						fontsDraw->AddConvexPolyFilled(sizeSpinUpTriangle, 3, sizeSpinBlack);
+						const float sizeSpinLowerX = sizeSpinButtonMin.x + sizeSpinButtonW * 0.72f;
+						const float sizeSpinLowerY = sizeSpinButtonMax.y - 6.0f;
+						const ImVec2 sizeSpinDownTriangle[3] = {
+							ImVec2(sizeSpinLowerX - 3.0f, sizeSpinLowerY - 3.0f),
+							ImVec2(sizeSpinLowerX + 3.0f, sizeSpinLowerY - 3.0f),
+							ImVec2(sizeSpinLowerX, sizeSpinLowerY + 2.0f)
+						};
+						fontsDraw->AddConvexPolyFilled(sizeSpinDownTriangle, 3, sizeSpinBlack);
+
+						char sizeSpinLabel[8];
+						snprintf(sizeSpinLabel, sizeof(sizeSpinLabel), "%d", sizeValue);
+						const ImVec2 sizeSpinTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, sizeSpinLabel);
+						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(sizeSpinX + 5.0f, sizeSpinY + (sizeSpinH - sizeSpinTextSize.y) * 0.5f),
+							sizeSpinBlack, sizeSpinLabel);
+
+						// Las dos mitades del botón modifican el tamaño en pasos de 1 punto.
+						ImGui::SetCursorScreenPos(sizeSpinButtonMin);
+						if (ImGui::InvisibleButton("##OS2FontRoleSpinUp",
+							ImVec2(sizeSpinButtonW, (sizeSpinH - 4.0f) * 0.5f)))
+						{
+							sizeValue = ImMin(72, sizeValue + 1);
+							settings.size = (float)sizeValue;
+							SofiPlaySystemSound("ENTER");
+						}
+					ImGui::SetCursorScreenPos(ImVec2(sizeSpinButtonMin.x,
+						 sizeSpinButtonMin.y + (sizeSpinH - 4.0f) * 0.5f));
+					if (ImGui::InvisibleButton("##OS2FontRoleSpinDown",
+						ImVec2(sizeSpinButtonW, (sizeSpinH - 4.0f) * 0.5f)))
+					{
+						sizeValue = ImMax(8, sizeValue - 1);
+						settings.size = (float)sizeValue;
+						SofiPlaySystemSound("ENTER");
+					}
+
+					bool bold = settings.style == SOFI_WIN3X_FONT_BOLD;
+					auto drawFontCheck = [&](const char* id, const char* label, bool* checked, float x)
+					{
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TEXT, label);
+						const float checkSize = 15.0f;
+						const float checkWidth = checkSize + 5.0f + labelSize.x;
+						ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + x, rowY));
+						if (ImGui::InvisibleButton(id, ImVec2(checkWidth, 20.0f)))
+						{
+							*checked = !*checked;
+							SofiPlaySystemSound("ENTER");
+						}
+						const ImVec2 itemMin = ImGui::GetItemRectMin();
+						const float checkY = itemMin.y + 2.0f;
+						const ImVec2 checkMin(itemMin.x, checkY);
+						const ImVec2 checkMax(checkMin.x + checkSize, checkMin.y + checkSize);
+
+						// CheckBox maestro: interior gris OS/2, sombra arriba/izquierda y luz abajo/derecha.
+						fontsDraw->AddRectFilled(checkMin, checkMax, IM_COL32(192,192,192,255));
+						fontsDraw->AddLine(checkMin, ImVec2(checkMax.x, checkMin.y), IM_COL32(96,96,96,255), 1.0f);
+						fontsDraw->AddLine(checkMin, ImVec2(checkMin.x, checkMax.y), IM_COL32(96,96,96,255), 1.0f);
+						fontsDraw->AddLine(ImVec2(checkMin.x + 1.0f, checkMax.y - 1.0f),
+							ImVec2(checkMax.x, checkMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+						fontsDraw->AddLine(ImVec2(checkMax.x - 1.0f, checkMin.y + 1.0f),
+							ImVec2(checkMax.x - 1.0f, checkMax.y), IM_COL32(255,255,255,255), 1.0f);
+						if (*checked)
+						{
+							const ImU32 tick = IM_COL32(0,0,0,255);
+							fontsDraw->AddLine(ImVec2(checkMin.x + 3.0f, checkMin.y + 7.5f),
+								ImVec2(checkMin.x + 6.0f, checkMin.y + 10.5f), tick, 2.0f);
+							fontsDraw->AddLine(ImVec2(checkMin.x + 6.0f, checkMin.y + 10.5f),
+								ImVec2(checkMin.x + 12.0f, checkMin.y + 3.5f), tick, 2.0f);
+						}
+						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_TEXT,
+							ImVec2(checkMin.x + 20.0f, itemMin.y + (20.0f - labelSize.y) * 0.5f),
+							IM_COL32(0,0,0,255), label);
+					};
+
+							// Los dos checks conservan los valores de Negrita y Mayúsculas.
+						drawFontCheck("##OS2FontBold", SofiText("Negrita", "Bold"), &bold, 210.0f);
 							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
 							drawFontCheck("##OS2FontUppercase", SofiText("Mayúsculas", "Uppercase"), &settings.uppercase, 306.0f);
 							ImGui::PopID();
