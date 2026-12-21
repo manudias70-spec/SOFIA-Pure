@@ -19878,33 +19878,41 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				masterDraw->AddRectFilled(sliderGroupMin, sliderGroupMax, os2Gray);
 				const char* sliderTitle = "Velocidad de repetición";
 				const ImVec2 sliderTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, sliderTitle);
-				const ImU32 sliderFrameBase = os2Gray;
+				const ImU32 sliderFrameBase = IM_COL32(128,128,128,255);
 				const ImU32 sliderFrameLight = IM_COL32(255,255,255,255);
 				const ImU32 sliderFrameShadow = IM_COL32(96,96,96,255);
 				const float sliderTitleGapMin = sliderGroupX + 5.0f;
 				const float sliderTitleGapMax = sliderGroupX + 10.0f + sliderTitleSize.x;
-				// Group box OS/2: línea base del color del fondo y bisel opuesto de 1 px.
-				// El borde superior se interrumpe para integrar el título, como en Warp.
+				// Marco Warp: base gris de 1 px; relieve interior asimétrico.
 				masterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMin.y),
 					ImVec2(sliderTitleGapMin, sliderGroupMin.y), sliderFrameBase, 1.0f);
 				masterDraw->AddLine(ImVec2(sliderTitleGapMax, sliderGroupMin.y),
 					ImVec2(sliderGroupMax.x, sliderGroupMin.y), sliderFrameBase, 1.0f);
-				masterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMin.y + 1.0f),
-					ImVec2(sliderTitleGapMin, sliderGroupMin.y + 1.0f), sliderFrameLight, 1.0f);
-				masterDraw->AddLine(ImVec2(sliderTitleGapMax, sliderGroupMin.y + 1.0f),
-					ImVec2(sliderGroupMax.x, sliderGroupMin.y + 1.0f), sliderFrameLight, 1.0f);
 				masterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMin.y),
 					ImVec2(sliderGroupMin.x, sliderGroupMax.y), sliderFrameBase, 1.0f);
-				masterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMin.y + 1.0f),
-					ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y - 1.0f), sliderFrameLight, 1.0f);
 				masterDraw->AddLine(ImVec2(sliderGroupMax.x, sliderGroupMin.y),
 					ImVec2(sliderGroupMax.x, sliderGroupMax.y), sliderFrameBase, 1.0f);
-				masterDraw->AddLine(ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMin.y + 1.0f),
-					ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMax.y - 1.0f), sliderFrameShadow, 1.0f);
 				masterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMax.y),
 					ImVec2(sliderGroupMax.x, sliderGroupMax.y), sliderFrameBase, 1.0f);
+				masterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMin.y + 1.0f),
+					ImVec2(sliderTitleGapMin, sliderGroupMin.y + 1.0f), sliderFrameLight, 1.0f);
+				masterDraw->AddLine(ImVec2(sliderTitleGapMax, sliderGroupMin.y + 1.0f),
+					ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMin.y + 1.0f), sliderFrameLight, 1.0f);
+				masterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMin.y + 1.0f),
+					ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y - 1.0f), sliderFrameLight, 1.0f);
 				masterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y - 1.0f),
 					ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMax.y - 1.0f), sliderFrameShadow, 1.0f);
+				masterDraw->AddLine(ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMin.y + 1.0f),
+					ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMax.y - 1.0f), sliderFrameShadow, 1.0f);
+				// Exterior: solo dos líneas de luz en el lado inferior y derecho.
+				masterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y + 1.0f),
+					ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 1.0f), sliderFrameLight, 1.0f);
+				masterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y + 2.0f),
+					ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 2.0f), sliderFrameLight, 1.0f);
+				masterDraw->AddLine(ImVec2(sliderGroupMax.x + 1.0f, sliderGroupMin.y + 1.0f),
+					ImVec2(sliderGroupMax.x + 1.0f, sliderGroupMax.y + 2.0f), sliderFrameLight, 1.0f);
+				masterDraw->AddLine(ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMin.y + 1.0f),
+					ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 2.0f), sliderFrameLight, 1.0f);
 				SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 					ImVec2(sliderGroupX + 7.0f, sliderGroupY), listBlack, sliderTitle);
 
@@ -19943,12 +19951,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							(sliderChannelW - 16.0f) * (float)tick / 10.0f;
 						const float tickTop = sliderGroupY + 47.0f;
 						const float tickBottom = sliderGroupY + 55.0f;
-						// Cada graduación repite el bisel: luz a la izquierda,
-						// sombra a la derecha, ambas líneas de un solo píxel.
+						// Graduación en miniatura con el mismo relieve asimétrico Warp.
 						masterDraw->AddLine(ImVec2(tickX, tickTop),
-							ImVec2(tickX, tickBottom), IM_COL32(255,255,255,255), 1.0f);
+							ImVec2(tickX, tickBottom), sliderFrameBase, 1.0f);
+						masterDraw->AddLine(ImVec2(tickX - 1.0f, tickTop),
+							ImVec2(tickX - 1.0f, tickBottom - 1.0f), sliderFrameLight, 1.0f);
 						masterDraw->AddLine(ImVec2(tickX + 1.0f, tickTop + 1.0f),
-							ImVec2(tickX + 1.0f, tickBottom), IM_COL32(96,96,96,255), 1.0f);
+							ImVec2(tickX + 1.0f, tickBottom + 1.0f), sliderFrameLight, 1.0f);
+						masterDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f),
+							ImVec2(tickX + 1.0f, tickBottom + 1.0f), sliderFrameLight, 1.0f);
 					}
 					const ImVec2 slowLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "Lenta");
 					const ImVec2 fastLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "Rápida");
