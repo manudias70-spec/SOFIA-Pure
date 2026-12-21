@@ -21555,7 +21555,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float sectionGroupW = (sheetMax.x - sheetMin.x - 16.0f - sectionGroupGapX) * 0.5f;
 						const float sectionGroupH = 108.0f;
 						const float sectionGroupGapY = 122.0f;
-						const float sectionFirstGroupY = sheetMin.y + 28.0f;
+						const float sectionFirstGroupY = sheetMin.y + 148.0f;
 						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
 							ImVec2(sheetMin.x + 12.0f, sectionFirstGroupY - 39.0f),
 							sectionTitleColor, sectionGroupTitle);
@@ -21570,7 +21570,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							const float groupX = sectionGroupX + (float)groupColumn * (sectionGroupW + sectionGroupGapX);
 							const float groupY = sectionFirstGroupY + (float)groupRow * sectionGroupGapY;
 							const float rowY = groupY + 18.0f;
-							const float checkRowY = groupY + 76.0f;
+							const float checkRowY = groupY + 70.0f;
 							const ImVec2 roleGroupMin(groupX, groupY + 4.0f);
 							const ImVec2 roleGroupMax(groupX + sectionGroupW, groupY + sectionGroupH);
 							const ImVec2 roleTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, roleNames[role]);
@@ -21723,7 +21723,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								SofiText("Estilo", "Style"));
 							drawFontCheck("##OS2FontBold", SofiText("Negrita", "Bold"), &bold, 18.0f);
 							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
-							drawFontCheck("##OS2FontUppercase", SofiText("Mayúsculas", "Uppercase"), &settings.uppercase, 150.0f);
+							drawFontCheck("##OS2FontUppercase", SofiText("Mayúsculas", "Uppercase"), &settings.uppercase, sectionGroupW * 0.53f);
 							ImGui::PopID();
 						}
 						ImGui::PopID();
