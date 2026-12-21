@@ -11966,7 +11966,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							themesSofiSpaceDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255),
 							os2FormattedThemesSofiSpaceLabel.c_str());
 
-						if (iconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						if (iconPressed && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 						{
 							SofiPlaySystemSound("ENTER");
 							SofiWinOS2ThemesSofiSpaceOpen = true;
