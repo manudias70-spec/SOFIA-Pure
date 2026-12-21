@@ -19358,7 +19358,24 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWinOS2MasterPanelWindow.size = currentSize;
 							SofiWinOS2MasterPanelWindow.restoredPos = currentPos;
 							SofiWinOS2MasterPanelWindow.restoredSize = currentSize;
-					// OS/2 Temas de Sofi Space: por ahora solo se construye la ventana exterior.
+
+
+
+					ZL_Application::SettingsSet("winos2_master_panel_x", std::to_string(currentPos.x).c_str());
+							ZL_Application::SettingsSet("winos2_master_panel_y", std::to_string(currentPos.y).c_str());
+							ZL_Application::SettingsSet("winos2_master_panel_width", std::to_string(currentSize.x).c_str());
+							ZL_Application::SettingsSet("winos2_master_panel_height", std::to_string(currentSize.y).c_str());
+							DirtySettings();
+						}
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(3);
+				ImGui::PopStyleVar(3);
+			}
+
+
+			// OS/2 Temas de Sofi Space: por ahora solo se construye la ventana exterior.
 			// Marcos interiores, fondo gris y pestañas se incorporarán en etapas posteriores.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2ThemesSofiSpaceOpen && SofiUIVisible)
 			{
@@ -19829,21 +19846,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleColor(3);
 				ImGui::PopStyleVar(3);
 			}
-
-
-					ZL_Application::SettingsSet("winos2_master_panel_x", std::to_string(currentPos.x).c_str());
-							ZL_Application::SettingsSet("winos2_master_panel_y", std::to_string(currentPos.y).c_str());
-							ZL_Application::SettingsSet("winos2_master_panel_width", std::to_string(currentSize.x).c_str());
-							ZL_Application::SettingsSet("winos2_master_panel_height", std::to_string(currentSize.y).c_str());
-							DirtySettings();
-						}
-					}
-				}
-				ImGui::End();
-				ImGui::PopStyleColor(3);
-				ImGui::PopStyleVar(3);
-			}
-
 
 			// OS/2 Panel Maestro Controles: copia independiente del Panel Maestro.
 			// Marcos interiores, fondo gris y pestañas se incorporarán en etapas posteriores.
