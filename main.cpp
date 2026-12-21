@@ -21714,9 +21714,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					};
 
 							// Los dos checks conservan los valores de Negrita y Mayúsculas.
-						drawFontCheck("##OS2FontBold", SofiText("Negrita", "Bold"), &bold, 210.0f);
+						// Etiquetas estándar OS/2: Tamaño junto al selector y Estilo sobre las opciones.
+							SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(groupX + 100.0f, rowY + 4.0f), sectionTitleColor,
+								SofiText("Tamaño", "Size"));
+							SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(groupX + 18.0f, groupY + 42.0f), sectionTitleColor,
+								SofiText("Estilo", "Style"));
+							drawFontCheck("##OS2FontBold", SofiText("Negrita", "Bold"), &bold, 18.0f);
 							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
-							drawFontCheck("##OS2FontUppercase", SofiText("Mayúsculas", "Uppercase"), &settings.uppercase, 306.0f);
+							drawFontCheck("##OS2FontUppercase", SofiText("Mayúsculas", "Uppercase"), &settings.uppercase, 150.0f);
 							ImGui::PopID();
 						}
 						ImGui::PopID();
