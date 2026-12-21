@@ -270,14 +270,15 @@ jobs:
         if ($packagedOS2MasterControls.Count -ne 10) { throw "Expected 10 OS/2 master-control PNGs, found $($packagedOS2MasterControls.Count)" }
         Write-Host "Packaged and verified all ten OS/2 master-control PNGs."
         # Package the three dedicated OS/2 Warp horizontal-slider parts beside the runtime.
-        $os2SliderSource = "main/SOFI Space/OS2/Controls/Slider"
         $os2SliderRuntime = Join-Path $os2ToolbarDestination "controls/slider"
         New-Item -ItemType Directory -Force -Path $os2SliderRuntime | Out-Null
         $expectedOS2SliderPngs = @("canal_horizontal.png","cursor_vertical.png","botones_ajuste.png")
+        $os2SliderAssetBase = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/main/SOFI%20Space/OS2/Controls/Slider"
         foreach ($name in $expectedOS2SliderPngs) {
-          $source = Join-Path $os2SliderSource $name
-          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 Warp slider resource is missing: $source" }
-          Copy-Item -LiteralPath $source -Destination (Join-Path $os2SliderRuntime $name) -Force
+          $destination = Join-Path $os2SliderRuntime $name
+          $assetUrl = "$os2SliderAssetBase/$name"
+          Invoke-WebRequest -Uri $assetUrl -OutFile $destination
+          if (-not (Test-Path -LiteralPath $destination -PathType Leaf)) { throw "OS/2 Warp slider resource download failed: $assetUrl" }
         }
         $packagedOS2SliderPngs = @($expectedOS2SliderPngs | Where-Object { Test-Path -LiteralPath (Join-Path $os2SliderRuntime $_) -PathType Leaf })
         if ($packagedOS2SliderPngs.Count -ne 3) { throw "Expected 3 OS/2 Warp slider PNGs, found $($packagedOS2SliderPngs.Count)" }
@@ -784,14 +785,15 @@ jobs:
         if ($packagedOS2MasterControls.Count -ne 10) { throw "Expected 10 OS/2 master-control PNGs, found $($packagedOS2MasterControls.Count)" }
         Write-Host "Packaged and verified all ten OS/2 master-control PNGs."
         # Package the three dedicated OS/2 Warp horizontal-slider parts beside the runtime.
-        $os2SliderSource = "main/SOFI Space/OS2/Controls/Slider"
         $os2SliderRuntime = Join-Path $os2ToolbarDestination "controls/slider"
         New-Item -ItemType Directory -Force -Path $os2SliderRuntime | Out-Null
         $expectedOS2SliderPngs = @("canal_horizontal.png","cursor_vertical.png","botones_ajuste.png")
+        $os2SliderAssetBase = "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_SHA/main/SOFI%20Space/OS2/Controls/Slider"
         foreach ($name in $expectedOS2SliderPngs) {
-          $source = Join-Path $os2SliderSource $name
-          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 Warp slider resource is missing: $source" }
-          Copy-Item -LiteralPath $source -Destination (Join-Path $os2SliderRuntime $name) -Force
+          $destination = Join-Path $os2SliderRuntime $name
+          $assetUrl = "$os2SliderAssetBase/$name"
+          Invoke-WebRequest -Uri $assetUrl -OutFile $destination
+          if (-not (Test-Path -LiteralPath $destination -PathType Leaf)) { throw "OS/2 Warp slider resource download failed: $assetUrl" }
         }
         $packagedOS2SliderPngs = @($expectedOS2SliderPngs | Where-Object { Test-Path -LiteralPath (Join-Path $os2SliderRuntime $_) -PathType Leaf })
         if ($packagedOS2SliderPngs.Count -ne 3) { throw "Expected 3 OS/2 Warp slider PNGs, found $($packagedOS2SliderPngs.Count)" }
