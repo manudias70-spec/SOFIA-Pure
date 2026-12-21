@@ -19914,7 +19914,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				masterDraw->AddLine(ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMin.y + 1.0f),
 					ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 2.0f), sliderFrameLight, 1.0f);
 				SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
-					ImVec2(sliderGroupX + 7.0f, sliderGroupY + 4.0f), IM_COL32(0,0,128,255), sliderTitle);
+					ImVec2(sliderGroupX + 7.0f, sliderGroupY), IM_COL32(0,0,128,255), sliderTitle);
 
 					const float sliderChannelX = sliderGroupX + 12.0f;
 					const float sliderChannelY = sliderGroupY + 24.0f;
@@ -20023,7 +20023,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				masterDraw->AddLine(ImVec2(spinGroupMax.x + 1.0f, spinGroupMin.y + 1.0f), ImVec2(spinGroupMax.x + 1.0f, spinGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
 				masterDraw->AddLine(ImVec2(spinGroupMax.x + 2.0f, spinGroupMin.y + 1.0f), ImVec2(spinGroupMax.x + 2.0f, spinGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(spinGroupX + 7.0f, spinGroupY + 4.0f), IM_COL32(0,0,128,255), spinGroupTitle);
+						ImVec2(spinGroupX + 7.0f, spinGroupY), IM_COL32(0,0,128,255), spinGroupTitle);
 
 					const char* spinFieldLabel = "Tecla primaria";
 					const ImVec2 spinFieldLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, spinFieldLabel);
