@@ -11716,14 +11716,19 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const char* os2DesktopStyle =
 						(os2SavedDesktopStyleText[0] && !strcmp(os2SavedDesktopStyleText, "chibi")) ? "chibi" : "classic";
 					const std::string os2DesktopIconSizeKey =
-						std::string("winos2_icon_size_") + os2DesktopStyle;
+						std::string("winos2_desktop_icon_size_") + os2DesktopStyle;
 					ZL_String os2SavedDesktopIconSize = ZL_Application::SettingsGet(os2DesktopIconSizeKey.c_str());
+					const std::string os2LegacyDesktopIconSizeKey =
+						std::string("winos2_icon_size_") + os2DesktopStyle;
+					ZL_String os2LegacyDesktopIconSize = ZL_Application::SettingsGet(os2LegacyDesktopIconSizeKey.c_str());
+					const char* os2DesktopIconSizeText = os2SavedDesktopIconSize.c_str()[0]
+						? os2SavedDesktopIconSize.c_str() : os2LegacyDesktopIconSize.c_str();
 					const float os2DefaultDesktopIconSize = !strcmp(os2DesktopStyle, "chibi") ? 72.0f : 36.0f;
-					const float os2StoredDesktopIconSize = os2SavedDesktopIconSize.c_str()[0]
-						? (float)atof(os2SavedDesktopIconSize.c_str()) : os2DefaultDesktopIconSize;
-					SofiWinOS2IconDisplaySize = (os2StoredDesktopIconSize >= 36.0f && os2StoredDesktopIconSize <= 96.0f)
+					const float os2StoredDesktopIconSize = os2DesktopIconSizeText[0]
+						? (float)atof(os2DesktopIconSizeText) : os2DefaultDesktopIconSize;
+					SofiWinOS2DesktopIconDisplaySize = (os2StoredDesktopIconSize >= 36.0f && os2StoredDesktopIconSize <= 96.0f)
 						? os2StoredDesktopIconSize : os2DefaultDesktopIconSize;
-					const float os2DesktopIconDisplaySize = ImClamp(SofiWinOS2IconDisplaySize, 36.0f, 96.0f);
+					const float os2DesktopIconDisplaySize = ImClamp(SofiWinOS2DesktopIconDisplaySize, 36.0f, 96.0f);
 					const float os2DesktopIconMinCellWidth = os2DesktopIconDisplaySize + 12.0f;
 					const float os2DesktopIconMinCellHeight = os2DesktopIconDisplaySize + 38.0f;
 					const float os2DesktopIconLabelOffset = os2DesktopIconDisplaySize + 6.0f;
@@ -20688,7 +20693,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							? (float)atof(desktopSizeText) : defaultOS2DesktopIconSize;
 						if (SofiWinOS2DesktopIconDisplaySize < 36.0f || SofiWinOS2DesktopIconDisplaySize > 96.0f)
 							SofiWinOS2DesktopIconDisplaySize = defaultOS2DesktopIconSize;
-						int os2IconSize = ImClamp((int)(SofiWinOS2DesktopIconDisplaySize + 0.5f), 36, 96);
+						int os2DesktopIconSize = ImClamp((int)(SofiWinOS2DesktopIconDisplaySize + 0.5f), 36, 96);
 
 						const float desktopSizeLabelY = styleFirstRowY + 76.0f;
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
@@ -20705,7 +20710,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float iconThumbW = 15.0f * iconSliderScale;
 						const float iconThumbH = 31.0f * iconSliderScale;
 						const float iconTravel = ImMax(1.0f, iconChannelW - iconThumbW);
-						const float iconRatio = (float)(os2IconSize - 36) / 60.0f;
+						const float iconRatio = (float)(os2DesktopIconSize - 36) / 60.0f;
 						const float iconThumbX = iconChannelX + iconTravel * iconRatio;
 						const float iconThumbY = iconChannelY + (iconChannelH - iconThumbH) * 0.5f;
 						const float iconButtonsX = iconChannelX + iconChannelW + 5.0f;
@@ -20747,10 +20752,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 						auto saveOS2IconSize = [&](int value)
 						{
-							os2IconSize = ImClamp(value, 36, 96);
-							SofiWinOS2DesktopIconDisplaySize = (float)os2IconSize;
+							os2DesktopIconSize = ImClamp(value, 36, 96);
+							SofiWinOS2DesktopIconDisplaySize = (float)os2DesktopIconSize;
 							char sizeValue[16];
-							snprintf(sizeValue, sizeof(sizeValue), "%d", os2IconSize);
+							snprintf(sizeValue, sizeof(sizeValue), "%d", os2DesktopIconSize);
 							ZL_Application::SettingsSet(os2DesktopIconSizeKey.c_str(), sizeValue);
 							DirtySettings();
 						};
@@ -20764,24 +20769,24 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							const float ratio = ImClamp((ImGui::GetIO().MousePos.x -
 								iconChannelX - iconThumbW * 0.5f) / iconTravel, 0.0f, 1.0f);
 							const int newSize = 36 + (int)(ratio * 60.0f + 0.5f);
-							if (newSize != os2IconSize) saveOS2IconSize(newSize);
+							if (newSize != os2DesktopIconSize) saveOS2IconSize(newSize);
 						}
 						ImGui::SetCursorScreenPos(ImVec2(iconButtonsX, iconButtonsY));
 						if (ImGui::InvisibleButton("##OS2IconSizeDecrease", ImVec2(15.0f, 15.0f)))
-							if (os2IconSize > 36) saveOS2IconSize(os2IconSize - 1);
+							if (os2DesktopIconSize > 36) saveOS2IconSize(os2DesktopIconSize - 1);
 						ImGui::SetCursorScreenPos(ImVec2(iconButtonsX + 15.0f, iconButtonsY));
 						if (ImGui::InvisibleButton("##OS2IconSizeIncrease", ImVec2(15.0f, 15.0f)))
-							if (os2IconSize < 96) saveOS2IconSize(os2IconSize + 1);
+							if (os2DesktopIconSize < 96) saveOS2IconSize(os2DesktopIconSize + 1);
 
 						// El tamaño numérico queda visible junto al control, sin invadirlo.
-						char os2IconSizeLabel[24];
-						snprintf(os2IconSizeLabel, sizeof(os2IconSizeLabel), "%d px", os2IconSize);
-						const ImVec2 os2IconSizeLabelSize = SofiWinOS2RoleTextSize(
-							SOFI_WIN3X_FONT_MENU, os2IconSizeLabel);
+						char os2DesktopIconSizeLabel[24];
+						snprintf(os2DesktopIconSizeLabel, sizeof(os2DesktopIconSizeLabel), "%d px", os2DesktopIconSize);
+						const ImVec2 os2DesktopIconSizeLabelSize = SofiWinOS2RoleTextSize(
+							SOFI_WIN3X_FONT_MENU, os2DesktopIconSizeLabel);
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(iconButtonsX + 36.0f, iconChannelY +
-								(iconChannelH - os2IconSizeLabelSize.y) * 0.5f),
-							styleTextColor, os2IconSizeLabel);
+								(iconChannelH - os2DesktopIconSizeLabelSize.y) * 0.5f),
+							styleTextColor, os2DesktopIconSizeLabel);
 
 						// Escala bajo el canal: marcas de referencia y límites visibles.
 						const float iconScaleY = iconThumbY + iconThumbH + 5.0f;
@@ -20802,6 +20807,107 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(iconChannelX + iconChannelW - maxSizeLabel.x, iconScaleLabelY),
 							styleTextColor, "96 px");
+
+						// Control independiente recuperado: tamaño general de iconos en ventanas OS/2.
+						const std::string os2WindowIconSizeKey =
+							std::string("winos2_icon_size_") + currentOS2Style;
+					ZL_String savedOS2WindowIconSize = ZL_Application::SettingsGet(os2WindowIconSizeKey.c_str());
+					const float defaultOS2WindowIconSize = selectedOS2IconStyle == 1 ? 72.0f : 36.0f;
+					SofiWinOS2IconDisplaySize = savedOS2WindowIconSize.c_str()[0]
+						? (float)atof(savedOS2WindowIconSize.c_str()) : defaultOS2WindowIconSize;
+					if (SofiWinOS2IconDisplaySize < 36.0f || SofiWinOS2IconDisplaySize > 96.0f)
+						SofiWinOS2IconDisplaySize = defaultOS2WindowIconSize;
+					int os2WindowIconSize = ImClamp((int)(SofiWinOS2IconDisplaySize + 0.5f), 36, 96);
+					const float windowSizeLabelY = iconScaleLabelY + 38.0f;
+					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(styleLabelX, windowSizeLabelY), styleTextColor,
+						SofiText("Tamaño de iconos", "Icon size"));
+					const float windowChannelX = styleControlX;
+					const float windowChannelY = windowSizeLabelY + 25.0f;
+					const float windowChannelW = 164.0f;
+					const float windowChannelH = 17.0f;
+					const float windowThumbW = 15.0f;
+					const float windowThumbH = 31.0f;
+					const float windowTravel = ImMax(1.0f, windowChannelW - windowThumbW);
+					const float windowRatio = (float)(os2WindowIconSize - 36) / 60.0f;
+					const float windowThumbX = windowChannelX + windowTravel * windowRatio;
+					const float windowThumbY = windowChannelY + (windowChannelH - windowThumbH) * 0.5f;
+					const float windowButtonsX = windowChannelX + windowChannelW + 5.0f;
+					const float windowButtonsY = windowChannelY + (windowChannelH - 15.0f) * 0.5f;
+					const unsigned int windowChannelTexture = SofiLoadOS2MasterControlTexture(12);
+					const unsigned int windowThumbTexture = SofiLoadOS2MasterControlTexture(10);
+					const unsigned int windowButtonsTexture = SofiLoadOS2MasterControlTexture(11);
+					if (windowChannelTexture)
+						backgroundStylesDraw->AddImage((ImTextureID)(intptr_t)windowChannelTexture,
+							ImVec2(windowChannelX, windowChannelY),
+							ImVec2(windowChannelX + windowChannelW, windowChannelY + windowChannelH));
+					if (windowThumbTexture)
+						backgroundStylesDraw->AddImage((ImTextureID)(intptr_t)windowThumbTexture,
+							ImVec2(windowThumbX, windowThumbY),
+							ImVec2(windowThumbX + windowThumbW, windowThumbY + windowThumbH));
+					if (windowButtonsTexture)
+						backgroundStylesDraw->AddImage((ImTextureID)(intptr_t)windowButtonsTexture,
+							ImVec2(windowButtonsX, windowButtonsY),
+							ImVec2(windowButtonsX + 30.0f, windowButtonsY + 15.0f));
+					if (!windowChannelTexture)
+					{
+						backgroundStylesDraw->AddRectFilled(ImVec2(windowChannelX, windowChannelY),
+							ImVec2(windowChannelX + windowChannelW, windowChannelY + windowChannelH), os2Gray);
+						backgroundStylesDraw->AddRect(ImVec2(windowChannelX, windowChannelY),
+							ImVec2(windowChannelX + windowChannelW, windowChannelY + windowChannelH), styleListShadow);
+					}
+					if (!windowThumbTexture)
+						backgroundStylesDraw->AddRectFilled(ImVec2(windowThumbX, windowThumbY),
+							ImVec2(windowThumbX + windowThumbW, windowThumbY + windowThumbH), IM_COL32(96,96,96,255));
+					if (!windowButtonsTexture)
+					{
+						backgroundStylesDraw->AddRectFilled(ImVec2(windowButtonsX, windowButtonsY),
+							ImVec2(windowButtonsX + 30.0f, windowButtonsY + 15.0f), os2Gray);
+						backgroundStylesDraw->AddRect(ImVec2(windowButtonsX, windowButtonsY),
+							ImVec2(windowButtonsX + 30.0f, windowButtonsY + 15.0f), styleListShadow);
+					}
+					auto saveOS2WindowIconSize = [&](int value)
+					{
+						os2WindowIconSize = ImClamp(value, 36, 96);
+						SofiWinOS2IconDisplaySize = (float)os2WindowIconSize;
+						char sizeValue[16];
+						snprintf(sizeValue, sizeof(sizeValue), "%d", os2WindowIconSize);
+						ZL_Application::SettingsSet(os2WindowIconSizeKey.c_str(), sizeValue);
+						DirtySettings();
+					};
+					ImGui::SetCursorScreenPos(ImVec2(windowChannelX, windowThumbY));
+					ImGui::InvisibleButton("##OS2WindowIconSizeTrack", ImVec2(windowChannelW, windowThumbH));
+					if (ImGui::IsItemActive())
+					{
+						const float ratio = ImClamp((ImGui::GetIO().MousePos.x -
+							windowChannelX - windowThumbW * 0.5f) / windowTravel, 0.0f, 1.0f);
+						const int newSize = 36 + (int)(ratio * 60.0f + 0.5f);
+						if (newSize != os2WindowIconSize) saveOS2WindowIconSize(newSize);
+					}
+					ImGui::SetCursorScreenPos(ImVec2(windowButtonsX, windowButtonsY));
+					if (ImGui::InvisibleButton("##OS2WindowIconSizeDecrease", ImVec2(15.0f, 15.0f)))
+						if (os2WindowIconSize > 36) saveOS2WindowIconSize(os2WindowIconSize - 1);
+					ImGui::SetCursorScreenPos(ImVec2(windowButtonsX + 15.0f, windowButtonsY));
+					if (ImGui::InvisibleButton("##OS2WindowIconSizeIncrease", ImVec2(15.0f, 15.0f)))
+						if (os2WindowIconSize < 96) saveOS2WindowIconSize(os2WindowIconSize + 1);
+					char os2WindowIconSizeLabel[24];
+					snprintf(os2WindowIconSizeLabel, sizeof(os2WindowIconSizeLabel), "%d px", os2WindowIconSize);
+					const ImVec2 os2WindowIconSizeLabelSize = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, os2WindowIconSizeLabel);
+					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(windowButtonsX + 36.0f, windowChannelY +
+							(windowChannelH - os2WindowIconSizeLabelSize.y) * 0.5f),
+						styleTextColor, os2WindowIconSizeLabel);
+					const float windowScaleY = windowThumbY + windowThumbH + 5.0f;
+					backgroundStylesDraw->AddLine(ImVec2(windowChannelX, windowScaleY),
+						ImVec2(windowChannelX + windowChannelW, windowScaleY), IM_COL32(96,96,96,255), 1.0f);
+					const ImVec2 windowMaxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
+					const float windowScaleLabelY = windowScaleY + 7.0f;
+					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(windowChannelX, windowScaleLabelY), styleTextColor, "36 px");
+					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(windowChannelX + windowChannelW - windowMaxSizeLabel.x, windowScaleLabelY),
+						styleTextColor, "96 px");
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
