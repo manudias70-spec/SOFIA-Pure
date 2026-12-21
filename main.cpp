@@ -19878,9 +19878,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				masterDraw->AddRectFilled(sliderGroupMin, sliderGroupMax, os2Gray);
 				const char* sliderTitle = "Velocidad de repetición";
 				const ImVec2 sliderTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, sliderTitle);
-				const ImU32 sliderFrameBase = IM_COL32(128,128,128,255);
+				const ImU32 sliderFrameBase = IM_COL32(160,160,160,255);
 				const ImU32 sliderFrameLight = IM_COL32(255,255,255,255);
-				const ImU32 sliderFrameShadow = IM_COL32(96,96,96,255);
+				const ImU32 sliderFrameShadow = IM_COL32(128,128,128,255);
 				const float sliderTitleGapMin = sliderGroupX + 5.0f;
 				const float sliderTitleGapMax = sliderGroupX + 10.0f + sliderTitleSize.x;
 				// Marco Warp: base gris de 1 px; relieve interior asimétrico.
