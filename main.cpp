@@ -21542,20 +21542,20 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const char* sectionGroupTitle = SofiText("Ajustes por sección", "Section settings");
 						const ImU32 sectionTitleColor = IM_COL32(0,0,128,255);
 						const char* roleNames[SOFI_WIN3X_FONT_ROLE_COUNT] = {
-							SofiText("TÍTULOS", "TITLES"),
-							SofiText("ICONOS", "ICONS"),
-							SofiText("MENÚS", "MENUS"),
-							SofiText("GRUPOS", "GROUPS"),
-							SofiText("TEXTO", "TEXT")
+							SofiText("Títulos", "Titles"),
+							SofiText("Iconos", "Icons"),
+							SofiText("Menús", "Menus"),
+							SofiText("Grupos", "Groups"),
+							SofiText("Texto", "Text")
 						};
 
 						// Cinco grupos independientes, uno por familia tipográfica.
 						const float sectionGroupX = sheetMin.x + 4.0f;
-						const float sectionGroupW = sheetMax.x - sectionGroupX - 8.0f;
-						const float sectionGroupH = 38.0f;
-						const float sectionGroupGap = 40.0f;
-						const float sectionFirstGroupY = sheetMax.y - 28.0f -
-							(float)SOFI_WIN3X_FONT_ROLE_COUNT * sectionGroupGap;
+						const float sectionGroupGapX = 18.0f;
+						const float sectionGroupW = (sheetMax.x - sheetMin.x - 16.0f - sectionGroupGapX) * 0.5f;
+						const float sectionGroupH = 108.0f;
+						const float sectionGroupGapY = 122.0f;
+						const float sectionFirstGroupY = sheetMin.y + 28.0f;
 						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
 							ImVec2(sheetMin.x + 12.0f, sectionFirstGroupY - 39.0f),
 							sectionTitleColor, sectionGroupTitle);
@@ -21565,13 +21565,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							SofiWin3xFontRoleSettings& settings = SofiWinOS2Typography.roles[role];
 							ImGui::PushID(role);
-							const float groupY = sectionFirstGroupY + (float)role * sectionGroupGap;
-							const float rowY = groupY + 12.0f;
-							const ImVec2 roleGroupMin(sectionGroupX, groupY + 4.0f);
-							const ImVec2 roleGroupMax(sectionGroupX + sectionGroupW, groupY + sectionGroupH);
+							const int groupColumn = role % 2;
+							const int groupRow = role / 2;
+							const float groupX = sectionGroupX + (float)groupColumn * (sectionGroupW + sectionGroupGapX);
+							const float groupY = sectionFirstGroupY + (float)groupRow * sectionGroupGapY;
+							const float rowY = groupY + 18.0f;
+							const float checkRowY = groupY + 76.0f;
+							const ImVec2 roleGroupMin(groupX, groupY + 4.0f);
+							const ImVec2 roleGroupMax(groupX + sectionGroupW, groupY + sectionGroupH);
 							const ImVec2 roleTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, roleNames[role]);
-							const float roleTitleGapMin = sectionGroupX + 5.0f;
-							const float roleTitleGapMax = sectionGroupX + 10.0f + roleTitleSize.x;
+							const float roleTitleGapMin = groupX + 5.0f;
+							const float roleTitleGapMax = groupX + 10.0f + roleTitleSize.x;
 							const ImU32 roleFrameBase = IM_COL32(176,176,176,255);
 							const ImU32 roleFrameShadow = IM_COL32(160,160,160,255);
 							fontsDraw->AddRectFilled(roleGroupMin, roleGroupMax, os2Gray);
@@ -21590,13 +21594,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							fontsDraw->AddLine(ImVec2(roleGroupMax.x + 1.0f, roleGroupMin.y + 1.0f), ImVec2(roleGroupMax.x + 1.0f, roleGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
 							fontsDraw->AddLine(ImVec2(roleGroupMax.x + 2.0f, roleGroupMin.y + 1.0f), ImVec2(roleGroupMax.x + 2.0f, roleGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
 							SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(sectionGroupX + 7.0f, groupY), sectionTitleColor, roleNames[role]);
+								ImVec2(groupX + 7.0f, groupY), sectionTitleColor, roleNames[role]);
 
 							// SpinButton numérico OS/2 Warp: misma geometría del molde maestro,
 							// con el tamaño tipográfico limitado al rango original de 8 a 72.
 							int sizeValue = ImClamp((int)(settings.size + 0.5f), 8, 72);
-							const float sizeSpinX = sheetMin.x + 114.0f;
-							const float sizeSpinY = rowY - 2.0f;
+							const float sizeSpinX = groupX + 18.0f;
+							const float sizeSpinY = rowY;
 							const float sizeSpinW = 70.0f;
 							const float sizeSpinH = 27.0f;
 						const ImU32 sizeSpinBlack = IM_COL32(0,0,0,255);
@@ -21677,7 +21681,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TEXT, label);
 						const float checkSize = 15.0f;
 						const float checkWidth = checkSize + 5.0f + labelSize.x;
-						ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + x, rowY));
+						ImGui::SetCursorScreenPos(ImVec2(groupX + x, checkRowY));
 						if (ImGui::InvisibleButton(id, ImVec2(checkWidth, 20.0f)))
 						{
 							*checked = !*checked;
