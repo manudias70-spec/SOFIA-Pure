@@ -20656,13 +20656,38 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							DirtySettings();
 						}
 
+						// Grupo de selector con el mismo molde de marco hundido de los sliders OS/2.
+						const float styleGroupX = styleControlX - 8.0f;
+						const float styleGroupY = styleFirstRowY - 7.0f;
+						const float styleGroupW = 236.0f;
+						const float styleGroupH = 66.0f;
+						const ImVec2 styleGroupMin(styleGroupX, styleGroupY + 4.0f);
+						const ImVec2 styleGroupMax(styleGroupX + styleGroupW, styleGroupY + styleGroupH);
+						const ImU32 styleFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 styleFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 styleFrameShadow = IM_COL32(160,160,160,255);
+						const char* styleGroupTitle = SofiText("Estilo de iconos", "Icon style");
+						const ImVec2 styleGroupTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, styleGroupTitle);
+						backgroundStylesDraw->AddRectFilled(styleGroupMin, styleGroupMax, os2Gray);
+						backgroundStylesDraw->AddLine(styleGroupMin, ImVec2(styleGroupX + 5.0f, styleGroupMin.y), styleFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupX + 10.0f + styleGroupTitleSize.x, styleGroupMin.y), ImVec2(styleGroupMax.x, styleGroupMin.y), styleFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(styleGroupMin, ImVec2(styleGroupMin.x, styleGroupMax.y), styleFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupMax.x, styleGroupMin.y), styleGroupMax, styleFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupMin.x, styleGroupMax.y), styleGroupMax, styleFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupMin.x + 1.0f, styleGroupMin.y + 1.0f), ImVec2(styleGroupX + 5.0f, styleGroupMin.y + 1.0f), styleFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupX + 10.0f + styleGroupTitleSize.x, styleGroupMin.y + 1.0f), ImVec2(styleGroupMax.x - 1.0f, styleGroupMin.y + 1.0f), styleFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupMin.x + 1.0f, styleGroupMin.y + 1.0f), ImVec2(styleGroupMin.x + 1.0f, styleGroupMax.y - 1.0f), styleFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupMin.x + 1.0f, styleGroupMax.y - 1.0f), ImVec2(styleGroupMax.x - 1.0f, styleGroupMax.y - 1.0f), styleFrameShadow, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupMax.x - 1.0f, styleGroupMin.y + 1.0f), ImVec2(styleGroupMax.x - 1.0f, styleGroupMax.y - 1.0f), styleFrameShadow, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupMin.x + 1.0f, styleGroupMax.y + 1.0f), ImVec2(styleGroupMax.x + 2.0f, styleGroupMax.y + 1.0f), styleFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupMin.x + 1.0f, styleGroupMax.y + 2.0f), ImVec2(styleGroupMax.x + 2.0f, styleGroupMax.y + 2.0f), styleFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleGroupMax.x + 1.0f, styleGroupMin.y + 1.0f), ImVec2(styleGroupMax.x + 1.0f, styleGroupMax.y + 2.0f), styleFrameLight, 1.0f);
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(styleLabelX, styleFirstRowY + 13.0f), styleTextColor,
-							SofiText("Estilo de iconos", "Icon style"));
+							ImVec2(styleGroupX + 10.0f, styleGroupY - 7.0f), IM_COL32(0,0,128,255), styleGroupTitle);
 
 						// ListBox: bisel hundido, interior blanco y selección azul OS/2.
 						const float styleListX = styleControlX;
-						const float styleListY = styleFirstRowY;
+						const float styleListY = styleFirstRowY + 8.0f;
 						const float styleListW = 220.0f;
 						const float styleListRowH = 20.0f;
 						const ImVec2 styleListMin(styleListX, styleListY);
