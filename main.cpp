@@ -6676,19 +6676,22 @@ static unsigned int SofiLoadOS2TitleControlTexture(int index)
  unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2TitleControlTextures[index]=tex;}
  bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2TitleControlTextureAttempted[index]=true;return tex;
 }
-static unsigned int SofiOS2MasterControlTextures[10] = {};
-static bool SofiOS2MasterControlTextureAttempted[10] = {};
+static unsigned int SofiOS2MasterControlTextures[13] = {};
+static bool SofiOS2MasterControlTextureAttempted[13] = {};
 static unsigned int SofiLoadOS2MasterControlTexture(int index)
 {
-	if (index < 0 || index >= 10) return 0;
+	if (index < 0 || index >= 13) return 0;
 	if (SofiOS2MasterControlTextures[index] || SofiOS2MasterControlTextureAttempted[index])
 		return SofiOS2MasterControlTextures[index];
-	static const char* files[10] = {
+	static const char* files[13] = {
 		"01_flecha_arriba.png", "02_flecha_abajo.png",
 		"03_flecha_derecha.png", "04_flecha_izquierda.png",
 		"05_boton_slider_vertical.png", "06_boton_slider_horizontal.png",
 		"07_canal_slider_horizontal.png", "08_canal_slider_vertical.png",
-		"slider_horizontal_completo.png", "slider_vertical_completo.png"
+		"slider_horizontal_completo.png", "slider_vertical_completo.png",
+		"controls\\slider\\cursor_vertical.png",
+		"controls\\slider\\botones_ajuste.png",
+		"controls\\slider\\canal_horizontal.png"
 	};
 	wchar_t exe[MAX_PATH] = {};
 	DWORD n = GetModuleFileNameW(NULL, exe, MAX_PATH);
@@ -19862,6 +19865,87 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImVec2(checkSize + 5.0f + checkLabelSize.x, checkSize + 4.0f)))
 							os2CheckBoxValues[check] = !os2CheckBoxValues[check];
 					}
+
+					// Modelo reutilizable de slider horizontal OS/2 Warp.
+					// Canal, cursor y botones conservan una misma escala proporcional.
+					static int os2RepeatSpeedValue = 50;
+					const float os2SliderScale = 1.0f;
+				const float sliderGroupX = listX + 8.0f;
+				const float sliderGroupY = checkStartY + 2.0f * radioRowGap + 15.0f;
+				const ImVec2 sliderGroupMin(sliderGroupX, sliderGroupY + 8.0f);
+				const ImVec2 sliderGroupMax(sliderGroupX + 236.0f, sliderGroupY + 78.0f);
+				masterDraw->AddRectFilled(sliderGroupMin, sliderGroupMax, os2Gray);
+				masterDraw->AddRect(sliderGroupMin, sliderGroupMax, IM_COL32(96,96,96,255), 0.0f, 0, 1.0f);
+				const char* sliderTitle = "Velocidad de repetición";
+				const ImVec2 sliderTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, sliderTitle);
+				masterDraw->AddRectFilled(ImVec2(sliderGroupX + 5.0f, sliderGroupY + 2.0f),
+					ImVec2(sliderGroupX + 8.0f + sliderTitleSize.x, sliderGroupY + 13.0f), os2Gray);
+				SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+					ImVec2(sliderGroupX + 7.0f, sliderGroupY), listBlack, sliderTitle);
+
+					const float sliderChannelX = sliderGroupX + 12.0f;
+					const float sliderChannelY = sliderGroupY + 24.0f;
+					const float sliderChannelW = 164.0f * os2SliderScale;
+					const float sliderChannelH = 17.0f * os2SliderScale;
+					const float sliderThumbW = 15.0f * os2SliderScale;
+					const float sliderThumbH = 31.0f * os2SliderScale;
+					const float sliderTravel = ImMax(1.0f, sliderChannelW - sliderThumbW);
+				const float sliderThumbX = sliderChannelX + sliderTravel * ((float)os2RepeatSpeedValue / 100.0f);
+				const float sliderThumbY = sliderChannelY + (sliderChannelH - sliderThumbH) * 0.5f;
+				const unsigned int sliderChannelTexture = SofiLoadOS2MasterControlTexture(12);
+				const unsigned int sliderThumbTexture = SofiLoadOS2MasterControlTexture(10);
+				const unsigned int sliderButtonsTexture = SofiLoadOS2MasterControlTexture(11);
+				if (sliderChannelTexture)
+					masterDraw->AddImage((ImTextureID)(intptr_t)sliderChannelTexture,
+						ImVec2(sliderChannelX, sliderChannelY),
+						ImVec2(sliderChannelX + sliderChannelW, sliderChannelY + sliderChannelH));
+				if (sliderThumbTexture)
+					masterDraw->AddImage((ImTextureID)(intptr_t)sliderThumbTexture,
+						ImVec2(sliderThumbX, sliderThumbY),
+						ImVec2(sliderThumbX + sliderThumbW, sliderThumbY + sliderThumbH));
+				const float sliderButtonsX = sliderChannelX + sliderChannelW + 5.0f;
+				const float sliderButtonsY = sliderChannelY + (sliderChannelH - 15.0f * os2SliderScale) * 0.5f;
+				if (sliderButtonsTexture)
+					masterDraw->AddImage((ImTextureID)(intptr_t)sliderButtonsTexture,
+						ImVec2(sliderButtonsX, sliderButtonsY),
+						ImVec2(sliderButtonsX + 30.0f * os2SliderScale,
+							sliderButtonsY + 15.0f * os2SliderScale));
+
+					// Marcas de escala y etiquetas de los extremos.
+					for (int tick = 0; tick <= 10; ++tick)
+					{
+						const float tickX = sliderChannelX + 8.0f +
+							(sliderChannelW - 16.0f) * (float)tick / 10.0f;
+						masterDraw->AddLine(ImVec2(tickX, sliderGroupY + 47.0f),
+							ImVec2(tickX, sliderGroupY + 55.0f), IM_COL32(112,112,112,255), 1.0f);
+					}
+					const ImVec2 slowLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "Lenta");
+					const ImVec2 fastLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "Rápida");
+					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(sliderChannelX, sliderGroupY + 58.0f), listBlack, "Lenta");
+					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(sliderChannelX + sliderChannelW - fastLabelSize.x, sliderGroupY + 58.0f),
+						listBlack, "Rápida");
+
+					// El cursor se arrastra por el canal; las dos mitades del PNG
+					// lateral actúan como decremento e incremento fino.
+					ImGui::SetCursorScreenPos(ImVec2(sliderChannelX, sliderThumbY));
+					ImGui::InvisibleButton("##OS2RepeatSpeedTrack",
+						ImVec2(sliderChannelW, sliderThumbH));
+					if (ImGui::IsItemActive())
+					{
+						const float ratio = ImClamp((ImGui::GetIO().MousePos.x - sliderChannelX -
+							sliderThumbW * 0.5f) / sliderTravel, 0.0f, 1.0f);
+						os2RepeatSpeedValue = (int)(ratio * 100.0f + 0.5f);
+					}
+					ImGui::SetCursorScreenPos(ImVec2(sliderButtonsX, sliderButtonsY));
+					if (ImGui::InvisibleButton("##OS2RepeatSpeedDecrease",
+						ImVec2(15.0f * os2SliderScale, 15.0f * os2SliderScale)))
+						os2RepeatSpeedValue = ImMax(0, os2RepeatSpeedValue - 5);
+					ImGui::SetCursorScreenPos(ImVec2(sliderButtonsX + 15.0f * os2SliderScale, sliderButtonsY));
+					if (ImGui::InvisibleButton("##OS2RepeatSpeedIncrease",
+						ImVec2(15.0f * os2SliderScale, 15.0f * os2SliderScale)))
+						os2RepeatSpeedValue = ImMin(100, os2RepeatSpeedValue + 5);
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
