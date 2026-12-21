@@ -19947,6 +19947,94 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImVec2(15.0f * os2SliderScale, 15.0f * os2SliderScale)))
 						os2RepeatSpeedValue = ImMin(100, os2RepeatSpeedValue + 5);
 
+					// Modelo OS/2 Warp SpinButton: campo de valor con flechas arriba/abajo.
+					// Las flechas forman parte del campo; el valor cambia mediante ImGui.
+					static int os2PrimaryKeyIndex = 9; // F10 como en la referencia.
+					const float spinGroupX = sliderGroupX;
+					const float spinGroupY = sliderGroupY + 92.0f;
+					const float spinGroupW = ImMin(310.0f, sheetMax.x - spinGroupX - 8.0f);
+					const float spinGroupH = 58.0f;
+					const ImU32 spinBlack = IM_COL32(0,0,0,255);
+					const ImU32 spinDark = IM_COL32(96,96,96,255);
+					const ImU32 spinMid = IM_COL32(128,128,128,255);
+					const ImU32 spinLight = IM_COL32(255,255,255,255);
+					const ImVec2 spinGroupMin(spinGroupX, spinGroupY + 8.0f);
+					const ImVec2 spinGroupMax(spinGroupX + spinGroupW, spinGroupY + spinGroupH);
+					masterDraw->AddRectFilled(spinGroupMin, spinGroupMax, os2Gray);
+					masterDraw->AddRect(spinGroupMin, spinGroupMax, spinMid, 0.0f, 0, 1.0f);
+					const char* spinGroupTitle = "Visualizar menús emergentes";
+					const ImVec2 spinGroupTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, spinGroupTitle);
+					masterDraw->AddRectFilled(ImVec2(spinGroupX + 5.0f, spinGroupY + 2.0f),
+						ImVec2(spinGroupX + spinGroupTitleSize.x + 10.0f, spinGroupY + 15.0f), os2Gray);
+					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(spinGroupX + 7.0f, spinGroupY), listBlack, spinGroupTitle);
+
+					const char* spinFieldLabel = "Tecla primaria";
+					const ImVec2 spinFieldLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, spinFieldLabel);
+				const float spinFieldX = spinGroupX + 12.0f + spinFieldLabelSize.x + 12.0f;
+				const float spinFieldY = spinGroupY + 23.0f;
+				const float spinFieldW = ImMin(112.0f, spinGroupW - (spinFieldX - spinGroupX) - 8.0f);
+				const float spinFieldH = 27.0f;
+				SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+					ImVec2(spinGroupX + 10.0f, spinFieldY + (spinFieldH - spinFieldLabelSize.y) * 0.5f),
+					listBlack, spinFieldLabel);
+
+					const ImVec2 spinFieldMin(spinFieldX, spinFieldY);
+					const ImVec2 spinFieldMax(spinFieldX + spinFieldW, spinFieldY + spinFieldH);
+					masterDraw->AddRectFilled(spinFieldMin, spinFieldMax, spinLight);
+					// Marco hundido del campo de texto.
+					masterDraw->AddLine(spinFieldMin, ImVec2(spinFieldMax.x, spinFieldMin.y), spinBlack, 1.0f);
+					masterDraw->AddLine(spinFieldMin, ImVec2(spinFieldMin.x, spinFieldMax.y), spinBlack, 1.0f);
+					masterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f),
+						ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
+					masterDraw->AddLine(ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f),
+						ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
+
+					const float spinButtonW = ImMin(23.0f, spinFieldW - 42.0f);
+					const float spinButtonX = spinFieldMax.x - spinButtonW - 2.0f;
+					const ImVec2 spinButtonMin(spinButtonX, spinFieldY + 2.0f);
+					const ImVec2 spinButtonMax(spinFieldMax.x - 2.0f, spinFieldMax.y - 2.0f);
+					masterDraw->AddRectFilled(spinButtonMin, spinButtonMax, os2Gray);
+					masterDraw->AddLine(spinButtonMin, ImVec2(spinButtonMax.x, spinButtonMin.y), spinLight, 1.0f);
+					masterDraw->AddLine(spinButtonMin, ImVec2(spinButtonMin.x, spinButtonMax.y), spinLight, 1.0f);
+					masterDraw->AddLine(ImVec2(spinButtonMin.x, spinButtonMax.y),
+						ImVec2(spinButtonMax.x, spinButtonMin.y), spinDark, 1.0f);
+					masterDraw->AddLine(ImVec2(spinButtonMin.x + 1.0f, spinButtonMax.y - 1.0f),
+						ImVec2(spinButtonMax.x - 1.0f, spinButtonMin.y + 1.0f), spinMid, 1.0f);
+					// Flecha superior.
+					const float spinCenterX = spinButtonMin.x + spinButtonW * 0.28f;
+					const float spinUpperY = spinButtonMin.y + 6.0f;
+					const ImVec2 spinUpTriangle[3] = {
+						ImVec2(spinCenterX - 3.0f, spinUpperY + 3.0f),
+						ImVec2(spinCenterX + 3.0f, spinUpperY + 3.0f),
+						ImVec2(spinCenterX, spinUpperY - 2.0f)
+					};
+					masterDraw->AddConvexPolyFilled(spinUpTriangle, 3, spinBlack);
+					// Flecha inferior.
+					const float spinLowerX = spinButtonMin.x + spinButtonW * 0.72f;
+					const float spinLowerY = spinButtonMax.y - 6.0f;
+					const ImVec2 spinDownTriangle[3] = {
+						ImVec2(spinLowerX - 3.0f, spinLowerY - 3.0f),
+						ImVec2(spinLowerX + 3.0f, spinLowerY - 3.0f),
+						ImVec2(spinLowerX, spinLowerY + 2.0f)
+					};
+					masterDraw->AddConvexPolyFilled(spinDownTriangle, 3, spinBlack);
+					char primaryKeyLabel[8];
+					snprintf(primaryKeyLabel, sizeof(primaryKeyLabel), "F%d", os2PrimaryKeyIndex + 1);
+					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(spinFieldX + 5.0f, spinFieldY + (spinFieldH - SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, primaryKeyLabel).y) * 0.5f),
+						spinBlack, primaryKeyLabel);
+
+					// Las dos zonas del botón modifican la tecla primaria entre F1 y F12.
+					ImGui::SetCursorScreenPos(spinButtonMin);
+					if (ImGui::InvisibleButton("##OS2PrimaryKeySpinUp",
+						ImVec2(spinButtonW, (spinFieldH - 4.0f) * 0.5f)))
+						os2PrimaryKeyIndex = (os2PrimaryKeyIndex + 1) % 12;
+					ImGui::SetCursorScreenPos(ImVec2(spinButtonMin.x, spinButtonMin.y + (spinFieldH - 4.0f) * 0.5f));
+					if (ImGui::InvisibleButton("##OS2PrimaryKeySpinDown",
+						ImVec2(spinButtonW, (spinFieldH - 4.0f) * 0.5f)))
+						os2PrimaryKeyIndex = (os2PrimaryKeyIndex + 11) % 12;
+
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
 					auto addMasterTabButton = [&](int i)
