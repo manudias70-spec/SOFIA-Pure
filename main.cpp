@@ -19763,6 +19763,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiRequestSkinSelection(themeValues[i]);
 						}
 					}
+
+					// Aviso permanente: el cambio de tema se aplica inmediatamente.
+					const char* themesImmediateNotice = SofiText(
+						"El cambio se realizará inmediatamente",
+						"The change will take effect immediately");
+					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(themesGroupX + 2.0f, themesFrameMax.y + 8.0f),
+						IM_COL32(0,0,128,255), themesImmediateNotice);
+
 					if (closeRequested)
 						SofiWinOS2ThemesSofiSpaceOpen = false;
 					else if (minimizeRequested)
