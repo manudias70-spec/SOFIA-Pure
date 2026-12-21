@@ -19389,13 +19389,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWinOS2ThemesSofiSpaceWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
 					else
 						SofiWinOS2ThemesSofiSpaceWindow.pos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
-					if (sw.c_str()[0] && sh.c_str()[0])
-					{
-						const float savedWidth = (float)atof(sw.c_str());
-						const float savedHeight = (float)atof(sh.c_str());
-						if (savedWidth >= 360.0f && savedHeight >= 420.0f)
-							SofiWinOS2ThemesSofiSpaceWindow.size = ImVec2(savedWidth, savedHeight);
-					}
+					// Tamaño fijo tomado de la captura de referencia 1080p.
+					SofiWinOS2ThemesSofiSpaceWindow.size = ImVec2(800.0f, 470.0f);
 					SofiWinOS2ThemesSofiSpaceWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2ThemesSofiSpaceWindow.pos.x, display.x - SofiWinOS2ThemesSofiSpaceWindow.size.x - 4.0f));
 					SofiWinOS2ThemesSofiSpaceWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2ThemesSofiSpaceWindow.pos.y, display.y - SofiWinOS2ThemesSofiSpaceWindow.size.y - 4.0f));
 					SofiWinOS2ThemesSofiSpaceWindow.size.x = ImMax(360.0f, ImMin(SofiWinOS2ThemesSofiSpaceWindow.size.x, display.x - 8.0f));
@@ -19426,8 +19421,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2ThemesSofiSpaceWindow.applyGeometry = false;
 				}
 
-				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f),
-					ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				if (SofiWinOS2ThemesSofiSpaceWindow.maximized)
+					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f),
+						ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				else
+					ImGui::SetNextWindowSizeConstraints(ImVec2(800.0f, 470.0f), ImVec2(800.0f, 470.0f));
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
@@ -20774,7 +20772,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2BackgroundStylesPanelWindow.applyGeometry = false;
 				}
 
-				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				if (SofiWinOS2BackgroundStylesPanelWindow.maximized)
+					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f),
+						ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				else
+					ImGui::SetNextWindowSizeConstraints(ImVec2(715.0f, 774.0f), ImVec2(715.0f, 774.0f));
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
