@@ -20884,7 +20884,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								ImVec2(tickX + 1.0f, tickBottom + 1.0f), iconScaleLight, 1.0f);
 						}
 						const ImVec2 maxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
-						const float iconScaleLabelY = iconScaleY + 7.0f;
+						const float iconScaleLabelY = iconChannelY + 34.0f;
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(iconChannelX, iconScaleLabelY), IM_COL32(0,0,128,255), "36 px");
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
@@ -21022,7 +21022,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImVec2(tickX + 1.0f, tickBottom + 1.0f), windowScaleLight, 1.0f);
 					}
 					const ImVec2 windowMaxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
-					const float windowScaleLabelY = windowScaleY + 7.0f;
+					const float windowScaleLabelY = windowChannelY + 34.0f;
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(windowChannelX, windowScaleLabelY), IM_COL32(0,0,128,255), "36 px");
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
