@@ -21555,9 +21555,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float sectionGroupW = (sheetMax.x - sheetMin.x - 16.0f - sectionGroupGapX) * 0.5f;
 						const float sectionGroupH = 108.0f;
 						const float sectionGroupGapY = 122.0f;
-						const float sectionFirstGroupY = sheetMin.y + 148.0f;
+						// IBM reservaba el área superior: los grupos se anclan abajo.
+						const float sectionFirstGroupY = sheetMax.y - (2.0f * sectionGroupGapY) - sectionGroupH - 12.0f;
 						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
-							ImVec2(sheetMin.x + 12.0f, sectionFirstGroupY - 39.0f),
+							ImVec2(sheetMin.x + 12.0f, sheetMin.y + 12.0f),
 							sectionTitleColor, sectionGroupTitle);
 
 						ImGui::PushID("OS2FontsCopySectionSettings");
@@ -21566,7 +21567,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWin3xFontRoleSettings& settings = SofiWinOS2Typography.roles[role];
 							ImGui::PushID(role);
 							const int groupColumn = role % 2;
-							const int groupRow = role / 2;
+							// La segunda columna se apila desde abajo, alineada con el pie.
+							const int groupRow = role / 2 + (groupColumn == 1 ? 1 : 0);
 							const float groupX = sectionGroupX + (float)groupColumn * (sectionGroupW + sectionGroupGapX);
 							const float groupY = sectionFirstGroupY + (float)groupRow * sectionGroupGapY;
 							const float rowY = groupY + 18.0f;
