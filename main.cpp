@@ -21166,93 +21166,122 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
 							ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y - 11.0f), groupText, familyGroupTitle);
 
-						const int selected = SofiWinOS2Typography.selectedFamily;
-						const char* selectedFamilyName = selected == SOFI_WIN3X_FONT_CUSTOM
-							? SofiText("PERSONALIZADA", "CUSTOM")
-							: familyNames[selected];
 						ImGui::PushID("OS2FontsCopyFamilyGroup");
-						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
-						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
-						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
-						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(206,206,206,255));
-						ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(206,206,206,255));
-						ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(206,206,206,255));
-						ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(224,224,224,255));
-						ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
-						ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
-						ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
-						ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
-						ImGui::SetCursorScreenPos(ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y + 11.0f));
-						ImGui::SetNextItemWidth(280.0f);
-						if (ImGui::BeginCombo(SofiText("Familia", "Family"), selectedFamilyName))
-						{
-							SofiWinOS2ComboOpened();
-							for (int family = 0; family < SOFI_WINOS2_FONT_FAMILY_COUNT; ++family)
-							{
-								const bool available = SofiWinOS2Typography.library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
-								if (!available) ImGui::BeginDisabled();
-								if (SofiWinOS2SoundSelectable(familyNames[family], selected == family))
-								{
-									SofiWinOS2Typography.selectedFamily = family;
-									for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
-										SofiWinOS2Typography.roles[role].family = family;
-								}
-								if (!available) ImGui::EndDisabled();
-								if (selected == family) ImGui::SetItemDefaultFocus();
-							}
-							ImGui::EndCombo();
-						}
-						ImGui::SameLine(0.0f, 8.0f);
-						const char* loadTtfLabel = SofiText("CARGAR TTF...", "LOAD TTF...");
-						const ImVec2 loadTtfButtonSize(128.0f, 24.0f);
-						const bool loadTtfPressed = ImGui::InvisibleButton("##OS2FontsCopyLoadTTF", loadTtfButtonSize);
-						const ImVec2 loadTtfMin = ImGui::GetItemRectMin();
-						const ImVec2 loadTtfMax = ImGui::GetItemRectMax();
-						// Mismo relieve IBM de los botones del pie de Panel Maestro con Pie.
-						const ImU32 loadTtfBase = os2Gray;
-						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x - 2.0f, loadTtfMin.y - 2.0f),
-							ImVec2(loadTtfMax.x, loadTtfMin.y), bevelDark);
-						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x - 2.0f, loadTtfMin.y),
-							ImVec2(loadTtfMin.x, loadTtfMax.y), bevelDark);
-						fontsDraw->AddRectFilled(loadTtfMin, loadTtfMax, loadTtfBase);
-						fontsDraw->AddRect(loadTtfMin, loadTtfMax, loadTtfBase, 0.0f, 0, 1.0f);
-						// Luz interior superior/izquierda: tres líneas separadas por un píxel.
-						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMin.y + 1.0f),
-							ImVec2(loadTtfMax.x - 1.0f, loadTtfMin.y + 4.0f), bevelLight);
-						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMin.y + 1.0f),
-							ImVec2(loadTtfMin.x + 4.0f, loadTtfMax.y - 1.0f), bevelLight);
-						// Sombra interior inferior/derecha y luz exterior de apoyo, igual al pie.
-						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMax.y - 4.0f),
-							ImVec2(loadTtfMax.x - 1.0f, loadTtfMax.y - 1.0f), bevelDark);
-						fontsDraw->AddRectFilled(ImVec2(loadTtfMax.x - 4.0f, loadTtfMin.y + 1.0f),
-							ImVec2(loadTtfMax.x - 1.0f, loadTtfMax.y - 1.0f), bevelDark);
-						fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMax.y),
-							ImVec2(loadTtfMax.x + 2.0f, loadTtfMax.y + 2.0f), bevelLight);
-						fontsDraw->AddRectFilled(ImVec2(loadTtfMax.x, loadTtfMin.y + 1.0f),
-							ImVec2(loadTtfMax.x + 2.0f, loadTtfMax.y), bevelLight);
-						const ImVec2 loadTtfTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, loadTtfLabel);
-						const ImVec2 loadTtfTextPos((loadTtfMin.x + loadTtfMax.x - loadTtfTextSize.x) * 0.5f,
-							(loadTtfMin.y + loadTtfMax.y - loadTtfTextSize.y) * 0.5f);
-						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
-							loadTtfTextPos, IM_COL32(0,0,0,255), loadTtfLabel);
-						if (loadTtfPressed) SofiWinOS2SelectCustomFont();
-						const bool selectedAvailable =
-							SofiWinOS2Typography.library[SofiWinOS2Typography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
-						ImGui::SetCursorScreenPos(ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y + 40.0f));
-						ImGui::TextUnformatted(SofiText("Estado: ", "Status: "));
-						ImGui::SameLine(0.0f, 0.0f);
-						if (selectedAvailable)
-						{
-							ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,128,255));
-							ImGui::TextUnformatted(SofiText("FUENTE CARGADA", "FONT LOADED"));
-							ImGui::PopStyleColor();
-						}
-						else
-							ImGui::TextUnformatted(SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
-						ImGui::PopStyleColor(11);
-						ImGui::PopStyleVar();
+
+						// Lista permanente con el mismo bisel hundido y selección azul
+						// del control de lista del Panel maestro controles OS/2.
+						const float familyListX = familyGroupMin.x + 12.0f;
+						const float familyListY = familyGroupMin.y + 11.0f;
+						const float familyListRowH = 20.0f;
+						const float familyListWidth = 190.0f;
+					const bool customFamilyAvailable =
+						SofiWinOS2Typography.library[SOFI_WIN3X_FONT_CUSTOM][SOFI_WIN3X_FONT_REGULAR] != NULL;
+					const int familyListCount = SOFI_WINOS2_FONT_FAMILY_COUNT + (customFamilyAvailable ? 1 : 0);
+					const float familyListHeight = familyListRowH * (float)familyListCount + 4.0f;
+					const ImVec2 familyListMin(familyListX, familyListY);
+					const ImVec2 familyListMax(familyListX + familyListWidth, familyListY + familyListHeight);
+					const ImU32 familyListWhite = IM_COL32(255,255,255,255);
+					const ImU32 familyListBlack = IM_COL32(0,0,0,255);
+					const ImU32 familyListShadow = IM_COL32(64,64,64,255);
+					const ImU32 familyListSelection = IM_COL32(0,0,128,255);
+
+					fontsDraw->AddRectFilled(familyListMin, familyListMax, familyListWhite);
+					// Bisel hundido: sombra en borde superior/izquierdo y segunda línea interior.
+					fontsDraw->AddLine(familyListMin, ImVec2(familyListMax.x, familyListMin.y), familyListShadow, 1.0f);
+					fontsDraw->AddLine(familyListMin, ImVec2(familyListMin.x, familyListMax.y), familyListShadow, 1.0f);
+					fontsDraw->AddLine(ImVec2(familyListMin.x + 1.0f, familyListMin.y + 1.0f),
+						ImVec2(familyListMax.x - 1.0f, familyListMin.y + 1.0f), IM_COL32(128,128,128,255), 1.0f);
+					fontsDraw->AddLine(ImVec2(familyListMin.x + 1.0f, familyListMin.y + 1.0f),
+						ImVec2(familyListMin.x + 1.0f, familyListMax.y - 1.0f), IM_COL32(128,128,128,255), 1.0f);
+					fontsDraw->PushClipRect(ImVec2(familyListMin.x + 2.0f, familyListMin.y + 2.0f),
+						ImVec2(familyListMax.x - 2.0f, familyListMax.y - 2.0f), true);
+
+					for (int row = 0; row < familyListCount; ++row)
+					{
+						const int family = (row < SOFI_WINOS2_FONT_FAMILY_COUNT)
+							? row : SOFI_WIN3X_FONT_CUSTOM;
+						const char* familyLabel = (family == SOFI_WIN3X_FONT_CUSTOM)
+							? SofiText("PERSONALIZADA", "CUSTOM") : familyNames[family];
+						const bool available =
+							SofiWinOS2Typography.library[family][SOFI_WIN3X_FONT_REGULAR] != NULL;
+						const bool selected = SofiWinOS2Typography.selectedFamily == family;
+						const float rowY = familyListY + 2.0f + (float)row * familyListRowH;
+						const ImVec2 rowMin(familyListX + 2.0f, rowY);
+						const ImVec2 rowMax(familyListX + familyListWidth - 2.0f, rowY + familyListRowH);
+						ImGui::SetCursorScreenPos(rowMin);
+						ImGui::PushID(row);
+						if (!available) ImGui::BeginDisabled();
+						const bool pressed = ImGui::InvisibleButton("##OS2FontFamilyRow",
+							ImVec2(familyListWidth - 4.0f, familyListRowH));
+						if (!available) ImGui::EndDisabled();
 						ImGui::PopID();
+
+						if (selected)
+							fontsDraw->AddRectFilled(rowMin, rowMax, familyListSelection);
+						const ImU32 familyTextColor = selected ? familyListWhite :
+							(available ? familyListBlack : IM_COL32(128,128,128,255));
+						const ImVec2 familyTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, familyLabel);
+						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(rowMin.x + 8.0f, rowMin.y + (familyListRowH - familyTextSize.y) * 0.5f),
+							familyTextColor, familyLabel);
+
+						if (pressed && available)
+						{
+							SofiWinOS2Typography.selectedFamily = family;
+							for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
+								SofiWinOS2Typography.roles[role].family = family;
+						}
+					}
+					fontsDraw->PopClipRect();
+
+					// Cargar TTF permanece a la derecha de la lista; conserva el botón IBM.
+					const char* loadTtfLabel = SofiText("CARGAR TTF...", "LOAD TTF...");
+					const ImVec2 loadTtfButtonSize(128.0f, 24.0f);
+					const ImVec2 loadTtfButtonPos(familyListMax.x + 12.0f, familyListY + 1.0f);
+					ImGui::SetCursorScreenPos(loadTtfButtonPos);
+					const bool loadTtfPressed = ImGui::InvisibleButton("##OS2FontsCopyLoadTTF", loadTtfButtonSize);
+					const ImVec2 loadTtfMin = ImGui::GetItemRectMin();
+					const ImVec2 loadTtfMax = ImGui::GetItemRectMax();
+					const ImU32 loadTtfBase = os2Gray;
+					fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x - 2.0f, loadTtfMin.y - 2.0f),
+						ImVec2(loadTtfMax.x, loadTtfMin.y), bevelDark);
+					fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x - 2.0f, loadTtfMin.y),
+						ImVec2(loadTtfMin.x, loadTtfMax.y), bevelDark);
+					fontsDraw->AddRectFilled(loadTtfMin, loadTtfMax, loadTtfBase);
+					fontsDraw->AddRect(loadTtfMin, loadTtfMax, loadTtfBase, 0.0f, 0, 1.0f);
+					fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMin.y + 1.0f),
+						ImVec2(loadTtfMax.x - 1.0f, loadTtfMin.y + 4.0f), bevelLight);
+					fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMin.y + 1.0f),
+						ImVec2(loadTtfMin.x + 4.0f, loadTtfMax.y - 1.0f), bevelLight);
+					fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMax.y - 4.0f),
+						ImVec2(loadTtfMax.x - 1.0f, loadTtfMax.y - 1.0f), bevelDark);
+					fontsDraw->AddRectFilled(ImVec2(loadTtfMax.x - 4.0f, loadTtfMin.y + 1.0f),
+						ImVec2(loadTtfMax.x - 1.0f, loadTtfMax.y - 1.0f), bevelDark);
+					fontsDraw->AddRectFilled(ImVec2(loadTtfMin.x + 1.0f, loadTtfMax.y),
+						ImVec2(loadTtfMax.x + 2.0f, loadTtfMax.y + 2.0f), bevelLight);
+					fontsDraw->AddRectFilled(ImVec2(loadTtfMax.x, loadTtfMin.y + 1.0f),
+						ImVec2(loadTtfMax.x + 2.0f, loadTtfMax.y), bevelLight);
+					const ImVec2 loadTtfTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, loadTtfLabel);
+					const ImVec2 loadTtfTextPos((loadTtfMin.x + loadTtfMax.x - loadTtfTextSize.x) * 0.5f,
+						(loadTtfMin.y + loadTtfMax.y - loadTtfTextSize.y) * 0.5f);
+					SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+						loadTtfTextPos, IM_COL32(0,0,0,255), loadTtfLabel);
+					if (loadTtfPressed) SofiWinOS2SelectCustomFont();
+
+					const bool selectedAvailable =
+						SofiWinOS2Typography.library[SofiWinOS2Typography.selectedFamily][SOFI_WIN3X_FONT_REGULAR] != NULL;
+					ImGui::SetCursorScreenPos(ImVec2(loadTtfButtonPos.x, loadTtfButtonPos.y + 34.0f));
+					ImGui::TextUnformatted(SofiText("Estado: ", "Status: "));
+					ImGui::SameLine(0.0f, 0.0f);
+					if (selectedAvailable)
+					{
+						ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,128,255));
+						ImGui::TextUnformatted(SofiText("FUENTE CARGADA", "FONT LOADED"));
+						ImGui::PopStyleColor();
+					}
+					else
+						ImGui::TextUnformatted(SofiText("FUENTE NO ENCONTRADA", "FONT NOT FOUND"));
+					ImGui::PopID();
 					}
 
 					// Segunda pestaña: grupo Ajustes por sección migrado del panel Fuentes OS/2.
