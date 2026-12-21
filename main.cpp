@@ -19778,6 +19778,40 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(listX, hY + hChannelH + 5.5f), listBlack, horizontalValueLabel);
 
+					// Modelo RadioButton OS/2 Warp: dibujo nativo, sin PNG.
+					// Los dos estados pertenecen al mismo grupo y son mutuamente excluyentes.
+					static int os2RadioButtonSelection = 1;
+					const float radioStartX = listX + 8.0f;
+					const float radioStartY = hY + hChannelH + 31.0f;
+					const float radioRowGap = 24.0f;
+					const float radioRadius = 8.0f;
+					const char* radioLabels[2] = { "Activada", "Desactivada" };
+					for (int radio = 0; radio < 2; ++radio)
+					{
+						const float cy = radioStartY + radio * radioRowGap + radioRadius;
+						const ImVec2 radioMin(radioStartX, cy - radioRadius);
+						const ImVec2 radioMax(radioStartX + radioRadius * 2.0f, cy + radioRadius);
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, radioLabels[radio]);
+						const ImVec2 labelPos(radioMax.x + 5.0f, cy - labelSize.y * 0.5f);
+						// Borde exterior y luces/sombras interiores: relieve circular clásico.
+						masterDraw->AddCircleFilled(ImVec2(radioStartX + radioRadius, cy),
+							radioRadius, IM_COL32(206,206,206,255), 16);
+						masterDraw->AddCircle(ImVec2(radioStartX + radioRadius, cy),
+							radioRadius, IM_COL32(96,96,96,255), 16, 1.0f);
+						masterDraw->AddArc(ImVec2(radioStartX + radioRadius, cy),
+							radioRadius - 1.5f, 3.14159f, 6.28318f, IM_COL32(255,255,255,255), 12, 1.0f);
+						masterDraw->AddArc(ImVec2(radioStartX + radioRadius, cy),
+							radioRadius - 1.5f, 0.0f, 3.14159f, IM_COL32(128,128,128,255), 12, 1.0f);
+						if (os2RadioButtonSelection == radio)
+							masterDraw->AddCircleFilled(ImVec2(radioStartX + radioRadius, cy),
+								3.0f, IM_COL32(0,0,0,255), 12);
+						SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+							labelPos, listBlack, radioLabels[radio]);
+						ImGui::SetCursorScreenPos(ImVec2(radioStartX, cy - radioRadius - 2.0f));
+						if (ImGui::InvisibleButton(radio == 0 ? "##OS2RadioActivated" : "##OS2RadioDeactivated",
+							ImVec2(radioRadius * 2.0f + 5.0f + labelSize.x, radioRadius * 2.0f + 4.0f)))
+							os2RadioButtonSelection = radio;
+					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
