@@ -269,6 +269,19 @@ jobs:
         $packagedOS2MasterControls = @($expectedOS2MasterControls | Where-Object { Test-Path -LiteralPath (Join-Path $os2ToolbarDestination $_) -PathType Leaf })
         if ($packagedOS2MasterControls.Count -ne 10) { throw "Expected 10 OS/2 master-control PNGs, found $($packagedOS2MasterControls.Count)" }
         Write-Host "Packaged and verified all ten OS/2 master-control PNGs."
+        # Package the three dedicated OS/2 Warp horizontal-slider parts beside the runtime.
+        $os2SliderSource = "main/SOFI Space/OS2/Controls/Slider"
+        $os2SliderRuntime = Join-Path $os2ToolbarDestination "controls/slider"
+        New-Item -ItemType Directory -Force -Path $os2SliderRuntime | Out-Null
+        $expectedOS2SliderPngs = @("canal_horizontal.png","cursor_vertical.png","botones_ajuste.png")
+        foreach ($name in $expectedOS2SliderPngs) {
+          $source = Join-Path $os2SliderSource $name
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 Warp slider resource is missing: $source" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2SliderRuntime $name) -Force
+        }
+        $packagedOS2SliderPngs = @($expectedOS2SliderPngs | Where-Object { Test-Path -LiteralPath (Join-Path $os2SliderRuntime $_) -PathType Leaf })
+        if ($packagedOS2SliderPngs.Count -ne 3) { throw "Expected 3 OS/2 Warp slider PNGs, found $($packagedOS2SliderPngs.Count)" }
+        Write-Host "Packaged and verified all three OS/2 Warp horizontal-slider PNGs."
         # OS/2-only typography: package exactly the two approved Workplace families
         # inside fonts/winos2. Keep these binaries, names and licenses isolated from Win3x.
         $os2RuntimeFontDir = "main/dist/SOFI Space/fonts/winos2"
@@ -770,6 +783,19 @@ jobs:
         $packagedOS2MasterControls = @($expectedOS2MasterControls | Where-Object { Test-Path -LiteralPath (Join-Path $os2ToolbarDestination $_) -PathType Leaf })
         if ($packagedOS2MasterControls.Count -ne 10) { throw "Expected 10 OS/2 master-control PNGs, found $($packagedOS2MasterControls.Count)" }
         Write-Host "Packaged and verified all ten OS/2 master-control PNGs."
+        # Package the three dedicated OS/2 Warp horizontal-slider parts beside the runtime.
+        $os2SliderSource = "main/SOFI Space/OS2/Controls/Slider"
+        $os2SliderRuntime = Join-Path $os2ToolbarDestination "controls/slider"
+        New-Item -ItemType Directory -Force -Path $os2SliderRuntime | Out-Null
+        $expectedOS2SliderPngs = @("canal_horizontal.png","cursor_vertical.png","botones_ajuste.png")
+        foreach ($name in $expectedOS2SliderPngs) {
+          $source = Join-Path $os2SliderSource $name
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "OS/2 Warp slider resource is missing: $source" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2SliderRuntime $name) -Force
+        }
+        $packagedOS2SliderPngs = @($expectedOS2SliderPngs | Where-Object { Test-Path -LiteralPath (Join-Path $os2SliderRuntime $_) -PathType Leaf })
+        if ($packagedOS2SliderPngs.Count -ne 3) { throw "Expected 3 OS/2 Warp slider PNGs, found $($packagedOS2SliderPngs.Count)" }
+        Write-Host "Packaged and verified all three OS/2 Warp horizontal-slider PNGs."
         # OS/2-only typography: package exactly the two approved Workplace families
         # inside fonts/winos2. Keep these binaries, names and licenses isolated from Win3x.
         $os2RuntimeFontDir = "main/dist/SOFI Space/fonts/winos2"
