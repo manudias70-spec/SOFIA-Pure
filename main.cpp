@@ -19842,7 +19842,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 checkMax(checkStartX + checkSize, cy + checkSize * 0.5f);
 						const ImVec2 checkLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, checkLabels[check]);
 						// Cuadro hundido: borde oscuro abajo/derecha y luz arriba/izquierda.
-						masterDraw->AddRectFilled(checkMin, checkMax, IM_COL32(255,255,255,255));
+						masterDraw->AddRectFilled(checkMin, checkMax, IM_COL32(192,192,192,255));
 						masterDraw->AddLine(checkMin, ImVec2(checkMax.x, checkMin.y), IM_COL32(96,96,96,255), 1.0f);
 						masterDraw->AddLine(checkMin, ImVec2(checkMin.x, checkMax.y), IM_COL32(96,96,96,255), 1.0f);
 						masterDraw->AddLine(ImVec2(checkMin.x + 1.0f, checkMax.y - 1.0f),
