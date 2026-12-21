@@ -20639,7 +20639,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (os2MasterActiveTab == 1)
 					{
 						const float styleLabelX = sheetMin.x + 12.0f;
-						const float styleControlX = sheetMin.x + 178.0f;
+						const float styleControlX = sheetMin.x + 12.0f;
 						const float styleFirstRowY = sheetMin.y + ImMax(170.0f,
 							(sheetMax.y - sheetMin.y - 205.0f) * 0.5f + 100.0f);
 						const ImU32 styleTextColor = IM_COL32(0,0,0,255);
@@ -20661,7 +20661,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float styleGroupY = styleFirstRowY - 7.0f;
 						const float styleGroupW = 236.0f;
 						const float styleGroupH = 66.0f;
-						const ImVec2 styleGroupMin(styleGroupX, styleGroupY + 4.0f);
+						const ImVec2 styleGroupMin(styleGroupX, styleGroupY + 1.0f);
 						const ImVec2 styleGroupMax(styleGroupX + styleGroupW, styleGroupY + styleGroupH);
 						const ImU32 styleFrameBase = IM_COL32(176,176,176,255);
 						const ImU32 styleFrameLight = IM_COL32(255,255,255,255);
@@ -21511,7 +21511,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						// Marco Familia tipográfica: mismo molde de group-box que los sliders OS/2.
 						const float familyGroupWidth = 360.0f;
 						const float familyGroupHeight = 78.0f;
-						const ImVec2 familyFrameMin(familyGroupMin.x, familyGroupMin.y + 4.0f);
+						const ImVec2 familyFrameMin(familyGroupMin.x, familyGroupMin.y + 1.0f);
 						const ImVec2 familyFrameMax(familyGroupMin.x + familyGroupWidth,
 							familyGroupMin.y + familyGroupHeight);
 						const ImVec2 familyTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, familyGroupTitle);
