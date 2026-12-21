@@ -18917,7 +18917,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2MasterPanelWindow.applyGeometry = false;
 				}
 
-				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				if (SofiWinOS2BackgroundStylesPanelWindow.maximized)
+					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				else
+					ImGui::SetNextWindowSizeConstraints(ImVec2(715.0f, 774.0f), ImVec2(715.0f, 774.0f));
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
@@ -20197,14 +20200,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (sx.c_str()[0] && sy.c_str()[0])
 						SofiWinOS2BackgroundStylesPanelWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
 					else
-						SofiWinOS2BackgroundStylesPanelWindow.pos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
-					if (sw.c_str()[0] && sh.c_str()[0])
-					{
-						const float savedWidth = (float)atof(sw.c_str());
-						const float savedHeight = (float)atof(sh.c_str());
-						// Tamaño de referencia fijado para el panel a 1080p.
-						SofiWinOS2BackgroundStylesPanelWindow.size = ImVec2(830.0f, 860.0f);
-					}
+						SofiWinOS2BackgroundStylesPanelWindow.pos = ImVec2((display.x - 715.0f) * 0.5f, (display.y - 774.0f) * 0.5f);
+					// Tamaño fijo tomado de la referencia visual aprobada.
+					SofiWinOS2BackgroundStylesPanelWindow.size = ImVec2(715.0f, 774.0f);
 					SofiWinOS2BackgroundStylesPanelWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2BackgroundStylesPanelWindow.pos.x, display.x - SofiWinOS2BackgroundStylesPanelWindow.size.x - 4.0f));
 					SofiWinOS2BackgroundStylesPanelWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2BackgroundStylesPanelWindow.pos.y, display.y - SofiWinOS2BackgroundStylesPanelWindow.size.y - 4.0f));
 					SofiWinOS2BackgroundStylesPanelWindow.size.x = ImMax(360.0f, ImMin(SofiWinOS2BackgroundStylesPanelWindow.size.x, display.x - 8.0f));
