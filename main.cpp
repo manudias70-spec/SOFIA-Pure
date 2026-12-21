@@ -8578,8 +8578,11 @@ static struct sDOSBoxPure : public ZL_Application
 					const char* style = (styleText[0] && !strcmp(styleText, "chibi")) ? "chibi" : "classic";
 					const std::string sizeKey = std::string("winos2_desktop_icon_size_") + style;
 					ZL_String savedSize = ZL_Application::SettingsGet(sizeKey.c_str());
+					const std::string legacySizeKey = std::string("winos2_icon_size_") + style;
+					ZL_String legacySavedSize = ZL_Application::SettingsGet(legacySizeKey.c_str());
+					const char* storedSizeText = savedSize.c_str()[0] ? savedSize.c_str() : legacySavedSize.c_str();
 					const float defaultSize = !strcmp(style, "chibi") ? 72.0f : 36.0f;
-					const float storedSize = savedSize.c_str()[0] ? (float)atof(savedSize.c_str()) : defaultSize;
+					const float storedSize = storedSizeText[0] ? (float)atof(storedSizeText) : defaultSize;
 					SofiWinOS2DesktopIconDisplaySize = (storedSize >= 36.0f && storedSize <= 96.0f) ? storedSize : defaultSize;
 					os2DesktopIconSizeLoaded = true;
 				}
@@ -20675,9 +20678,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const std::string os2DesktopIconSizeKey =
 							std::string("winos2_desktop_icon_size_") + currentOS2Style;
 						ZL_String savedOS2DesktopIconSize = ZL_Application::SettingsGet(os2DesktopIconSizeKey.c_str());
+						const std::string legacyOS2IconSizeKey =
+							std::string("winos2_icon_size_") + currentOS2Style;
+						ZL_String legacyOS2IconSize = ZL_Application::SettingsGet(legacyOS2IconSizeKey.c_str());
+						const char* desktopSizeText = savedOS2DesktopIconSize.c_str()[0]
+							? savedOS2DesktopIconSize.c_str() : legacyOS2IconSize.c_str();
 						const float defaultOS2DesktopIconSize = selectedOS2IconStyle == 1 ? 72.0f : 36.0f;
-						SofiWinOS2DesktopIconDisplaySize = savedOS2DesktopIconSize.c_str()[0]
-							? (float)atof(savedOS2DesktopIconSize.c_str()) : defaultOS2DesktopIconSize;
+						SofiWinOS2DesktopIconDisplaySize = desktopSizeText[0]
+							? (float)atof(desktopSizeText) : defaultOS2DesktopIconSize;
 						if (SofiWinOS2DesktopIconDisplaySize < 36.0f || SofiWinOS2DesktopIconDisplaySize > 96.0f)
 							SofiWinOS2DesktopIconDisplaySize = defaultOS2DesktopIconSize;
 						int os2IconSize = ImClamp((int)(SofiWinOS2DesktopIconDisplaySize + 0.5f), 36, 96);
