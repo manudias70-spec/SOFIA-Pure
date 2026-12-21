@@ -21719,11 +21719,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								ImVec2(groupX + 100.0f, rowY + 4.0f), sectionTitleColor,
 								SofiText("Tamaño", "Size"));
 							SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(groupX + 18.0f, groupY + 42.0f), sectionTitleColor,
+								ImVec2(groupX + 18.0f, groupY + 51.0f), sectionTitleColor,
 								SofiText("Estilo", "Style"));
 							drawFontCheck("##OS2FontBold", SofiText("Negrita", "Bold"), &bold, 18.0f);
 							settings.style = bold ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
-							drawFontCheck("##OS2FontUppercase", SofiText("Mayúsculas", "Uppercase"), &settings.uppercase, sectionGroupW * 0.53f);
+							drawFontCheck("##OS2FontUppercase", SofiText("Mayúsculas", "Uppercase"), &settings.uppercase, sectionGroupW * 0.47f);
 							ImGui::PopID();
 						}
 						ImGui::PopID();
