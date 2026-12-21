@@ -20579,7 +20579,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 					}
 
-					// Segunda pestaña: controles copiados del grupo Estilos, con estado exclusivo OS/2.
+					// Segunda pestaña: controles nativos OS/2 Warp, independientes de otros skins.
 					if (os2MasterActiveTab == 1)
 					{
 						const float styleLabelX = sheetMin.x + 12.0f;
@@ -20587,128 +20587,207 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float styleFirstRowY = sheetMax.y - 112.0f;
 						const ImU32 styleTextColor = IM_COL32(0,0,0,255);
 
-						// Estilo de iconos: OS/2 ofrece Classic y Chibi; no comparte opciones con Win3x.
+						// Preferencia propia de OS/2: selector permanente Classic / Chibi.
 						const char* os2IconStyleKey = "winos2_icon_style";
 						ZL_String savedOS2IconStyle = ZL_Application::SettingsGet(os2IconStyleKey);
-						const char* savedStyleText = savedOS2IconStyle.c_str();
-						// El selector OS/2 ofrece solo Classic y Chibi; normalizar cualquier valor antiguo no admitido.
-						if (savedStyleText[0] && strcmp(savedStyleText, "classic") != 0 &&
-							strcmp(savedStyleText, "chibi") != 0)
+						int selectedOS2IconStyle = !strcmp(savedOS2IconStyle.c_str(), "chibi") ? 1 : 0;
+						if (savedOS2IconStyle.c_str()[0] &&
+							strcmp(savedOS2IconStyle.c_str(), "classic") != 0 &&
+							strcmp(savedOS2IconStyle.c_str(), "chibi") != 0)
 						{
 							ZL_Application::SettingsSet(os2IconStyleKey, "classic");
 							DirtySettings();
 						}
-						const char* activeOS2IconStyle =
-							(savedStyleText[0] && !strcmp(savedStyleText, "chibi")) ? "chibi" : "classic";
-						const char* activeOS2IconStyleLabel =
-							!strcmp(activeOS2IconStyle, "chibi") ? "Chibi" : "Classic";
 
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(styleLabelX, styleFirstRowY + 4.0f), styleTextColor,
+							ImVec2(styleLabelX, styleFirstRowY + 13.0f), styleTextColor,
 							SofiText("Estilo de iconos", "Icon style"));
-						ImGui::SetCursorScreenPos(ImVec2(styleControlX, styleFirstRowY));
-						ImGui::SetNextItemWidth(220.0f);
-						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-						ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
-						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
-						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
-						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(206,206,206,255));
-						ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(206,206,206,255));
-						ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
-						ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
-						ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
-						if (ImGui::BeginCombo("##OS2IconStyle", activeOS2IconStyleLabel))
-						{
-							SofiWinOS2ComboOpened();
-							if (ImGui::Selectable("Classic", !strcmp(activeOS2IconStyle, "classic")))
-							{
-								ZL_Application::SettingsSet(os2IconStyleKey, "classic");
-								ZL_String classicSize = ZL_Application::SettingsGet("winos2_icon_size_classic");
-								SofiWinOS2IconDisplaySize = classicSize.c_str()[0]
-									? (float)atof(classicSize.c_str()) : 36.0f;
-								SofiPlaySystemSound("SELECT");
-								DirtySettings();
-							}
-							if (ImGui::Selectable("Chibi", !strcmp(activeOS2IconStyle, "chibi")))
-							{
-								ZL_Application::SettingsSet(os2IconStyleKey, "chibi");
-								ZL_String chibiSize = ZL_Application::SettingsGet("winos2_icon_size_chibi");
-								SofiWinOS2IconDisplaySize = chibiSize.c_str()[0]
-									? (float)atof(chibiSize.c_str()) : 72.0f;
-								SofiPlaySystemSound("SELECT");
-								DirtySettings();
-							}
-							ImGui::EndCombo();
-						}
-						ImGui::PopStyleColor(8);
-						ImGui::PopStyleVar();
 
-						// Cada estilo conserva su propio tamaño; el slider actúa sobre el icono OS/2.
-						ZL_String currentOS2IconStyle = ZL_Application::SettingsGet(os2IconStyleKey);
-						const char* currentOS2StyleText = currentOS2IconStyle.c_str();
-						const char* currentOS2Style =
-							(currentOS2StyleText[0] && !strcmp(currentOS2StyleText, "chibi")) ? "chibi" : "classic";
+						// ListBox: bisel hundido, interior blanco y selección azul OS/2.
+						const float styleListX = styleControlX;
+						const float styleListY = styleFirstRowY;
+						const float styleListW = 220.0f;
+						const float styleListRowH = 20.0f;
+						const ImVec2 styleListMin(styleListX, styleListY);
+						const ImVec2 styleListMax(styleListX + styleListW,
+							styleListY + styleListRowH * 2.0f + 4.0f);
+						const ImU32 styleListWhite = IM_COL32(255,255,255,255);
+						const ImU32 styleListBlack = IM_COL32(0,0,0,255);
+						const ImU32 styleListShadow = IM_COL32(64,64,64,255);
+						const ImU32 styleListSelection = IM_COL32(0,0,128,255);
+						backgroundStylesDraw->AddRectFilled(styleListMin, styleListMax, styleListWhite);
+						backgroundStylesDraw->AddLine(styleListMin,
+							ImVec2(styleListMax.x, styleListMin.y), styleListShadow, 1.0f);
+						backgroundStylesDraw->AddLine(styleListMin,
+							ImVec2(styleListMin.x, styleListMax.y), styleListShadow, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleListMin.x + 1.0f, styleListMin.y + 1.0f),
+							ImVec2(styleListMax.x - 1.0f, styleListMin.y + 1.0f),
+							IM_COL32(128,128,128,255), 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(styleListMin.x + 1.0f, styleListMin.y + 1.0f),
+							ImVec2(styleListMin.x + 1.0f, styleListMax.y - 1.0f),
+							IM_COL32(128,128,128,255), 1.0f);
+
+						const char* os2IconStyleLabels[2] = { "Classic", "Chibi" };
+						const char* os2IconStyleValues[2] = { "classic", "chibi" };
+						backgroundStylesDraw->PushClipRect(
+							ImVec2(styleListMin.x + 2.0f, styleListMin.y + 2.0f),
+							ImVec2(styleListMax.x - 2.0f, styleListMax.y - 2.0f), true);
+						for (int i = 0; i < 2; ++i)
+						{
+							const float rowY = styleListY + 2.0f + (float)i * styleListRowH;
+							const ImVec2 rowMin(styleListMin.x + 2.0f, rowY);
+							const ImVec2 rowMax(styleListMax.x - 2.0f, rowY + styleListRowH);
+							const bool selected = selectedOS2IconStyle == i;
+							if (selected)
+								backgroundStylesDraw->AddRectFilled(rowMin, rowMax, styleListSelection);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(
+								SOFI_WIN3X_FONT_MENU, os2IconStyleLabels[i]);
+							SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(styleListX + 10.0f,
+									rowY + (styleListRowH - labelSize.y) * 0.5f),
+								selected ? IM_COL32(255,255,255,255) : styleListBlack,
+								os2IconStyleLabels[i]);
+							ImGui::SetCursorScreenPos(rowMin);
+							if (ImGui::InvisibleButton(i == 0 ? "##OS2IconStyleClassic" : "##OS2IconStyleChibi",
+								ImVec2(styleListW - 4.0f, styleListRowH)))
+							{
+								if (selectedOS2IconStyle != i)
+								{
+									selectedOS2IconStyle = i;
+									ZL_Application::SettingsSet(os2IconStyleKey, os2IconStyleValues[i]);
+									const char* sizeKey = i == 1
+										? "winos2_icon_size_chibi" : "winos2_icon_size_classic";
+									ZL_String savedSize = ZL_Application::SettingsGet(sizeKey);
+									const float defaultSize = i == 1 ? 72.0f : 36.0f;
+									SofiWinOS2IconDisplaySize = savedSize.c_str()[0]
+										? (float)atof(savedSize.c_str()) : defaultSize;
+									if (SofiWinOS2IconDisplaySize < 36.0f ||
+										SofiWinOS2IconDisplaySize > 96.0f)
+										SofiWinOS2IconDisplaySize = defaultSize;
+									SofiPlaySystemSound("SELECT");
+									DirtySettings();
+								}
+							}
+						}
+						backgroundStylesDraw->PopClipRect();
+
+						// Cada estilo conserva su propio tamaño entre sesiones.
+						const char* currentOS2Style = selectedOS2IconStyle == 1 ? "chibi" : "classic";
 						const std::string os2IconSizeKey =
 							std::string("winos2_icon_size_") + currentOS2Style;
 						ZL_String savedOS2IconSize = ZL_Application::SettingsGet(os2IconSizeKey.c_str());
-						const float defaultOS2IconSize = !strcmp(currentOS2Style, "chibi") ? 72.0f : 36.0f;
+						const float defaultOS2IconSize = selectedOS2IconStyle == 1 ? 72.0f : 36.0f;
 						SofiWinOS2IconDisplaySize = savedOS2IconSize.c_str()[0]
 							? (float)atof(savedOS2IconSize.c_str()) : defaultOS2IconSize;
 						if (SofiWinOS2IconDisplaySize < 36.0f || SofiWinOS2IconDisplaySize > 96.0f)
 							SofiWinOS2IconDisplaySize = defaultOS2IconSize;
+						int os2IconSize = ImClamp((int)(SofiWinOS2IconDisplaySize + 0.5f), 36, 96);
 
 						const float styleSecondRowY = styleFirstRowY + 48.0f;
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(styleLabelX, styleSecondRowY + 4.0f), styleTextColor,
+							ImVec2(styleLabelX, styleSecondRowY + 7.0f), styleTextColor,
 							SofiText("Tamaño de iconos", "Icon size"));
-						const float os2SliderWidth = ImMax(180.0f, sheetMax.x - styleControlX - 30.0f);
-						ImGui::SetCursorScreenPos(ImVec2(styleControlX, styleSecondRowY));
-						ImGui::SetNextItemWidth(os2SliderWidth);
-						const ImVec2 os2IconSliderPos = ImGui::GetCursorScreenPos();
-						const float os2IconSliderWidth = os2SliderWidth;
-						int os2IconSize = (int)(SofiWinOS2IconDisplaySize + 0.5f);
-						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-						ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 10.0f);
-						ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,0));
-						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255,255,255,0));
-						ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,0));
-						ImGui::PushStyleColor(ImGuiCol_SliderGrab, IM_COL32(61,133,224,255));
-						ImGui::PushStyleColor(ImGuiCol_SliderGrabActive, IM_COL32(26,102,191,255));
-						if (ImGui::SliderInt("##OS2IconSize", &os2IconSize, 36, 96, " ", ImGuiSliderFlags_AlwaysClamp))
+
+						// Slider horizontal: canal, cursor vertical y botones de ajuste
+						// son las tres piezas originales del molde Panel maestro controles.
+						const float iconSliderScale = 1.0f;
+						const float iconChannelX = styleControlX;
+						const float iconChannelY = styleSecondRowY + 5.0f;
+						const float iconChannelW = 164.0f * iconSliderScale;
+						const float iconChannelH = 17.0f * iconSliderScale;
+						const float iconThumbW = 15.0f * iconSliderScale;
+						const float iconThumbH = 31.0f * iconSliderScale;
+						const float iconTravel = ImMax(1.0f, iconChannelW - iconThumbW);
+						const float iconRatio = (float)(os2IconSize - 36) / 60.0f;
+						const float iconThumbX = iconChannelX + iconTravel * iconRatio;
+						const float iconThumbY = iconChannelY + (iconChannelH - iconThumbH) * 0.5f;
+						const float iconButtonsX = iconChannelX + iconChannelW + 5.0f;
+						const float iconButtonsY = iconChannelY + (iconChannelH - 15.0f) * 0.5f;
+						const unsigned int iconChannelTexture = SofiLoadOS2MasterControlTexture(12);
+						const unsigned int iconThumbTexture = SofiLoadOS2MasterControlTexture(10);
+						const unsigned int iconButtonsTexture = SofiLoadOS2MasterControlTexture(11);
+						if (iconChannelTexture)
+							backgroundStylesDraw->AddImage((ImTextureID)(intptr_t)iconChannelTexture,
+								ImVec2(iconChannelX, iconChannelY),
+								ImVec2(iconChannelX + iconChannelW, iconChannelY + iconChannelH));
+					if (iconThumbTexture)
+							backgroundStylesDraw->AddImage((ImTextureID)(intptr_t)iconThumbTexture,
+								ImVec2(iconThumbX, iconThumbY),
+								ImVec2(iconThumbX + iconThumbW, iconThumbY + iconThumbH));
+					if (iconButtonsTexture)
+							backgroundStylesDraw->AddImage((ImTextureID)(intptr_t)iconButtonsTexture,
+								ImVec2(iconButtonsX, iconButtonsY),
+								ImVec2(iconButtonsX + 30.0f, iconButtonsY + 15.0f));
+
+						// Fallback de dibujo para mantener el control utilizable si falta una textura.
+						if (!iconChannelTexture)
 						{
+							backgroundStylesDraw->AddRectFilled(ImVec2(iconChannelX, iconChannelY),
+								ImVec2(iconChannelX + iconChannelW, iconChannelY + iconChannelH), os2Gray);
+							backgroundStylesDraw->AddRect(ImVec2(iconChannelX, iconChannelY),
+								ImVec2(iconChannelX + iconChannelW, iconChannelY + iconChannelH), styleListShadow);
+						}
+						if (!iconThumbTexture)
+							backgroundStylesDraw->AddRectFilled(ImVec2(iconThumbX, iconThumbY),
+								ImVec2(iconThumbX + iconThumbW, iconThumbY + iconThumbH), IM_COL32(96,96,96,255));
+						if (!iconButtonsTexture)
+						{
+							backgroundStylesDraw->AddRectFilled(ImVec2(iconButtonsX, iconButtonsY),
+								ImVec2(iconButtonsX + 30.0f, iconButtonsY + 15.0f), os2Gray);
+							backgroundStylesDraw->AddRect(ImVec2(iconButtonsX, iconButtonsY),
+								ImVec2(iconButtonsX + 30.0f, iconButtonsY + 15.0f), styleListShadow);
+						}
+
+						auto saveOS2IconSize = [&](int value)
+						{
+							os2IconSize = ImClamp(value, 36, 96);
 							SofiWinOS2IconDisplaySize = (float)os2IconSize;
 							char sizeValue[16];
 							snprintf(sizeValue, sizeof(sizeValue), "%d", os2IconSize);
 							ZL_Application::SettingsSet(os2IconSizeKey.c_str(), sizeValue);
 							DirtySettings();
+						};
+
+						// El cursor se arrastra por el canal; los dos botones ajustan 1 px.
+						ImGui::SetCursorScreenPos(ImVec2(iconChannelX, iconThumbY));
+						ImGui::InvisibleButton("##OS2IconSizeTrack",
+							ImVec2(iconChannelW, iconThumbH));
+						if (ImGui::IsItemActive())
+						{
+							const float ratio = ImClamp((ImGui::GetIO().MousePos.x -
+								iconChannelX - iconThumbW * 0.5f) / iconTravel, 0.0f, 1.0f);
+							const int newSize = 36 + (int)(ratio * 60.0f + 0.5f);
+							if (newSize != os2IconSize) saveOS2IconSize(newSize);
 						}
-						const ImVec2 os2SliderMin = ImGui::GetItemRectMin();
-						const ImVec2 os2SliderMax = ImGui::GetItemRectMax();
-						const float os2TrackY = os2SliderMin.y + (os2SliderMax.y - os2SliderMin.y) * 0.5f;
-						backgroundStylesDraw->AddLine(
-							ImVec2(os2IconSliderPos.x + 4.0f, os2TrackY),
-							ImVec2(os2IconSliderPos.x + os2IconSliderWidth - 4.0f, os2TrackY),
-							IM_COL32(0,0,0,255), 1.0f);
-						const float os2GrabHalf = 5.0f;
-						const float os2T = ImClamp((os2IconSize - 36.0f) / 60.0f, 0.0f, 1.0f);
-						const float os2GrabCenter = os2IconSliderPos.x + os2GrabHalf +
-							os2T * (os2IconSliderWidth - 2.0f * os2GrabHalf);
-						backgroundStylesDraw->AddRectFilled(
-							ImVec2(os2GrabCenter - os2GrabHalf, os2SliderMin.y + 2.0f),
-							ImVec2(os2GrabCenter + os2GrabHalf, os2SliderMax.y - 2.0f),
-							IM_COL32(61,133,224,255));
+						ImGui::SetCursorScreenPos(ImVec2(iconButtonsX, iconButtonsY));
+						if (ImGui::InvisibleButton("##OS2IconSizeDecrease", ImVec2(15.0f, 15.0f)))
+							if (os2IconSize > 36) saveOS2IconSize(os2IconSize - 1);
+						ImGui::SetCursorScreenPos(ImVec2(iconButtonsX + 15.0f, iconButtonsY));
+						if (ImGui::InvisibleButton("##OS2IconSizeIncrease", ImVec2(15.0f, 15.0f)))
+							if (os2IconSize < 96) saveOS2IconSize(os2IconSize + 1);
+
+						// El tamaño numérico queda visible junto al control, sin invadirlo.
 						char os2IconSizeLabel[24];
 						snprintf(os2IconSizeLabel, sizeof(os2IconSizeLabel), "%d px", os2IconSize);
 						const ImVec2 os2IconSizeLabelSize = SofiWinOS2RoleTextSize(
 							SOFI_WIN3X_FONT_MENU, os2IconSizeLabel);
-						const float os2IconSizeLabelX =
-							os2GrabCenter + 12.0f + os2IconSizeLabelSize.x < os2SliderMax.x
-							? os2GrabCenter + 12.0f : os2GrabCenter - os2IconSizeLabelSize.x - 12.0f;
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(os2IconSizeLabelX, os2TrackY - os2IconSizeLabelSize.y * 0.5f),
+							ImVec2(iconButtonsX + 36.0f, iconChannelY +
+								(iconChannelH - os2IconSizeLabelSize.y) * 0.5f),
 							styleTextColor, os2IconSizeLabel);
-						ImGui::PopStyleColor(5);
-						ImGui::PopStyleVar(2);
+
+						// Referencias de escala para los límites admitidos.
+						const ImVec2 minSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "36 px");
+						const ImVec2 maxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
+						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(iconChannelX, iconChannelY + iconThumbH + 3.0f),
+							styleTextColor, "36 px");
+						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(iconChannelX + iconChannelW - maxSizeLabel.x,
+								iconChannelY + iconThumbH + 3.0f),
+							styleTextColor, "96 px");
+					}
+
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
