@@ -20038,19 +20038,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 spinFieldMin(spinFieldX, spinFieldY);
 					const ImVec2 spinFieldMax(spinFieldX + spinFieldW, spinFieldY + spinFieldH);
 					masterDraw->AddRectFilled(spinFieldMin, spinFieldMax, spinLight);
-					// Campo del selector: hundido, con borde y sombra suavizados.
-					const ImU32 spinFieldBase = IM_COL32(176,176,176,255);
-					const ImU32 spinFieldShadow = IM_COL32(160,160,160,255);
-					masterDraw->AddLine(spinFieldMin, ImVec2(spinFieldMax.x, spinFieldMin.y), spinFieldBase, 1.0f);
-					masterDraw->AddLine(spinFieldMin, ImVec2(spinFieldMin.x, spinFieldMax.y), spinFieldBase, 1.0f);
+					// Campo F10 hundido del OS/2 real: negro arriba/izquierda,
+					// blanco abajo/derecha. No usar aquí el gris suave del group box.
+					masterDraw->AddLine(spinFieldMin, ImVec2(spinFieldMax.x, spinFieldMin.y), spinBlack, 1.0f);
+					masterDraw->AddLine(spinFieldMin, ImVec2(spinFieldMin.x, spinFieldMax.y), spinBlack, 1.0f);
 					masterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMin.y + 1.0f),
-						ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f), spinLight, 1.0f);
+						ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f), IM_COL32(96,96,96,255), 1.0f);
 					masterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMin.y + 1.0f),
-						ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
+						ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f), IM_COL32(96,96,96,255), 1.0f);
 					masterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f),
-						ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinFieldShadow, 1.0f);
+						ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
 					masterDraw->AddLine(ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f),
-						ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinFieldShadow, 1.0f);
+						ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
 
 					const float spinButtonW = ImMin(23.0f, spinFieldW - 42.0f);
 					const float spinButtonX = spinFieldMax.x - spinButtonW - 2.0f;
