@@ -20749,12 +20749,36 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 						const float desktopSizeLabelY = styleFirstRowY + 76.0f;
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(styleLabelX, desktopSizeLabelY), styleTextColor,
+							ImVec2(styleLabelX, desktopSizeLabelY), IM_COL32(0,0,128,255),
 							SofiText("Tamaño de iconos del escritorio", "Desktop icon size"));
 
 						// Slider horizontal: canal, cursor vertical y botones de ajuste
 						// son las tres piezas originales del molde Panel maestro controles.
 						const float iconSliderScale = 1.0f;
+						const float iconGroupX = styleLabelX - 8.0f;
+						const float iconGroupY = desktopSizeLabelY - 7.0f;
+						const float iconGroupW = 500.0f;
+						const float iconGroupH = 91.0f;
+						const ImVec2 iconGroupMin(iconGroupX, iconGroupY + 4.0f);
+						const ImVec2 iconGroupMax(iconGroupX + iconGroupW, iconGroupY + iconGroupH);
+						const ImU32 iconFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 iconFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 iconFrameShadow = IM_COL32(160,160,160,255);
+						backgroundStylesDraw->AddRectFilled(iconGroupMin, iconGroupMax, os2Gray);
+						backgroundStylesDraw->AddLine(iconGroupMin, ImVec2(iconGroupX + 5.0f, iconGroupMin.y), iconFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupX + 10.0f + SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Tamaño de iconos del escritorio", "Desktop icon size")).x, iconGroupMin.y), ImVec2(iconGroupMax.x, iconGroupMin.y), iconFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(iconGroupMin, ImVec2(iconGroupMin.x, iconGroupMax.y), iconFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupMax.x, iconGroupMin.y), iconGroupMax, iconFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupMin.x, iconGroupMax.y), iconGroupMax, iconFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupMin.x + 1.0f, iconGroupMin.y + 1.0f), ImVec2(iconGroupX + 5.0f, iconGroupMin.y + 1.0f), iconFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupX + 10.0f + SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Tamaño de iconos del escritorio", "Desktop icon size")).x, iconGroupMin.y + 1.0f), ImVec2(iconGroupMax.x - 1.0f, iconGroupMin.y + 1.0f), iconFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupMin.x + 1.0f, iconGroupMin.y + 1.0f), ImVec2(iconGroupMin.x + 1.0f, iconGroupMax.y - 1.0f), iconFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupMin.x + 1.0f, iconGroupMax.y - 1.0f), ImVec2(iconGroupMax.x - 1.0f, iconGroupMax.y - 1.0f), iconFrameShadow, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupMax.x - 1.0f, iconGroupMin.y + 1.0f), ImVec2(iconGroupMax.x - 1.0f, iconGroupMax.y - 1.0f), iconFrameShadow, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupMin.x + 1.0f, iconGroupMax.y + 1.0f), ImVec2(iconGroupMax.x + 2.0f, iconGroupMax.y + 1.0f), iconFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupMin.x + 1.0f, iconGroupMax.y + 2.0f), ImVec2(iconGroupMax.x + 2.0f, iconGroupMax.y + 2.0f), iconFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupMax.x + 1.0f, iconGroupMin.y + 1.0f), ImVec2(iconGroupMax.x + 1.0f, iconGroupMax.y + 2.0f), iconFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupMax.x + 2.0f, iconGroupMin.y + 1.0f), ImVec2(iconGroupMax.x + 2.0f, iconGroupMax.y + 2.0f), iconFrameLight, 1.0f);
 						const float iconChannelX = styleControlX;
 						const float iconChannelY = desktopSizeLabelY + 25.0f;
 						const float iconChannelW = 164.0f * iconSliderScale;
@@ -20838,10 +20862,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(iconButtonsX + 36.0f, iconChannelY +
 								(iconChannelH - os2DesktopIconSizeLabelSize.y) * 0.5f),
-							styleTextColor, os2DesktopIconSizeLabel);
+							IM_COL32(0,0,128,255), os2DesktopIconSizeLabel);
 
 						// Escala bajo el canal: marcas de referencia y límites visibles.
-						const float iconScaleY = iconThumbY + iconThumbH + 5.0f;
+						const float iconScaleY = iconChannelY + 23.0f;
 						const ImU32 iconScaleBase = IM_COL32(176,176,176,255);
 						const ImU32 iconScaleLight = IM_COL32(255,255,255,255);
 						for (int tick = 0; tick <= 10; ++tick)
@@ -20862,10 +20886,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 maxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
 						const float iconScaleLabelY = iconScaleY + 7.0f;
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(iconChannelX, iconScaleLabelY), styleTextColor, "36 px");
+							ImVec2(iconChannelX, iconScaleLabelY), IM_COL32(0,0,128,255), "36 px");
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(iconChannelX + iconChannelW - maxSizeLabel.x, iconScaleLabelY),
-							styleTextColor, "96 px");
+							IM_COL32(0,0,128,255), "96 px");
 
 						// Control independiente recuperado: tamaño general de iconos en ventanas OS/2.
 						const std::string os2WindowIconSizeKey =
@@ -20879,8 +20903,30 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int os2WindowIconSize = ImClamp((int)(SofiWinOS2IconDisplaySize + 0.5f), 36, 96);
 					const float windowSizeLabelY = iconScaleLabelY + 38.0f;
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(styleLabelX, windowSizeLabelY), styleTextColor,
+						ImVec2(styleLabelX, windowSizeLabelY), IM_COL32(0,0,128,255),
 						SofiText("Tamaño de iconos", "Icon size"));
+					const float windowGroupX = styleLabelX - 8.0f;
+					const float windowGroupY = windowSizeLabelY - 7.0f;
+					const float windowGroupW = 500.0f;
+					const float windowGroupH = 91.0f;
+					const ImVec2 windowGroupMin(windowGroupX, windowGroupY + 4.0f);
+					const ImVec2 windowGroupMax(windowGroupX + windowGroupW, windowGroupY + windowGroupH);
+					const ImVec2 windowTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Tamaño de iconos", "Icon size"));
+					backgroundStylesDraw->AddRectFilled(windowGroupMin, windowGroupMax, os2Gray);
+					backgroundStylesDraw->AddLine(windowGroupMin, ImVec2(windowGroupX + 5.0f, windowGroupMin.y), IM_COL32(176,176,176,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupX + 10.0f + windowTitleSize.x, windowGroupMin.y), ImVec2(windowGroupMax.x, windowGroupMin.y), IM_COL32(176,176,176,255), 1.0f);
+					backgroundStylesDraw->AddLine(windowGroupMin, ImVec2(windowGroupMin.x, windowGroupMax.y), IM_COL32(176,176,176,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupMax.x, windowGroupMin.y), windowGroupMax, IM_COL32(176,176,176,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupMin.x, windowGroupMax.y), windowGroupMax, IM_COL32(176,176,176,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupMin.x + 1.0f, windowGroupMin.y + 1.0f), ImVec2(windowGroupX + 5.0f, windowGroupMin.y + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupX + 10.0f + windowTitleSize.x, windowGroupMin.y + 1.0f), ImVec2(windowGroupMax.x - 1.0f, windowGroupMin.y + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupMin.x + 1.0f, windowGroupMin.y + 1.0f), ImVec2(windowGroupMin.x + 1.0f, windowGroupMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupMin.x + 1.0f, windowGroupMax.y - 1.0f), ImVec2(windowGroupMax.x - 1.0f, windowGroupMax.y - 1.0f), IM_COL32(160,160,160,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupMax.x - 1.0f, windowGroupMin.y + 1.0f), ImVec2(windowGroupMax.x - 1.0f, windowGroupMax.y - 1.0f), IM_COL32(160,160,160,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupMin.x + 1.0f, windowGroupMax.y + 1.0f), ImVec2(windowGroupMax.x + 2.0f, windowGroupMax.y + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupMin.x + 1.0f, windowGroupMax.y + 2.0f), ImVec2(windowGroupMax.x + 2.0f, windowGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupMax.x + 1.0f, windowGroupMin.y + 1.0f), ImVec2(windowGroupMax.x + 1.0f, windowGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
+					backgroundStylesDraw->AddLine(ImVec2(windowGroupMax.x + 2.0f, windowGroupMin.y + 1.0f), ImVec2(windowGroupMax.x + 2.0f, windowGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
 					const float windowChannelX = styleControlX;
 					const float windowChannelY = windowSizeLabelY + 25.0f;
 					const float windowChannelW = 164.0f;
@@ -20956,8 +21002,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(windowButtonsX + 36.0f, windowChannelY +
 							(windowChannelH - os2WindowIconSizeLabelSize.y) * 0.5f),
-						styleTextColor, os2WindowIconSizeLabel);
-					const float windowScaleY = windowThumbY + windowThumbH + 5.0f;
+						IM_COL32(0,0,128,255), os2WindowIconSizeLabel);
+					const float windowScaleY = windowChannelY + 23.0f;
 					const ImU32 windowScaleBase = IM_COL32(176,176,176,255);
 					const ImU32 windowScaleLight = IM_COL32(255,255,255,255);
 					for (int tick = 0; tick <= 10; ++tick)
@@ -20978,10 +21024,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 windowMaxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
 					const float windowScaleLabelY = windowScaleY + 7.0f;
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(windowChannelX, windowScaleLabelY), styleTextColor, "36 px");
+						ImVec2(windowChannelX, windowScaleLabelY), IM_COL32(0,0,128,255), "36 px");
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(windowChannelX + windowChannelW - windowMaxSizeLabel.x, windowScaleLabelY),
-						styleTextColor, "96 px");
+						IM_COL32(0,0,128,255), "96 px");
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
