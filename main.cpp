@@ -20212,29 +20212,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Tres pestañas de prueba con geometría proporcional al texto.
 					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
 					static int os2MasterActiveTab = 0;
-					const int os2MasterTabCount = 3;
+					const int os2MasterTabCount = 2;
 					os2MasterActiveTab = ImClamp(os2MasterActiveTab, 0, os2MasterTabCount - 1);
-					const char* backgroundStylesTabLabels[3] = { "Fondos de OS/2", "Estilos OS/2", "Habla" };
-					const char* backgroundStylesTabButtonIds[3] = {
-						"##OS2MasterTab0", "##OS2MasterTab1", "##OS2MasterTab2"
+					const char* backgroundStylesTabLabels[2] = { "Fondos de OS/2", "Estilos OS/2" };
+					const char* backgroundStylesTabButtonIds[2] = {
+						"##OS2BackgroundStylesTab0", "##OS2BackgroundStylesTab1"
 					};
 					const float tabBase = pageMin.y;
 					const float tabLeftShoulder = 10.0f;
 					const float tabRightShoulder = 12.0f;
 					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, "  ").x;
-					const ImVec2 tabTextSizes[3] = {
+					const ImVec2 tabTextSizes[2] = {
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, backgroundStylesTabLabels[0]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, backgroundStylesTabLabels[1]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, backgroundStylesTabLabels[2])
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, backgroundStylesTabLabels[1])
 					};
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
-					const float tabTextHeight = ImMax(tabTextSizes[0].y,
-						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					const float tabTextHeight = ImMax(tabTextSizes[0].y, tabTextSizes[1].y);
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
-					float tabWidths[3] = {};
-					float tabX[3] = {};
+					float tabWidths[2] = {};
+					float tabX[2] = {};
 					const float tabOverlap = 10.0f;
 					const float tabStart = pageMin.x + 7.0f;
 					for (int i = 0; i < os2MasterTabCount; ++i)
@@ -20364,10 +20362,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
 					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
-					const ImU32 os2TabColors[3] = {
+					const ImU32 os2TabColors[2] = {
 						IM_COL32(65,198,220,255),
-						IM_COL32(143,218,177,255),
-						IM_COL32(138,137,225,255)
+						IM_COL32(143,218,177,255)
 					};
 
 					auto drawMasterTab = [&](int i)
