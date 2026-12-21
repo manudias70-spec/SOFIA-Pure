@@ -19411,7 +19411,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2ThemesSofiSpaceWindow.applyGeometry = false;
 				}
 
-				if (SofiWinOS2BackgroundStylesPanelWindow.maximized)
+				if (SofiWinOS2ThemesSofiSpaceWindow.maximized)
 					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
 				else
 					ImGui::SetNextWindowSizeConstraints(ImVec2(715.0f, 774.0f), ImVec2(715.0f, 774.0f));
