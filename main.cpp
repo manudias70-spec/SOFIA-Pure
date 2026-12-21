@@ -20747,7 +20747,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWinOS2DesktopIconDisplaySize = defaultOS2DesktopIconSize;
 						int os2DesktopIconSize = ImClamp((int)(SofiWinOS2DesktopIconDisplaySize + 0.5f), 36, 96);
 
-						const float desktopSizeLabelY = styleFirstRowY + 100.0f;
+						const float desktopSizeLabelY = styleFirstRowY + 180.0f;
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(styleLabelX, desktopSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
 							SofiText("Tamaño de iconos del escritorio", "Desktop icon size"));
@@ -20927,6 +20927,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					backgroundStylesDraw->AddLine(ImVec2(windowGroupMin.x + 1.0f, windowGroupMax.y + 2.0f), ImVec2(windowGroupMax.x + 2.0f, windowGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
 					backgroundStylesDraw->AddLine(ImVec2(windowGroupMax.x + 1.0f, windowGroupMin.y + 1.0f), ImVec2(windowGroupMax.x + 1.0f, windowGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
 					backgroundStylesDraw->AddLine(ImVec2(windowGroupMax.x + 2.0f, windowGroupMin.y + 1.0f), ImVec2(windowGroupMax.x + 2.0f, windowGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
+					// Redibujar los títulos sobre el marco: el relleno del grupo no debe taparlos.
+					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(styleLabelX, desktopSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
+						SofiText("Tamaño de iconos del escritorio", "Desktop icon size"));
+					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(iconGroupX + 338.0f, windowSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
+						SofiText("Tamaño de iconos", "Icon size"));
 					const float windowChannelX = windowGroupX + 12.0f;
 					const float windowChannelY = windowSizeLabelY + 25.0f;
 					const float windowChannelW = 164.0f;
