@@ -8568,25 +8568,22 @@ static struct sDOSBoxPure : public ZL_Application
 			// OS/2 Warp 4 Workplace Shell: continuous gray bar with subtle raised controls.
 			if (SofiIsOS2Skin(SofiSkinSelection))
 			{
-				// Cargar el tamaño OS/2 guardado una sola vez para aplicarlo también
-				// a los objetos que viven directamente sobre el escritorio.
-				static bool os2DesktopIconSizeLoaded = false;
-				if (!os2DesktopIconSizeLoaded)
+				// Los iconos de la barra y controles del sistema usan el tamaño general,
+				// independiente del tamaño de los accesos directos del escritorio.
+				static bool os2WindowIconSizeLoaded = false;
+				if (!os2WindowIconSizeLoaded)
 				{
 					ZL_String savedStyle = ZL_Application::SettingsGet("winos2_icon_style");
 					const char* styleText = savedStyle.c_str();
 					const char* style = (styleText[0] && !strcmp(styleText, "chibi")) ? "chibi" : "classic";
-					const std::string sizeKey = std::string("winos2_desktop_icon_size_") + style;
+					const std::string sizeKey = std::string("winos2_icon_size_") + style;
 					ZL_String savedSize = ZL_Application::SettingsGet(sizeKey.c_str());
-					const std::string legacySizeKey = std::string("winos2_icon_size_") + style;
-					ZL_String legacySavedSize = ZL_Application::SettingsGet(legacySizeKey.c_str());
-					const char* storedSizeText = savedSize.c_str()[0] ? savedSize.c_str() : legacySavedSize.c_str();
 					const float defaultSize = !strcmp(style, "chibi") ? 72.0f : 36.0f;
-					const float storedSize = storedSizeText[0] ? (float)atof(storedSizeText) : defaultSize;
-					SofiWinOS2DesktopIconDisplaySize = (storedSize >= 36.0f && storedSize <= 96.0f) ? storedSize : defaultSize;
-					os2DesktopIconSizeLoaded = true;
+					const float storedSize = savedSize.c_str()[0] ? (float)atof(savedSize.c_str()) : defaultSize;
+					SofiWinOS2IconDisplaySize = (storedSize >= 36.0f && storedSize <= 96.0f) ? storedSize : defaultSize;
+					os2WindowIconSizeLoaded = true;
 				}
-				const float os2DesktopIconLogicalSize = ImClamp(SofiWinOS2DesktopIconDisplaySize, 36.0f, 96.0f);
+				const float os2DesktopIconLogicalSize = ImClamp(SofiWinOS2IconDisplaySize, 36.0f, 96.0f);
 				ImDrawList* os2=ImGui::GetForegroundDrawList();
 				const float s=io.DisplaySize.x/1920.0f, bh=50.0f*s;
 				const ImU32 face=IM_COL32(190,192,194,255), hi=IM_COL32(250,250,250,255), lo=IM_COL32(91,94,98,255), ink=IM_COL32(28,29,32,255);
@@ -11718,14 +11715,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const std::string os2DesktopIconSizeKey =
 						std::string("winos2_desktop_icon_size_") + os2DesktopStyle;
 					ZL_String os2SavedDesktopIconSize = ZL_Application::SettingsGet(os2DesktopIconSizeKey.c_str());
-					const std::string os2LegacyDesktopIconSizeKey =
-						std::string("winos2_icon_size_") + os2DesktopStyle;
-					ZL_String os2LegacyDesktopIconSize = ZL_Application::SettingsGet(os2LegacyDesktopIconSizeKey.c_str());
-					const char* os2DesktopIconSizeText = os2SavedDesktopIconSize.c_str()[0]
-						? os2SavedDesktopIconSize.c_str() : os2LegacyDesktopIconSize.c_str();
 					const float os2DefaultDesktopIconSize = !strcmp(os2DesktopStyle, "chibi") ? 72.0f : 36.0f;
-					const float os2StoredDesktopIconSize = os2DesktopIconSizeText[0]
-						? (float)atof(os2DesktopIconSizeText) : os2DefaultDesktopIconSize;
+					const float os2StoredDesktopIconSize = os2SavedDesktopIconSize.c_str()[0]
+						? (float)atof(os2SavedDesktopIconSize.c_str()) : os2DefaultDesktopIconSize;
 					SofiWinOS2DesktopIconDisplaySize = (os2StoredDesktopIconSize >= 36.0f && os2StoredDesktopIconSize <= 96.0f)
 						? os2StoredDesktopIconSize : os2DefaultDesktopIconSize;
 					const float os2DesktopIconDisplaySize = ImClamp(SofiWinOS2DesktopIconDisplaySize, 36.0f, 96.0f);
