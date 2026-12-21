@@ -20003,11 +20003,25 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 spinGroupMin(spinGroupX, spinGroupY + 8.0f);
 					const ImVec2 spinGroupMax(spinGroupX + spinGroupW, spinGroupY + spinGroupH);
 					masterDraw->AddRectFilled(spinGroupMin, spinGroupMax, os2Gray);
-					masterDraw->AddRect(spinGroupMin, spinGroupMax, spinMid, 0.0f, 0, 1.0f);
 					const char* spinGroupTitle = "Visualizar menús emergentes";
 					const ImVec2 spinGroupTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, spinGroupTitle);
-					masterDraw->AddRectFilled(ImVec2(spinGroupX + 5.0f, spinGroupY + 2.0f),
-						ImVec2(spinGroupX + spinGroupTitleSize.x + 10.0f, spinGroupY + 15.0f), os2Gray);
+					const float spinTitleGapMin = spinGroupX + 5.0f;
+					const float spinTitleGapMax = spinGroupX + 10.0f + spinGroupTitleSize.x;
+				// Mismo marco excavado aprobado para el slider: tonos suavizados.
+				masterDraw->AddLine(ImVec2(spinGroupMin.x, spinGroupMin.y), ImVec2(spinTitleGapMin, spinGroupMin.y), IM_COL32(176,176,176,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinTitleGapMax, spinGroupMin.y), ImVec2(spinGroupMax.x, spinGroupMin.y), IM_COL32(176,176,176,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMin.x, spinGroupMin.y), ImVec2(spinGroupMin.x, spinGroupMax.y), IM_COL32(176,176,176,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMax.x, spinGroupMin.y), ImVec2(spinGroupMax.x, spinGroupMax.y), IM_COL32(176,176,176,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMin.x, spinGroupMax.y), ImVec2(spinGroupMax.x, spinGroupMax.y), IM_COL32(176,176,176,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMin.x + 1.0f, spinGroupMin.y + 1.0f), ImVec2(spinTitleGapMin, spinGroupMin.y + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinTitleGapMax, spinGroupMin.y + 1.0f), ImVec2(spinGroupMax.x - 1.0f, spinGroupMin.y + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMin.x + 1.0f, spinGroupMin.y + 1.0f), ImVec2(spinGroupMin.x + 1.0f, spinGroupMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMin.x + 1.0f, spinGroupMax.y - 1.0f), ImVec2(spinGroupMax.x - 1.0f, spinGroupMax.y - 1.0f), IM_COL32(160,160,160,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMax.x - 1.0f, spinGroupMin.y + 1.0f), ImVec2(spinGroupMax.x - 1.0f, spinGroupMax.y - 1.0f), IM_COL32(160,160,160,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMin.x + 1.0f, spinGroupMax.y + 1.0f), ImVec2(spinGroupMax.x + 2.0f, spinGroupMax.y + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMin.x + 1.0f, spinGroupMax.y + 2.0f), ImVec2(spinGroupMax.x + 2.0f, spinGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMax.x + 1.0f, spinGroupMin.y + 1.0f), ImVec2(spinGroupMax.x + 1.0f, spinGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
+				masterDraw->AddLine(ImVec2(spinGroupMax.x + 2.0f, spinGroupMin.y + 1.0f), ImVec2(spinGroupMax.x + 2.0f, spinGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(spinGroupX + 7.0f, spinGroupY), listBlack, spinGroupTitle);
 
@@ -20024,13 +20038,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 spinFieldMin(spinFieldX, spinFieldY);
 					const ImVec2 spinFieldMax(spinFieldX + spinFieldW, spinFieldY + spinFieldH);
 					masterDraw->AddRectFilled(spinFieldMin, spinFieldMax, spinLight);
-					// Marco hundido del campo de texto.
-					masterDraw->AddLine(spinFieldMin, ImVec2(spinFieldMax.x, spinFieldMin.y), spinBlack, 1.0f);
-					masterDraw->AddLine(spinFieldMin, ImVec2(spinFieldMin.x, spinFieldMax.y), spinBlack, 1.0f);
+					// Campo del selector: hundido, con borde y sombra suavizados.
+					const ImU32 spinFieldBase = IM_COL32(176,176,176,255);
+					const ImU32 spinFieldShadow = IM_COL32(160,160,160,255);
+					masterDraw->AddLine(spinFieldMin, ImVec2(spinFieldMax.x, spinFieldMin.y), spinFieldBase, 1.0f);
+					masterDraw->AddLine(spinFieldMin, ImVec2(spinFieldMin.x, spinFieldMax.y), spinFieldBase, 1.0f);
+					masterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMin.y + 1.0f),
+						ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f), spinLight, 1.0f);
+					masterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMin.y + 1.0f),
+						ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
 					masterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f),
-						ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
+						ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinFieldShadow, 1.0f);
 					masterDraw->AddLine(ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f),
-						ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
+						ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinFieldShadow, 1.0f);
 
 					const float spinButtonW = ImMin(23.0f, spinFieldW - 42.0f);
 					const float spinButtonX = spinFieldMax.x - spinButtonW - 2.0f;
