@@ -19914,7 +19914,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				masterDraw->AddLine(ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMin.y + 1.0f),
 					ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 2.0f), sliderFrameLight, 1.0f);
 				SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
-					ImVec2(sliderGroupX + 7.0f, sliderGroupY), listBlack, sliderTitle);
+					ImVec2(sliderGroupX + 7.0f, sliderGroupY + 4.0f), IM_COL32(0,0,128,255), sliderTitle);
 
 					const float sliderChannelX = sliderGroupX + 12.0f;
 					const float sliderChannelY = sliderGroupY + 24.0f;
@@ -19964,10 +19964,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 slowLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "Lenta");
 					const ImVec2 fastLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "Rápida");
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(sliderChannelX, sliderGroupY + 58.0f), listBlack, "Lenta");
+						ImVec2(sliderChannelX, sliderGroupY + 58.0f), IM_COL32(0,0,128,255), "Lenta");
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(sliderChannelX + sliderChannelW - fastLabelSize.x, sliderGroupY + 58.0f),
-						listBlack, "Rápida");
+						IM_COL32(0,0,128,255), "Rápida");
 
 					// El cursor se arrastra por el canal; las dos mitades del PNG
 					// lateral actúan como decremento e incremento fino.
@@ -20023,7 +20023,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				masterDraw->AddLine(ImVec2(spinGroupMax.x + 1.0f, spinGroupMin.y + 1.0f), ImVec2(spinGroupMax.x + 1.0f, spinGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
 				masterDraw->AddLine(ImVec2(spinGroupMax.x + 2.0f, spinGroupMin.y + 1.0f), ImVec2(spinGroupMax.x + 2.0f, spinGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(spinGroupX + 7.0f, spinGroupY), listBlack, spinGroupTitle);
+						ImVec2(spinGroupX + 7.0f, spinGroupY + 4.0f), IM_COL32(0,0,128,255), spinGroupTitle);
 
 					const char* spinFieldLabel = "Tecla primaria";
 					const ImVec2 spinFieldLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, spinFieldLabel);
@@ -20033,7 +20033,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				const float spinFieldH = 27.0f;
 				SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 					ImVec2(spinGroupX + 10.0f, spinFieldY + (spinFieldH - spinFieldLabelSize.y) * 0.5f),
-					listBlack, spinFieldLabel);
+					IM_COL32(0,0,128,255), spinFieldLabel);
 
 					const ImVec2 spinFieldMin(spinFieldX, spinFieldY);
 					const ImVec2 spinFieldMax(spinFieldX + spinFieldW, spinFieldY + spinFieldH);
