@@ -21549,12 +21549,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiText("TEXTO", "TEXT")
 						};
 
-						// Se ancla abajo, dejando unos 20 px tras la última fila.
-						const float sectionLastRowY = sheetMax.y - 40.0f;
-						const float sectionFirstRowY = sectionLastRowY -
-							(float)(SOFI_WIN3X_FONT_ROLE_COUNT - 1) * 30.0f;
+						// Cinco grupos independientes, uno por familia tipográfica.
+						const float sectionGroupX = sheetMin.x + 4.0f;
+						const float sectionGroupW = sheetMax.x - sectionGroupX - 8.0f;
+						const float sectionGroupH = 38.0f;
+						const float sectionGroupGap = 40.0f;
+						const float sectionFirstGroupY = sheetMax.y - 28.0f -
+							(float)SOFI_WIN3X_FONT_ROLE_COUNT * sectionGroupGap;
 						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
-							ImVec2(sheetMin.x + 12.0f, sectionFirstRowY - 39.0f),
+							ImVec2(sheetMin.x + 12.0f, sectionFirstGroupY - 39.0f),
 							sectionTitleColor, sectionGroupTitle);
 
 						ImGui::PushID("OS2FontsCopySectionSettings");
@@ -21562,11 +21565,32 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							SofiWin3xFontRoleSettings& settings = SofiWinOS2Typography.roles[role];
 							ImGui::PushID(role);
-							const float rowY = sectionFirstRowY + (float)role * 30.0f;
-
-							ImGui::SetCursorScreenPos(ImVec2(sheetMin.x + 12.0f, rowY));
-							SofiWinOS2DrawRoleText(ImGui::GetWindowDrawList(), SOFI_WIN3X_FONT_GROUP,
-								ImGui::GetCursorScreenPos(), IM_COL32(0,0,0,255), roleNames[role]);
+							const float groupY = sectionFirstGroupY + (float)role * sectionGroupGap;
+							const float rowY = groupY + 12.0f;
+							const ImVec2 roleGroupMin(sectionGroupX, groupY + 4.0f);
+							const ImVec2 roleGroupMax(sectionGroupX + sectionGroupW, groupY + sectionGroupH);
+							const ImVec2 roleTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, roleNames[role]);
+							const float roleTitleGapMin = sectionGroupX + 5.0f;
+							const float roleTitleGapMax = sectionGroupX + 10.0f + roleTitleSize.x;
+							const ImU32 roleFrameBase = IM_COL32(176,176,176,255);
+							const ImU32 roleFrameShadow = IM_COL32(160,160,160,255);
+							fontsDraw->AddRectFilled(roleGroupMin, roleGroupMax, os2Gray);
+							fontsDraw->AddLine(ImVec2(roleGroupMin.x, roleGroupMin.y), ImVec2(roleTitleGapMin, roleGroupMin.y), roleFrameBase, 1.0f);
+							fontsDraw->AddLine(ImVec2(roleTitleGapMax, roleGroupMin.y), ImVec2(roleGroupMax.x, roleGroupMin.y), roleFrameBase, 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMin.x, roleGroupMin.y), ImVec2(roleGroupMin.x, roleGroupMax.y), roleFrameBase, 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMax.x, roleGroupMin.y), ImVec2(roleGroupMax.x, roleGroupMax.y), roleFrameBase, 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMin.x, roleGroupMax.y), ImVec2(roleGroupMax.x, roleGroupMax.y), roleFrameBase, 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMin.x + 1.0f, roleGroupMin.y + 1.0f), ImVec2(roleTitleGapMin, roleGroupMin.y + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+							fontsDraw->AddLine(ImVec2(roleTitleGapMax, roleGroupMin.y + 1.0f), ImVec2(roleGroupMax.x - 1.0f, roleGroupMin.y + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMin.x + 1.0f, roleGroupMin.y + 1.0f), ImVec2(roleGroupMin.x + 1.0f, roleGroupMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMin.x + 1.0f, roleGroupMax.y - 1.0f), ImVec2(roleGroupMax.x - 1.0f, roleGroupMax.y - 1.0f), roleFrameShadow, 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMax.x - 1.0f, roleGroupMin.y + 1.0f), ImVec2(roleGroupMax.x - 1.0f, roleGroupMax.y - 1.0f), roleFrameShadow, 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMin.x + 1.0f, roleGroupMax.y + 1.0f), ImVec2(roleGroupMax.x + 2.0f, roleGroupMax.y + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMin.x + 1.0f, roleGroupMax.y + 2.0f), ImVec2(roleGroupMax.x + 2.0f, roleGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMax.x + 1.0f, roleGroupMin.y + 1.0f), ImVec2(roleGroupMax.x + 1.0f, roleGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
+							fontsDraw->AddLine(ImVec2(roleGroupMax.x + 2.0f, roleGroupMin.y + 1.0f), ImVec2(roleGroupMax.x + 2.0f, roleGroupMax.y + 2.0f), IM_COL32(255,255,255,255), 1.0f);
+							SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(sectionGroupX + 7.0f, groupY), sectionTitleColor, roleNames[role]);
 
 							// SpinButton numérico OS/2 Warp: misma geometría del molde maestro,
 							// con el tamaño tipográfico limitado al rango original de 8 a 72.
