@@ -174,7 +174,7 @@ static SofiWin3xTypographyState SofiWin3xTypography;
 static SofiWin3xTypographyState SofiWinOS2Typography;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
-static int SofiSkinSelection = 0; // 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x
+static int SofiSkinSelection = 5; // 5 = OS/2 Warp 4 (native default), 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x, 4 = SOFI Win3x ENG
 static int SofiWin3xLanguage = 0; // 0 = Spanish, 1 = English. Isolated from the other skins.
 static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
 static bool SofiIsWin3xSkin(int skin) { return skin == 3 || skin == 4; }
@@ -19751,10 +19751,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					masterDraw->AddLine(ImVec2(themesFrameMin.x + 1.0f, themesFrameMax.y - 1.0f), ImVec2(themesFrameMax.x - 1.0f, themesFrameMax.y - 1.0f), themesFrameShadow, 1.0f);
 					masterDraw->AddLine(ImVec2(themesFrameMax.x - 1.0f, themesFrameMin.y + 1.0f), ImVec2(themesFrameMax.x - 1.0f, themesFrameMax.y - 1.0f), themesFrameShadow, 1.0f);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(themesGroupX + 10.0f, themesGroupY - 7.0f), IM_COL32(0,0,128,255), themesGroupTitle);
-					const char* themeNames[4] = { "Neon Blue", "Neon Blue ENG", "Win3x", "Win3x ENG" };
-					const int themeValues[4] = { 0, 2, 3, 4 };
+					const char* themeNames[5] = { "OS/2 Warp 4", "Neon Blue", "Neon Blue ENG", "Win3x", "Win3x ENG" };
+					const int themeValues[5] = { 5, 0, 2, 3, 4 };
 					int selectedTheme = SofiSkinSelection;
-					for (int i = 0; i < 4; ++i)
+					for (int i = 0; i < 5; ++i)
 					{
 						ImGui::SetCursorScreenPos(ImVec2(themesGroupX + 24.0f, themesGroupY + 22.0f + i * 25.0f));
 						if (ImGui::RadioButton(themeNames[i], &selectedTheme, themeValues[i]))
