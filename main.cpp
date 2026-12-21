@@ -21508,9 +21508,41 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						// hasta el borde inferior del marco interior. El marco negro importado se elimina.
 						const float familyGroupTop = ImMax(sheetMin.y + 12.0f, sheetMax.y - 78.0f);
 						const ImVec2 familyGroupMin(sheetMin.x + 4.0f, familyGroupTop);
-
-						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
-							ImVec2(familyGroupMin.x + 12.0f, familyGroupMin.y - 11.0f), groupText, familyGroupTitle);
+						// Marco Familia tipográfica: mismo molde de group-box que los sliders OS/2.
+						const float familyGroupWidth = 360.0f;
+						const float familyGroupHeight = 78.0f;
+						const ImVec2 familyFrameMin(familyGroupMin.x, familyGroupMin.y + 4.0f);
+						const ImVec2 familyFrameMax(familyGroupMin.x + familyGroupWidth,
+							familyGroupMin.y + familyGroupHeight);
+						const ImVec2 familyTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, familyGroupTitle);
+						const ImU32 familyFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 familyFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 familyFrameShadow = IM_COL32(160,160,160,255);
+						fontsDraw->AddRectFilled(familyFrameMin, familyFrameMax, os2Gray);
+						fontsDraw->AddLine(familyFrameMin, ImVec2(familyGroupMin.x + 5.0f, familyFrameMin.y), familyFrameBase, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyGroupMin.x + 10.0f + familyTitleSize.x, familyFrameMin.y),
+							ImVec2(familyFrameMax.x, familyFrameMin.y), familyFrameBase, 1.0f);
+						fontsDraw->AddLine(familyFrameMin, ImVec2(familyFrameMin.x, familyFrameMax.y), familyFrameBase, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyFrameMax.x, familyFrameMin.y), familyFrameMax, familyFrameBase, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyFrameMin.x, familyFrameMax.y), familyFrameMax, familyFrameBase, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyFrameMin.x + 1.0f, familyFrameMin.y + 1.0f), ImVec2(familyGroupMin.x + 5.0f, familyFrameMin.y + 1.0f), familyFrameLight, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyGroupMin.x + 10.0f + familyTitleSize.x, familyFrameMin.y + 1.0f),
+							ImVec2(familyFrameMax.x - 1.0f, familyFrameMin.y + 1.0f), familyFrameLight, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyFrameMin.x + 1.0f, familyFrameMin.y + 1.0f),
+							ImVec2(familyFrameMin.x + 1.0f, familyFrameMax.y - 1.0f), familyFrameLight, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyFrameMin.x + 1.0f, familyFrameMax.y - 1.0f),
+							ImVec2(familyFrameMax.x - 1.0f, familyFrameMax.y - 1.0f), familyFrameShadow, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyFrameMax.x - 1.0f, familyFrameMin.y + 1.0f),
+							ImVec2(familyFrameMax.x - 1.0f, familyFrameMax.y - 1.0f), familyFrameShadow, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyFrameMin.x + 1.0f, familyFrameMax.y + 1.0f),
+							ImVec2(familyFrameMax.x + 2.0f, familyFrameMax.y + 1.0f), familyFrameLight, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyFrameMin.x + 1.0f, familyFrameMax.y + 2.0f),
+							ImVec2(familyFrameMax.x + 2.0f, familyFrameMax.y + 2.0f), familyFrameLight, 1.0f);
+						fontsDraw->AddLine(ImVec2(familyFrameMax.x + 1.0f, familyFrameMin.y + 1.0f),
+						ImVec2(familyFrameMax.x + 1.0f, familyFrameMax.y + 2.0f), familyFrameLight, 1.0f);
+						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(familyGroupMin.x + 10.0f, familyGroupMin.y - 7.0f),
+							groupText, familyGroupTitle);
 
 						ImGui::PushID("OS2FontsCopyFamilyGroup");
 
