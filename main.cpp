@@ -19209,6 +19209,43 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
 
+					// Modelo CheckBox OS/2 Warp: dos estados independientes, sin PNG.
+					static bool os2CheckBoxValues[2] = { false, true };
+					const float checkStartX = radioStartX + 155.0f;
+					const float checkStartY = radioStartY;
+					const float checkSize = 15.0f;
+					const char* checkLabels[2] = { "Botón 1", "Botón 2" };
+					for (int check = 0; check < 2; ++check)
+					{
+						const float cy = checkStartY + check * radioRowGap + checkSize * 0.5f;
+						const ImVec2 checkMin(checkStartX, cy - checkSize * 0.5f);
+						const ImVec2 checkMax(checkStartX + checkSize, cy + checkSize * 0.5f);
+						const ImVec2 checkLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, checkLabels[check]);
+						// Cuadro hundido: borde oscuro abajo/derecha y luz arriba/izquierda.
+						masterDraw->AddRectFilled(checkMin, checkMax, IM_COL32(255,255,255,255));
+						masterDraw->AddLine(checkMin, ImVec2(checkMax.x, checkMin.y), IM_COL32(96,96,96,255), 1.0f);
+						masterDraw->AddLine(checkMin, ImVec2(checkMin.x, checkMax.y), IM_COL32(96,96,96,255), 1.0f);
+						masterDraw->AddLine(ImVec2(checkMin.x + 1.0f, checkMax.y - 1.0f),
+							ImVec2(checkMax.x, checkMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+						masterDraw->AddLine(ImVec2(checkMax.x - 1.0f, checkMin.y + 1.0f),
+							ImVec2(checkMax.x - 1.0f, checkMax.y), IM_COL32(255,255,255,255), 1.0f);
+						if (os2CheckBoxValues[check])
+						{
+							const ImU32 tick = IM_COL32(0,0,0,255);
+							masterDraw->AddLine(ImVec2(checkMin.x + 3.0f, cy),
+								ImVec2(checkMin.x + 6.0f, cy + 3.0f), tick, 2.0f);
+							masterDraw->AddLine(ImVec2(checkMin.x + 6.0f, cy + 3.0f),
+								ImVec2(checkMin.x + 12.0f, cy - 4.0f), tick, 2.0f);
+						}
+						SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(checkMax.x + 5.0f, cy - checkLabelSize.y * 0.5f),
+							listBlack, checkLabels[check]);
+						ImGui::SetCursorScreenPos(ImVec2(checkMin.x, checkMin.y - 2.0f));
+						if (ImGui::InvisibleButton(check == 0 ? "##OS2CheckButton1" : "##OS2CheckButton2",
+							ImVec2(checkSize + 5.0f + checkLabelSize.x, checkSize + 4.0f)))
+							os2CheckBoxValues[check] = !os2CheckBoxValues[check];
+					}
+
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
 					auto addMasterTabButton = [&](int i)
