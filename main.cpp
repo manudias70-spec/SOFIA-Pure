@@ -20642,8 +20642,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const float styleLabelX = sheetMin.x + 12.0f;
 						const float styleControlX = sheetMin.x + 178.0f;
-						const float styleFirstRowY = sheetMin.y + ImMax(70.0f,
-							(sheetMax.y - sheetMin.y - 205.0f) * 0.5f);
+						const float styleFirstRowY = sheetMin.y + ImMax(170.0f,
+							(sheetMax.y - sheetMin.y - 205.0f) * 0.5f + 100.0f);
 						const ImU32 styleTextColor = IM_COL32(0,0,0,255);
 
 						// Preferencia propia de OS/2: selector permanente Classic / Chibi.
@@ -20845,12 +20845,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						backgroundStylesDraw->AddLine(ImVec2(iconChannelX, iconScaleY),
 							ImVec2(iconChannelX + iconChannelW, iconScaleY),
 							IM_COL32(96,96,96,255), 1.0f);
-						for (int tick = 0; tick <= 4; ++tick)
+						for (int tick = 0; tick <= 10; ++tick)
 						{
-							const float tickX = iconChannelX + iconChannelW * ((float)tick / 4.0f);
-							const float tickHeight = (tick == 0 || tick == 4) ? 5.0f : 3.0f;
-							backgroundStylesDraw->AddLine(ImVec2(tickX, iconScaleY),
-								ImVec2(tickX, iconScaleY + tickHeight), IM_COL32(64,64,64,255), 1.0f);
+							const float tickX = iconChannelX + 8.0f +
+								(iconChannelW - 16.0f) * (float)tick / 10.0f;
+							const float tickTop = iconScaleY;
+							const float tickBottom = iconScaleY + 8.0f;
+							backgroundStylesDraw->AddLine(ImVec2(tickX, tickTop), ImVec2(tickX, tickBottom), IM_COL32(176,176,176,255), 1.0f);
+							backgroundStylesDraw->AddLine(ImVec2(tickX - 1.0f, tickTop), ImVec2(tickX - 1.0f, tickBottom - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+							backgroundStylesDraw->AddLine(ImVec2(tickX + 1.0f, tickTop + 1.0f), ImVec2(tickX + 1.0f, tickBottom + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+							backgroundStylesDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f), ImVec2(tickX + 1.0f, tickBottom + 1.0f), IM_COL32(255,255,255,255), 1.0f);
 						}
 						const ImVec2 maxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
 						const float iconScaleLabelY = iconScaleY + 7.0f;
@@ -20953,6 +20957,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float windowScaleY = windowThumbY + windowThumbH + 5.0f;
 					backgroundStylesDraw->AddLine(ImVec2(windowChannelX, windowScaleY),
 						ImVec2(windowChannelX + windowChannelW, windowScaleY), IM_COL32(96,96,96,255), 1.0f);
+					for (int tick = 0; tick <= 10; ++tick)
+					{
+						const float tickX = windowChannelX + 8.0f +
+							(windowChannelW - 16.0f) * (float)tick / 10.0f;
+						const float tickTop = windowScaleY;
+						const float tickBottom = windowScaleY + 8.0f;
+						backgroundStylesDraw->AddLine(ImVec2(tickX, tickTop), ImVec2(tickX, tickBottom), IM_COL32(176,176,176,255), 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(tickX - 1.0f, tickTop), ImVec2(tickX - 1.0f, tickBottom - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(tickX + 1.0f, tickTop + 1.0f), ImVec2(tickX + 1.0f, tickBottom + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f), ImVec2(tickX + 1.0f, tickBottom + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+					}
 					const ImVec2 windowMaxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
 					const float windowScaleLabelY = windowScaleY + 7.0f;
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
