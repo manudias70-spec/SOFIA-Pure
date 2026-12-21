@@ -20902,9 +20902,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiWinOS2IconDisplaySize = defaultOS2WindowIconSize;
 					int os2WindowIconSize = ImClamp((int)(SofiWinOS2IconDisplaySize + 0.5f), 36, 96);
 					const float windowSizeLabelY = desktopSizeLabelY;
-					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(windowGroupX + 10.0f, windowSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
-						SofiText("Tamaño de iconos", "Icon size"));
 					const float windowGroupX = iconGroupX + 285.0f;
 					const float windowGroupY = windowSizeLabelY - 7.0f;
 					const float windowGroupW = 270.0f;
