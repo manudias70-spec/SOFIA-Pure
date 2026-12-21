@@ -20842,19 +20842,22 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 						// Escala bajo el canal: marcas de referencia y límites visibles.
 						const float iconScaleY = iconThumbY + iconThumbH + 5.0f;
-						backgroundStylesDraw->AddLine(ImVec2(iconChannelX, iconScaleY),
-							ImVec2(iconChannelX + iconChannelW, iconScaleY),
-							IM_COL32(96,96,96,255), 1.0f);
+						const ImU32 iconScaleBase = IM_COL32(176,176,176,255);
+						const ImU32 iconScaleLight = IM_COL32(255,255,255,255);
 						for (int tick = 0; tick <= 10; ++tick)
 						{
 							const float tickX = iconChannelX + 8.0f +
 								(iconChannelW - 16.0f) * (float)tick / 10.0f;
 							const float tickTop = iconScaleY;
 							const float tickBottom = iconScaleY + 8.0f;
-							backgroundStylesDraw->AddLine(ImVec2(tickX, tickTop), ImVec2(tickX, tickBottom), IM_COL32(176,176,176,255), 1.0f);
-							backgroundStylesDraw->AddLine(ImVec2(tickX - 1.0f, tickTop), ImVec2(tickX - 1.0f, tickBottom - 1.0f), IM_COL32(255,255,255,255), 1.0f);
-							backgroundStylesDraw->AddLine(ImVec2(tickX + 1.0f, tickTop + 1.0f), ImVec2(tickX + 1.0f, tickBottom + 1.0f), IM_COL32(255,255,255,255), 1.0f);
-							backgroundStylesDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f), ImVec2(tickX + 1.0f, tickBottom + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+							backgroundStylesDraw->AddLine(ImVec2(tickX, tickTop),
+								ImVec2(tickX, tickBottom), iconScaleBase, 1.0f);
+							backgroundStylesDraw->AddLine(ImVec2(tickX - 1.0f, tickTop),
+								ImVec2(tickX - 1.0f, tickBottom - 1.0f), iconScaleLight, 1.0f);
+							backgroundStylesDraw->AddLine(ImVec2(tickX + 1.0f, tickTop + 1.0f),
+								ImVec2(tickX + 1.0f, tickBottom + 1.0f), iconScaleLight, 1.0f);
+							backgroundStylesDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f),
+								ImVec2(tickX + 1.0f, tickBottom + 1.0f), iconScaleLight, 1.0f);
 						}
 						const ImVec2 maxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
 						const float iconScaleLabelY = iconScaleY + 7.0f;
@@ -20955,18 +20958,22 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							(windowChannelH - os2WindowIconSizeLabelSize.y) * 0.5f),
 						styleTextColor, os2WindowIconSizeLabel);
 					const float windowScaleY = windowThumbY + windowThumbH + 5.0f;
-					backgroundStylesDraw->AddLine(ImVec2(windowChannelX, windowScaleY),
-						ImVec2(windowChannelX + windowChannelW, windowScaleY), IM_COL32(96,96,96,255), 1.0f);
+					const ImU32 windowScaleBase = IM_COL32(176,176,176,255);
+					const ImU32 windowScaleLight = IM_COL32(255,255,255,255);
 					for (int tick = 0; tick <= 10; ++tick)
 					{
 						const float tickX = windowChannelX + 8.0f +
 							(windowChannelW - 16.0f) * (float)tick / 10.0f;
 						const float tickTop = windowScaleY;
 						const float tickBottom = windowScaleY + 8.0f;
-						backgroundStylesDraw->AddLine(ImVec2(tickX, tickTop), ImVec2(tickX, tickBottom), IM_COL32(176,176,176,255), 1.0f);
-						backgroundStylesDraw->AddLine(ImVec2(tickX - 1.0f, tickTop), ImVec2(tickX - 1.0f, tickBottom - 1.0f), IM_COL32(255,255,255,255), 1.0f);
-						backgroundStylesDraw->AddLine(ImVec2(tickX + 1.0f, tickTop + 1.0f), ImVec2(tickX + 1.0f, tickBottom + 1.0f), IM_COL32(255,255,255,255), 1.0f);
-						backgroundStylesDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f), ImVec2(tickX + 1.0f, tickBottom + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(tickX, tickTop),
+							ImVec2(tickX, tickBottom), windowScaleBase, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(tickX - 1.0f, tickTop),
+							ImVec2(tickX - 1.0f, tickBottom - 1.0f), windowScaleLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(tickX + 1.0f, tickTop + 1.0f),
+							ImVec2(tickX + 1.0f, tickBottom + 1.0f), windowScaleLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f),
+							ImVec2(tickX + 1.0f, tickBottom + 1.0f), windowScaleLight, 1.0f);
 					}
 					const ImVec2 windowMaxSizeLabel = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "96 px");
 					const float windowScaleLabelY = windowScaleY + 7.0f;
