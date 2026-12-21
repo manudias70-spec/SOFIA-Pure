@@ -11744,6 +11744,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const std::string os2FormattedThemesLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, os2ThemesLabel);
 					const ImVec2 os2ThemesLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2FormattedThemesLabel.c_str());
 					const char* os2MasterPanelLabel = SofiIsEnglish() ? "Master Panel" : "Panel Maestro";
+					const char* os2ThemesSofiSpaceLabel = "Temas de Sofi Space";
+					const std::string os2FormattedThemesSofiSpaceLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, os2ThemesSofiSpaceLabel);
+					const ImVec2 os2ThemesSofiSpaceLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2FormattedThemesSofiSpaceLabel.c_str());
 					const std::string os2FormattedMasterPanelLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, os2MasterPanelLabel);
 					const ImVec2 os2MasterPanelLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2FormattedMasterPanelLabel.c_str());
 					const char* os2MasterPanelControlsLabel = SofiIsEnglish() ? "Master Panel Controls" : "Panel Maestro Controles";
@@ -11756,12 +11759,14 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const float os2FontsCopySlotWidth = ImMax(os2DesktopIconMinCellWidth, os2FontsCopyLabelSize.x + 10.0f);
 					const float os2ThemesSlotWidth = ImMax(os2DesktopIconMinCellWidth, os2ThemesLabelSize.x + 10.0f);
 					const float os2MasterPanelSlotWidth = ImMax(os2DesktopIconMinCellWidth, os2MasterPanelLabelSize.x + 10.0f);
+					const float os2ThemesSofiSpaceSlotWidth = ImMax(os2DesktopIconMinCellWidth, os2ThemesSofiSpaceLabelSize.x + 10.0f);
 					const float os2MasterPanelControlsSlotWidth = ImMax(os2DesktopIconMinCellWidth, os2MasterPanelControlsLabelSize.x + 10.0f);
 					const float os2MasterPanelFooterSlotWidth = ImMax(os2DesktopIconMinCellWidth, os2MasterPanelFooterLabelSize.x + 10.0f);
 					const float os2DesktopIconY = p.y + 63.0f;
 					const float os2FontsCopySlotHeight = ImMax(os2DesktopIconMinCellHeight, os2DesktopIconDisplaySize + 14.0f + os2FontsCopyLabelSize.y);
 					const float os2ThemesSlotHeight = ImMax(os2DesktopIconMinCellHeight, os2DesktopIconDisplaySize + 14.0f + os2ThemesLabelSize.y);
 					const float os2MasterPanelSlotHeight = ImMax(os2DesktopIconMinCellHeight, os2DesktopIconDisplaySize + 14.0f + os2MasterPanelLabelSize.y);
+					const float os2ThemesSofiSpaceSlotHeight = ImMax(os2DesktopIconMinCellHeight, os2DesktopIconDisplaySize + 14.0f + os2ThemesSofiSpaceLabelSize.y);
 					const float os2MasterPanelControlsSlotHeight = ImMax(os2DesktopIconMinCellHeight, os2DesktopIconDisplaySize + 14.0f + os2MasterPanelControlsLabelSize.y);
 					const float os2MasterPanelFooterSlotHeight = ImMax(os2DesktopIconMinCellHeight, os2DesktopIconDisplaySize + 14.0f + os2MasterPanelFooterLabelSize.y);
 
@@ -11794,6 +11799,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const ImVec2 os2FontsCopySlotPos = nextOS2DesktopSlot(os2FontsCopySlotWidth, os2FontsCopySlotHeight);
 					const ImVec2 os2ThemesSlotPos = nextOS2DesktopSlot(os2ThemesSlotWidth, os2ThemesSlotHeight);
 					const ImVec2 os2MasterPanelSlotPos = nextOS2DesktopSlot(os2MasterPanelSlotWidth, os2MasterPanelSlotHeight);
+					const ImVec2 os2ThemesSofiSpaceSlotPos = nextOS2DesktopSlot(os2ThemesSofiSpaceSlotWidth, os2ThemesSofiSpaceSlotHeight);
 					const ImVec2 os2MasterPanelControlsSlotPos = nextOS2DesktopSlot(os2MasterPanelControlsSlotWidth, os2MasterPanelControlsSlotHeight);
 					const ImVec2 os2MasterPanelFooterSlotPos = nextOS2DesktopSlot(os2MasterPanelFooterSlotWidth, os2MasterPanelFooterSlotHeight);
 
@@ -11812,6 +11818,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const float os2FontsCopySlotX = os2FontsCopySlotPos.x;
 					const float os2ThemesSlotX = os2ThemesSlotPos.x;
 					const float os2MasterPanelSlotX = os2MasterPanelSlotPos.x;
+					const float os2ThemesSofiSpaceSlotX = os2ThemesSofiSpaceSlotPos.x;
 					const float os2MasterPanelControlsSlotX = os2MasterPanelControlsSlotPos.x;
 					const float os2MasterPanelFooterSlotX = os2MasterPanelFooterSlotPos.x;
 
@@ -11912,6 +11919,58 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							SofiPlaySystemSound("ENTER");
 							SofiWinOS2MasterPanelOpen = true;
 							SofiWinOS2MasterPanelFocusPending = true;
+						}
+					}
+
+
+					// Acceso directo a Temas de Sofi Space, copia independiente del Panel Maestro.
+					{
+						static bool themesSofiSpaceDesktopIconSelected = false;
+						const ImVec2 cellMin(os2ThemesSofiSpaceSlotX, os2DesktopIconY);
+						const ImVec2 cellSize(os2ThemesSofiSpaceSlotWidth, os2ThemesSofiSpaceSlotHeight);
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool iconPressed = ImGui::InvisibleButton("##WinOS2SystemThemesSofiSpaceDesktopIcon", cellSize);
+						const bool iconHovered = ImGui::IsItemHovered();
+						if (iconPressed)
+						{
+							themesSofiSpaceDesktopIconSelected = true;
+							SofiPlaySystemSound("SELECT");
+						}
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
+							themesSofiSpaceDesktopIconSelected = false;
+
+						const unsigned int masterPanelIconTexture = SofiLoadOS2DesktopTexture(7);
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
+						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
+						if (masterPanelIconTexture)
+							systemDraw->AddImage((ImTextureID)(intptr_t)masterPanelIconTexture, iconMin, iconMax);
+						else
+						{
+							const ImU32 ink = IM_COL32(0,0,0,255), paper = IM_COL32(255,255,255,255);
+							systemDraw->AddRectFilled(iconMin, iconMax, paper);
+							systemDraw->AddRect(iconMin, iconMax, ink, 0.0f, 0, 1.0f);
+							systemDraw->AddRectFilled(ImVec2(iconMin.x + 5.0f, iconMin.y + 6.0f),
+								ImVec2(iconMin.x + 35.0f, iconMin.y + 15.0f), IM_COL32(0,0,128,255));
+							for (int row = 0; row < 3; ++row)
+								systemDraw->AddLine(ImVec2(iconMin.x + 8.0f, iconMin.y + 21.0f + row * 5.0f),
+									ImVec2(iconMin.x + 32.0f, iconMin.y + 21.0f + row * 5.0f), ink);
+						}
+						const ImVec2 labelSize = os2ThemesSofiSpaceLabelSize;
+						const std::string& formattedMasterPanelLabel = os2FormattedMasterPanelLabel;
+						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + os2DesktopIconLabelOffset);
+						if (themesSofiSpaceDesktopIconSelected)
+							systemDraw->AddRectFilled(ImVec2(labelMin.x, labelMin.y - 1.0f),
+								ImVec2(labelMin.x + labelSize.x + 6.0f, labelMin.y + labelSize.y + 2.0f), IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON,
+							ImVec2(labelMin.x + 3.0f, labelMin.y),
+							themesSofiSpaceDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255),
+							os2FormattedThemesSofiSpaceLabel.c_str());
+
+						if (iconHovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						{
+							SofiPlaySystemSound("ENTER");
+							SofiWinOS2ThemesSofiSpaceOpen = true;
+							SofiWinOS2ThemesSofiSpaceFocusPending = true;
 						}
 					}
 
