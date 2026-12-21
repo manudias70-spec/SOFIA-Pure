@@ -19429,8 +19429,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 p = ImGui::GetWindowPos();
 					const ImVec2 z = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWinOS2DrawWindowChrome(SofiText("Panel maestro", "Master panel"),
-						"OS2MasterPanel", 7, SofiWinOS2ThemesSofiSpaceWindow.maximized,
+					SofiWinOS2DrawWindowChrome(SofiText("Temas de Sofi Space", "Sofi Space Themes"),
+						"OS2ThemesSofiSpace", 7, SofiWinOS2ThemesSofiSpaceWindow.maximized,
 						minimizeRequested, maximizeRequested, closeRequested);
 
 					// Etapa 1: fondo gris OS/2 idéntico al gris de la barra de título.
@@ -19451,33 +19451,26 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// La arista superior queda interrumpida debajo de la pestaña activa.
 					// Tres pestañas de prueba con geometría proporcional al texto.
 					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
-					static int os2MasterActiveTab = 0;
-					const int os2MasterTabCount = 3;
-					os2MasterActiveTab = ImClamp(os2MasterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[3] = { "Sonido", "Icono", "Habla" };
-					const char* masterTabButtonIds[3] = {
-						"##OS2MasterTab0", "##OS2MasterTab1", "##OS2MasterTab2"
-					};
+					static int os2ThemesSofiSpaceActiveTab = 0;
+					const int os2ThemesSofiSpaceTabCount = 1;
+					const char* masterTabLabels[1] = { "Temas" };
+					const char* masterTabButtonIds[1] = { "##OS2ThemesSofiSpaceTab0" };
 					const float tabBase = pageMin.y;
 					const float tabLeftShoulder = 10.0f;
 					const float tabRightShoulder = 12.0f;
 					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, "  ").x;
-					const ImVec2 tabTextSizes[3] = {
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[0]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[2])
-					};
+					const ImVec2 tabTextSizes[1] = { SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[0]) };
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
 					const float tabTextHeight = ImMax(tabTextSizes[0].y,
 						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
-					float tabWidths[3] = {};
-					float tabX[3] = {};
+					float tabWidths[1] = {};
+					float tabX[1] = {};
 					const float tabOverlap = 10.0f;
 					const float tabStart = pageMin.x + 7.0f;
-					for (int i = 0; i < os2MasterTabCount; ++i)
+					for (int i = 0; i < os2ThemesSofiSpaceTabCount; ++i)
 					{
 						// Dos espacios antes + dos después, más las dos diagonales del perfil.
 						tabWidths[i] = tabTextSizes[i].x + tabTwoSpaces * 2.0f +
@@ -19511,8 +19504,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Entre pestañas no hay huecos: sus perfiles se montan entre sí.
 					drawEdge(ImVec2(pageMin.x, pageMin.y), ImVec2(tabX[0], tabBase),
 						outerLight, 0.0f, 1.0f);
-					const float lastTabEnd = tabX[os2MasterTabCount - 1] +
-						tabWidths[os2MasterTabCount - 1];
+					const float lastTabEnd = tabX[os2ThemesSofiSpaceTabCount - 1] +
+						tabWidths[os2ThemesSofiSpaceTabCount - 1];
 					drawEdge(ImVec2(lastTabEnd, tabBase), ImVec2(pageMax.x, pageMin.y),
 						outerShadow, 0.0f, 1.0f);
 
@@ -19568,8 +19561,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					// Navegador integrado en el pliegue: + al avanzar, - al retroceder.
 					// Los símbolos son pequeños relieves, no caracteres de texto planos.
-					const bool masterCanGoNext = os2MasterActiveTab < os2MasterTabCount - 1;
-					const bool masterCanGoPrevious = os2MasterActiveTab > 0;
+					const bool masterCanGoNext = os2ThemesSofiSpaceActiveTab < os2ThemesSofiSpaceTabCount - 1;
+					const bool masterCanGoPrevious = os2ThemesSofiSpaceActiveTab > 0;
 					const ImU32 markLight = IM_COL32(255,255,255,255);
 					const ImU32 markShadow = IM_COL32(96,96,96,255);
 					auto drawNavigatorMark = [&](float cx, float cy, bool plus)
@@ -19591,28 +19584,24 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						drawNavigatorMark(foldA.x + 24.0f, foldA.y + 7.0f, true);
 						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 19.0f, foldA.y + 2.0f));
-						if (ImGui::InvisibleButton("##OS2MasterNextTab", ImVec2(10.0f, 10.0f)))
-							os2MasterActiveTab = ImMin(os2MasterActiveTab + 1, os2MasterTabCount - 1);
+						if (ImGui::InvisibleButton("##OS2ThemesSofiSpaceNextTab", ImVec2(10.0f, 10.0f)))
+							os2ThemesSofiSpaceActiveTab = ImMin(os2ThemesSofiSpaceActiveTab + 1, os2ThemesSofiSpaceTabCount - 1);
 					}
 					if (masterCanGoPrevious)
 					{
 						drawNavigatorMark(foldA.x + 7.0f, foldA.y + 25.0f, false);
 						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 2.0f, foldA.y + 20.0f));
-						if (ImGui::InvisibleButton("##OS2MasterPreviousTab", ImVec2(10.0f, 10.0f)))
-							os2MasterActiveTab = ImMax(os2MasterActiveTab - 1, 0);
+						if (ImGui::InvisibleButton("##OS2ThemesSofiSpacePreviousTab", ImVec2(10.0f, 10.0f)))
+							os2ThemesSofiSpaceActiveTab = ImMax(os2ThemesSofiSpaceActiveTab - 1, 0);
 					}
 
 					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
 					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
-					const ImU32 os2TabColors[3] = {
-						IM_COL32(65,198,220,255),
-						IM_COL32(143,218,177,255),
-						IM_COL32(138,137,225,255)
-					};
+					const ImU32 os2TabColors[1] = { IM_COL32(143,218,177,255) };
 
 					auto drawMasterTab = [&](int i)
 					{
-						const bool isActive = (i == os2MasterActiveTab);
+						const bool isActive = (i == os2ThemesSofiSpaceActiveTab);
 						// El cuerpo de la pestaña termina en tabBase. La prolongación
 						// activa se construye en franjas escalonadas: cada línea baja
 						// un píxel y se retrae un píxel por cada lado.
@@ -19670,28 +19659,28 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// Pintar de derecha a izquierda: el borde derecho de cada pestaña
 					// queda por encima del borde izquierdo de la siguiente. La activa
 					// se repinta al final para conservar siempre el primer plano.
-					for (int i = os2MasterTabCount - 1; i >= 0; --i)
-						if (i != os2MasterActiveTab) drawMasterTab(i);
-					drawMasterTab(os2MasterActiveTab);
+					for (int i = os2ThemesSofiSpaceTabCount - 1; i >= 0; --i)
+						if (i != os2ThemesSofiSpaceActiveTab) drawMasterTab(i);
+					drawMasterTab(os2ThemesSofiSpaceActiveTab);
 
 					// Nombre y contador comparten una misma línea vertical, centrada
 					// entre la referencia superior (a) y la nueva regla inferior (b).
 					const float headerLineA = sheetMin.y;
 					const float headerLineB = foldB.y;
 					const ImVec2 activeTitleSize = SofiWinOS2RoleTextSize(
-						SOFI_WIN3X_FONT_MENU, masterTabLabels[os2MasterActiveTab]);
+						SOFI_WIN3X_FONT_MENU, masterTabLabels[os2ThemesSofiSpaceActiveTab]);
 					const float headerTextY = (headerLineA + headerLineB - activeTitleSize.y) * 0.5f;
 					const ImVec2 contentTitlePos(sheetMin.x, headerTextY);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
-						contentTitlePos, IM_COL32(0,0,0,255), masterTabLabels[os2MasterActiveTab]);
+						contentTitlePos, IM_COL32(0,0,0,255), masterTabLabels[os2ThemesSofiSpaceActiveTab]);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(contentTitlePos.x + 0.45f, contentTitlePos.y),
-						IM_COL32(0,0,0,255), masterTabLabels[os2MasterActiveTab]);
+						IM_COL32(0,0,0,255), masterTabLabels[os2ThemesSofiSpaceActiveTab]);
 
 					// Indicador de página: índice y cantidad total de pestañas.
 					char pageIndicator[48];
 					snprintf(pageIndicator, sizeof(pageIndicator), "Página %d de %d",
-						os2MasterActiveTab + 1, os2MasterTabCount);
+						os2ThemesSofiSpaceActiveTab + 1, os2ThemesSofiSpaceTabCount);
 					const ImVec2 pageIndicatorSize = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, pageIndicator);
 					const ImVec2 pageIndicatorPos(
@@ -19717,11 +19706,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorScreenPos(ImVec2(tabX[i], tabTop));
 						if (ImGui::InvisibleButton(masterTabButtonIds[i],
 							ImVec2(tabWidths[i], tabBase - tabTop)))
-							os2MasterActiveTab = i;
+							os2ThemesSofiSpaceActiveTab = i;
 					};
-					for (int i = os2MasterTabCount - 1; i >= 0; --i)
-						if (i != os2MasterActiveTab) addMasterTabButton(i);
-					addMasterTabButton(os2MasterActiveTab);
+					for (int i = os2ThemesSofiSpaceTabCount - 1; i >= 0; --i)
+						if (i != os2ThemesSofiSpaceActiveTab) addMasterTabButton(i);
+					addMasterTabButton(os2ThemesSofiSpaceActiveTab);
 
 					// Mantener el foco visual al seleccionar una pestaña, pero
 					// ocultar el punteado cuando el usuario hace clic fuera de ellas.
@@ -19729,13 +19718,50 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const ImVec2 clickPos = ImGui::GetIO().MousePos;
 						bool clickedMasterTab = false;
-						for (int i = 0; i < os2MasterTabCount; ++i)
+						for (int i = 0; i < os2ThemesSofiSpaceTabCount; ++i)
 						{
 							const ImRect tabRect(ImVec2(tabX[i], tabTop),
 								ImVec2(tabX[i] + tabWidths[i], tabBase));
 							if (tabRect.Contains(clickPos)) { clickedMasterTab = true; break; }
 						}
 						if (!clickedMasterTab) GImGui->NavCursorVisible = false;
+					}
+
+					// Selector de temas: grupo OS/2 con el bisel maestro de los sliders.
+					const float themesGroupW = ImMin(560.0f, sheetMax.x - sheetMin.x - 24.0f);
+					const float themesGroupH = 142.0f;
+					const float themesGroupX = sheetMin.x + (sheetMax.x - sheetMin.x - themesGroupW) * 0.5f;
+					const float themesGroupY = sheetMax.y - themesGroupH - 20.0f;
+					const char* themesGroupTitle = SofiText("Tema de Sofi Space", "Sofi Space theme");
+					const ImVec2 themesTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, themesGroupTitle);
+					const ImVec2 themesFrameMin(themesGroupX, themesGroupY + 4.0f);
+					const ImVec2 themesFrameMax(themesGroupX + themesGroupW, themesGroupY + themesGroupH);
+					const ImU32 themesFrameBase = IM_COL32(176,176,176,255);
+					const ImU32 themesFrameLight = IM_COL32(255,255,255,255);
+					const ImU32 themesFrameShadow = IM_COL32(160,160,160,255);
+					masterDraw->AddRectFilled(themesFrameMin, themesFrameMax, os2Gray);
+					masterDraw->AddLine(themesFrameMin, ImVec2(themesGroupX + 5.0f, themesFrameMin.y), themesFrameBase, 1.0f);
+					masterDraw->AddLine(ImVec2(themesGroupX + 10.0f + themesTitleSize.x, themesFrameMin.y), ImVec2(themesFrameMax.x, themesFrameMin.y), themesFrameBase, 1.0f);
+					masterDraw->AddLine(themesFrameMin, ImVec2(themesFrameMin.x, themesFrameMax.y), themesFrameBase, 1.0f);
+					masterDraw->AddLine(ImVec2(themesFrameMax.x, themesFrameMin.y), themesFrameMax, themesFrameBase, 1.0f);
+					masterDraw->AddLine(ImVec2(themesFrameMin.x, themesFrameMax.y), themesFrameMax, themesFrameBase, 1.0f);
+					masterDraw->AddLine(ImVec2(themesFrameMin.x + 1.0f, themesFrameMin.y + 1.0f), ImVec2(themesGroupX + 5.0f, themesFrameMin.y + 1.0f), themesFrameLight, 1.0f);
+					masterDraw->AddLine(ImVec2(themesGroupX + 10.0f + themesTitleSize.x, themesFrameMin.y + 1.0f), ImVec2(themesFrameMax.x - 1.0f, themesFrameMin.y + 1.0f), themesFrameLight, 1.0f);
+					masterDraw->AddLine(ImVec2(themesFrameMin.x + 1.0f, themesFrameMin.y + 1.0f), ImVec2(themesFrameMin.x + 1.0f, themesFrameMax.y - 1.0f), themesFrameLight, 1.0f);
+					masterDraw->AddLine(ImVec2(themesFrameMin.x + 1.0f, themesFrameMax.y - 1.0f), ImVec2(themesFrameMax.x - 1.0f, themesFrameMax.y - 1.0f), themesFrameShadow, 1.0f);
+					masterDraw->AddLine(ImVec2(themesFrameMax.x - 1.0f, themesFrameMin.y + 1.0f), ImVec2(themesFrameMax.x - 1.0f, themesFrameMax.y - 1.0f), themesFrameShadow, 1.0f);
+					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(themesGroupX + 10.0f, themesGroupY - 7.0f), IM_COL32(0,0,128,255), themesGroupTitle);
+					const char* themeNames[4] = { "Neon Blue", "Neon Blue ENG", "Win3x", "Win3x ENG" };
+					const int themeValues[4] = { 0, 2, 3, 4 };
+					int selectedTheme = SofiSkinSelection;
+					for (int i = 0; i < 4; ++i)
+					{
+						ImGui::SetCursorScreenPos(ImVec2(themesGroupX + 24.0f, themesGroupY + 22.0f + i * 25.0f));
+						if (ImGui::RadioButton(themeNames[i], &selectedTheme, themeValues[i]))
+						{
+							SofiPlaySystemSound("ENTER");
+						SofiRequestSkinSelection(themeValues[i]);
+						}
 					}
 					if (closeRequested)
 						SofiWinOS2ThemesSofiSpaceOpen = false;
