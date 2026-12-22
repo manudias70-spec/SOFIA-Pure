@@ -758,6 +758,7 @@ struct SofiWinOS2ThemesSofiSpacePanelWindowState
 };
 static SofiWinOS2ThemesSofiSpacePanelWindowState SofiWinOS2ThemesSofiSpacePanelWindow;
 static bool SofiWinOS2ThemesSofiSpacePanelOpen = false;
+static bool SofiWinOS2ThemesHelpOpen = false;
 static bool SofiWinOS2ThemesSofiSpacePanelFocusPending = false;
 
 struct SofiWinOS2SystemSoundsPanelWindowState
@@ -20798,6 +20799,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
 						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
 						SofiWinOS2DrawRoleText(themesSofiSpacePanelDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
+						if (footerIndex == 2 && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos))
+						{
+							SofiWinOS2ThemesHelpOpen = true;
+							SofiPlaySystemSound("ERROR");
+						}
 					}
 					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 					{
@@ -20866,6 +20872,60 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(3);
+				ImGui::PopStyleVar(3);
+			}
+
+			// Ayuda de Temas: panel OS/2 nativo, sin pestañas ni plantilla genérica.
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2ThemesHelpOpen && SofiUIVisible)
+			{
+				static ImVec2 helpPos(700.0f, 390.0f);
+				static const ImVec2 helpSize(420.0f, 230.0f);
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				const float workTop = SofiOS2WorkAreaTop(display);
+				helpPos.x = ImClamp(helpPos.x, 4.0f, ImMax(4.0f, display.x - helpSize.x - 4.0f));
+				helpPos.y = ImClamp(helpPos.y, workTop, ImMax(workTop, display.y - helpSize.y - 4.0f));
+				ImGui::SetNextWindowPos(helpPos, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(helpSize, ImGuiCond_Always);
+				ImGui::SetNextWindowSizeConstraints(helpSize, helpSize);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(206,206,206,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				if (ImGui::Begin("##WinOS2ThemesHelpPanel", NULL, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings))
+				{
+					const ImVec2 p = ImGui::GetWindowPos();
+					const ImVec2 z = ImGui::GetWindowSize();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWinOS2DrawWindowChrome(SofiText("Ayuda de Temas de Sofi Space", "Sofi Space Themes Help"),
+						"OS2ThemesHelpPanel", 7, false, minimizeRequested, maximizeRequested, closeRequested);
+					ImDrawList* helpDraw = ImGui::GetWindowDrawList();
+					const ImU32 light = IM_COL32(255,255,255,255);
+					const ImU32 dark = IM_COL32(96,96,96,255);
+					const ImVec2 contentMin(p.x + 14.0f, p.y + 48.0f);
+					const ImVec2 contentMax(p.x + z.x - 14.0f, p.y + z.y - 54.0f);
+					helpDraw->AddRectFilled(contentMin, contentMax, IM_COL32(255,255,255,255));
+					helpDraw->AddLine(contentMin, ImVec2(contentMax.x, contentMin.y), dark, 1.0f);
+					helpDraw->AddLine(contentMin, ImVec2(contentMin.x, contentMax.y), dark, 1.0f);
+					helpDraw->AddLine(ImVec2(contentMin.x, contentMax.y), contentMax, light, 1.0f);
+					helpDraw->AddLine(ImVec2(contentMax.x, contentMin.y), contentMax, light, 1.0f);
+					const char* unavailableText = SofiText("No disponible", "Not available");
+					const ImVec2 messageSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, unavailableText);
+					SofiWinOS2DrawRoleText(helpDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(contentMin.x + (contentMax.x - contentMin.x - messageSize.x) * 0.5f,
+						contentMin.y + (contentMax.y - contentMin.y - messageSize.y) * 0.5f), IM_COL32(0,0,0,255), unavailableText);
+					const ImVec2 buttonSize(104.0f, 26.0f);
+					const ImVec2 buttonPos(p.x + (z.x - buttonSize.x) * 0.5f, p.y + z.y - 38.0f);
+					ImGui::SetCursorScreenPos(buttonPos);
+					if (SofiWinOS2DrawBeveledButton("##OS2ThemesHelpAccept", SofiText("Aceptar", "OK"), buttonSize))
+					{
+						SofiPlaySystemSound("ENTER");
+						SofiWinOS2ThemesHelpOpen = false;
+					}
+					if (minimizeRequested || closeRequested) SofiWinOS2ThemesHelpOpen = false;
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(2);
 				ImGui::PopStyleVar(3);
 			}
 
