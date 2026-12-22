@@ -3873,7 +3873,6 @@ static void SofiDrawWin3xSystemVolumeControl()
 							const float vArrowW = 73.0f * soundVerticalScale;
 							const float vUpH = 93.0f * soundVerticalScale;
 							const float vDownH = 86.0f * soundVerticalScale;
-							const float vDownH = 86.0f * soundVerticalScale;
 							const float vChannelH = ImMax(1.0f, listH - vUpH - vDownH);
 							const float vChannelY = listMin.y + vUpH;
 							const float vThumbH = 90.0f * soundVerticalScale;
