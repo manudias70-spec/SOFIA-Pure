@@ -1095,6 +1095,9 @@ static std::string SofiWinOS2SystemSoundDirectory;
 static std::vector<std::string> SofiWinOS2SystemSoundFiles;
 static std::string SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundCount];
 static int SofiWinOS2SystemSoundsSelectedEvent = 0;
+// Snapshot independiente para que Deshacer restaure el estado al abrir el panel.
+static std::string SofiWinOS2SystemSoundsOpeningSnapshot[SofiWinOS2SystemSoundCount];
+static bool SofiWinOS2SystemSoundsOpeningSnapshotValid = false;
 
 static bool SofiPlaySystemSound(const char* id);
 static void SofiSystemSoundLog(const std::string& message);
@@ -4167,6 +4170,80 @@ static void SofiDrawWin3xSystemVolumeControl()
 							(bmin.y + bmax.y - labelSize.y) * 0.5f);
 						SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
 							labelPos, IM_COL32(0,0,0,255), soundFooterLabels[soundFooterIndex]);
+
+						// Superficie de clic sobre el botón OS/2 ya dibujado, sin alterar su aspecto.
+						ImGui::SetCursorScreenPos(bmin);
+						const std::string footerButtonId = std::string("##OS2SystemSoundsFooter") + std::to_string(soundFooterIndex);
+						if (ImGui::InvisibleButton(footerButtonId.c_str(),
+							ImVec2(bmax.x - bmin.x, bmax.y - bmin.y)))
+						{
+							if (soundFooterIndex == 0) // Deshacer: volver al estado al abrir el panel.
+							{
+								if (SofiWinOS2SystemSoundsOpeningSnapshotValid)
+								{
+									for (int eventIndex = 0; eventIndex < SofiWinOS2SystemSoundCount; ++eventIndex)
+									{
+										const std::string& savedFile = SofiWinOS2SystemSoundsOpeningSnapshot[eventIndex];
+										if (!savedFile.empty())
+											SofiWinOS2AssignSystemSound(eventIndex, savedFile);
+										else
+										{
+											const char* eventId = SofiWinOS2SystemSoundIds[eventIndex];
+											SofiSystemSounds().Stop(eventId);
+											SofiWinOS2SystemSoundPaths[eventIndex].clear();
+											const std::string settingKey = std::string("winos2_system_sound_") + eventId;
+											ZL_Application::SettingsSet(settingKey.c_str(), "");
+											DirtySettings();
+										}
+									}
+								}
+								SofiPlaySystemSound("SELECT");
+								}
+							}
+							else if (soundFooterIndex == 1) // Por omisión: recuperar los nueve WAV nativos.
+							{
+								SofiWinOS2RefreshSystemSoundFiles();
+								for (int eventIndex = 0; eventIndex < SofiWinOS2SystemSoundCount; ++eventIndex)
+								{
+									const std::string defaultPath = SofiWinOS2SystemSoundDirectory +
+										SofiWinOS2SystemSoundDefaultFiles[eventIndex];
+									if (GetFileAttributesA(defaultPath.c_str()) != INVALID_FILE_ATTRIBUTES)
+										SofiWinOS2AssignSystemSound(eventIndex, SofiWinOS2SystemSoundDefaultFiles[eventIndex]);
+									else
+										SofiSystemSoundLog(std::string("OS2 SOUND default missing: ") + defaultPath);
+								}
+								SofiPlaySystemSound("SELECT");
+							}
+							else if (soundFooterIndex == 2) // Ayuda.
+							{
+								ImGui::OpenPopup("Ayuda - Sonidos Sistema OS/2");
+								SofiPlaySystemSound("SELECT");
+							}
+						}
+					}
+
+					if (ImGui::BeginPopupModal("Ayuda - Sonidos Sistema OS/2", NULL,
+						ImGuiWindowFlags_AlwaysAutoResize))
+					{
+						ImGui::TextWrapped("%s", SofiText(
+							"Este panel permite configurar los sonidos de los sucesos del sistema OS/2.\\n\\n"
+							"1. Seleccione un suceso en la lista de la izquierda.\\n"
+							"2. Elija un archivo WAV de la biblioteca de la derecha para asignarlo.\\n"
+							"3. Use AGREGAR WAV para incorporar otro archivo WAV a audio/winos2.\\n"
+							"4. Pulse Prueba para escuchar el sonido asignado.\\n\\n"
+							"Deshacer recupera las asignaciones que tenía el panel al abrirse. "
+							"Por omisión restaura los nueve sonidos originales de OS/2.",
+							"This panel configures sounds for OS/2 system events.\\n\\n"
+							"1. Select an event in the left list.\\n"
+							"2. Choose a WAV file from the library on the right to assign it.\\n"
+							"3. Use ADD WAV to import another WAV file into audio/winos2.\\n"
+							"4. Press Test to listen to the assigned sound.\\n\\n"
+							"Undo restores the assignments that were active when this panel opened. "
+							"Defaults restores the nine original OS/2 sounds."));
+						ImGui::Spacing();
+						if (ImGui::Button(SofiText("Cerrar", "Close"), ImVec2(100.0f, 0.0f)))
+							ImGui::CloseCurrentPopup();
+						ImGui::EndPopup();
 					}
 
 					// Mantener el foco visual al seleccionar una pestaña, pero
@@ -13127,7 +13204,19 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + os2DesktopIconLabelOffset);
 						if (soundsCopyDesktopIconSelected) systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f), ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f), IM_COL32(0,0,128,255));
 						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x+3.0f,labelMin.y), soundsCopyDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), formatted.c_str());
-						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2SystemSoundsPanelOpen = true; SofiWinOS2SystemSoundsPanelFocusPending = true; }
+						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+							SofiPlaySystemSound("ENTER");
+							for (int eventIndex = 0; eventIndex < SofiWinOS2SystemSoundCount; ++eventIndex)
+							{
+								const std::string& currentPath = SofiWinOS2SystemSoundPaths[eventIndex];
+								const size_t slash = currentPath.find_last_of("\\/");
+								SofiWinOS2SystemSoundsOpeningSnapshot[eventIndex] = currentPath.empty() ? "" :
+									currentPath.substr(slash == std::string::npos ? 0 : slash + 1);
+							}
+							SofiWinOS2SystemSoundsOpeningSnapshotValid = true;
+							SofiWinOS2SystemSoundsPanelOpen = true;
+							SofiWinOS2SystemSoundsPanelFocusPending = true;
+						}
 					}
 
 
