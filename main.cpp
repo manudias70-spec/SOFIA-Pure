@@ -24690,7 +24690,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							writeOS2Hardware("dosbox_pure_cycle_limit", v);
 						}
 						// Tamaño de memoria: grupo enmarcado con RadioButton OS/2 Warp del molde maestro.
-						const ImVec2 memoryGroupMax(memoryGroupMin.x + performanceGroupWidth * 2.0f + hardwareColumnGap, memoryGroupMin.y + memoryGroupHeight);
+						const ImVec2 memoryGroupMax(memoryGroupMin.x + performanceGroupWidth * 2.0f + hardwareColumnGap, memoryGroupMin.y + 76.0f);
 						const char* memoryGroupTitle = "Tamaño de memoria";
 						const ImVec2 memoryTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, memoryGroupTitle);
 					const float memoryTitleGapMin = memoryGroupMin.x + 5.0f;
@@ -24711,8 +24711,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int memory = indexOS2Hardware(readOS2Hardware("dosbox_pure_memory_size", "16"), memValues, IM_ARRAYSIZE(memValues));
 					const float memoryRadioRadius = 8.0f;
 					for (int n = 0; n < IM_ARRAYSIZE(memLabels); ++n) {
-						const float cx = memoryGroupMin.x + 10.0f + (n % 4) * 64.0f;
-						const float cy = memoryGroupMin.y + 30.0f + (n / 4) * 42.0f;
+						const float memorySlotWidth = (memoryGroupMax.x - memoryGroupMin.x - 24.0f) / IM_ARRAYSIZE(memLabels);
+						const float cx = memoryGroupMin.x + 12.0f + n * memorySlotWidth;
+						const float cy = memoryGroupMin.y + 29.0f;
 						const ImVec2 radioCenter(cx + memoryRadioRadius, cy + memoryRadioRadius);
 						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, memLabels[n]);
 						masterWithFooterDraw->AddCircleFilled(radioCenter, memoryRadioRadius, IM_COL32(206,206,206,255), 16);
@@ -24740,12 +24741,36 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImVec2(memoryRadioRadius * 2.0f + 5.0f + labelSize.x, memoryRadioRadius * 2.0f + 4.0f)))
 							writeOS2Hardware("dosbox_pure_memory_size", memValues[n]);
 					}
-						ImGui::Spacing();
-						ImGui::TextUnformatted("Núcleo de CPU");
+						// Grupo Núcleo de CPU enmarcado a la derecha del ListBox Tipo de CPU.
+						const ImVec2 coreGroupMin(maxGroupMin.x, cpuGroupMin.y);
+						const ImVec2 coreGroupMax(coreGroupMin.x + performanceGroupWidth, coreGroupMin.y + performanceGroupHeight);
+						const char* coreGroupTitle = "Núcleo de CPU";
+						const ImVec2 coreTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, coreGroupTitle);
+						const float coreTitleGapMin = coreGroupMin.x + 5.0f;
+						const float coreTitleGapMax = coreGroupMin.x + 10.0f + coreTitleSize.x;
+						masterWithFooterDraw->AddLine(coreGroupMin, ImVec2(coreTitleGapMin, coreGroupMin.y), performanceFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(coreTitleGapMax, coreGroupMin.y), ImVec2(coreGroupMax.x, coreGroupMin.y), performanceFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(coreGroupMin, ImVec2(coreGroupMin.x, coreGroupMax.y), performanceFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(coreGroupMax.x, coreGroupMin.y), coreGroupMax, performanceFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(coreGroupMin.x, coreGroupMax.y), coreGroupMax, performanceFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(coreGroupMin.x + 1.0f, coreGroupMin.y + 1.0f), ImVec2(coreTitleGapMin, coreGroupMin.y + 1.0f), performanceFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(coreTitleGapMax, coreGroupMin.y + 1.0f), ImVec2(coreGroupMax.x - 1.0f, coreGroupMin.y + 1.0f), performanceFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(coreGroupMin.x + 1.0f, coreGroupMin.y + 1.0f), ImVec2(coreGroupMin.x + 1.0f, coreGroupMax.y - 1.0f), performanceFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(coreGroupMin.x + 1.0f, coreGroupMax.y - 1.0f), ImVec2(coreGroupMax.x - 1.0f, coreGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(coreGroupMax.x - 1.0f, coreGroupMin.y + 1.0f), ImVec2(coreGroupMax.x - 1.0f, coreGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(coreGroupMin.x + 10.0f, coreGroupMin.y - coreTitleSize.y * 0.5f),
+							IM_COL32(0,0,0,255), coreGroupTitle);
 						int cpuCore = indexOS2Hardware(readOS2Hardware("dosbox_pure_cpu_core", "auto"), coreValues, IM_ARRAYSIZE(coreValues));
+						const char* coreOptionIds[4] = { "##OS2CoreAuto", "##OS2CoreDynamic", "##OS2CoreNormal", "##OS2CoreSimple" };
 						for (int n = 0; n < IM_ARRAYSIZE(coreLabels); ++n) {
-							ImGui::SameLine(0.0f, 8.0f);
-							if (ImGui::RadioButton(coreLabels[n], cpuCore == n)) writeOS2Hardware("dosbox_pure_cpu_core", coreValues[n]);
+							ImGui::SetCursorScreenPos(ImVec2(coreGroupMin.x + 14.0f + (n % 2) * 126.0f, coreGroupMin.y + 36.0f + (n / 2) * 42.0f));
+							ImGui::PushID(n);
+							if (ImGui::RadioButton(coreOptionIds[n], cpuCore == n))
+								writeOS2Hardware("dosbox_pure_cpu_core", coreValues[n]);
+							ImGui::SameLine();
+							ImGui::TextUnformatted(coreLabels[n]);
+							ImGui::PopID();
 						}
 						bool modem = readOS2Hardware("dosbox_pure_modem", "null") == "dial";
 						if (ImGui::Checkbox("Módem estándar", &modem))
