@@ -24709,13 +24709,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						IM_COL32(0,0,0,255), memoryGroupTitle);
 					int memory = indexOS2Hardware(readOS2Hardware("dosbox_pure_memory_size", "16"), memValues, IM_ARRAYSIZE(memValues));
 					const float memoryRadioRadius = 8.0f;
-					const float memoryColumnX[4] = { memoryGroupMin.x + 14.0f, memoryGroupMin.x + 145.0f,
-						memoryGroupMin.x + 14.0f, memoryGroupMin.x + 145.0f };
-					const float memoryRowY[4] = { memoryGroupMin.y + 30.0f, memoryGroupMin.y + 30.0f,
-						memoryGroupMin.y + 72.0f, memoryGroupMin.y + 72.0f };
 					for (int n = 0; n < IM_ARRAYSIZE(memLabels); ++n) {
-						const float cx = memoryColumnX[n % 4];
-						const float cy = memoryRowY[n % 4];
+						const float cx = memoryGroupMin.x + 10.0f + (n % 4) * 64.0f;
+						const float cy = memoryGroupMin.y + 30.0f + (n / 4) * 42.0f;
 						const ImVec2 radioCenter(cx + memoryRadioRadius, cy + memoryRadioRadius);
 						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, memLabels[n]);
 						masterWithFooterDraw->AddCircleFilled(radioCenter, memoryRadioRadius, IM_COL32(206,206,206,255), 16);
