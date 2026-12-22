@@ -3526,7 +3526,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 			{
 				for (int i = 0; i < SofiWinOS2SystemSoundCount; ++i)
 				{
-					const char* eventLabel = SofiWinOS2SystemSoundLabels[i][SofiIsEnglish() ? 1 : 0];
+					const char* eventLabel = SofiText(SofiWinOS2SystemSoundLabels[i][0], SofiWinOS2SystemSoundLabels[i][1]);
 					if (ImGui::Selectable(eventLabel, SofiWinOS2SystemSoundsSelectedEvent == i,
 						0, ImVec2(0.0f, 23.0f)))
 					{
