@@ -623,7 +623,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  const ImU32 frameHi=IM_COL32(255,255,255,255),frameMid=IM_COL32(160,160,160,255),frameLo=IM_COL32(96,96,96,255);
- const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0);
+ const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0);
  d->AddRectFilled(p,e,g);
  if(isMasterPanelFrame)
  {
