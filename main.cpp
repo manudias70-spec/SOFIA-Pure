@@ -24647,8 +24647,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 								ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,0,255), title);
 						};
-						const ImVec2 maxGroupMin(performanceGroupMin.x + performanceGroupWidth + 12.0f, performanceGroupMin.y);
-						const ImVec2 cpuGroupMin(maxGroupMin.x + performanceGroupWidth + 12.0f, performanceGroupMin.y);
+						// Distribución en dos columnas: dos selectores arriba y Tipo de CPU debajo.
+						const float hardwareColumnGap = 42.0f;
+						const float hardwareRowGap = 22.0f;
+						const ImVec2 maxGroupMin(performanceGroupMin.x + performanceGroupWidth + hardwareColumnGap, performanceGroupMin.y);
+						const ImVec2 cpuGroupMin(performanceGroupMin.x, performanceGroupMin.y + performanceGroupHeight + hardwareRowGap);
 						drawHardwareGroupFrame("Rendimiento emulado máximo", maxGroupMin);
 						drawHardwareGroupFrame("Tipo de CPU", cpuGroupMin);
 						static int maxPerformanceFirstVisible = 0, maxPerformanceHorizontalValue = 0;
@@ -24669,6 +24672,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImVec2(cpuGroupMin.x + 12.0f, cpuGroupMin.y + 16.0f), 250.0f);
 						if (cpuType >= 0 && cpuType < IM_ARRAYSIZE(cpuValues))
 							writeOS2Hardware("dosbox_pure_cpu_type", cpuValues[cpuType]);
+						// Reanudar los controles restantes debajo de la segunda fila, sin superposición.
+						ImGui::SetCursorScreenPos(ImVec2(left + 4.0f, cpuGroupMin.y + performanceGroupHeight + 14.0f));
 						ImGui::Spacing();
 						int scale = (int)(atof(readOS2Hardware("dosbox_pure_cycles_scale", "1.0").c_str()) * 100.0f + 0.5f);
 						ImGui::TextUnformatted("Escala de rendimiento");
