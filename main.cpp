@@ -20964,6 +20964,27 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					if (minimizeRequested || closeRequested)
 						SofiWinOS2ThemesHelpOpen = false;
+
+					// Marco exterior de 1 px y sombra proyectada de 2 px:
+					// luz superior/izquierda y sombra inferior/derecha para elevar el aviso.
+					ImDrawList* helpFrame = ImGui::GetForegroundDrawList();
+					const ImVec2 helpFrameMax(p.x + z.x, p.y + z.y);
+					const ImU32 helpFrameBorder = IM_COL32(96,96,96,255);
+					const ImU32 helpShadowNear = IM_COL32(64,64,64,125);
+					const ImU32 helpShadowFar = IM_COL32(96,96,96,85);
+					helpFrame->AddRectFilled(ImVec2(p.x + 2.0f, helpFrameMax.y + 1.0f),
+						ImVec2(helpFrameMax.x + 2.0f, helpFrameMax.y + 2.0f), helpShadowNear);
+					helpFrame->AddRectFilled(ImVec2(p.x + 2.0f, helpFrameMax.y + 2.0f),
+						ImVec2(helpFrameMax.x + 2.0f, helpFrameMax.y + 3.0f), helpShadowFar);
+					helpFrame->AddRectFilled(ImVec2(helpFrameMax.x + 1.0f, p.y + 2.0f),
+						ImVec2(helpFrameMax.x + 2.0f, helpFrameMax.y + 2.0f), helpShadowNear);
+					helpFrame->AddRectFilled(ImVec2(helpFrameMax.x + 2.0f, p.y + 2.0f),
+						ImVec2(helpFrameMax.x + 3.0f, helpFrameMax.y + 2.0f), helpShadowFar);
+					helpFrame->AddRect(ImVec2(p.x, p.y), helpFrameMax, helpFrameBorder, 0.0f, 0, 1.0f);
+					helpFrame->AddLine(ImVec2(p.x + 1.0f, p.y + 1.0f),
+						ImVec2(helpFrameMax.x - 2.0f, p.y + 1.0f), IM_COL32(255,255,255,255), 1.0f);
+					helpFrame->AddLine(ImVec2(p.x + 1.0f, p.y + 1.0f),
+						ImVec2(p.x + 1.0f, helpFrameMax.y - 2.0f), IM_COL32(255,255,255,255), 1.0f);
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(2);
