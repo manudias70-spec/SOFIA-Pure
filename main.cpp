@@ -3773,20 +3773,24 @@ static void SofiDrawWin3xSystemVolumeControl()
 					if (os2SystemSoundsActiveTab == 0)
 					{
 						const float soundContentLeft = sheetMin.x + 10.0f;
-						const float soundContentRight = sheetMax.x - 10.0f;
 						const float soundPaneGap = 14.0f;
-						// En OS/2 real los dos listboxes ocupan cerca del 70% del ancho útil,
-						// dejando espacio libre a la derecha para el conjunto de prueba/volumen.
-						const float soundListsRegionWidth = (soundContentRight - soundContentLeft) * 0.70f;
-						const float soundPaneWidth = (soundListsRegionWidth - soundPaneGap) * 0.5f;
-						const float soundListY = headerRuleY + 36.0f;
-						// Escalas fijas copiadas del molde de Panel Maestro Controles.
-						// Los botones y cursores no cambian de tamaño; solo se estiran los canales.
+						// Dimensiones fijas: redimensionar la ventana no altera los listboxes.
+						const float soundPaneWidth = 250.0f;
+						const float soundListsRegionWidth = soundPaneWidth * 2.0f + soundPaneGap;
+						// Escalas originales del molde: las piezas mantienen su tamaño.
 						const float soundVerticalScale = 0.340f;
-						const float soundListHeight = 326.0f * soundVerticalScale;
+						const float soundListHeight = 100.0f;
 						const float soundHorizontalScale = 0.306f;
 						const float soundHorizontalHeight = 69.0f * soundHorizontalScale;
-						const float soundButtonY = soundListY + soundListHeight + soundHorizontalHeight + 16.0f;
+					// El conjunto se ancla al pie de la hoja interior: listas arriba,
+					// y etiqueta/botones alineados en una única fila inferior.
+						const float soundTestButtonSize = 68.0f;
+						const float soundBottomMargin = 32.0f;
+						const float soundTestButtonY = sheetMax.y - soundBottomMargin - soundTestButtonSize;
+						const float soundListY = soundTestButtonY - 16.0f -
+							soundHorizontalHeight - soundListHeight;
+						const float soundButtonY = soundTestButtonY +
+							(soundTestButtonSize - 30.0f) * 0.5f;
 						const char* soundEventsTitle = SofiText("Sucesos del sistema", "System events");
 						const char* soundLibraryTitle = SofiText("Biblioteca de sonidos", "Sound library");
 						const std::string soundLibraryPathLabel = "audio/winos2";
@@ -3997,13 +4001,16 @@ static void SofiDrawWin3xSystemVolumeControl()
 						const std::string assignedText = currentAssignedName.empty()
 							? std::string(SofiText("Sonido asignado: ninguno", "Assigned sound: none"))
 							: std::string(SofiText("Sonido asignado: ", "Assigned sound: ")) + currentAssignedName;
+						const ImVec2 assignedTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, assignedText.c_str());
 						SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(soundContentLeft + 2.0f, soundButtonY + 8.0f),
+							ImVec2(soundContentLeft + 2.0f,
+								soundTestButtonY + (soundTestButtonSize - assignedTextSize.y) * 0.5f),
 							IM_COL32(0,0,0,255), assignedText.c_str());
 
-						const float buttonsWidth = 150.0f + 12.0f + 68.0f;
-						const float buttonsX = soundContentLeft +
-							(soundListsRegionWidth - buttonsWidth) * 0.5f;
+						// Los botones quedan debajo de las listas y alineados a la derecha:
+						// Add WAV centrado en altura respecto del botón cuadrado de prueba.
+						const float addWavButtonX = soundRightPaneX + 4.0f;
+						ImGui::SetCursorScreenPos(ImVec2(addWavButtonX, soundButtonY));
 						if (SofiWinOS2DrawBeveledButton("##OS2AddWav",
 							SofiText("AGREGAR WAV...", "ADD WAV..."), ImVec2(150.0f, 30.0f)))
 						{
@@ -4065,7 +4072,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 								black, testLabel);
 							return pressed;
 						};
-						if (drawOS2SoundTestButton(ImVec2(buttonsX + 162.0f, soundButtonY - 18.0f)))
+						if (drawOS2SoundTestButton(ImVec2(addWavButtonX + 162.0f, soundTestButtonY)))
 						{
 							const char* id = SofiWinOS2SystemSoundIds[SofiWinOS2SystemSoundsSelectedEvent];
 							if (!SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundsSelectedEvent].empty())
