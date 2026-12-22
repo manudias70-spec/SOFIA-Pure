@@ -20875,14 +20875,22 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PopStyleVar(3);
 			}
 
-			// Ayuda de Temas: panel OS/2 nativo, sin pestañas ni plantilla genérica.
+			// Ayuda de Temas: instancia independiente del molde OS/2 de panel sin pestañas.
+			// Conserva el cuerpo gris, la hoja interior en relieve y el pie del panel maestro.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2ThemesHelpOpen && SofiUIVisible)
 			{
-				static ImVec2 helpPos(700.0f, 390.0f);
-				static const ImVec2 helpSize(420.0f, 230.0f);
+				static const ImVec2 helpSize(320.0f, 174.0f);
+				static ImVec2 helpPos(0.0f, 0.0f);
+				static bool helpPositionSet = false;
 				static bool helpMaximized = false;
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				const float workTop = SofiOS2WorkAreaTop(display);
+				if (!helpPositionSet)
+				{
+					helpPos = ImVec2((display.x - helpSize.x) * 0.5f,
+						workTop + (display.y - workTop - helpSize.y) * 0.5f);
+					helpPositionSet = true;
+				}
 				helpPos.x = ImClamp(helpPos.x, 4.0f, ImMax(4.0f, display.x - helpSize.x - 4.0f));
 				helpPos.y = ImClamp(helpPos.y, workTop, ImMax(workTop, display.y - helpSize.y - 4.0f));
 				ImGui::SetNextWindowPos(helpPos, ImGuiCond_Always);
@@ -20893,37 +20901,68 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
 				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(206,206,206,255));
 				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
-				if (ImGui::Begin("##WinOS2ThemesHelpPanel", NULL, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings))
+				if (ImGui::Begin("##WinOS2ThemesHelpPanel", NULL,
+					ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+					ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+					ImGuiWindowFlags_NoSavedSettings))
 				{
 					const ImVec2 p = ImGui::GetWindowPos();
 					const ImVec2 z = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-					SofiWinOS2DrawWindowChrome(SofiText("Ayuda de Temas de Sofi Space", "Sofi Space Themes Help"),
-						"OS2ThemesHelpPanel", 7, helpMaximized, minimizeRequested, maximizeRequested, closeRequested);
+					SofiWinOS2DrawWindowChrome(SofiText("Ayuda", "Help"),
+						"OS2ThemesHelpPanel", 7, helpMaximized,
+						minimizeRequested, maximizeRequested, closeRequested);
+
 					ImDrawList* helpDraw = ImGui::GetWindowDrawList();
-					const ImU32 light = IM_COL32(255,255,255,255);
-					const ImU32 dark = IM_COL32(96,96,96,255);
-					const ImVec2 contentMin(p.x + 14.0f, p.y + 48.0f);
-					const ImVec2 contentMax(p.x + z.x - 14.0f, p.y + z.y - 54.0f);
-					helpDraw->AddRectFilled(contentMin, contentMax, IM_COL32(255,255,255,255));
-					helpDraw->AddLine(contentMin, ImVec2(contentMax.x, contentMin.y), dark, 1.0f);
-					helpDraw->AddLine(contentMin, ImVec2(contentMin.x, contentMax.y), dark, 1.0f);
-					helpDraw->AddLine(ImVec2(contentMin.x, contentMax.y), contentMax, light, 1.0f);
-					helpDraw->AddLine(ImVec2(contentMax.x, contentMin.y), contentMax, light, 1.0f);
+					const ImU32 panelGray = IM_COL32(206,206,206,255);
+					const ImU32 bevelLight = IM_COL32(255,255,255,255);
+					const ImU32 bevelDark = IM_COL32(96,96,96,255);
+				const ImU32 bevelMid = IM_COL32(160,160,160,255);
+
+					// Área de contenido sin pestañas: doble bisel OS/2, tomada
+					// del lenguaje visual de los paneles maestros.
+					const float footerTop = p.y + z.y - 40.0f;
+					const ImVec2 pageMin(p.x + 10.0f, p.y + 43.0f);
+					const ImVec2 pageMax(p.x + z.x - 10.0f, footerTop - 5.0f);
+					helpDraw->AddRectFilled(pageMin, pageMax, panelGray);
+					helpDraw->AddLine(ImVec2(pageMin.x, pageMin.y), ImVec2(pageMax.x, pageMin.y), bevelDark, 1.0f);
+					helpDraw->AddLine(ImVec2(pageMin.x, pageMin.y), ImVec2(pageMin.x, pageMax.y), bevelDark, 1.0f);
+					helpDraw->AddLine(ImVec2(pageMin.x, pageMax.y), pageMax, bevelLight, 1.0f);
+					helpDraw->AddLine(ImVec2(pageMax.x, pageMin.y), pageMax, bevelLight, 1.0f);
+					const ImVec2 sheetMin(pageMin.x + 3.0f, pageMin.y + 3.0f);
+					const ImVec2 sheetMax(pageMax.x - 3.0f, pageMax.y - 3.0f);
+					helpDraw->AddRectFilled(sheetMin, sheetMax, IM_COL32(255,255,255,255));
+					helpDraw->AddLine(sheetMin, ImVec2(sheetMax.x, sheetMin.y), bevelMid, 1.0f);
+					helpDraw->AddLine(sheetMin, ImVec2(sheetMin.x, sheetMax.y), bevelMid, 1.0f);
+					helpDraw->AddLine(ImVec2(sheetMin.x, sheetMax.y), sheetMax, bevelLight, 1.0f);
+					helpDraw->AddLine(ImVec2(sheetMax.x, sheetMin.y), sheetMax, bevelLight, 1.0f);
+
 					const char* unavailableText = SofiText("No disponible", "Not available");
 					const ImVec2 messageSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, unavailableText);
 					SofiWinOS2DrawRoleText(helpDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(contentMin.x + (contentMax.x - contentMin.x - messageSize.x) * 0.5f,
-						contentMin.y + (contentMax.y - contentMin.y - messageSize.y) * 0.5f), IM_COL32(0,0,0,255), unavailableText);
-					const ImVec2 buttonSize(104.0f, 26.0f);
-					const ImVec2 buttonPos(p.x + (z.x - buttonSize.x) * 0.5f, p.y + z.y - 38.0f);
+						ImVec2(sheetMin.x + (sheetMax.x - sheetMin.x - messageSize.x) * 0.5f,
+							sheetMin.y + (sheetMax.y - sheetMin.y - messageSize.y) * 0.5f),
+						IM_COL32(0,0,0,255), unavailableText);
+
+					// Pie fijo del panel, con la misma separación y relieve del molde con pie.
+					const ImVec2 footerMin(p.x + 7.0f, footerTop);
+					const ImVec2 footerMax(p.x + z.x - 7.0f, p.y + z.y - 7.0f);
+					helpDraw->AddRectFilled(footerMin, footerMax, panelGray);
+					helpDraw->AddLine(footerMin, ImVec2(footerMax.x, footerMin.y), bevelDark, 1.0f);
+					helpDraw->AddLine(ImVec2(footerMin.x, footerMin.y + 1.0f),
+						ImVec2(footerMax.x, footerMin.y + 1.0f), bevelLight, 1.0f);
+					const ImVec2 buttonSize(88.0f, 24.0f);
+					const ImVec2 buttonPos(p.x + (z.x - buttonSize.x) * 0.5f,
+						footerTop + (footerMax.y - footerTop - buttonSize.y) * 0.5f);
 					ImGui::SetCursorScreenPos(buttonPos);
-					if (SofiWinOS2DrawBeveledButton("##OS2ThemesHelpAccept", SofiText("Aceptar", "OK"), buttonSize))
+					if (SofiWinOS2DrawBeveledButton("##OS2ThemesHelpAccept",
+						SofiText("Aceptar", "OK"), buttonSize))
 					{
 						SofiPlaySystemSound("ENTER");
 						SofiWinOS2ThemesHelpOpen = false;
 					}
-					if (minimizeRequested || closeRequested) SofiWinOS2ThemesHelpOpen = false;
+					if (minimizeRequested || closeRequested)
+						SofiWinOS2ThemesHelpOpen = false;
 				}
 				ImGui::End();
 				ImGui::PopStyleColor(2);
