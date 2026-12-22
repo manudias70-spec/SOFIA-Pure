@@ -803,17 +803,7 @@ struct SofiWinOS2MasterPanelWithFooterWindowState
 static SofiWinOS2MasterPanelWithFooterWindowState SofiWinOS2MasterPanelWithFooterWindow;
 static bool SofiWinOS2MasterPanelWithFooterOpen = false;
 static bool SofiWinOS2MasterPanelWithFooterFocusPending = false;
-struct SofiWinOS2ThemesSofiSpacePanelWindowState
-{
- bool geometryLoaded, applyGeometry, maximized;
- ImVec2 pos, size, restoredPos, restoredSize;
- SofiWinOS2ThemesSofiSpacePanelWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
-  pos(0.0f,0.0f), size(560.0f,680.0f),
-  restoredPos(0.0f,0.0f), restoredSize(560.0f,680.0f) {}
-};
-static SofiWinOS2ThemesSofiSpacePanelWindowState SofiWinOS2ThemesSofiSpacePanelWindow;
-static bool SofiWinOS2ThemesSofiSpacePanelOpen = false;
-static bool SofiWinOS2ThemesSofiSpacePanelFocusPending = false;
+
 
 static bool SofiWinOS2MasterPanelOpen = false;
 static bool SofiWinOS2MasterPanelFocusPending = false;
