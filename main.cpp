@@ -3564,8 +3564,8 @@ static void SofiDrawWin3xSystemVolumeControl()
 					};
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
-					const float tabTextHeight = ImMax(tabTextSizes[0].y,
-						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					// Esta ventana tiene una sola pestaña: usar únicamente su medida válida.
+					const float tabTextHeight = tabTextSizes[0].y;
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
 					float tabWidths[3] = {};
 					float tabX[3] = {};
@@ -20748,6 +20748,61 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(themesGroupX + 2.0f, themesFrameMax.y + 8.0f),
 						IM_COL32(0,0,128,255), themesImmediateNotice);
+
+					// Pie inferior: reproducir el molde visual de Panel Maestro con Pie.
+					const float themesFooterTop = p.y + z.y - 48.0f;
+					const ImVec2 themesFooterMin(p.x + 7.0f, themesFooterTop);
+					const ImVec2 themesFooterMax(p.x + z.x - 7.0f, p.y + z.y - 7.0f);
+					masterDraw->AddRectFilled(themesFooterMin, themesFooterMax, os2Gray);
+					masterDraw->AddLine(themesFooterMin,
+						ImVec2(themesFooterMax.x, themesFooterMin.y), bevelDark, 1.0f);
+					masterDraw->AddLine(ImVec2(themesFooterMin.x, themesFooterMin.y + 1.0f),
+						ImVec2(themesFooterMax.x, themesFooterMin.y + 1.0f), bevelLight, 1.0f);
+					const char* themesFooterLabels[3] = { "Deshacer", "Por omisión", "Ayuda" };
+					const float themesFooterButtonWidth = 104.0f;
+					const float themesFooterButtonGap = 12.0f;
+					const float themesFooterTotalWidth =
+						themesFooterButtonWidth * 3.0f + themesFooterButtonGap * 2.0f;
+					const float themesFooterStartX = p.x + (z.x - themesFooterTotalWidth) * 0.5f;
+					for (int footerIndex = 0; footerIndex < 3; ++footerIndex)
+					{
+						const ImVec2 bmin(themesFooterStartX +
+							footerIndex * (themesFooterButtonWidth + themesFooterButtonGap),
+							themesFooterTop + 9.0f);
+						const ImVec2 bmax(bmin.x + themesFooterButtonWidth, p.y + z.y - 15.0f);
+						masterDraw->AddRectFilled(
+							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
+							ImVec2(bmax.x, bmin.y), bevelDark);
+						masterDraw->AddRectFilled(
+							ImVec2(bmin.x - 2.0f, bmin.y),
+							ImVec2(bmin.x, bmax.y), bevelDark);
+						masterDraw->AddRectFilled(bmin, bmax, os2Gray);
+						masterDraw->AddRect(bmin, bmax, os2Gray, 0.0f, 0, 1.0f);
+						masterDraw->AddRectFilled(
+							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
+							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
+						masterDraw->AddRectFilled(
+							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
+							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
+						masterDraw->AddRectFilled(
+							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
+							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
+						masterDraw->AddRectFilled(
+							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
+							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
+						masterDraw->AddRectFilled(
+							ImVec2(bmin.x + 1.0f, bmax.y),
+							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
+						masterDraw->AddRectFilled(
+							ImVec2(bmax.x, bmin.y + 1.0f),
+							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
+						const ImVec2 labelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, themesFooterLabels[footerIndex]);
+						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f,
+							(bmin.y + bmax.y - labelSize.y) * 0.5f);
+						SofiWinOS2DrawRoleText(masterDraw, SOFI_WIN3X_FONT_MENU,
+							labelPos, IM_COL32(0,0,0,255), themesFooterLabels[footerIndex]);
+					}
 
 					if (closeRequested)
 						SofiWinOS2ThemesSofiSpaceOpen = false;
