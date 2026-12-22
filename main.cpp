@@ -4223,7 +4223,6 @@ static void SofiDrawWin3xSystemVolumeControl()
 									}
 								}
 								SofiPlaySystemSound("SELECT");
-								}
 							}
 							else if (soundFooterIndex == 1) // Por omisión: recuperar los nueve WAV nativos.
 							{
