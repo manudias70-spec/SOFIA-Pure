@@ -3930,7 +3930,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 								horizontalValue = ImMax(0, horizontalValue - 5);
 							ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
 							ImGui::InvisibleButton("##OS2SoundHorizontalTrack", ImVec2(hChannelW, hChannelH));
-							if (ImGui::IsItemActive())
+							if (ImGui::IsItemActive() && hTravel > 0.5f)
 							{
 								const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) / hTravel, 0.0f, 1.0f);
 								horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f), 0, 100);
