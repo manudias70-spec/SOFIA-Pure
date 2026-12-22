@@ -3777,9 +3777,11 @@ static void SofiDrawWin3xSystemVolumeControl()
 						const float soundPaneGap = 14.0f;
 						const float soundPaneWidth = (soundContentRight - soundContentLeft - soundPaneGap) * 0.5f;
 						const float soundListY = headerRuleY + 36.0f;
-						const float soundVerticalScale = 0.62f;
+						// Escalas fijas copiadas del molde de Panel Maestro Controles.
+						// Los botones y cursores no cambian de tamaño; solo se estiran los canales.
+						const float soundVerticalScale = 0.340f;
 						const float soundListHeight = 326.0f * soundVerticalScale;
-						const float soundHorizontalScale = soundPaneWidth / 694.0f;
+						const float soundHorizontalScale = 0.306f;
 						const float soundHorizontalHeight = 69.0f * soundHorizontalScale;
 						const float soundButtonY = soundListY + soundListHeight + soundHorizontalHeight + 18.0f;
 						const char* soundEventsTitle = SofiText("Sucesos del sistema", "System events");
@@ -3799,17 +3801,12 @@ static void SofiDrawWin3xSystemVolumeControl()
 								soundListY - 25.0f),
 							IM_COL32(96,96,96,255), soundLibraryPathLabel.c_str());
 
-						auto drawOS2SoundControlImage = [&](int index, const ImVec2& min, float scale)
+						auto drawOS2SoundControlImage = [&](int index, const ImVec2& min, const ImVec2& size)
 						{
-							static const float dimensions[10][2] = {
-								{73,93},{73,86},{148,67},{95,67},{53,90},
-								{366,48},{451,69},{73,147},{694,69},{73,326}
-							};
 							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
 							if (texture)
 								systemSoundDraw->AddImage((ImTextureID)(intptr_t)texture, min,
-									ImVec2(min.x + dimensions[index][0] * scale,
-										min.y + dimensions[index][1] * scale));
+									ImVec2(min.x + size.x, min.y + size.y));
 						};
 
 						auto drawOS2SoundList = [&](const char* widgetId,
@@ -3817,7 +3814,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 							int& firstVisible, int& horizontalValue,
 							const ImVec2& listOrigin, float totalWidth) -> bool
 						{
-							const int visibleRows = 7;
+							const int visibleRows = 5;
 							const float verticalW = 73.0f * soundVerticalScale;
 							const float listW = totalWidth - verticalW;
 							const float listH = soundListHeight;
@@ -3876,17 +3873,21 @@ static void SofiDrawWin3xSystemVolumeControl()
 							const float vArrowW = 73.0f * soundVerticalScale;
 							const float vUpH = 93.0f * soundVerticalScale;
 							const float vDownH = 86.0f * soundVerticalScale;
-							const float vChannelH = 147.0f * soundVerticalScale;
+							const float vDownH = 86.0f * soundVerticalScale;
+							const float vChannelH = ImMax(1.0f, listH - vUpH - vDownH);
 							const float vChannelY = listMin.y + vUpH;
 							const float vThumbH = 90.0f * soundVerticalScale;
 							const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
 							const float vRatio = maxFirstVisible > 0 ? (float)firstVisible / (float)maxFirstVisible : 0.0f;
 							const float vThumbY = vChannelY + vTravel * vRatio;
-							drawOS2SoundControlImage(0, ImVec2(vX, listMin.y), soundVerticalScale);
-							drawOS2SoundControlImage(7, ImVec2(vX, vChannelY), soundVerticalScale);
+							drawOS2SoundControlImage(0, ImVec2(vX, listMin.y),
+								ImVec2(vArrowW, vUpH));
+							drawOS2SoundControlImage(7, ImVec2(vX, vChannelY),
+								ImVec2(vArrowW, vChannelH));
 							drawOS2SoundControlImage(4, ImVec2(vX + (vArrowW - 53.0f * soundVerticalScale) * 0.5f,
-								vThumbY), soundVerticalScale);
-							drawOS2SoundControlImage(1, ImVec2(vX, vChannelY + vChannelH), soundVerticalScale);
+								vThumbY), ImVec2(53.0f * soundVerticalScale, vThumbH));
+							drawOS2SoundControlImage(1, ImVec2(vX, vChannelY + vChannelH),
+								ImVec2(vArrowW, vDownH));
 							ImGui::PushID(widgetId);
 							ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
 							if (ImGui::InvisibleButton("##OS2SoundScrollUp", ImVec2(vArrowW, vUpH)) && firstVisible > 0)
@@ -3905,21 +3906,25 @@ static void SofiDrawWin3xSystemVolumeControl()
 
 							// Barra horizontal OS/2 del mismo molde; permite recorrer nombres largos.
 							const float hY = listMax.y;
-							const float hScale = totalWidth / 694.0f;
+							const float hScale = soundHorizontalScale;
 							const float hArrowLeftW = 95.0f * hScale;
 							const float hArrowRightW = 148.0f * hScale;
 							const float hArrowH = 67.0f * hScale;
-							const float hChannelW = 451.0f * hScale;
+							const float hChannelW = ImMax(1.0f, totalWidth - hArrowLeftW - hArrowRightW);
 							const float hChannelH = 69.0f * hScale;
 							const float hThumbW = 366.0f * hScale;
 							const float hThumbH = 48.0f * hScale;
 							const float hChannelX = listMin.x + hArrowLeftW;
-							const float hTravel = ImMax(1.0f, hChannelW - hThumbW);
+							const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
 							const float hThumbX = hChannelX + hTravel * ((float)horizontalValue / 100.0f);
-							drawOS2SoundControlImage(3, ImVec2(listMin.x, hY), hScale);
-							drawOS2SoundControlImage(6, ImVec2(hChannelX, hY), hScale);
-							drawOS2SoundControlImage(5, ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f), hScale);
-							drawOS2SoundControlImage(2, ImVec2(hChannelX + hChannelW, hY), hScale);
+							drawOS2SoundControlImage(3, ImVec2(listMin.x, hY),
+								ImVec2(hArrowLeftW, hArrowH));
+							drawOS2SoundControlImage(6, ImVec2(hChannelX, hY),
+								ImVec2(hChannelW, hChannelH));
+							drawOS2SoundControlImage(5, ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f),
+								ImVec2(hThumbW, hThumbH));
+							drawOS2SoundControlImage(2, ImVec2(hChannelX + hChannelW, hY),
+								ImVec2(hArrowRightW, hArrowH));
 							ImGui::PushID(widgetId);
 							ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
 							if (ImGui::InvisibleButton("##OS2SoundHorizontalDecrease", ImVec2(hArrowLeftW, hArrowH)))
