@@ -24647,11 +24647,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 								ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,0,255), title);
 						};
-						// Distribución en dos columnas: dos selectores arriba y Tipo de CPU debajo.
+						// Distribución intercalada: dos ListBox arriba, memoria a todo el ancho y Tipo de CPU debajo.
 						const float hardwareColumnGap = 42.0f;
 						const float hardwareRowGap = 22.0f;
+						const float memoryGroupHeight = 118.0f;
 						const ImVec2 maxGroupMin(performanceGroupMin.x + performanceGroupWidth + hardwareColumnGap, performanceGroupMin.y);
-						const ImVec2 cpuGroupMin(performanceGroupMin.x, performanceGroupMin.y + performanceGroupHeight + hardwareRowGap);
+						const ImVec2 memoryGroupMin(performanceGroupMin.x, performanceGroupMin.y + performanceGroupHeight + hardwareRowGap);
+						const ImVec2 cpuGroupMin(performanceGroupMin.x, memoryGroupMin.y + memoryGroupHeight + hardwareRowGap);
 						drawHardwareGroupFrame("Rendimiento emulado máximo", maxGroupMin);
 						drawHardwareGroupFrame("Tipo de CPU", cpuGroupMin);
 						static int maxPerformanceFirstVisible = 0, maxPerformanceHorizontalValue = 0;
@@ -24688,8 +24690,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							writeOS2Hardware("dosbox_pure_cycle_limit", v);
 						}
 						// Tamaño de memoria: grupo enmarcado con RadioButton OS/2 Warp del molde maestro.
-						const ImVec2 memoryGroupMin(maxGroupMin.x, cpuGroupMin.y);
-						const ImVec2 memoryGroupMax(memoryGroupMin.x + performanceGroupWidth, memoryGroupMin.y + 118.0f);
+						const ImVec2 memoryGroupMax(memoryGroupMin.x + performanceGroupWidth * 2.0f + hardwareColumnGap, memoryGroupMin.y + memoryGroupHeight);
 						const char* memoryGroupTitle = "Tamaño de memoria";
 						const ImVec2 memoryTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, memoryGroupTitle);
 					const float memoryTitleGapMin = memoryGroupMin.x + 5.0f;
