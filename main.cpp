@@ -24018,7 +24018,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						DirtySettings();
 					}
 					}
-					}
 
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
