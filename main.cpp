@@ -24130,7 +24130,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int os2MasterWithFooterActiveTab = 0;
 					const int os2MasterTabCount = 3;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[3] = { "Sonido", "Icono", "Habla" };
+					const char* masterTabLabels[3] = { "Hardware", "Icono", "Habla" };
 					const char* masterTabButtonIds[3] = {
 						"##OS2SystemcoreTab0", "##OS2SystemcoreTab1", "##OS2SystemcoreTab2"
 					};
@@ -24385,6 +24385,99 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					masterWithFooterDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
+
+					// Sistema OS/2 Core: copia funcional independiente del grupo Hardware.
+					// La configuración se lee/escribe en las mismas opciones compartidas del core.
+					if (os2MasterWithFooterActiveTab == 0)
+					{
+						static const char* perfLabels[] = { "Auto", "Max", "8086/8088 - 315 cps", "286 - 1320 cps", "286 - 2750 cps", "386 - 4720 cps", "386DX - 7800 cps", "486DX - 13400 cps", "486DX2 - 26800 cps", "Pentium - 77000 cps", "Pentium II - 200000 cps", "Pentium III - 500000 cps", "AMD Athlon - 1000000 cps" };
+						static const char* perfValues[] = { "auto", "max", "315", "1320", "2750", "4720", "7800", "13400", "26800", "77000", "200000", "500000", "1000000" };
+						static const char* maxLabels[] = { "Unlimited", "8086/8088 - 315 cps", "286 - 1320 cps", "286 - 2750 cps", "386 - 4720 cps", "386DX - 7800 cps", "486DX - 13400 cps", "486DX2 - 26800 cps", "Pentium - 77000 cps", "Pentium II - 200000 cps", "Pentium III - 500000 cps", "AMD Athlon - 1000000 cps" };
+						static const char* maxValues[] = { "none", "315", "1320", "2750", "4720", "7800", "13400", "26800", "77000", "200000", "500000", "1000000" };
+						static const char* cpuLabels[] = { "Auto", "386", "386 (lento)", "386 (precarga)", "486 (lento)", "Pentium (lento)", "Pentium MMX (slow)" };
+						static const char* cpuValues[] = { "auto", "386", "386_slow", "386_prefetch", "486_slow", "pentium_slow", "pentium_mmx" };
+						static const char* coreLabels[] = { "Auto", "Dinámico", "Normal", "Simple" };
+						static const char* coreValues[] = { "auto", "dynamic", "normal", "simple" };
+						static const char* memLabels[] = { "4 MB", "8 MB", "16 MB", "32 MB", "64 MB", "128 MB", "256 MB", "512 MB" };
+						static const char* memValues[] = { "4", "8", "16", "32", "64", "128", "256", "512" };
+						auto readOS2Hardware = [&](const char* key, const char* fallback) -> std::string {
+							const char* v = GetSetting(key, fallback);
+							return v ? std::string(v) : std::string(fallback);
+						};
+						auto writeOS2Hardware = [&](const char* key, const char* value) {
+							bool valid = false;
+							mtxCoreOptions.Lock();
+							const retro_core_option_v2_definition* option = SofiLauncherFindCoreOption(key);
+							if (option && option->values)
+								for (int n = 0; option->values[n].value; ++n)
+									if (!strcmp(option->values[n].value, value)) { valid = true; break; }
+							mtxCoreOptions.Unlock();
+							if (valid) SofiVideoSetSetting(key, value);
+						};
+						auto indexOS2Hardware = [&](const std::string& value, const char* const values[], int count) {
+							for (int n = 0; n < count; ++n) if (value == values[n]) return n;
+							return 0;
+						};
+						const float left = sheetMin.x + 12.0f;
+						const float top = headerRuleY + 12.0f;
+						const float availableW = sheetMax.x - sheetMin.x - 24.0f;
+						ImGui::SetCursorScreenPos(ImVec2(left, top));
+						ImGui::BeginChild("##OS2HardwareContent", ImVec2(availableW, sheetMax.y - top + sheetMin.y - 8.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
+						ImGui::TextUnformatted("Rendimiento emulado");
+						std::string cycles = readOS2Hardware("dosbox_pure_cycles", "auto");
+						int perf = indexOS2Hardware(cycles, perfValues, IM_ARRAYSIZE(perfValues));
+						bool maximum = cycles == "max";
+						ImGui::BeginDisabled(maximum);
+						ImGui::SetNextItemWidth(ImMin(availableW - 12.0f, 300.0f));
+						if (ImGui::Combo("##OS2HardwarePerformance", &perf, perfLabels, IM_ARRAYSIZE(perfLabels)))
+							writeOS2Hardware("dosbox_pure_cycles", perfValues[perf]);
+						ImGui::EndDisabled();
+						if (ImGui::Checkbox("Máximo", &maximum))
+							writeOS2Hardware("dosbox_pure_cycles", maximum ? "max" : "auto");
+						ImGui::Spacing();
+						ImGui::TextUnformatted("Rendimiento emulado máximo");
+						int maxPerf = indexOS2Hardware(readOS2Hardware("dosbox_pure_cycles_max", "none"), maxValues, IM_ARRAYSIZE(maxValues));
+						ImGui::SetNextItemWidth(ImMin(availableW - 12.0f, 300.0f));
+						if (ImGui::Combo("##OS2HardwareMaximumPerformance", &maxPerf, maxLabels, IM_ARRAYSIZE(maxLabels)))
+							writeOS2Hardware("dosbox_pure_cycles_max", maxValues[maxPerf]);
+						ImGui::Spacing();
+						int scale = (int)(atof(readOS2Hardware("dosbox_pure_cycles_scale", "1.0").c_str()) * 100.0f + 0.5f);
+						ImGui::TextUnformatted("Escala de rendimiento");
+						if (ImGui::SliderInt("##OS2HardwareScale", &scale, 20, 200, "%d%%")) {
+							char v[16]; snprintf(v, sizeof(v), "%d.%02d", scale / 100, scale % 100);
+							writeOS2Hardware("dosbox_pure_cycles_scale", v);
+						}
+						int cpuLimit = (int)(atof(readOS2Hardware("dosbox_pure_cycle_limit", "1.0").c_str()) * 100.0f + 0.5f);
+						ImGui::TextUnformatted("Límite de uso de CPU");
+						if (ImGui::SliderInt("##OS2HardwareCpuLimit", &cpuLimit, 50, 100, "%d%%")) {
+							char v[16]; snprintf(v, sizeof(v), "%d.%02d", cpuLimit / 100, cpuLimit % 100);
+							writeOS2Hardware("dosbox_pure_cycle_limit", v);
+						}
+						ImGui::Spacing();
+						ImGui::TextUnformatted("Tamaño de memoria");
+						int memory = indexOS2Hardware(readOS2Hardware("dosbox_pure_memory_size", "16"), memValues, IM_ARRAYSIZE(memValues));
+						for (int n = 0; n < IM_ARRAYSIZE(memLabels); ++n) {
+							ImGui::SameLine(0.0f, 8.0f);
+							if (ImGui::RadioButton(memLabels[n], memory == n)) writeOS2Hardware("dosbox_pure_memory_size", memValues[n]);
+						}
+						ImGui::Spacing();
+						ImGui::TextUnformatted("Tipo de CPU");
+						int cpuType = indexOS2Hardware(readOS2Hardware("dosbox_pure_cpu_type", "auto"), cpuValues, IM_ARRAYSIZE(cpuValues));
+						ImGui::SetNextItemWidth(ImMin(availableW - 12.0f, 300.0f));
+						if (ImGui::Combo("##OS2HardwareCpuType", &cpuType, cpuLabels, IM_ARRAYSIZE(cpuLabels)))
+							writeOS2Hardware("dosbox_pure_cpu_type", cpuValues[cpuType]);
+						ImGui::Spacing();
+						ImGui::TextUnformatted("Núcleo de CPU");
+						int cpuCore = indexOS2Hardware(readOS2Hardware("dosbox_pure_cpu_core", "auto"), coreValues, IM_ARRAYSIZE(coreValues));
+						for (int n = 0; n < IM_ARRAYSIZE(coreLabels); ++n) {
+							ImGui::SameLine(0.0f, 8.0f);
+							if (ImGui::RadioButton(coreLabels[n], cpuCore == n)) writeOS2Hardware("dosbox_pure_cpu_core", coreValues[n]);
+						}
+						bool modem = readOS2Hardware("dosbox_pure_modem", "null") == "dial";
+						if (ImGui::Checkbox("Módem estándar", &modem))
+							writeOS2Hardware("dosbox_pure_modem", modem ? "dial" : "null");
+						ImGui::EndChild();
+					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
