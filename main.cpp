@@ -767,8 +767,8 @@ struct SofiWinOS2SystemSoundsPanelWindowState
  bool geometryLoaded, applyGeometry, maximized;
  ImVec2 pos, size, restoredPos, restoredSize;
  SofiWinOS2SystemSoundsPanelWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
-  pos(0.0f,0.0f), size(600.0f,680.0f),
-  restoredPos(0.0f,0.0f), restoredSize(600.0f,680.0f) {}
+  pos(0.0f,0.0f), size(610.0f,680.0f),
+  restoredPos(0.0f,0.0f), restoredSize(610.0f,680.0f) {}
 };
 static SofiWinOS2SystemSoundsPanelWindowState SofiWinOS2SystemSoundsPanelWindow;
 
@@ -3465,7 +3465,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 				const float soundPanelWorkTop = SofiOS2WorkAreaTop(display);
 				// Las listas, sus barras y los botones tienen medidas fijas. El panel
 				// no puede reducirse por debajo del espacio que ocupan en conjunto.
-				const float soundPanelMinWidth = ImMin(600.0f, display.x - 8.0f);
+				const float soundPanelMinWidth = ImMin(610.0f, display.x - 8.0f);
 				const float soundPanelMinHeight = ImMin(520.0f, display.y - soundPanelWorkTop - 4.0f);
 				if (!SofiWinOS2SystemSoundsPanelWindow.geometryLoaded)
 				{
@@ -3477,7 +3477,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 					if (sx.c_str()[0] && sy.c_str()[0])
 						SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
 					else
-						SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((display.x - 600.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+						SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((display.x - 610.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
 					if (sw.c_str()[0] && sh.c_str()[0])
 					{
 						const float savedWidth = (float)atof(sw.c_str());
