@@ -24018,9 +24018,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						DirtySettings();
 					}
 					}
-					// La lista se actualiza en el siguiente frame desde la opción compartida.
-					if (os2MaximumMode) os2CyclesSelection = 1;
-				}
+					}
 
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
