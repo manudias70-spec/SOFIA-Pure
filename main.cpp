@@ -1114,6 +1114,31 @@ static bool SofiPlayWin3xExitSound()
 #endif
 }
 
+static bool SofiOS2ExitSoundPlayed = false;
+
+static bool SofiPlayOS2StartupSound()
+{
+#if defined(_WIN32)
+	if (!SofiIsOS2Skin(SofiSkinSelection) || !SofiSystemSounds().IsInitialized())
+		return false;
+	return SofiSystemSounds().PlayAndWait("os2_startup");
+#else
+	return false;
+#endif
+}
+
+static bool SofiPlayOS2ExitSound()
+{
+#if defined(_WIN32)
+	if (!SofiIsOS2Skin(SofiSkinSelection) || SofiOS2ExitSoundPlayed || !SofiSystemSounds().IsInitialized())
+		return false;
+	SofiOS2ExitSoundPlayed = true;
+	return SofiSystemSounds().PlayAndWait("os2_shutdown");
+#else
+	return false;
+#endif
+}
+
 static bool SofiNavigationButton(const char* id, const char* label, int icon, const ImVec2& size, bool useRajdhani = false)
 {
 	const bool pressed = ImGui::Button(id, size);
@@ -4328,6 +4353,8 @@ static void SofiApplyPendingSkinSelection()
 
 	if (SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsWin3xSkin(nextSkin))
 		SofiPlayWin3xExitSound();
+	if (SofiIsOS2Skin(SofiSkinSelection) && !SofiIsOS2Skin(nextSkin))
+		SofiPlayOS2ExitSound();
 	SofiCommanderSaveGeometry();
 	SofiCloseSkinWindows();
 	SofiSaveBackgroundForSkin(SofiSkinSelection);
@@ -9340,8 +9367,13 @@ static struct sDOSBoxPure : public ZL_Application
 		ZL_Audio::Init(AudioLatency * 44100 / 1000);
 		// Initialize Win3x system sounds only after the application audio subsystem is ready.
 		SofiConfigureSystemSoundsForSkin(SofiSkinSelection);
-		// Play CONFIRM once the Win3x ImGui splash has completed.
+		// Win3x plays its confirmation after the splash; OS/2 plays its native welcome once audio is ready.
 		if (SofiIsWin3xSkin(SofiSkinSelection)) SofiBeginWin3xSplash();
+		else if (SofiIsOS2Skin(SofiSkinSelection))
+		{
+			SofiOS2ExitSoundPlayed = false;
+			SofiPlayOS2StartupSound();
+		}
 	}
 
 	virtual void AfterFrame()
@@ -24817,6 +24849,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 	{
 #if defined(_WIN32)
 		SofiPlayWin3xExitSound();
+		SofiPlayOS2ExitSound();
 		SofiSystemSounds().Shutdown();
 #endif
 		if (ImGuiReady)
