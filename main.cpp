@@ -3776,8 +3776,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 						const float soundPaneGap = 14.0f;
 						// Dimensiones fijas: redimensionar la ventana no altera los listboxes.
 						const float soundPaneWidth = 250.0f;
-						const float soundListsRegionWidth = soundPaneWidth * 2.0f + soundPaneGap;
-						// Escalas originales del molde: las piezas mantienen su tamaño.
+												// Escalas originales del molde: las piezas mantienen su tamaño.
 						const float soundVerticalScale = 0.340f;
 						const float soundListHeight = 100.0f;
 						const float soundHorizontalScale = 0.306f;
@@ -4037,7 +4036,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 						}
 						auto drawOS2SoundTestButton = [&](const ImVec2& buttonPos) -> bool
 						{
-							const ImVec2 buttonSize(68.0f, 68.0f);
+							const ImVec2 buttonSize(soundTestButtonSize, soundTestButtonSize);
 							ImGui::SetCursorScreenPos(buttonPos);
 							const bool pressed = ImGui::InvisibleButton("##OS2SoundTestButton", buttonSize);
 							const bool held = ImGui::IsItemActive();
