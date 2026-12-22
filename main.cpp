@@ -24423,127 +24423,211 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float availableW = sheetMax.x - sheetMin.x - 24.0f;
 						ImGui::SetCursorScreenPos(ImVec2(left, top));
 						ImGui::BeginChild("##OS2HardwareContent", ImVec2(availableW, sheetMax.y - top + sheetMin.y - 8.0f), false, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
-						// Cuadro de lista OS/2: mismas dimensiones del modelo de Panel Maestro Controles.
-						const float performanceGroupWidth = 274.0f;
-						const float performanceListWidth = 250.0f;
-						const float performanceListHeight = 100.0f;
-						const float performanceVerticalBarWidth = 24.82f;
-						const float performanceHorizontalBarHeight = 21.11f;
-						const float performanceGroupHeight = 184.0f;
-						const ImVec2 performanceGroupMin(left + 4.0f, top + 4.0f);
-						const ImVec2 performanceGroupMax(performanceGroupMin.x + performanceGroupWidth,
-							performanceGroupMin.y + performanceGroupHeight);
-						const char* performanceGroupTitle = "Rendimiento emulado";
-						const ImVec2 performanceTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, performanceGroupTitle);
-						const float performanceTitleGapMin = performanceGroupMin.x + 5.0f;
-						const float performanceTitleGapMax = performanceGroupMin.x + 10.0f + performanceTitleSize.x;
-						const ImU32 performanceFrameBase = IM_COL32(176,176,176,255);
-						const ImU32 performanceFrameLight = IM_COL32(255,255,255,255);
-						const ImU32 performanceFrameShadow = IM_COL32(160,160,160,255);
-						masterWithFooterDraw->AddLine(performanceGroupMin, ImVec2(performanceTitleGapMin, performanceGroupMin.y), performanceFrameBase, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(performanceTitleGapMax, performanceGroupMin.y), ImVec2(performanceGroupMax.x, performanceGroupMin.y), performanceFrameBase, 1.0f);
-						masterWithFooterDraw->AddLine(performanceGroupMin, ImVec2(performanceGroupMin.x, performanceGroupMax.y), performanceFrameBase, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMax.x, performanceGroupMin.y), performanceGroupMax, performanceFrameBase, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x, performanceGroupMax.y), performanceGroupMax, performanceFrameBase, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMin.y + 1.0f), ImVec2(performanceTitleGapMin, performanceGroupMin.y + 1.0f), performanceFrameLight, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(performanceTitleGapMax, performanceGroupMin.y + 1.0f), ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMin.y + 1.0f), performanceFrameLight, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMin.y + 1.0f), ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMax.y - 1.0f), performanceFrameLight, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMax.y - 1.0f), ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMin.y + 1.0f), ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(performanceGroupMin.x + 10.0f, performanceGroupMin.y - performanceTitleSize.y * 0.5f),
-							IM_COL32(0,0,0,255), performanceGroupTitle);
+						// ListBox: reutilización literal del dibujo, texturas, barras y comportamiento del modelo maestro.
+						const float soundVerticalScale = 0.340f;
+						const float soundListHeight = 100.0f;
+						const float soundHorizontalScale = 0.306f;
+					const float performanceGroupWidth = 274.0f;
+					const float performanceGroupHeight = 178.0f;
+					const ImVec2 performanceGroupMin(left + 4.0f, top + 4.0f);
+					const ImVec2 performanceGroupMax(performanceGroupMin.x + performanceGroupWidth,
+						performanceGroupMin.y + performanceGroupHeight);
+					const char* performanceGroupTitle = "Rendimiento emulado";
+					const ImVec2 performanceTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, performanceGroupTitle);
+					const float performanceTitleGapMin = performanceGroupMin.x + 5.0f;
+					const float performanceTitleGapMax = performanceGroupMin.x + 10.0f + performanceTitleSize.x;
+					const ImU32 performanceFrameBase = IM_COL32(176,176,176,255);
+					const ImU32 performanceFrameLight = IM_COL32(255,255,255,255);
+					const ImU32 performanceFrameShadow = IM_COL32(160,160,160,255);
+					masterWithFooterDraw->AddLine(performanceGroupMin, ImVec2(performanceTitleGapMin, performanceGroupMin.y), performanceFrameBase, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(performanceTitleGapMax, performanceGroupMin.y), ImVec2(performanceGroupMax.x, performanceGroupMin.y), performanceFrameBase, 1.0f);
+					masterWithFooterDraw->AddLine(performanceGroupMin, ImVec2(performanceGroupMin.x, performanceGroupMax.y), performanceFrameBase, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(performanceGroupMax.x, performanceGroupMin.y), performanceGroupMax, performanceFrameBase, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x, performanceGroupMax.y), performanceGroupMax, performanceFrameBase, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMin.y + 1.0f), ImVec2(performanceTitleGapMin, performanceGroupMin.y + 1.0f), performanceFrameLight, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(performanceTitleGapMax, performanceGroupMin.y + 1.0f), ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMin.y + 1.0f), performanceFrameLight, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMin.y + 1.0f), ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMax.y - 1.0f), performanceFrameLight, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMax.y - 1.0f), ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMin.y + 1.0f), ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
+					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(performanceGroupMin.x + 10.0f, performanceGroupMin.y - performanceTitleSize.y * 0.5f),
+						IM_COL32(0,0,0,255), performanceGroupTitle);
+					auto drawOS2HardwareControlImage = [&](int index, const ImVec2& min, const ImVec2& size)
+						{
+							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+							if (texture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture, min,
+									ImVec2(min.x + size.x, min.y + size.y));
+						};
+
+						auto drawOS2HardwareList = [&](const char* widgetId,
+							const std::vector<std::string>& items, int& selectedIndex,
+							int& firstVisible, int& horizontalValue,
+							const ImVec2& listOrigin, float totalWidth) -> bool
+						{
+							const int visibleRows = 5;
+							const float verticalW = 73.0f * soundVerticalScale;
+							const float listW = totalWidth - verticalW;
+							const float listH = soundListHeight;
+							const float rowH = listH / (float)visibleRows;
+							const ImVec2 listMin(listOrigin.x, listOrigin.y);
+							const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+							const ImU32 listWhite = IM_COL32(255,255,255,255);
+							const ImU32 listBlack = IM_COL32(0,0,0,255);
+							const ImU32 listShadow = IM_COL32(64,64,64,255);
+							const ImU32 listSelection = IM_COL32(0,0,128,255);
+							const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
+							firstVisible = ImClamp(firstVisible, 0, maxFirstVisible);
+							selectedIndex = items.empty() ? -1 : ImClamp(selectedIndex, -1, (int)items.size() - 1);
+							masterWithFooterDraw->AddRectFilled(listMin, listMax, listWhite);
+							masterWithFooterDraw->AddLine(listMin, ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+							masterWithFooterDraw->AddLine(listMin, ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+								ImVec2(listMax.x - 1.0f, listMin.y + 1.0f), IM_COL32(128,128,128,255), 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+								ImVec2(listMin.x + 1.0f, listMax.y - 1.0f), IM_COL32(128,128,128,255), 1.0f);
+							masterWithFooterDraw->PushClipRect(ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+								ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+							bool selectionChanged = false;
+							ImGui::PushID(widgetId);
+							for (int row = 0; row < visibleRows; ++row)
+							{
+								const int itemIndex = firstVisible + row;
+								if (itemIndex >= (int)items.size()) break;
+								const float rowY = listMin.y + row * rowH;
+								const ImVec2 rowMin(listMin.x + 2.0f, rowY + 1.0f);
+								const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
+								if (itemIndex == selectedIndex)
+									masterWithFooterDraw->AddRectFilled(rowMin, rowMax, listSelection);
+								const ImU32 textColor = (itemIndex == selectedIndex) ? listWhite : listBlack;
+								const float textOffset = (float)horizontalValue * 1.15f;
+								const ImVec2 textSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, items[itemIndex].c_str());
+								SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+									ImVec2(listMin.x + 9.0f - textOffset,
+										rowY + (rowH - textSize.y) * 0.5f),
+									textColor, items[itemIndex].c_str());
+								ImGui::SetCursorScreenPos(rowMin);
+								ImGui::PushID(itemIndex);
+								if (ImGui::InvisibleButton("##OS2SoundListItem",
+									ImVec2(listW - 4.0f, rowH - 1.0f)))
+								{
+									selectedIndex = itemIndex;
+									selectionChanged = true;
+								}
+								ImGui::PopID();
+							}
+							ImGui::PopID();
+							masterWithFooterDraw->PopClipRect();
+
+							// Barra vertical OS/2: flechas, canal y cursor con las texturas del molde.
+							const float vX = listMax.x;
+							const float vArrowW = 73.0f * soundVerticalScale;
+							const float vUpH = 93.0f * soundVerticalScale;
+							const float vDownH = 86.0f * soundVerticalScale;
+							const float vChannelH = ImMax(1.0f, listH - vUpH - vDownH);
+							const float vChannelY = listMin.y + vUpH;
+							const float vThumbH = 90.0f * soundVerticalScale;
+							const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
+							const float vRatio = maxFirstVisible > 0 ? (float)firstVisible / (float)maxFirstVisible : 0.0f;
+							const float vThumbY = vChannelY + vTravel * vRatio;
+							drawOS2HardwareControlImage(0, ImVec2(vX, listMin.y),
+								ImVec2(vArrowW, vUpH));
+							drawOS2HardwareControlImage(7, ImVec2(vX, vChannelY),
+								ImVec2(vArrowW, vChannelH));
+							drawOS2HardwareControlImage(4, ImVec2(vX + (vArrowW - 53.0f * soundVerticalScale) * 0.5f,
+								vThumbY), ImVec2(53.0f * soundVerticalScale, vThumbH));
+							drawOS2HardwareControlImage(1, ImVec2(vX, vChannelY + vChannelH),
+								ImVec2(vArrowW, vDownH));
+							ImGui::PushID(widgetId);
+							ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
+							if (ImGui::InvisibleButton("##OS2SoundScrollUp", ImVec2(vArrowW, vUpH)) && firstVisible > 0)
+								--firstVisible;
+							ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+							ImGui::InvisibleButton("##OS2SoundScrollTrack", ImVec2(vArrowW, vChannelH));
+							if (ImGui::IsItemActive() && maxFirstVisible > 0)
+							{
+								const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) / vTravel, 0.0f, 1.0f);
+								firstVisible = ImClamp((int)(mouseRatio * maxFirstVisible + 0.5f), 0, maxFirstVisible);
+							}
+							ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+							if (ImGui::InvisibleButton("##OS2SoundScrollDown", ImVec2(vArrowW, vDownH)) && firstVisible < maxFirstVisible)
+								++firstVisible;
+							ImGui::PopID();
+
+							// Barra horizontal OS/2 del mismo molde; permite recorrer nombres largos.
+							const float hY = listMax.y;
+							const float hScale = soundHorizontalScale;
+							const float hArrowLeftW = 95.0f * hScale;
+							const float hArrowRightW = 148.0f * hScale;
+							const float hArrowH = 67.0f * hScale;
+							const float hChannelW = ImMax(1.0f, totalWidth - hArrowLeftW - hArrowRightW);
+							const float hChannelH = 69.0f * hScale;
+							const float hThumbW = 366.0f * hScale;
+							const float hThumbH = 48.0f * hScale;
+							const float hChannelX = listMin.x + hArrowLeftW;
+							const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
+							const float hThumbX = hChannelX + hTravel * ((float)horizontalValue / 100.0f);
+							drawOS2HardwareControlImage(3, ImVec2(listMin.x, hY),
+								ImVec2(hArrowLeftW, hArrowH));
+							drawOS2HardwareControlImage(6, ImVec2(hChannelX, hY),
+								ImVec2(hChannelW, hChannelH));
+							drawOS2HardwareControlImage(5, ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f),
+								ImVec2(hThumbW, hThumbH));
+							drawOS2HardwareControlImage(2, ImVec2(hChannelX + hChannelW, hY),
+								ImVec2(hArrowRightW, hArrowH));
+							ImGui::PushID(widgetId);
+							ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
+							if (ImGui::InvisibleButton("##OS2SoundHorizontalDecrease", ImVec2(hArrowLeftW, hArrowH)))
+								horizontalValue = ImMax(0, horizontalValue - 5);
+							ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+							ImGui::InvisibleButton("##OS2SoundHorizontalTrack", ImVec2(hChannelW, hChannelH));
+							if (ImGui::IsItemActive() && hTravel > 0.5f)
+							{
+								const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) / hTravel, 0.0f, 1.0f);
+								horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f), 0, 100);
+							}
+							ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+							if (ImGui::InvisibleButton("##OS2SoundHorizontalIncrease", ImVec2(hArrowRightW, hArrowH)))
+								horizontalValue = ImMin(100, horizontalValue + 5);
+							ImGui::PopID();
+							return selectionChanged;
+						};
+						std::vector<std::string> performanceItems;
+						performanceItems.reserve(IM_ARRAYSIZE(perfLabels));
+						for (int n = 0; n < IM_ARRAYSIZE(perfLabels); ++n) performanceItems.emplace_back(perfLabels[n]);
 						std::string cycles = readOS2Hardware("dosbox_pure_cycles", "auto");
 						int perf = indexOS2Hardware(cycles, perfValues, IM_ARRAYSIZE(perfValues));
 						bool maximum = cycles == "max";
 						static int performanceFirstVisible = 0;
-						const int performanceVisibleRows = 5;
-						const int performanceMaxFirst = ImMax(0, IM_ARRAYSIZE(perfValues) - performanceVisibleRows);
-						performanceFirstVisible = ImClamp(performanceFirstVisible, 0, performanceMaxFirst);
-						const ImVec2 listMin(performanceGroupMin.x + 12.0f, performanceGroupMin.y + 16.0f);
-						const ImVec2 listMax(listMin.x + performanceListWidth - performanceVerticalBarWidth, listMin.y + performanceListHeight);
-						const ImU32 listWhite = IM_COL32(255,255,255,255);
-						const ImU32 listBlack = IM_COL32(0,0,0,255);
-						const ImU32 listBlue = IM_COL32(0,0,128,255);
-						masterWithFooterDraw->AddRectFilled(listMin, listMax, listWhite);
-						masterWithFooterDraw->AddLine(listMin, ImVec2(listMax.x, listMin.y), IM_COL32(64,64,64,255), 1.0f);
-						masterWithFooterDraw->AddLine(listMin, ImVec2(listMin.x, listMax.y), IM_COL32(64,64,64,255), 1.0f);
-						const float performanceRowHeight = performanceListHeight / performanceVisibleRows;
-						masterWithFooterDraw->PushClipRect(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f), ImVec2(listMax.x - 1.0f, listMax.y - 1.0f), true);
-						for (int row = 0; row < performanceVisibleRows; ++row) {
-							const int item = performanceFirstVisible + row;
-							if (item >= IM_ARRAYSIZE(perfValues)) break;
-							const float rowY = listMin.y + row * performanceRowHeight;
-							const ImVec2 rowMin(listMin.x + 1.0f, rowY);
-							const ImVec2 rowMax(listMax.x - 1.0f, rowY + performanceRowHeight);
-							if (item == perf) masterWithFooterDraw->AddRectFilled(rowMin, rowMax, listBlue);
-							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, perfLabels[item]);
-							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(listMin.x + 8.0f, rowY + (performanceRowHeight - labelSize.y) * 0.5f),
-								item == perf ? listWhite : listBlack, perfLabels[item]);
-							ImGui::SetCursorScreenPos(rowMin);
-							ImGui::PushID(item);
-							if (ImGui::InvisibleButton("##OS2HardwarePerformanceItem", ImVec2(listMax.x - listMin.x - 2.0f, performanceRowHeight - 1.0f))) {
-								perf = item;
-								writeOS2Hardware("dosbox_pure_cycles", perfValues[perf]);
-							}
-							ImGui::PopID();
+						static int performanceHorizontalValue = 0;
+						const ImVec2 performanceListOrigin(performanceGroupMin.x + 12.0f, performanceGroupMin.y + 16.0f);
+						drawOS2HardwareList("##OS2HardwareList", performanceItems, perf,
+							performanceFirstVisible, performanceHorizontalValue, performanceListOrigin, 250.0f);
+						if (!maximum && perf >= 0 && perf < IM_ARRAYSIZE(perfValues) && cycles != perfValues[perf])
+							writeOS2Hardware("dosbox_pure_cycles", perfValues[perf]);
+						static std::string savedOS2HardwareCycles = "auto";
+						if (!maximum) savedOS2HardwareCycles = cycles;
+						const float maxCheckSize = 15.0f;
+						const ImVec2 maxCheckMin(performanceGroupMin.x + 13.0f, performanceGroupMax.y - 27.0f);
+						const ImVec2 maxCheckMax(maxCheckMin.x + maxCheckSize, maxCheckMin.y + maxCheckSize);
+						const float maxCheckCenterY = (maxCheckMin.y + maxCheckMax.y) * 0.5f;
+						masterWithFooterDraw->AddRectFilled(maxCheckMin, maxCheckMax, IM_COL32(192,192,192,255));
+						masterWithFooterDraw->AddLine(maxCheckMin, ImVec2(maxCheckMax.x, maxCheckMin.y), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(maxCheckMin, ImVec2(maxCheckMin.x, maxCheckMax.y), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 1.0f, maxCheckMax.y - 1.0f), ImVec2(maxCheckMax.x, maxCheckMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(maxCheckMax.x - 1.0f, maxCheckMin.y + 1.0f), ImVec2(maxCheckMax.x - 1.0f, maxCheckMax.y), IM_COL32(255,255,255,255), 1.0f);
+						if (maximum) {
+							masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 3.0f, maxCheckCenterY), ImVec2(maxCheckMin.x + 6.0f, maxCheckCenterY + 3.0f), IM_COL32(0,0,0,255), 2.0f);
+							masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 6.0f, maxCheckCenterY + 3.0f), ImVec2(maxCheckMin.x + 12.0f, maxCheckCenterY - 4.0f), IM_COL32(0,0,0,255), 2.0f);
 						}
-						masterWithFooterDraw->PopClipRect();
-						// Scrollbar vertical con dimensiones proporcionales exactas del molde.
-						const float vX = listMax.x;
-						const float vW = performanceVerticalBarWidth;
-						const float vArrowH = 15.8f;
-						const float vChannelY = listMin.y + vArrowH;
-						const float vChannelH = performanceListHeight - 2.0f * vArrowH;
-					const float vThumbH = 15.3f;
-					const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
-					const float vThumbY = vChannelY + vTravel * (performanceMaxFirst > 0 ? (float)performanceFirstVisible / performanceMaxFirst : 0.0f);
-					masterWithFooterDraw->AddRectFilled(ImVec2(vX, listMin.y), ImVec2(vX + vW, listMin.y + vArrowH), IM_COL32(192,192,192,255));
-					masterWithFooterDraw->AddRectFilled(ImVec2(vX, vChannelY), ImVec2(vX + vW, vChannelY + vChannelH), IM_COL32(192,192,192,255));
-					masterWithFooterDraw->AddRectFilled(ImVec2(vX, vChannelY + vChannelH), ImVec2(vX + vW, listMax.y), IM_COL32(192,192,192,255));
-					masterWithFooterDraw->AddRect(ImVec2(vX, listMin.y), ImVec2(vX + vW, listMax.y), IM_COL32(96,96,96,255));
-					masterWithFooterDraw->AddRectFilled(ImVec2(vX + 3.0f, vThumbY), ImVec2(vX + vW - 3.0f, vThumbY + vThumbH), IM_COL32(160,160,160,255));
-					masterWithFooterDraw->AddRect(ImVec2(vX + 3.0f, vThumbY), ImVec2(vX + vW - 3.0f, vThumbY + vThumbH), IM_COL32(96,96,96,255));
-					ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
-					if (ImGui::InvisibleButton("##OS2HardwareListUp", ImVec2(vW, vArrowH)) && performanceFirstVisible > 0) --performanceFirstVisible;
-					ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
-					ImGui::InvisibleButton("##OS2HardwareListTrack", ImVec2(vW, vChannelH));
-					if (ImGui::IsItemActive() && performanceMaxFirst > 0) {
-						const float ratio = ImClamp((ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) / vTravel, 0.0f, 1.0f);
-						performanceFirstVisible = ImClamp((int)(ratio * performanceMaxFirst + 0.5f), 0, performanceMaxFirst);
-					}
-					ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
-					if (ImGui::InvisibleButton("##OS2HardwareListDown", ImVec2(vW, vArrowH)) && performanceFirstVisible < performanceMaxFirst) ++performanceFirstVisible;
-					// Barra horizontal del molde; el ancho total del ListBox sigue siendo 250 px.
-					const float hY = listMax.y;
-					masterWithFooterDraw->AddRectFilled(ImVec2(listMin.x, hY), ImVec2(listMin.x + performanceListWidth, hY + performanceHorizontalBarHeight), IM_COL32(192,192,192,255));
-					masterWithFooterDraw->AddRect(ImVec2(listMin.x, hY), ImVec2(listMin.x + performanceListWidth, hY + performanceHorizontalBarHeight), IM_COL32(96,96,96,255));
-					masterWithFooterDraw->AddRectFilled(ImVec2(listMin.x + 20.0f, hY + 5.0f), ImVec2(listMin.x + performanceListWidth - 20.0f, hY + 16.0f), IM_COL32(160,160,160,255));
-					masterWithFooterDraw->AddRect(ImVec2(listMin.x + 20.0f, hY + 5.0f), ImVec2(listMin.x + performanceListWidth - 20.0f, hY + 16.0f), IM_COL32(96,96,96,255));
-					static std::string savedOS2HardwareCycles = "auto";
-					if (!maximum) savedOS2HardwareCycles = cycles;
-					const float maxCheckSize = 15.0f;
-					const ImVec2 maxCheckMin(performanceGroupMin.x + 13.0f, performanceGroupMax.y - 27.0f);
-					const ImVec2 maxCheckMax(maxCheckMin.x + maxCheckSize, maxCheckMin.y + maxCheckSize);
-					const float maxCheckCenterY = (maxCheckMin.y + maxCheckMax.y) * 0.5f;
-					masterWithFooterDraw->AddRectFilled(maxCheckMin, maxCheckMax, IM_COL32(192,192,192,255));
-					masterWithFooterDraw->AddLine(maxCheckMin, ImVec2(maxCheckMax.x, maxCheckMin.y), IM_COL32(96,96,96,255), 1.0f);
-					masterWithFooterDraw->AddLine(maxCheckMin, ImVec2(maxCheckMin.x, maxCheckMax.y), IM_COL32(96,96,96,255), 1.0f);
-					masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 1.0f, maxCheckMax.y - 1.0f), ImVec2(maxCheckMax.x, maxCheckMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
-					masterWithFooterDraw->AddLine(ImVec2(maxCheckMax.x - 1.0f, maxCheckMin.y + 1.0f), ImVec2(maxCheckMax.x - 1.0f, maxCheckMax.y), IM_COL32(255,255,255,255), 1.0f);
-					if (maximum) {
-						masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 3.0f, maxCheckCenterY), ImVec2(maxCheckMin.x + 6.0f, maxCheckCenterY + 3.0f), IM_COL32(0,0,0,255), 2.0f);
-						masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 6.0f, maxCheckCenterY + 3.0f), ImVec2(maxCheckMin.x + 12.0f, maxCheckCenterY - 4.0f), IM_COL32(0,0,0,255), 2.0f);
-					}
-					const char* maxLabel = SofiText("Máximo", "Maximum");
-					const ImVec2 maxLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, maxLabel);
-					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(maxCheckMax.x + 6.0f, maxCheckCenterY - maxLabelSize.y * 0.5f),
-						IM_COL32(0,0,0,255), maxLabel);
-					ImGui::SetCursorScreenPos(ImVec2(maxCheckMin.x, maxCheckMin.y - 2.0f));
-					if (ImGui::InvisibleButton("##OS2HardwareMaximum", ImVec2(90.0f, 20.0f)))
-						writeOS2Hardware("dosbox_pure_cycles", maximum ? savedOS2HardwareCycles.c_str() : "max");
+						const char* maxLabel = SofiText("Máximo", "Maximum");
+						const ImVec2 maxLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, maxLabel);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(maxCheckMax.x + 6.0f, maxCheckCenterY - maxLabelSize.y * 0.5f),
+							IM_COL32(0,0,0,255), maxLabel);
+						ImGui::SetCursorScreenPos(ImVec2(maxCheckMin.x, maxCheckMin.y - 2.0f));
+						if (ImGui::InvisibleButton("##OS2HardwareMaximum", ImVec2(90.0f, 20.0f)))
+							writeOS2Hardware("dosbox_pure_cycles", maximum ? savedOS2HardwareCycles.c_str() : "max");
 						ImGui::Spacing();
 						ImGui::TextUnformatted("Rendimiento emulado máximo");
 						int maxPerf = indexOS2Hardware(readOS2Hardware("dosbox_pure_cycles_max", "none"), maxValues, IM_ARRAYSIZE(maxValues));
