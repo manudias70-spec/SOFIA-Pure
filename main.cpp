@@ -3192,6 +3192,7 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 }
 
 static const char* SofiText(const char* spanish, const char* english);
+static unsigned int SofiLoadOS2MasterControlTexture(int index);
 
 static void SofiDrawWin3xSystemVolumeControl()
 {
