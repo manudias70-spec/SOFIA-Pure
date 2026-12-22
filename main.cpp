@@ -4226,18 +4226,18 @@ static void SofiDrawWin3xSystemVolumeControl()
 						ImGuiWindowFlags_AlwaysAutoResize))
 					{
 						ImGui::TextWrapped("%s", SofiText(
-							"Este panel permite configurar los sonidos de los sucesos del sistema OS/2.\\n\\n"
-							"1. Seleccione un suceso en la lista de la izquierda.\\n"
-							"2. Elija un archivo WAV de la biblioteca de la derecha para asignarlo.\\n"
-							"3. Use AGREGAR WAV para incorporar otro archivo WAV a audio/winos2.\\n"
-							"4. Pulse Prueba para escuchar el sonido asignado.\\n\\n"
+							"Este panel permite configurar los sonidos de los sucesos del sistema OS/2.\n\n"
+							"1. Seleccione un suceso en la lista de la izquierda.\n"
+							"2. Elija un archivo WAV de la biblioteca de la derecha para asignarlo.\n"
+							"3. Use AGREGAR WAV para incorporar otro archivo WAV a audio/winos2.\n"
+							"4. Pulse Prueba para escuchar el sonido asignado.\n\n"
 							"Deshacer recupera las asignaciones que tenía el panel al abrirse. "
 							"Por omisión restaura los nueve sonidos originales de OS/2.",
-							"This panel configures sounds for OS/2 system events.\\n\\n"
-							"1. Select an event in the left list.\\n"
-							"2. Choose a WAV file from the library on the right to assign it.\\n"
-							"3. Use ADD WAV to import another WAV file into audio/winos2.\\n"
-							"4. Press Test to listen to the assigned sound.\\n\\n"
+							"This panel configures sounds for OS/2 system events.\n\n"
+							"1. Select an event in the left list.\n"
+							"2. Choose a WAV file from the library on the right to assign it.\n"
+							"3. Use ADD WAV to import another WAV file into audio/winos2.\n"
+							"4. Press Test to listen to the assigned sound.\n\n"
 							"Undo restores the assignments that were active when this panel opened. "
 							"Defaults restores the nine original OS/2 sounds."));
 						ImGui::Spacing();
