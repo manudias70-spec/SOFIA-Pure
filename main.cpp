@@ -767,8 +767,8 @@ struct SofiWinOS2SystemSoundsPanelWindowState
  bool geometryLoaded, applyGeometry, maximized;
  ImVec2 pos, size, restoredPos, restoredSize;
  SofiWinOS2SystemSoundsPanelWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
-  pos(0.0f,0.0f), size(560.0f,680.0f),
-  restoredPos(0.0f,0.0f), restoredSize(560.0f,680.0f) {}
+  pos(0.0f,0.0f), size(600.0f,680.0f),
+  restoredPos(0.0f,0.0f), restoredSize(600.0f,680.0f) {}
 };
 static SofiWinOS2SystemSoundsPanelWindowState SofiWinOS2SystemSoundsPanelWindow;
 
@@ -3462,6 +3462,11 @@ static void SofiDrawWin3xSystemVolumeControl()
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SystemSoundsPanelOpen && SofiUIVisible)
 			{
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				const float soundPanelWorkTop = SofiOS2WorkAreaTop(display);
+				// Las listas, sus barras y los botones tienen medidas fijas. El panel
+				// no puede reducirse por debajo del espacio que ocupan en conjunto.
+				const float soundPanelMinWidth = ImMin(600.0f, display.x - 8.0f);
+				const float soundPanelMinHeight = ImMin(520.0f, display.y - soundPanelWorkTop - 4.0f);
 				if (!SofiWinOS2SystemSoundsPanelWindow.geometryLoaded)
 				{
 					ZL_String sx = ZL_Application::SettingsGet("winos2_system_sounds_panel_x");
@@ -3472,7 +3477,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 					if (sx.c_str()[0] && sy.c_str()[0])
 						SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
 					else
-						SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+						SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((display.x - 600.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
 					if (sw.c_str()[0] && sh.c_str()[0])
 					{
 						const float savedWidth = (float)atof(sw.c_str());
@@ -3480,10 +3485,10 @@ static void SofiDrawWin3xSystemVolumeControl()
 						if (savedWidth >= 360.0f && savedHeight >= 420.0f)
 							SofiWinOS2SystemSoundsPanelWindow.size = ImVec2(savedWidth, savedHeight);
 					}
-					SofiWinOS2SystemSoundsPanelWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.pos.x, display.x - SofiWinOS2SystemSoundsPanelWindow.size.x - 4.0f));
-					SofiWinOS2SystemSoundsPanelWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2SystemSoundsPanelWindow.pos.y, display.y - SofiWinOS2SystemSoundsPanelWindow.size.y - 4.0f));
-					SofiWinOS2SystemSoundsPanelWindow.size.x = ImMax(360.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.size.x, display.x - 8.0f));
-					SofiWinOS2SystemSoundsPanelWindow.size.y = ImMax(420.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.size.y, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+					SofiWinOS2SystemSoundsPanelWindow.size.x = ImMax(soundPanelMinWidth, ImMin(SofiWinOS2SystemSoundsPanelWindow.size.x, display.x - 8.0f));
+					SofiWinOS2SystemSoundsPanelWindow.size.y = ImMax(soundPanelMinHeight, ImMin(SofiWinOS2SystemSoundsPanelWindow.size.y, display.y - soundPanelWorkTop - 4.0f));
+					SofiWinOS2SystemSoundsPanelWindow.pos.x = ImClamp(SofiWinOS2SystemSoundsPanelWindow.pos.x, 4.0f, ImMax(4.0f, display.x - SofiWinOS2SystemSoundsPanelWindow.size.x - 4.0f));
+					SofiWinOS2SystemSoundsPanelWindow.pos.y = ImClamp(SofiWinOS2SystemSoundsPanelWindow.pos.y, soundPanelWorkTop, ImMax(soundPanelWorkTop, display.y - SofiWinOS2SystemSoundsPanelWindow.size.y - 4.0f));
 					SofiWinOS2SystemSoundsPanelWindow.restoredPos = SofiWinOS2SystemSoundsPanelWindow.pos;
 					SofiWinOS2SystemSoundsPanelWindow.restoredSize = SofiWinOS2SystemSoundsPanelWindow.size;
 					SofiWinOS2SystemSoundsPanelWindow.maximized = sm.c_str()[0] == '1';
@@ -3510,8 +3515,8 @@ static void SofiDrawWin3xSystemVolumeControl()
 					SofiWinOS2SystemSoundsPanelWindow.applyGeometry = false;
 				}
 
-				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f),
-					ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				ImGui::SetNextWindowSizeConstraints(ImVec2(soundPanelMinWidth, soundPanelMinHeight),
+					ImVec2(display.x - 8.0f, display.y - soundPanelWorkTop - 4.0f));
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
@@ -4291,8 +4296,14 @@ static void SofiDrawWin3xSystemVolumeControl()
 						else
 						{
 							SofiWinOS2SystemSoundsPanelWindow.maximized = false;
-							SofiWinOS2SystemSoundsPanelWindow.pos = SofiWinOS2SystemSoundsPanelWindow.restoredPos;
 							SofiWinOS2SystemSoundsPanelWindow.size = SofiWinOS2SystemSoundsPanelWindow.restoredSize;
+							SofiWinOS2SystemSoundsPanelWindow.size.x = ImMax(soundPanelMinWidth, SofiWinOS2SystemSoundsPanelWindow.size.x);
+							SofiWinOS2SystemSoundsPanelWindow.size.y = ImMax(soundPanelMinHeight, SofiWinOS2SystemSoundsPanelWindow.size.y);
+							SofiWinOS2SystemSoundsPanelWindow.pos = SofiWinOS2SystemSoundsPanelWindow.restoredPos;
+							SofiWinOS2SystemSoundsPanelWindow.pos.x = ImClamp(SofiWinOS2SystemSoundsPanelWindow.pos.x, 4.0f, ImMax(4.0f, display.x - SofiWinOS2SystemSoundsPanelWindow.size.x - 4.0f));
+							SofiWinOS2SystemSoundsPanelWindow.pos.y = ImClamp(SofiWinOS2SystemSoundsPanelWindow.pos.y, soundPanelWorkTop, ImMax(soundPanelWorkTop, display.y - SofiWinOS2SystemSoundsPanelWindow.size.y - 4.0f));
+							SofiWinOS2SystemSoundsPanelWindow.restoredSize = SofiWinOS2SystemSoundsPanelWindow.size;
+							SofiWinOS2SystemSoundsPanelWindow.restoredPos = SofiWinOS2SystemSoundsPanelWindow.pos;
 							SofiWinOS2SystemSoundsPanelWindow.applyGeometry = true;
 						}
 						ZL_Application::SettingsSet("winos2_system_sounds_panel_maximized",
