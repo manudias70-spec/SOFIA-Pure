@@ -20879,7 +20879,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			// Conserva el cuerpo gris, la hoja interior en relieve y el pie del panel maestro.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2ThemesHelpOpen && SofiUIVisible)
 			{
-				static const ImVec2 helpSize(320.0f, 174.0f);
+				static const ImVec2 helpSize(270.0f, 150.0f);
 				static ImVec2 helpPos(0.0f, 0.0f);
 				static bool helpPositionSet = false;
 				static bool helpMaximized = false;
