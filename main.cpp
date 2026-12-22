@@ -24423,17 +24423,63 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float availableW = sheetMax.x - sheetMin.x - 24.0f;
 						ImGui::SetCursorScreenPos(ImVec2(left, top));
 						ImGui::BeginChild("##OS2HardwareContent", ImVec2(availableW, sheetMax.y - top + sheetMin.y - 8.0f), false, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
-						ImGui::TextUnformatted("Rendimiento emulado");
+						// Grupo OS/2 Warp copiado del modelo de marco de Panel Maestro Controles.
+						const ImVec2 performanceGroupMin(left + 4.0f, top + 4.0f);
+						const float performanceGroupWidth = ImMin(availableW - 8.0f, 330.0f);
+						const ImVec2 performanceGroupMax(performanceGroupMin.x + performanceGroupWidth,
+							performanceGroupMin.y + 104.0f);
+						const char* performanceGroupTitle = "Rendimiento emulado";
+						const ImVec2 performanceTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, performanceGroupTitle);
+						const float performanceTitleGapMin = performanceGroupMin.x + 5.0f;
+						const float performanceTitleGapMax = performanceGroupMin.x + 10.0f + performanceTitleSize.x;
+						const ImU32 performanceFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 performanceFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 performanceFrameShadow = IM_COL32(160,160,160,255);
+						masterWithFooterDraw->AddLine(performanceGroupMin, ImVec2(performanceTitleGapMin, performanceGroupMin.y), performanceFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(performanceTitleGapMax, performanceGroupMin.y), ImVec2(performanceGroupMax.x, performanceGroupMin.y), performanceFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(performanceGroupMin, ImVec2(performanceGroupMin.x, performanceGroupMax.y), performanceFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMax.x, performanceGroupMin.y), performanceGroupMax, performanceFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x, performanceGroupMax.y), performanceGroupMax, performanceFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMin.y + 1.0f), ImVec2(performanceTitleGapMin, performanceGroupMin.y + 1.0f), performanceFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(performanceTitleGapMax, performanceGroupMin.y + 1.0f), ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMin.y + 1.0f), performanceFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMin.y + 1.0f), ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMax.y - 1.0f), performanceFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMin.x + 1.0f, performanceGroupMax.y - 1.0f), ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMin.y + 1.0f), ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(performanceGroupMin.x + 10.0f, performanceGroupMin.y - performanceTitleSize.y * 0.5f),
+							IM_COL32(0,0,0,255), performanceGroupTitle);
 						std::string cycles = readOS2Hardware("dosbox_pure_cycles", "auto");
 						int perf = indexOS2Hardware(cycles, perfValues, IM_ARRAYSIZE(perfValues));
 						bool maximum = cycles == "max";
+						ImGui::SetCursorScreenPos(ImVec2(performanceGroupMin.x + 12.0f, performanceGroupMin.y + 16.0f));
 						ImGui::BeginDisabled(maximum);
-						ImGui::SetNextItemWidth(ImMin(availableW - 12.0f, 300.0f));
+						ImGui::SetNextItemWidth(performanceGroupWidth - 28.0f);
 						if (ImGui::Combo("##OS2HardwarePerformance", &perf, perfLabels, IM_ARRAYSIZE(perfLabels)))
 							writeOS2Hardware("dosbox_pure_cycles", perfValues[perf]);
 						ImGui::EndDisabled();
-						if (ImGui::Checkbox("Máximo", &maximum))
-							writeOS2Hardware("dosbox_pure_cycles", maximum ? "max" : "auto");
+						static std::string savedOS2HardwareCycles = "auto";
+						if (!maximum) savedOS2HardwareCycles = cycles;
+						const float maxCheckSize = 15.0f;
+						const ImVec2 maxCheckMin(performanceGroupMin.x + 13.0f, performanceGroupMax.y - 27.0f);
+						const ImVec2 maxCheckMax(maxCheckMin.x + maxCheckSize, maxCheckMin.y + maxCheckSize);
+						const float maxCheckCenterY = (maxCheckMin.y + maxCheckMax.y) * 0.5f;
+						masterWithFooterDraw->AddRectFilled(maxCheckMin, maxCheckMax, IM_COL32(192,192,192,255));
+						masterWithFooterDraw->AddLine(maxCheckMin, ImVec2(maxCheckMax.x, maxCheckMin.y), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(maxCheckMin, ImVec2(maxCheckMin.x, maxCheckMax.y), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 1.0f, maxCheckMax.y - 1.0f), ImVec2(maxCheckMax.x, maxCheckMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(maxCheckMax.x - 1.0f, maxCheckMin.y + 1.0f), ImVec2(maxCheckMax.x - 1.0f, maxCheckMax.y), IM_COL32(255,255,255,255), 1.0f);
+						if (maximum) {
+							masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 3.0f, maxCheckCenterY), ImVec2(maxCheckMin.x + 6.0f, maxCheckCenterY + 3.0f), IM_COL32(0,0,0,255), 2.0f);
+							masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 6.0f, maxCheckCenterY + 3.0f), ImVec2(maxCheckMin.x + 12.0f, maxCheckCenterY - 4.0f), IM_COL32(0,0,0,255), 2.0f);
+						}
+						const char* maxLabel = SofiText("Máximo", "Maximum");
+						const ImVec2 maxLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, maxLabel);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(maxCheckMax.x + 6.0f, maxCheckCenterY - maxLabelSize.y * 0.5f),
+							IM_COL32(0,0,0,255), maxLabel);
+						ImGui::SetCursorScreenPos(ImVec2(maxCheckMin.x, maxCheckMin.y - 2.0f));
+						if (ImGui::InvisibleButton("##OS2HardwareMaximum", ImVec2(90.0f, 20.0f)))
+							writeOS2Hardware("dosbox_pure_cycles", maximum ? savedOS2HardwareCycles.c_str() : "max");
 						ImGui::Spacing();
 						ImGui::TextUnformatted("Rendimiento emulado máximo");
 						int maxPerf = indexOS2Hardware(readOS2Hardware("dosbox_pure_cycles_max", "none"), maxValues, IM_ARRAYSIZE(maxValues));
