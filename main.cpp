@@ -640,7 +640,8 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  else d->AddRect(p,e,dk);
  d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
  const bool isOS2IconView = id && (strcmp(id, "WinOS2System") == 0 || strcmp(id, "WinOS2SystemConfiguration") == 0 || strcmp(id, "WinOS2CommandIndicators") == 0);
- const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : " - Propiedades";
+ const bool isOS2HelpPanel = id && strcmp(id, "OS2ThemesHelpPanel") == 0;
+ const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : (isOS2HelpPanel ? "" : " - Propiedades");
  const std::string os2Caption = std::string(title ? title : "") + os2CaptionSuffix;
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
  SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+40.0f,p.y+7.0f+(24.0f-os2TitleSize.y)*0.5f),w,os2Caption.c_str());
@@ -20915,6 +20916,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 
 					ImDrawList* helpDraw = ImGui::GetWindowDrawList();
 					const ImU32 panelGray = IM_COL32(206,206,206,255);
+					// El chrome común pinta el cuerpo blanco por defecto. En Ayuda,
+					// cubrir toda el área cliente con el gris OS/2, sin marcos internos.
+					helpDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
+						ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f), panelGray);
 					const ImU32 bevelLight = IM_COL32(255,255,255,255);
 					const ImU32 bevelDark = IM_COL32(96,96,96,255);
 
