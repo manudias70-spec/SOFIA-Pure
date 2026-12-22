@@ -24422,7 +24422,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const float top = headerRuleY + 12.0f;
 						const float availableW = sheetMax.x - sheetMin.x - 24.0f;
 						ImGui::SetCursorScreenPos(ImVec2(left, top));
-						ImGui::BeginChild("##OS2HardwareContent", ImVec2(availableW, sheetMax.y - top + sheetMin.y - 8.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
+						ImGui::BeginChild("##OS2HardwareContent", ImVec2(availableW, sheetMax.y - top + sheetMin.y - 8.0f), false, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
 						ImGui::TextUnformatted("Rendimiento emulado");
 						std::string cycles = readOS2Hardware("dosbox_pure_cycles", "auto");
 						int perf = indexOS2Hardware(cycles, perfValues, IM_ARRAYSIZE(perfValues));
