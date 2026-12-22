@@ -24628,12 +24628,47 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorScreenPos(ImVec2(maxCheckMin.x, maxCheckMin.y - 2.0f));
 						if (ImGui::InvisibleButton("##OS2HardwareMaximum", ImVec2(90.0f, 20.0f)))
 							writeOS2Hardware("dosbox_pure_cycles", maximum ? savedOS2HardwareCycles.c_str() : "max");
-						ImGui::Spacing();
-						ImGui::TextUnformatted("Rendimiento emulado máximo");
+						// Los otros dos selectores reutilizan exactamente el ListBox maestro.
+						auto drawHardwareGroupFrame = [&](const char* title, const ImVec2& groupMin) {
+							const ImVec2 groupMax(groupMin.x + performanceGroupWidth, groupMin.y + performanceGroupHeight);
+							const ImVec2 titleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
+							const float gapMin = groupMin.x + 5.0f;
+							const float gapMax = groupMin.x + 10.0f + titleSize.x;
+							masterWithFooterDraw->AddLine(groupMin, ImVec2(gapMin, groupMin.y), performanceFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(gapMax, groupMin.y), ImVec2(groupMax.x, groupMin.y), performanceFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(groupMin, ImVec2(groupMin.x, groupMax.y), performanceFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(groupMax.x, groupMin.y), groupMax, performanceFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(groupMin.x, groupMax.y), groupMax, performanceFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMin.y + 1.0f), ImVec2(gapMin, groupMin.y + 1.0f), performanceFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(gapMax, groupMin.y + 1.0f), ImVec2(groupMax.x - 1.0f, groupMin.y + 1.0f), performanceFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMin.y + 1.0f), ImVec2(groupMin.x + 1.0f, groupMax.y - 1.0f), performanceFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMax.y - 1.0f), ImVec2(groupMax.x - 1.0f, groupMax.y - 1.0f), performanceFrameShadow, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(groupMax.x - 1.0f, groupMin.y + 1.0f), ImVec2(groupMax.x - 1.0f, groupMax.y - 1.0f), performanceFrameShadow, 1.0f);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,0,255), title);
+						};
+						const ImVec2 maxGroupMin(performanceGroupMin.x + performanceGroupWidth + 12.0f, performanceGroupMin.y);
+						const ImVec2 cpuGroupMin(maxGroupMin.x + performanceGroupWidth + 12.0f, performanceGroupMin.y);
+						drawHardwareGroupFrame("Rendimiento emulado máximo", maxGroupMin);
+						drawHardwareGroupFrame("Tipo de CPU", cpuGroupMin);
+						static int maxPerformanceFirstVisible = 0, maxPerformanceHorizontalValue = 0;
+						std::vector<std::string> maxPerformanceItems;
+						for (int n = 0; n < IM_ARRAYSIZE(maxLabels); ++n) maxPerformanceItems.emplace_back(maxLabels[n]);
 						int maxPerf = indexOS2Hardware(readOS2Hardware("dosbox_pure_cycles_max", "none"), maxValues, IM_ARRAYSIZE(maxValues));
-						ImGui::SetNextItemWidth(ImMin(availableW - 12.0f, 300.0f));
-						if (ImGui::Combo("##OS2HardwareMaximumPerformance", &maxPerf, maxLabels, IM_ARRAYSIZE(maxLabels)))
+						drawOS2HardwareList("##OS2HardwareMaxPerformanceList", maxPerformanceItems, maxPerf,
+							maxPerformanceFirstVisible, maxPerformanceHorizontalValue,
+							ImVec2(maxGroupMin.x + 12.0f, maxGroupMin.y + 16.0f), 250.0f);
+						if (maxPerf >= 0 && maxPerf < IM_ARRAYSIZE(maxValues))
 							writeOS2Hardware("dosbox_pure_cycles_max", maxValues[maxPerf]);
+						static int cpuTypeFirstVisible = 0, cpuTypeHorizontalValue = 0;
+						std::vector<std::string> cpuTypeItems;
+						for (int n = 0; n < IM_ARRAYSIZE(cpuLabels); ++n) cpuTypeItems.emplace_back(cpuLabels[n]);
+						int cpuType = indexOS2Hardware(readOS2Hardware("dosbox_pure_cpu_type", "auto"), cpuValues, IM_ARRAYSIZE(cpuValues));
+						drawOS2HardwareList("##OS2HardwareCpuTypeList", cpuTypeItems, cpuType,
+							cpuTypeFirstVisible, cpuTypeHorizontalValue,
+							ImVec2(cpuGroupMin.x + 12.0f, cpuGroupMin.y + 16.0f), 250.0f);
+						if (cpuType >= 0 && cpuType < IM_ARRAYSIZE(cpuValues))
+							writeOS2Hardware("dosbox_pure_cpu_type", cpuValues[cpuType]);
 						ImGui::Spacing();
 						int scale = (int)(atof(readOS2Hardware("dosbox_pure_cycles_scale", "1.0").c_str()) * 100.0f + 0.5f);
 						ImGui::TextUnformatted("Escala de rendimiento");
@@ -24654,12 +24689,6 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::SameLine(0.0f, 8.0f);
 							if (ImGui::RadioButton(memLabels[n], memory == n)) writeOS2Hardware("dosbox_pure_memory_size", memValues[n]);
 						}
-						ImGui::Spacing();
-						ImGui::TextUnformatted("Tipo de CPU");
-						int cpuType = indexOS2Hardware(readOS2Hardware("dosbox_pure_cpu_type", "auto"), cpuValues, IM_ARRAYSIZE(cpuValues));
-						ImGui::SetNextItemWidth(ImMin(availableW - 12.0f, 300.0f));
-						if (ImGui::Combo("##OS2HardwareCpuType", &cpuType, cpuLabels, IM_ARRAYSIZE(cpuLabels)))
-							writeOS2Hardware("dosbox_pure_cpu_type", cpuValues[cpuType]);
 						ImGui::Spacing();
 						ImGui::TextUnformatted("Núcleo de CPU");
 						int cpuCore = indexOS2Hardware(readOS2Hardware("dosbox_pure_cpu_core", "auto"), coreValues, IM_ARRAYSIZE(coreValues));
