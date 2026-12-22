@@ -24687,13 +24687,62 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							char v[16]; snprintf(v, sizeof(v), "%d.%02d", cpuLimit / 100, cpuLimit % 100);
 							writeOS2Hardware("dosbox_pure_cycle_limit", v);
 						}
-						ImGui::Spacing();
-						ImGui::TextUnformatted("Tamaño de memoria");
-						int memory = indexOS2Hardware(readOS2Hardware("dosbox_pure_memory_size", "16"), memValues, IM_ARRAYSIZE(memValues));
-						for (int n = 0; n < IM_ARRAYSIZE(memLabels); ++n) {
-							ImGui::SameLine(0.0f, 8.0f);
-							if (ImGui::RadioButton(memLabels[n], memory == n)) writeOS2Hardware("dosbox_pure_memory_size", memValues[n]);
+						// Tamaño de memoria: grupo enmarcado con RadioButton OS/2 Warp del molde maestro.
+						const ImVec2 memoryGroupMin(maxGroupMin.x, cpuGroupMin.y);
+						const ImVec2 memoryGroupMax(memoryGroupMin.x + performanceGroupWidth, memoryGroupMin.y + 118.0f);
+						const char* memoryGroupTitle = "Tamaño de memoria";
+						const ImVec2 memoryTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, memoryGroupTitle);
+					const float memoryTitleGapMin = memoryGroupMin.x + 5.0f;
+					const float memoryTitleGapMax = memoryGroupMin.x + 10.0f + memoryTitleSize.x;
+					masterWithFooterDraw->AddLine(memoryGroupMin, ImVec2(memoryTitleGapMin, memoryGroupMin.y), performanceFrameBase, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(memoryTitleGapMax, memoryGroupMin.y), ImVec2(memoryGroupMax.x, memoryGroupMin.y), performanceFrameBase, 1.0f);
+					masterWithFooterDraw->AddLine(memoryGroupMin, ImVec2(memoryGroupMin.x, memoryGroupMax.y), performanceFrameBase, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(memoryGroupMax.x, memoryGroupMin.y), memoryGroupMax, performanceFrameBase, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(memoryGroupMin.x, memoryGroupMax.y), memoryGroupMax, performanceFrameBase, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(memoryGroupMin.x + 1.0f, memoryGroupMin.y + 1.0f), ImVec2(memoryTitleGapMin, memoryGroupMin.y + 1.0f), performanceFrameLight, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(memoryTitleGapMax, memoryGroupMin.y + 1.0f), ImVec2(memoryGroupMax.x - 1.0f, memoryGroupMin.y + 1.0f), performanceFrameLight, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(memoryGroupMin.x + 1.0f, memoryGroupMin.y + 1.0f), ImVec2(memoryGroupMin.x + 1.0f, memoryGroupMax.y - 1.0f), performanceFrameLight, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(memoryGroupMin.x + 1.0f, memoryGroupMax.y - 1.0f), ImVec2(memoryGroupMax.x - 1.0f, memoryGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(memoryGroupMax.x - 1.0f, memoryGroupMin.y + 1.0f), ImVec2(memoryGroupMax.x - 1.0f, memoryGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
+					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(memoryGroupMin.x + 10.0f, memoryGroupMin.y - memoryTitleSize.y * 0.5f),
+						IM_COL32(0,0,0,255), memoryGroupTitle);
+					int memory = indexOS2Hardware(readOS2Hardware("dosbox_pure_memory_size", "16"), memValues, IM_ARRAYSIZE(memValues));
+					const float memoryRadioRadius = 8.0f;
+					const float memoryColumnX[4] = { memoryGroupMin.x + 14.0f, memoryGroupMin.x + 145.0f,
+						memoryGroupMin.x + 14.0f, memoryGroupMin.x + 145.0f };
+					const float memoryRowY[4] = { memoryGroupMin.y + 30.0f, memoryGroupMin.y + 30.0f,
+						memoryGroupMin.y + 72.0f, memoryGroupMin.y + 72.0f };
+					for (int n = 0; n < IM_ARRAYSIZE(memLabels); ++n) {
+						const float cx = memoryColumnX[n % 4];
+						const float cy = memoryRowY[n % 4];
+						const ImVec2 radioCenter(cx + memoryRadioRadius, cy + memoryRadioRadius);
+						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, memLabels[n]);
+						masterWithFooterDraw->AddCircleFilled(radioCenter, memoryRadioRadius, IM_COL32(206,206,206,255), 16);
+						masterWithFooterDraw->AddCircle(radioCenter, memoryRadioRadius, IM_COL32(96,96,96,255), 16, 1.0f);
+						const float arcRadius = memoryRadioRadius - 1.5f;
+						for (int segment = 0; segment < 8; ++segment) {
+							const float a0 = 3.14159265f + (3.14159265f * segment / 8.0f);
+							const float a1 = 3.14159265f + (3.14159265f * (segment + 1) / 8.0f);
+							masterWithFooterDraw->AddLine(ImVec2(radioCenter.x + cosf(a0) * arcRadius, radioCenter.y + sinf(a0) * arcRadius),
+								ImVec2(radioCenter.x + cosf(a1) * arcRadius, radioCenter.y + sinf(a1) * arcRadius), IM_COL32(255,255,255,255), 1.0f);
+							const float b0 = 3.14159265f * segment / 8.0f;
+							const float b1 = 3.14159265f * (segment + 1) / 8.0f;
+							masterWithFooterDraw->AddLine(ImVec2(radioCenter.x + cosf(b0) * arcRadius, radioCenter.y + sinf(b0) * arcRadius),
+								ImVec2(radioCenter.x + cosf(b1) * arcRadius, radioCenter.y + sinf(b1) * arcRadius), IM_COL32(128,128,128,255), 1.0f);
 						}
+						if (memory == n) masterWithFooterDraw->AddCircleFilled(radioCenter, 3.0f, IM_COL32(0,0,0,255), 12);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(radioCenter.x + memoryRadioRadius + 5.0f, radioCenter.y - labelSize.y * 0.5f),
+							IM_COL32(0,0,0,255), memLabels[n]);
+						ImGui::SetCursorScreenPos(ImVec2(cx, cy - 2.0f));
+						if (ImGui::InvisibleButton(n == 0 ? "##OS2Memory4" : n == 1 ? "##OS2Memory8" :
+							n == 2 ? "##OS2Memory16" : n == 3 ? "##OS2Memory32" :
+							n == 4 ? "##OS2Memory64" : n == 5 ? "##OS2Memory128" :
+							n == 6 ? "##OS2Memory256" : "##OS2Memory512",
+							ImVec2(memoryRadioRadius * 2.0f + 5.0f + labelSize.x, memoryRadioRadius * 2.0f + 4.0f)))
+							writeOS2Hardware("dosbox_pure_memory_size", memValues[n]);
+					}
 						ImGui::Spacing();
 						ImGui::TextUnformatted("Núcleo de CPU");
 						int cpuCore = indexOS2Hardware(readOS2Hardware("dosbox_pure_cpu_core", "auto"), coreValues, IM_ARRAYSIZE(coreValues));
