@@ -20880,6 +20880,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 			{
 				static ImVec2 helpPos(700.0f, 390.0f);
 				static const ImVec2 helpSize(420.0f, 230.0f);
+				static bool helpMaximized = false;
 				const ImVec2 display = ImGui::GetIO().DisplaySize;
 				const float workTop = SofiOS2WorkAreaTop(display);
 				helpPos.x = ImClamp(helpPos.x, 4.0f, ImMax(4.0f, display.x - helpSize.x - 4.0f));
@@ -20898,7 +20899,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 z = ImGui::GetWindowSize();
 					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 					SofiWinOS2DrawWindowChrome(SofiText("Ayuda de Temas de Sofi Space", "Sofi Space Themes Help"),
-						"OS2ThemesHelpPanel", 7, false, minimizeRequested, maximizeRequested, closeRequested);
+						"OS2ThemesHelpPanel", 7, helpMaximized, minimizeRequested, maximizeRequested, closeRequested);
 					ImDrawList* helpDraw = ImGui::GetWindowDrawList();
 					const ImU32 light = IM_COL32(255,255,255,255);
 					const ImU32 dark = IM_COL32(96,96,96,255);
