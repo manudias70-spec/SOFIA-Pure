@@ -765,8 +765,8 @@ struct SofiWinOS2SystemSoundsPanelWindowState
  bool geometryLoaded, applyGeometry, maximized;
  ImVec2 pos, size, restoredPos, restoredSize;
  SofiWinOS2SystemSoundsPanelWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
-  pos(0.0f,0.0f), size(840.0f,520.0f),
-  restoredPos(0.0f,0.0f), restoredSize(840.0f,520.0f) {}
+  pos(0.0f,0.0f), size(560.0f,680.0f),
+  restoredPos(0.0f,0.0f), restoredSize(560.0f,680.0f) {}
 };
 static SofiWinOS2SystemSoundsPanelWindowState SofiWinOS2SystemSoundsPanelWindow;
 
@@ -3418,248 +3418,742 @@ static void SofiDrawWin3xSystemVolumeControl()
 	}
 
 
-	// Sonidos Sistema OS/2: ventana independiente basada en el molde de Panel Maestro.
-	if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SystemSoundsPanelOpen && SofiUIVisible)
-	{
-		const ImVec2 display = ImGui::GetIO().DisplaySize;
-		if (!SofiWinOS2SystemSoundsPanelWindow.geometryLoaded)
-		{
-			ZL_String sx = ZL_Application::SettingsGet("winos2_system_sounds_panel_x");
-			ZL_String sy = ZL_Application::SettingsGet("winos2_system_sounds_panel_y");
-			ZL_String sw = ZL_Application::SettingsGet("winos2_system_sounds_panel_width");
-			ZL_String sh = ZL_Application::SettingsGet("winos2_system_sounds_panel_height");
-			ZL_String sm = ZL_Application::SettingsGet("winos2_system_sounds_panel_maximized");
-			if (sx.c_str()[0] && sy.c_str()[0])
-				SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
-			else
-				SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((display.x - 840.0f) * 0.5f, (display.y - 520.0f) * 0.5f);
-			if (sw.c_str()[0] && sh.c_str()[0])
+			// Copia independiente: Sonidos Sistema OS/2. El Panel Maestro original permanece intacto.
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SystemSoundsPanelOpen && SofiUIVisible)
 			{
-				const float savedWidth = (float)atof(sw.c_str());
-				const float savedHeight = (float)atof(sh.c_str());
-				if (savedWidth >= 640.0f && savedHeight >= 420.0f)
-					SofiWinOS2SystemSoundsPanelWindow.size = ImVec2(savedWidth, savedHeight);
-			}
-			SofiWinOS2SystemSoundsPanelWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.pos.x,
-				display.x - SofiWinOS2SystemSoundsPanelWindow.size.x - 4.0f));
-			SofiWinOS2SystemSoundsPanelWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2SystemSoundsPanelWindow.pos.y,
-				display.y - SofiWinOS2SystemSoundsPanelWindow.size.y - 4.0f));
-			SofiWinOS2SystemSoundsPanelWindow.size.x = ImMax(640.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.size.x, display.x - 8.0f));
-			SofiWinOS2SystemSoundsPanelWindow.size.y = ImMax(420.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.size.y,
-				display.y - SofiOS2WorkAreaTop(display) - 4.0f));
-			SofiWinOS2SystemSoundsPanelWindow.restoredPos = SofiWinOS2SystemSoundsPanelWindow.pos;
-			SofiWinOS2SystemSoundsPanelWindow.restoredSize = SofiWinOS2SystemSoundsPanelWindow.size;
-			SofiWinOS2SystemSoundsPanelWindow.maximized = sm.c_str()[0] == '1';
-			SofiWinOS2SystemSoundsPanelWindow.geometryLoaded = true;
-			SofiWinOS2SystemSoundsPanelWindow.applyGeometry = true;
-		}
-		if (SofiWinOS2SystemSoundsPanelFocusPending)
-		{
-			ImGui::SetNextWindowFocus();
-			SofiWinOS2SystemSoundsPanelFocusPending = false;
-		}
-		if (SofiWinOS2SystemSoundsPanelWindow.maximized)
-		{
-			const float workTop = SofiOS2WorkAreaTop(display);
-			ImGui::SetNextWindowPos(ImVec2(4.0f, workTop), ImGuiCond_Always);
-			ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - workTop - 4.0f), ImGuiCond_Always);
-		}
-		else if (SofiWinOS2SystemSoundsPanelWindow.applyGeometry)
-		{
-			ImGui::SetNextWindowPos(SofiWinOS2SystemSoundsPanelWindow.pos, ImGuiCond_Always);
-			ImGui::SetNextWindowSize(SofiWinOS2SystemSoundsPanelWindow.size, ImGuiCond_Always);
-			SofiWinOS2SystemSoundsPanelWindow.applyGeometry = false;
-		}
-		ImGui::SetNextWindowSizeConstraints(ImVec2(640.0f, 420.0f),
-			ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-		ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
-		ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
-		ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
-		ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
-		ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
-		ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,160,255));
-		ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
-		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
-		const ImGuiWindowFlags panelFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-			ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
-		if (ImGui::Begin("##WinOS2SystemSoundsPanel", &SofiWinOS2SystemSoundsPanelOpen, panelFlags))
-		{
-			const ImVec2 p = ImGui::GetWindowPos();
-			const ImVec2 z = ImGui::GetWindowSize();
-			bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
-			SofiWinOS2DrawWindowChrome(SofiText("Sonidos Sistema OS/2", "OS/2 System Sounds"),
-				"OS2SystemSounds", 10, SofiWinOS2SystemSoundsPanelWindow.maximized,
-				minimizeRequested, maximizeRequested, closeRequested);
-			ImDrawList* soundPanelDraw = ImGui::GetWindowDrawList();
-			const ImU32 panelGray = IM_COL32(206,206,206,255);
-			const ImU32 borderGray = IM_COL32(96,96,96,255);
-			soundPanelDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
-				ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f), panelGray);
-
-			const float paneTop = p.y + 103.0f;
-			const float paneBottom = p.y + z.y - 91.0f;
-			const float paneHeight = ImMax(180.0f, paneBottom - paneTop);
-			const float paneLeft = p.x + 24.0f;
-			const float paneGap = 22.0f;
-			const float paneWidth = (z.x - 48.0f - paneGap) * 0.5f;
-			const float rightPaneLeft = paneLeft + paneWidth + paneGap;
-			const char* eventsTitle = SofiText("Sucesos del sistema", "System events");
-			const char* libraryTitle = SofiText("Biblioteca de sonidos", "Sound library");
-			SofiWinOS2DrawRoleText(soundPanelDraw, SOFI_WIN3X_FONT_GROUP,
-				ImVec2(paneLeft + 8.0f, p.y + 73.0f), IM_COL32(0,0,0,255), eventsTitle);
-			SofiWinOS2DrawRoleText(soundPanelDraw, SOFI_WIN3X_FONT_GROUP,
-				ImVec2(rightPaneLeft + 8.0f, p.y + 73.0f), IM_COL32(0,0,0,255), libraryTitle);
-			SofiWinOS2DrawRoleText(soundPanelDraw, SOFI_WIN3X_FONT_MENU,
-				ImVec2(rightPaneLeft + paneWidth - SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "audio/winos2").x,
-					p.y + 75.0f), IM_COL32(64,64,64,255), "audio/winos2");
-			soundPanelDraw->AddRect(ImVec2(paneLeft, paneTop), ImVec2(paneLeft + paneWidth, paneBottom),
-				borderGray, 0.0f, 0, 1.0f);
-			soundPanelDraw->AddRect(ImVec2(rightPaneLeft, paneTop), ImVec2(rightPaneLeft + paneWidth, paneBottom),
-				borderGray, 0.0f, 0, 1.0f);
-
-			ImGui::SetCursorScreenPos(ImVec2(paneLeft + 5.0f, paneTop + 5.0f));
-			if (ImGui::BeginChild("##OS2SystemSoundEvents", ImVec2(paneWidth - 10.0f, paneHeight - 10.0f), false))
-			{
-				for (int i = 0; i < SofiWinOS2SystemSoundCount; ++i)
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				if (!SofiWinOS2SystemSoundsPanelWindow.geometryLoaded)
 				{
-					const char* eventLabel = SofiText(SofiWinOS2SystemSoundLabels[i][0], SofiWinOS2SystemSoundLabels[i][1]);
-					if (ImGui::Selectable(eventLabel, SofiWinOS2SystemSoundsSelectedEvent == i,
-						0, ImVec2(0.0f, 23.0f)))
-					{
-						SofiWinOS2SystemSoundsSelectedEvent = i;
-						SofiPlaySystemSound("SELECT");
-					}
-				}
-			}
-			ImGui::EndChild();
-
-			int assignedFileIndex = -1;
-			const std::string currentAssignedPath = SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundsSelectedEvent];
-			const size_t assignedSlash = currentAssignedPath.find_last_of("\\/");
-			const std::string currentAssignedName = currentAssignedPath.empty() ? "" :
-				currentAssignedPath.substr(assignedSlash == std::string::npos ? 0 : assignedSlash + 1);
-			for (size_t i = 0; i < SofiWinOS2SystemSoundFiles.size(); ++i)
-			{
-				if (!currentAssignedName.empty() &&
-					_stricmp(currentAssignedName.c_str(), SofiWinOS2SystemSoundFiles[i].c_str()) == 0)
-				{
-					assignedFileIndex = (int)i;
-					break;
-				}
-			}
-			ImGui::SetCursorScreenPos(ImVec2(rightPaneLeft + 5.0f, paneTop + 5.0f));
-			if (ImGui::BeginChild("##OS2SystemSoundLibrary", ImVec2(paneWidth - 10.0f, paneHeight - 10.0f), false))
-			{
-				if (SofiWinOS2SystemSoundFiles.empty())
-					ImGui::TextUnformatted(SofiText("No hay archivos WAV.", "No WAV files found."));
-				for (size_t i = 0; i < SofiWinOS2SystemSoundFiles.size(); ++i)
-				{
-					const bool selected = assignedFileIndex == (int)i;
-					if (ImGui::Selectable(SofiWinOS2SystemSoundFiles[i].c_str(), selected,
-						0, ImVec2(0.0f, 23.0f)))
-					{
-						if (SofiWinOS2AssignSystemSound(SofiWinOS2SystemSoundsSelectedEvent,
-							SofiWinOS2SystemSoundFiles[i]))
-							SofiPlaySystemSound("SELECT");
-					}
-				}
-			}
-			ImGui::EndChild();
-
-			const std::string assignedDescription = currentAssignedName.empty()
-				? std::string(SofiText("Sonido asignado: ninguno", "Assigned sound: none"))
-				: std::string(SofiText("Sonido asignado: ", "Assigned sound: ")) + currentAssignedName;
-			SofiWinOS2DrawRoleText(soundPanelDraw, SOFI_WIN3X_FONT_MENU,
-				ImVec2(paneLeft + 4.0f, p.y + z.y - 58.0f), IM_COL32(0,0,0,255),
-				assignedDescription.c_str());
-
-			ImGui::SetCursorScreenPos(ImVec2(rightPaneLeft + 6.0f, p.y + z.y - 58.0f));
-			if (ImGui::Button(SofiText("AGREGAR WAV...", "ADD WAV..."), ImVec2(142.0f, 28.0f)))
-			{
-				bool cancelled = false;
-				std::string selectedPath;
-				if (SofiBrowseOS2SystemSoundFile(selectedPath, cancelled))
-				{
-					const size_t slash = selectedPath.find_last_of("\\/");
-					const std::string fileName = selectedPath.substr(slash == std::string::npos ? 0 : slash + 1);
-					const std::string destination = SofiWinOS2SystemSoundDirectory + fileName;
-					const DWORD destinationAttributes = GetFileAttributesA(destination.c_str());
-					if (_stricmp(selectedPath.c_str(), destination.c_str()) == 0 ||
-						destinationAttributes != INVALID_FILE_ATTRIBUTES ||
-						CopyFileA(selectedPath.c_str(), destination.c_str(), TRUE))
-					{
-						SofiWinOS2RefreshSystemSoundFiles();
-						if (!SofiWinOS2AssignSystemSound(SofiWinOS2SystemSoundsSelectedEvent, fileName))
-							SofiSystemSoundLog(std::string("OS2 SOUND import loaded but assign failed file=") + fileName);
-					}
+					ZL_String sx = ZL_Application::SettingsGet("winos2_system_sounds_panel_x");
+					ZL_String sy = ZL_Application::SettingsGet("winos2_system_sounds_panel_y");
+					ZL_String sw = ZL_Application::SettingsGet("winos2_system_sounds_panel_width");
+					ZL_String sh = ZL_Application::SettingsGet("winos2_system_sounds_panel_height");
+					ZL_String sm = ZL_Application::SettingsGet("winos2_system_sounds_panel_maximized");
+					if (sx.c_str()[0] && sy.c_str()[0])
+						SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
 					else
-						SofiSystemSoundLog(std::string("OS2 SOUND import failed source=") + selectedPath);
-				}
-				(void)cancelled;
-			}
-			ImGui::SameLine(0.0f, 10.0f);
-			if (ImGui::Button(SofiText("PROBAR", "TEST"), ImVec2(104.0f, 28.0f)))
-			{
-				const char* id = SofiWinOS2SystemSoundIds[SofiWinOS2SystemSoundsSelectedEvent];
-				if (!SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundsSelectedEvent].empty())
-					SofiPlaySystemSound(id);
-				else
-					SofiSystemSoundLog(std::string("OS2 SOUND test skipped: no assignment for ") + id);
-			}
-
-			if (closeRequested || minimizeRequested)
-				SofiWinOS2SystemSoundsPanelOpen = false;
-			else if (maximizeRequested)
-			{
-				if (!SofiWinOS2SystemSoundsPanelWindow.maximized)
-				{
-					SofiWinOS2SystemSoundsPanelWindow.restoredPos = ImGui::GetWindowPos();
-					SofiWinOS2SystemSoundsPanelWindow.restoredSize = ImGui::GetWindowSize();
-					SofiWinOS2SystemSoundsPanelWindow.maximized = true;
-				}
-				else
-				{
-					SofiWinOS2SystemSoundsPanelWindow.maximized = false;
-					SofiWinOS2SystemSoundsPanelWindow.pos = SofiWinOS2SystemSoundsPanelWindow.restoredPos;
-					SofiWinOS2SystemSoundsPanelWindow.size = SofiWinOS2SystemSoundsPanelWindow.restoredSize;
+						SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+					if (sw.c_str()[0] && sh.c_str()[0])
+					{
+						const float savedWidth = (float)atof(sw.c_str());
+						const float savedHeight = (float)atof(sh.c_str());
+						if (savedWidth >= 360.0f && savedHeight >= 420.0f)
+							SofiWinOS2SystemSoundsPanelWindow.size = ImVec2(savedWidth, savedHeight);
+					}
+					SofiWinOS2SystemSoundsPanelWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.pos.x, display.x - SofiWinOS2SystemSoundsPanelWindow.size.x - 4.0f));
+					SofiWinOS2SystemSoundsPanelWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2SystemSoundsPanelWindow.pos.y, display.y - SofiWinOS2SystemSoundsPanelWindow.size.y - 4.0f));
+					SofiWinOS2SystemSoundsPanelWindow.size.x = ImMax(360.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.size.x, display.x - 8.0f));
+					SofiWinOS2SystemSoundsPanelWindow.size.y = ImMax(420.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.size.y, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+					SofiWinOS2SystemSoundsPanelWindow.restoredPos = SofiWinOS2SystemSoundsPanelWindow.pos;
+					SofiWinOS2SystemSoundsPanelWindow.restoredSize = SofiWinOS2SystemSoundsPanelWindow.size;
+					SofiWinOS2SystemSoundsPanelWindow.maximized = sm.c_str()[0] == '1';
+					SofiWinOS2SystemSoundsPanelWindow.geometryLoaded = true;
 					SofiWinOS2SystemSoundsPanelWindow.applyGeometry = true;
 				}
-				ZL_Application::SettingsSet("winos2_system_sounds_panel_maximized",
-					SofiWinOS2SystemSoundsPanelWindow.maximized ? "1" : "0");
-				DirtySettings();
-			}
-			if (!SofiWinOS2SystemSoundsPanelWindow.maximized && !SofiWinOS2SystemSoundsPanelWindow.applyGeometry)
-			{
-				const ImVec2 currentPos = ImGui::GetWindowPos();
-				const ImVec2 currentSize = ImGui::GetWindowSize();
-				const bool positionChanged =
-					fabsf(currentPos.x - SofiWinOS2SystemSoundsPanelWindow.pos.x) > 0.5f ||
-					fabsf(currentPos.y - SofiWinOS2SystemSoundsPanelWindow.pos.y) > 0.5f;
-				const bool sizeChanged =
-					fabsf(currentSize.x - SofiWinOS2SystemSoundsPanelWindow.size.x) > 0.5f ||
-					fabsf(currentSize.y - SofiWinOS2SystemSoundsPanelWindow.size.y) > 0.5f;
-				if (positionChanged || sizeChanged)
+
+				if (SofiWinOS2SystemSoundsPanelFocusPending)
 				{
-					SofiWinOS2SystemSoundsPanelWindow.pos = currentPos;
-					SofiWinOS2SystemSoundsPanelWindow.size = currentSize;
-					SofiWinOS2SystemSoundsPanelWindow.restoredPos = currentPos;
-					SofiWinOS2SystemSoundsPanelWindow.restoredSize = currentSize;
-					ZL_Application::SettingsSet("winos2_system_sounds_panel_x", std::to_string(currentPos.x).c_str());
-					ZL_Application::SettingsSet("winos2_system_sounds_panel_y", std::to_string(currentPos.y).c_str());
-					ZL_Application::SettingsSet("winos2_system_sounds_panel_width", std::to_string(currentSize.x).c_str());
-					ZL_Application::SettingsSet("winos2_system_sounds_panel_height", std::to_string(currentSize.y).c_str());
-					DirtySettings();
+					ImGui::SetNextWindowFocus();
+					SofiWinOS2SystemSoundsPanelFocusPending = false;
 				}
+
+				if (SofiWinOS2SystemSoundsPanelWindow.maximized)
+				{
+					const float masterWorkTop = SofiOS2WorkAreaTop(display);
+					ImGui::SetNextWindowPos(ImVec2(4.0f, masterWorkTop), ImGuiCond_Always);
+					ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - masterWorkTop - 4.0f), ImGuiCond_Always);
+				}
+				else if (SofiWinOS2SystemSoundsPanelWindow.applyGeometry)
+				{
+					ImGui::SetNextWindowPos(SofiWinOS2SystemSoundsPanelWindow.pos, ImGuiCond_Always);
+					ImGui::SetNextWindowSize(SofiWinOS2SystemSoundsPanelWindow.size, ImGuiCond_Always);
+					SofiWinOS2SystemSoundsPanelWindow.applyGeometry = false;
+				}
+
+				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f),
+					ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+				const ImGuiWindowFlags systemSoundsPanelFlags = ImGuiWindowFlags_NoTitleBar |
+					ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoScrollbar |
+					ImGuiWindowFlags_NoSavedSettings;
+				if (ImGui::Begin("##WinOS2SystemSoundsPanel", &SofiWinOS2SystemSoundsPanelOpen, systemSoundsPanelFlags))
+				{
+					const ImVec2 p = ImGui::GetWindowPos();
+					const ImVec2 z = ImGui::GetWindowSize();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWinOS2DrawWindowChrome(SofiText("Sonidos Sistema OS/2", "OS/2 System Sounds"),
+						"OS2SystemSounds", 10, SofiWinOS2SystemSoundsPanelWindow.maximized,
+						minimizeRequested, maximizeRequested, closeRequested);
+
+					// Etapa 1: fondo gris OS/2 idéntico al gris de la barra de título.
+					// Etapa 2: primer marco interior y una pestaña de muestra sin color.
+					// La unión pestaña/marco se resuelve con biseles 3D, no con una línea plana.
+					ImDrawList* systemSoundDraw = ImGui::GetWindowDrawList();
+					const ImU32 os2Gray = IM_COL32(206,206,206,255);
+					const ImU32 bevelLight = IM_COL32(255,255,255,255);
+					const ImU32 bevelMid = IM_COL32(160,160,160,255);
+					const ImU32 bevelDark = IM_COL32(96,96,96,255);
+
+					const ImVec2 pageMin(p.x + 12.0f, p.y + 54.0f);
+					const ImVec2 pageMax(p.x + z.x - 12.0f, p.y + z.y - 25.0f);
+				systemSoundDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
+					ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f), os2Gray);
+
+					// Marco interior ancho: bisel clásico de tres niveles, sin trazo negro.
+					// La arista superior queda interrumpida debajo de la pestaña activa.
+					// Tres pestañas de prueba con geometría proporcional al texto.
+					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
+					static int os2SystemSoundsActiveTab = 0;
+					const int os2SystemSoundsTabCount = 3;
+					os2SystemSoundsActiveTab = ImClamp(os2SystemSoundsActiveTab, 0, os2SystemSoundsTabCount - 1);
+					const char* systemSoundsTabLabels[3] = { "Sonido", "Icono", "Habla" };
+					const char* systemSoundsTabButtonIds[3] = {
+						"##OS2MasterTab0", "##OS2MasterTab1", "##OS2MasterTab2"
+					};
+					const float tabBase = pageMin.y;
+					const float tabLeftShoulder = 10.0f;
+					const float tabRightShoulder = 12.0f;
+					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, "  ").x;
+					const ImVec2 tabTextSizes[3] = {
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, systemSoundsTabLabels[0]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, systemSoundsTabLabels[1]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, systemSoundsTabLabels[2])
+					};
+					// Altura compacta: altura real de la tipografía más 6 px de aire.
+					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
+					const float tabTextHeight = ImMax(tabTextSizes[0].y,
+						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					const float tabTop = tabBase - tabTextHeight - 6.0f;
+					float tabWidths[3] = {};
+					float tabX[3] = {};
+					const float tabOverlap = 10.0f;
+					const float tabStart = pageMin.x + 7.0f;
+					for (int i = 0; i < os2SystemSoundsTabCount; ++i)
+					{
+						// Dos espacios antes + dos después, más las dos diagonales del perfil.
+						tabWidths[i] = tabTextSizes[i].x + tabTwoSpaces * 2.0f +
+							tabLeftShoulder + tabRightShoulder;
+						tabX[i] = (i == 0) ? tabStart :
+							tabX[i - 1] + tabWidths[i - 1] - tabOverlap;
+					}
+
+					// Dos marcos independientes. La pestaña activa se dibujará al final
+					// para quedar por delante de las otras, como en OS/2 Warp.
+					const ImU32 frameDark = IM_COL32(128,128,128,255);
+					const ImU32 frameLight = IM_COL32(238,238,238,255);
+					const float frameSeparation = 15.0f;
+
+					// El marco exterior queda elevado: luz arriba/izquierda y sombra
+					// abajo/derecha. El interior invierte exactamente ese relieve.
+					const ImU32 outerLight = frameLight;
+					const ImU32 outerShadow = frameDark;
+					const ImU32 innerLight = frameDark;
+					const ImU32 innerShadow = frameLight;
+
+					auto drawEdge = [&](const ImVec2& a, const ImVec2& b, ImU32 shade, float ox, float oy)
+					{
+						// La línea base es idéntica al fondo: solo se percibe su luz/sombra.
+						systemSoundDraw->AddLine(a, b, os2Gray, 1.0f);
+						systemSoundDraw->AddLine(ImVec2(a.x + ox, a.y + oy),
+							ImVec2(b.x + ox, b.y + oy), shade, 2.0f);
+					};
+
+					// Tramo izquierdo y derecho del borde superior maestro.
+					// Entre pestañas no hay huecos: sus perfiles se montan entre sí.
+					drawEdge(ImVec2(pageMin.x, pageMin.y), ImVec2(tabX[0], tabBase),
+						outerLight, 0.0f, 1.0f);
+					const float lastTabEnd = tabX[os2SystemSoundsTabCount - 1] +
+						tabWidths[os2SystemSoundsTabCount - 1];
+					drawEdge(ImVec2(lastTabEnd, tabBase), ImVec2(pageMax.x, pageMin.y),
+						outerShadow, 0.0f, 1.0f);
+
+					// Laterales y base del marco exterior.
+					drawEdge(ImVec2(pageMax.x, pageMin.y), ImVec2(pageMax.x, pageMax.y),
+						outerShadow, -1.0f, 0.0f);
+					drawEdge(ImVec2(pageMax.x, pageMax.y), ImVec2(pageMin.x, pageMax.y),
+						outerShadow, 0.0f, -1.0f);
+					drawEdge(ImVec2(pageMin.x, pageMax.y), ImVec2(pageMin.x, pageMin.y),
+						outerLight, 1.0f, 0.0f);
+
+					// Marco interior independiente: rectángulo simple, con relieve inverso.
+					const ImVec2 innerFrameMin(pageMin.x + frameSeparation, pageMin.y + frameSeparation);
+					const ImVec2 innerFrameMax(pageMax.x - frameSeparation, pageMax.y - frameSeparation);
+					drawEdge(ImVec2(innerFrameMin.x, innerFrameMin.y),
+						ImVec2(innerFrameMax.x, innerFrameMin.y), innerLight, 0.0f, 1.0f);
+					drawEdge(ImVec2(innerFrameMax.x, innerFrameMin.y),
+						ImVec2(innerFrameMax.x, innerFrameMax.y), innerShadow, -1.0f, 0.0f);
+					drawEdge(ImVec2(innerFrameMax.x, innerFrameMax.y),
+						ImVec2(innerFrameMin.x, innerFrameMax.y), innerShadow, 0.0f, -1.0f);
+					drawEdge(ImVec2(innerFrameMin.x, innerFrameMax.y),
+						ImVec2(innerFrameMin.x, innerFrameMin.y), innerLight, 1.0f, 0.0f);
+
+					// Hoja interior: solo borde superior y derecho, negros y de 1 px,
+					// colocados muy cerca del marco interior.
+					const float sheetInset = 8.0f;
+					const ImVec2 sheetMin(innerFrameMin.x + sheetInset, innerFrameMin.y + sheetInset);
+					const ImVec2 sheetMax(innerFrameMax.x - sheetInset, innerFrameMax.y - sheetInset);
+					const ImU32 sheetBlack = IM_COL32(0,0,0,255);
+					const float foldSize = 32.0f;
+					const ImVec2 foldA(sheetMax.x - foldSize, sheetMin.y);
+					const ImVec2 foldB(sheetMax.x, sheetMin.y + foldSize);
+					const ImVec2 foldC(sheetMax.x - foldSize, sheetMin.y + foldSize);
+
+					// La sombra negra de 3 px queda debajo/detrás del triángulo gris.
+					const ImVec2 foldShadow[3] = {
+						ImVec2(foldA.x + 3.0f, foldA.y + 3.0f),
+						ImVec2(foldB.x + 3.0f, foldB.y + 3.0f),
+						ImVec2(foldC.x + 3.0f, foldC.y + 3.0f)
+					};
+					systemSoundDraw->AddConvexPolyFilled(foldShadow, 3, sheetBlack);
+
+					// Triángulo pegado a la esquina: mismo gris de la hoja, contorno de 1 px.
+					const ImVec2 foldTriangle[3] = { foldA, foldB, foldC };
+					systemSoundDraw->AddConvexPolyFilled(foldTriangle, 3, os2Gray);
+					systemSoundDraw->AddLine(foldA, foldB, sheetBlack, 1.0f);
+					systemSoundDraw->AddLine(foldB, foldC, sheetBlack, 1.0f);
+					systemSoundDraw->AddLine(foldC, foldA, sheetBlack, 1.0f);
+
+					// Los dos bordes de la hoja se interrumpen donde comienza el pliegue.
+					systemSoundDraw->AddLine(ImVec2(innerFrameMin.x, sheetMin.y), ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
+					systemSoundDraw->AddLine(ImVec2(sheetMax.x, foldB.y), sheetMax, sheetBlack, 1.0f);
+
+					// Navegador integrado en el pliegue: + al avanzar, - al retroceder.
+					// Los símbolos son pequeños relieves, no caracteres de texto planos.
+					const bool systemSoundsCanGoNext = os2SystemSoundsActiveTab < os2SystemSoundsTabCount - 1;
+					const bool systemSoundsCanGoPrevious = os2SystemSoundsActiveTab > 0;
+					const ImU32 markLight = IM_COL32(255,255,255,255);
+					const ImU32 markShadow = IM_COL32(96,96,96,255);
+					auto drawNavigatorMark = [&](float cx, float cy, bool plus)
+					{
+						systemSoundDraw->AddLine(ImVec2(cx - 2.5f + 1.0f, cy + 1.0f),
+							ImVec2(cx + 2.5f + 1.0f, cy + 1.0f), markShadow, 1.0f);
+						systemSoundDraw->AddLine(ImVec2(cx - 2.5f, cy),
+							ImVec2(cx + 2.5f, cy), markLight, 1.0f);
+						if (plus)
+						{
+							systemSoundDraw->AddLine(ImVec2(cx + 1.0f, cy - 2.5f + 1.0f),
+								ImVec2(cx + 1.0f, cy + 2.5f + 1.0f), markShadow, 1.0f);
+							systemSoundDraw->AddLine(ImVec2(cx, cy - 2.5f),
+								ImVec2(cx, cy + 2.5f), markLight, 1.0f);
+						}
+					};
+
+					if (systemSoundsCanGoNext)
+					{
+						drawNavigatorMark(foldA.x + 24.0f, foldA.y + 7.0f, true);
+						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 19.0f, foldA.y + 2.0f));
+						if (ImGui::InvisibleButton("##OS2MasterNextTab", ImVec2(10.0f, 10.0f)))
+							os2SystemSoundsActiveTab = ImMin(os2SystemSoundsActiveTab + 1, os2SystemSoundsTabCount - 1);
+					}
+					if (systemSoundsCanGoPrevious)
+					{
+						drawNavigatorMark(foldA.x + 7.0f, foldA.y + 25.0f, false);
+						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 2.0f, foldA.y + 20.0f));
+						if (ImGui::InvisibleButton("##OS2MasterPreviousTab", ImVec2(10.0f, 10.0f)))
+							os2SystemSoundsActiveTab = ImMax(os2SystemSoundsActiveTab - 1, 0);
+					}
+
+					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
+					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
+					const ImU32 os2TabColors[3] = {
+						IM_COL32(65,198,220,255),
+						IM_COL32(143,218,177,255),
+						IM_COL32(138,137,225,255)
+					};
+
+					auto drawSystemSoundsTab = [&](int i)
+					{
+						const bool isActive = (i == os2SystemSoundsActiveTab);
+						// El cuerpo de la pestaña termina en tabBase. La prolongación
+						// activa se construye en franjas escalonadas: cada línea baja
+						// un píxel y se retrae un píxel por cada lado.
+						const float fillBaseY = tabBase;
+						const ImVec2 tabFill[4] = {
+							ImVec2(tabX[i], fillBaseY),
+							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i], fillBaseY)
+						};
+						const ImVec2 tabOutline[4] = {
+							ImVec2(tabX[i], tabBase),
+							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i], tabBase)
+						};
+						systemSoundDraw->AddConvexPolyFilled(tabFill, 4, os2TabColors[i]);
+
+						if (isActive)
+						{
+							const int overhangPixels = 7;
+							for (int step = 0; step < overhangPixels; ++step)
+							{
+								const float inset = (float)step;
+								systemSoundDraw->AddRectFilled(
+									ImVec2(tabX[i] + inset, tabBase + (float)step),
+									ImVec2(tabX[i] + tabWidths[i] - inset, tabBase + (float)step + 1.0f),
+									os2TabColors[i]);
+							}
+						}
+
+						// El marco horizontal pasa por encima de las pestañas inactivas.
+						// La pestaña activa queda abierta, integrada con el interior del panel.
+						if (!isActive)
+							systemSoundDraw->AddLine(ImVec2(tabX[i], tabBase),
+								ImVec2(tabX[i] + tabWidths[i], tabBase), outerShadow, 1.0f);
+
+						// El perfil conserva su altura original: solo el relleno activo baja.
+						drawEdge(tabOutline[0], tabOutline[1], outerLight, 0.0f, 1.0f);
+						drawEdge(tabOutline[1], tabOutline[2], outerLight, 0.0f, 1.0f);
+						drawEdge(tabOutline[2], tabOutline[3], outerShadow, 0.0f, 1.0f);
+
+						const ImVec2 tabLabelPos(
+							tabX[i] + (tabWidths[i] - tabTextSizes[i].x) * 0.5f,
+							tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f + 2.0f);
+						SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+							tabLabelPos, IM_COL32(0,0,0,255), systemSoundsTabLabels[i]);
+						// OS/2 resalta la pestaña activa en negrita; duplicación subpíxel
+						// muy leve para simular el peso sin cambiar la fuente del sistema.
+						if (isActive)
+							SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(tabLabelPos.x + 0.45f, tabLabelPos.y),
+								IM_COL32(0,0,0,255), systemSoundsTabLabels[i]);
+					};
+					// Pintar de derecha a izquierda: el borde derecho de cada pestaña
+					// queda por encima del borde izquierdo de la siguiente. La activa
+					// se repinta al final para conservar siempre el primer plano.
+					for (int i = os2SystemSoundsTabCount - 1; i >= 0; --i)
+						if (i != os2SystemSoundsActiveTab) drawSystemSoundsTab(i);
+					drawSystemSoundsTab(os2SystemSoundsActiveTab);
+
+					// Nombre y contador comparten una misma línea vertical, centrada
+					// entre la referencia superior (a) y la nueva regla inferior (b).
+					const float headerLineA = sheetMin.y;
+					const float headerLineB = foldB.y;
+					const ImVec2 activeTitleSize = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, systemSoundsTabLabels[os2SystemSoundsActiveTab]);
+					const float headerTextY = (headerLineA + headerLineB - activeTitleSize.y) * 0.5f;
+					const ImVec2 contentTitlePos(sheetMin.x, headerTextY);
+					SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+						contentTitlePos, IM_COL32(0,0,0,255), systemSoundsTabLabels[os2SystemSoundsActiveTab]);
+					SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(contentTitlePos.x + 0.45f, contentTitlePos.y),
+						IM_COL32(0,0,0,255), systemSoundsTabLabels[os2SystemSoundsActiveTab]);
+
+					// Indicador de página: índice y cantidad total de pestañas.
+					char pageIndicator[48];
+					snprintf(pageIndicator, sizeof(pageIndicator), "Página %d de %d",
+						os2SystemSoundsActiveTab + 1, os2SystemSoundsTabCount);
+					const ImVec2 pageIndicatorSize = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, pageIndicator);
+					const ImVec2 pageIndicatorPos(
+						foldA.x - pageIndicatorSize.x - 12.0f, contentTitlePos.y);
+					SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+						pageIndicatorPos, IM_COL32(0,0,0,255), pageIndicator);
+
+					// Regla de 1 px gris con sombra blanca de 1 px debajo.
+					// Termina alineada con el comienzo del pliegue triangular.
+					const float headerRuleY = headerLineB;
+					const ImVec2 headerRuleStart(sheetMin.x, headerRuleY);
+					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
+					systemSoundDraw->AddLine(headerRuleStart, headerRuleEnd,
+						IM_COL32(128,128,128,255), 1.0f);
+					systemSoundDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
+						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
+						IM_COL32(255,255,255,255), 1.0f);
+
+
+					// Selector OS/2: listboxes, barras y botones siguen el molde de Panel Maestro Controles.
+					if (os2SystemSoundsActiveTab == 0)
+					{
+						const float soundContentLeft = sheetMin.x + 10.0f;
+						const float soundContentRight = sheetMax.x - 10.0f;
+						const float soundPaneGap = 14.0f;
+						const float soundPaneWidth = (soundContentRight - soundContentLeft - soundPaneGap) * 0.5f;
+						const float soundListY = headerRuleY + 36.0f;
+						const float soundVerticalScale = 0.62f;
+						const float soundListHeight = 326.0f * soundVerticalScale;
+						const float soundHorizontalScale = soundPaneWidth / 694.0f;
+						const float soundHorizontalHeight = 69.0f * soundHorizontalScale;
+						const float soundButtonY = soundListY + soundListHeight + soundHorizontalHeight + 18.0f;
+						const char* soundEventsTitle = SofiText("Sucesos del sistema", "System events");
+						const char* soundLibraryTitle = SofiText("Biblioteca de sonidos", "Sound library");
+						const std::string soundLibraryPathLabel = "audio/winos2";
+						SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(soundContentLeft + 4.0f, soundListY - 25.0f),
+							IM_COL32(0,0,0,255), soundEventsTitle);
+						const float soundRightPaneX = soundContentLeft + soundPaneWidth + soundPaneGap;
+						SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(soundRightPaneX + 4.0f, soundListY - 25.0f),
+							IM_COL32(0,0,0,255), soundLibraryTitle);
+						const ImVec2 soundLibraryPathSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, soundLibraryPathLabel.c_str());
+						SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(soundRightPaneX + soundPaneWidth - soundLibraryPathSize.x - 4.0f,
+								soundListY - 25.0f),
+							IM_COL32(96,96,96,255), soundLibraryPathLabel.c_str());
+
+						auto drawOS2SoundControlImage = [&](int index, const ImVec2& min, float scale)
+						{
+							static const float dimensions[10][2] = {
+								{73,93},{73,86},{148,67},{95,67},{53,90},
+								{366,48},{451,69},{73,147},{694,69},{73,326}
+							};
+							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+							if (texture)
+								systemSoundDraw->AddImage((ImTextureID)(intptr_t)texture, min,
+									ImVec2(min.x + dimensions[index][0] * scale,
+										min.y + dimensions[index][1] * scale));
+						};
+
+						auto drawOS2SoundList = [&](const char* widgetId,
+							const std::vector<std::string>& items, int& selectedIndex,
+							int& firstVisible, int& horizontalValue,
+							const ImVec2& listOrigin, float totalWidth) -> bool
+						{
+							const int visibleRows = 7;
+							const float verticalW = 73.0f * soundVerticalScale;
+							const float listW = totalWidth - verticalW;
+							const float listH = soundListHeight;
+							const float rowH = listH / (float)visibleRows;
+							const ImVec2 listMin(listOrigin.x, listOrigin.y);
+							const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+							const ImU32 listWhite = IM_COL32(255,255,255,255);
+							const ImU32 listBlack = IM_COL32(0,0,0,255);
+							const ImU32 listShadow = IM_COL32(64,64,64,255);
+							const ImU32 listSelection = IM_COL32(0,0,128,255);
+							const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
+							firstVisible = ImClamp(firstVisible, 0, maxFirstVisible);
+							selectedIndex = items.empty() ? -1 : ImClamp(selectedIndex, -1, (int)items.size() - 1);
+							systemSoundDraw->AddRectFilled(listMin, listMax, listWhite);
+							systemSoundDraw->AddLine(listMin, ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+							systemSoundDraw->AddLine(listMin, ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+							systemSoundDraw->AddLine(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+								ImVec2(listMax.x - 1.0f, listMin.y + 1.0f), IM_COL32(128,128,128,255), 1.0f);
+							systemSoundDraw->AddLine(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+								ImVec2(listMin.x + 1.0f, listMax.y - 1.0f), IM_COL32(128,128,128,255), 1.0f);
+							systemSoundDraw->PushClipRect(ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+								ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+							bool selectionChanged = false;
+							ImGui::PushID(widgetId);
+							for (int row = 0; row < visibleRows; ++row)
+							{
+								const int itemIndex = firstVisible + row;
+								if (itemIndex >= (int)items.size()) break;
+								const float rowY = listMin.y + row * rowH;
+								const ImVec2 rowMin(listMin.x + 2.0f, rowY + 1.0f);
+								const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
+								if (itemIndex == selectedIndex)
+									systemSoundDraw->AddRectFilled(rowMin, rowMax, listSelection);
+								const ImU32 textColor = (itemIndex == selectedIndex) ? listWhite : listBlack;
+								const float textOffset = (float)horizontalValue * 1.15f;
+								const ImVec2 textSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, items[itemIndex].c_str());
+								SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+									ImVec2(listMin.x + 9.0f - textOffset,
+										rowY + (rowH - textSize.y) * 0.5f),
+									textColor, items[itemIndex].c_str());
+								ImGui::SetCursorScreenPos(rowMin);
+								ImGui::PushID(itemIndex);
+								if (ImGui::InvisibleButton("##OS2SoundListItem",
+									ImVec2(listW - 4.0f, rowH - 1.0f)))
+								{
+									selectedIndex = itemIndex;
+									selectionChanged = true;
+								}
+								ImGui::PopID();
+							}
+							ImGui::PopID();
+							systemSoundDraw->PopClipRect();
+
+							// Barra vertical OS/2: flechas, canal y cursor con las texturas del molde.
+							const float vX = listMax.x;
+							const float vArrowW = 73.0f * soundVerticalScale;
+							const float vUpH = 93.0f * soundVerticalScale;
+							const float vDownH = 86.0f * soundVerticalScale;
+							const float vChannelH = 147.0f * soundVerticalScale;
+							const float vChannelY = listMin.y + vUpH;
+							const float vThumbH = 90.0f * soundVerticalScale;
+							const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
+							const float vRatio = maxFirstVisible > 0 ? (float)firstVisible / (float)maxFirstVisible : 0.0f;
+							const float vThumbY = vChannelY + vTravel * vRatio;
+							drawOS2SoundControlImage(0, ImVec2(vX, listMin.y), soundVerticalScale);
+							drawOS2SoundControlImage(7, ImVec2(vX, vChannelY), soundVerticalScale);
+							drawOS2SoundControlImage(4, ImVec2(vX + (vArrowW - 53.0f * soundVerticalScale) * 0.5f,
+								vThumbY), soundVerticalScale);
+							drawOS2SoundControlImage(1, ImVec2(vX, vChannelY + vChannelH), soundVerticalScale);
+							ImGui::PushID(widgetId);
+							ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
+							if (ImGui::InvisibleButton("##OS2SoundScrollUp", ImVec2(vArrowW, vUpH)) && firstVisible > 0)
+								--firstVisible;
+							ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+							ImGui::InvisibleButton("##OS2SoundScrollTrack", ImVec2(vArrowW, vChannelH));
+							if (ImGui::IsItemActive() && maxFirstVisible > 0)
+							{
+								const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) / vTravel, 0.0f, 1.0f);
+								firstVisible = ImClamp((int)(mouseRatio * maxFirstVisible + 0.5f), 0, maxFirstVisible);
+							}
+							ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+							if (ImGui::InvisibleButton("##OS2SoundScrollDown", ImVec2(vArrowW, vDownH)) && firstVisible < maxFirstVisible)
+								++firstVisible;
+							ImGui::PopID();
+
+							// Barra horizontal OS/2 del mismo molde; permite recorrer nombres largos.
+							const float hY = listMax.y;
+							const float hScale = totalWidth / 694.0f;
+							const float hArrowLeftW = 95.0f * hScale;
+							const float hArrowRightW = 148.0f * hScale;
+							const float hArrowH = 67.0f * hScale;
+							const float hChannelW = 451.0f * hScale;
+							const float hChannelH = 69.0f * hScale;
+							const float hThumbW = 366.0f * hScale;
+							const float hThumbH = 48.0f * hScale;
+							const float hChannelX = listMin.x + hArrowLeftW;
+							const float hTravel = ImMax(1.0f, hChannelW - hThumbW);
+							const float hThumbX = hChannelX + hTravel * ((float)horizontalValue / 100.0f);
+							drawOS2SoundControlImage(3, ImVec2(listMin.x, hY), hScale);
+							drawOS2SoundControlImage(6, ImVec2(hChannelX, hY), hScale);
+							drawOS2SoundControlImage(5, ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f), hScale);
+							drawOS2SoundControlImage(2, ImVec2(hChannelX + hChannelW, hY), hScale);
+							ImGui::PushID(widgetId);
+							ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
+							if (ImGui::InvisibleButton("##OS2SoundHorizontalDecrease", ImVec2(hArrowLeftW, hArrowH)))
+								horizontalValue = ImMax(0, horizontalValue - 5);
+							ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+							ImGui::InvisibleButton("##OS2SoundHorizontalTrack", ImVec2(hChannelW, hChannelH));
+							if (ImGui::IsItemActive())
+							{
+								const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) / hTravel, 0.0f, 1.0f);
+								horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f), 0, 100);
+							}
+							ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+							if (ImGui::InvisibleButton("##OS2SoundHorizontalIncrease", ImVec2(hArrowRightW, hArrowH)))
+								horizontalValue = ImMin(100, horizontalValue + 5);
+							ImGui::PopID();
+							return selectionChanged;
+						};
+
+						std::vector<std::string> soundEventItems;
+						soundEventItems.reserve(SofiWinOS2SystemSoundCount);
+						for (int i = 0; i < SofiWinOS2SystemSoundCount; ++i)
+							soundEventItems.push_back(SofiText(SofiWinOS2SystemSoundLabels[i][0],
+								SofiWinOS2SystemSoundLabels[i][1]));
+						static int eventListScroll = 0;
+						static int wavListScroll = 0;
+						static int eventHorizontalScroll = 0;
+						static int wavHorizontalScroll = 0;
+						int selectedEvent = SofiWinOS2SystemSoundsSelectedEvent;
+						const ImVec2 eventListOrigin(soundContentLeft, soundListY);
+						const ImVec2 wavListOrigin(soundRightPaneX, soundListY);
+						if (drawOS2SoundList("OS2SystemSoundEvents", soundEventItems,
+							selectedEvent, eventListScroll, eventHorizontalScroll,
+							eventListOrigin, soundPaneWidth))
+						{
+							SofiWinOS2SystemSoundsSelectedEvent = selectedEvent;
+							SofiPlaySystemSound("SELECT");
+						}
+
+						int assignedFileIndex = -1;
+						const std::string assignedPath =
+							SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundsSelectedEvent];
+						const size_t assignedSlash = assignedPath.find_last_of("\\/");
+						const std::string assignedName = assignedPath.empty() ? "" :
+							assignedPath.substr(assignedSlash == std::string::npos ? 0 : assignedSlash + 1);
+						for (size_t i = 0; i < SofiWinOS2SystemSoundFiles.size(); ++i)
+							if (!assignedName.empty() &&
+								_stricmp(assignedName.c_str(), SofiWinOS2SystemSoundFiles[i].c_str()) == 0)
+							{
+								assignedFileIndex = (int)i;
+								break;
+							}
+						int selectedWav = assignedFileIndex;
+						if (drawOS2SoundList("OS2SystemSoundLibrary", SofiWinOS2SystemSoundFiles,
+							selectedWav, wavListScroll, wavHorizontalScroll,
+							wavListOrigin, soundPaneWidth) && selectedWav >= 0 &&
+							selectedWav < (int)SofiWinOS2SystemSoundFiles.size())
+						{
+							if (SofiWinOS2AssignSystemSound(SofiWinOS2SystemSoundsSelectedEvent,
+								SofiWinOS2SystemSoundFiles[selectedWav]))
+								SofiPlaySystemSound("SELECT");
+						}
+
+						std::string currentAssignedPath =
+							SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundsSelectedEvent];
+						const size_t currentAssignedSlash = currentAssignedPath.find_last_of("\\/");
+						const std::string currentAssignedName = currentAssignedPath.empty() ? "" :
+							currentAssignedPath.substr(currentAssignedSlash == std::string::npos ? 0 : currentAssignedSlash + 1);
+						const std::string assignedText = currentAssignedName.empty()
+							? std::string(SofiText("Sonido asignado: ninguno", "Assigned sound: none"))
+							: std::string(SofiText("Sonido asignado: ", "Assigned sound: ")) + currentAssignedName;
+						SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(soundContentLeft + 2.0f, soundButtonY + 8.0f),
+							IM_COL32(0,0,0,255), assignedText.c_str());
+
+						auto drawSystemSoundButton = [&](const char* widgetId, const char* label,
+							const ImVec2& buttonPos, const ImVec2& buttonSize) -> bool
+						{
+							ImGui::SetCursorScreenPos(buttonPos);
+							ImGui::PushID(widgetId);
+							const bool pressed = ImGui::InvisibleButton("##OS2PushButton", buttonSize);
+							const bool held = ImGui::IsItemActive();
+							const ImVec2 buttonMin = ImGui::GetItemRectMin();
+							const ImVec2 buttonMax = ImGui::GetItemRectMax();
+							ImGui::PopID();
+							const ImU32 face = IM_COL32(206,206,206,255);
+							const ImU32 light = held ? IM_COL32(96,96,96,255) : IM_COL32(255,255,255,255);
+							const ImU32 shadow = held ? IM_COL32(255,255,255,255) : IM_COL32(96,96,96,255);
+							systemSoundDraw->AddRectFilled(buttonMin, buttonMax, face);
+							systemSoundDraw->AddLine(buttonMin, ImVec2(buttonMax.x, buttonMin.y), light, 1.0f);
+							systemSoundDraw->AddLine(buttonMin, ImVec2(buttonMin.x, buttonMax.y), light, 1.0f);
+							systemSoundDraw->AddLine(ImVec2(buttonMin.x, buttonMax.y - 1.0f), buttonMax, shadow, 1.0f);
+							systemSoundDraw->AddLine(ImVec2(buttonMax.x - 1.0f, buttonMin.y), buttonMax, shadow, 1.0f);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+							SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(buttonMin.x + (buttonSize.x - labelSize.x) * 0.5f,
+									buttonMin.y + (buttonSize.y - labelSize.y) * 0.5f),
+								IM_COL32(0,0,0,255), label);
+							return pressed;
+						};
+
+						const float buttonsWidth = 150.0f + 12.0f + 96.0f;
+						const float buttonsX = soundContentLeft + (soundContentRight - soundContentLeft - buttonsWidth) * 0.5f;
+						if (drawSystemSoundButton("OS2AddWav", SofiText("AGREGAR WAV...", "ADD WAV..."),
+							ImVec2(buttonsX, soundButtonY), ImVec2(150.0f, 30.0f)))
+						{
+							bool cancelled = false;
+							std::string selectedPath;
+							if (SofiBrowseOS2SystemSoundFile(selectedPath, cancelled))
+							{
+								const size_t slash = selectedPath.find_last_of("\\/");
+								const std::string fileName = selectedPath.substr(slash == std::string::npos ? 0 : slash + 1);
+								const std::string destination = SofiWinOS2SystemSoundDirectory + fileName;
+								const DWORD destinationAttributes = GetFileAttributesA(destination.c_str());
+								if (_stricmp(selectedPath.c_str(), destination.c_str()) == 0 ||
+									destinationAttributes != INVALID_FILE_ATTRIBUTES ||
+									CopyFileA(selectedPath.c_str(), destination.c_str(), TRUE))
+								{
+									SofiWinOS2RefreshSystemSoundFiles();
+									if (!SofiWinOS2AssignSystemSound(SofiWinOS2SystemSoundsSelectedEvent, fileName))
+										SofiSystemSoundLog(std::string("OS2 SOUND import loaded but assign failed file=") + fileName);
+								}
+								else
+									SofiSystemSoundLog(std::string("OS2 SOUND import failed source=") + selectedPath);
+							}
+							(void)cancelled;
+						}
+						if (drawSystemSoundButton("OS2TestWav", SofiText("PROBAR", "TEST"),
+							ImVec2(buttonsX + 162.0f, soundButtonY), ImVec2(96.0f, 30.0f)))
+						{
+							const char* id = SofiWinOS2SystemSoundIds[SofiWinOS2SystemSoundsSelectedEvent];
+							if (!SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundsSelectedEvent].empty())
+								SofiPlaySystemSound(id);
+							else
+								SofiSystemSoundLog(std::string("OS2 SOUND test skipped: no assignment for ") + id);
+						}
+					}
+					else
+					{
+						const char* reservedText = os2SystemSoundsActiveTab == 1
+							? SofiText("La pestaña Icono queda reservada para sus ajustes.", "The Icon tab is reserved for its settings.")
+							: SofiText("La pestaña Habla queda reservada para sus ajustes.", "The Speech tab is reserved for its settings.");
+						const ImVec2 reservedSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, reservedText);
+						SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(sheetMin.x + 18.0f, headerRuleY + 34.0f),
+							IM_COL32(96,96,96,255), reservedText);
+					}
+
+
+					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
+					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
+					auto addMasterTabButton = [&](int i)
+					{
+						ImGui::SetCursorScreenPos(ImVec2(tabX[i], tabTop));
+						if (ImGui::InvisibleButton(systemSoundsTabButtonIds[i],
+							ImVec2(tabWidths[i], tabBase - tabTop)))
+							os2SystemSoundsActiveTab = i;
+					};
+					for (int i = os2SystemSoundsTabCount - 1; i >= 0; --i)
+						if (i != os2SystemSoundsActiveTab) addMasterTabButton(i);
+					addMasterTabButton(os2SystemSoundsActiveTab);
+
+					// Mantener el foco visual al seleccionar una pestaña, pero
+					// ocultar el punteado cuando el usuario hace clic fuera de ellas.
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+					{
+						const ImVec2 clickPos = ImGui::GetIO().MousePos;
+						bool clickedMasterTab = false;
+						for (int i = 0; i < os2SystemSoundsTabCount; ++i)
+						{
+							const ImRect tabRect(ImVec2(tabX[i], tabTop),
+								ImVec2(tabX[i] + tabWidths[i], tabBase));
+							if (tabRect.Contains(clickPos)) { clickedMasterTab = true; break; }
+						}
+						if (!clickedMasterTab) GImGui->NavCursorVisible = false;
+					}
+					if (closeRequested)
+						SofiWinOS2SystemSoundsPanelOpen = false;
+					else if (minimizeRequested)
+					{
+						// OS/2 Minimize always hides the window, including while maximized.
+						SofiWinOS2SystemSoundsPanelOpen = false;
+					}
+					else if (maximizeRequested)
+					{
+						if (!SofiWinOS2SystemSoundsPanelWindow.maximized)
+						{
+							SofiWinOS2SystemSoundsPanelWindow.restoredPos = ImGui::GetWindowPos();
+							SofiWinOS2SystemSoundsPanelWindow.restoredSize = ImGui::GetWindowSize();
+							SofiWinOS2SystemSoundsPanelWindow.maximized = true;
+						}
+						else
+						{
+							SofiWinOS2SystemSoundsPanelWindow.maximized = false;
+							SofiWinOS2SystemSoundsPanelWindow.pos = SofiWinOS2SystemSoundsPanelWindow.restoredPos;
+							SofiWinOS2SystemSoundsPanelWindow.size = SofiWinOS2SystemSoundsPanelWindow.restoredSize;
+							SofiWinOS2SystemSoundsPanelWindow.applyGeometry = true;
+						}
+						ZL_Application::SettingsSet("winos2_system_sounds_panel_maximized",
+							SofiWinOS2SystemSoundsPanelWindow.maximized ? "1" : "0");
+						DirtySettings();
+					}
+
+					// Do not overwrite the saved restore geometry with the still-maximized
+					// ImGui geometry on the frame in which Restore was requested.
+					if (!SofiWinOS2SystemSoundsPanelWindow.maximized && !SofiWinOS2SystemSoundsPanelWindow.applyGeometry)
+					{
+						const ImVec2 currentPos = ImGui::GetWindowPos();
+						const ImVec2 currentSize = ImGui::GetWindowSize();
+						const bool positionChanged =
+							fabsf(currentPos.x - SofiWinOS2SystemSoundsPanelWindow.pos.x) > 0.5f ||
+							fabsf(currentPos.y - SofiWinOS2SystemSoundsPanelWindow.pos.y) > 0.5f;
+						const bool sizeChanged =
+							fabsf(currentSize.x - SofiWinOS2SystemSoundsPanelWindow.size.x) > 0.5f ||
+							fabsf(currentSize.y - SofiWinOS2SystemSoundsPanelWindow.size.y) > 0.5f;
+						if (positionChanged || sizeChanged)
+						{
+							SofiWinOS2SystemSoundsPanelWindow.pos = currentPos;
+							SofiWinOS2SystemSoundsPanelWindow.size = currentSize;
+							SofiWinOS2SystemSoundsPanelWindow.restoredPos = currentPos;
+							SofiWinOS2SystemSoundsPanelWindow.restoredSize = currentSize;
+
+
+
+					ZL_Application::SettingsSet("winos2_system_sounds_panel_x", std::to_string(currentPos.x).c_str());
+							ZL_Application::SettingsSet("winos2_system_sounds_panel_y", std::to_string(currentPos.y).c_str());
+							ZL_Application::SettingsSet("winos2_system_sounds_panel_width", std::to_string(currentSize.x).c_str());
+							ZL_Application::SettingsSet("winos2_system_sounds_panel_height", std::to_string(currentSize.y).c_str());
+							DirtySettings();
+						}
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(3);
+				ImGui::PopStyleVar(3);
 			}
-		}
-		ImGui::End();
-		ImGui::PopStyleVar(5);
-		ImGui::PopStyleColor(7);
-	}
 
 #endif
 }
