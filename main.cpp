@@ -4370,6 +4370,8 @@ static void SofiApplyPendingSkinSelection()
 	else if (SofiIsOS2Skin(SofiSkinSelection))
 	{
 		SofiWin3xLoadSession();
+		SofiOS2ExitSoundPlayed = false;
+		SofiPlayOS2StartupSound();
 	}
 	SofiLoadBackgroundForSkin(SofiSkinSelection);
 
