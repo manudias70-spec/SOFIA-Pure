@@ -3091,6 +3091,14 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 			const std::string settingKey = std::string("winos2_system_sound_") + id;
 			ZL_String savedPath = ZL_Application::SettingsGet(settingKey.c_str());
 			std::string savedValue = savedPath.c_str()[0] ? savedPath.c_str() : "";
+			if (!savedValue.empty())
+			{
+				std::string savedCandidate = savedValue;
+				if (savedCandidate.find_last_of("\\/") == std::string::npos)
+					savedCandidate = SofiWinOS2SystemSoundDirectory + savedCandidate;
+				if (GetFileAttributesA(savedCandidate.c_str()) == INVALID_FILE_ATTRIBUTES)
+					savedValue.clear();
+			}
 			if (savedValue.empty())
 			{
 				const std::string defaultCandidate =
@@ -3501,9 +3509,9 @@ static void SofiDrawWin3xSystemVolumeControl()
 					const ImU32 bevelDark = IM_COL32(96,96,96,255);
 
 					const ImVec2 pageMin(p.x + 12.0f, p.y + 54.0f);
-					const ImVec2 pageMax(p.x + z.x - 12.0f, p.y + z.y - 25.0f);
-				systemSoundDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
-					ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f), os2Gray);
+					const ImVec2 pageMax(p.x + z.x - 12.0f, p.y + z.y - 70.0f);
+					systemSoundDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
+						ImVec2(p.x + z.x - 7.0f, p.y + z.y - 52.0f), os2Gray);
 
 					// Marco interior ancho: bisel clásico de tres niveles, sin trazo negro.
 					// La arista superior queda interrumpida debajo de la pestaña activa.
@@ -4104,6 +4112,62 @@ static void SofiDrawWin3xSystemVolumeControl()
 					for (int i = os2SystemSoundsTabCount - 1; i >= 0; --i)
 						if (i != os2SystemSoundsActiveTab) addMasterTabButton(i);
 					addMasterTabButton(os2SystemSoundsActiveTab);
+
+					// Pie inferior copiado del molde Panel Maestro con Pie.
+					const float soundFooterTop = p.y + z.y - 48.0f;
+					const ImVec2 soundFooterMin(p.x + 7.0f, soundFooterTop);
+					const ImVec2 soundFooterMax(p.x + z.x - 7.0f, p.y + z.y - 7.0f);
+					systemSoundDraw->AddRectFilled(soundFooterMin, soundFooterMax, os2Gray);
+					systemSoundDraw->AddLine(soundFooterMin,
+						ImVec2(soundFooterMax.x, soundFooterMin.y), bevelDark, 1.0f);
+					systemSoundDraw->AddLine(ImVec2(soundFooterMin.x, soundFooterMin.y + 1.0f),
+						ImVec2(soundFooterMax.x, soundFooterMin.y + 1.0f), bevelLight, 1.0f);
+					const char* soundFooterLabels[3] = { "Deshacer", "Por omisión", "Ayuda" };
+					const float soundFooterButtonWidth = 104.0f;
+					const float soundFooterButtonGap = 12.0f;
+					const float soundFooterTotalWidth =
+						soundFooterButtonWidth * 3.0f + soundFooterButtonGap * 2.0f;
+					const float soundFooterStartX = p.x + (z.x - soundFooterTotalWidth) * 0.5f;
+					for (int soundFooterIndex = 0; soundFooterIndex < 3; ++soundFooterIndex)
+					{
+						const ImVec2 bmin(soundFooterStartX +
+							soundFooterIndex * (soundFooterButtonWidth + soundFooterButtonGap),
+							soundFooterTop + 9.0f);
+						const ImVec2 bmax(bmin.x + soundFooterButtonWidth, p.y + z.y - 15.0f);
+						const ImU32 invisibleLine = os2Gray;
+						systemSoundDraw->AddRectFilled(
+							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
+							ImVec2(bmax.x, bmin.y), bevelDark);
+						systemSoundDraw->AddRectFilled(
+							ImVec2(bmin.x - 2.0f, bmin.y),
+							ImVec2(bmin.x, bmax.y), bevelDark);
+						systemSoundDraw->AddRectFilled(bmin, bmax, os2Gray);
+						systemSoundDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
+						systemSoundDraw->AddRectFilled(
+							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
+							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
+						systemSoundDraw->AddRectFilled(
+							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
+							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
+						systemSoundDraw->AddRectFilled(
+							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
+							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
+						systemSoundDraw->AddRectFilled(
+							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
+							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
+						systemSoundDraw->AddRectFilled(
+							ImVec2(bmin.x + 1.0f, bmax.y),
+							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
+						systemSoundDraw->AddRectFilled(
+							ImVec2(bmax.x, bmin.y + 1.0f),
+							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
+						const ImVec2 labelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, soundFooterLabels[soundFooterIndex]);
+						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f,
+							(bmin.y + bmax.y - labelSize.y) * 0.5f);
+						SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
+							labelPos, IM_COL32(0,0,0,255), soundFooterLabels[soundFooterIndex]);
+					}
 
 					// Mantener el foco visual al seleccionar una pestaña, pero
 					// ocultar el punteado cuando el usuario hace clic fuera de ellas.
