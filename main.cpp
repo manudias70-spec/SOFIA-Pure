@@ -20917,31 +20917,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImU32 panelGray = IM_COL32(206,206,206,255);
 					const ImU32 bevelLight = IM_COL32(255,255,255,255);
 					const ImU32 bevelDark = IM_COL32(96,96,96,255);
-				const ImU32 bevelMid = IM_COL32(160,160,160,255);
 
-					// Área de contenido sin pestañas: doble bisel OS/2, tomada
-					// del lenguaje visual de los paneles maestros.
+					// Interior uniforme OS/2: no hay recuadro, hoja blanca ni bisel interior.
 					const float footerTop = p.y + z.y - 40.0f;
-					const ImVec2 pageMin(p.x + 10.0f, p.y + 43.0f);
-					const ImVec2 pageMax(p.x + z.x - 10.0f, footerTop - 5.0f);
-					helpDraw->AddRectFilled(pageMin, pageMax, panelGray);
-					helpDraw->AddLine(ImVec2(pageMin.x, pageMin.y), ImVec2(pageMax.x, pageMin.y), bevelDark, 1.0f);
-					helpDraw->AddLine(ImVec2(pageMin.x, pageMin.y), ImVec2(pageMin.x, pageMax.y), bevelDark, 1.0f);
-					helpDraw->AddLine(ImVec2(pageMin.x, pageMax.y), pageMax, bevelLight, 1.0f);
-					helpDraw->AddLine(ImVec2(pageMax.x, pageMin.y), pageMax, bevelLight, 1.0f);
-					const ImVec2 sheetMin(pageMin.x + 3.0f, pageMin.y + 3.0f);
-					const ImVec2 sheetMax(pageMax.x - 3.0f, pageMax.y - 3.0f);
-					helpDraw->AddRectFilled(sheetMin, sheetMax, IM_COL32(255,255,255,255));
-					helpDraw->AddLine(sheetMin, ImVec2(sheetMax.x, sheetMin.y), bevelMid, 1.0f);
-					helpDraw->AddLine(sheetMin, ImVec2(sheetMin.x, sheetMax.y), bevelMid, 1.0f);
-					helpDraw->AddLine(ImVec2(sheetMin.x, sheetMax.y), sheetMax, bevelLight, 1.0f);
-					helpDraw->AddLine(ImVec2(sheetMax.x, sheetMin.y), sheetMax, bevelLight, 1.0f);
-
+					const ImVec2 contentMin(p.x + 10.0f, p.y + 43.0f);
+					const ImVec2 contentMax(p.x + z.x - 10.0f, footerTop - 5.0f);
 					const char* unavailableText = SofiText("No disponible", "Not available");
 					const ImVec2 messageSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, unavailableText);
 					SofiWinOS2DrawRoleText(helpDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(sheetMin.x + (sheetMax.x - sheetMin.x - messageSize.x) * 0.5f,
-							sheetMin.y + (sheetMax.y - sheetMin.y - messageSize.y) * 0.5f),
+						ImVec2(contentMin.x + (contentMax.x - contentMin.x - messageSize.x) * 0.5f,
+							contentMin.y + (contentMax.y - contentMin.y - messageSize.y) * 0.5f),
 						IM_COL32(0,0,0,255), unavailableText);
 
 					// Pie fijo del panel, con la misma separación y relieve del molde con pie.
