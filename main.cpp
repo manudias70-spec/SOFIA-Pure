@@ -19465,6 +19465,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						SofiPlaySystemSound("ENTER");
 						*panelOpenFlags[i] = true;
+						SofiWinOS2SystemPanelFocusPending[i] = true;
 					}
 					slotX += slotWidth + iconGap;
 				}
