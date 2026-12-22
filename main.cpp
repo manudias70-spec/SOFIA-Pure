@@ -297,7 +297,7 @@ static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpe
 		{ SofiIsOS2Skin(SofiSkinSelection) ? "##WinOS2FontsPanel" : "##Win3xFontsPanel", SofiSkinSelection == 4 ? "FONTS" : "FUENTES", fontsOpen },
 		{ "##Win3xThemePanel", SofiSkinSelection == 4 ? "THEME" : "TEMA", themeOpen },
 		{ "##Win3xIconsPanel", SofiSkinSelection == 4 ? "ICONS" : "ICONOS", iconsOpen },
-		{ "##Win3xSoundSelector", SofiSkinSelection == 4 ? "SYSTEM SOUNDS" : "SONIDOS DEL SISTEMA", soundSelectorOpen },
+		{ SofiIsOS2Skin(SofiSkinSelection) ? "##WinOS2SystemSoundsPanel" : "##Win3xSoundSelector", SofiSkinSelection == 4 ? "SYSTEM SOUNDS" : "SONIDOS DEL SISTEMA", soundSelectorOpen },
 		{ "##Win3xBackgroundsPanel", SofiSkinSelection == 4 ? "BACKGROUNDS" : "FONDOS", backgroundsOpen }
 	};
 	const float duration = 0.24f;
@@ -565,7 +565,9 @@ static SofiWin3xSessionState SofiWinOS2Session;
 #define SofiActiveThemePanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.themePanelOpen : SofiWin3xThemePanelOpen)
 #define SofiActiveIconsPanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.iconsPanelOpen : SofiWin3xIconsPanelOpen)
 #define SofiActiveBackgroundsPanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.backgroundsPanelOpen : SofiWin3xBackgroundsPanelOpen)
-#define SofiActiveSoundSelectorOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.soundSelectorOpen : SofiWin3xSoundSelectorOpen)
+static bool SofiWinOS2SystemSoundsPanelOpen = false;
+static bool SofiWinOS2SystemSoundsPanelFocusPending = false;
+#define SofiActiveSoundSelectorOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2SystemSoundsPanelOpen : SofiWin3xSoundSelectorOpen)
 #define SofiActiveSelectedCustomIcon (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.selectedCustomIcon : SofiWin3xSelectedCustomIcon)
 #define SofiActiveThemePendingSkin (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.themePendingSkin : SofiWin3xThemePendingSkin)
 #define SofiActiveFontsSnapshotValid (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.fontsSnapshotValid : SofiWin3xFontsSnapshotValid)
@@ -619,7 +621,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  const ImU32 frameHi=IM_COL32(255,255,255,255),frameMid=IM_COL32(160,160,160,255),frameLo=IM_COL32(96,96,96,255);
- const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0);
+ const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0);
  d->AddRectFilled(p,e,g);
  if(isMasterPanelFrame)
  {
@@ -757,6 +759,16 @@ struct SofiWinOS2ThemesSofiSpaceWindowState
 static SofiWinOS2ThemesSofiSpaceWindowState SofiWinOS2ThemesSofiSpaceWindow;
 static bool SofiWinOS2ThemesSofiSpaceOpen = false;
 static bool SofiWinOS2ThemesSofiSpaceFocusPending = false;
+
+struct SofiWinOS2SystemSoundsPanelWindowState
+{
+ bool geometryLoaded, applyGeometry, maximized;
+ ImVec2 pos, size, restoredPos, restoredSize;
+ SofiWinOS2SystemSoundsPanelWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
+  pos(0.0f,0.0f), size(840.0f,520.0f),
+  restoredPos(0.0f,0.0f), restoredSize(840.0f,520.0f) {}
+};
+static SofiWinOS2SystemSoundsPanelWindowState SofiWinOS2SystemSoundsPanelWindow;
 
 struct SofiWinOS2MasterPanelControlsWindowState
 {
@@ -1057,6 +1069,32 @@ static const char* SofiWin3xSoundLabels[][2] = { {"Selección", "Selection"}, {"
 static std::string SofiWin3xSoundPaths[5];
 static std::vector<std::string> SofiWin3xAvailableSounds;
 static std::string SofiWin3xSoundDirectory;
+
+static const int SofiWinOS2SystemSoundCount = 9;
+static const char* SofiWinOS2SystemSoundIds[SofiWinOS2SystemSoundCount] = {
+ "os2_startup", "os2_shutdown", "os2_selection", "os2_error", "os2_warning",
+ "os2_printer", "os2_shredder", "os2_window_open_maximize", "os2_close_minimize"
+};
+static const char* SofiWinOS2SystemSoundLabels[SofiWinOS2SystemSoundCount][2] = {
+ {"Inicio del sistema", "System startup"},
+ {"Cierre del sistema", "System shutdown"},
+ {"Selección", "Selection"},
+ {"Error", "Error"},
+ {"Advertencia", "Warning"},
+ {"Impresión", "Printing"},
+ {"Trituradora de archivos", "Shredder"},
+ {"Abrir / maximizar ventana", "Open / maximize window"},
+ {"Cerrar / minimizar ventana", "Close / minimize window"}
+};
+static const char* SofiWinOS2SystemSoundDefaultFiles[SofiWinOS2SystemSoundCount] = {
+ "os2_startup.wav", "os2_shutdown.wav", "os2_selection.wav", "os2_error.wav",
+ "os2_warning.wav", "os2_printer.wav", "os2_shredder.wav",
+ "os2_window_open_maximize.wav", "os2_close_minimize.wav"
+};
+static std::string SofiWinOS2SystemSoundDirectory;
+static std::vector<std::string> SofiWinOS2SystemSoundFiles;
+static std::string SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundCount];
+static int SofiWinOS2SystemSoundsSelectedEvent = 0;
 
 static bool SofiPlaySystemSound(const char* id);
 static void SofiSystemSoundLog(const std::string& message);
@@ -2778,6 +2816,13 @@ static bool SofiPlaySystemSound(const char* id)
 	std::string normalizedId = id ? id : "";
 	for (char& ch : normalizedId)
 		if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+	if (SofiIsOS2Skin(SofiSkinSelection))
+	{
+		if (normalizedId == "select") normalizedId = "os2_selection";
+		else if (normalizedId == "enter" || normalizedId == "confirm") normalizedId = "os2_window_open_maximize";
+		else if (normalizedId == "error") normalizedId = "os2_error";
+		else if (normalizedId == "notification") normalizedId = "os2_warning";
+	}
 	bool played = SofiSystemSounds().Play(normalizedId.c_str());
 	if (!played && normalizedId.compare(0, 10, "solitaire_") == 0 && SofiSystemSounds().IsInitialized())
 	{
@@ -2916,6 +2961,90 @@ static bool SofiWin3xSoundSelectable(const char* label, bool selected)
 	return activated;
 }
 
+#if defined(_WIN32)
+static void SofiWinOS2RefreshSystemSoundFiles()
+{
+	SofiWinOS2SystemSoundFiles.clear();
+	if (SofiWinOS2SystemSoundDirectory.empty()) return;
+	WIN32_FIND_DATAA findData = {};
+	HANDLE search = FindFirstFileA((SofiWinOS2SystemSoundDirectory + "*.wav").c_str(), &findData);
+	if (search == INVALID_HANDLE_VALUE) return;
+	do
+	{
+		if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+			SofiWinOS2SystemSoundFiles.push_back(findData.cFileName);
+	} while (FindNextFileA(search, &findData));
+	FindClose(search);
+	std::sort(SofiWinOS2SystemSoundFiles.begin(), SofiWinOS2SystemSoundFiles.end(),
+		[](const std::string& a, const std::string& b) { return _stricmp(a.c_str(), b.c_str()) < 0; });
+}
+
+static bool SofiBrowseOS2SystemSoundFile(std::string& selectedPath, bool& cancelled)
+{
+	cancelled = false;
+	wchar_t selected[32768] = {};
+	static const wchar_t* filter =
+		L"Archivos WAV (*.wav)\0*.wav\0Todos los archivos (*.*)\0*.*\0\0";
+	HWND owner = GetActiveWindow();
+	if (!owner) owner = GetForegroundWindow();
+	OPENFILENAMEW dialog = {};
+	dialog.lStructSize = sizeof(dialog);
+	dialog.hwndOwner = owner;
+	dialog.lpstrFilter = filter;
+	dialog.lpstrFile = selected;
+	dialog.nMaxFile = (DWORD)(sizeof(selected) / sizeof(selected[0]));
+	dialog.lpstrTitle = L"Agregar sonido al sistema OS/2";
+	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+	HMODULE commonDialogs = LoadLibraryW(L"comdlg32.dll");
+	if (!commonDialogs) return false;
+	typedef BOOL (WINAPI *SofiOS2GetOpenFileNameW)(LPOPENFILENAMEW);
+	SofiOS2GetOpenFileNameW showOpenDialog =
+		(SofiOS2GetOpenFileNameW)GetProcAddress(commonDialogs, "GetOpenFileNameW");
+	const bool accepted = showOpenDialog && showOpenDialog(&dialog);
+	const DWORD dialogError = accepted ? 0 : CommDlgExtendedError();
+	FreeLibrary(commonDialogs);
+	if (owner)
+	{
+		ShowWindow(owner, SW_RESTORE);
+		BringWindowToTop(owner);
+		SetForegroundWindow(owner);
+		SetActiveWindow(owner);
+		SetFocus(owner);
+	}
+	if (!accepted)
+	{
+		cancelled = (dialogError == 0);
+		return false;
+	}
+	const int length = WideCharToMultiByte(CP_UTF8, 0, selected, -1, NULL, 0, NULL, NULL);
+	if (length <= 1) return false;
+	std::vector<char> utf8((size_t)length);
+	if (!WideCharToMultiByte(CP_UTF8, 0, selected, -1, utf8.data(), length, NULL, NULL)) return false;
+	selectedPath.assign(utf8.data());
+	return true;
+}
+
+static bool SofiWinOS2AssignSystemSound(int eventIndex, const std::string& fileName)
+{
+	if (eventIndex < 0 || eventIndex >= SofiWinOS2SystemSoundCount || fileName.empty()) return false;
+	const std::string path = SofiWinOS2SystemSoundDirectory + fileName;
+	SofiSystemSounds().Stop(SofiWinOS2SystemSoundIds[eventIndex]);
+	if (!SofiSystemSounds().LoadWav(SofiWinOS2SystemSoundIds[eventIndex], path))
+	{
+		SofiSystemSoundLog(std::string("OS2 SOUND assign failed event=") +
+			SofiWinOS2SystemSoundIds[eventIndex] + " file=" + fileName);
+		return false;
+	}
+	SofiWinOS2SystemSoundPaths[eventIndex] = path;
+	const std::string settingKey = std::string("winos2_system_sound_") + SofiWinOS2SystemSoundIds[eventIndex];
+	ZL_Application::SettingsSet(settingKey.c_str(), fileName.c_str());
+	DirtySettings();
+	SofiSystemSoundLog(std::string("OS2 SOUND assigned event=") +
+		SofiWinOS2SystemSoundIds[eventIndex] + " file=" + fileName);
+	return true;
+}
+#endif
+
 static void SofiConfigureSystemSoundsForSkin(int skin)
 {
 #if defined(_WIN32)
@@ -2948,65 +3077,112 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	if (!lastSeparator) return;
 	*(lastSeparator + 1) = '\0';
 
-	// Each classic skin owns a separate WAV library and assignment namespace.
-	const std::string soundSubdirectory = skin == 5 ? "winos2" : "win3x";
-	SofiWin3xSoundDirectory = std::string(executablePath) + "audio\\" + soundSubdirectory + "\\";
-	CreateDirectoryA((std::string(executablePath) + "audio").c_str(), NULL);
-	CreateDirectoryA(SofiWin3xSoundDirectory.c_str(), NULL);
-	sounds.UnloadAll();
-	SofiWin3xAvailableSounds.clear();
-	WIN32_FIND_DATAA findData = {};
-	HANDLE search = FindFirstFileA((SofiWin3xSoundDirectory + "*.wav").c_str(), &findData);
-	if (search != INVALID_HANDLE_VALUE)
+	if (skin == 5)
 	{
-		do
+		// OS/2 owns nine native events, a dedicated folder and independent settings.
+		SofiWinOS2SystemSoundDirectory = std::string(executablePath) + "audio\\winos2\\";
+		CreateDirectoryA((std::string(executablePath) + "audio").c_str(), NULL);
+		CreateDirectoryA(SofiWinOS2SystemSoundDirectory.c_str(), NULL);
+		sounds.UnloadAll();
+		SofiWinOS2RefreshSystemSoundFiles();
+		for (int i = 0; i < SofiWinOS2SystemSoundCount; ++i)
 		{
-			if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
-				SofiWin3xAvailableSounds.push_back(findData.cFileName);
-		} while (FindNextFileA(search, &findData));
-		FindClose(search);
+			const char* id = SofiWinOS2SystemSoundIds[i];
+			const std::string settingKey = std::string("winos2_system_sound_") + id;
+			ZL_String savedPath = ZL_Application::SettingsGet(settingKey.c_str());
+			std::string savedValue = savedPath.c_str()[0] ? savedPath.c_str() : "";
+			if (savedValue.empty())
+			{
+				const std::string defaultCandidate =
+					SofiWinOS2SystemSoundDirectory + SofiWinOS2SystemSoundDefaultFiles[i];
+				if (GetFileAttributesA(defaultCandidate.c_str()) != INVALID_FILE_ATTRIBUTES)
+				{
+					savedValue = SofiWinOS2SystemSoundDefaultFiles[i];
+					ZL_Application::SettingsSet(settingKey.c_str(), savedValue.c_str());
+					DirtySettings();
+				}
+			}
+			std::string soundPath;
+			if (!savedValue.empty())
+			{
+				const size_t oldSlash = savedValue.find_last_of("\\/");
+				const bool wasAbsolute = oldSlash != std::string::npos;
+				const std::string fileName = wasAbsolute ? savedValue.substr(oldSlash + 1) : savedValue;
+				const std::string libraryPath = SofiWinOS2SystemSoundDirectory + fileName;
+				if (wasAbsolute && _stricmp(savedValue.c_str(), libraryPath.c_str()) != 0)
+				{
+					const DWORD oldAttributes = GetFileAttributesA(savedValue.c_str());
+					const DWORD newAttributes = GetFileAttributesA(libraryPath.c_str());
+					if (oldAttributes != INVALID_FILE_ATTRIBUTES && newAttributes == INVALID_FILE_ATTRIBUTES)
+						CopyFileA(savedValue.c_str(), libraryPath.c_str(), TRUE);
+					ZL_Application::SettingsSet(settingKey.c_str(), fileName.c_str());
+					DirtySettings();
+				}
+				soundPath = libraryPath;
+			}
+			SofiWinOS2SystemSoundPaths[i] = soundPath;
+			if (!soundPath.empty()) SofiLoadSystemSound(sounds, id, soundPath);
+		}
 	}
-	for (int i = 0; i < 5; ++i)
+	else
 	{
-		const char* id = SofiWin3xSoundIds[i];
-		const std::string settingKey = std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_" + id;
-		ZL_String savedPath = ZL_Application::SettingsGet(settingKey.c_str());
-		std::string savedValue = savedPath.c_str()[0] ? savedPath.c_str() : "";
-		// First-run defaults: use the WAV files shipped with the Win3x package.
-		// Existing user assignments always take precedence.
-		if (savedValue.empty() && (i == 0 || i == 1))
+		// Win3x retains its original five-event library and preferences unchanged.
+		SofiWin3xSoundDirectory = std::string(executablePath) + "audio\\win3x\\";
+		CreateDirectoryA((std::string(executablePath) + "audio").c_str(), NULL);
+		CreateDirectoryA(SofiWin3xSoundDirectory.c_str(), NULL);
+		sounds.UnloadAll();
+		SofiWin3xAvailableSounds.clear();
+		WIN32_FIND_DATAA findData = {};
+		HANDLE search = FindFirstFileA((SofiWin3xSoundDirectory + "*.wav").c_str(), &findData);
+		if (search != INVALID_HANDLE_VALUE)
 		{
-			const char* defaultFile = (i == 0) ? "SELECT.WAV" : "ENTER.WAV";
-			const std::string defaultCandidate = SofiWin3xSoundDirectory + defaultFile;
-			if (GetFileAttributesA(defaultCandidate.c_str()) != INVALID_FILE_ATTRIBUTES)
+			do
 			{
-				savedValue = defaultFile;
-				ZL_Application::SettingsSet(settingKey.c_str(), savedValue.c_str());
-				DirtySettings();
-			}
+				if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+					SofiWin3xAvailableSounds.push_back(findData.cFileName);
+			} while (FindNextFileA(search, &findData));
+			FindClose(search);
 		}
-		std::string soundPath;
-		if (!savedValue.empty())
+		for (int i = 0; i < 5; ++i)
 		{
-			// Migrate older absolute-path preferences into the active skin's WAV library,
-			// without replacing an existing user file.
-			const size_t oldSlash = savedValue.find_last_of("\\/");
-			const bool wasAbsolute = oldSlash != std::string::npos;
-			const std::string fileName = wasAbsolute ? savedValue.substr(oldSlash + 1) : savedValue;
-			const std::string libraryPath = SofiWin3xSoundDirectory + fileName;
-			if (wasAbsolute && _stricmp(savedValue.c_str(), libraryPath.c_str()) != 0)
+			const char* id = SofiWin3xSoundIds[i];
+			const std::string settingKey = std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_" + id;
+			ZL_String savedPath = ZL_Application::SettingsGet(settingKey.c_str());
+			std::string savedValue = savedPath.c_str()[0] ? savedPath.c_str() : "";
+			// First-run defaults: use the WAV files shipped with the Win3x package.
+			// Existing user assignments always take precedence.
+			if (savedValue.empty() && (i == 0 || i == 1))
 			{
-				const DWORD oldAttributes = GetFileAttributesA(savedValue.c_str());
-				const DWORD newAttributes = GetFileAttributesA(libraryPath.c_str());
-				if (oldAttributes != INVALID_FILE_ATTRIBUTES && newAttributes == INVALID_FILE_ATTRIBUTES)
-					CopyFileA(savedValue.c_str(), libraryPath.c_str(), TRUE);
-				ZL_Application::SettingsSet(settingKey.c_str(), fileName.c_str());
-				DirtySettings();
+				const char* defaultFile = (i == 0) ? "SELECT.WAV" : "ENTER.WAV";
+				const std::string defaultCandidate = SofiWin3xSoundDirectory + defaultFile;
+				if (GetFileAttributesA(defaultCandidate.c_str()) != INVALID_FILE_ATTRIBUTES)
+				{
+					savedValue = defaultFile;
+					ZL_Application::SettingsSet(settingKey.c_str(), savedValue.c_str());
+					DirtySettings();
+				}
 			}
-			soundPath = libraryPath;
+			std::string soundPath;
+			if (!savedValue.empty())
+			{
+				const size_t oldSlash = savedValue.find_last_of("\\/");
+				const bool wasAbsolute = oldSlash != std::string::npos;
+				const std::string fileName = wasAbsolute ? savedValue.substr(oldSlash + 1) : savedValue;
+				const std::string libraryPath = SofiWin3xSoundDirectory + fileName;
+				if (wasAbsolute && _stricmp(savedValue.c_str(), libraryPath.c_str()) != 0)
+				{
+					const DWORD oldAttributes = GetFileAttributesA(savedValue.c_str());
+					const DWORD newAttributes = GetFileAttributesA(libraryPath.c_str());
+					if (oldAttributes != INVALID_FILE_ATTRIBUTES && newAttributes == INVALID_FILE_ATTRIBUTES)
+						CopyFileA(savedValue.c_str(), libraryPath.c_str(), TRUE);
+					ZL_Application::SettingsSet(settingKey.c_str(), fileName.c_str());
+					DirtySettings();
+				}
+				soundPath = libraryPath;
+			}
+			SofiWin3xSoundPaths[i] = soundPath;
+			if (!soundPath.empty()) SofiLoadSystemSound(sounds, id, soundPath);
 		}
-		SofiWin3xSoundPaths[i] = soundPath;
-		if (!soundPath.empty()) SofiLoadSystemSound(sounds, id, soundPath);
 	}
 	SofiSystemSoundLog("CONFIG complete");
 	SofiWin3xExitSoundPlayed = false;
@@ -3241,151 +3417,250 @@ static void SofiDrawWin3xSystemVolumeControl()
 		ImGui::PopStyleVar(7);
 	}
 
-	// Copia OS/2 del selector de sonidos; las dependencias se revisarán después.
-	if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2Session.soundSelectorOpen)
+
+	// Sonidos Sistema OS/2: ventana independiente basada en el molde de Panel Maestro.
+	if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SystemSoundsPanelOpen && SofiUIVisible)
 	{
-		// The custom Win3x chrome places invisible title-bar hit targets. Keep this
-		// window at a fixed initial size so ImGui cannot include those targets in
-		// an AlwaysAutoResize calculation and stretch the right edge indefinitely.
-		ImGui::SetNextWindowSize(ImVec2(646.0f, 390.0f), ImGuiCond_Always);
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 10.0f));
-		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
-		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 4.0f));
-		ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.0f, 8.0f));
-		ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
-		ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0,0,0,255));
-		ImGui::PushStyleColor(ImGuiCol_TitleBg, IM_COL32(128,128,128,255));
-		ImGui::PushStyleColor(ImGuiCol_TitleBgActive, IM_COL32(0,0,128,255));
-		ImGui::PushStyleColor(ImGuiCol_TitleBgCollapsed, IM_COL32(128,128,128,255));
-		ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
-		ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
-		ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(240,240,240,255));
-		ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(224,224,224,255));
-		ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(192,192,192,255));
-		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(208,208,208,255));
-		ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(160,160,160,255));
-		ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(255,255,255,255));
-		ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(224,224,224,255));
-		ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(192,192,192,255));
-		ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(224,224,224,255));
-		ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(192,192,192,255));
-		ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,128,255));
-		ImGui::PushStyleColor(ImGuiCol_CheckMark, IM_COL32(0,0,128,255));
-		ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, IM_COL32(192,192,192,255));
-		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, IM_COL32(128,128,128,255));
-		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabHovered, IM_COL32(160,160,160,255));
-		ImGui::PushStyleColor(ImGuiCol_ScrollbarGrabActive, IM_COL32(96,96,96,255));
-		if (ImGui::Begin("##WinOS2SoundSelector", &SofiWinOS2Session.soundSelectorOpen, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize))
+		const ImVec2 display = ImGui::GetIO().DisplaySize;
+		if (!SofiWinOS2SystemSoundsPanelWindow.geometryLoaded)
 		{
-			const ImVec2 soundWindowPos = ImGui::GetWindowPos();
-			bool soundMaximized = false, soundMinimizeRequested = false, soundMaximizeRequested = false, soundCloseRequested = false;
-			SofiWinOS2DrawWindowChrome(SofiText("SONIDOS DEL SISTEMA", "SYSTEM SOUNDS"), "SYSTEM SOUNDS", 0, soundMaximized, soundMinimizeRequested, soundMaximizeRequested, soundCloseRequested);
-			if (soundMinimizeRequested || soundCloseRequested) SofiWinOS2Session.soundSelectorOpen = false;
-			ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 24.0f, soundWindowPos.y + 39.0f));
-			ImGui::TextWrapped(SofiIsOS2Skin(SofiSkinSelection)
-				? SofiText("La biblioteca está en audio/winos2. Agregá tus WAV allí;\nlas asignaciones son independientes de Win3x.", "The library is in audio/winos2. Add your WAV files there;\nassignments are independent from Win3x.")
-				: SofiText("La biblioteca está en audio/win3x. Agregá tus WAV allí;\nlas asignaciones se conservan al actualizar SOFIA Space.", "The library is in audio/win3x. Add your WAV files there;\nassignments are preserved when SOFIA Space is updated."));
-			ImDrawList* soundDraw = ImGui::GetWindowDrawList();
-			const ImU32 soundGroupBorder = IM_COL32(96,96,96,255);
-			const ImU32 soundGroupText = IM_COL32(0,0,0,255);
-			const char* soundGroupTitle = SofiText("Sonidos", "Sounds");
-			const ImVec2 soundGroupMin(soundWindowPos.x + 24.0f, soundWindowPos.y + 96.0f);
-			const ImVec2 soundGroupMax(soundWindowPos.x + 622.0f, soundWindowPos.y + 310.0f);
-			soundDraw->AddRect(soundGroupMin, soundGroupMax, soundGroupBorder, 0.0f, 0, 1.0f);
-			soundDraw->AddRectFilled(ImVec2(soundGroupMin.x + 8.0f, soundGroupMin.y - 7.0f),
-				ImVec2(soundGroupMin.x + ImGui::CalcTextSize(soundGroupTitle).x + 16.0f, soundGroupMin.y + 7.0f), IM_COL32(255,255,255,255));
-			soundDraw->AddText(ImVec2(soundGroupMin.x + 11.0f, soundGroupMin.y - 7.0f), soundGroupText, soundGroupTitle);
-			for (int i = 0; i < 5; ++i)
+			ZL_String sx = ZL_Application::SettingsGet("winos2_system_sounds_panel_x");
+			ZL_String sy = ZL_Application::SettingsGet("winos2_system_sounds_panel_y");
+			ZL_String sw = ZL_Application::SettingsGet("winos2_system_sounds_panel_width");
+			ZL_String sh = ZL_Application::SettingsGet("winos2_system_sounds_panel_height");
+			ZL_String sm = ZL_Application::SettingsGet("winos2_system_sounds_panel_maximized");
+			if (sx.c_str()[0] && sy.c_str()[0])
+				SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
+			else
+				SofiWinOS2SystemSoundsPanelWindow.pos = ImVec2((display.x - 840.0f) * 0.5f, (display.y - 520.0f) * 0.5f);
+			if (sw.c_str()[0] && sh.c_str()[0])
 			{
-				ImGui::PushID(i);
-				const float soundRowY = soundWindowPos.y + 122.0f + (float)i * 36.0f;
-				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 42.0f, soundRowY + 4.0f));
-				ImGui::TextUnformatted(SofiWin3xSoundLabels[i][SofiSkinSelection == 4 ? 1 : 0]);
-				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 174.0f, soundRowY));
-				const size_t currentSlash = SofiWin3xSoundPaths[i].find_last_of("\\/");
-				const std::string currentName = SofiWin3xSoundPaths[i].empty() ? "" : SofiWin3xSoundPaths[i].substr(currentSlash == std::string::npos ? 0 : currentSlash + 1);
-				ImGui::SetNextItemWidth(220.0f);
-				std::vector<const char*> soundOptions;
-				soundOptions.push_back(SofiText("(Sin asignar)", "(Unassigned)"));
-				int selectedSound = 0;
-				for (size_t sound = 0; sound < SofiWin3xAvailableSounds.size(); ++sound)
+				const float savedWidth = (float)atof(sw.c_str());
+				const float savedHeight = (float)atof(sh.c_str());
+				if (savedWidth >= 640.0f && savedHeight >= 420.0f)
+					SofiWinOS2SystemSoundsPanelWindow.size = ImVec2(savedWidth, savedHeight);
+			}
+			SofiWinOS2SystemSoundsPanelWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.pos.x,
+				display.x - SofiWinOS2SystemSoundsPanelWindow.size.x - 4.0f));
+			SofiWinOS2SystemSoundsPanelWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2SystemSoundsPanelWindow.pos.y,
+				display.y - SofiWinOS2SystemSoundsPanelWindow.size.y - 4.0f));
+			SofiWinOS2SystemSoundsPanelWindow.size.x = ImMax(640.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.size.x, display.x - 8.0f));
+			SofiWinOS2SystemSoundsPanelWindow.size.y = ImMax(420.0f, ImMin(SofiWinOS2SystemSoundsPanelWindow.size.y,
+				display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+			SofiWinOS2SystemSoundsPanelWindow.restoredPos = SofiWinOS2SystemSoundsPanelWindow.pos;
+			SofiWinOS2SystemSoundsPanelWindow.restoredSize = SofiWinOS2SystemSoundsPanelWindow.size;
+			SofiWinOS2SystemSoundsPanelWindow.maximized = sm.c_str()[0] == '1';
+			SofiWinOS2SystemSoundsPanelWindow.geometryLoaded = true;
+			SofiWinOS2SystemSoundsPanelWindow.applyGeometry = true;
+		}
+		if (SofiWinOS2SystemSoundsPanelFocusPending)
+		{
+			ImGui::SetNextWindowFocus();
+			SofiWinOS2SystemSoundsPanelFocusPending = false;
+		}
+		if (SofiWinOS2SystemSoundsPanelWindow.maximized)
+		{
+			const float workTop = SofiOS2WorkAreaTop(display);
+			ImGui::SetNextWindowPos(ImVec2(4.0f, workTop), ImGuiCond_Always);
+			ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - workTop - 4.0f), ImGuiCond_Always);
+		}
+		else if (SofiWinOS2SystemSoundsPanelWindow.applyGeometry)
+		{
+			ImGui::SetNextWindowPos(SofiWinOS2SystemSoundsPanelWindow.pos, ImGuiCond_Always);
+			ImGui::SetNextWindowSize(SofiWinOS2SystemSoundsPanelWindow.size, ImGuiCond_Always);
+			SofiWinOS2SystemSoundsPanelWindow.applyGeometry = false;
+		}
+		ImGui::SetNextWindowSizeConstraints(ImVec2(640.0f, 420.0f),
+			ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+		ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+		ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+		ImGui::PushStyleColor(ImGuiCol_ChildBg, IM_COL32(255,255,255,255));
+		ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
+		ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,160,255));
+		ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+		const ImGuiWindowFlags panelFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+			ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+		if (ImGui::Begin("##WinOS2SystemSoundsPanel", &SofiWinOS2SystemSoundsPanelOpen, panelFlags))
+		{
+			const ImVec2 p = ImGui::GetWindowPos();
+			const ImVec2 z = ImGui::GetWindowSize();
+			bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+			SofiWinOS2DrawWindowChrome(SofiText("Sonidos Sistema OS/2", "OS/2 System Sounds"),
+				"OS2SystemSounds", 10, SofiWinOS2SystemSoundsPanelWindow.maximized,
+				minimizeRequested, maximizeRequested, closeRequested);
+			ImDrawList* soundPanelDraw = ImGui::GetWindowDrawList();
+			const ImU32 panelGray = IM_COL32(206,206,206,255);
+			const ImU32 borderGray = IM_COL32(96,96,96,255);
+			soundPanelDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
+				ImVec2(p.x + z.x - 7.0f, p.y + z.y - 7.0f), panelGray);
+
+			const float paneTop = p.y + 103.0f;
+			const float paneBottom = p.y + z.y - 91.0f;
+			const float paneHeight = ImMax(180.0f, paneBottom - paneTop);
+			const float paneLeft = p.x + 24.0f;
+			const float paneGap = 22.0f;
+			const float paneWidth = (z.x - 48.0f - paneGap) * 0.5f;
+			const float rightPaneLeft = paneLeft + paneWidth + paneGap;
+			const char* eventsTitle = SofiText("Sucesos del sistema", "System events");
+			const char* libraryTitle = SofiText("Biblioteca de sonidos", "Sound library");
+			SofiWinOS2DrawRoleText(soundPanelDraw, SOFI_WIN3X_FONT_GROUP,
+				ImVec2(paneLeft + 8.0f, p.y + 73.0f), IM_COL32(0,0,0,255), eventsTitle);
+			SofiWinOS2DrawRoleText(soundPanelDraw, SOFI_WIN3X_FONT_GROUP,
+				ImVec2(rightPaneLeft + 8.0f, p.y + 73.0f), IM_COL32(0,0,0,255), libraryTitle);
+			SofiWinOS2DrawRoleText(soundPanelDraw, SOFI_WIN3X_FONT_MENU,
+				ImVec2(rightPaneLeft + paneWidth - SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "audio/winos2").x,
+					p.y + 75.0f), IM_COL32(64,64,64,255), "audio/winos2");
+			soundPanelDraw->AddRect(ImVec2(paneLeft, paneTop), ImVec2(paneLeft + paneWidth, paneBottom),
+				borderGray, 0.0f, 0, 1.0f);
+			soundPanelDraw->AddRect(ImVec2(rightPaneLeft, paneTop), ImVec2(rightPaneLeft + paneWidth, paneBottom),
+				borderGray, 0.0f, 0, 1.0f);
+
+			ImGui::SetCursorScreenPos(ImVec2(paneLeft + 5.0f, paneTop + 5.0f));
+			if (ImGui::BeginChild("##OS2SystemSoundEvents", ImVec2(paneWidth - 10.0f, paneHeight - 10.0f), false))
+			{
+				for (int i = 0; i < SofiWinOS2SystemSoundCount; ++i)
 				{
-					soundOptions.push_back(SofiWin3xAvailableSounds[sound].c_str());
-					if (!currentName.empty() && _stricmp(currentName.c_str(), SofiWin3xAvailableSounds[sound].c_str()) == 0)
-						selectedSound = (int)sound + 1;
-				}
-				if (ImGui::Combo("##AssignedSound", &selectedSound, soundOptions.data(), (int)soundOptions.size()))
-				{
-					const char* id = SofiWin3xSoundIds[i];
-					const std::string settingKey = std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_" + id;
-					SofiSystemSounds().Stop(id);
-					if (selectedSound == 0)
+					const char* eventLabel = SofiWinOS2SystemSoundLabels[i][SofiIsEnglish() ? 1 : 0];
+					if (ImGui::Selectable(eventLabel, SofiWinOS2SystemSoundsSelectedEvent == i,
+						0, ImVec2(0.0f, 23.0f)))
 					{
-						SofiWin3xSoundPaths[i].clear();
-						ZL_Application::SettingsSet(settingKey.c_str(), "");
-						SofiSystemSounds().UnloadAll();
-						for (int reload = 0; reload < 5; ++reload)
-							if (!SofiWin3xSoundPaths[reload].empty()) SofiSystemSounds().LoadWav(SofiWin3xSoundIds[reload], SofiWin3xSoundPaths[reload]);
+						SofiWinOS2SystemSoundsSelectedEvent = i;
+						SofiPlaySystemSound("SELECT");
+					}
+				}
+			}
+			ImGui::EndChild();
+
+			int assignedFileIndex = -1;
+			const std::string currentAssignedPath = SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundsSelectedEvent];
+			const size_t assignedSlash = currentAssignedPath.find_last_of("\\/");
+			const std::string currentAssignedName = currentAssignedPath.empty() ? "" :
+				currentAssignedPath.substr(assignedSlash == std::string::npos ? 0 : assignedSlash + 1);
+			for (size_t i = 0; i < SofiWinOS2SystemSoundFiles.size(); ++i)
+			{
+				if (!currentAssignedName.empty() &&
+					_stricmp(currentAssignedName.c_str(), SofiWinOS2SystemSoundFiles[i].c_str()) == 0)
+				{
+					assignedFileIndex = (int)i;
+					break;
+				}
+			}
+			ImGui::SetCursorScreenPos(ImVec2(rightPaneLeft + 5.0f, paneTop + 5.0f));
+			if (ImGui::BeginChild("##OS2SystemSoundLibrary", ImVec2(paneWidth - 10.0f, paneHeight - 10.0f), false))
+			{
+				if (SofiWinOS2SystemSoundFiles.empty())
+					ImGui::TextUnformatted(SofiText("No hay archivos WAV.", "No WAV files found."));
+				for (size_t i = 0; i < SofiWinOS2SystemSoundFiles.size(); ++i)
+				{
+					const bool selected = assignedFileIndex == (int)i;
+					if (ImGui::Selectable(SofiWinOS2SystemSoundFiles[i].c_str(), selected,
+						0, ImVec2(0.0f, 23.0f)))
+					{
+						if (SofiWinOS2AssignSystemSound(SofiWinOS2SystemSoundsSelectedEvent,
+							SofiWinOS2SystemSoundFiles[i]))
+							SofiPlaySystemSound("SELECT");
+					}
+				}
+			}
+			ImGui::EndChild();
+
+			const std::string assignedDescription = currentAssignedName.empty()
+				? std::string(SofiText("Sonido asignado: ninguno", "Assigned sound: none"))
+				: std::string(SofiText("Sonido asignado: ", "Assigned sound: ")) + currentAssignedName;
+			SofiWinOS2DrawRoleText(soundPanelDraw, SOFI_WIN3X_FONT_MENU,
+				ImVec2(paneLeft + 4.0f, p.y + z.y - 58.0f), IM_COL32(0,0,0,255),
+				assignedDescription.c_str());
+
+			ImGui::SetCursorScreenPos(ImVec2(rightPaneLeft + 6.0f, p.y + z.y - 58.0f));
+			if (ImGui::Button(SofiText("AGREGAR WAV...", "ADD WAV..."), ImVec2(142.0f, 28.0f)))
+			{
+				bool cancelled = false;
+				std::string selectedPath;
+				if (SofiBrowseOS2SystemSoundFile(selectedPath, cancelled))
+				{
+					const size_t slash = selectedPath.find_last_of("\\/");
+					const std::string fileName = selectedPath.substr(slash == std::string::npos ? 0 : slash + 1);
+					const std::string destination = SofiWinOS2SystemSoundDirectory + fileName;
+					const DWORD destinationAttributes = GetFileAttributesA(destination.c_str());
+					if (_stricmp(selectedPath.c_str(), destination.c_str()) == 0 ||
+						destinationAttributes != INVALID_FILE_ATTRIBUTES ||
+						CopyFileA(selectedPath.c_str(), destination.c_str(), TRUE))
+					{
+						SofiWinOS2RefreshSystemSoundFiles();
+						if (!SofiWinOS2AssignSystemSound(SofiWinOS2SystemSoundsSelectedEvent, fileName))
+							SofiSystemSoundLog(std::string("OS2 SOUND import loaded but assign failed file=") + fileName);
 					}
 					else
-					{
-						const std::string chosen = SofiWin3xAvailableSounds[selectedSound - 1];
-						const std::string chosenPath = SofiWin3xSoundDirectory + chosen;
-						if (SofiSystemSounds().LoadWav(id, chosenPath))
-						{
-							SofiWin3xSoundPaths[i] = chosenPath;
-							ZL_Application::SettingsSet(settingKey.c_str(), chosen.c_str());
-						}
-					}
+						SofiSystemSoundLog(std::string("OS2 SOUND import failed source=") + selectedPath);
+				}
+				(void)cancelled;
+			}
+			ImGui::SameLine(0.0f, 10.0f);
+			if (ImGui::Button(SofiText("PROBAR", "TEST"), ImVec2(104.0f, 28.0f)))
+			{
+				const char* id = SofiWinOS2SystemSoundIds[SofiWinOS2SystemSoundsSelectedEvent];
+				if (!SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundsSelectedEvent].empty())
+					SofiPlaySystemSound(id);
+				else
+					SofiSystemSoundLog(std::string("OS2 SOUND test skipped: no assignment for ") + id);
+			}
+
+			if (closeRequested || minimizeRequested)
+				SofiWinOS2SystemSoundsPanelOpen = false;
+			else if (maximizeRequested)
+			{
+				if (!SofiWinOS2SystemSoundsPanelWindow.maximized)
+				{
+					SofiWinOS2SystemSoundsPanelWindow.restoredPos = ImGui::GetWindowPos();
+					SofiWinOS2SystemSoundsPanelWindow.restoredSize = ImGui::GetWindowSize();
+					SofiWinOS2SystemSoundsPanelWindow.maximized = true;
+				}
+				else
+				{
+					SofiWinOS2SystemSoundsPanelWindow.maximized = false;
+					SofiWinOS2SystemSoundsPanelWindow.pos = SofiWinOS2SystemSoundsPanelWindow.restoredPos;
+					SofiWinOS2SystemSoundsPanelWindow.size = SofiWinOS2SystemSoundsPanelWindow.restoredSize;
+					SofiWinOS2SystemSoundsPanelWindow.applyGeometry = true;
+				}
+				ZL_Application::SettingsSet("winos2_system_sounds_panel_maximized",
+					SofiWinOS2SystemSoundsPanelWindow.maximized ? "1" : "0");
+				DirtySettings();
+			}
+			if (!SofiWinOS2SystemSoundsPanelWindow.maximized && !SofiWinOS2SystemSoundsPanelWindow.applyGeometry)
+			{
+				const ImVec2 currentPos = ImGui::GetWindowPos();
+				const ImVec2 currentSize = ImGui::GetWindowSize();
+				const bool positionChanged =
+					fabsf(currentPos.x - SofiWinOS2SystemSoundsPanelWindow.pos.x) > 0.5f ||
+					fabsf(currentPos.y - SofiWinOS2SystemSoundsPanelWindow.pos.y) > 0.5f;
+				const bool sizeChanged =
+					fabsf(currentSize.x - SofiWinOS2SystemSoundsPanelWindow.size.x) > 0.5f ||
+					fabsf(currentSize.y - SofiWinOS2SystemSoundsPanelWindow.size.y) > 0.5f;
+				if (positionChanged || sizeChanged)
+				{
+					SofiWinOS2SystemSoundsPanelWindow.pos = currentPos;
+					SofiWinOS2SystemSoundsPanelWindow.size = currentSize;
+					SofiWinOS2SystemSoundsPanelWindow.restoredPos = currentPos;
+					SofiWinOS2SystemSoundsPanelWindow.restoredSize = currentSize;
+					ZL_Application::SettingsSet("winos2_system_sounds_panel_x", std::to_string(currentPos.x).c_str());
+					ZL_Application::SettingsSet("winos2_system_sounds_panel_y", std::to_string(currentPos.y).c_str());
+					ZL_Application::SettingsSet("winos2_system_sounds_panel_width", std::to_string(currentSize.x).c_str());
+					ZL_Application::SettingsSet("winos2_system_sounds_panel_height", std::to_string(currentSize.y).c_str());
 					DirtySettings();
 				}
-				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 404.0f, soundRowY));
-				if (ImGui::Button(SofiText("Agregar WAV...", "Add WAV..."), ImVec2(112.0f, 0.0f)))
-				{
-					bool fileDialogCancelled = false;
-					const bool assigned = SofiAssignWin3xSound(i, fileDialogCancelled);
-					if (assigned)
-					{
-						SofiWin3xAvailableSounds.clear();
-						WIN32_FIND_DATAA findData = {};
-						HANDLE search = FindFirstFileA((SofiWin3xSoundDirectory + "*.wav").c_str(), &findData);
-						if (search != INVALID_HANDLE_VALUE)
-						{
-							do { if (!(findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) SofiWin3xAvailableSounds.push_back(findData.cFileName); } while (FindNextFileA(search, &findData));
-							FindClose(search);
-						}
-						SofiWinOS2Session.soundSelectorOpen = false;
-					}
-					else if (fileDialogCancelled)
-						SofiWinOS2Session.soundSelectorOpen = false;
-					else
-					{
-						// Keep the selector available after a real loading/copy error,
-						// but restore Sofi Station after the native picker relinquishes focus.
-						if (SofiIsWin3xSkin(SofiSkinSelection)) SofiWin3xChibiVideo.ReturnToRest();
-						SofiSystemSoundLog(std::string("SELECT FILE failed id=") + SofiWin3xSoundIds[i]);
-					}
-				}
-				ImGui::SetCursorScreenPos(ImVec2(soundWindowPos.x + 526.0f, soundRowY));
-				if (ImGui::Button(SofiText("Probar", "Test"), ImVec2(78.0f, 0.0f)))
-					SofiPlaySystemSound(SofiWin3xSoundIds[i]);
-				ImGui::PopID();
 			}
-			const ImVec2 soundWindowSize = ImGui::GetWindowSize();
-			ImGui::SetCursorPos(ImVec2(soundWindowSize.x - 128.0f, soundWindowSize.y - 42.0f));
-			if (SofiWin3xDrawBeveledButton("##WinOS2SoundSelectorClose",
-				SofiText("CERRAR", "CLOSE"), ImVec2(110.0f, 26.0f)))
-				SofiWinOS2Session.soundSelectorOpen = false;
 		}
 		ImGui::End();
-		if (!SofiWinOS2Session.soundSelectorOpen && SofiIsWin3xSkin(SofiSkinSelection))
-			SofiWin3xChibiVideo.ReturnToRest();
-		ImGui::PopStyleColor(23);
-		ImGui::PopStyleVar(7);
+		ImGui::PopStyleVar(5);
+		ImGui::PopStyleColor(7);
 	}
+
 #endif
 }
 
@@ -12269,7 +12544,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + os2DesktopIconLabelOffset);
 						if (soundsCopyDesktopIconSelected) systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f), ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f), IM_COL32(0,0,128,255));
 						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x+3.0f,labelMin.y), soundsCopyDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), formatted.c_str());
-						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2Session.soundSelectorOpen = true; }
+						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2SystemSoundsPanelOpen = true; SofiWinOS2SystemSoundsPanelFocusPending = true; }
 					}
 
 
