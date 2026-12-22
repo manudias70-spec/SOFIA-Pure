@@ -3775,7 +3775,10 @@ static void SofiDrawWin3xSystemVolumeControl()
 						const float soundContentLeft = sheetMin.x + 10.0f;
 						const float soundContentRight = sheetMax.x - 10.0f;
 						const float soundPaneGap = 14.0f;
-						const float soundPaneWidth = (soundContentRight - soundContentLeft - soundPaneGap) * 0.5f;
+						// En OS/2 real los dos listboxes ocupan cerca del 70% del ancho útil,
+						// dejando espacio libre a la derecha para el conjunto de prueba/volumen.
+						const float soundListsRegionWidth = (soundContentRight - soundContentLeft) * 0.70f;
+						const float soundPaneWidth = (soundListsRegionWidth - soundPaneGap) * 0.5f;
 						const float soundListY = headerRuleY + 36.0f;
 						// Escalas fijas copiadas del molde de Panel Maestro Controles.
 						// Los botones y cursores no cambian de tamaño; solo se estiran los canales.
@@ -3783,7 +3786,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 						const float soundListHeight = 326.0f * soundVerticalScale;
 						const float soundHorizontalScale = 0.306f;
 						const float soundHorizontalHeight = 69.0f * soundHorizontalScale;
-						const float soundButtonY = soundListY + soundListHeight + soundHorizontalHeight + 18.0f;
+						const float soundButtonY = soundListY + soundListHeight + soundHorizontalHeight + 16.0f;
 						const char* soundEventsTitle = SofiText("Sucesos del sistema", "System events");
 						const char* soundLibraryTitle = SofiText("Biblioteca de sonidos", "Sound library");
 						const std::string soundLibraryPathLabel = "audio/winos2";
@@ -3998,36 +4001,11 @@ static void SofiDrawWin3xSystemVolumeControl()
 							ImVec2(soundContentLeft + 2.0f, soundButtonY + 8.0f),
 							IM_COL32(0,0,0,255), assignedText.c_str());
 
-						auto drawSystemSoundButton = [&](const char* widgetId, const char* label,
-							const ImVec2& buttonPos, const ImVec2& buttonSize) -> bool
-						{
-							ImGui::SetCursorScreenPos(buttonPos);
-							ImGui::PushID(widgetId);
-							const bool pressed = ImGui::InvisibleButton("##OS2PushButton", buttonSize);
-							const bool held = ImGui::IsItemActive();
-							const ImVec2 buttonMin = ImGui::GetItemRectMin();
-							const ImVec2 buttonMax = ImGui::GetItemRectMax();
-							ImGui::PopID();
-							const ImU32 face = IM_COL32(206,206,206,255);
-							const ImU32 light = held ? IM_COL32(96,96,96,255) : IM_COL32(255,255,255,255);
-							const ImU32 shadow = held ? IM_COL32(255,255,255,255) : IM_COL32(96,96,96,255);
-							systemSoundDraw->AddRectFilled(buttonMin, buttonMax, face);
-							systemSoundDraw->AddLine(buttonMin, ImVec2(buttonMax.x, buttonMin.y), light, 1.0f);
-							systemSoundDraw->AddLine(buttonMin, ImVec2(buttonMin.x, buttonMax.y), light, 1.0f);
-							systemSoundDraw->AddLine(ImVec2(buttonMin.x, buttonMax.y - 1.0f), buttonMax, shadow, 1.0f);
-							systemSoundDraw->AddLine(ImVec2(buttonMax.x - 1.0f, buttonMin.y), buttonMax, shadow, 1.0f);
-							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
-							SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(buttonMin.x + (buttonSize.x - labelSize.x) * 0.5f,
-									buttonMin.y + (buttonSize.y - labelSize.y) * 0.5f),
-								IM_COL32(0,0,0,255), label);
-							return pressed;
-						};
-
-						const float buttonsWidth = 150.0f + 12.0f + 96.0f;
-						const float buttonsX = soundContentLeft + (soundContentRight - soundContentLeft - buttonsWidth) * 0.5f;
-						if (drawSystemSoundButton("OS2AddWav", SofiText("AGREGAR WAV...", "ADD WAV..."),
-							ImVec2(buttonsX, soundButtonY), ImVec2(150.0f, 30.0f)))
+						const float buttonsWidth = 150.0f + 12.0f + 68.0f;
+						const float buttonsX = soundContentLeft +
+							(soundListsRegionWidth - buttonsWidth) * 0.5f;
+						if (SofiWinOS2DrawBeveledButton("##OS2AddWav",
+							SofiText("AGREGAR WAV...", "ADD WAV..."), ImVec2(150.0f, 30.0f)))
 						{
 							bool cancelled = false;
 							std::string selectedPath;
@@ -4050,8 +4028,44 @@ static void SofiDrawWin3xSystemVolumeControl()
 							}
 							(void)cancelled;
 						}
-						if (drawSystemSoundButton("OS2TestWav", SofiText("PROBAR", "TEST"),
-							ImVec2(buttonsX + 162.0f, soundButtonY), ImVec2(96.0f, 30.0f)))
+						auto drawOS2SoundTestButton = [&](const ImVec2& buttonPos) -> bool
+						{
+							const ImVec2 buttonSize(68.0f, 68.0f);
+							ImGui::SetCursorScreenPos(buttonPos);
+							const bool pressed = ImGui::InvisibleButton("##OS2SoundTestButton", buttonSize);
+							const bool held = ImGui::IsItemActive();
+							const ImVec2 buttonMin = ImGui::GetItemRectMin();
+							const ImVec2 buttonMax = ImGui::GetItemRectMax();
+							const ImU32 face = IM_COL32(206,206,206,255);
+							const ImU32 black = IM_COL32(0,0,0,255);
+							const ImU32 light = held ? IM_COL32(96,96,96,255) : IM_COL32(255,255,255,255);
+							const ImU32 dark = held ? IM_COL32(255,255,255,255) : IM_COL32(64,64,64,255);
+							systemSoundDraw->AddRectFilled(buttonMin, buttonMax, face);
+							systemSoundDraw->AddRect(buttonMin, buttonMax, black, 0.0f, 0, 1.0f);
+							systemSoundDraw->AddLine(ImVec2(buttonMin.x + 1.0f, buttonMin.y + 1.0f),
+								ImVec2(buttonMax.x - 2.0f, buttonMin.y + 1.0f), light, 1.0f);
+							systemSoundDraw->AddLine(ImVec2(buttonMin.x + 1.0f, buttonMin.y + 1.0f),
+								ImVec2(buttonMin.x + 1.0f, buttonMax.y - 2.0f), light, 1.0f);
+							systemSoundDraw->AddLine(ImVec2(buttonMin.x + 1.0f, buttonMax.y - 2.0f),
+								ImVec2(buttonMax.x - 2.0f, buttonMax.y - 2.0f), dark, 1.0f);
+							systemSoundDraw->AddLine(ImVec2(buttonMax.x - 2.0f, buttonMin.y + 1.0f),
+								ImVec2(buttonMax.x - 2.0f, buttonMax.y - 2.0f), dark, 1.0f);
+							const float centerX = (buttonMin.x + buttonMax.x) * 0.5f;
+							const float playCenterY = buttonMin.y + 23.0f;
+							const ImVec2 playTriangle[3] = {
+								ImVec2(centerX - 5.0f, playCenterY - 7.0f),
+								ImVec2(centerX - 5.0f, playCenterY + 7.0f),
+								ImVec2(centerX + 7.0f, playCenterY)
+							};
+							systemSoundDraw->AddConvexPolyFilled(playTriangle, 3, black);
+							const char* testLabel = SofiText("Prueba", "Test");
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TEXT, testLabel);
+							SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_TEXT,
+								ImVec2(centerX - labelSize.x * 0.5f, buttonMax.y - labelSize.y - 8.0f),
+								black, testLabel);
+							return pressed;
+						};
+						if (drawOS2SoundTestButton(ImVec2(buttonsX + 162.0f, soundButtonY - 18.0f)))
 						{
 							const char* id = SofiWinOS2SystemSoundIds[SofiWinOS2SystemSoundsSelectedEvent];
 							if (!SofiWinOS2SystemSoundPaths[SofiWinOS2SystemSoundsSelectedEvent].empty())
