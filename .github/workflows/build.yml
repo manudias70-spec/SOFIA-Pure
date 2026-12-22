@@ -485,6 +485,35 @@ jobs:
         New-Item -ItemType Directory -Force -Path $systemSoundDestination | Out-Null
         Copy-Item -LiteralPath "main/SELECT.WAV" -Destination (Join-Path $systemSoundDestination "SELECT.WAV")
         Copy-Item -LiteralPath "main/ENTER.WAV" -Destination (Join-Path $systemSoundDestination "ENTER.WAV")
+
+        # Package the nine native OS/2 Warp system sounds alongside the executable.
+        # The runtime loader reads this exact directory: dist/audio/winos2.
+        $os2SystemSoundSource = "main/audio/winos2"
+        $os2SystemSoundDestination = "main/dist/audio/winos2"
+        New-Item -ItemType Directory -Force -Path $os2SystemSoundDestination | Out-Null
+        $expectedOS2SoundFiles = @(
+          "os2_startup.wav",
+          "os2_shutdown.wav",
+          "os2_selection.wav",
+          "os2_error.wav",
+          "os2_warning.wav",
+          "os2_printer.wav",
+          "os2_shredder.wav",
+          "os2_window_open_maximize.wav",
+          "os2_close_minimize.wav"
+        )
+        foreach ($soundFile in $expectedOS2SoundFiles) {
+          $sourceFile = Join-Path $os2SystemSoundSource $soundFile
+          if (-not (Test-Path -LiteralPath $sourceFile -PathType Leaf)) {
+            throw "Missing OS/2 system sound asset: $sourceFile"
+          }
+          Copy-Item -LiteralPath $sourceFile -Destination (Join-Path $os2SystemSoundDestination $soundFile) -Force
+        }
+        $packagedOS2SoundCount = @(Get-ChildItem -LiteralPath $os2SystemSoundDestination -Filter "*.wav" -File).Count
+        if ($packagedOS2SoundCount -ne $expectedOS2SoundFiles.Count) {
+          throw "Expected $($expectedOS2SoundFiles.Count) OS/2 WAV files, packaged $packagedOS2SoundCount"
+        }
+        Write-Host "Packaged and verified $packagedOS2SoundCount native OS/2 system sounds."
         Copy-Item -LiteralPath "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Destination "main/dist/xaudio2_9redist.dll"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
@@ -985,6 +1014,35 @@ jobs:
         New-Item -ItemType Directory -Force -Path $systemSoundDestination | Out-Null
         Copy-Item -LiteralPath "main/SELECT.WAV" -Destination (Join-Path $systemSoundDestination "SELECT.WAV")
         Copy-Item -LiteralPath "main/ENTER.WAV" -Destination (Join-Path $systemSoundDestination "ENTER.WAV")
+
+        # Package the nine native OS/2 Warp system sounds alongside the executable.
+        # The runtime loader reads this exact directory: dist/audio/winos2.
+        $os2SystemSoundSource = "main/audio/winos2"
+        $os2SystemSoundDestination = "main/dist/audio/winos2"
+        New-Item -ItemType Directory -Force -Path $os2SystemSoundDestination | Out-Null
+        $expectedOS2SoundFiles = @(
+          "os2_startup.wav",
+          "os2_shutdown.wav",
+          "os2_selection.wav",
+          "os2_error.wav",
+          "os2_warning.wav",
+          "os2_printer.wav",
+          "os2_shredder.wav",
+          "os2_window_open_maximize.wav",
+          "os2_close_minimize.wav"
+        )
+        foreach ($soundFile in $expectedOS2SoundFiles) {
+          $sourceFile = Join-Path $os2SystemSoundSource $soundFile
+          if (-not (Test-Path -LiteralPath $sourceFile -PathType Leaf)) {
+            throw "Missing OS/2 system sound asset: $sourceFile"
+          }
+          Copy-Item -LiteralPath $sourceFile -Destination (Join-Path $os2SystemSoundDestination $soundFile) -Force
+        }
+        $packagedOS2SoundCount = @(Get-ChildItem -LiteralPath $os2SystemSoundDestination -Filter "*.wav" -File).Count
+        if ($packagedOS2SoundCount -ne $expectedOS2SoundFiles.Count) {
+          throw "Expected $($expectedOS2SoundFiles.Count) OS/2 WAV files, packaged $packagedOS2SoundCount"
+        }
+        Write-Host "Packaged and verified $packagedOS2SoundCount native OS/2 system sounds."
         Copy-Item -LiteralPath "main/third_party/xaudio2/bin/xaudio2_9redist.dll" -Destination "main/dist/xaudio2_9redist.dll"
         Copy-Item -LiteralPath "main/README.md" -Destination "main/dist/README.md"
         Copy-Item -LiteralPath "main/Rajdhani-SemiBold.ttf" -Destination "main/dist/Rajdhani-SemiBold.ttf"
