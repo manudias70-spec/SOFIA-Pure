@@ -23888,6 +23888,140 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					masterWithFooterDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
+					// Sistema OS/2 Core: primer control migrado. La configuración es
+					// compartida entre skins; únicamente el dibujo y la interacción visual son OS/2.
+					if (os2MasterWithFooterActiveTab == 0)
+					{
+						static const char* os2CyclesLabels[] = {
+							"Auto", "Max", "8086/8088 - 315 cps", "286 - 1320 cps", "286 - 2750 cps",
+							"386 - 4720 cps", "386DX - 7800 cps", "486DX - 13400 cps", "486DX2 - 26800 cps",
+							"Pentium - 77000 cps", "Pentium II - 200000 cps", "Pentium III - 500000 cps",
+							"AMD Athlon - 1000000 cps"
+						};
+						static const char* os2CyclesValues[] = {
+							"auto", "max", "315", "1320", "2750", "4720", "7800", "13400",
+							"26800", "77000", "200000", "500000", "1000000"
+						};
+						static int os2CyclesSelection = -1;
+						static int os2CyclesFirstVisible = 0;
+						static bool os2MaximumMode = false;
+						static std::string os2SavedCyclesValue = "auto";
+						auto os2ReadCycles = [&]() -> std::string {
+							std::string value = "auto";
+							mtxCoreOptions.Lock();
+							const retro_core_option_v2_definition* option = SofiLauncherFindCoreOption("dosbox_pure_cycles");
+							if (option && option->values && option->values[0].value) {
+								const char* active = GetSetting("dosbox_pure_cycles", option->default_value);
+							if (active) value = active;
+							}
+						mtxCoreOptions.Unlock();
+						return value;
+					};
+					const std::string os2CurrentCycles = os2ReadCycles();
+					for (int i = 0; i < IM_ARRAYSIZE(os2CyclesValues); ++i)
+						if (os2CurrentCycles == os2CyclesValues[i]) { os2CyclesSelection = i; break; }
+					os2MaximumMode = (os2CurrentCycles == "max");
+					if (!os2MaximumMode && os2CurrentCycles != "max") os2SavedCyclesValue = os2CurrentCycles;
+					const float groupX = sheetMin.x + 12.0f;
+					const float groupY = headerRuleY + 14.0f;
+					const float listW = 220.0f;
+					const float listH = 326.0f * 0.340f;
+					const float rowH = listH / 5.0f;
+					const float groupW = listW + 24.82f + 18.0f;
+					const float groupH = 24.0f + listH + 34.0f + 24.0f;
+					const ImVec2 groupMin(groupX, groupY);
+					const ImVec2 groupMax(groupX + groupW, groupY + groupH);
+					masterWithFooterDraw->AddRectFilled(groupMin, groupMax, os2Gray);
+					masterWithFooterDraw->AddRect(groupMin, groupMax, IM_COL32(255,255,255,255), 0.0f, 0, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(groupMin.x, groupMin.y), ImVec2(groupMax.x, groupMin.y), bevelDark, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(groupMin.x, groupMin.y), ImVec2(groupMin.x, groupMax.y), bevelDark, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMin.y + 1.0f), ImVec2(groupMax.x - 1.0f, groupMin.y + 1.0f), bevelLight, 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMin.y + 1.0f), ImVec2(groupMin.x + 1.0f, groupMax.y - 1.0f), bevelLight, 1.0f);
+					const char* cyclesTitle = "Rendimiento emulado";
+					const ImVec2 cyclesTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, cyclesTitle);
+					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(groupMin.x + 8.0f, groupMin.y - cyclesTitleSize.y * 0.5f),
+						IM_COL32(0,0,128,255), cyclesTitle);
+					const ImVec2 listMin(groupMin.x + 8.0f, groupMin.y + 18.0f);
+					const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+					masterWithFooterDraw->AddRectFilled(listMin, listMax, IM_COL32(255,255,255,255));
+					masterWithFooterDraw->AddLine(listMin, ImVec2(listMax.x, listMin.y), IM_COL32(64,64,64,255), 1.0f);
+					masterWithFooterDraw->AddLine(listMin, ImVec2(listMin.x, listMax.y), IM_COL32(64,64,64,255), 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f), ImVec2(listMax.x - 1.0f, listMin.y + 1.0f), IM_COL32(128,128,128,255), 1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f), ImVec2(listMin.x + 1.0f, listMax.y - 1.0f), IM_COL32(128,128,128,255), 1.0f);
+					const int maxFirst = IM_ARRAYSIZE(os2CyclesLabels) - 5;
+					os2CyclesFirstVisible = ImClamp(os2CyclesFirstVisible, 0, maxFirst);
+					if (ImGui::IsWindowHovered() && ImGui::GetIO().MouseWheel != 0.0f &&
+						ImGui::GetIO().MousePos.x >= listMin.x && ImGui::GetIO().MousePos.x <= listMax.x &&
+						ImGui::GetIO().MousePos.y >= listMin.y && ImGui::GetIO().MousePos.y <= listMax.y)
+						os2CyclesFirstVisible = ImClamp(os2CyclesFirstVisible - (int)ImGui::GetIO().MouseWheel, 0, maxFirst);
+					masterWithFooterDraw->PushClipRect(ImVec2(listMin.x + 2.0f, listMin.y + 2.0f), ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+					for (int row = 0; row < 5; ++row) {
+						const int item = os2CyclesFirstVisible + row;
+						const float y = listMin.y + row * rowH;
+						const ImVec2 rowMin(listMin.x + 2.0f, y + 1.0f);
+						const ImVec2 rowMax(listMax.x - 2.0f, y + rowH);
+						if (item == os2CyclesSelection) masterWithFooterDraw->AddRectFilled(rowMin, rowMax, IM_COL32(0,0,128,255));
+						const ImU32 textColor = item == os2CyclesSelection ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255);
+						const ImVec2 textSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, os2CyclesLabels[item]);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(listMin.x + 8.0f, y + (rowH - textSize.y) * 0.5f), textColor, os2CyclesLabels[item]);
+						ImGui::SetCursorScreenPos(rowMin);
+						ImGui::PushID(item);
+						if (ImGui::InvisibleButton("##OS2CyclesRow", ImVec2(listW - 4.0f, rowH - 1.0f))) {
+							os2CyclesSelection = item;
+							if (!os2MaximumMode) {
+								const char* chosen = os2CyclesValues[item];
+								if (item == 1) os2SavedCyclesValue = os2CurrentCycles;
+								SofiVideoSetSetting("dosbox_pure_cycles", chosen);
+								DirtySettings();
+							}
+						}
+						ImGui::PopID();
+					}
+					masterWithFooterDraw->PopClipRect();
+					// Scrollbar vertical: mismo ancho y altura que la pieza del molde.
+					const ImVec2 scrollMin(listMax.x + 4.0f, listMin.y);
+					const ImVec2 scrollMax(scrollMin.x + 73.0f * 0.340f, listMax.y);
+					masterWithFooterDraw->AddRectFilled(scrollMin, scrollMax, os2Gray);
+					masterWithFooterDraw->AddRect(scrollMin, scrollMax, IM_COL32(64,64,64,255), 0.0f, 0, 1.0f);
+					const float scrollTrackH = listH - 32.0f;
+					const float thumbH = ImMax(16.0f, scrollTrackH * 5.0f / (float)IM_ARRAYSIZE(os2CyclesLabels));
+					const float thumbY = scrollMin.y + 16.0f + (scrollTrackH - thumbH) * (maxFirst ? (float)os2CyclesFirstVisible / (float)maxFirst : 0.0f);
+					masterWithFooterDraw->AddRectFilled(ImVec2(scrollMin.x + 3.0f, thumbY), ImVec2(scrollMax.x - 3.0f, thumbY + thumbH), IM_COL32(160,160,160,255));
+					const ImVec2 checkPos(groupMin.x + 8.0f, listMax.y + 8.0f);
+					const ImVec2 checkSize(13.0f, 13.0f);
+					masterWithFooterDraw->AddRectFilled(checkPos, ImVec2(checkPos.x + checkSize.x, checkPos.y + checkSize.y), IM_COL32(255,255,255,255));
+					masterWithFooterDraw->AddRect(checkPos, ImVec2(checkPos.x + checkSize.x, checkPos.y + checkSize.y), IM_COL32(64,64,64,255));
+					if (os2MaximumMode) {
+						masterWithFooterDraw->AddLine(ImVec2(checkPos.x + 3.0f, checkPos.y + 7.0f), ImVec2(checkPos.x + 6.0f, checkPos.y + 10.0f), IM_COL32(0,0,0,255), 2.0f);
+						masterWithFooterDraw->AddLine(ImVec2(checkPos.x + 6.0f, checkPos.y + 10.0f), ImVec2(checkPos.x + 11.0f, checkPos.y + 3.0f), IM_COL32(0,0,0,255), 2.0f);
+					}
+					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(checkPos.x + 20.0f, checkPos.y - 1.0f), IM_COL32(0,0,0,255), "Máximo");
+					ImGui::SetCursorScreenPos(checkPos);
+					if (ImGui::InvisibleButton("##OS2CyclesMaximum", ImVec2(100.0f, 18.0f))) {
+						os2MaximumMode = !os2MaximumMode;
+						if (os2MaximumMode) {
+							if (os2CurrentCycles != "max") os2SavedCyclesValue = os2CurrentCycles;
+							os2CyclesSelection = 1;
+							SofiVideoSetSetting("dosbox_pure_cycles", "max");
+						} else {
+							bool validRestore = false;
+							mtxCoreOptions.Lock();
+							const retro_core_option_v2_definition* option = SofiLauncherFindCoreOption("dosbox_pure_cycles");
+							if (option && option->values) for (int i = 0; option->values[i].value; ++i)
+								if (os2SavedCyclesValue == option->values[i].value) { validRestore = true; break; }
+							mtxCoreOptions.Unlock();
+							SofiVideoSetSetting("dosbox_pure_cycles", validRestore ? os2SavedCyclesValue.c_str() : "auto");
+						}
+						DirtySettings();
+					}
+					}
+					// La lista se actualiza en el siguiente frame desde la opción compartida.
+					if (os2MaximumMode) os2CyclesSelection = 1;
+				}
+
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
