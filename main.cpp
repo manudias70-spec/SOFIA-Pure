@@ -27403,8 +27403,10 @@ ImGui::EndChild();
 						// Ventana Video usa el mismo ancho mínimo de Core/Audio.
 						// Así caben dos ListBox maestros completos, sin cambiar escalas.
 						const float adapterFrameWidth = sheetMax.x - sheetMin.x - 16.0f;
-						const float adapterFrameHeight = 380.0f;
 						const ImVec2 adapterFrameMin(sheetMin.x + 8.0f, headerRuleY + 14.0f);
+						// El marco Adaptador ocupa hasta el fondo útil de la hoja.
+						// Así la fila inferior puede alinearse con la base de la ventana.
+						const float adapterFrameHeight = sheetMax.y - adapterFrameMin.y - 8.0f;
 						const ImVec2 adapterFrameMax(adapterFrameMin.x + adapterFrameWidth,
 							adapterFrameMin.y + adapterFrameHeight);
 						drawAdapterFrame(adapterFrameMin, adapterFrameMax, "Adaptador");
@@ -27711,11 +27713,33 @@ ImGui::EndChild();
 						}
 
 						// SVGA: marco original con el grupo Memoria anidado.
-						// No se cambia su jerarquía: Modo a la izquierda, Memoria a la derecha.
-						const float lowerGroupsY = machineFrameMax.y + 18.0f;
+						// Se conserva la jerarquía: Modo a la izquierda, Memoria a la derecha.
+						// La fila SVGA/Hércules se ancla al fondo útil de la ventana.
+						const float svgaFrameHeight = 190.0f;
+						const float lowerGroupsBottomY = adapterFrameMax.y - 12.0f;
+						const float lowerGroupsY = lowerGroupsBottomY - svgaFrameHeight;
 						const ImVec2 svgaFrameMin(adapterFrameMin.x + 12.0f, lowerGroupsY);
-						const ImVec2 svgaFrameMax(svgaFrameMin.x + 320.0f,
-							svgaFrameMin.y + 165.0f);
+						const float radioRadius = 8.0f;
+						float svgaMaxModeLabelWidth = 0.0f;
+						if (svgaOption && svgaOption->items)
+						{
+							for (int i = 0; i < svgaOption->count; ++i)
+							{
+								const char* rawLabel = svgaOption->items[i] ?
+									svgaOption->items[i] : svgaOption->values[i];
+								const char* translated = SofiTranslate(rawLabel);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(
+								SOFI_WIN3X_FONT_MENU, translated ? translated : rawLabel);
+							svgaMaxModeLabelWidth = ImMax(svgaMaxModeLabelWidth, labelSize.x);
+							}
+						}
+						// Memoria comienza después de la etiqueta SVGA más larga,
+						// con margen propio: ningún texto queda debajo del marco anidado.
+						const float memoryFrameOffsetX = 10.0f + radioRadius * 2.0f +
+							5.0f + svgaMaxModeLabelWidth + 14.0f;
+						const float svgaFrameWidth = memoryFrameOffsetX + 145.0f + 12.0f;
+						const ImVec2 svgaFrameMax(svgaFrameMin.x + svgaFrameWidth,
+							svgaFrameMin.y + svgaFrameHeight);
 						drawAdapterFrame(svgaFrameMin, svgaFrameMax, "SVGA");
 
 						const char* svgaModeTitle = SofiText("Modo", "Mode");
@@ -27723,10 +27747,11 @@ ImGui::EndChild();
 							ImVec2(svgaFrameMin.x + 10.0f, svgaFrameMin.y + 19.0f),
 							adapterBlue, svgaModeTitle);
 						int svgaSelected = readAdapterOptionIndex(svgaOption);
-						const float radioRadius = 8.0f;
 						const float radioRowGap = 21.0f;
 						const float radioStartX = svgaFrameMin.x + 10.0f;
-						const float radioStartY = svgaFrameMin.y + 27.0f;
+						// Separación vertical adicional para que "Modo" no se solape
+						// con la primera opción y las seis filas respiren dentro del marco.
+						const float radioStartY = svgaFrameMin.y + 40.0f;
 
 						auto drawAdapterRadio = [&](int controlId, const char* label,
 							bool selected, const ImVec2& radioMin) -> bool
@@ -27797,7 +27822,7 @@ ImGui::EndChild();
 						}
 
 						// Cuadro Memoria anidado y checkboxes del molde maestro.
-						const ImVec2 memoryFrameMin(svgaFrameMin.x + 166.0f,
+						const ImVec2 memoryFrameMin(svgaFrameMin.x + memoryFrameOffsetX,
 							svgaFrameMin.y + 22.0f);
 						const ImVec2 memoryFrameMax(memoryFrameMin.x + 145.0f,
 							memoryFrameMin.y + 110.0f);
@@ -27868,7 +27893,7 @@ ImGui::EndChild();
 
 						// Hércules conserva su marco independiente y los tres radios.
 						const ImVec2 herculesFrameMin(adapterFrameMax.x - 12.0f - 150.0f,
-							svgaFrameMin.y + 77.0f);
+							lowerGroupsBottomY - 88.0f);
 						const ImVec2 herculesFrameMax(herculesFrameMin.x + 150.0f,
 							herculesFrameMin.y + 88.0f);
 						drawAdapterFrame(herculesFrameMin, herculesFrameMax,
