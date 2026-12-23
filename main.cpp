@@ -28813,7 +28813,7 @@ ImGui::EndChild();
 								ImVec2(checkMax.x - 1.0f, checkMax.y), imageWhite, 1.0f);
 							if (checked)
 							{
-								const ImU32 tick = imageBlack;
+								const ImU32 tick = imageBlue;
 								masterWithFooterDraw->AddLine(
 									ImVec2(checkMin.x + 3.0f, cy),
 									ImVec2(checkMin.x + 6.0f, cy + 3.0f), tick, 2.0f);
