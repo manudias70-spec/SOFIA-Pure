@@ -27409,7 +27409,7 @@ ImGui::EndChild();
 						const float adapterFrameHeight = sheetMax.y - adapterFrameMin.y - 8.0f;
 						const ImVec2 adapterFrameMax(adapterFrameMin.x + adapterFrameWidth,
 							adapterFrameMin.y + adapterFrameHeight);
-						drawAdapterFrame(adapterFrameMin, adapterFrameMax, "Adaptador");
+						// Se elimina únicamente el marco general «Adaptador»; se conservan sus coordenadas de anclaje.
 
 						// Las dos listas usan el tamaño maestro exacto: cuerpo de 220 px,
 						// barras originales y cinco filas visibles.
