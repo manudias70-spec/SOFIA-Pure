@@ -26276,6 +26276,318 @@ ImGui::EndChild();
 						}
 					}
 
+
+					// Tercera pestaña: MIDI. Lista dinámica de todos los valores que publica
+					// dosbox_pure_midi, presentada con el ListBox exacto del Panel maestro.
+					if (os2MasterWithFooterActiveTab == 2)
+					{
+						const float midiFrameWidth = sheetMax.x - sheetMin.x - 24.0f;
+						const float midiFrameHeight = 162.0f;
+						const ImVec2 midiFrameMin(sheetMin.x + 12.0f,
+							sheetMax.y - 18.0f - midiFrameHeight);
+						const ImVec2 midiFrameMax(midiFrameMin.x + midiFrameWidth,
+							midiFrameMin.y + midiFrameHeight);
+						const char* midiFrameTitle = SofiText("Salida MIDI", "MIDI Output");
+						const ImVec2 midiTitleSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, midiFrameTitle);
+						const float midiTitleGapMin = midiFrameMin.x + 5.0f;
+						const float midiTitleGapMax = midiFrameMin.x + 10.0f + midiTitleSize.x;
+						const ImU32 midiFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 midiFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 midiFrameShadow = IM_COL32(160,160,160,255);
+
+						masterWithFooterDraw->AddLine(midiFrameMin,
+							ImVec2(midiTitleGapMin, midiFrameMin.y), midiFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(midiTitleGapMax, midiFrameMin.y),
+							ImVec2(midiFrameMax.x, midiFrameMin.y), midiFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(midiFrameMin,
+							ImVec2(midiFrameMin.x, midiFrameMax.y), midiFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(midiFrameMax.x, midiFrameMin.y),
+							midiFrameMax, midiFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(midiFrameMin.x, midiFrameMax.y),
+							midiFrameMax, midiFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(midiFrameMin.x + 1.0f, midiFrameMin.y + 1.0f),
+							ImVec2(midiTitleGapMin, midiFrameMin.y + 1.0f),
+							midiFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(midiTitleGapMax, midiFrameMin.y + 1.0f),
+							ImVec2(midiFrameMax.x - 1.0f, midiFrameMin.y + 1.0f),
+							midiFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(midiFrameMin.x + 1.0f, midiFrameMin.y + 1.0f),
+							ImVec2(midiFrameMin.x + 1.0f, midiFrameMax.y - 1.0f),
+							midiFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(midiFrameMin.x + 1.0f, midiFrameMax.y - 1.0f),
+							ImVec2(midiFrameMax.x - 1.0f, midiFrameMax.y - 1.0f),
+							midiFrameShadow, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(midiFrameMax.x - 1.0f, midiFrameMin.y + 1.0f),
+							ImVec2(midiFrameMax.x - 1.0f, midiFrameMax.y - 1.0f),
+							midiFrameShadow, 1.0f);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(midiFrameMin.x + 10.0f,
+								midiFrameMin.y - midiTitleSize.y * 0.5f),
+							IM_COL32(0,0,128,255), midiFrameTitle);
+
+						// Copiar valores y etiquetas mientras se mantiene el bloqueo;
+						// el ListBox trabaja luego con sus propias cadenas estables.
+						std::vector<std::string> midiItems;
+						std::vector<std::string> midiValues;
+						int midiSelected = -1;
+						bool midiOptionsAvailable = false;
+						{
+							mtxCoreOptions.Lock();
+							const retro_core_option_v2_definition* midiOption = NULL;
+							for (const retro_core_option_v2_definition* it = SofiCoreOptionDefinitions;
+								it && it->key; ++it)
+							{
+								if (!strcmp(it->key, "dosbox_pure_midi"))
+								{
+									midiOption = it;
+									break;
+								}
+							}
+							if (midiOption && midiOption->values && midiOption->values[0].value)
+							{
+								midiOptionsAvailable = true;
+								const char* activeMidi = GetSetting("dosbox_pure_midi",
+									midiOption->default_value);
+								for (int i = 0; midiOption->values[i].value; ++i)
+								{
+									const char* rawLabel = midiOption->values[i].label ?
+										midiOption->values[i].label : midiOption->values[i].value;
+									const char* translatedLabel = SofiTranslate(rawLabel);
+									midiItems.emplace_back(translatedLabel ? translatedLabel : rawLabel);
+									midiValues.emplace_back(midiOption->values[i].value);
+									if (activeMidi && !strcmp(activeMidi, midiOption->values[i].value))
+										midiSelected = i;
+								}
+							}
+							mtxCoreOptions.Unlock();
+						}
+
+						// Dimensiones maestras: ancho total 250 px, área de lista 100 px,
+						// cinco filas, barras y texturas con escalas originales.
+						const float midiListTotalWidth = 250.0f;
+						const float midiVerticalScale = 0.340f;
+						const float midiListHeight = 100.0f;
+						const float midiHorizontalScale = 0.306f;
+						const float midiHorizontalHeight = 69.0f * midiHorizontalScale;
+						const ImVec2 midiListOrigin(midiFrameMin.x + 14.0f,
+							midiFrameMin.y + 22.0f);
+
+						auto drawMidiControlImage = [&](int index, const ImVec2& min,
+							const ImVec2& size)
+						{
+							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+							if (texture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture,
+									min, ImVec2(min.x + size.x, min.y + size.y));
+						};
+
+						auto drawMidiMasterListBox = [&](const char* widgetId,
+							const std::vector<std::string>& items,
+							int& selectedIndex, int& firstVisible, int& horizontalValue,
+							const ImVec2& listOrigin, float totalWidth) -> bool
+						{
+							const int visibleRows = 5;
+							const float verticalW = 73.0f * midiVerticalScale;
+							const float listW = totalWidth - verticalW;
+							const float listH = midiListHeight;
+							const float rowH = listH / (float)visibleRows;
+							const ImVec2 listMin(listOrigin.x, listOrigin.y);
+							const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+							const ImU32 listWhite = IM_COL32(255,255,255,255);
+							const ImU32 listBlack = IM_COL32(0,0,0,255);
+							const ImU32 listShadow = IM_COL32(64,64,64,255);
+							const ImU32 listSelection = IM_COL32(0,0,128,255);
+							const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
+							firstVisible = ImClamp(firstVisible, 0, maxFirstVisible);
+							selectedIndex = items.empty() ? -1 :
+								ImClamp(selectedIndex, -1, (int)items.size() - 1);
+
+							masterWithFooterDraw->AddRectFilled(listMin, listMax, listWhite);
+							masterWithFooterDraw->AddLine(listMin,
+								ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+							masterWithFooterDraw->AddLine(listMin,
+								ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+								ImVec2(listMax.x - 1.0f, listMin.y + 1.0f),
+								IM_COL32(128,128,128,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+								ImVec2(listMin.x + 1.0f, listMax.y - 1.0f),
+								IM_COL32(128,128,128,255), 1.0f);
+							masterWithFooterDraw->PushClipRect(
+								ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+								ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+
+							bool selectionChanged = false;
+							ImGui::PushID(widgetId);
+							for (int row = 0; row < visibleRows; ++row)
+							{
+								const int itemIndex = firstVisible + row;
+								if (itemIndex >= (int)items.size()) break;
+								const float rowY = listMin.y + row * rowH;
+								const ImVec2 rowMin(listMin.x + 2.0f, rowY + 1.0f);
+								const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
+								if (itemIndex == selectedIndex)
+									masterWithFooterDraw->AddRectFilled(rowMin, rowMax,
+										listSelection);
+								const ImU32 textColor = (itemIndex == selectedIndex) ?
+									listWhite : listBlack;
+								const float textOffset = (float)horizontalValue * 1.15f;
+								const ImVec2 textSize = SofiWinOS2RoleTextSize(
+									SOFI_WIN3X_FONT_MENU, items[itemIndex].c_str());
+								SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+									ImVec2(listMin.x + 9.0f - textOffset,
+										rowY + (rowH - textSize.y) * 0.5f),
+									textColor, items[itemIndex].c_str());
+
+								ImGui::SetCursorScreenPos(rowMin);
+								ImGui::PushID(itemIndex);
+								if (ImGui::InvisibleButton("##OS2MidiListItem",
+									ImVec2(listW - 4.0f, rowH - 1.0f)))
+								{
+									selectedIndex = itemIndex;
+									selectionChanged = true;
+								}
+								ImGui::PopID();
+							}
+							ImGui::PopID();
+							masterWithFooterDraw->PopClipRect();
+
+							// Barra vertical idéntica al control maestro.
+							const float vX = listMax.x;
+							const float vArrowW = 73.0f * midiVerticalScale;
+							const float vUpH = 93.0f * midiVerticalScale;
+							const float vDownH = 86.0f * midiVerticalScale;
+							const float vChannelH = ImMax(1.0f, listH - vUpH - vDownH);
+							const float vChannelY = listMin.y + vUpH;
+							const float vThumbH = 90.0f * midiVerticalScale;
+							const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
+							const float vRatio = maxFirstVisible > 0 ?
+								(float)firstVisible / (float)maxFirstVisible : 0.0f;
+							const float vThumbY = vChannelY + vTravel * vRatio;
+							drawMidiControlImage(0, ImVec2(vX, listMin.y),
+								ImVec2(vArrowW, vUpH));
+							drawMidiControlImage(7, ImVec2(vX, vChannelY),
+								ImVec2(vArrowW, vChannelH));
+							drawMidiControlImage(4,
+								ImVec2(vX + (vArrowW - 53.0f * midiVerticalScale) * 0.5f,
+									vThumbY),
+								ImVec2(53.0f * midiVerticalScale, vThumbH));
+							drawMidiControlImage(1, ImVec2(vX, vChannelY + vChannelH),
+								ImVec2(vArrowW, vDownH));
+							ImGui::PushID(widgetId);
+							ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
+							if (ImGui::InvisibleButton("##OS2MidiScrollUp",
+								ImVec2(vArrowW, vUpH)) && firstVisible > 0)
+								--firstVisible;
+							ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+							ImGui::InvisibleButton("##OS2MidiScrollTrack",
+								ImVec2(vArrowW, vChannelH));
+							if (ImGui::IsItemActive() && maxFirstVisible > 0)
+							{
+								const float mouseRatio = ImClamp(
+									(ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) /
+									vTravel, 0.0f, 1.0f);
+								firstVisible = ImClamp((int)(mouseRatio * maxFirstVisible + 0.5f),
+									0, maxFirstVisible);
+							}
+							ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+							if (ImGui::InvisibleButton("##OS2MidiScrollDown",
+								ImVec2(vArrowW, vDownH)) && firstVisible < maxFirstVisible)
+								++firstVisible;
+							ImGui::PopID();
+
+							// Barra horizontal idéntica al ListBox maestro.
+							const float hY = listMax.y;
+							const float hScale = midiHorizontalScale;
+							const float hArrowLeftW = 95.0f * hScale;
+							const float hArrowRightW = 148.0f * hScale;
+							const float hArrowH = 67.0f * hScale;
+							const float hChannelW = ImMax(1.0f,
+								totalWidth - hArrowLeftW - hArrowRightW);
+							const float hChannelH = 69.0f * hScale;
+							const float hThumbW = 366.0f * hScale;
+							const float hThumbH = 48.0f * hScale;
+							const float hChannelX = listMin.x + hArrowLeftW;
+							const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
+							const float hThumbX = hChannelX + hTravel *
+								((float)horizontalValue / 100.0f);
+							drawMidiControlImage(3, ImVec2(listMin.x, hY),
+								ImVec2(hArrowLeftW, hArrowH));
+							drawMidiControlImage(6, ImVec2(hChannelX, hY),
+								ImVec2(hChannelW, hChannelH));
+							drawMidiControlImage(5,
+								ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f),
+								ImVec2(hThumbW, hThumbH));
+							drawMidiControlImage(2, ImVec2(hChannelX + hChannelW, hY),
+								ImVec2(hArrowRightW, hArrowH));
+							ImGui::PushID(widgetId);
+							ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
+							if (ImGui::InvisibleButton("##OS2MidiHorizontalDecrease",
+								ImVec2(hArrowLeftW, hArrowH)))
+								horizontalValue = ImMax(0, horizontalValue - 5);
+							ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+							ImGui::InvisibleButton("##OS2MidiHorizontalTrack",
+								ImVec2(hChannelW, hChannelH));
+							if (ImGui::IsItemActive() && hTravel > 0.5f)
+							{
+								const float mouseRatio = ImClamp(
+									(ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) /
+									hTravel, 0.0f, 1.0f);
+								horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f),
+									0, 100);
+							}
+							ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+							if (ImGui::InvisibleButton("##OS2MidiHorizontalIncrease",
+								ImVec2(hArrowRightW, hArrowH)))
+								horizontalValue = ImMin(100, horizontalValue + 5);
+							ImGui::PopID();
+							return selectionChanged;
+						};
+
+						static int midiFirstVisible = 0;
+						static int midiHorizontalValue = 0;
+						if (midiOptionsAvailable && !midiItems.empty())
+						{
+							// La selección inicial siempre queda visible aunque haya muchos dispositivos.
+							if (midiSelected < 0) midiSelected = 0;
+							if (midiSelected < midiFirstVisible)
+								midiFirstVisible = midiSelected;
+							else if (midiSelected >= midiFirstVisible + 5)
+								midiFirstVisible = midiSelected - 4;
+
+							if (drawMidiMasterListBox("##OS2SystemMidiList",
+								midiItems, midiSelected, midiFirstVisible,
+								midiHorizontalValue, midiListOrigin, midiListTotalWidth))
+							{
+								if (midiSelected >= 0 && midiSelected < (int)midiValues.size())
+								{
+									SofiVideoSetSetting("dosbox_pure_midi",
+										midiValues[midiSelected].c_str());
+									SofiPlaySystemSound("SELECT");
+								}
+							}
+						}
+						else
+						{
+							const char* unavailable = SofiText(
+								"Opciones MIDI no disponibles", "MIDI options unavailable");
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(midiListOrigin.x + 4.0f, midiListOrigin.y + 4.0f),
+								IM_COL32(96,96,96,255), unavailable);
+						}
+					}
+
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
 					auto addMasterTabButton = [&](int i)
