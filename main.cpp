@@ -28684,7 +28684,7 @@ ImGui::EndChild();
 							sheetMax.y - imageFrameHeight - 8.0f);
 						const ImVec2 imageFrameMax(imageFrameMin.x + imageFrameWidth,
 							imageFrameMin.y + imageFrameHeight);
-						drawImageFrame(imageFrameMin, imageFrameMax, "Imagen");
+						// Se elimina solo el título y el marco exterior «Imagen»; la geometría interior queda como referencia.
 
 						const float imageColumnGap = 16.0f;
 						const float imageColumnWidth = (imageFrameWidth - 24.0f -
@@ -28695,7 +28695,7 @@ ImGui::EndChild();
 						const ImVec2 scalingFrameMax(scalingFrameMin.x + imageColumnWidth,
 							scalingFrameMin.y + imageTopHeight);
 						const ImVec2 aspectFrameMin(scalingFrameMin.x + imageColumnWidth +
-							imageColumnGap, imageTopY);
+							imageColumnGap, scalingFrameMax.y + 16.0f);
 						const ImVec2 aspectFrameMax(aspectFrameMin.x + imageColumnWidth,
 							aspectFrameMin.y + imageTopHeight);
 						drawImageFrame(scalingFrameMin, scalingFrameMax, "Escalado");
