@@ -25448,10 +25448,10 @@ ImGui::EndChild();
 					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
 					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
 					const ImU32 os2TabColors[4] = {
-						IM_COL32(65,198,220,255),
-						IM_COL32(143,218,177,255),
-						IM_COL32(138,137,225,255),
-						IM_COL32(65,198,220,255)
+						IM_COL32(82,220,255,255),
+						IM_COL32(132,219,173,255),
+						IM_COL32(131,145,255,255),
+						IM_COL32(212,184,173,255)
 					};
 
 					auto drawMasterTab = [&](int i)
