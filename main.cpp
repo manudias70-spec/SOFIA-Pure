@@ -25756,6 +25756,516 @@ ImGui::EndChild();
 							IM_COL32(96,96,96,255), gravisNote);
 					}
 
+
+					// Segunda pestaña: Sound Blaster.
+					// ListBox, SpinButton y CheckBox copiados de Panel maestro controles.
+					// Las dimensiones y texturas de los controles permanecen idénticas al molde.
+					if (os2MasterWithFooterActiveTab == 1)
+					{
+						const float soundBlasterFrameWidth = 340.0f;
+						const float soundBlasterFrameHeight = 480.0f;
+						const ImVec2 soundBlasterFrameMin(sheetMin.x + 12.0f,
+							sheetMax.y - 18.0f - soundBlasterFrameHeight);
+						const ImVec2 soundBlasterFrameMax(
+							soundBlasterFrameMin.x + soundBlasterFrameWidth,
+							soundBlasterFrameMin.y + soundBlasterFrameHeight);
+						const char* soundBlasterTitle = "Sound Blaster";
+						const ImVec2 soundBlasterTitleSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, soundBlasterTitle);
+						const float soundBlasterTitleGapMin = soundBlasterFrameMin.x + 5.0f;
+						const float soundBlasterTitleGapMax = soundBlasterFrameMin.x + 10.0f +
+							soundBlasterTitleSize.x;
+						const ImU32 soundBlasterFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 soundBlasterFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 soundBlasterFrameShadow = IM_COL32(160,160,160,255);
+
+						masterWithFooterDraw->AddLine(soundBlasterFrameMin,
+							ImVec2(soundBlasterTitleGapMin, soundBlasterFrameMin.y),
+							soundBlasterFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(soundBlasterTitleGapMax, soundBlasterFrameMin.y),
+							ImVec2(soundBlasterFrameMax.x, soundBlasterFrameMin.y),
+							soundBlasterFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(soundBlasterFrameMin,
+							ImVec2(soundBlasterFrameMin.x, soundBlasterFrameMax.y),
+							soundBlasterFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(soundBlasterFrameMax.x, soundBlasterFrameMin.y),
+							soundBlasterFrameMax, soundBlasterFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(soundBlasterFrameMin.x, soundBlasterFrameMax.y),
+							soundBlasterFrameMax, soundBlasterFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(soundBlasterFrameMin.x + 1.0f, soundBlasterFrameMin.y + 1.0f),
+							ImVec2(soundBlasterTitleGapMin, soundBlasterFrameMin.y + 1.0f),
+							soundBlasterFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(soundBlasterTitleGapMax, soundBlasterFrameMin.y + 1.0f),
+							ImVec2(soundBlasterFrameMax.x - 1.0f, soundBlasterFrameMin.y + 1.0f),
+							soundBlasterFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(soundBlasterFrameMin.x + 1.0f, soundBlasterFrameMin.y + 1.0f),
+							ImVec2(soundBlasterFrameMin.x + 1.0f, soundBlasterFrameMax.y - 1.0f),
+							soundBlasterFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(soundBlasterFrameMin.x + 1.0f, soundBlasterFrameMax.y - 1.0f),
+							ImVec2(soundBlasterFrameMax.x - 1.0f, soundBlasterFrameMax.y - 1.0f),
+							soundBlasterFrameShadow, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(soundBlasterFrameMax.x - 1.0f, soundBlasterFrameMin.y + 1.0f),
+							ImVec2(soundBlasterFrameMax.x - 1.0f, soundBlasterFrameMax.y - 1.0f),
+							soundBlasterFrameShadow, 1.0f);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(soundBlasterFrameMin.x + 10.0f,
+								soundBlasterFrameMin.y - soundBlasterTitleSize.y * 0.5f),
+							IM_COL32(0,0,128,255), soundBlasterTitle);
+
+						auto readSoundBlasterSetting = [&](const char* key, const char* fallback) -> std::string
+						{
+							mtxCoreOptions.Lock();
+							const char* active = GetSetting(key, fallback);
+							const std::string value = active ? active : fallback;
+							mtxCoreOptions.Unlock();
+							return value;
+						};
+
+						static const char* soundBlasterTypeItems[] = {
+							"SoundBlaster 16 (default)",
+							"SoundBlaster AWE32 / EMU8000",
+							"SoundBlaster Pro 2",
+							"SoundBlaster Pro",
+							"SoundBlaster 2.0",
+							"SoundBlaster 1.0",
+							"GameBlaster",
+							"none"
+						};
+						static const char* soundBlasterTypeValues[] = {
+							"sb16", "awe32", "sbpro2", "sbpro1", "sb2", "sb1", "gb", "none"
+						};
+						static const char* soundBlasterFmItems[] = {
+							"Auto (based on SoundBlaster type)",
+							"CMS",
+							"OPL-2",
+							"Dual OPL-2",
+							"OPL-3",
+							"OPL-3 Gold",
+							"Disabled"
+						};
+						static const char* soundBlasterFmValues[] = {
+							"auto", "cms", "opl2", "dualopl2", "opl3", "opl3gold", "none"
+						};
+						static const char* soundBlasterConfigItems[] = {
+							"Port 0x220, IRQ 7, DMA 1/5",
+							"Port 0x220, IRQ 5, DMA 1/5",
+							"Port 0x240, IRQ 7, DMA 1/5",
+							"Port 0x240, IRQ 7, DMA 3/7",
+							"Port 0x240, IRQ 2, DMA 3/7",
+							"Port 0x240, IRQ 5, DMA 3/5",
+							"Port 0x240, IRQ 5, DMA 1/5",
+							"Port 0x240, IRQ 10, DMA 3/7",
+							"Port 0x280, IRQ 10, DMA 0/6",
+							"Port 0x280, IRQ 5, DMA 1/5"
+						};
+						static const char* soundBlasterConfigValues[] = {
+							"A220 I7 D1 H5", "A220 I5 D1 H5", "A240 I7 D1 H5", "A240 I7 D3 H7",
+							"A240 I2 D3 H7", "A240 I5 D3 H5", "A240 I5 D1 H5", "A240 I10 D3 H7",
+							"A280 I10 D0 H6", "A280 I5 D1 H5"
+						};
+
+						// ListBox maestro: misma área de lista de 220 x 110.84 px,
+						// cinco filas visibles y las barras originales con texturas del molde.
+						auto drawAudioMasterListBox = [&](const char* widgetId,
+							const std::vector<std::string>& items,
+							int& selectedIndex, int& firstVisible, int& horizontalValue,
+							const ImVec2& listOrigin) -> bool
+						{
+							const int visibleRows = 5;
+							const float controlScale = 0.306f;
+							const float verticalScale = 0.340f;
+							const float listW = 220.0f;
+							const float listH = 326.0f * verticalScale;
+							const float rowH = listH / (float)visibleRows;
+							const float verticalW = 73.0f * verticalScale;
+							const ImVec2 listMin = listOrigin;
+							const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+							const ImU32 listWhite = IM_COL32(255,255,255,255);
+							const ImU32 listBlack = IM_COL32(0,0,0,255);
+							const ImU32 listShadow = IM_COL32(64,64,64,255);
+							const ImU32 listSelection = IM_COL32(0,0,128,255);
+							const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
+							firstVisible = ImClamp(firstVisible, 0, maxFirstVisible);
+							selectedIndex = items.empty() ? -1 :
+								ImClamp(selectedIndex, 0, (int)items.size() - 1);
+
+							masterWithFooterDraw->AddRectFilled(listMin, listMax, listWhite);
+							masterWithFooterDraw->AddLine(listMin,
+								ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+							masterWithFooterDraw->AddLine(listMin,
+								ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+								ImVec2(listMax.x - 1.0f, listMin.y + 1.0f),
+								IM_COL32(128,128,128,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+								ImVec2(listMin.x + 1.0f, listMax.y - 1.0f),
+								IM_COL32(128,128,128,255), 1.0f);
+							masterWithFooterDraw->PushClipRect(
+								ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+								ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+
+							bool selectionChanged = false;
+							ImGui::PushID(widgetId);
+							for (int row = 0; row < visibleRows; ++row)
+							{
+								const int itemIndex = firstVisible + row;
+								if (itemIndex >= (int)items.size()) break;
+								const float rowY = listMin.y + row * rowH;
+								const ImVec2 rowMin(listMin.x + 2.0f, rowY + 2.0f);
+								const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
+								if (itemIndex == selectedIndex)
+									masterWithFooterDraw->AddRectFilled(rowMin, rowMax, listSelection);
+								const char* translatedItem = SofiTranslate(items[itemIndex].c_str());
+								const ImU32 textColor = (itemIndex == selectedIndex) ?
+									listWhite : listBlack;
+								const float textOffset = (float)horizontalValue * 1.15f;
+								const ImVec2 textSize = SofiWinOS2RoleTextSize(
+									SOFI_WIN3X_FONT_MENU, translatedItem);
+								SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+									ImVec2(listMin.x + 9.0f - textOffset,
+										rowY + (rowH - textSize.y) * 0.5f),
+									textColor, translatedItem);
+								ImGui::SetCursorScreenPos(rowMin);
+								ImGui::PushID(itemIndex);
+								if (ImGui::InvisibleButton("##OS2SoundBlasterListItem",
+									ImVec2(listW - 4.0f, rowH - 1.0f)))
+								{
+									selectedIndex = itemIndex;
+									selectionChanged = true;
+								}
+								ImGui::PopID();
+							}
+							ImGui::PopID();
+							masterWithFooterDraw->PopClipRect();
+
+							// Barra vertical idéntica al ListBox maestro.
+							const float vX = listMax.x;
+							const float vArrowW = 73.0f * verticalScale;
+							const float vUpH = 93.0f * verticalScale;
+							const float vDownH = 86.0f * verticalScale;
+							const float vChannelH = 147.0f * verticalScale;
+							const float vChannelY = listMin.y + vUpH;
+							const float vThumbH = 90.0f * verticalScale;
+							const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
+							const float vRatio = maxFirstVisible > 0 ?
+								(float)firstVisible / (float)maxFirstVisible : 0.0f;
+							const float vThumbY = vChannelY + vTravel * vRatio;
+							auto drawMasterListTexture = [&](int index, const ImVec2& min, float scale)
+							{
+								static const float dimensions[10][2] = {
+									{73,93},{73,86},{148,67},{95,67},{53,90},
+									{366,48},{451,69},{73,147},{694,69},{73,326}
+								};
+								const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+								if (texture)
+									masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture,
+										min, ImVec2(min.x + dimensions[index][0] * scale,
+											min.y + dimensions[index][1] * scale));
+							};
+							drawMasterListTexture(0, ImVec2(vX, listMin.y), verticalScale);
+							drawMasterListTexture(7, ImVec2(vX, vChannelY), verticalScale);
+							drawMasterListTexture(4, ImVec2(vX + (vArrowW -
+								53.0f * verticalScale) * 0.5f, vThumbY), verticalScale);
+							drawMasterListTexture(1,
+								ImVec2(vX, vChannelY + vChannelH), verticalScale);
+							ImGui::PushID(widgetId);
+							ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
+							if (ImGui::InvisibleButton("##OS2SoundBlasterScrollUp",
+								ImVec2(vArrowW, vUpH)) && firstVisible > 0)
+								--firstVisible;
+							ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+							ImGui::InvisibleButton("##OS2SoundBlasterScrollTrack",
+								ImVec2(vArrowW, vChannelH));
+							if (ImGui::IsItemActive() && maxFirstVisible > 0)
+							{
+								const float ratio = ImClamp((ImGui::GetIO().MousePos.y -
+									vChannelY - vThumbH * 0.5f) / vTravel, 0.0f, 1.0f);
+								firstVisible = ImClamp((int)(ratio * maxFirstVisible + 0.5f),
+									0, maxFirstVisible);
+							}
+							ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+							if (ImGui::InvisibleButton("##OS2SoundBlasterScrollDown",
+								ImVec2(vArrowW, vDownH)) && firstVisible < maxFirstVisible)
+								++firstVisible;
+							ImGui::PopID();
+
+							// Barra horizontal del ListBox maestro: conserva su proporción.
+							const float hY = listMax.y;
+							const float horizontalScale = (listW + verticalW) / 694.0f;
+							const float hArrowLeftW = 95.0f * horizontalScale;
+							const float hArrowRightW = 148.0f * horizontalScale;
+							const float hArrowH = 67.0f * horizontalScale;
+							const float hChannelW = 451.0f * horizontalScale;
+							const float hChannelH = 69.0f * horizontalScale;
+							const float hThumbW = 366.0f * horizontalScale;
+							const float hThumbH = 48.0f * horizontalScale;
+							const float hChannelX = listMin.x + hArrowLeftW;
+							const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
+							const float hThumbX = hChannelX + hTravel *
+								((float)horizontalValue / 100.0f);
+							drawMasterListTexture(3, ImVec2(listMin.x, hY), horizontalScale);
+							drawMasterListTexture(6, ImVec2(hChannelX, hY), horizontalScale);
+							drawMasterListTexture(5,
+								ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f),
+								horizontalScale);
+							drawMasterListTexture(2, ImVec2(hChannelX + hChannelW, hY),
+								horizontalScale);
+							ImGui::PushID(widgetId);
+							ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
+							if (ImGui::InvisibleButton("##OS2SoundBlasterHorizontalDecrease",
+								ImVec2(hArrowLeftW, hArrowH)))
+								horizontalValue = ImMax(0, horizontalValue - 5);
+							ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+							ImGui::InvisibleButton("##OS2SoundBlasterHorizontalTrack",
+								ImVec2(hChannelW, hChannelH));
+							if (ImGui::IsItemActive() && hTravel > 0.5f)
+							{
+								const float ratio = ImClamp((ImGui::GetIO().MousePos.x -
+									hChannelX - hThumbW * 0.5f) / hTravel, 0.0f, 1.0f);
+								horizontalValue = ImClamp((int)(ratio * 100.0f + 0.5f), 0, 100);
+							}
+							ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+							if (ImGui::InvisibleButton("##OS2SoundBlasterHorizontalIncrease",
+								ImVec2(hArrowRightW, hArrowH)))
+								horizontalValue = ImMin(100, horizontalValue + 5);
+							ImGui::PopID();
+							return selectionChanged;
+						};
+
+						std::vector<std::string> soundBlasterTypeList;
+						for (int n = 0; n < IM_ARRAYSIZE(soundBlasterTypeItems); ++n)
+							soundBlasterTypeList.emplace_back(soundBlasterTypeItems[n]);
+						std::vector<std::string> soundBlasterFmList;
+						for (int n = 0; n < IM_ARRAYSIZE(soundBlasterFmItems); ++n)
+							soundBlasterFmList.emplace_back(soundBlasterFmItems[n]);
+
+						int soundBlasterTypeSelected = 0;
+						const std::string activeSoundBlasterType =
+							readSoundBlasterSetting("dosbox_pure_sblaster_type", "sb16");
+						for (int n = 0; n < IM_ARRAYSIZE(soundBlasterTypeValues); ++n)
+							if (activeSoundBlasterType == soundBlasterTypeValues[n])
+							{
+								soundBlasterTypeSelected = n;
+								break;
+							}
+						static int soundBlasterTypeFirstVisible = 0;
+						static int soundBlasterTypeHorizontalValue = 0;
+
+						const char* soundBlasterTypeLabel =
+							SofiText("Tipo de Sound Blaster", "Sound Blaster type");
+						const ImVec2 soundBlasterTypeLabelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, soundBlasterTypeLabel);
+						const float soundBlasterControlX = soundBlasterFrameMin.x + 14.0f;
+						const float soundBlasterTypeLabelY = soundBlasterFrameMin.y + 22.0f;
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(soundBlasterControlX, soundBlasterTypeLabelY),
+							IM_COL32(0,0,0,255), soundBlasterTypeLabel);
+						const ImVec2 soundBlasterTypeListOrigin(soundBlasterControlX,
+							soundBlasterFrameMin.y + 42.0f);
+						if (drawAudioMasterListBox("##OS2SoundBlasterTypeList",
+							soundBlasterTypeList, soundBlasterTypeSelected,
+							soundBlasterTypeFirstVisible, soundBlasterTypeHorizontalValue,
+							soundBlasterTypeListOrigin))
+							SofiVideoSetSetting("dosbox_pure_sblaster_type",
+								soundBlasterTypeValues[soundBlasterTypeSelected]);
+
+						// SpinButton numérico: mismo campo, tamaño, flechas y relieve
+						// del control maestro; solo varían la etiqueta y el índice.
+						const char* soundBlasterConfigLabel =
+							SofiText("Configuración (1-10)", "Configuration (1-10)");
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(soundBlasterControlX,
+								soundBlasterFrameMin.y + 190.0f),
+							IM_COL32(0,0,0,255), soundBlasterConfigLabel);
+						int soundBlasterConfigIndex = 1;
+						const std::string activeSoundBlasterConfig =
+							readSoundBlasterSetting("dosbox_pure_sblaster_conf", "A220 I7 D1 H5");
+						for (int n = 0; n < IM_ARRAYSIZE(soundBlasterConfigValues); ++n)
+							if (activeSoundBlasterConfig == soundBlasterConfigValues[n])
+							{
+								soundBlasterConfigIndex = n + 1;
+								break;
+							}
+						const float spinFieldX = soundBlasterControlX;
+						const float spinFieldY = soundBlasterFrameMin.y + 212.0f;
+						const float spinFieldW = 112.0f;
+						const float spinFieldH = 27.0f;
+						const ImU32 spinBlack = IM_COL32(0,0,0,255);
+						const ImU32 spinDark = IM_COL32(96,96,96,255);
+						const ImU32 spinMid = IM_COL32(128,128,128,255);
+						const ImU32 spinLight = IM_COL32(255,255,255,255);
+						const ImVec2 spinFieldMin(spinFieldX, spinFieldY);
+						const ImVec2 spinFieldMax(spinFieldX + spinFieldW, spinFieldY + spinFieldH);
+						masterWithFooterDraw->AddRectFilled(spinFieldMin, spinFieldMax, spinLight);
+						masterWithFooterDraw->AddLine(spinFieldMin,
+							ImVec2(spinFieldMax.x, spinFieldMin.y), spinBlack, 1.0f);
+						masterWithFooterDraw->AddLine(spinFieldMin,
+							ImVec2(spinFieldMin.x, spinFieldMax.y), spinBlack, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMin.y + 1.0f),
+							ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMin.y + 1.0f),
+							ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f),
+							ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f),
+							ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
+						const float spinButtonW = 23.0f;
+						const float spinButtonX = spinFieldMax.x - spinButtonW - 2.0f;
+						const ImVec2 spinButtonMin(spinButtonX, spinFieldY + 2.0f);
+						const ImVec2 spinButtonMax(spinFieldMax.x - 2.0f, spinFieldMax.y - 2.0f);
+						masterWithFooterDraw->AddRectFilled(spinButtonMin, spinButtonMax, IM_COL32(206,206,206,255));
+						masterWithFooterDraw->AddLine(spinButtonMin,
+							ImVec2(spinButtonMax.x, spinButtonMin.y), spinLight, 1.0f);
+						masterWithFooterDraw->AddLine(spinButtonMin,
+							ImVec2(spinButtonMin.x, spinButtonMax.y), spinLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinButtonMin.x, spinButtonMax.y),
+							ImVec2(spinButtonMax.x, spinButtonMin.y), spinDark, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinButtonMin.x + 1.0f, spinButtonMax.y - 1.0f),
+							ImVec2(spinButtonMax.x - 1.0f, spinButtonMin.y + 1.0f), spinMid, 1.0f);
+						const float spinCenterX = spinButtonMin.x + spinButtonW * 0.28f;
+						const float spinUpperY = spinButtonMin.y + 6.0f;
+						const ImVec2 spinUpTriangle[3] = {
+							ImVec2(spinCenterX - 3.0f, spinUpperY + 3.0f),
+							ImVec2(spinCenterX + 3.0f, spinUpperY + 3.0f),
+							ImVec2(spinCenterX, spinUpperY - 2.0f)
+						};
+						masterWithFooterDraw->AddConvexPolyFilled(spinUpTriangle, 3, spinBlack);
+						const float spinLowerX = spinButtonMin.x + spinButtonW * 0.72f;
+						const float spinLowerY = spinButtonMax.y - 6.0f;
+						const ImVec2 spinDownTriangle[3] = {
+							ImVec2(spinLowerX - 3.0f, spinLowerY - 3.0f),
+							ImVec2(spinLowerX + 3.0f, spinLowerY - 3.0f),
+							ImVec2(spinLowerX, spinLowerY + 2.0f)
+						};
+						masterWithFooterDraw->AddConvexPolyFilled(spinDownTriangle, 3, spinBlack);
+						char configIndexLabel[8];
+						snprintf(configIndexLabel, sizeof(configIndexLabel), "%d",
+							soundBlasterConfigIndex);
+						const ImVec2 configIndexLabelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, configIndexLabel);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(spinFieldX + 5.0f,
+								spinFieldY + (spinFieldH - configIndexLabelSize.y) * 0.5f),
+							spinBlack, configIndexLabel);
+
+						auto saveSoundBlasterConfig = [&](int value)
+						{
+							soundBlasterConfigIndex = ImClamp(value, 1, 10);
+							SofiVideoSetSetting("dosbox_pure_sblaster_conf",
+								soundBlasterConfigValues[soundBlasterConfigIndex - 1]);
+							SofiPlaySystemSound("ENTER");
+						};
+						ImGui::SetCursorScreenPos(spinButtonMin);
+						if (ImGui::InvisibleButton("##OS2SoundBlasterConfigSpinUp",
+							ImVec2(spinButtonW, (spinFieldH - 4.0f) * 0.5f)))
+							saveSoundBlasterConfig(soundBlasterConfigIndex + 1);
+						ImGui::SetCursorScreenPos(ImVec2(spinButtonMin.x,
+							spinButtonMin.y + (spinFieldH - 4.0f) * 0.5f));
+						if (ImGui::InvisibleButton("##OS2SoundBlasterConfigSpinDown",
+							ImVec2(spinButtonW, (spinFieldH - 4.0f) * 0.5f)))
+							saveSoundBlasterConfig(soundBlasterConfigIndex - 1);
+
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(soundBlasterControlX, soundBlasterFrameMin.y + 243.0f),
+							IM_COL32(0,0,0,255),
+							soundBlasterConfigItems[soundBlasterConfigIndex - 1]);
+
+						const char* soundBlasterFmLabel =
+							SofiText("Modo AdLib / FM", "AdLib / FM mode");
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(soundBlasterControlX, soundBlasterFrameMin.y + 265.0f),
+							IM_COL32(0,0,0,255), soundBlasterFmLabel);
+
+						int soundBlasterFmSelected = 0;
+						const std::string activeSoundBlasterFm =
+							readSoundBlasterSetting("dosbox_pure_sblaster_adlib_mode", "auto");
+						for (int n = 0; n < IM_ARRAYSIZE(soundBlasterFmValues); ++n)
+							if (activeSoundBlasterFm == soundBlasterFmValues[n])
+							{
+								soundBlasterFmSelected = n;
+								break;
+							}
+						static int soundBlasterFmFirstVisible = 0;
+						static int soundBlasterFmHorizontalValue = 0;
+						const ImVec2 soundBlasterFmListOrigin(soundBlasterControlX,
+							soundBlasterFrameMin.y + 287.0f);
+						if (drawAudioMasterListBox("##OS2SoundBlasterFmList",
+							soundBlasterFmList, soundBlasterFmSelected,
+							soundBlasterFmFirstVisible, soundBlasterFmHorizontalValue,
+							soundBlasterFmListOrigin))
+							SofiVideoSetSetting("dosbox_pure_sblaster_adlib_mode",
+								soundBlasterFmValues[soundBlasterFmSelected]);
+
+						const bool nukedOpl3 =
+							readSoundBlasterSetting("dosbox_pure_sblaster_adlib_emu", "default") == "nuked";
+						const char* nukedLabel =
+							SofiText("Alta calidad: Nuked OPL3", "High quality Nuked OPL3");
+						const float nukedCheckSize = 15.0f;
+						const ImVec2 nukedCheckMin(soundBlasterControlX,
+							soundBlasterFrameMin.y + 431.0f);
+						const ImVec2 nukedCheckMax(nukedCheckMin.x + nukedCheckSize,
+							nukedCheckMin.y + nukedCheckSize);
+						const ImVec2 nukedLabelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, nukedLabel);
+						masterWithFooterDraw->AddRectFilled(nukedCheckMin, nukedCheckMax,
+							IM_COL32(192,192,192,255));
+						masterWithFooterDraw->AddLine(nukedCheckMin,
+							ImVec2(nukedCheckMax.x, nukedCheckMin.y), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(nukedCheckMin,
+							ImVec2(nukedCheckMin.x, nukedCheckMax.y), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(nukedCheckMin.x + 1.0f, nukedCheckMax.y - 1.0f),
+							ImVec2(nukedCheckMax.x, nukedCheckMax.y - 1.0f),
+							IM_COL32(255,255,255,255), 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(nukedCheckMax.x - 1.0f, nukedCheckMin.y + 1.0f),
+							ImVec2(nukedCheckMax.x - 1.0f, nukedCheckMax.y),
+							IM_COL32(255,255,255,255), 1.0f);
+						if (nukedOpl3)
+						{
+							masterWithFooterDraw->AddLine(
+								ImVec2(nukedCheckMin.x + 3.0f, nukedCheckMin.y + 7.0f),
+								ImVec2(nukedCheckMin.x + 6.0f, nukedCheckMin.y + 10.0f),
+								IM_COL32(0,0,0,255), 2.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(nukedCheckMin.x + 6.0f, nukedCheckMin.y + 10.0f),
+								ImVec2(nukedCheckMin.x + 12.0f, nukedCheckMin.y + 3.0f),
+								IM_COL32(0,0,0,255), 2.0f);
+						}
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(nukedCheckMax.x + 5.0f,
+								nukedCheckMin.y + (nukedCheckSize - nukedLabelSize.y) * 0.5f),
+							IM_COL32(0,0,0,255), nukedLabel);
+						ImGui::SetCursorScreenPos(ImVec2(nukedCheckMin.x, nukedCheckMin.y - 2.0f));
+						if (ImGui::InvisibleButton("##OS2SoundBlasterNukedCheck",
+							ImVec2(nukedCheckSize + 5.0f + nukedLabelSize.x, nukedCheckSize + 4.0f)))
+						{
+							SofiVideoSetSetting("dosbox_pure_sblaster_adlib_emu",
+								nukedOpl3 ? "default" : "nuked");
+							SofiPlaySystemSound("ENTER");
+						}
+
+						if (activeSoundBlasterType == "awe32")
+						{
+							const char* awe32Note = SofiText(
+								"Requiere awe32.raw junto a DOSBoxPure.exe.",
+								"Place awe32.raw next to DOSBoxPure.exe.");
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(soundBlasterControlX, soundBlasterFrameMin.y + 455.0f),
+								IM_COL32(96,96,96,255), awe32Note);
+						}
+					}
+
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
 					auto addMasterTabButton = [&](int i)
