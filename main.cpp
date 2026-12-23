@@ -29521,7 +29521,8 @@ ImGui::EndChild();
 						// Cada slider usa literalmente las cotas, el bisel, canal,
 						// cursor, botones, texturas y marcas del slider maestro.
 						auto drawCrtMasterSlider = [&](int controlId, const char* title,
-							const SofiVideoOptionDef* option, const ImVec2& groupPos) -> bool
+							const SofiVideoOptionDef* option, const ImVec2& groupPos,
+							bool interactive) -> bool
 						{
 							if (!option || !option->values || option->count <= 0) return false;
 							const float os2SliderScale = 1.0f;
@@ -29623,8 +29624,6 @@ ImGui::EndChild();
 								masterWithFooterDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f),
 									ImVec2(tickX + 1.0f, tickBottom + 1.0f), sliderFrameLight, 1.0f);
 							}
-							const ImVec2 minLabelSize =
-								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Mínimo", "Minimum"));
 							const ImVec2 maxLabelSize =
 								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Máximo", "Maximum"));
 							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
@@ -29685,15 +29684,15 @@ ImGui::EndChild();
 						// Cada columna contiene un slider por fila, con 18 px de aire.
 						// Tres a la izquierda y dos a la derecha; todos los marcos miden 236x78.
 						drawCrtMasterSlider(600, SofiText("Líneas de escaneo", "Scanlines"),
-							crtScanlineOption, ImVec2(crtLeftX, crtFirstSliderY));
+							crtScanlineOption, ImVec2(crtLeftX, crtFirstSliderY), crtEnabled);
 						drawCrtMasterSlider(610, SofiText("Desenfoque / nitidez", "Blur / sharpness"),
-							crtBlurOption, ImVec2(crtRightX, crtFirstSliderY));
+							crtBlurOption, ImVec2(crtRightX, crtFirstSliderY), crtEnabled);
 						drawCrtMasterSlider(620, SofiText("Máscara de fósforo", "Phosphor mask"),
-							crtMaskOption, ImVec2(crtLeftX, crtFirstSliderY + crtSliderRowStep));
+							crtMaskOption, ImVec2(crtLeftX, crtFirstSliderY + crtSliderRowStep), crtEnabled);
 						drawCrtMasterSlider(630, SofiText("Curvatura", "Curvature"),
-							crtCurveOption, ImVec2(crtRightX, crtFirstSliderY + crtSliderRowStep));
+							crtCurveOption, ImVec2(crtRightX, crtFirstSliderY + crtSliderRowStep), crtEnabled);
 						drawCrtMasterSlider(640, SofiText("Esquinas redondeadas", "Rounded corners"),
-							crtCornerOption, ImVec2(crtLeftX, crtLastSliderY));
+							crtCornerOption, ImVec2(crtLeftX, crtLastSliderY), crtEnabled);
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
