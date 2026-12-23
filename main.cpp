@@ -25003,29 +25003,54 @@ ImGui::EndChild();
 							mtxCoreOptions.Unlock();
 							if (valid) SofiVideoSetSetting(key, value);
 						};
-						// Checkbox «Mostrar métricas» del CORE.
+						// Grupo OS/2 de Estadísticas: marco biselado y título azul,
+						// siguiendo el mismo tratamiento de los grupos del panel.
+						const ImVec2 statsFrameMin(sheetMin.x + 16.0f, sheetMax.y - 88.0f);
+						const ImVec2 statsFrameMax(statsFrameMin.x + 286.0f, sheetMax.y - 18.0f);
+						const char* statsFrameTitle = SofiText("Estadísticas","Statistics");
+						const ImVec2 statsTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, statsFrameTitle);
+						const float statsTitleGapMin = statsFrameMin.x + 5.0f;
+						const float statsTitleGapMax = statsFrameMin.x + 10.0f + statsTitleSize.x;
+						const ImU32 statsFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 statsFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 statsFrameShadow = IM_COL32(160,160,160,255);
+						masterWithFooterDraw->AddLine(statsFrameMin,ImVec2(statsTitleGapMin,statsFrameMin.y),statsFrameBase,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(statsTitleGapMax,statsFrameMin.y),ImVec2(statsFrameMax.x,statsFrameMin.y),statsFrameBase,1.0f);
+						masterWithFooterDraw->AddLine(statsFrameMin,ImVec2(statsFrameMin.x,statsFrameMax.y),statsFrameBase,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(statsFrameMax.x,statsFrameMin.y),statsFrameMax,statsFrameBase,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(statsFrameMin.x,statsFrameMax.y),statsFrameMax,statsFrameBase,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(statsFrameMin.x+1,statsFrameMin.y+1),ImVec2(statsTitleGapMin,statsFrameMin.y+1),statsFrameLight,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(statsTitleGapMax,statsFrameMin.y+1),ImVec2(statsFrameMax.x-1,statsFrameMin.y+1),statsFrameLight,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(statsFrameMin.x+1,statsFrameMin.y+1),ImVec2(statsFrameMin.x+1,statsFrameMax.y-1),statsFrameLight,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(statsFrameMin.x+1,statsFrameMax.y-1),ImVec2(statsFrameMax.x-1,statsFrameMax.y-1),statsFrameShadow,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(statsFrameMax.x-1,statsFrameMin.y+1),ImVec2(statsFrameMax.x-1,statsFrameMax.y-1),statsFrameShadow,1.0f);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(statsFrameMin.x+10.0f,statsFrameMin.y-statsTitleSize.y*0.5f),
+							IM_COL32(0,0,128,255),statsFrameTitle);
+
+						// CheckBox OS/2 maestro: caja gris hundida y solo el tilde azul.
 						const bool showMetrics = readStatistics("dosbox_pure_perfstats","none") != "none";
-						const ImVec2 checkMin(sheetMin.x+16.0f,sheetMax.y-34.0f);
+						const ImVec2 checkMin(statsFrameMin.x+14.0f,statsFrameMin.y+30.0f);
 						const ImVec2 checkMax(checkMin.x+15.0f,checkMin.y+15.0f);
 						const ImU32 checkGray=IM_COL32(192,192,192,255);
 						const ImU32 checkDark=IM_COL32(96,96,96,255);
 						const ImU32 checkWhite=IM_COL32(255,255,255,255);
 						masterWithFooterDraw->AddRectFilled(checkMin,checkMax,checkGray);
-						masterWithFooterDraw->AddLine(checkMin,ImVec2(checkMax.x,checkMin.y),checkDark,1);
-						masterWithFooterDraw->AddLine(checkMin,ImVec2(checkMin.x,checkMax.y),checkDark,1);
-						masterWithFooterDraw->AddLine(ImVec2(checkMin.x+1,checkMax.y-1),ImVec2(checkMax.x,checkMax.y-1),checkWhite,1);
-						masterWithFooterDraw->AddLine(ImVec2(checkMax.x-1,checkMin.y+1),ImVec2(checkMax.x-1,checkMax.y),checkWhite,1);
+						masterWithFooterDraw->AddLine(checkMin,ImVec2(checkMax.x,checkMin.y),checkDark,1.0f);
+						masterWithFooterDraw->AddLine(checkMin,ImVec2(checkMin.x,checkMax.y),checkDark,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(checkMin.x+1,checkMax.y-1),ImVec2(checkMax.x,checkMax.y-1),checkWhite,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(checkMax.x-1,checkMin.y+1),ImVec2(checkMax.x-1,checkMax.y),checkWhite,1.0f);
 						if(showMetrics){
 							const ImU32 tickBlue=IM_COL32(0,0,128,255);
-							masterWithFooterDraw->AddLine(ImVec2(checkMin.x+3,checkMin.y+7),ImVec2(checkMin.x+6,checkMin.y+10),tickBlue,2);
-							masterWithFooterDraw->AddLine(ImVec2(checkMin.x+6,checkMin.y+10),ImVec2(checkMin.x+12,checkMin.y+3),tickBlue,2);
+							masterWithFooterDraw->AddLine(ImVec2(checkMin.x+3,checkMin.y+7),ImVec2(checkMin.x+6,checkMin.y+10),tickBlue,2.0f);
+							masterWithFooterDraw->AddLine(ImVec2(checkMin.x+6,checkMin.y+10),ImVec2(checkMin.x+12,checkMin.y+3),tickBlue,2.0f);
 						}
 						const char* checkLabel=SofiText("Mostrar métricas","Show metrics");
 						const ImVec2 checkLabelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,checkLabel);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
-							ImVec2(checkMax.x+7,checkMin.y+(15.0f-checkLabelSize.y)*0.5f),IM_COL32(0,0,0,255),checkLabel);
-						ImGui::SetCursorScreenPos(ImVec2(checkMin.x,checkMin.y-2));
-						if(ImGui::InvisibleButton("##OS2StatisticsShowMetrics",ImVec2(250,20)))
+							ImVec2(checkMax.x+7.0f,checkMin.y+(15.0f-checkLabelSize.y)*0.5f),IM_COL32(0,0,0,255),checkLabel);
+						ImGui::SetCursorScreenPos(ImVec2(checkMin.x,checkMin.y-2.0f));
+						if(ImGui::InvisibleButton("##OS2StatisticsShowMetrics",ImVec2(250.0f,20.0f)))
 							writeStatistics("dosbox_pure_perfstats",showMetrics?"none":"simple");
 					}
 
