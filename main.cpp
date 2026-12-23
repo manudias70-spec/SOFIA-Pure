@@ -26282,7 +26282,7 @@ ImGui::EndChild();
 					if (os2MasterWithFooterActiveTab == 2)
 					{
 						const float midiFrameWidth = sheetMax.x - sheetMin.x - 24.0f;
-						const float midiFrameHeight = 162.0f;
+						const float midiFrameHeight = 172.0f;
 						const ImVec2 midiFrameMin(sheetMin.x + 12.0f,
 							sheetMax.y - 18.0f - midiFrameHeight);
 						const ImVec2 midiFrameMax(midiFrameMin.x + midiFrameWidth,
@@ -26371,12 +26371,12 @@ ImGui::EndChild();
 							mtxCoreOptions.Unlock();
 						}
 
-						// Dimensiones maestras: ancho total 250 px, área de lista 100 px,
-						// cinco filas, barras y texturas con escalas originales.
-						const float midiListTotalWidth = 250.0f;
+						// Dimensiones exactas del ListBox maestro: cuerpo 220 x 326 px
+						// a escala vertical 0.340, cinco filas y barras originales.
 						const float midiVerticalScale = 0.340f;
-						const float midiListHeight = 100.0f;
-						const float midiHorizontalScale = 0.306f;
+						const float midiListTotalWidth = 220.0f + 73.0f * midiVerticalScale;
+						const float midiListHeight = 326.0f * midiVerticalScale;
+						const float midiHorizontalScale = midiListTotalWidth / 694.0f;
 						const float midiHorizontalHeight = 69.0f * midiHorizontalScale;
 						const ImVec2 midiListOrigin(midiFrameMin.x + 14.0f,
 							midiFrameMin.y + 22.0f);
@@ -26468,7 +26468,7 @@ ImGui::EndChild();
 							const float vArrowW = 73.0f * midiVerticalScale;
 							const float vUpH = 93.0f * midiVerticalScale;
 							const float vDownH = 86.0f * midiVerticalScale;
-							const float vChannelH = ImMax(1.0f, listH - vUpH - vDownH);
+							const float vChannelH = 147.0f * midiVerticalScale;
 							const float vChannelY = listMin.y + vUpH;
 							const float vThumbH = 90.0f * midiVerticalScale;
 							const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
