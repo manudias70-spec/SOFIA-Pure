@@ -25767,7 +25767,7 @@ ImGui::EndChild();
 							soundBlasterFrameInset * 2.0f;
 						const float soundBlasterFrameHeight = 300.0f;
 						const ImVec2 soundBlasterFrameMin(sheetMin.x + soundBlasterFrameInset,
-							sheetMax.y - 18.0f - soundBlasterFrameHeight);
+							sheetMax.y - 26.0f - soundBlasterFrameHeight);
 						const ImVec2 soundBlasterFrameMax(
 							soundBlasterFrameMin.x + soundBlasterFrameWidth,
 							soundBlasterFrameMin.y + soundBlasterFrameHeight);
