@@ -24750,23 +24750,30 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						int cpuCore = indexOS2Hardware(readOS2Hardware("dosbox_pure_cpu_core", "auto"), coreValues, IM_ARRAYSIZE(coreValues));
 						const char* coreOptionIds[4] = { "##OS2CoreAuto", "##OS2CoreDynamic", "##OS2CoreNormal", "##OS2CoreSimple" };
 						for (int n = 0; n < IM_ARRAYSIZE(coreLabels); ++n) {
-							ImGui::SetCursorScreenPos(ImVec2(coreGroupMin.x + 14.0f + (n % 2) * 126.0f, coreGroupMin.y + 29.0f + (n / 2) * 36.0f));
-							ImGui::PushID(n);
-							if (ImGui::RadioButton(coreOptionIds[n], cpuCore == n))
+							const float cx = coreGroupMin.x + 14.0f + (n % 2) * 126.0f;
+							const float cy = coreGroupMin.y + 29.0f + (n / 2) * 36.0f;
+							const ImVec2 center(cx + 8.0f, cy + 8.0f);
+							masterWithFooterDraw->AddCircleFilled(center, 8.0f, IM_COL32(206,206,206,255), 16);
+							masterWithFooterDraw->AddCircle(center, 8.0f, IM_COL32(96,96,96,255), 16, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(center.x - 5.0f, center.y - 4.0f), ImVec2(center.x + 4.0f, center.y - 4.0f), IM_COL32(255,255,255,255), 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(center.x - 5.0f, center.y - 4.0f), ImVec2(center.x - 5.0f, center.y + 4.0f), IM_COL32(255,255,255,255), 1.0f);
+							if (cpuCore == n) masterWithFooterDraw->AddCircleFilled(center, 4.0f, IM_COL32(0,120,215,255), 12);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, coreLabels[n]);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(center.x + 13.0f, center.y - labelSize.y * 0.5f), IM_COL32(0,0,0,255), coreLabels[n]);
+							ImGui::SetCursorScreenPos(ImVec2(cx, cy - 2.0f));
+							ImGui::PushID(coreOptionIds[n]);
+							if (ImGui::InvisibleButton("##Hit", ImVec2(112.0f, 22.0f)))
 								writeOS2Hardware("dosbox_pure_cpu_core", coreValues[n]);
-							ImGui::SameLine();
-							ImGui::TextUnformatted(coreLabels[n]);
 							ImGui::PopID();
 						}
-						// Selectores numéricos OS/2 debajo del grupo Núcleo de CPU.
+						// Selectores numéricos con campo hundido y botones OS/2 en relieve.
 						auto drawHardwareNumericFrame = [&](const char* title, const ImVec2& groupMin, int& value,
 							int minimum, int maximum, int step, const char* settingKey) {
-							const float groupW = performanceGroupWidth;
-							const float groupH = 58.0f;
+							const float groupW = performanceGroupWidth, groupH = 58.0f;
 							const ImVec2 groupMax(groupMin.x + groupW, groupMin.y + groupH);
 							const ImVec2 titleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
-							const float gapMin = groupMin.x + 5.0f;
-							const float gapMax = groupMin.x + 10.0f + titleSize.x;
+							const float gapMin = groupMin.x + 5.0f, gapMax = groupMin.x + 10.0f + titleSize.x;
 							masterWithFooterDraw->AddLine(groupMin, ImVec2(gapMin, groupMin.y), performanceFrameBase, 1.0f);
 							masterWithFooterDraw->AddLine(ImVec2(gapMax, groupMin.y), ImVec2(groupMax.x, groupMin.y), performanceFrameBase, 1.0f);
 							masterWithFooterDraw->AddLine(groupMin, ImVec2(groupMin.x, groupMax.y), performanceFrameBase, 1.0f);
@@ -24777,19 +24784,34 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMin.y + 1.0f), ImVec2(groupMin.x + 1.0f, groupMax.y - 1.0f), performanceFrameLight, 1.0f);
 							masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMax.y - 1.0f), ImVec2(groupMax.x - 1.0f, groupMax.y - 1.0f), performanceFrameShadow, 1.0f);
 							masterWithFooterDraw->AddLine(ImVec2(groupMax.x - 1.0f, groupMin.y + 1.0f), ImVec2(groupMax.x - 1.0f, groupMax.y - 1.0f), performanceFrameShadow, 1.0f);
-							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,0,255), title);
-							ImGui::SetCursorScreenPos(ImVec2(groupMin.x + 14.0f, groupMin.y + 21.0f));
-							ImGui::PushItemWidth(116.0f);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,0,255), title);
 							ImGui::PushID(settingKey);
-							if (ImGui::InputInt("##OS2HardwareNumeric", &value, step, step * 5)) {
-								value = ImClamp(value, minimum, maximum);
-								char v[24]; snprintf(v, sizeof(v), "%d", value);
-								if (minimum == 20) { snprintf(v, sizeof(v), "%d.%02d", value / 100, value % 100); }
-								writeOS2Hardware(settingKey, v);
-							}
+							const ImVec2 fmin(groupMin.x + 14.0f, groupMin.y + 21.0f), fmax(fmin.x + 92.0f, fmin.y + 23.0f);
+							masterWithFooterDraw->AddRectFilled(fmin, fmax, IM_COL32(206,206,206,255));
+							masterWithFooterDraw->AddLine(fmin, ImVec2(fmax.x, fmin.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(fmin, ImVec2(fmin.x, fmax.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(fmin.x + 1.0f, fmax.y - 1.0f), ImVec2(fmax.x, fmax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(fmax.x - 1.0f, fmin.y + 1.0f), ImVec2(fmax.x - 1.0f, fmax.y), IM_COL32(255,255,255,255), 1.0f);
+							char display[24]; snprintf(display, sizeof(display), "%d%%", value);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(fmin.x + 7.0f, fmin.y + 3.0f), IM_COL32(0,0,0,255), display);
+							auto button = [&](const char* id, float x, int delta) {
+								const ImVec2 mn(x, fmin.y), mx(x + 22.0f, fmax.y);
+								ImGui::SetCursorScreenPos(mn);
+								const bool clicked = ImGui::InvisibleButton(id, ImVec2(22.0f, 23.0f));
+								const bool down = ImGui::IsItemActive();
+								masterWithFooterDraw->AddRectFilled(mn, mx, IM_COL32(206,206,206,255));
+								masterWithFooterDraw->AddLine(mn, ImVec2(mx.x, mn.y), down ? IM_COL32(96,96,96,255) : IM_COL32(255,255,255,255), 1.0f);
+								masterWithFooterDraw->AddLine(mn, ImVec2(mn.x, mx.y), down ? IM_COL32(96,96,96,255) : IM_COL32(255,255,255,255), 1.0f);
+								masterWithFooterDraw->AddLine(ImVec2(mn.x, mx.y - 1.0f), ImVec2(mx.x, mx.y - 1.0f), down ? IM_COL32(255,255,255,255) : IM_COL32(96,96,96,255), 1.0f);
+								masterWithFooterDraw->AddLine(ImVec2(mx.x - 1.0f, mn.y), ImVec2(mx.x - 1.0f, mx.y), down ? IM_COL32(255,255,255,255) : IM_COL32(96,96,96,255), 1.0f);
+								const char* glyph = delta < 0 ? "-" : "+";
+								const ImVec2 gs = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, glyph);
+								SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(mn.x + (22.0f-gs.x)*0.5f, mn.y + (23.0f-gs.y)*0.5f), IM_COL32(0,0,0,255), glyph);
+								if (clicked) { value = ImClamp(value + delta, minimum, maximum); char v[24]; snprintf(v, sizeof(v), "%d.%02d", value / 100, value % 100); writeOS2Hardware(settingKey, v); }
+							};
+							button("##Minus", fmax.x + 5.0f, -step);
+							button("##Plus", fmax.x + 31.0f, step);
 							ImGui::PopID();
-							ImGui::PopItemWidth();
 						};
 						int scale = (int)(atof(readOS2Hardware("dosbox_pure_cycles_scale", "1.0").c_str()) * 100.0f + 0.5f);
 						int cpuLimit = (int)(atof(readOS2Hardware("dosbox_pure_cycle_limit", "1.0").c_str()) * 100.0f + 0.5f);
@@ -24797,11 +24819,21 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 numericLimitMin(coreGroupMin.x, numericScaleMin.y + 70.0f);
 						drawHardwareNumericFrame("Escala de rendimiento", numericScaleMin, scale, 20, 200, 5, "dosbox_pure_cycles_scale");
 						drawHardwareNumericFrame("Límite de uso de CPU", numericLimitMin, cpuLimit, 50, 100, 1, "dosbox_pure_cycle_limit");
-
 						bool modem = readOS2Hardware("dosbox_pure_modem", "null") == "dial";
-						if (ImGui::Checkbox("Módem estándar", &modem))
-							writeOS2Hardware("dosbox_pure_modem", modem ? "dial" : "null");
-						ImGui::EndChild();
+						const ImVec2 modemMin(performanceGroupMin.x + 1.0f, numericLimitMin.y + 62.0f);
+						const ImVec2 modemMax(modemMin.x + 15.0f, modemMin.y + 15.0f);
+						masterWithFooterDraw->AddRectFilled(modemMin, modemMax, IM_COL32(192,192,192,255));
+						masterWithFooterDraw->AddLine(modemMin, ImVec2(modemMax.x, modemMin.y), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(modemMin, ImVec2(modemMin.x, modemMax.y), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 1.0f, modemMax.y - 1.0f), ImVec2(modemMax.x, modemMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(modemMax.x - 1.0f, modemMin.y + 1.0f), ImVec2(modemMax.x - 1.0f, modemMax.y), IM_COL32(255,255,255,255), 1.0f);
+						if (modem) { masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 3.0f, modemMin.y + 7.0f), ImVec2(modemMin.x + 6.0f, modemMin.y + 10.0f), IM_COL32(0,0,0,255), 2.0f); masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 6.0f, modemMin.y + 10.0f), ImVec2(modemMin.x + 12.0f, modemMin.y + 3.0f), IM_COL32(0,0,0,255), 2.0f); }
+						const char* modemText = "Módem estándar";
+						const ImVec2 modemTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, modemText);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(modemMax.x + 6.0f, modemMin.y + (15.0f-modemTextSize.y)*0.5f), IM_COL32(0,0,0,255), modemText);
+						ImGui::SetCursorScreenPos(ImVec2(modemMin.x, modemMin.y - 2.0f));
+						if (ImGui::InvisibleButton("##OS2HardwareModem", ImVec2(150.0f, 20.0f))) writeOS2Hardware("dosbox_pure_modem", modem ? "null" : "dial");
+ImGui::EndChild();
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
