@@ -25880,7 +25880,6 @@ ImGui::EndChild();
 							const ImVec2& listOrigin) -> bool
 						{
 							const int visibleRows = 5;
-							const float controlScale = 0.306f;
 							const float verticalScale = 0.340f;
 							const float listW = 220.0f;
 							const float listH = 326.0f * verticalScale;
