@@ -24767,12 +24767,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								writeOS2Hardware("dosbox_pure_cpu_core", coreValues[n]);
 							ImGui::PopID();
 						}
-						// Selectores numéricos con campo hundido y botones OS/2 en relieve.
+						// SpinButton numérico: copia de la geometría y el dibujo del control maestro OS/2.
 						auto drawHardwareNumericFrame = [&](const char* title, const ImVec2& groupMin, int& value,
 							int minimum, int maximum, int step, const char* settingKey) {
+							const ImVec2 titleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
 							const float groupW = performanceGroupWidth, groupH = 58.0f;
 							const ImVec2 groupMax(groupMin.x + groupW, groupMin.y + groupH);
-							const ImVec2 titleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
 							const float gapMin = groupMin.x + 5.0f, gapMax = groupMin.x + 10.0f + titleSize.x;
 							masterWithFooterDraw->AddLine(groupMin, ImVec2(gapMin, groupMin.y), performanceFrameBase, 1.0f);
 							masterWithFooterDraw->AddLine(ImVec2(gapMax, groupMin.y), ImVec2(groupMax.x, groupMin.y), performanceFrameBase, 1.0f);
@@ -24784,33 +24784,49 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMin.y + 1.0f), ImVec2(groupMin.x + 1.0f, groupMax.y - 1.0f), performanceFrameLight, 1.0f);
 							masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMax.y - 1.0f), ImVec2(groupMax.x - 1.0f, groupMax.y - 1.0f), performanceFrameShadow, 1.0f);
 							masterWithFooterDraw->AddLine(ImVec2(groupMax.x - 1.0f, groupMin.y + 1.0f), ImVec2(groupMax.x - 1.0f, groupMax.y - 1.0f), performanceFrameShadow, 1.0f);
-							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,0,255), title);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,0,255), title);
+							const float spinX = groupMin.x + 18.0f, spinY = groupMin.y + 21.0f;
+							const float spinW = 70.0f, spinH = 27.0f;
+							const ImU32 black = IM_COL32(0,0,0,255), dark = IM_COL32(96,96,96,255);
+							const ImU32 mid = IM_COL32(128,128,128,255), light = IM_COL32(255,255,255,255);
+							const ImVec2 spinMin(spinX, spinY), spinMax(spinX + spinW, spinY + spinH);
+							masterWithFooterDraw->AddRectFilled(spinMin, spinMax, light);
+							masterWithFooterDraw->AddLine(spinMin, ImVec2(spinMax.x, spinMin.y), black, 1.0f);
+							masterWithFooterDraw->AddLine(spinMin, ImVec2(spinMin.x, spinMax.y), black, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(spinMin.x + 1.0f, spinMax.y - 1.0f), ImVec2(spinMax.x - 1.0f, spinMax.y - 1.0f), light, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(spinMax.x - 1.0f, spinMin.y + 1.0f), ImVec2(spinMax.x - 1.0f, spinMax.y - 1.0f), light, 1.0f);
+							const float spinButtonW = 23.0f, spinButtonX = spinMax.x - spinButtonW - 2.0f;
+							const ImVec2 spinButtonMin(spinButtonX, spinY + 2.0f), spinButtonMax(spinMax.x - 2.0f, spinMax.y - 2.0f);
+							masterWithFooterDraw->AddRectFilled(spinButtonMin, spinButtonMax, os2Gray);
+							masterWithFooterDraw->AddLine(spinButtonMin, ImVec2(spinButtonMax.x, spinButtonMin.y), light, 1.0f);
+							masterWithFooterDraw->AddLine(spinButtonMin, ImVec2(spinButtonMin.x, spinButtonMax.y), light, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(spinButtonMin.x, spinButtonMax.y), ImVec2(spinButtonMax.x, spinButtonMin.y), dark, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(spinButtonMin.x + 1.0f, spinButtonMax.y - 1.0f), ImVec2(spinButtonMax.x - 1.0f, spinButtonMin.y + 1.0f), mid, 1.0f);
+							const float centerX = spinButtonMin.x + spinButtonW * 0.28f;
+							const float upperY = spinButtonMin.y + 6.0f;
+							const ImVec2 upTriangle[3] = { ImVec2(centerX - 3.0f, upperY + 3.0f), ImVec2(centerX + 3.0f, upperY + 3.0f), ImVec2(centerX, upperY - 2.0f) };
+							masterWithFooterDraw->AddConvexPolyFilled(upTriangle, 3, black);
+							const float lowerX = spinButtonMin.x + spinButtonW * 0.72f, lowerY = spinButtonMax.y - 6.0f;
+							const ImVec2 downTriangle[3] = { ImVec2(lowerX - 3.0f, lowerY - 3.0f), ImVec2(lowerX + 3.0f, lowerY - 3.0f), ImVec2(lowerX, lowerY + 2.0f) };
+							masterWithFooterDraw->AddConvexPolyFilled(downTriangle, 3, black);
+							char display[16]; snprintf(display, sizeof(display), "%d%%", value);
+							const ImVec2 displaySize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, display);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(spinX + 5.0f, spinY + (spinH - displaySize.y) * 0.5f), black, display);
 							ImGui::PushID(settingKey);
-							const ImVec2 fmin(groupMin.x + 14.0f, groupMin.y + 21.0f), fmax(fmin.x + 92.0f, fmin.y + 23.0f);
-							masterWithFooterDraw->AddRectFilled(fmin, fmax, IM_COL32(206,206,206,255));
-							masterWithFooterDraw->AddLine(fmin, ImVec2(fmax.x, fmin.y), IM_COL32(96,96,96,255), 1.0f);
-							masterWithFooterDraw->AddLine(fmin, ImVec2(fmin.x, fmax.y), IM_COL32(96,96,96,255), 1.0f);
-							masterWithFooterDraw->AddLine(ImVec2(fmin.x + 1.0f, fmax.y - 1.0f), ImVec2(fmax.x, fmax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
-							masterWithFooterDraw->AddLine(ImVec2(fmax.x - 1.0f, fmin.y + 1.0f), ImVec2(fmax.x - 1.0f, fmax.y), IM_COL32(255,255,255,255), 1.0f);
-							char display[24]; snprintf(display, sizeof(display), "%d%%", value);
-							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(fmin.x + 7.0f, fmin.y + 3.0f), IM_COL32(0,0,0,255), display);
-							auto button = [&](const char* id, float x, int delta) {
-								const ImVec2 mn(x, fmin.y), mx(x + 22.0f, fmax.y);
-								ImGui::SetCursorScreenPos(mn);
-								const bool clicked = ImGui::InvisibleButton(id, ImVec2(22.0f, 23.0f));
-								const bool down = ImGui::IsItemActive();
-								masterWithFooterDraw->AddRectFilled(mn, mx, IM_COL32(206,206,206,255));
-								masterWithFooterDraw->AddLine(mn, ImVec2(mx.x, mn.y), down ? IM_COL32(96,96,96,255) : IM_COL32(255,255,255,255), 1.0f);
-								masterWithFooterDraw->AddLine(mn, ImVec2(mn.x, mx.y), down ? IM_COL32(96,96,96,255) : IM_COL32(255,255,255,255), 1.0f);
-								masterWithFooterDraw->AddLine(ImVec2(mn.x, mx.y - 1.0f), ImVec2(mx.x, mx.y - 1.0f), down ? IM_COL32(255,255,255,255) : IM_COL32(96,96,96,255), 1.0f);
-								masterWithFooterDraw->AddLine(ImVec2(mx.x - 1.0f, mn.y), ImVec2(mx.x - 1.0f, mx.y), down ? IM_COL32(255,255,255,255) : IM_COL32(96,96,96,255), 1.0f);
-								const char* glyph = delta < 0 ? "-" : "+";
-								const ImVec2 gs = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, glyph);
-								SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(mn.x + (22.0f-gs.x)*0.5f, mn.y + (23.0f-gs.y)*0.5f), IM_COL32(0,0,0,255), glyph);
-								if (clicked) { value = ImClamp(value + delta, minimum, maximum); char v[24]; snprintf(v, sizeof(v), "%d.%02d", value / 100, value % 100); writeOS2Hardware(settingKey, v); }
-							};
-							button("##Minus", fmax.x + 5.0f, -step);
-							button("##Plus", fmax.x + 31.0f, step);
+							ImGui::SetCursorScreenPos(spinButtonMin);
+							if (ImGui::InvisibleButton("##SpinUp", ImVec2(spinButtonW, (spinH - 4.0f) * 0.5f))) {
+								value = ImMin(maximum, value + step);
+								char v[24]; snprintf(v, sizeof(v), "%d.%02d", value / 100, value % 100);
+								writeOS2Hardware(settingKey, v); SofiPlaySystemSound("ENTER");
+							}
+							ImGui::SetCursorScreenPos(ImVec2(spinButtonMin.x, spinButtonMin.y + (spinH - 4.0f) * 0.5f));
+							if (ImGui::InvisibleButton("##SpinDown", ImVec2(spinButtonW, (spinH - 4.0f) * 0.5f))) {
+								value = ImMax(minimum, value - step);
+								char v[24]; snprintf(v, sizeof(v), "%d.%02d", value / 100, value % 100);
+								writeOS2Hardware(settingKey, v); SofiPlaySystemSound("ENTER");
+							}
 							ImGui::PopID();
 						};
 						int scale = (int)(atof(readOS2Hardware("dosbox_pure_cycles_scale", "1.0").c_str()) * 100.0f + 0.5f);
