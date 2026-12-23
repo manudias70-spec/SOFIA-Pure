@@ -26595,6 +26595,246 @@ ImGui::EndChild();
 						}
 					}
 
+					// Cuarta pestaña: Volumen.
+					// Seis sliders independientes; cada marco y cada pieza
+					// reproduce exactamente el slider del Panel maestro controles.
+					if (os2MasterWithFooterActiveTab == 3)
+					{
+						static const char* volumeTitlesSpanish[6] = {
+							"Sound Blaster", "Sintetizador MIDI", "AdLib",
+							"Altavoz del PC", "Audio de CD-ROM", "Otros dispositivos"
+						};
+						static const char* volumeTitlesEnglish[6] = {
+							"Sound Blaster", "MIDI Synthesizer", "AdLib",
+							"PC-Speaker", "CD-ROM Audio", "Other Devices"
+						};
+						static const char* volumeKeys[6] = {
+							"dosbox_pure_volume_sb",
+							"dosbox_pure_volume_midi",
+							"dosbox_pure_volume_adlib",
+							"dosbox_pure_volume_speaker",
+							"dosbox_pure_volume_cdrom",
+							"dosbox_pure_volume_other"
+						};
+						// Valores originales admitidos por los selectores de volumen.
+						static const char* volumeValues[] = {
+							"0.05", "0.1", "0.15", "0.2", "0.25", "0.3",
+							"0.35", "0.4", "0.45", "0.5", "0.55", "0.6",
+							"0.65", "0.7", "0.75", "0.8", "0.85", "0.9",
+							"0.95", "1.0", "1.1", "1.2", "1.3", "1.4",
+							"1.5", "1.6", "1.7", "1.8", "1.9", "2.0",
+							"2.25", "2.5", "2.75", "3.0", "3.25", "3.5",
+							"3.75", "4.0", "4.25", "4.5", "4.75", "5.0"
+						};
+						const int volumeValueCount = IM_ARRAYSIZE(volumeValues);
+						std::string activeVolumeValues[6];
+						{
+							mtxCoreOptions.Lock();
+							for (int i = 0; i < 6; ++i)
+							{
+								const char* activeValue = GetSetting(volumeKeys[i], "1.0");
+								activeVolumeValues[i] = activeValue ? activeValue : "1.0";
+							}
+							mtxCoreOptions.Unlock();
+						}
+
+						// Dos columnas exactas: tres marcos individuales por columna.
+						// Se conservan el ancho/alto del molde y su separación inferior.
+						const float volumeSliderScale = 1.0f;
+						const float volumeGroupWidth = 236.0f;
+						const float volumeGroupOuterMargin = 8.0f;
+						const float volumeColumnGap = ImMax(12.0f,
+							(sheetMax.x - sheetMin.x) - volumeGroupOuterMargin * 2.0f -
+							volumeGroupWidth * 2.0f);
+						const float volumeLeftX = sheetMin.x + volumeGroupOuterMargin;
+						const float volumeRightX = volumeLeftX + volumeGroupWidth + volumeColumnGap;
+						const float volumeStackHeight = 3.0f * 78.0f + 2.0f * 18.0f;
+						const float volumeFirstGroupY = sheetMax.y - 18.0f - volumeStackHeight;
+						const ImU32 volumeFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 volumeFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 volumeFrameShadow = IM_COL32(160,160,160,255);
+						const ImU32 volumeBlue = IM_COL32(0,0,128,255);
+
+						for (int volumeIndex = 0; volumeIndex < 6; ++volumeIndex)
+						{
+							const int volumeColumn = volumeIndex / 3;
+							const int volumeRow = volumeIndex % 3;
+							const float sliderGroupX = volumeColumn == 0 ? volumeLeftX : volumeRightX;
+							const float sliderGroupY = volumeFirstGroupY + (float)volumeRow * 96.0f;
+							const ImVec2 sliderGroupMin(sliderGroupX, sliderGroupY + 4.0f);
+							const ImVec2 sliderGroupMax(sliderGroupX + volumeGroupWidth, sliderGroupY + 78.0f);
+							const char* sliderTitle = SofiText(
+								volumeTitlesSpanish[volumeIndex], volumeTitlesEnglish[volumeIndex]);
+							const ImVec2 sliderTitleSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, sliderTitle);
+							const float sliderTitleGapMin = sliderGroupX + 5.0f;
+							const float sliderTitleGapMax = sliderGroupX + 10.0f + sliderTitleSize.x;
+
+							// Marco individual: mismo gris, líneas, biseles y cotas
+							// del slider maestro. No se escala ni se modifica ninguna pieza.
+							masterWithFooterDraw->AddRectFilled(sliderGroupMin, sliderGroupMax, os2Gray);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMin.y),
+								ImVec2(sliderTitleGapMin, sliderGroupMin.y), volumeFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderTitleGapMax, sliderGroupMin.y),
+								ImVec2(sliderGroupMax.x, sliderGroupMin.y), volumeFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMin.y),
+								ImVec2(sliderGroupMin.x, sliderGroupMax.y), volumeFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x, sliderGroupMin.y),
+								ImVec2(sliderGroupMax.x, sliderGroupMax.y), volumeFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMax.y),
+								ImVec2(sliderGroupMax.x, sliderGroupMax.y), volumeFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderTitleGapMin, sliderGroupMin.y + 1.0f), volumeFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderTitleGapMax, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMin.y + 1.0f), volumeFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y - 1.0f), volumeFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y - 1.0f),
+								ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMax.y - 1.0f), volumeFrameShadow, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMax.y - 1.0f), volumeFrameShadow, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y + 1.0f),
+								ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 1.0f), volumeFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y + 2.0f),
+								ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 2.0f), volumeFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x + 1.0f, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderGroupMax.x + 1.0f, sliderGroupMax.y + 2.0f), volumeFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 2.0f), volumeFrameLight, 1.0f);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(sliderGroupX + 7.0f, sliderGroupY), volumeBlue, sliderTitle);
+
+							float activeVolume = (float)atof(activeVolumeValues[volumeIndex].c_str());
+							int selectedVolumeIndex = 0;
+							float closestVolumeDistance = 1000000.0f;
+							for (int valueIndex = 0; valueIndex < volumeValueCount; ++valueIndex)
+							{
+								const float candidate = (float)atof(volumeValues[valueIndex]);
+								const float distance = fabsf(candidate - activeVolume);
+								if (distance < closestVolumeDistance)
+								{
+									closestVolumeDistance = distance;
+									selectedVolumeIndex = valueIndex;
+								}
+							}
+							activeVolume = (float)atof(volumeValues[selectedVolumeIndex]);
+
+							// Canal, cursor y botones: dimensiones y texturas del molde.
+							const float sliderChannelX = sliderGroupX + 12.0f;
+							const float sliderChannelY = sliderGroupY + 24.0f;
+							const float sliderChannelW = 164.0f * volumeSliderScale;
+							const float sliderChannelH = 17.0f * volumeSliderScale;
+							const float sliderThumbW = 15.0f * volumeSliderScale;
+							const float sliderThumbH = 31.0f * volumeSliderScale;
+							const float sliderTravel = ImMax(1.0f, sliderChannelW - sliderThumbW);
+							const float sliderRatio = ImClamp((activeVolume - 0.05f) / 4.95f, 0.0f, 1.0f);
+							const float sliderThumbX = sliderChannelX + sliderTravel * sliderRatio;
+							const float sliderThumbY = sliderChannelY + (sliderChannelH - sliderThumbH) * 0.5f;
+							const unsigned int sliderChannelTexture = SofiLoadOS2MasterControlTexture(12);
+							const unsigned int sliderThumbTexture = SofiLoadOS2MasterControlTexture(10);
+							const unsigned int sliderButtonsTexture = SofiLoadOS2MasterControlTexture(11);
+							if (sliderChannelTexture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)sliderChannelTexture,
+									ImVec2(sliderChannelX, sliderChannelY),
+									ImVec2(sliderChannelX + sliderChannelW, sliderChannelY + sliderChannelH));
+							if (sliderThumbTexture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)sliderThumbTexture,
+									ImVec2(sliderThumbX, sliderThumbY),
+									ImVec2(sliderThumbX + sliderThumbW, sliderThumbY + sliderThumbH));
+							const float sliderButtonsX = sliderChannelX + sliderChannelW + 5.0f;
+							const float sliderButtonsY = sliderChannelY +
+								(sliderChannelH - 15.0f * volumeSliderScale) * 0.5f;
+							if (sliderButtonsTexture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)sliderButtonsTexture,
+									ImVec2(sliderButtonsX, sliderButtonsY),
+									ImVec2(sliderButtonsX + 30.0f * volumeSliderScale,
+										sliderButtonsY + 15.0f * volumeSliderScale));
+
+							// Graduación idéntica al control maestro y extremos azules.
+							for (int tick = 0; tick <= 10; ++tick)
+							{
+								const float tickX = sliderChannelX + 8.0f +
+									(sliderChannelW - 16.0f) * (float)tick / 10.0f;
+								const float tickTop = sliderGroupY + 47.0f;
+								const float tickBottom = sliderGroupY + 55.0f;
+								masterWithFooterDraw->AddLine(ImVec2(tickX, tickTop),
+									ImVec2(tickX, tickBottom), volumeFrameBase, 1.0f);
+								masterWithFooterDraw->AddLine(ImVec2(tickX - 1.0f, tickTop),
+									ImVec2(tickX - 1.0f, tickBottom - 1.0f), volumeFrameLight, 1.0f);
+								masterWithFooterDraw->AddLine(ImVec2(tickX + 1.0f, tickTop + 1.0f),
+									ImVec2(tickX + 1.0f, tickBottom + 1.0f), volumeFrameLight, 1.0f);
+								masterWithFooterDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f),
+									ImVec2(tickX + 1.0f, tickBottom + 1.0f), volumeFrameLight, 1.0f);
+							}
+							const ImVec2 volumeMinLabelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "5%");
+							const ImVec2 volumeMaxLabelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, "500%");
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(sliderChannelX, sliderGroupY + 58.0f), volumeBlue, "5%");
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(sliderChannelX + sliderChannelW - volumeMaxLabelSize.x,
+									sliderGroupY + 58.0f), volumeBlue, "500%");
+
+							// Arrastre continuo con ajuste al valor válido más próximo.
+							// Las flechas laterales avanzan exactamente una opción admitida.
+							ImGui::PushID(volumeIndex);
+							ImGui::SetCursorScreenPos(ImVec2(sliderChannelX, sliderThumbY));
+							ImGui::InvisibleButton("##OS2VolumeTrack",
+								ImVec2(sliderChannelW, sliderThumbH));
+							if (ImGui::IsItemActive())
+							{
+								const float ratio = ImClamp((ImGui::GetIO().MousePos.x -
+									sliderChannelX - sliderThumbW * 0.5f) / sliderTravel, 0.0f, 1.0f);
+								const float requestedVolume = 0.05f + ratio * 4.95f;
+								int requestedIndex = 0;
+								float requestedDistance = 1000000.0f;
+								for (int valueIndex = 0; valueIndex < volumeValueCount; ++valueIndex)
+								{
+									const float candidate = (float)atof(volumeValues[valueIndex]);
+									const float distance = fabsf(candidate - requestedVolume);
+									if (distance < requestedDistance)
+									{
+										requestedDistance = distance;
+										requestedIndex = valueIndex;
+									}
+								}
+								if (requestedIndex != selectedVolumeIndex)
+								{
+									selectedVolumeIndex = requestedIndex;
+									SofiVideoSetSetting(volumeKeys[volumeIndex],
+										volumeValues[selectedVolumeIndex]);
+								}
+							}
+							ImGui::SetCursorScreenPos(ImVec2(sliderButtonsX, sliderButtonsY));
+							if (ImGui::InvisibleButton("##OS2VolumeDecrease",
+								ImVec2(15.0f * volumeSliderScale, 15.0f * volumeSliderScale)))
+							{
+								const int nextIndex = ImMax(0, selectedVolumeIndex - 1);
+								if (nextIndex != selectedVolumeIndex)
+								{
+									selectedVolumeIndex = nextIndex;
+									SofiVideoSetSetting(volumeKeys[volumeIndex],
+										volumeValues[selectedVolumeIndex]);
+								}
+							}
+							ImGui::SetCursorScreenPos(ImVec2(sliderButtonsX + 15.0f * volumeSliderScale,
+								sliderButtonsY));
+							if (ImGui::InvisibleButton("##OS2VolumeIncrease",
+								ImVec2(15.0f * volumeSliderScale, 15.0f * volumeSliderScale)))
+							{
+								const int nextIndex = ImMin(volumeValueCount - 1, selectedVolumeIndex + 1);
+								if (nextIndex != selectedVolumeIndex)
+								{
+									selectedVolumeIndex = nextIndex;
+									SofiVideoSetSetting(volumeKeys[volumeIndex],
+										volumeValues[selectedVolumeIndex]);
+								}
+							}
+							ImGui::PopID();
+						}
+					}
+
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
 					auto addMasterTabButton = [&](int i)
