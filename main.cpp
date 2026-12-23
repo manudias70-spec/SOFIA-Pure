@@ -25876,6 +25876,7 @@ ImGui::EndChild();
 
 						// ListBox maestro: misma área de lista de 220 x 110.84 px,
 						// cinco filas visibles y las barras originales con texturas del molde.
+						const float soundBlasterListBodyWidth = 190.0f;
 						auto drawAudioMasterListBox = [&](const char* widgetId,
 							const std::vector<std::string>& items,
 							int& selectedIndex, int& firstVisible, int& horizontalValue,
@@ -26066,7 +26067,6 @@ ImGui::EndChild();
 							SofiText("Tipo de Sound Blaster", "Sound Blaster type");
 						const ImVec2 soundBlasterTypeLabelSize =
 							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, soundBlasterTypeLabel);
-						const float soundBlasterListBodyWidth = 190.0f;
 						const float soundBlasterListTotalWidth =
 							soundBlasterListBodyWidth + 73.0f * 0.340f;
 						const float soundBlasterColumnInset = 8.0f;
