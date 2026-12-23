@@ -24624,7 +24624,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 maxLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, maxLabel);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(maxCheckMax.x + 6.0f, maxCheckCenterY - maxLabelSize.y * 0.5f),
-							IM_COL32(0,0,128,255), maxLabel);
+							IM_COL32(0,0,0,255), maxLabel);
 						ImGui::SetCursorScreenPos(ImVec2(maxCheckMin.x, maxCheckMin.y - 2.0f));
 						if (ImGui::InvisibleButton("##OS2HardwareMaximum", ImVec2(90.0f, 20.0f)))
 							writeOS2Hardware("dosbox_pure_cycles", maximum ? savedOS2HardwareCycles.c_str() : "max");
@@ -24760,7 +24760,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							if (cpuCore == n) masterWithFooterDraw->AddCircleFilled(center, 4.0f, IM_COL32(0,0,0,255), 12);
 							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, coreLabels[n]);
 							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(center.x + 13.0f, center.y - labelSize.y * 0.5f), IM_COL32(0,0,128,255), coreLabels[n]);
+								ImVec2(center.x + 13.0f, center.y - labelSize.y * 0.5f), IM_COL32(0,0,0,255), coreLabels[n]);
 							ImGui::SetCursorScreenPos(ImVec2(cx, cy - 2.0f));
 							ImGui::PushID(coreOptionIds[n]);
 							if (ImGui::InvisibleButton("##Hit", ImVec2(112.0f, 22.0f)))
@@ -24846,7 +24846,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (modem) { masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 3.0f, modemMin.y + 7.0f), ImVec2(modemMin.x + 6.0f, modemMin.y + 10.0f), IM_COL32(0,0,128,255), 2.0f); masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 6.0f, modemMin.y + 10.0f), ImVec2(modemMin.x + 12.0f, modemMin.y + 3.0f), IM_COL32(0,0,128,255), 2.0f); }
 						const char* modemText = "Módem estándar";
 						const ImVec2 modemTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, modemText);
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(modemMax.x + 6.0f, modemMin.y + (15.0f-modemTextSize.y)*0.5f), IM_COL32(0,0,128,255), modemText);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(modemMax.x + 6.0f, modemMin.y + (15.0f-modemTextSize.y)*0.5f), IM_COL32(0,0,0,255), modemText);
 						ImGui::SetCursorScreenPos(ImVec2(modemMin.x, modemMin.y - 2.0f));
 						if (ImGui::InvisibleButton("##OS2HardwareModem", ImVec2(150.0f, 20.0f))) writeOS2Hardware("dosbox_pure_modem", modem ? "null" : "dial");
 ImGui::EndChild();
