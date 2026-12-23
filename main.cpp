@@ -26079,7 +26079,7 @@ ImGui::EndChild();
 						const float soundBlasterTypeLabelY = soundBlasterFrameMin.y + 22.0f;
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(soundBlasterControlX, soundBlasterTypeLabelY),
-							IM_COL32(0,0,0,255), soundBlasterTypeLabel);
+							IM_COL32(0,0,128,255), soundBlasterTypeLabel);
 						const ImVec2 soundBlasterTypeListOrigin(soundBlasterLeftColumnX,
 							soundBlasterFrameMin.y + 42.0f);
 						if (drawAudioMasterListBox("##OS2SoundBlasterTypeList",
@@ -26187,14 +26187,14 @@ ImGui::EndChild();
 
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(soundBlasterControlX, soundBlasterFrameMin.y + 238.0f),
-							IM_COL32(0,0,0,255),
+							IM_COL32(0,0,128,255),
 							soundBlasterConfigItems[soundBlasterConfigIndex - 1]);
 
 						const char* soundBlasterFmLabel =
 							SofiText("Modo AdLib / FM", "AdLib / FM mode");
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(soundBlasterRightColumnX + 8.0f, soundBlasterFrameMin.y + 22.0f),
-							IM_COL32(0,0,0,255), soundBlasterFmLabel);
+							IM_COL32(0,0,128,255), soundBlasterFmLabel);
 
 						int soundBlasterFmSelected = 0;
 						const std::string activeSoundBlasterFm =
@@ -26246,11 +26246,11 @@ ImGui::EndChild();
 							masterWithFooterDraw->AddLine(
 								ImVec2(nukedCheckMin.x + 3.0f, nukedCheckMin.y + 7.0f),
 								ImVec2(nukedCheckMin.x + 6.0f, nukedCheckMin.y + 10.0f),
-								IM_COL32(0,0,0,255), 2.0f);
+								IM_COL32(0,0,128,255), 2.0f);
 							masterWithFooterDraw->AddLine(
 								ImVec2(nukedCheckMin.x + 6.0f, nukedCheckMin.y + 10.0f),
 								ImVec2(nukedCheckMin.x + 12.0f, nukedCheckMin.y + 3.0f),
-								IM_COL32(0,0,0,255), 2.0f);
+								IM_COL32(0,0,128,255), 2.0f);
 						}
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(nukedCheckMax.x + 5.0f,
