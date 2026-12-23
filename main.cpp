@@ -28691,23 +28691,25 @@ ImGui::EndChild();
 							imageColumnGap) * 0.5f;
 						const float imageTopY = imageFrameMin.y + 22.0f;
 						const float imageTopHeight = 132.0f;
-						const ImVec2 scalingFrameMin(imageFrameMin.x + 12.0f, imageTopY);
+						// Fila inferior: Escalado y Relación de aspecto alineados entre sí
+						// y apoyados cerca del borde inferior del área OS/2.
+						const float imageLowerY = imageFrameMax.y - 12.0f - imageTopHeight;
+						const ImVec2 scalingFrameMin(imageFrameMin.x + 12.0f, imageLowerY);
 						const ImVec2 scalingFrameMax(scalingFrameMin.x + imageColumnWidth,
 							scalingFrameMin.y + imageTopHeight);
 						const ImVec2 aspectFrameMin(scalingFrameMin.x + imageColumnWidth +
-							imageColumnGap, scalingFrameMax.y + 16.0f);
+							imageColumnGap, imageLowerY);
 						const ImVec2 aspectFrameMax(aspectFrameMin.x + imageColumnWidth,
 							aspectFrameMin.y + imageTopHeight);
 						drawImageFrame(scalingFrameMin, scalingFrameMax, "Escalado");
 						drawImageFrame(aspectFrameMin, aspectFrameMax,
 							SofiText("Relación de aspecto", "Aspect ratio"));
 
-						// El grupo Overscan mantiene su posición original debajo de Escalado;
-						// el Combo original se sustituye por el ListBox maestro sin modificarlo.
-						const ImVec2 overscanFrameMin(scalingFrameMin.x,
-							scalingFrameMax.y + 16.0f);
+						// Overscan ocupa la zona superior izquierda; el ListBox maestro
+						// conserva íntegros su tamaño, barras, texturas y separación interior.
+						const ImVec2 overscanFrameMin(scalingFrameMin.x, imageTopY);
 						const ImVec2 overscanFrameMax(overscanFrameMin.x + imageColumnWidth,
-							imageFrameMax.y - 12.0f);
+							imageLowerY - 16.0f);
 						drawImageFrame(overscanFrameMin, overscanFrameMax,
 							SofiText("Borde overscan", "Overscan border"));
 
