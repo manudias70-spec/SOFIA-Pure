@@ -24130,7 +24130,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static int os2MasterWithFooterActiveTab = 0;
 					const int os2MasterTabCount = 3;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[3] = { "Hardware", "Icono", "Habla" };
+					const char* masterTabLabels[3] = { "Hardware", "Otros SO", "Habla" };
 					const char* masterTabButtonIds[3] = {
 						"##OS2SystemcoreTab0", "##OS2SystemcoreTab1", "##OS2SystemcoreTab2"
 					};
@@ -24850,6 +24850,84 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SetCursorScreenPos(ImVec2(modemMin.x, modemMin.y - 2.0f));
 						if (ImGui::InvisibleButton("##OS2HardwareModem", ImVec2(150.0f, 20.0f))) writeOS2Hardware("dosbox_pure_modem", modem ? "null" : "dial");
 ImGui::EndChild();
+					}
+
+					// Segunda pestaña: Otros SO. Controles propios con el formato
+					// del Panel maestro controles; el molde maestro permanece intacto.
+					if (os2MasterWithFooterActiveTab == 1)
+					{
+						auto readOther = [&](const char* key, const char* fallback) -> std::string {
+							const char* v = GetSetting(key, fallback); return v ? std::string(v) : std::string(fallback);
+						};
+						auto writeOther = [&](const char* key, const char* value) {
+							bool valid = false; mtxCoreOptions.Lock();
+							const retro_core_option_v2_definition* option = SofiLauncherFindCoreOption(key);
+							if (option && option->values) for (int n = 0; option->values[n].value; ++n)
+								if (!strcmp(option->values[n].value, value)) { valid = true; break; }
+							mtxCoreOptions.Unlock(); if (valid) SofiVideoSetSetting(key, value);
+						};
+						const float x = sheetMin.x + 16.0f, y = headerRuleY + 20.0f;
+						const float gap = 24.0f, groupW = (sheetMax.x - sheetMin.x - 56.0f) * 0.5f, groupH = 190.0f;
+						const ImU32 base = IM_COL32(176,176,176,255), light = IM_COL32(255,255,255,255), shadow = IM_COL32(160,160,160,255);
+						auto group = [&](const char* title, ImVec2 a, ImVec2 b) {
+							ImVec2 ts = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
+							float g0 = a.x + 5.0f, g1 = a.x + 10.0f + ts.x;
+							masterWithFooterDraw->AddLine(a, ImVec2(g0,a.y),base,1); masterWithFooterDraw->AddLine(ImVec2(g1,a.y),ImVec2(b.x,a.y),base,1);
+							masterWithFooterDraw->AddLine(a,ImVec2(a.x,b.y),base,1); masterWithFooterDraw->AddLine(ImVec2(b.x,a.y),b,base,1);
+							masterWithFooterDraw->AddLine(ImVec2(a.x,b.y),b,base,1);
+							masterWithFooterDraw->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(g0,a.y+1),light,1); masterWithFooterDraw->AddLine(ImVec2(g1,a.y+1),ImVec2(b.x-1,a.y+1),light,1);
+							masterWithFooterDraw->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(a.x+1,b.y-1),light,1);
+							masterWithFooterDraw->AddLine(ImVec2(a.x+1,b.y-1),ImVec2(b.x-1,b.y-1),shadow,1); masterWithFooterDraw->AddLine(ImVec2(b.x-1,a.y+1),ImVec2(b.x-1,b.y-1),shadow,1);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(a.x+10,a.y-ts.y*.5f),IM_COL32(0,0,128,255),title);
+						};
+						ImVec2 diskMin(x,y), diskMax(x+groupW,y+groupH);
+						group(SofiText("Modificaciones del disco del SO","OS Disk Modifications"),diskMin,diskMax);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(x+16,y+17),IM_COL32(0,0,0,255),SofiText("Requiere reiniciar","Requires restart"));
+						const char* diskLabels[3]={SofiText("Conservar","Keep"),SofiText("Descartar","Discard"),SofiText("Guardar diferencias por contenido","Save content differences")};
+						const char* diskValues[3]={"false","true","diff"}; int disk=0; std::string diskValue=readOther("dosbox_pure_bootos_ramdisk","false");
+						for(int n=0;n<3;++n) if(diskValue==diskValues[n]) disk=n;
+						for(int n=0;n<3;++n){
+							float ry=y+48+n*37; ImVec2 c(x+27,ry+9);
+							masterWithFooterDraw->AddCircleFilled(c,8,IM_COL32(206,206,206,255),16); masterWithFooterDraw->AddCircle(c,8,IM_COL32(96,96,96,255),16,1);
+							masterWithFooterDraw->AddLine(ImVec2(c.x-5,c.y-4),ImVec2(c.x+4,c.y-4),light,1);
+							if(disk==n) masterWithFooterDraw->AddCircleFilled(c,4,IM_COL32(0,0,0,255),12);
+							ImVec2 ls=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,diskLabels[n]);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(c.x+14,c.y-ls.y*.5f),IM_COL32(0,0,0,255),diskLabels[n]);
+							ImGui::SetCursorScreenPos(ImVec2(x+14,ry-2)); ImGui::PushID(n);
+							if(ImGui::InvisibleButton("##OtherOSDiskRadio",ImVec2(groupW-28,24))) writeOther("dosbox_pure_bootos_ramdisk",diskValues[n]);
+							ImGui::PopID();
+						}
+						ImVec2 spaceMin(diskMax.x+gap,y), spaceMax(spaceMin.x+groupW,y+groupH);
+						group(SofiText("Espacio libre en D:","Free Space on D:"),spaceMin,spaceMax);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(spaceMin.x+16,y+17),IM_COL32(0,0,0,255),SofiText("Requiere reiniciar","Requires restart"));
+						const char* freeLabels[6]={SofiText("1 GB (predeterminado)","1 GB (default)"),"2 GB","4 GB","8 GB",SofiText("Descartar cambios en D:","Discard changes on D:"),SofiText("Desactivar disco D: (usar solo CD-ROM)","Disable drive D: (CD-ROM only)")};
+						const char* freeValues[6]={"1024","2048","4096","8192","discard","hide"}; int selected=0; std::string freeValue=readOther("dosbox_pure_bootos_dfreespace","1024");
+						for(int n=0;n<6;++n) if(freeValue==freeValues[n]) selected=n;
+						ImVec2 lm(spaceMin.x+14,y+43), lmax(lm.x+groupW-28,lm.y+126); float rowH=20;
+						masterWithFooterDraw->AddRectFilled(lm,lmax,IM_COL32(255,255,255,255)); masterWithFooterDraw->AddLine(lm,ImVec2(lmax.x,lm.y),IM_COL32(64,64,64,255),1);
+						masterWithFooterDraw->AddLine(lm,ImVec2(lm.x,lmax.y),IM_COL32(64,64,64,255),1);
+						masterWithFooterDraw->AddLine(ImVec2(lm.x+1,lm.y+1),ImVec2(lmax.x-1,lm.y+1),IM_COL32(128,128,128,255),1);
+						masterWithFooterDraw->AddLine(ImVec2(lm.x+1,lm.y+1),ImVec2(lm.x+1,lmax.y-1),IM_COL32(128,128,128,255),1);
+						masterWithFooterDraw->PushClipRect(ImVec2(lm.x+2,lm.y+2),ImVec2(lmax.x-2,lmax.y-2),true);
+						for(int n=0;n<6;++n){
+							float ry=lm.y+1+n*rowH; ImVec2 rmin(lm.x+2,ry),rmax(lmax.x-2,ry+rowH);
+							if(selected==n) masterWithFooterDraw->AddRectFilled(rmin,rmax,IM_COL32(0,0,128,255));
+							ImVec2 ls=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,freeLabels[n]);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(lm.x+7,ry+(rowH-ls.y)*.5f),selected==n?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),freeLabels[n]);
+							ImGui::SetCursorScreenPos(rmin); ImGui::PushID(n+10);
+							if(ImGui::InvisibleButton("##OtherOSFreeSpace",ImVec2(groupW-32,rowH))) writeOther("dosbox_pure_bootos_dfreespace",freeValues[n]);
+							ImGui::PopID();
+						}
+						masterWithFooterDraw->PopClipRect();
+						bool force=readOther("dosbox_pure_bootos_forcenormal","false")=="true";
+						ImVec2 cm(x+2,diskMax.y+28), cx(cm.x+15,cm.y+15);
+						masterWithFooterDraw->AddRectFilled(cm,cx,IM_COL32(192,192,192,255));
+						masterWithFooterDraw->AddLine(cm,ImVec2(cx.x,cm.y),IM_COL32(96,96,96,255),1); masterWithFooterDraw->AddLine(cm,ImVec2(cm.x,cx.y),IM_COL32(96,96,96,255),1);
+						masterWithFooterDraw->AddLine(ImVec2(cm.x+1,cx.y-1),ImVec2(cx.x,cx.y-1),light,1); masterWithFooterDraw->AddLine(ImVec2(cx.x-1,cm.y+1),ImVec2(cx.x-1,cx.y),light,1);
+						if(force){masterWithFooterDraw->AddLine(ImVec2(cm.x+3,cm.y+7),ImVec2(cm.x+6,cm.y+10),IM_COL32(0,0,128,255),2);masterWithFooterDraw->AddLine(ImVec2(cm.x+6,cm.y+10),ImVec2(cm.x+12,cm.y+3),IM_COL32(0,0,128,255),2);}
+						const char* forceLabel=SofiText("Forzar núcleo normal en el SO","Force Normal Core in OS"); ImVec2 fl=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,forceLabel);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(cx.x+7,cm.y+(15-fl.y)*.5f),IM_COL32(0,0,0,255),forceLabel);
+						ImGui::SetCursorScreenPos(ImVec2(cm.x,cm.y-2)); if(ImGui::InvisibleButton("##OtherOSForceNormal",ImVec2(320,20))) writeOther("dosbox_pure_bootos_forcenormal",force?"false":"true");
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
