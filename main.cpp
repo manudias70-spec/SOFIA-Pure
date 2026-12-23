@@ -27077,7 +27077,7 @@ ImGui::EndChild();
 					static int os2MasterWithFooterActiveTab = 0;
 					const int os2MasterTabCount = 4;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[4] = { "Adaptador", "", "", "" };
+					const char* masterTabLabels[4] = { "Adaptador", "3DFX Voodoo 3D", "", "" };
 					const char* masterTabButtonIds[4] = {
 						"##OS2SystemvideoTab0", "##OS2SystemvideoTab1",
 						"##OS2SystemvideoTab2", "##OS2SystemvideoTab3"
