@@ -27928,6 +27928,696 @@ ImGui::EndChild();
 						}
 					}
 
+
+					// Segunda pestaña: 3DFX Voodoo 3D.
+					// Se conserva el grupo principal y su subgrupo Render.
+					// Todos los controles se copian de Panel maestro controles;
+					// el Modo Software utiliza el ListBox maestro, no un desplegable.
+					if (os2MasterWithFooterActiveTab == 1)
+					{
+						const ImU32 voodooFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 voodooFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 voodooFrameShadow = IM_COL32(160,160,160,255);
+						const ImU32 voodooBlue = IM_COL32(0,0,128,255);
+						const ImU32 voodooBlack = IM_COL32(0,0,0,255);
+						const ImU32 voodooWhite = IM_COL32(255,255,255,255);
+						const ImU32 voodooGray = IM_COL32(206,206,206,255);
+
+						// GroupBox OS/2 idéntico al usado en la pestaña Adaptador.
+						auto drawVoodooFrame = [&](const ImVec2& frameMin,
+							const ImVec2& frameMax, const char* title)
+						{
+							const ImVec2 titleSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
+							const float titleGapMin = frameMin.x + 5.0f;
+							const float titleGapMax = frameMin.x + 10.0f + titleSize.x;
+							masterWithFooterDraw->AddRectFilled(frameMin, frameMax, os2Gray);
+							masterWithFooterDraw->AddLine(frameMin,
+								ImVec2(titleGapMin, frameMin.y), voodooFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(titleGapMax, frameMin.y),
+								ImVec2(frameMax.x, frameMin.y), voodooFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(frameMin,
+								ImVec2(frameMin.x, frameMax.y), voodooFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMax.x, frameMin.y), frameMax,
+								voodooFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x, frameMax.y), frameMax,
+								voodooFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMin.y + 1.0f),
+								ImVec2(titleGapMin, frameMin.y + 1.0f),
+								voodooFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(titleGapMax, frameMin.y + 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMin.y + 1.0f),
+								voodooFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMin.y + 1.0f),
+								ImVec2(frameMin.x + 1.0f, frameMax.y - 1.0f),
+								voodooFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMax.y - 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMax.y - 1.0f),
+								voodooFrameShadow, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMax.x - 1.0f, frameMin.y + 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMax.y - 1.0f),
+								voodooFrameShadow, 1.0f);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(frameMin.x + 10.0f, frameMin.y - titleSize.y * 0.5f),
+								voodooBlue, title);
+						};
+
+						// Catálogo de opciones: se leen y escriben los valores reales del core.
+						const SofiVideoOptionDef* voodooOption = NULL;
+						const SofiVideoOptionDef* voodooPerformanceOption = NULL;
+						const SofiVideoOptionDef* voodooScaleOption = NULL;
+						const SofiVideoOptionDef* voodooGammaOption = NULL;
+						for (const SofiVideoOptionDef& option : SofiGetVideoOptionDefs())
+						{
+							if (!strcmp(option.key, "dosbox_pure_voodoo")) voodooOption = &option;
+							else if (!strcmp(option.key, "dosbox_pure_voodoo_perf")) voodooPerformanceOption = &option;
+							else if (!strcmp(option.key, "dosbox_pure_voodoo_scale")) voodooScaleOption = &option;
+							else if (!strcmp(option.key, "dosbox_pure_voodoo_gamma")) voodooGammaOption = &option;
+						}
+
+						auto readVoodooOptionIndex = [&](const SofiVideoOptionDef* option) -> int
+						{
+							if (!option || !option->values || option->count <= 0) return -1;
+							int selected = 0;
+							mtxCoreOptions.Lock();
+							const char* active = GetSetting(option->key, option->defaultValue);
+							if (active)
+							{
+								for (int i = 0; i < option->count; ++i)
+									if (!strcmp(active, option->values[i])) { selected = i; break; }
+							}
+							mtxCoreOptions.Unlock();
+							return selected;
+						};
+						auto readVoodooSetting = [&](const SofiVideoOptionDef* option) -> std::string
+						{
+							if (!option) return std::string();
+							std::string result;
+							mtxCoreOptions.Lock();
+							const char* active = GetSetting(option->key, option->defaultValue);
+							result = active ? active : (option->defaultValue ? option->defaultValue : "");
+							mtxCoreOptions.Unlock();
+							return result;
+						};
+						auto writeVoodooOptionIndex = [&](const SofiVideoOptionDef* option, int index)
+						{
+							if (!option || !option->values || index < 0 || index >= option->count) return;
+							SofiVideoSetSetting(option->key, option->values[index]);
+							SofiPlaySystemSound("SELECT");
+						};
+
+						int voodooMemoryIndex = readVoodooOptionIndex(voodooOption);
+						static int voodooLastMemorySelection = 0;
+						const bool voodooEmulationEnabled = (voodooMemoryIndex >= 0 &&
+							voodooMemoryIndex < 3);
+						if (voodooEmulationEnabled) voodooLastMemorySelection = voodooMemoryIndex;
+						int voodooMemorySelection = voodooEmulationEnabled ?
+							voodooMemoryIndex : voodooLastMemorySelection;
+
+						int voodooPerformanceIndex = readVoodooOptionIndex(voodooPerformanceOption);
+						if (voodooPerformanceIndex < 0) voodooPerformanceIndex = 0;
+						int voodooRenderMode = voodooPerformanceIndex == 0 ? 0 :
+							(voodooPerformanceIndex == 1 ? 1 : 2);
+						int voodooSoftwareSelection = voodooPerformanceIndex >= 2 ?
+							voodooPerformanceIndex - 2 : -1;
+
+						int voodooScaleSelection = atoi(readVoodooSetting(voodooScaleOption).c_str());
+						voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8);
+						const std::string activeGammaSetting = readVoodooSetting(voodooGammaOption);
+						static int voodooLastGammaValue = -2;
+						const bool voodooGammaEnabled = activeGammaSetting != "999";
+						int voodooGammaSelection = voodooGammaEnabled ?
+							atoi(activeGammaSetting.c_str()) : voodooLastGammaValue;
+						voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10);
+						if (voodooGammaEnabled) voodooLastGammaValue = voodooGammaSelection;
+
+						// Marco principal Voodoo 3D anclado abajo, igual que el resto de OS/2.
+						const float voodooFrameWidth = sheetMax.x - sheetMin.x - 16.0f;
+						const float voodooFrameHeight = 280.0f;
+						const ImVec2 voodooFrameMin(sheetMin.x + 8.0f,
+							sheetMax.y - voodooFrameHeight - 8.0f);
+						const ImVec2 voodooFrameMax(voodooFrameMin.x + voodooFrameWidth,
+							voodooFrameMin.y + voodooFrameHeight);
+						drawVoodooFrame(voodooFrameMin, voodooFrameMax, "Voodoo 3D");
+
+						// CheckBox principal: caja de 15 px y tilde azul, como el molde.
+						auto drawVoodooCheckBox = [&](int controlId, const char* label,
+							bool checked, const ImVec2& checkMin, bool interactive) -> bool
+						{
+							const float checkSize = 15.0f;
+							const ImVec2 checkMax(checkMin.x + checkSize, checkMin.y + checkSize);
+							const ImVec2 labelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+							masterWithFooterDraw->AddRectFilled(checkMin, checkMax,
+								IM_COL32(192,192,192,255));
+							masterWithFooterDraw->AddLine(checkMin,
+								ImVec2(checkMax.x, checkMin.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(checkMin,
+								ImVec2(checkMin.x, checkMax.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(checkMin.x + 1.0f, checkMax.y - 1.0f),
+								ImVec2(checkMax.x, checkMax.y - 1.0f),
+								voodooWhite, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(checkMax.x - 1.0f, checkMin.y + 1.0f),
+								ImVec2(checkMax.x - 1.0f, checkMax.y),
+								voodooWhite, 1.0f);
+							if (checked)
+							{
+								masterWithFooterDraw->AddLine(
+									ImVec2(checkMin.x + 3.0f, checkMin.y + 7.0f),
+									ImVec2(checkMin.x + 6.0f, checkMin.y + 10.0f),
+									voodooBlue, 2.0f);
+								masterWithFooterDraw->AddLine(
+									ImVec2(checkMin.x + 6.0f, checkMin.y + 10.0f),
+									ImVec2(checkMin.x + 12.0f, checkMin.y + 3.0f),
+									voodooBlue, 2.0f);
+							}
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(checkMax.x + 5.0f,
+									checkMin.y + (checkSize - labelSize.y) * 0.5f),
+								voodooBlack, label);
+							if (!interactive) return false;
+							ImGui::PushID(controlId);
+							ImGui::SetCursorScreenPos(ImVec2(checkMin.x, checkMin.y - 2.0f));
+							const bool clicked = ImGui::InvisibleButton("##OS2VoodooCheck",
+								ImVec2(checkSize + 5.0f + labelSize.x, checkSize + 4.0f));
+							ImGui::PopID();
+							return clicked;
+						};
+
+						// RadioButton circular OS/2 del molde maestro.
+						const float voodooRadioRadius = 8.0f;
+						auto drawVoodooRadio = [&](int controlId, const char* label,
+							bool selected, const ImVec2& radioMin, bool interactive) -> bool
+						{
+							const float cy = radioMin.y + voodooRadioRadius;
+							const ImVec2 radioCenter(radioMin.x + voodooRadioRadius, cy);
+							const ImVec2 labelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+							masterWithFooterDraw->AddCircleFilled(radioCenter, voodooRadioRadius,
+								voodooGray, 16);
+							masterWithFooterDraw->AddCircle(radioCenter, voodooRadioRadius,
+								IM_COL32(96,96,96,255), 16, 1.0f);
+							const float arcRadius = voodooRadioRadius - 1.5f;
+							for (int segment = 0; segment < 8; ++segment)
+							{
+								const float a0 = 3.14159265f +
+									(3.14159265f * segment / 8.0f);
+								const float a1 = 3.14159265f +
+									(3.14159265f * (segment + 1) / 8.0f);
+								masterWithFooterDraw->AddLine(
+									ImVec2(radioCenter.x + cosf(a0) * arcRadius,
+										radioCenter.y + sinf(a0) * arcRadius),
+									ImVec2(radioCenter.x + cosf(a1) * arcRadius,
+										radioCenter.y + sinf(a1) * arcRadius),
+									voodooWhite, 1.0f);
+								const float b0 = 3.14159265f * segment / 8.0f;
+								const float b1 = 3.14159265f * (segment + 1) / 8.0f;
+								masterWithFooterDraw->AddLine(
+									ImVec2(radioCenter.x + cosf(b0) * arcRadius,
+										radioCenter.y + sinf(b0) * arcRadius),
+									ImVec2(radioCenter.x + cosf(b1) * arcRadius,
+										radioCenter.y + sinf(b1) * arcRadius),
+									IM_COL32(128,128,128,255), 1.0f);
+							}
+							if (selected)
+								masterWithFooterDraw->AddCircleFilled(radioCenter, 3.0f,
+									voodooBlack, 12);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(radioMin.x + voodooRadioRadius * 2.0f + 5.0f,
+									cy - labelSize.y * 0.5f), voodooBlack, label);
+							if (!interactive) return false;
+							ImGui::PushID(controlId);
+							ImGui::SetCursorScreenPos(ImVec2(radioMin.x, radioMin.y - 2.0f));
+							const bool clicked = ImGui::InvisibleButton("##OS2VoodooRadio",
+								ImVec2(voodooRadioRadius * 2.0f + 5.0f + labelSize.x,
+									voodooRadioRadius * 2.0f + 4.0f));
+							ImGui::PopID();
+							return clicked;
+						};
+
+						// Voodoo emulation toggle and its three mutually exclusive memory radios.
+						const char* voodooEmulationLabel = SofiText("Emulación Voodoo", "Voodoo emulation");
+						const ImVec2 voodooToggleMin(voodooFrameMin.x + 14.0f,
+							voodooFrameMin.y + 22.0f);
+						if (drawVoodooCheckBox(410, voodooEmulationLabel,
+							voodooEmulationEnabled, voodooToggleMin, true))
+						{
+							if (voodooEmulationEnabled)
+							{
+								if (voodooMemoryIndex >= 0 && voodooMemoryIndex < 3)
+									voodooLastMemorySelection = voodooMemoryIndex;
+								if (voodooOption) SofiVideoSetSetting(voodooOption->key, "off");
+							}
+							else if (voodooOption)
+							{
+								const int restoreMemory = ImClamp(voodooLastMemorySelection, 0, 2);
+								writeVoodooOptionIndex(voodooOption, restoreMemory);
+							}
+						}
+
+						static const char* voodooMemoryLabels[3] = { "8 MB", "12 MB", "4 MB" };
+						const float memoryWidths =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, voodooMemoryLabels[0]).x +
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, voodooMemoryLabels[1]).x +
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, voodooMemoryLabels[2]).x +
+							3.0f * (voodooRadioRadius * 2.0f + 5.0f) + 2.0f * 18.0f;
+						float memoryRadioX = voodooFrameMax.x - 18.0f - memoryWidths;
+						for (int i = 0; i < 3; ++i)
+						{
+							const ImVec2 radioMin(memoryRadioX,
+								voodooFrameMin.y + 22.0f);
+							if (drawVoodooRadio(420 + i, voodooMemoryLabels[i],
+								voodooMemorySelection == i, radioMin, voodooEmulationEnabled))
+							{
+								voodooMemorySelection = i;
+								voodooLastMemorySelection = i;
+								writeVoodooOptionIndex(voodooOption, i);
+							}
+							const float labelWidth =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, voodooMemoryLabels[i]).x;
+							memoryRadioX += voodooRadioRadius * 2.0f + 5.0f + labelWidth + 18.0f;
+						}
+
+						// Subgrupo Render, con sus tres modos, SpinButton y ListBox.
+						const float renderFrameHeight = 210.0f;
+						const ImVec2 renderFrameMin(voodooFrameMin.x + 12.0f,
+							voodooFrameMin.y + 54.0f);
+						const float renderFrameWidth = ImMin(422.0f,
+							voodooFrameWidth - 170.0f);
+						const ImVec2 renderFrameMax(renderFrameMin.x + renderFrameWidth,
+							renderFrameMin.y + renderFrameHeight);
+						drawVoodooFrame(renderFrameMin, renderFrameMax, "Render");
+
+						const char* renderModeLabels[3] = { "Auto", "OpenGL", "Software" };
+						float renderWidths[3] = {};
+						float renderTotalWidth = 0.0f;
+						for (int i = 0; i < 3; ++i)
+						{
+							renderWidths[i] = voodooRadioRadius * 2.0f + 5.0f +
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,
+									renderModeLabels[i]).x;
+							renderTotalWidth += renderWidths[i];
+						}
+						renderTotalWidth += 2.0f * 18.0f;
+						float renderRadioX = renderFrameMin.x +
+							(renderFrameWidth - renderTotalWidth) * 0.5f;
+						for (int i = 0; i < 3; ++i)
+						{
+							const ImVec2 radioMin(renderRadioX, renderFrameMin.y + 21.0f);
+							if (drawVoodooRadio(440 + i, renderModeLabels[i],
+								voodooRenderMode == i, radioMin, voodooEmulationEnabled))
+							{
+								voodooRenderMode = i;
+								if (i == 0) writeVoodooOptionIndex(voodooPerformanceOption, 0);
+								else if (i == 1) writeVoodooOptionIndex(voodooPerformanceOption, 1);
+								else
+								{
+									const int softwareIndex = voodooSoftwareSelection >= 0 ?
+										voodooSoftwareSelection : 0;
+									writeVoodooOptionIndex(voodooPerformanceOption, 2 + softwareIndex);
+								}
+							}
+							renderRadioX += renderWidths[i] + 18.0f;
+						}
+
+						// SpinButton OpenGL: mismo campo 70x27 y flechas del molde maestro.
+						auto drawVoodooSpinButton = [&](int controlId, int value,
+							int minimum, int maximum, const ImVec2& fieldMin,
+							bool interactive) -> int
+						{
+							const float fieldW = 70.0f;
+							const float fieldH = 27.0f;
+							const ImVec2 fieldMax(fieldMin.x + fieldW, fieldMin.y + fieldH);
+							masterWithFooterDraw->AddRectFilled(fieldMin, fieldMax, voodooWhite);
+							masterWithFooterDraw->AddLine(fieldMin,
+								ImVec2(fieldMax.x, fieldMin.y), voodooBlack, 1.0f);
+							masterWithFooterDraw->AddLine(fieldMin,
+								ImVec2(fieldMin.x, fieldMax.y), voodooBlack, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(fieldMin.x + 1.0f, fieldMin.y + 1.0f),
+								ImVec2(fieldMax.x - 1.0f, fieldMin.y + 1.0f),
+								IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(fieldMin.x + 1.0f, fieldMin.y + 1.0f),
+								ImVec2(fieldMin.x + 1.0f, fieldMax.y - 1.0f),
+								IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(fieldMin.x + 1.0f, fieldMax.y - 1.0f),
+								ImVec2(fieldMax.x - 1.0f, fieldMax.y - 1.0f),
+								voodooWhite, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(fieldMax.x - 1.0f, fieldMin.y + 1.0f),
+								ImVec2(fieldMax.x - 1.0f, fieldMax.y - 1.0f),
+								voodooWhite, 1.0f);
+
+							const float buttonW = ImMin(23.0f, fieldW - 42.0f);
+							const float buttonX = fieldMax.x - buttonW - 2.0f;
+							const ImVec2 buttonMin(buttonX, fieldMin.y + 2.0f);
+							const ImVec2 buttonMax(fieldMax.x - 2.0f, fieldMax.y - 2.0f);
+							masterWithFooterDraw->AddRectFilled(buttonMin, buttonMax, os2Gray);
+							masterWithFooterDraw->AddLine(buttonMin,
+								ImVec2(buttonMax.x, buttonMin.y), voodooWhite, 1.0f);
+							masterWithFooterDraw->AddLine(buttonMin,
+								ImVec2(buttonMin.x, buttonMax.y), voodooWhite, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(buttonMin.x, buttonMax.y),
+								ImVec2(buttonMax.x, buttonMin.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(buttonMin.x + 1.0f, buttonMax.y - 1.0f),
+								ImVec2(buttonMax.x - 1.0f, buttonMin.y + 1.0f),
+								IM_COL32(128,128,128,255), 1.0f);
+							const float upperX = buttonMin.x + buttonW * 0.28f;
+							const float upperY = buttonMin.y + 6.0f;
+							const ImVec2 upTriangle[3] = {
+								ImVec2(upperX - 3.0f, upperY + 3.0f),
+								ImVec2(upperX + 3.0f, upperY + 3.0f),
+								ImVec2(upperX, upperY - 2.0f)
+							};
+							masterWithFooterDraw->AddConvexPolyFilled(upTriangle, 3, voodooBlack);
+							const float lowerX = buttonMin.x + buttonW * 0.72f;
+							const float lowerY = buttonMax.y - 6.0f;
+							const ImVec2 downTriangle[3] = {
+								ImVec2(lowerX - 3.0f, lowerY - 3.0f),
+								ImVec2(lowerX + 3.0f, lowerY - 3.0f),
+								ImVec2(lowerX, lowerY + 2.0f)
+							};
+							masterWithFooterDraw->AddConvexPolyFilled(downTriangle, 3, voodooBlack);
+
+							char valueLabel[16];
+							snprintf(valueLabel, sizeof(valueLabel), "%d", value);
+							const ImVec2 valueSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, valueLabel);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(fieldMin.x + 5.0f,
+									fieldMin.y + (fieldH - valueSize.y) * 0.5f),
+								voodooBlack, valueLabel);
+
+							if (!interactive) return value;
+							ImGui::PushID(controlId);
+							ImGui::SetCursorScreenPos(buttonMin);
+							if (ImGui::InvisibleButton("##OS2VoodooSpinUp",
+								ImVec2(buttonW, (fieldH - 4.0f) * 0.5f)))
+								value = ImMin(maximum, value + 1);
+							ImGui::SetCursorScreenPos(
+								ImVec2(buttonMin.x, buttonMin.y + (fieldH - 4.0f) * 0.5f));
+							if (ImGui::InvisibleButton("##OS2VoodooSpinDown",
+								ImVec2(buttonW, (fieldH - 4.0f) * 0.5f)))
+								value = ImMax(minimum, value - 1);
+							ImGui::PopID();
+							return value;
+						};
+
+						const char* openGLScaleLabel = SofiText("Escalado OpenGL", "OpenGL Scaling");
+						const ImVec2 scaleLabelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, openGLScaleLabel);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(renderFrameMin.x + 14.0f, renderFrameMin.y + 77.0f),
+							voodooBlue, openGLScaleLabel);
+						const ImVec2 voodooScaleFieldMin(renderFrameMin.x + 14.0f,
+							renderFrameMin.y + 101.0f);
+						const int nextScaleValue = drawVoodooSpinButton(460,
+							voodooScaleSelection, 1, 8, voodooScaleFieldMin,
+							voodooEmulationEnabled && voodooRenderMode != 2);
+						if (nextScaleValue != voodooScaleSelection && voodooScaleOption)
+						{
+							SofiVideoSetSetting(voodooScaleOption->key,
+								std::to_string(nextScaleValue).c_str());
+							SofiPlaySystemSound("SELECT");
+							voodooScaleSelection = nextScaleValue;
+						}
+
+						// ListBox Modo Software: misma caja, scrollbars, texturas y medidas
+						// que Panel maestro controles. Solo se enlazan las cuatro opciones Software.
+						static const char* voodooSoftwareLabels[4] = {
+							SofiText("Software multinúcleo", "Software Multi Threaded"),
+							SofiText("Software multinúcleo, baja calidad",
+								"Software Multi Threaded, low quality"),
+							SofiText("Software mononúcleo, baja calidad",
+								"Software Single Threaded, low quality"),
+							SofiText("Software mononúcleo", "Software Single Threaded")
+						};
+						std::vector<std::string> softwareLabels;
+						std::vector<std::string> softwareValues;
+						if (voodooPerformanceOption && voodooPerformanceOption->count >= 6)
+						{
+							for (int i = 0; i < 4; ++i)
+							{
+								softwareLabels.emplace_back(voodooSoftwareLabels[i]);
+								softwareValues.emplace_back(voodooPerformanceOption->values[i + 2]);
+							}
+						}
+						static int voodooSoftwareFirstVisible = 0;
+						static int voodooSoftwareHorizontalValue = 0;
+						int voodooSoftwareListSelection = voodooRenderMode == 2 ?
+							voodooSoftwareSelection : -1;
+
+						const float voodooVerticalScale = 0.340f;
+						const float voodooListTotalWidth = 220.0f + 73.0f * voodooVerticalScale;
+						const float voodooListHeight = 326.0f * voodooVerticalScale;
+						const float voodooHorizontalScale = voodooListTotalWidth / 694.0f;
+						auto drawVoodooControlImage = [&](int index, const ImVec2& min,
+							const ImVec2& size)
+						{
+							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+							if (texture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture,
+									min, ImVec2(min.x + size.x, min.y + size.y));
+						};
+
+		auto drawVoodooMasterListBox = [&](const char* widgetId,
+											const std::vector<std::string>& items,
+											int& selectedIndex, int& firstVisible, int& horizontalValue,
+											const ImVec2& listOrigin, float totalWidth) -> bool
+										{
+											const int visibleRows = 5;
+											const float verticalW = 73.0f * voodooVerticalScale;
+											const float listW = totalWidth - verticalW;
+											const float listH = voodooListHeight;
+											const float rowH = listH / (float)visibleRows;
+											const ImVec2 listMin(listOrigin.x, listOrigin.y);
+											const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+											const ImU32 listWhite = IM_COL32(255,255,255,255);
+											const ImU32 listBlack = IM_COL32(0,0,0,255);
+											const ImU32 listShadow = IM_COL32(64,64,64,255);
+											const ImU32 listSelection = IM_COL32(0,0,128,255);
+											const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
+											firstVisible = ImClamp(firstVisible, 0, maxFirstVisible);
+											selectedIndex = items.empty() ? -1 :
+												ImClamp(selectedIndex, -1, (int)items.size() - 1);
+				
+											masterWithFooterDraw->AddRectFilled(listMin, listMax, listWhite);
+											masterWithFooterDraw->AddLine(listMin,
+												ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+											masterWithFooterDraw->AddLine(listMin,
+												ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+											masterWithFooterDraw->AddLine(
+												ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+												ImVec2(listMax.x - 1.0f, listMin.y + 1.0f),
+												IM_COL32(128,128,128,255), 1.0f);
+											masterWithFooterDraw->AddLine(
+												ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+												ImVec2(listMin.x + 1.0f, listMax.y - 1.0f),
+												IM_COL32(128,128,128,255), 1.0f);
+											masterWithFooterDraw->PushClipRect(
+												ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+												ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+				
+											bool selectionChanged = false;
+											ImGui::PushID(widgetId);
+											for (int row = 0; row < visibleRows; ++row)
+											{
+												const int itemIndex = firstVisible + row;
+												if (itemIndex >= (int)items.size()) break;
+												const float rowY = listMin.y + row * rowH;
+												const ImVec2 rowMin(listMin.x + 2.0f, rowY + 1.0f);
+												const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
+												if (itemIndex == selectedIndex)
+													masterWithFooterDraw->AddRectFilled(rowMin, rowMax,
+														listSelection);
+												const ImU32 textColor = (itemIndex == selectedIndex) ?
+													listWhite : listBlack;
+												const float textOffset = (float)horizontalValue * 1.15f;
+												const ImVec2 textSize = SofiWinOS2RoleTextSize(
+													SOFI_WIN3X_FONT_MENU, items[itemIndex].c_str());
+												SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+													ImVec2(listMin.x + 9.0f - textOffset,
+														rowY + (rowH - textSize.y) * 0.5f),
+													textColor, items[itemIndex].c_str());
+				
+												ImGui::SetCursorScreenPos(rowMin);
+												ImGui::PushID(itemIndex);
+												if (ImGui::InvisibleButton("##OS2VideoVoodooListItem",
+													ImVec2(listW - 4.0f, rowH - 1.0f)))
+												{
+													selectedIndex = itemIndex;
+													selectionChanged = true;
+												}
+												ImGui::PopID();
+											}
+											ImGui::PopID();
+											masterWithFooterDraw->PopClipRect();
+				
+											// Barra vertical idéntica al control maestro.
+											const float vX = listMax.x;
+											const float vArrowW = 73.0f * voodooVerticalScale;
+											const float vUpH = 93.0f * voodooVerticalScale;
+											const float vDownH = 86.0f * voodooVerticalScale;
+											const float vChannelH = 147.0f * voodooVerticalScale;
+											const float vChannelY = listMin.y + vUpH;
+											const float vThumbH = 90.0f * voodooVerticalScale;
+											const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
+											const float vRatio = maxFirstVisible > 0 ?
+												(float)firstVisible / (float)maxFirstVisible : 0.0f;
+											const float vThumbY = vChannelY + vTravel * vRatio;
+											drawVoodooControlImage(0, ImVec2(vX, listMin.y),
+												ImVec2(vArrowW, vUpH));
+											drawVoodooControlImage(7, ImVec2(vX, vChannelY),
+												ImVec2(vArrowW, vChannelH));
+											drawVoodooControlImage(4,
+												ImVec2(vX + (vArrowW - 53.0f * voodooVerticalScale) * 0.5f,
+													vThumbY),
+												ImVec2(53.0f * voodooVerticalScale, vThumbH));
+											drawVoodooControlImage(1, ImVec2(vX, vChannelY + vChannelH),
+												ImVec2(vArrowW, vDownH));
+											ImGui::PushID(widgetId);
+											ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
+											if (ImGui::InvisibleButton("##OS2VideoVoodooScrollUp",
+												ImVec2(vArrowW, vUpH)) && firstVisible > 0)
+												--firstVisible;
+											ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+											ImGui::InvisibleButton("##OS2VideoVoodooScrollTrack",
+												ImVec2(vArrowW, vChannelH));
+											if (ImGui::IsItemActive() && maxFirstVisible > 0)
+											{
+												const float mouseRatio = ImClamp(
+													(ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) /
+													vTravel, 0.0f, 1.0f);
+												firstVisible = ImClamp((int)(mouseRatio * maxFirstVisible + 0.5f),
+													0, maxFirstVisible);
+											}
+											ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+											if (ImGui::InvisibleButton("##OS2VideoVoodooScrollDown",
+												ImVec2(vArrowW, vDownH)) && firstVisible < maxFirstVisible)
+												++firstVisible;
+											ImGui::PopID();
+				
+											// Barra horizontal idéntica al ListBox maestro.
+											const float hY = listMax.y;
+											const float hScale = voodooHorizontalScale;
+											const float hArrowLeftW = 95.0f * hScale;
+											const float hArrowRightW = 148.0f * hScale;
+											const float hArrowH = 67.0f * hScale;
+											const float hChannelW = ImMax(1.0f,
+												totalWidth - hArrowLeftW - hArrowRightW);
+											const float hChannelH = 69.0f * hScale;
+											const float hThumbW = 366.0f * hScale;
+											const float hThumbH = 48.0f * hScale;
+											const float hChannelX = listMin.x + hArrowLeftW;
+											const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
+											const float hThumbX = hChannelX + hTravel *
+												((float)horizontalValue / 100.0f);
+											drawVoodooControlImage(3, ImVec2(listMin.x, hY),
+												ImVec2(hArrowLeftW, hArrowH));
+											drawVoodooControlImage(6, ImVec2(hChannelX, hY),
+												ImVec2(hChannelW, hChannelH));
+											drawVoodooControlImage(5,
+												ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f),
+												ImVec2(hThumbW, hThumbH));
+											drawVoodooControlImage(2, ImVec2(hChannelX + hChannelW, hY),
+												ImVec2(hArrowRightW, hArrowH));
+											ImGui::PushID(widgetId);
+											ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
+											if (ImGui::InvisibleButton("##OS2VideoVoodooHorizontalDecrease",
+												ImVec2(hArrowLeftW, hArrowH)))
+												horizontalValue = ImMax(0, horizontalValue - 5);
+											ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+											ImGui::InvisibleButton("##OS2VideoVoodooHorizontalTrack",
+												ImVec2(hChannelW, hChannelH));
+											if (ImGui::IsItemActive() && hTravel > 0.5f)
+											{
+												const float mouseRatio = ImClamp(
+													(ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) /
+													hTravel, 0.0f, 1.0f);
+												horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f),
+													0, 100);
+											}
+											ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+											if (ImGui::InvisibleButton("##OS2VideoVoodooHorizontalIncrease",
+												ImVec2(hArrowRightW, hArrowH)))
+												horizontalValue = ImMin(100, horizontalValue + 5);
+											ImGui::PopID();
+											return selectionChanged;
+										};
+
+						// Rótulo azul del ListBox; el control conserva su ancho maestro completo.
+						const ImVec2 voodooSoftwareListOrigin(
+							renderFrameMax.x - 12.0f - voodooListTotalWidth,
+							renderFrameMin.y + 65.0f);
+						const char* softwareModeTitle = SofiText("Modo Software", "Software Mode");
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(voodooSoftwareListOrigin.x, renderFrameMin.y + 45.0f),
+							voodooBlue, softwareModeTitle);
+
+						const bool softwareListChanged = drawVoodooMasterListBox(
+							"##OS2VideoVoodooSoftwareList", softwareLabels,
+							voodooSoftwareListSelection, voodooSoftwareFirstVisible,
+							voodooSoftwareHorizontalValue, voodooSoftwareListOrigin,
+							voodooListTotalWidth);
+						if (softwareListChanged && voodooEmulationEnabled &&
+							voodooRenderMode == 2 && voodooPerformanceOption &&
+							voodooSoftwareListSelection >= 0 &&
+							voodooSoftwareListSelection < (int)softwareValues.size())
+						{
+							const int selectedOption = 2 + voodooSoftwareListSelection;
+							writeVoodooOptionIndex(voodooPerformanceOption, selectedOption);
+							voodooSoftwareSelection = voodooSoftwareListSelection;
+						}
+
+						// Gamma: CheckBox independiente y SpinButton en el mismo grupo padre.
+						const char* gammaLabel = SofiText("Corrección gamma", "Gamma correction");
+						const ImVec2 gammaCheckMin(renderFrameMax.x + 16.0f,
+							renderFrameMin.y + 101.0f);
+						if (drawVoodooCheckBox(470, gammaLabel, voodooGammaEnabled,
+							gammaCheckMin, voodooEmulationEnabled))
+						{
+							if (voodooGammaEnabled)
+							{
+								voodooLastGammaValue = voodooGammaSelection;
+								if (voodooGammaOption)
+									SofiVideoSetSetting(voodooGammaOption->key, "999");
+							}
+							else if (voodooGammaOption)
+							{
+								SofiVideoSetSetting(voodooGammaOption->key,
+									std::to_string(voodooLastGammaValue).c_str());
+							}
+							SofiPlaySystemSound("SELECT");
+						}
+						const ImVec2 gammaFieldMin(gammaCheckMin.x,
+							renderFrameMin.y + 131.0f);
+						const int nextGammaValue = drawVoodooSpinButton(480,
+							voodooGammaSelection, -10, 10, gammaFieldMin,
+							voodooEmulationEnabled && voodooGammaEnabled);
+						if (nextGammaValue != voodooGammaSelection && voodooGammaOption)
+						{
+							SofiVideoSetSetting(voodooGammaOption->key,
+								std::to_string(nextGammaValue).c_str());
+							SofiPlaySystemSound("SELECT");
+							voodooGammaSelection = nextGammaValue;
+							voodooLastGammaValue = nextGammaValue;
+						}
+					}
+
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
 					auto addMasterTabButton = [&](int i)
