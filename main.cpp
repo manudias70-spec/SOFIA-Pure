@@ -24451,7 +24451,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					masterWithFooterDraw->AddLine(ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMin.y + 1.0f), ImVec2(performanceGroupMax.x - 1.0f, performanceGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
 					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(performanceGroupMin.x + 10.0f, performanceGroupMin.y - performanceTitleSize.y * 0.5f),
-						IM_COL32(0,0,0,255), performanceGroupTitle);
+						IM_COL32(0,0,128,255), performanceGroupTitle);
 					auto drawOS2HardwareControlImage = [&](int index, const ImVec2& min, const ImVec2& size)
 						{
 							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
@@ -24624,7 +24624,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 maxLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, maxLabel);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(maxCheckMax.x + 6.0f, maxCheckCenterY - maxLabelSize.y * 0.5f),
-							IM_COL32(0,0,0,255), maxLabel);
+							IM_COL32(0,0,128,255), maxLabel);
 						ImGui::SetCursorScreenPos(ImVec2(maxCheckMin.x, maxCheckMin.y - 2.0f));
 						if (ImGui::InvisibleButton("##OS2HardwareMaximum", ImVec2(90.0f, 20.0f)))
 							writeOS2Hardware("dosbox_pure_cycles", maximum ? savedOS2HardwareCycles.c_str() : "max");
@@ -24645,7 +24645,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMax.y - 1.0f), ImVec2(groupMax.x - 1.0f, groupMax.y - 1.0f), performanceFrameShadow, 1.0f);
 							masterWithFooterDraw->AddLine(ImVec2(groupMax.x - 1.0f, groupMin.y + 1.0f), ImVec2(groupMax.x - 1.0f, groupMax.y - 1.0f), performanceFrameShadow, 1.0f);
 							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,0,255), title);
+								ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,128,255), title);
 						};
 						// Distribución intercalada: dos ListBox arriba, memoria a todo el ancho y Tipo de CPU debajo.
 						const float hardwareColumnGap = 42.0f;
@@ -24692,7 +24692,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					masterWithFooterDraw->AddLine(ImVec2(memoryGroupMax.x - 1.0f, memoryGroupMin.y + 1.0f), ImVec2(memoryGroupMax.x - 1.0f, memoryGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
 					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(memoryGroupMin.x + 10.0f, memoryGroupMin.y - memoryTitleSize.y * 0.5f),
-						IM_COL32(0,0,0,255), memoryGroupTitle);
+						IM_COL32(0,0,128,255), memoryGroupTitle);
 					int memory = indexOS2Hardware(readOS2Hardware("dosbox_pure_memory_size", "16"), memValues, IM_ARRAYSIZE(memValues));
 					const float memoryRadioRadius = 8.0f;
 					for (int n = 0; n < IM_ARRAYSIZE(memLabels); ++n) {
@@ -24746,7 +24746,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						masterWithFooterDraw->AddLine(ImVec2(coreGroupMax.x - 1.0f, coreGroupMin.y + 1.0f), ImVec2(coreGroupMax.x - 1.0f, coreGroupMax.y - 1.0f), performanceFrameShadow, 1.0f);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(coreGroupMin.x + 10.0f, coreGroupMin.y - coreTitleSize.y * 0.5f),
-							IM_COL32(0,0,0,255), coreGroupTitle);
+							IM_COL32(0,0,128,255), coreGroupTitle);
 						int cpuCore = indexOS2Hardware(readOS2Hardware("dosbox_pure_cpu_core", "auto"), coreValues, IM_ARRAYSIZE(coreValues));
 						const char* coreOptionIds[4] = { "##OS2CoreAuto", "##OS2CoreDynamic", "##OS2CoreNormal", "##OS2CoreSimple" };
 						for (int n = 0; n < IM_ARRAYSIZE(coreLabels); ++n) {
@@ -24757,10 +24757,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							masterWithFooterDraw->AddCircle(center, 8.0f, IM_COL32(96,96,96,255), 16, 1.0f);
 							masterWithFooterDraw->AddLine(ImVec2(center.x - 5.0f, center.y - 4.0f), ImVec2(center.x + 4.0f, center.y - 4.0f), IM_COL32(255,255,255,255), 1.0f);
 							masterWithFooterDraw->AddLine(ImVec2(center.x - 5.0f, center.y - 4.0f), ImVec2(center.x - 5.0f, center.y + 4.0f), IM_COL32(255,255,255,255), 1.0f);
-							if (cpuCore == n) masterWithFooterDraw->AddCircleFilled(center, 4.0f, IM_COL32(0,120,215,255), 12);
+							if (cpuCore == n) masterWithFooterDraw->AddCircleFilled(center, 4.0f, IM_COL32(0,0,0,255), 12);
 							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, coreLabels[n]);
 							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(center.x + 13.0f, center.y - labelSize.y * 0.5f), IM_COL32(0,0,0,255), coreLabels[n]);
+								ImVec2(center.x + 13.0f, center.y - labelSize.y * 0.5f), IM_COL32(0,0,128,255), coreLabels[n]);
 							ImGui::SetCursorScreenPos(ImVec2(cx, cy - 2.0f));
 							ImGui::PushID(coreOptionIds[n]);
 							if (ImGui::InvisibleButton("##Hit", ImVec2(112.0f, 22.0f)))
@@ -24785,7 +24785,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							masterWithFooterDraw->AddLine(ImVec2(groupMin.x + 1.0f, groupMax.y - 1.0f), ImVec2(groupMax.x - 1.0f, groupMax.y - 1.0f), performanceFrameShadow, 1.0f);
 							masterWithFooterDraw->AddLine(ImVec2(groupMax.x - 1.0f, groupMin.y + 1.0f), ImVec2(groupMax.x - 1.0f, groupMax.y - 1.0f), performanceFrameShadow, 1.0f);
 							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,0,255), title);
+								ImVec2(groupMin.x + 10.0f, groupMin.y - titleSize.y * 0.5f), IM_COL32(0,0,128,255), title);
 							const float spinX = groupMin.x + 18.0f, spinY = groupMin.y + 21.0f;
 							const float spinW = 70.0f, spinH = 27.0f;
 							const ImU32 black = IM_COL32(0,0,0,255), dark = IM_COL32(96,96,96,255);
@@ -24846,7 +24846,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (modem) { masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 3.0f, modemMin.y + 7.0f), ImVec2(modemMin.x + 6.0f, modemMin.y + 10.0f), IM_COL32(0,0,0,255), 2.0f); masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 6.0f, modemMin.y + 10.0f), ImVec2(modemMin.x + 12.0f, modemMin.y + 3.0f), IM_COL32(0,0,0,255), 2.0f); }
 						const char* modemText = "Módem estándar";
 						const ImVec2 modemTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, modemText);
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(modemMax.x + 6.0f, modemMin.y + (15.0f-modemTextSize.y)*0.5f), IM_COL32(0,0,0,255), modemText);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(modemMax.x + 6.0f, modemMin.y + (15.0f-modemTextSize.y)*0.5f), IM_COL32(0,0,128,255), modemText);
 						ImGui::SetCursorScreenPos(ImVec2(modemMin.x, modemMin.y - 2.0f));
 						if (ImGui::InvisibleButton("##OS2HardwareModem", ImVec2(150.0f, 20.0f))) writeOS2Hardware("dosbox_pure_modem", modem ? "null" : "dial");
 ImGui::EndChild();
