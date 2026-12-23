@@ -29264,6 +29264,8 @@ ImGui::EndChild();
 							((sheetMax.x - sheetMin.x) - crtColumnPairWidth) * 0.5f;
 						const float crtRightX = crtLeftX + crtSliderWidth + crtColumnGap;
 						const float crtLastSliderY = sheetMax.y - 8.0f - 78.0f;
+						const float crtLastSliderX = sheetMin.x +
+							((sheetMax.x - sheetMin.x) - crtSliderWidth) * 0.5f;
 						const float crtSliderRowStep = 96.0f;
 						const float crtFirstSliderY = crtLastSliderY - 2.0f * crtSliderRowStep;
 
@@ -29449,7 +29451,7 @@ ImGui::EndChild();
 
 						const float crtFilterFrameHeight = 22.0f + crtListHeight +
 							crtHorizontalHeight + 12.0f;
-						const ImVec2 crtFilterFrameMin(crtRightX - 14.0f,
+						const ImVec2 crtFilterFrameMin(crtLeftX - 14.0f,
 							crtFirstSliderY - 18.0f - crtFilterFrameHeight);
 						const ImVec2 crtFilterFrameMax(crtFilterFrameMin.x +
 							crtListTotalWidth + 28.0f, crtFilterFrameMin.y + crtFilterFrameHeight);
@@ -29461,7 +29463,7 @@ ImGui::EndChild();
 						// CheckBox maestro: caja gris y tilde azul; sin alterar geometría.
 						const char* crtEnableLabel = SofiText("Activar filtro CRT", "Enable CRT filter");
 						const float crtCheckSize = 15.0f;
-						const ImVec2 crtCheckMin(crtLeftX + 6.0f,
+						const ImVec2 crtCheckMin(crtRightX + 6.0f,
 							crtFilterFrameMin.y + (crtFilterFrameHeight - crtCheckSize) * 0.5f);
 						const ImVec2 crtCheckMax(crtCheckMin.x + crtCheckSize,
 							crtCheckMin.y + crtCheckSize);
@@ -29692,7 +29694,7 @@ ImGui::EndChild();
 						drawCrtMasterSlider(630, SofiText("Curvatura", "Curvature"),
 							crtCurveOption, ImVec2(crtRightX, crtFirstSliderY + crtSliderRowStep), crtEnabled);
 						drawCrtMasterSlider(640, SofiText("Esquinas redondeadas", "Rounded corners"),
-							crtCornerOption, ImVec2(crtLeftX, crtLastSliderY), crtEnabled);
+							crtCornerOption, ImVec2(crtLastSliderX, crtLastSliderY), crtEnabled);
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
