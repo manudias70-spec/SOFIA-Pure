@@ -27681,12 +27681,15 @@ ImGui::EndChild();
 								"Emulated graphics chip (requires restart)"));
 						drawAdapterFrame(cgaFrameMin, cgaFrameMax, "CGA");
 
+						// Ambos ListBox bajan 8 px y conservan exactamente el mismo
+						// centrado horizontal y la misma altura relativa en sus columnas.
+						const float adapterListVerticalOffset = 26.0f;
 						const ImVec2 machineListOrigin(machineFrameMin.x +
 							(adapterColumnWidth - adapterListTotalWidth) * 0.5f,
-							machineFrameMin.y + 18.0f);
+							machineFrameMin.y + adapterListVerticalOffset);
 						const ImVec2 cgaListOrigin(cgaFrameMin.x +
 							(adapterColumnWidth - adapterListTotalWidth) * 0.5f,
-							cgaFrameMin.y + 18.0f);
+							cgaFrameMin.y + adapterListVerticalOffset);
 						if (drawAdapterMasterListBox("##OS2VideoAdapterMachineList",
 							machineLabels, machineSelected, machineFirstVisible,
 							machineHorizontalValue, machineListOrigin, adapterListTotalWidth) &&
