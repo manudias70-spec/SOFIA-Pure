@@ -27077,7 +27077,7 @@ ImGui::EndChild();
 					static int os2MasterWithFooterActiveTab = 0;
 					const int os2MasterTabCount = 4;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[4] = { "Adaptador", "3DFX Voodoo 3D", "", "" };
+					const char* masterTabLabels[4] = { "Adaptador", "3DFX Voodoo 3D", "Filtros & aspecto", "" };
 					const char* masterTabButtonIds[4] = {
 						"##OS2SystemvideoTab0", "##OS2SystemvideoTab1",
 						"##OS2SystemvideoTab2", "##OS2SystemvideoTab3"
@@ -28616,6 +28616,525 @@ ImGui::EndChild();
 							voodooGammaSelection = nextGammaValue;
 							voodooLastGammaValue = nextGammaValue;
 						}
+					}
+
+
+					// Tercera pestaña: Filtros & aspecto. CRT no se migra.
+					if (os2MasterWithFooterActiveTab == 2)
+					{
+						const ImU32 imageFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 imageFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 imageFrameShadow = IM_COL32(160,160,160,255);
+						const ImU32 imageBlue = IM_COL32(0,0,128,255);
+						const ImU32 imageBlack = IM_COL32(0,0,0,255);
+						const ImU32 imageWhite = IM_COL32(255,255,255,255);
+						const ImU32 imageGray = IM_COL32(206,206,206,255);
+
+						// Marcos idénticos al molde de grupos de las pestañas anteriores.
+						auto drawImageFrame = [&](const ImVec2& frameMin,
+							const ImVec2& frameMax, const char* title)
+						{
+							const ImVec2 titleSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
+							const float titleGapMin = frameMin.x + 5.0f;
+							const float titleGapMax = frameMin.x + 10.0f + titleSize.x;
+							masterWithFooterDraw->AddRectFilled(frameMin, frameMax, os2Gray);
+							masterWithFooterDraw->AddLine(frameMin,
+								ImVec2(titleGapMin, frameMin.y), imageFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(titleGapMax, frameMin.y),
+								ImVec2(frameMax.x, frameMin.y), imageFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(frameMin,
+								ImVec2(frameMin.x, frameMax.y), imageFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMax.x, frameMin.y), frameMax,
+								imageFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x, frameMax.y), frameMax,
+								imageFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMin.y + 1.0f),
+								ImVec2(titleGapMin, frameMin.y + 1.0f),
+								imageFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(titleGapMax, frameMin.y + 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMin.y + 1.0f),
+								imageFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMin.y + 1.0f),
+								ImVec2(frameMin.x + 1.0f, frameMax.y - 1.0f),
+								imageFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMax.y - 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMax.y - 1.0f),
+								imageFrameShadow, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMax.x - 1.0f, frameMin.y + 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMax.y - 1.0f),
+								imageFrameShadow, 1.0f);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(frameMin.x + 10.0f, frameMin.y - titleSize.y * 0.5f),
+								imageBlue, title);
+						};
+
+						// Marco Imagen completo, anclado abajo como exige el formato OS/2.
+						const float imageFrameWidth = sheetMax.x - sheetMin.x - 16.0f;
+						const float imageFrameHeight = 340.0f;
+						const ImVec2 imageFrameMin(sheetMin.x + 8.0f,
+							sheetMax.y - imageFrameHeight - 8.0f);
+						const ImVec2 imageFrameMax(imageFrameMin.x + imageFrameWidth,
+							imageFrameMin.y + imageFrameHeight);
+						drawImageFrame(imageFrameMin, imageFrameMax, "Imagen");
+
+						const float imageColumnGap = 16.0f;
+						const float imageColumnWidth = (imageFrameWidth - 24.0f -
+							imageColumnGap) * 0.5f;
+						const float imageTopY = imageFrameMin.y + 22.0f;
+						const float imageTopHeight = 132.0f;
+						const ImVec2 scalingFrameMin(imageFrameMin.x + 12.0f, imageTopY);
+						const ImVec2 scalingFrameMax(scalingFrameMin.x + imageColumnWidth,
+							scalingFrameMin.y + imageTopHeight);
+						const ImVec2 aspectFrameMin(scalingFrameMin.x + imageColumnWidth +
+							imageColumnGap, imageTopY);
+						const ImVec2 aspectFrameMax(aspectFrameMin.x + imageColumnWidth,
+							aspectFrameMin.y + imageTopHeight);
+						drawImageFrame(scalingFrameMin, scalingFrameMax, "Escalado");
+						drawImageFrame(aspectFrameMin, aspectFrameMax,
+							SofiText("Relación de aspecto", "Aspect ratio"));
+
+						// El grupo Overscan mantiene su posición original debajo de Escalado;
+						// el Combo original se sustituye por el ListBox maestro sin modificarlo.
+						const ImVec2 overscanFrameMin(scalingFrameMin.x,
+							scalingFrameMax.y + 16.0f);
+						const ImVec2 overscanFrameMax(overscanFrameMin.x + imageColumnWidth,
+							imageFrameMax.y - 12.0f);
+						drawImageFrame(overscanFrameMin, overscanFrameMax,
+							SofiText("Borde overscan", "Overscan border"));
+
+						// Opciones reales de DOSBox Pure: no se inventan valores.
+						const SofiVideoOptionDef* scalingOption = NULL;
+						const SofiVideoOptionDef* aspectOption = NULL;
+						const SofiVideoOptionDef* overscanOption = NULL;
+						for (const SofiVideoOptionDef& option : SofiGetVideoOptionDefs())
+						{
+							if (!strcmp(option.key, "interface_scaling")) scalingOption = &option;
+							else if (!strcmp(option.key, "dosbox_pure_aspect_correction")) aspectOption = &option;
+							else if (!strcmp(option.key, "dosbox_pure_overscan")) overscanOption = &option;
+						}
+						auto readImageOptionIndex = [&](const SofiVideoOptionDef* option) -> int
+						{
+							if (!option || !option->values || option->count <= 0) return -1;
+							int selected = 0;
+							mtxCoreOptions.Lock();
+							const char* active = GetSetting(option->key, option->defaultValue);
+							if (active)
+								for (int i = 0; i < option->count; ++i)
+									if (!strcmp(active, option->values[i])) { selected = i; break; }
+							mtxCoreOptions.Unlock();
+							return selected;
+						};
+						auto writeImageOptionIndex = [&](const SofiVideoOptionDef* option, int index)
+						{
+							if (!option || !option->values || index < 0 || index >= option->count) return;
+							SofiVideoSetSetting(option->key, option->values[index]);
+							SofiPlaySystemSound("SELECT");
+						};
+
+						// RadioButton: copia de Panel maestro controles, mismas cotas y dibujo.
+						const float imageRadioRadius = 8.0f;
+						auto drawImageRadio = [&](int controlId, const char* label,
+							bool selected, const ImVec2& radioMin) -> bool
+						{
+							const float cy = radioMin.y + imageRadioRadius;
+							const ImVec2 radioCenter(radioMin.x + imageRadioRadius, cy);
+							const ImVec2 labelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+							masterWithFooterDraw->AddCircleFilled(radioCenter,
+								imageRadioRadius, imageGray, 16);
+							masterWithFooterDraw->AddCircle(radioCenter,
+								imageRadioRadius, IM_COL32(96,96,96,255), 16, 1.0f);
+							const float arcRadius = imageRadioRadius - 1.5f;
+							for (int segment = 0; segment < 8; ++segment)
+							{
+								const float a0 = 3.14159265f + (3.14159265f * segment / 8.0f);
+								const float a1 = 3.14159265f + (3.14159265f * (segment + 1) / 8.0f);
+								masterWithFooterDraw->AddLine(
+									ImVec2(radioCenter.x + cosf(a0) * arcRadius,
+										radioCenter.y + sinf(a0) * arcRadius),
+									ImVec2(radioCenter.x + cosf(a1) * arcRadius,
+										radioCenter.y + sinf(a1) * arcRadius),
+									IM_COL32(255,255,255,255), 1.0f);
+								const float b0 = 3.14159265f * segment / 8.0f;
+								const float b1 = 3.14159265f * (segment + 1) / 8.0f;
+								masterWithFooterDraw->AddLine(
+									ImVec2(radioCenter.x + cosf(b0) * arcRadius,
+										radioCenter.y + sinf(b0) * arcRadius),
+									ImVec2(radioCenter.x + cosf(b1) * arcRadius,
+										radioCenter.y + sinf(b1) * arcRadius),
+									IM_COL32(128,128,128,255), 1.0f);
+							}
+							if (selected)
+								masterWithFooterDraw->AddCircleFilled(radioCenter,
+									3.0f, imageBlack, 12);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(radioMin.x + imageRadioRadius * 2.0f + 5.0f,
+									cy - labelSize.y * 0.5f), imageBlack, label);
+							ImGui::PushID(controlId);
+							ImGui::SetCursorScreenPos(ImVec2(radioMin.x,
+								radioMin.y - imageRadioRadius - 2.0f));
+							const bool clicked = ImGui::InvisibleButton("##OS2ImageRadio",
+								ImVec2(imageRadioRadius * 2.0f + 5.0f + labelSize.x,
+									imageRadioRadius * 2.0f + 4.0f));
+							ImGui::PopID();
+							return clicked;
+						};
+
+						// CheckBox: copia de Panel maestro controles, mismas cotas y bisel.
+						auto drawImageCheckBox = [&](int controlId, const char* label,
+							bool checked, const ImVec2& checkMin) -> bool
+						{
+							const float checkSize = 15.0f;
+							const float cy = checkMin.y + checkSize * 0.5f;
+							const ImVec2 checkMax(checkMin.x + checkSize,
+								checkMin.y + checkSize);
+							const ImVec2 labelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+							masterWithFooterDraw->AddRectFilled(checkMin, checkMax,
+								IM_COL32(192,192,192,255));
+							masterWithFooterDraw->AddLine(checkMin,
+								ImVec2(checkMax.x, checkMin.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(checkMin,
+								ImVec2(checkMin.x, checkMax.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(checkMin.x + 1.0f, checkMax.y - 1.0f),
+								ImVec2(checkMax.x, checkMax.y - 1.0f), imageWhite, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(checkMax.x - 1.0f, checkMin.y + 1.0f),
+								ImVec2(checkMax.x - 1.0f, checkMax.y), imageWhite, 1.0f);
+							if (checked)
+							{
+								const ImU32 tick = imageBlack;
+								masterWithFooterDraw->AddLine(
+									ImVec2(checkMin.x + 3.0f, cy),
+									ImVec2(checkMin.x + 6.0f, cy + 3.0f), tick, 2.0f);
+								masterWithFooterDraw->AddLine(
+									ImVec2(checkMin.x + 6.0f, cy + 3.0f),
+									ImVec2(checkMin.x + 12.0f, cy - 4.0f), tick, 2.0f);
+							}
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(checkMax.x + 5.0f, cy - labelSize.y * 0.5f),
+								imageBlack, label);
+							ImGui::PushID(controlId);
+							ImGui::SetCursorScreenPos(ImVec2(checkMin.x,
+								checkMin.y - 2.0f));
+							const bool clicked = ImGui::InvisibleButton("##OS2ImageCheck",
+								ImVec2(checkSize + 5.0f + labelSize.x, checkSize + 4.0f));
+							ImGui::PopID();
+							return clicked;
+						};
+
+						// Escalado: los cinco modos originales en dos filas como en el panel original.
+						const int scalingSelected = readImageOptionIndex(scalingOption);
+						static const char* scalingLabels[5] = {
+							"Sharp", "Simple", "Bilinear", "Integer", "xBRZ 4x"
+						};
+						const float scalingRowY[2] = {
+							scalingFrameMin.y + 31.0f, scalingFrameMin.y + 78.0f
+						};
+						const int scalingRows[5] = { 0, 0, 0, 1, 1 };
+						const int scalingColumns[5] = { 0, 1, 2, 0, 1 };
+						float scalingColumnWidths[3] = {};
+						for (int i = 0; i < 5; ++i)
+						{
+							const ImVec2 labelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, scalingLabels[i]);
+							scalingColumnWidths[scalingColumns[i]] = ImMax(
+								scalingColumnWidths[scalingColumns[i]],
+								imageRadioRadius * 2.0f + 5.0f + labelSize.x);
+						}
+						const float scalingGap = 8.0f;
+						const float scalingTotalWidth = scalingColumnWidths[0] +
+							scalingColumnWidths[1] + scalingColumnWidths[2] + 2.0f * scalingGap;
+						float scalingColumnX[3] = {
+							scalingFrameMin.x + 10.0f,
+							scalingFrameMin.x + 10.0f + scalingColumnWidths[0] + scalingGap,
+							scalingFrameMin.x + 10.0f + scalingColumnWidths[0] +
+								scalingColumnWidths[1] + 2.0f * scalingGap
+						};
+						if (scalingTotalWidth > imageColumnWidth - 16.0f)
+						{
+							const float availableGap = ImMax(4.0f,
+								(imageColumnWidth - 20.0f -
+								scalingColumnWidths[0] - scalingColumnWidths[1] -
+								scalingColumnWidths[2]) * 0.5f);
+							scalingColumnX[0] = scalingFrameMin.x + 10.0f;
+							scalingColumnX[1] = scalingColumnX[0] + scalingColumnWidths[0] + availableGap;
+							scalingColumnX[2] = scalingColumnX[1] + scalingColumnWidths[1] + availableGap;
+						}
+						for (int i = 0; i < 5; ++i)
+						{
+							const ImVec2 radioMin(scalingColumnX[scalingColumns[i]],
+								scalingRowY[scalingRows[i]]);
+							if (drawImageRadio(500 + i, scalingLabels[i],
+								scalingSelected == i, radioMin))
+								writeImageOptionIndex(scalingOption, i);
+						}
+
+						// Relación de aspecto: se deriva del mismo valor original de seis estados.
+						const int aspectSelected = readImageOptionIndex(aspectOption);
+						bool aspectEnabled = aspectSelected > 0;
+						int aspectMode = (aspectSelected == 5) ? 2 :
+							((aspectSelected == 3 || aspectSelected == 4) ? 1 : 0);
+						bool aspectDoubleScan = aspectSelected == 2 || aspectSelected == 4;
+						auto writeAspect = [&]()
+						{
+							int index = 0;
+							if (aspectEnabled)
+							{
+								if (aspectMode == 2) index = 5;
+								else if (aspectMode == 1) index = aspectDoubleScan ? 4 : 3;
+								else index = aspectDoubleScan ? 2 : 1;
+							}
+							writeImageOptionIndex(aspectOption, index);
+						};
+						const ImVec2 aspectEnableMin(aspectFrameMin.x + 12.0f,
+							aspectFrameMin.y + 25.0f);
+						if (drawImageCheckBox(520, SofiText("Activar", "Enable"),
+							aspectEnabled, aspectEnableMin))
+						{
+							aspectEnabled = !aspectEnabled;
+							writeAspect();
+						}
+						const char* aspectLabels[3] = {
+							SofiText("Activado", "On"),
+							"4:3",
+							SofiText("Estirar", "Stretch")
+						};
+						float aspectRadioX = aspectFrameMin.x + 12.0f;
+						const float aspectRadioY = aspectFrameMin.y + 58.0f;
+						for (int i = 0; i < 3; ++i)
+						{
+							const ImVec2 radioMin(aspectRadioX, aspectRadioY);
+							if (drawImageRadio(530 + i, aspectLabels[i],
+								aspectMode == i, radioMin) && aspectEnabled)
+							{
+								aspectMode = i;
+								writeAspect();
+							}
+							aspectRadioX += imageRadioRadius * 2.0f + 5.0f +
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,
+									aspectLabels[i]).x + 12.0f;
+						}
+						const ImVec2 aspectDoubleMin(aspectFrameMin.x + 12.0f,
+							aspectFrameMin.y + 91.0f);
+						if (drawImageCheckBox(540,
+							SofiText("Doble barrido", "Double scan"),
+							aspectDoubleScan, aspectDoubleMin) && aspectEnabled &&
+							aspectMode != 2)
+						{
+							aspectDoubleScan = !aspectDoubleScan;
+							writeAspect();
+						}
+
+						// Overscan: su Combo original se migra al ListBox maestro sin cambiarlo.
+						static const char* overscanLabels[4] = {
+							SofiText("Desactivado", "Off"),
+							SofiText("Pequeño", "Small"),
+							SofiText("Mediano", "Medium"),
+							SofiText("Grande", "Large")
+						};
+						std::vector<std::string> overscanItems;
+						if (overscanOption && overscanOption->count >= 4)
+							for (int i = 0; i < 4; ++i) overscanItems.emplace_back(overscanLabels[i]);
+						static int overscanFirstVisible = 0;
+						static int overscanHorizontalValue = 0;
+						int overscanSelected = readImageOptionIndex(overscanOption);
+						const float imageVerticalScale = 0.340f;
+						const float imageListTotalWidth = 220.0f + 73.0f * imageVerticalScale;
+						const float imageListHeight = 326.0f * imageVerticalScale;
+						const float imageHorizontalScale = imageListTotalWidth / 694.0f;
+						auto drawImageControlImage = [&](int index, const ImVec2& min,
+							const ImVec2& size)
+						{
+							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+							if (texture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture,
+									min, ImVec2(min.x + size.x, min.y + size.y));
+						};
+
+		auto drawImageMasterListBox = [&](const char* widgetId,
+													const std::vector<std::string>& items,
+													int& selectedIndex, int& firstVisible, int& horizontalValue,
+													const ImVec2& listOrigin, float totalWidth) -> bool
+												{
+													const int visibleRows = 5;
+													const float verticalW = 73.0f * imageVerticalScale;
+													const float listW = totalWidth - verticalW;
+													const float listH = imageListHeight;
+													const float rowH = listH / (float)visibleRows;
+													const ImVec2 listMin(listOrigin.x, listOrigin.y);
+													const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+													const ImU32 listWhite = IM_COL32(255,255,255,255);
+													const ImU32 listBlack = IM_COL32(0,0,0,255);
+													const ImU32 listShadow = IM_COL32(64,64,64,255);
+													const ImU32 listSelection = IM_COL32(0,0,128,255);
+													const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
+													firstVisible = ImClamp(firstVisible, 0, maxFirstVisible);
+													selectedIndex = items.empty() ? -1 :
+														ImClamp(selectedIndex, -1, (int)items.size() - 1);
+						
+													masterWithFooterDraw->AddRectFilled(listMin, listMax, listWhite);
+													masterWithFooterDraw->AddLine(listMin,
+														ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+													masterWithFooterDraw->AddLine(listMin,
+														ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+													masterWithFooterDraw->AddLine(
+														ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+														ImVec2(listMax.x - 1.0f, listMin.y + 1.0f),
+														IM_COL32(128,128,128,255), 1.0f);
+													masterWithFooterDraw->AddLine(
+														ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+														ImVec2(listMin.x + 1.0f, listMax.y - 1.0f),
+														IM_COL32(128,128,128,255), 1.0f);
+													masterWithFooterDraw->PushClipRect(
+														ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+														ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+						
+													bool selectionChanged = false;
+													ImGui::PushID(widgetId);
+													for (int row = 0; row < visibleRows; ++row)
+													{
+														const int itemIndex = firstVisible + row;
+														if (itemIndex >= (int)items.size()) break;
+														const float rowY = listMin.y + row * rowH;
+														const ImVec2 rowMin(listMin.x + 2.0f, rowY + 1.0f);
+														const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
+														if (itemIndex == selectedIndex)
+															masterWithFooterDraw->AddRectFilled(rowMin, rowMax,
+																listSelection);
+														const ImU32 textColor = (itemIndex == selectedIndex) ?
+															listWhite : listBlack;
+														const float textOffset = (float)horizontalValue * 1.15f;
+														const ImVec2 textSize = SofiWinOS2RoleTextSize(
+															SOFI_WIN3X_FONT_MENU, items[itemIndex].c_str());
+														SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+															ImVec2(listMin.x + 9.0f - textOffset,
+																rowY + (rowH - textSize.y) * 0.5f),
+															textColor, items[itemIndex].c_str());
+						
+														ImGui::SetCursorScreenPos(rowMin);
+														ImGui::PushID(itemIndex);
+														if (ImGui::InvisibleButton("##OS2VideoImageListItem",
+															ImVec2(listW - 4.0f, rowH - 1.0f)))
+														{
+															selectedIndex = itemIndex;
+															selectionChanged = true;
+														}
+														ImGui::PopID();
+													}
+													ImGui::PopID();
+													masterWithFooterDraw->PopClipRect();
+						
+													// Barra vertical idéntica al control maestro.
+													const float vX = listMax.x;
+													const float vArrowW = 73.0f * imageVerticalScale;
+													const float vUpH = 93.0f * imageVerticalScale;
+													const float vDownH = 86.0f * imageVerticalScale;
+													const float vChannelH = 147.0f * imageVerticalScale;
+													const float vChannelY = listMin.y + vUpH;
+													const float vThumbH = 90.0f * imageVerticalScale;
+													const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
+													const float vRatio = maxFirstVisible > 0 ?
+														(float)firstVisible / (float)maxFirstVisible : 0.0f;
+													const float vThumbY = vChannelY + vTravel * vRatio;
+													drawImageControlImage(0, ImVec2(vX, listMin.y),
+														ImVec2(vArrowW, vUpH));
+													drawImageControlImage(7, ImVec2(vX, vChannelY),
+														ImVec2(vArrowW, vChannelH));
+													drawImageControlImage(4,
+														ImVec2(vX + (vArrowW - 53.0f * imageVerticalScale) * 0.5f,
+															vThumbY),
+														ImVec2(53.0f * imageVerticalScale, vThumbH));
+													drawImageControlImage(1, ImVec2(vX, vChannelY + vChannelH),
+														ImVec2(vArrowW, vDownH));
+													ImGui::PushID(widgetId);
+													ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
+													if (ImGui::InvisibleButton("##OS2VideoImageScrollUp",
+														ImVec2(vArrowW, vUpH)) && firstVisible > 0)
+														--firstVisible;
+													ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+													ImGui::InvisibleButton("##OS2VideoImageScrollTrack",
+														ImVec2(vArrowW, vChannelH));
+													if (ImGui::IsItemActive() && maxFirstVisible > 0)
+													{
+														const float mouseRatio = ImClamp(
+															(ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) /
+															vTravel, 0.0f, 1.0f);
+														firstVisible = ImClamp((int)(mouseRatio * maxFirstVisible + 0.5f),
+															0, maxFirstVisible);
+													}
+													ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+													if (ImGui::InvisibleButton("##OS2VideoImageScrollDown",
+														ImVec2(vArrowW, vDownH)) && firstVisible < maxFirstVisible)
+														++firstVisible;
+													ImGui::PopID();
+						
+													// Barra horizontal idéntica al ListBox maestro.
+													const float hY = listMax.y;
+													const float hScale = imageHorizontalScale;
+													const float hArrowLeftW = 95.0f * hScale;
+													const float hArrowRightW = 148.0f * hScale;
+													const float hArrowH = 67.0f * hScale;
+													const float hChannelW = ImMax(1.0f,
+														totalWidth - hArrowLeftW - hArrowRightW);
+													const float hChannelH = 69.0f * hScale;
+													const float hThumbW = 366.0f * hScale;
+													const float hThumbH = 48.0f * hScale;
+													const float hChannelX = listMin.x + hArrowLeftW;
+													const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
+													const float hThumbX = hChannelX + hTravel *
+														((float)horizontalValue / 100.0f);
+													drawImageControlImage(3, ImVec2(listMin.x, hY),
+														ImVec2(hArrowLeftW, hArrowH));
+													drawImageControlImage(6, ImVec2(hChannelX, hY),
+														ImVec2(hChannelW, hChannelH));
+													drawImageControlImage(5,
+														ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f),
+														ImVec2(hThumbW, hThumbH));
+													drawImageControlImage(2, ImVec2(hChannelX + hChannelW, hY),
+														ImVec2(hArrowRightW, hArrowH));
+													ImGui::PushID(widgetId);
+													ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
+													if (ImGui::InvisibleButton("##OS2VideoImageHorizontalDecrease",
+														ImVec2(hArrowLeftW, hArrowH)))
+														horizontalValue = ImMax(0, horizontalValue - 5);
+													ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+													ImGui::InvisibleButton("##OS2VideoImageHorizontalTrack",
+														ImVec2(hChannelW, hChannelH));
+													if (ImGui::IsItemActive() && hTravel > 0.5f)
+													{
+														const float mouseRatio = ImClamp(
+															(ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) /
+															hTravel, 0.0f, 1.0f);
+														horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f),
+															0, 100);
+													}
+													ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+													if (ImGui::InvisibleButton("##OS2VideoImageHorizontalIncrease",
+														ImVec2(hArrowRightW, hArrowH)))
+														horizontalValue = ImMin(100, horizontalValue + 5);
+													ImGui::PopID();
+													return selectionChanged;
+												};
+
+						const ImVec2 overscanListOrigin(overscanFrameMin.x + 10.0f,
+							overscanFrameMin.y + 13.0f);
+						const bool overscanChanged = drawImageMasterListBox(
+							"##OS2VideoImageOverscan", overscanItems,
+							overscanSelected, overscanFirstVisible, overscanHorizontalValue,
+							overscanListOrigin, imageListTotalWidth);
+						if (overscanChanged)
+							writeImageOptionIndex(overscanOption, overscanSelected);
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
