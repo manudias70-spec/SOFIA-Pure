@@ -28341,10 +28341,10 @@ ImGui::EndChild();
 						const ImVec2 scaleLabelSize =
 							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, openGLScaleLabel);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(renderFrameMin.x + 14.0f, renderFrameMin.y + 77.0f),
+							ImVec2(renderFrameMin.x + 14.0f, renderFrameMin.y + 57.0f),
 							voodooBlue, openGLScaleLabel);
 						const ImVec2 voodooScaleFieldMin(renderFrameMin.x + 14.0f,
-							renderFrameMin.y + 101.0f);
+							renderFrameMin.y + 81.0f);
 						const int nextScaleValue = drawVoodooSpinButton(460,
 							voodooScaleSelection, 1, 8, voodooScaleFieldMin,
 							voodooEmulationEnabled && voodooRenderMode != 2);
@@ -28562,10 +28562,10 @@ ImGui::EndChild();
 						// Rótulo azul del ListBox; el control conserva su ancho maestro completo.
 						const ImVec2 voodooSoftwareListOrigin(
 							renderFrameMax.x - 12.0f - voodooListTotalWidth,
-							renderFrameMin.y + 65.0f);
+							renderFrameMin.y + 77.0f);
 						const char* softwareModeTitle = SofiText("Modo Software", "Software Mode");
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(voodooSoftwareListOrigin.x, renderFrameMin.y + 45.0f),
+							ImVec2(voodooSoftwareListOrigin.x, renderFrameMin.y + 57.0f),
 							voodooBlue, softwareModeTitle);
 
 						const bool softwareListChanged = drawVoodooMasterListBox(
