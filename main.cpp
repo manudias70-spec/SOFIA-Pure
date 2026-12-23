@@ -24964,9 +24964,29 @@ ImGui::EndChild();
 						if(ImGui::InvisibleButton("##OtherOSListScrollDown",ImVec2(vArrowW,vDownH))&&freeSpaceListScroll<maxListScroll)++freeSpaceListScroll;
 
 
+						// «Forzar núcleo normal en el SO» permanece en Otros SO, junto al ListBox.
+						bool forceNormal = readOther("dosbox_pure_bootos_forcenormal","false")=="true";
+						const ImVec2 cm(diskMax.x+gap,listY+listH-15.0f), cx(cm.x+15.0f,cm.y+15.0f);
+						masterWithFooterDraw->AddRectFilled(cm,cx,IM_COL32(192,192,192,255));
+						masterWithFooterDraw->AddLine(cm,ImVec2(cx.x,cm.y),IM_COL32(96,96,96,255),1);
+						masterWithFooterDraw->AddLine(cm,ImVec2(cm.x,cx.y),IM_COL32(96,96,96,255),1);
+						masterWithFooterDraw->AddLine(ImVec2(cm.x+1,cx.y-1),ImVec2(cx.x,cx.y-1),light,1);
+						masterWithFooterDraw->AddLine(ImVec2(cx.x-1,cm.y+1),ImVec2(cx.x-1,cm.y),light,1);
+						if(forceNormal){
+							masterWithFooterDraw->AddLine(ImVec2(cm.x+3,cm.y+7),ImVec2(cm.x+6,cm.y+10),IM_COL32(0,0,128,255),2);
+							masterWithFooterDraw->AddLine(ImVec2(cm.x+6,cm.y+10),ImVec2(cm.x+12,cm.y+3),IM_COL32(0,0,128,255),2);
+						}
+						const char* forceLabel=SofiText("Forzar núcleo normal en el SO","Force Normal Core in OS");
+						const ImVec2 forceLabelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,forceLabel);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(cx.x+7,cm.y+(15.0f-forceLabelSize.y)*0.5f),IM_COL32(0,0,0,255),forceLabel);
+						ImGui::SetCursorScreenPos(ImVec2(cm.x,cm.y-2));
+						if(ImGui::InvisibleButton("##OtherOSForceNormal",ImVec2(320,20)))
+							writeOther("dosbox_pure_bootos_forcenormal",forceNormal?"false":"true");
+
 					}
 
-					// Tercera pestaña: Estadísticas. El ajuste de arranque se traslada aquí.
+					// Tercera pestaña: Estadísticas del CORE.
 					if (os2MasterWithFooterActiveTab == 2)
 					{
 						auto readStatistics = [&](const char* key, const char* fallback) -> std::string {
@@ -24983,30 +25003,30 @@ ImGui::EndChild();
 							mtxCoreOptions.Unlock();
 							if (valid) SofiVideoSetSetting(key, value);
 						};
-						const bool forceNormal = readStatistics("dosbox_pure_bootos_forcenormal", "false") == "true";
-						const ImVec2 checkMin(sheetMin.x + 16.0f, sheetMax.y - 34.0f);
-						const ImVec2 checkMax(checkMin.x + 15.0f, checkMin.y + 15.0f);
-						const ImU32 checkGray = IM_COL32(192,192,192,255);
-						const ImU32 checkDark = IM_COL32(96,96,96,255);
-						const ImU32 checkWhite = IM_COL32(255,255,255,255);
-						masterWithFooterDraw->AddRectFilled(checkMin, checkMax, checkGray);
-						masterWithFooterDraw->AddLine(checkMin, ImVec2(checkMax.x,checkMin.y), checkDark, 1.0f);
-						masterWithFooterDraw->AddLine(checkMin, ImVec2(checkMin.x,checkMax.y), checkDark, 1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(checkMin.x+1.0f,checkMax.y-1.0f),ImVec2(checkMax.x,checkMax.y-1.0f),checkWhite,1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(checkMax.x-1.0f,checkMin.y+1.0f),ImVec2(checkMax.x-1.0f,checkMax.y),checkWhite,1.0f);
-						if (forceNormal) {
-							const ImU32 tickBlue = IM_COL32(0,0,128,255);
-							masterWithFooterDraw->AddLine(ImVec2(checkMin.x+3.0f,checkMin.y+7.0f),ImVec2(checkMin.x+6.0f,checkMin.y+10.0f),tickBlue,2.0f);
-							masterWithFooterDraw->AddLine(ImVec2(checkMin.x+6.0f,checkMin.y+10.0f),ImVec2(checkMin.x+12.0f,checkMin.y+3.0f),tickBlue,2.0f);
+						// Checkbox «Mostrar métricas» del CORE.
+						const bool showMetrics = readStatistics("dosbox_pure_perfstats","none") != "none";
+						const ImVec2 checkMin(sheetMin.x+16.0f,sheetMax.y-34.0f);
+						const ImVec2 checkMax(checkMin.x+15.0f,checkMin.y+15.0f);
+						const ImU32 checkGray=IM_COL32(192,192,192,255);
+						const ImU32 checkDark=IM_COL32(96,96,96,255);
+						const ImU32 checkWhite=IM_COL32(255,255,255,255);
+						masterWithFooterDraw->AddRectFilled(checkMin,checkMax,checkGray);
+						masterWithFooterDraw->AddLine(checkMin,ImVec2(checkMax.x,checkMin.y),checkDark,1);
+						masterWithFooterDraw->AddLine(checkMin,ImVec2(checkMin.x,checkMax.y),checkDark,1);
+						masterWithFooterDraw->AddLine(ImVec2(checkMin.x+1,checkMax.y-1),ImVec2(checkMax.x,checkMax.y-1),checkWhite,1);
+						masterWithFooterDraw->AddLine(ImVec2(checkMax.x-1,checkMin.y+1),ImVec2(checkMax.x-1,checkMax.y),checkWhite,1);
+						if(showMetrics){
+							const ImU32 tickBlue=IM_COL32(0,0,128,255);
+							masterWithFooterDraw->AddLine(ImVec2(checkMin.x+3,checkMin.y+7),ImVec2(checkMin.x+6,checkMin.y+10),tickBlue,2);
+							masterWithFooterDraw->AddLine(ImVec2(checkMin.x+6,checkMin.y+10),ImVec2(checkMin.x+12,checkMin.y+3),tickBlue,2);
 						}
-						const char* checkLabel = SofiText("Forzar núcleo normal en el SO","Force Normal Core in OS");
-						const ImVec2 checkLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,checkLabel);
+						const char* checkLabel=SofiText("Mostrar métricas","Show metrics");
+						const ImVec2 checkLabelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,checkLabel);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
-							ImVec2(checkMax.x+7.0f,checkMin.y+(15.0f-checkLabelSize.y)*0.5f),
-							IM_COL32(0,0,0,255),checkLabel);
-						ImGui::SetCursorScreenPos(ImVec2(checkMin.x,checkMin.y-2.0f));
-						if (ImGui::InvisibleButton("##OS2StatisticsForceNormal",ImVec2(360.0f,20.0f)))
-							writeStatistics("dosbox_pure_bootos_forcenormal",forceNormal?"false":"true");
+							ImVec2(checkMax.x+7,checkMin.y+(15.0f-checkLabelSize.y)*0.5f),IM_COL32(0,0,0,255),checkLabel);
+						ImGui::SetCursorScreenPos(ImVec2(checkMin.x,checkMin.y-2));
+						if(ImGui::InvisibleButton("##OS2StatisticsShowMetrics",ImVec2(250,20)))
+							writeStatistics("dosbox_pure_perfstats",showMetrics?"none":"simple");
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
