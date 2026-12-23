@@ -25294,26 +25294,27 @@ ImGui::EndChild();
 					// Tres pestañas de prueba con geometría proporcional al texto.
 					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
 					static int os2MasterWithFooterActiveTab = 0;
-					const int os2MasterTabCount = 3;
+					const int os2MasterTabCount = 4;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[3] = { "Sonido", "Icono", "Habla" };
-					const char* masterTabButtonIds[3] = {
-						"##OS2SystemaudioTab0", "##OS2SystemaudioTab1", "##OS2SystemaudioTab2"
+					const char* masterTabLabels[4] = { "General", "Sound Blaster", "MIDI", "Volumen" };
+					const char* masterTabButtonIds[4] = {
+						"##OS2SystemaudioTab0", "##OS2SystemaudioTab1", "##OS2SystemaudioTab2", "##OS2SystemaudioTab3"
 					};
 					const float tabBase = footerPageMin.y;
 					const float tabLeftShoulder = 10.0f;
 					const float tabRightShoulder = 12.0f;
 					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, "  ").x;
-					const ImVec2 tabTextSizes[3] = {
+					const ImVec2 tabTextSizes[4] = {
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[0]),
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[2])
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[2]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[3])
 					};
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
-					const float tabTextHeight = ImMax(tabTextSizes[0].y,
-						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					const float tabTextHeight = ImMax(ImMax(tabTextSizes[0].y, tabTextSizes[1].y),
+						ImMax(tabTextSizes[2].y, tabTextSizes[3].y));
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
 					float tabWidths[3] = {};
 					float tabX[3] = {};
@@ -25446,10 +25447,11 @@ ImGui::EndChild();
 
 					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
 					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
-					const ImU32 os2TabColors[3] = {
+					const ImU32 os2TabColors[4] = {
 						IM_COL32(65,198,220,255),
 						IM_COL32(143,218,177,255),
-						IM_COL32(138,137,225,255)
+						IM_COL32(138,137,225,255),
+						IM_COL32(65,198,220,255)
 					};
 
 					auto drawMasterTab = [&](int i)
@@ -25551,6 +25553,208 @@ ImGui::EndChild();
 					masterWithFooterDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
+
+
+					// Primera pestaña: General. El marco conserva la proporción del grupo
+					// General del panel SOFI SONIDO; su relieve usa el bisel OS/2 del molde.
+					if (os2MasterWithFooterActiveTab == 0)
+					{
+						const ImVec2 generalFrameMin(sheetMin.x + 12.0f, headerRuleY + 16.0f);
+						const float generalFrameWidth = sheetMax.x - sheetMin.x - 24.0f;
+						const float generalFrameHeight = 190.0f;
+						const ImVec2 generalFrameMax(generalFrameMin.x + generalFrameWidth,
+							generalFrameMin.y + generalFrameHeight);
+						const char* generalTitle = "General";
+						const ImVec2 generalTitleSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, generalTitle);
+						const float generalTitleGapMin = generalFrameMin.x + 5.0f;
+						const float generalTitleGapMax = generalFrameMin.x + 10.0f + generalTitleSize.x;
+						const ImU32 generalFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 generalFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 generalFrameShadow = IM_COL32(160,160,160,255);
+
+						masterWithFooterDraw->AddLine(generalFrameMin,
+							ImVec2(generalTitleGapMin, generalFrameMin.y), generalFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(generalTitleGapMax, generalFrameMin.y),
+							ImVec2(generalFrameMax.x, generalFrameMin.y), generalFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(generalFrameMin,
+							ImVec2(generalFrameMin.x, generalFrameMax.y), generalFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(generalFrameMax.x, generalFrameMin.y),
+							generalFrameMax, generalFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(generalFrameMin.x, generalFrameMax.y),
+							generalFrameMax, generalFrameBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(generalFrameMin.x + 1.0f, generalFrameMin.y + 1.0f),
+							ImVec2(generalTitleGapMin, generalFrameMin.y + 1.0f), generalFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(generalTitleGapMax, generalFrameMin.y + 1.0f),
+							ImVec2(generalFrameMax.x - 1.0f, generalFrameMin.y + 1.0f), generalFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(generalFrameMin.x + 1.0f, generalFrameMin.y + 1.0f),
+							ImVec2(generalFrameMin.x + 1.0f, generalFrameMax.y - 1.0f), generalFrameLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(generalFrameMin.x + 1.0f, generalFrameMax.y - 1.0f),
+							ImVec2(generalFrameMax.x - 1.0f, generalFrameMax.y - 1.0f), generalFrameShadow, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(generalFrameMax.x - 1.0f, generalFrameMin.y + 1.0f),
+							ImVec2(generalFrameMax.x - 1.0f, generalFrameMax.y - 1.0f), generalFrameShadow, 1.0f);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(generalFrameMin.x + 10.0f,
+								generalFrameMin.y - generalTitleSize.y * 0.5f),
+							IM_COL32(0,0,128,255), generalTitle);
+
+						auto readGeneralAudioSetting = [&](const char* key, const char* fallback) -> std::string
+						{
+							mtxCoreOptions.Lock();
+							const char* active = GetSetting(key, fallback);
+							const std::string value = active ? active : fallback;
+							mtxCoreOptions.Unlock();
+							return value;
+						};
+
+						// Selector numérico SpinButton: geometría y relieve copiados
+						// del control del Panel maestro controles. Solo cambia su valor.
+						const char* latencyTitle = SofiText("Latencia de audio (ms)", "Audio latency (ms)");
+						const ImVec2 latencyTitleSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, latencyTitle);
+						const float latencyX = generalFrameMin.x + 14.0f;
+						const float latencyLabelY = generalFrameMin.y + 22.0f;
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(latencyX, latencyLabelY), IM_COL32(0,0,0,255), latencyTitle);
+
+						int latency = atoi(readGeneralAudioSetting("interface_audiolatency", "25").c_str());
+						latency = ImClamp(((latency + 2) / 5) * 5, 10, 100);
+						const float spinFieldX = latencyX;
+						const float spinFieldY = generalFrameMin.y + 47.0f;
+						const float spinFieldW = 112.0f;
+						const float spinFieldH = 27.0f;
+						const ImU32 spinBlack = IM_COL32(0,0,0,255);
+						const ImU32 spinDark = IM_COL32(96,96,96,255);
+						const ImU32 spinMid = IM_COL32(128,128,128,255);
+						const ImU32 spinLight = IM_COL32(255,255,255,255);
+						const ImVec2 spinFieldMin(spinFieldX, spinFieldY);
+						const ImVec2 spinFieldMax(spinFieldX + spinFieldW, spinFieldY + spinFieldH);
+						masterWithFooterDraw->AddRectFilled(spinFieldMin, spinFieldMax, spinLight);
+						masterWithFooterDraw->AddLine(spinFieldMin,
+							ImVec2(spinFieldMax.x, spinFieldMin.y), spinBlack, 1.0f);
+						masterWithFooterDraw->AddLine(spinFieldMin,
+							ImVec2(spinFieldMin.x, spinFieldMax.y), spinBlack, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMin.y + 1.0f),
+							ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f), spinDark, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMin.y + 1.0f),
+							ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f), spinDark, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f),
+							ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f),
+							ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f), spinLight, 1.0f);
+
+						const float spinButtonW = 23.0f;
+						const float spinButtonX = spinFieldMax.x - spinButtonW - 2.0f;
+						const ImVec2 spinButtonMin(spinButtonX, spinFieldY + 2.0f);
+						const ImVec2 spinButtonMax(spinFieldMax.x - 2.0f, spinFieldMax.y - 2.0f);
+						masterWithFooterDraw->AddRectFilled(spinButtonMin, spinButtonMax, IM_COL32(206,206,206,255));
+						masterWithFooterDraw->AddLine(spinButtonMin,
+							ImVec2(spinButtonMax.x, spinButtonMin.y), spinLight, 1.0f);
+						masterWithFooterDraw->AddLine(spinButtonMin,
+							ImVec2(spinButtonMin.x, spinButtonMax.y), spinLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinButtonMin.x, spinButtonMax.y),
+							ImVec2(spinButtonMax.x, spinButtonMin.y), spinDark, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(spinButtonMin.x + 1.0f, spinButtonMax.y - 1.0f),
+							ImVec2(spinButtonMax.x - 1.0f, spinButtonMin.y + 1.0f), spinMid, 1.0f);
+						const float spinCenterX = spinButtonMin.x + spinButtonW * 0.28f;
+						const float spinUpperY = spinButtonMin.y + 6.0f;
+						const ImVec2 spinUpTriangle[3] = {
+							ImVec2(spinCenterX - 3.0f, spinUpperY + 3.0f),
+							ImVec2(spinCenterX + 3.0f, spinUpperY + 3.0f),
+							ImVec2(spinCenterX, spinUpperY - 2.0f)
+						};
+						masterWithFooterDraw->AddConvexPolyFilled(spinUpTriangle, 3, spinBlack);
+						const float spinLowerX = spinButtonMin.x + spinButtonW * 0.72f;
+						const float spinLowerY = spinButtonMax.y - 6.0f;
+						const ImVec2 spinDownTriangle[3] = {
+							ImVec2(spinLowerX - 3.0f, spinLowerY - 3.0f),
+							ImVec2(spinLowerX + 3.0f, spinLowerY - 3.0f),
+							ImVec2(spinLowerX, spinLowerY + 2.0f)
+						};
+						masterWithFooterDraw->AddConvexPolyFilled(spinDownTriangle, 3, spinBlack);
+						char latencyLabel[16];
+						snprintf(latencyLabel, sizeof(latencyLabel), "%d", latency);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(spinFieldX + 5.0f,
+								spinFieldY + (spinFieldH -
+									SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, latencyLabel).y) * 0.5f),
+							spinBlack, latencyLabel);
+
+						ImGui::SetCursorScreenPos(spinButtonMin);
+						if (ImGui::InvisibleButton("##OS2AudioLatencySpinUp",
+							ImVec2(spinButtonW, (spinFieldH - 4.0f) * 0.5f)))
+						{
+							latency = ImMin(100, latency + 5);
+							SofiVideoSetSetting("interface_audiolatency", std::to_string(latency).c_str());
+							SofiPlaySystemSound("ENTER");
+						}
+						ImGui::SetCursorScreenPos(ImVec2(spinButtonMin.x,
+							spinButtonMin.y + (spinFieldH - 4.0f) * 0.5f));
+						if (ImGui::InvisibleButton("##OS2AudioLatencySpinDown",
+							ImVec2(spinButtonW, (spinFieldH - 4.0f) * 0.5f)))
+						{
+							latency = ImMax(10, latency - 5);
+							SofiVideoSetSetting("interface_audiolatency", std::to_string(latency).c_str());
+							SofiPlaySystemSound("ENTER");
+						}
+
+						// Los tres CheckBox usan exactamente el cuadro, bisel, trazo y
+						// área de interacción del Panel maestro controles.
+						auto drawGeneralAudioCheck = [&](const char* id, const char* title,
+							const char* key, const char* offValue, const char* onValue, float y)
+						{
+							const bool checked = readGeneralAudioSetting(key, offValue) == onValue;
+							const float checkSize = 15.0f;
+							const ImVec2 checkMin(generalFrameMin.x + generalFrameWidth * 0.5f + 24.0f, y);
+							const ImVec2 checkMax(checkMin.x + checkSize, checkMin.y + checkSize);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
+							masterWithFooterDraw->AddRectFilled(checkMin, checkMax, IM_COL32(192,192,192,255));
+							masterWithFooterDraw->AddLine(checkMin,
+								ImVec2(checkMax.x, checkMin.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(checkMin,
+								ImVec2(checkMin.x, checkMax.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(checkMin.x + 1.0f, checkMax.y - 1.0f),
+								ImVec2(checkMax.x, checkMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(checkMax.x - 1.0f, checkMin.y + 1.0f),
+								ImVec2(checkMax.x - 1.0f, checkMax.y), IM_COL32(255,255,255,255), 1.0f);
+							if (checked)
+							{
+								const ImU32 tick = IM_COL32(0,0,0,255);
+								masterWithFooterDraw->AddLine(ImVec2(checkMin.x + 3.0f, checkMin.y + 7.0f),
+									ImVec2(checkMin.x + 6.0f, checkMin.y + 10.0f), tick, 2.0f);
+								masterWithFooterDraw->AddLine(ImVec2(checkMin.x + 6.0f, checkMin.y + 10.0f),
+									ImVec2(checkMin.x + 12.0f, checkMin.y + 3.0f), tick, 2.0f);
+							}
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(checkMax.x + 5.0f, checkMin.y +
+									(checkSize - labelSize.y) * 0.5f),
+								IM_COL32(0,0,0,255), title);
+							ImGui::SetCursorScreenPos(ImVec2(checkMin.x, checkMin.y - 2.0f));
+							if (ImGui::InvisibleButton(id, ImVec2(checkSize + 5.0f + labelSize.x, checkSize + 4.0f)))
+							{
+								SofiVideoSetSetting(key, checked ? offValue : onValue);
+								SofiPlaySystemSound("ENTER");
+							}
+						};
+
+						const float checkStartY = generalFrameMin.y + 42.0f;
+						drawGeneralAudioCheck("##OS2AudioSwapStereo",
+							SofiText("Intercambiar canales estéreo", "Swap stereo channels"),
+							"dosbox_pure_swapstereo", "false", "true", checkStartY);
+						drawGeneralAudioCheck("##OS2AudioGravis",
+							"Gravis Ultrasound", "dosbox_pure_gus", "false", "true",
+							checkStartY + 36.0f);
+						drawGeneralAudioCheck("##OS2AudioTandy",
+							"Tandy Sound", "dosbox_pure_tandysound", "auto", "on",
+							checkStartY + 72.0f);
+
+						const char* gravisNote = SofiText(
+							"Gravis Ultrasound requiere reiniciar el emulador. Puerto 0x240, IRQ 5, DMA 3.",
+							"Gravis Ultrasound requires an emulator restart. Port 0x240, IRQ 5, DMA 3.");
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(generalFrameMin.x + 14.0f, generalFrameMin.y + 151.0f),
+							IM_COL32(96,96,96,255), gravisNote);
+					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
