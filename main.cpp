@@ -27077,7 +27077,7 @@ ImGui::EndChild();
 					static int os2MasterWithFooterActiveTab = 0;
 					const int os2MasterTabCount = 4;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[4] = { "Adaptador", "3DFX Voodoo 3D", "Filtros & aspecto", "" };
+					const char* masterTabLabels[4] = { "Adaptador", "3DFX Voodoo 3D", "Filtros & aspecto", "Filtro CRT" };
 					const char* masterTabButtonIds[4] = {
 						"##OS2SystemvideoTab0", "##OS2SystemvideoTab1",
 						"##OS2SystemvideoTab2", "##OS2SystemvideoTab3"
@@ -29137,6 +29137,563 @@ ImGui::EndChild();
 							overscanListOrigin, imageListTotalWidth);
 						if (overscanChanged)
 							writeImageOptionIndex(overscanOption, overscanSelected);
+					}
+
+
+					// Cuarta pestaña: Filtro CRT.
+					// CheckBox y ListBox son copias exactas de Panel maestro controles.
+					// Cada uno de los cinco sliders conserva el molde 236x78 y sus texturas.
+					if (os2MasterWithFooterActiveTab == 3)
+					{
+						const ImU32 crtFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 crtFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 crtFrameShadow = IM_COL32(160,160,160,255);
+						const ImU32 crtBlue = IM_COL32(0,0,128,255);
+						const ImU32 crtBlack = IM_COL32(0,0,0,255);
+						const ImU32 crtWhite = IM_COL32(255,255,255,255);
+						const ImU32 crtGray = IM_COL32(206,206,206,255);
+
+						auto drawCrtFrame = [&](const ImVec2& frameMin,
+							const ImVec2& frameMax, const char* title)
+						{
+							const ImVec2 titleSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
+							const float titleGapMin = frameMin.x + 5.0f;
+							const float titleGapMax = frameMin.x + 10.0f + titleSize.x;
+							masterWithFooterDraw->AddRectFilled(frameMin, frameMax, os2Gray);
+							masterWithFooterDraw->AddLine(frameMin,
+								ImVec2(titleGapMin, frameMin.y), crtFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(titleGapMax, frameMin.y),
+								ImVec2(frameMax.x, frameMin.y), crtFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(frameMin,
+								ImVec2(frameMin.x, frameMax.y), crtFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMax.x, frameMin.y), frameMax,
+								crtFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x, frameMax.y), frameMax,
+								crtFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMin.y + 1.0f),
+								ImVec2(titleGapMin, frameMin.y + 1.0f),
+								crtFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(titleGapMax, frameMin.y + 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMin.y + 1.0f),
+								crtFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMin.y + 1.0f),
+								ImVec2(frameMin.x + 1.0f, frameMax.y - 1.0f),
+								crtFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMax.y - 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMax.y - 1.0f),
+								crtFrameShadow, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMax.x - 1.0f, frameMin.y + 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMax.y - 1.0f),
+								crtFrameShadow, 1.0f);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(frameMin.x + 10.0f, frameMin.y - titleSize.y * 0.5f),
+								crtBlue, title);
+						};
+
+						const SofiVideoOptionDef* crtFilterOption = NULL;
+						const SofiVideoOptionDef* crtScanlineOption = NULL;
+						const SofiVideoOptionDef* crtBlurOption = NULL;
+						const SofiVideoOptionDef* crtMaskOption = NULL;
+						const SofiVideoOptionDef* crtCurveOption = NULL;
+						const SofiVideoOptionDef* crtCornerOption = NULL;
+						for (const SofiVideoOptionDef& option : SofiGetVideoOptionDefs())
+						{
+							if (!strcmp(option.key, "interface_crtfilter")) crtFilterOption = &option;
+							else if (!strcmp(option.key, "interface_crtscanline")) crtScanlineOption = &option;
+							else if (!strcmp(option.key, "interface_crtblur")) crtBlurOption = &option;
+							else if (!strcmp(option.key, "interface_crtmask")) crtMaskOption = &option;
+							else if (!strcmp(option.key, "interface_crtcurvature")) crtCurveOption = &option;
+							else if (!strcmp(option.key, "interface_crtcorner")) crtCornerOption = &option;
+						}
+
+						auto readCrtOptionIndex = [&](const SofiVideoOptionDef* option) -> int
+						{
+							if (!option || !option->values || option->count <= 0) return -1;
+							int selected = 0;
+							mtxCoreOptions.Lock();
+							const char* active = GetSetting(option->key, option->defaultValue);
+							if (active)
+							{
+								for (int i = 0; i < option->count; ++i)
+									if (!strcmp(active, option->values[i])) { selected = i; break; }
+							}
+							mtxCoreOptions.Unlock();
+							return selected;
+						};
+						auto writeCrtOptionIndex = [&](const SofiVideoOptionDef* option, int index)
+						{
+							if (!option || !option->values || index < 0 || index >= option->count) return;
+							SofiVideoSetSetting(option->key, option->values[index]);
+							SofiPlaySystemSound("SELECT");
+						};
+
+						// ListBox CRT: se muestran las cinco variantes activas; Off
+						// se controla con el CheckBox independiente.
+						std::vector<std::string> crtFilterLabels;
+						if (crtFilterOption && crtFilterOption->items && crtFilterOption->count >= 6)
+						{
+							for (int i = 1; i < crtFilterOption->count; ++i)
+							{
+								const char* rawLabel = crtFilterOption->items[i];
+								const char* translated = SofiTranslate(rawLabel);
+								crtFilterLabels.emplace_back(translated ? translated : rawLabel);
+							}
+						}
+						static int crtFilterFirstVisible = 0;
+						static int crtFilterHorizontalValue = 0;
+						int crtFilterIndex = readCrtOptionIndex(crtFilterOption);
+						static int crtLastActiveFilter = 0;
+						bool crtEnabled = crtFilterIndex > 0;
+						if (crtEnabled) crtLastActiveFilter = crtFilterIndex - 1;
+						int crtFilterSelection = crtEnabled ? crtFilterIndex - 1 : crtLastActiveFilter;
+
+						// Geometría inferior anclada: tres filas de sliders, dos columnas.
+						const float crtSliderWidth = 236.0f;
+						const float crtColumnGap = 28.0f;
+						const float crtColumnPairWidth = crtSliderWidth * 2.0f + crtColumnGap;
+						const float crtLeftX = sheetMin.x +
+							((sheetMax.x - sheetMin.x) - crtColumnPairWidth) * 0.5f;
+						const float crtRightX = crtLeftX + crtSliderWidth + crtColumnGap;
+						const float crtLastSliderY = sheetMax.y - 8.0f - 78.0f;
+						const float crtSliderRowStep = 96.0f;
+						const float crtFirstSliderY = crtLastSliderY - 2.0f * crtSliderRowStep;
+
+						// ListBox maestro: ancho de cuerpo 220, barras y cinco filas visibles.
+						const float crtVerticalScale = 0.340f;
+						const float crtListTotalWidth = 220.0f + 73.0f * crtVerticalScale;
+						const float crtListHeight = 326.0f * crtVerticalScale;
+						const float crtHorizontalScale = crtListTotalWidth / 694.0f;
+						const float crtHorizontalHeight = 69.0f * crtHorizontalScale;
+						auto drawCrtControlImage = [&](int index, const ImVec2& min,
+							const ImVec2& size)
+						{
+							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+							if (texture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture,
+									min, ImVec2(min.x + size.x, min.y + size.y));
+						};
+
+		auto drawCrtMasterListBox = [&](const char* widgetId,
+															const std::vector<std::string>& items,
+															int& selectedIndex, int& firstVisible, int& horizontalValue,
+															const ImVec2& listOrigin, float totalWidth) -> bool
+														{
+															const int visibleRows = 5;
+															const float verticalW = 73.0f * crtVerticalScale;
+															const float listW = totalWidth - verticalW;
+															const float listH = crtListHeight;
+															const float rowH = listH / (float)visibleRows;
+															const ImVec2 listMin(listOrigin.x, listOrigin.y);
+															const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+															const ImU32 listWhite = IM_COL32(255,255,255,255);
+															const ImU32 listBlack = IM_COL32(0,0,0,255);
+															const ImU32 listShadow = IM_COL32(64,64,64,255);
+															const ImU32 listSelection = IM_COL32(0,0,128,255);
+															const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
+															firstVisible = ImClamp(firstVisible, 0, maxFirstVisible);
+															selectedIndex = items.empty() ? -1 :
+																ImClamp(selectedIndex, -1, (int)items.size() - 1);
+								
+															masterWithFooterDraw->AddRectFilled(listMin, listMax, listWhite);
+															masterWithFooterDraw->AddLine(listMin,
+																ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+															masterWithFooterDraw->AddLine(listMin,
+																ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+															masterWithFooterDraw->AddLine(
+																ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+																ImVec2(listMax.x - 1.0f, listMin.y + 1.0f),
+																IM_COL32(128,128,128,255), 1.0f);
+															masterWithFooterDraw->AddLine(
+																ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+																ImVec2(listMin.x + 1.0f, listMax.y - 1.0f),
+																IM_COL32(128,128,128,255), 1.0f);
+															masterWithFooterDraw->PushClipRect(
+																ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+																ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+								
+															bool selectionChanged = false;
+															ImGui::PushID(widgetId);
+															for (int row = 0; row < visibleRows; ++row)
+															{
+																const int itemIndex = firstVisible + row;
+																if (itemIndex >= (int)items.size()) break;
+																const float rowY = listMin.y + row * rowH;
+																const ImVec2 rowMin(listMin.x + 2.0f, rowY + 1.0f);
+																const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
+																if (itemIndex == selectedIndex)
+																	masterWithFooterDraw->AddRectFilled(rowMin, rowMax,
+																		listSelection);
+																const ImU32 textColor = (itemIndex == selectedIndex) ?
+																	listWhite : listBlack;
+																const float textOffset = (float)horizontalValue * 1.15f;
+																const ImVec2 textSize = SofiWinOS2RoleTextSize(
+																	SOFI_WIN3X_FONT_MENU, items[itemIndex].c_str());
+																SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+																	ImVec2(listMin.x + 9.0f - textOffset,
+																		rowY + (rowH - textSize.y) * 0.5f),
+																	textColor, items[itemIndex].c_str());
+								
+																ImGui::SetCursorScreenPos(rowMin);
+																ImGui::PushID(itemIndex);
+																if (ImGui::InvisibleButton("##OS2VideoCrtListItem",
+																	ImVec2(listW - 4.0f, rowH - 1.0f)))
+																{
+																	selectedIndex = itemIndex;
+																	selectionChanged = true;
+																}
+																ImGui::PopID();
+															}
+															ImGui::PopID();
+															masterWithFooterDraw->PopClipRect();
+								
+															// Barra vertical idéntica al control maestro.
+															const float vX = listMax.x;
+															const float vArrowW = 73.0f * crtVerticalScale;
+															const float vUpH = 93.0f * crtVerticalScale;
+															const float vDownH = 86.0f * crtVerticalScale;
+															const float vChannelH = 147.0f * crtVerticalScale;
+															const float vChannelY = listMin.y + vUpH;
+															const float vThumbH = 90.0f * crtVerticalScale;
+															const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
+															const float vRatio = maxFirstVisible > 0 ?
+																(float)firstVisible / (float)maxFirstVisible : 0.0f;
+															const float vThumbY = vChannelY + vTravel * vRatio;
+															drawCrtControlImage(0, ImVec2(vX, listMin.y),
+																ImVec2(vArrowW, vUpH));
+															drawCrtControlImage(7, ImVec2(vX, vChannelY),
+																ImVec2(vArrowW, vChannelH));
+															drawCrtControlImage(4,
+																ImVec2(vX + (vArrowW - 53.0f * crtVerticalScale) * 0.5f,
+																	vThumbY),
+																ImVec2(53.0f * crtVerticalScale, vThumbH));
+															drawCrtControlImage(1, ImVec2(vX, vChannelY + vChannelH),
+																ImVec2(vArrowW, vDownH));
+															ImGui::PushID(widgetId);
+															ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
+															if (ImGui::InvisibleButton("##OS2VideoCrtScrollUp",
+																ImVec2(vArrowW, vUpH)) && firstVisible > 0)
+																--firstVisible;
+															ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+															ImGui::InvisibleButton("##OS2VideoCrtScrollTrack",
+																ImVec2(vArrowW, vChannelH));
+															if (ImGui::IsItemActive() && maxFirstVisible > 0)
+															{
+																const float mouseRatio = ImClamp(
+																	(ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) /
+																	vTravel, 0.0f, 1.0f);
+																firstVisible = ImClamp((int)(mouseRatio * maxFirstVisible + 0.5f),
+																	0, maxFirstVisible);
+															}
+															ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+															if (ImGui::InvisibleButton("##OS2VideoCrtScrollDown",
+																ImVec2(vArrowW, vDownH)) && firstVisible < maxFirstVisible)
+																++firstVisible;
+															ImGui::PopID();
+								
+															// Barra horizontal idéntica al ListBox maestro.
+															const float hY = listMax.y;
+															const float hScale = crtHorizontalScale;
+															const float hArrowLeftW = 95.0f * hScale;
+															const float hArrowRightW = 148.0f * hScale;
+															const float hArrowH = 67.0f * hScale;
+															const float hChannelW = ImMax(1.0f,
+																totalWidth - hArrowLeftW - hArrowRightW);
+															const float hChannelH = 69.0f * hScale;
+															const float hThumbW = 366.0f * hScale;
+															const float hThumbH = 48.0f * hScale;
+															const float hChannelX = listMin.x + hArrowLeftW;
+															const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
+															const float hThumbX = hChannelX + hTravel *
+																((float)horizontalValue / 100.0f);
+															drawCrtControlImage(3, ImVec2(listMin.x, hY),
+																ImVec2(hArrowLeftW, hArrowH));
+															drawCrtControlImage(6, ImVec2(hChannelX, hY),
+																ImVec2(hChannelW, hChannelH));
+															drawCrtControlImage(5,
+																ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f),
+																ImVec2(hThumbW, hThumbH));
+															drawCrtControlImage(2, ImVec2(hChannelX + hChannelW, hY),
+																ImVec2(hArrowRightW, hArrowH));
+															ImGui::PushID(widgetId);
+															ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
+															if (ImGui::InvisibleButton("##OS2VideoCrtHorizontalDecrease",
+																ImVec2(hArrowLeftW, hArrowH)))
+																horizontalValue = ImMax(0, horizontalValue - 5);
+															ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+															ImGui::InvisibleButton("##OS2VideoCrtHorizontalTrack",
+																ImVec2(hChannelW, hChannelH));
+															if (ImGui::IsItemActive() && hTravel > 0.5f)
+															{
+																const float mouseRatio = ImClamp(
+																	(ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) /
+																	hTravel, 0.0f, 1.0f);
+																horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f),
+																	0, 100);
+															}
+															ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+															if (ImGui::InvisibleButton("##OS2VideoCrtHorizontalIncrease",
+																ImVec2(hArrowRightW, hArrowH)))
+																horizontalValue = ImMin(100, horizontalValue + 5);
+															ImGui::PopID();
+															return selectionChanged;
+														};
+
+						const float crtFilterFrameHeight = 22.0f + crtListHeight +
+							crtHorizontalHeight + 12.0f;
+						const ImVec2 crtFilterFrameMin(crtRightX - 14.0f,
+							crtFirstSliderY - 18.0f - crtFilterFrameHeight);
+						const ImVec2 crtFilterFrameMax(crtFilterFrameMin.x +
+							crtListTotalWidth + 28.0f, crtFilterFrameMin.y + crtFilterFrameHeight);
+						drawCrtFrame(crtFilterFrameMin, crtFilterFrameMax,
+							SofiText("Filtro CRT", "CRT Filter"));
+						const ImVec2 crtFilterListOrigin(crtFilterFrameMin.x + 10.0f,
+							crtFilterFrameMin.y + 20.0f);
+
+						// CheckBox maestro: caja gris y tilde azul; sin alterar geometría.
+						const char* crtEnableLabel = SofiText("Activar filtro CRT", "Enable CRT filter");
+						const float crtCheckSize = 15.0f;
+						const ImVec2 crtCheckMin(crtLeftX + 6.0f,
+							crtFilterFrameMin.y + (crtFilterFrameHeight - crtCheckSize) * 0.5f);
+						const ImVec2 crtCheckMax(crtCheckMin.x + crtCheckSize,
+							crtCheckMin.y + crtCheckSize);
+						const ImVec2 crtCheckLabelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, crtEnableLabel);
+						masterWithFooterDraw->AddRectFilled(crtCheckMin, crtCheckMax,
+							IM_COL32(192,192,192,255));
+						masterWithFooterDraw->AddLine(crtCheckMin,
+							ImVec2(crtCheckMax.x, crtCheckMin.y), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(crtCheckMin,
+							ImVec2(crtCheckMin.x, crtCheckMax.y), IM_COL32(96,96,96,255), 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(crtCheckMin.x + 1.0f, crtCheckMax.y - 1.0f),
+							ImVec2(crtCheckMax.x, crtCheckMax.y - 1.0f), crtWhite, 1.0f);
+						masterWithFooterDraw->AddLine(
+							ImVec2(crtCheckMax.x - 1.0f, crtCheckMin.y + 1.0f),
+							ImVec2(crtCheckMax.x - 1.0f, crtCheckMax.y), crtWhite, 1.0f);
+						if (crtEnabled)
+						{
+							masterWithFooterDraw->AddLine(
+								ImVec2(crtCheckMin.x + 3.0f, crtCheckMin.y + 7.0f),
+								ImVec2(crtCheckMin.x + 6.0f, crtCheckMin.y + 10.0f),
+								crtBlue, 2.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(crtCheckMin.x + 6.0f, crtCheckMin.y + 10.0f),
+								ImVec2(crtCheckMin.x + 12.0f, crtCheckMin.y + 3.0f),
+								crtBlue, 2.0f);
+						}
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(crtCheckMax.x + 5.0f,
+								crtCheckMin.y + (crtCheckSize - crtCheckLabelSize.y) * 0.5f),
+							crtBlack, crtEnableLabel);
+						ImGui::SetCursorScreenPos(ImVec2(crtCheckMin.x, crtCheckMin.y - 2.0f));
+						if (ImGui::InvisibleButton("##OS2VideoCrtEnable",
+							ImVec2(crtCheckSize + 5.0f + crtCheckLabelSize.x,
+								crtCheckSize + 4.0f)))
+						{
+							crtEnabled = !crtEnabled;
+							if (crtEnabled)
+								writeCrtOptionIndex(crtFilterOption, ImClamp(crtLastActiveFilter + 1, 1, 5));
+							else
+								writeCrtOptionIndex(crtFilterOption, 0);
+						}
+
+						const bool crtListChanged = drawCrtMasterListBox(
+							"##OS2VideoCrtFilterList", crtFilterLabels,
+							crtFilterSelection, crtFilterFirstVisible,
+							crtFilterHorizontalValue, crtFilterListOrigin, crtListTotalWidth);
+						if (crtListChanged && crtFilterSelection >= 0 &&
+							crtFilterSelection < (int)crtFilterLabels.size())
+						{
+							crtLastActiveFilter = crtFilterSelection;
+							crtEnabled = true;
+							writeCrtOptionIndex(crtFilterOption, crtFilterSelection + 1);
+						}
+
+						// Cada slider usa literalmente las cotas, el bisel, canal,
+						// cursor, botones, texturas y marcas del slider maestro.
+						auto drawCrtMasterSlider = [&](int controlId, const char* title,
+							const SofiVideoOptionDef* option, const ImVec2& groupPos) -> bool
+						{
+							if (!option || !option->values || option->count <= 0) return false;
+							const float os2SliderScale = 1.0f;
+							const float sliderGroupX = groupPos.x;
+							const float sliderGroupY = groupPos.y;
+							const ImVec2 sliderGroupMin(sliderGroupX, sliderGroupY + 4.0f);
+							const ImVec2 sliderGroupMax(sliderGroupX + 236.0f, sliderGroupY + 78.0f);
+							masterWithFooterDraw->AddRectFilled(sliderGroupMin, sliderGroupMax, os2Gray);
+							const ImVec2 sliderTitleSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
+							const ImU32 sliderFrameBase = IM_COL32(176,176,176,255);
+							const ImU32 sliderFrameLight = IM_COL32(255,255,255,255);
+							const ImU32 sliderFrameShadow = IM_COL32(160,160,160,255);
+							const float sliderTitleGapMin = sliderGroupX + 5.0f;
+							const float sliderTitleGapMax = sliderGroupX + 10.0f + sliderTitleSize.x;
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMin.y),
+								ImVec2(sliderTitleGapMin, sliderGroupMin.y), sliderFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderTitleGapMax, sliderGroupMin.y),
+								ImVec2(sliderGroupMax.x, sliderGroupMin.y), sliderFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMin.y),
+								ImVec2(sliderGroupMin.x, sliderGroupMax.y), sliderFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x, sliderGroupMin.y),
+								ImVec2(sliderGroupMax.x, sliderGroupMax.y), sliderFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMax.y),
+								ImVec2(sliderGroupMax.x, sliderGroupMax.y), sliderFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderTitleGapMin, sliderGroupMin.y + 1.0f), sliderFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderTitleGapMax, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMin.y + 1.0f), sliderFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y - 1.0f), sliderFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y - 1.0f),
+								ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMax.y - 1.0f), sliderFrameShadow, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMax.y - 1.0f), sliderFrameShadow, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y + 1.0f),
+								ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 1.0f), sliderFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y + 2.0f),
+								ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 2.0f), sliderFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x + 1.0f, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderGroupMax.x + 1.0f, sliderGroupMax.y + 2.0f), sliderFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMin.y + 1.0f),
+								ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 2.0f), sliderFrameLight, 1.0f);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(sliderGroupX + 7.0f, sliderGroupY), crtBlue, title);
+
+							int selectedIndex = readCrtOptionIndex(option);
+							const int optionCount = option->count;
+							const char* activeValue = option->defaultValue;
+							int defaultIndex = 0;
+							if (activeValue)
+								for (int i = 0; i < optionCount; ++i)
+									if (!strcmp(activeValue, option->values[i])) { defaultIndex = i; break; }
+							(void)defaultIndex;
+
+							const float sliderChannelX = sliderGroupX + 12.0f;
+							const float sliderChannelY = sliderGroupY + 24.0f;
+							const float sliderChannelW = 164.0f * os2SliderScale;
+							const float sliderChannelH = 17.0f * os2SliderScale;
+							const float sliderThumbW = 15.0f * os2SliderScale;
+							const float sliderThumbH = 31.0f * os2SliderScale;
+							const float sliderTravel = ImMax(1.0f, sliderChannelW - sliderThumbW);
+							const float sliderRatio = optionCount > 1 ?
+								(float)selectedIndex / (float)(optionCount - 1) : 0.0f;
+							const float sliderThumbX = sliderChannelX + sliderTravel * sliderRatio;
+							const float sliderThumbY = sliderChannelY + (sliderChannelH - sliderThumbH) * 0.5f;
+							const unsigned int sliderChannelTexture = SofiLoadOS2MasterControlTexture(12);
+							const unsigned int sliderThumbTexture = SofiLoadOS2MasterControlTexture(10);
+							const unsigned int sliderButtonsTexture = SofiLoadOS2MasterControlTexture(11);
+							if (sliderChannelTexture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)sliderChannelTexture,
+									ImVec2(sliderChannelX, sliderChannelY),
+									ImVec2(sliderChannelX + sliderChannelW, sliderChannelY + sliderChannelH));
+							if (sliderThumbTexture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)sliderThumbTexture,
+									ImVec2(sliderThumbX, sliderThumbY),
+									ImVec2(sliderThumbX + sliderThumbW, sliderThumbY + sliderThumbH));
+							const float sliderButtonsX = sliderChannelX + sliderChannelW + 5.0f;
+							const float sliderButtonsY = sliderChannelY +
+								(sliderChannelH - 15.0f * os2SliderScale) * 0.5f;
+							if (sliderButtonsTexture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)sliderButtonsTexture,
+									ImVec2(sliderButtonsX, sliderButtonsY),
+									ImVec2(sliderButtonsX + 30.0f * os2SliderScale,
+										sliderButtonsY + 15.0f * os2SliderScale));
+
+							for (int tick = 0; tick <= 10; ++tick)
+							{
+								const float tickX = sliderChannelX + 8.0f +
+									(sliderChannelW - 16.0f) * (float)tick / 10.0f;
+								const float tickTop = sliderGroupY + 47.0f;
+								const float tickBottom = sliderGroupY + 55.0f;
+								masterWithFooterDraw->AddLine(ImVec2(tickX, tickTop),
+									ImVec2(tickX, tickBottom), sliderFrameBase, 1.0f);
+								masterWithFooterDraw->AddLine(ImVec2(tickX - 1.0f, tickTop),
+									ImVec2(tickX - 1.0f, tickBottom - 1.0f), sliderFrameLight, 1.0f);
+								masterWithFooterDraw->AddLine(ImVec2(tickX + 1.0f, tickTop + 1.0f),
+									ImVec2(tickX + 1.0f, tickBottom + 1.0f), sliderFrameLight, 1.0f);
+								masterWithFooterDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f),
+									ImVec2(tickX + 1.0f, tickBottom + 1.0f), sliderFrameLight, 1.0f);
+							}
+							const ImVec2 minLabelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Mínimo", "Minimum"));
+							const ImVec2 maxLabelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Máximo", "Maximum"));
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(sliderChannelX, sliderGroupY + 58.0f), crtBlue,
+								SofiText("Mínimo", "Minimum"));
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(sliderChannelX + sliderChannelW - maxLabelSize.x,
+									sliderGroupY + 58.0f), crtBlue,
+								SofiText("Máximo", "Maximum"));
+
+							bool changed = false;
+							if (interactive)
+							{
+								ImGui::PushID(controlId);
+								ImGui::SetCursorScreenPos(ImVec2(sliderChannelX, sliderThumbY));
+								ImGui::InvisibleButton("##OS2CrtTrack",
+									ImVec2(sliderChannelW, sliderThumbH));
+								if (ImGui::IsItemActive())
+								{
+									const float ratio = ImClamp((ImGui::GetIO().MousePos.x -
+										sliderChannelX - sliderThumbW * 0.5f) / sliderTravel, 0.0f, 1.0f);
+									const int requestedIndex = optionCount > 1 ?
+										ImClamp((int)(ratio * (optionCount - 1) + 0.5f), 0, optionCount - 1) : 0;
+									if (requestedIndex != selectedIndex)
+									{
+										writeCrtOptionIndex(option, requestedIndex);
+										changed = true;
+									}
+								}
+								ImGui::SetCursorScreenPos(ImVec2(sliderButtonsX, sliderButtonsY));
+								if (ImGui::InvisibleButton("##OS2CrtDecrease",
+									ImVec2(15.0f * os2SliderScale, 15.0f * os2SliderScale)))
+								{
+									const int nextIndex = ImMax(0, selectedIndex - 1);
+									if (nextIndex != selectedIndex)
+									{
+										writeCrtOptionIndex(option, nextIndex);
+										changed = true;
+									}
+								}
+								ImGui::SetCursorScreenPos(ImVec2(sliderButtonsX + 15.0f * os2SliderScale,
+									sliderButtonsY));
+								if (ImGui::InvisibleButton("##OS2CrtIncrease",
+									ImVec2(15.0f * os2SliderScale, 15.0f * os2SliderScale)))
+								{
+									const int nextIndex = ImMin(optionCount - 1, selectedIndex + 1);
+									if (nextIndex != selectedIndex)
+									{
+										writeCrtOptionIndex(option, nextIndex);
+										changed = true;
+									}
+								}
+								ImGui::PopID();
+							}
+							return changed;
+						};
+
+						// Cada columna contiene un slider por fila, con 18 px de aire.
+						// Tres a la izquierda y dos a la derecha; todos los marcos miden 236x78.
+						drawCrtMasterSlider(600, SofiText("Líneas de escaneo", "Scanlines"),
+							crtScanlineOption, ImVec2(crtLeftX, crtFirstSliderY));
+						drawCrtMasterSlider(610, SofiText("Desenfoque / nitidez", "Blur / sharpness"),
+							crtBlurOption, ImVec2(crtRightX, crtFirstSliderY));
+						drawCrtMasterSlider(620, SofiText("Máscara de fósforo", "Phosphor mask"),
+							crtMaskOption, ImVec2(crtLeftX, crtFirstSliderY + crtSliderRowStep));
+						drawCrtMasterSlider(630, SofiText("Curvatura", "Curvature"),
+							crtCurveOption, ImVec2(crtRightX, crtFirstSliderY + crtSliderRowStep));
+						drawCrtMasterSlider(640, SofiText("Esquinas redondeadas", "Rounded corners"),
+							crtCornerOption, ImVec2(crtLeftX, crtLastSliderY));
 					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
