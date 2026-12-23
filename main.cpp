@@ -25765,7 +25765,7 @@ ImGui::EndChild();
 						const float soundBlasterFrameInset = 8.0f;
 						const float soundBlasterFrameWidth = sheetMax.x - sheetMin.x -
 							soundBlasterFrameInset * 2.0f;
-						const float soundBlasterFrameHeight = 270.0f;
+						const float soundBlasterFrameHeight = 300.0f;
 						const ImVec2 soundBlasterFrameMin(sheetMin.x + soundBlasterFrameInset,
 							sheetMax.y - 18.0f - soundBlasterFrameHeight);
 						const ImVec2 soundBlasterFrameMax(
@@ -26268,10 +26268,10 @@ ImGui::EndChild();
 						if (activeSoundBlasterType == "awe32")
 						{
 							const char* awe32Note = SofiText(
-								"Requiere awe32.raw junto a DOSBoxPure.exe.",
-								"Place awe32.raw next to DOSBoxPure.exe.");
+								"EMU8000 requiere awe32.raw junto a SOFIA Space.exe.",
+								"EMU8000 requires awe32.raw next to SOFIA Space.exe.");
 							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(soundBlasterFrameMin.x + 8.0f, soundBlasterFrameMin.y + 225.0f),
+								ImVec2(soundBlasterFrameMin.x + 8.0f, soundBlasterFrameMin.y + 263.0f),
 								IM_COL32(96,96,96,255), awe32Note);
 						}
 					}
