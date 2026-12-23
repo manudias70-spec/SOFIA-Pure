@@ -24836,7 +24836,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						drawHardwareNumericFrame("Escala de rendimiento", numericScaleMin, scale, 20, 200, 5, "dosbox_pure_cycles_scale");
 						drawHardwareNumericFrame("Límite de uso de CPU", numericLimitMin, cpuLimit, 50, 100, 1, "dosbox_pure_cycle_limit");
 						bool modem = readOS2Hardware("dosbox_pure_modem", "null") == "dial";
-						const ImVec2 modemMin(performanceGroupMin.x + 1.0f, numericLimitMin.y + 62.0f);
+						const ImVec2 modemMin(performanceGroupMin.x + 1.0f, numericLimitMin.y + 28.0f);
 						const ImVec2 modemMax(modemMin.x + 15.0f, modemMin.y + 15.0f);
 						masterWithFooterDraw->AddRectFilled(modemMin, modemMax, IM_COL32(192,192,192,255));
 						masterWithFooterDraw->AddLine(modemMin, ImVec2(modemMax.x, modemMin.y), IM_COL32(96,96,96,255), 1.0f);
