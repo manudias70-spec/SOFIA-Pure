@@ -26279,6 +26279,11 @@ ImGui::EndChild();
 
 					// Tercera pestaña: MIDI. Lista dinámica de todos los valores que publica
 					// dosbox_pure_midi, presentada con el ListBox exacto del Panel maestro.
+					// La selección inicial se muestra al entrar en MIDI; luego el scroll es libre.
+					static bool midiInitialSelectionPositioned = false;
+					if (os2MasterWithFooterActiveTab != 2)
+						midiInitialSelectionPositioned = false;
+
 					if (os2MasterWithFooterActiveTab == 2)
 					{
 						const float midiFrameWidth = sheetMax.x - sheetMin.x - 24.0f;
@@ -26559,12 +26564,14 @@ ImGui::EndChild();
 						static int midiHorizontalValue = 0;
 						if (midiOptionsAvailable && !midiItems.empty())
 						{
-							// La selección inicial siempre queda visible aunque haya muchos dispositivos.
-							if (midiSelected < 0) midiSelected = 0;
-							if (midiSelected < midiFirstVisible)
-								midiFirstVisible = midiSelected;
-							else if (midiSelected >= midiFirstVisible + 5)
-								midiFirstVisible = midiSelected - 4;
+							// Solo al entrar en la pestaña se posiciona la selección actual.
+							// Después no se fuerza su visibilidad: el usuario puede recorrer toda la lista.
+							if (!midiInitialSelectionPositioned)
+							{
+								if (midiSelected < 0) midiSelected = 0;
+								midiFirstVisible = (midiSelected >= 5) ? midiSelected - 4 : 0;
+								midiInitialSelectionPositioned = true;
+							}
 
 							if (drawMidiMasterListBox("##OS2SystemMidiList",
 								midiItems, midiSelected, midiFirstVisible,
