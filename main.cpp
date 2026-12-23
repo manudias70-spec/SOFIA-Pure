@@ -26999,18 +26999,18 @@ ImGui::EndChild();
 					if (sx.c_str()[0] && sy.c_str()[0])
 						SofiWinOS2SystemPanelWindow[2].pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
 					else
-						SofiWinOS2SystemPanelWindow[2].pos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+						SofiWinOS2SystemPanelWindow[2].pos = ImVec2((display.x - 688.0f) * 0.5f, (display.y - 774.0f) * 0.5f);
 					if (sw.c_str()[0] && sh.c_str()[0])
 					{
 						const float savedWidth = (float)atof(sw.c_str());
 						const float savedHeight = (float)atof(sh.c_str());
-						if (savedWidth >= 360.0f && savedHeight >= 420.0f)
+						if (savedWidth >= 688.0f && savedHeight >= 774.0f)
 							SofiWinOS2SystemPanelWindow[2].size = ImVec2(savedWidth, savedHeight);
 					}
 					SofiWinOS2SystemPanelWindow[2].pos.x = ImMax(4.0f, ImMin(SofiWinOS2SystemPanelWindow[2].pos.x, display.x - SofiWinOS2SystemPanelWindow[2].size.x - 4.0f));
 					SofiWinOS2SystemPanelWindow[2].pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2SystemPanelWindow[2].pos.y, display.y - SofiWinOS2SystemPanelWindow[2].size.y - 4.0f));
-					SofiWinOS2SystemPanelWindow[2].size.x = ImMax(360.0f, ImMin(SofiWinOS2SystemPanelWindow[2].size.x, display.x - 8.0f));
-					SofiWinOS2SystemPanelWindow[2].size.y = ImMax(420.0f, ImMin(SofiWinOS2SystemPanelWindow[2].size.y, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+					SofiWinOS2SystemPanelWindow[2].size.x = ImMax(688.0f, ImMin(SofiWinOS2SystemPanelWindow[2].size.x, display.x - 8.0f));
+					SofiWinOS2SystemPanelWindow[2].size.y = ImMax(774.0f, ImMin(SofiWinOS2SystemPanelWindow[2].size.y, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
 					SofiWinOS2SystemPanelWindow[2].restoredPos = SofiWinOS2SystemPanelWindow[2].pos;
 					SofiWinOS2SystemPanelWindow[2].restoredSize = SofiWinOS2SystemPanelWindow[2].size;
 					SofiWinOS2SystemPanelWindow[2].maximized = sm.c_str()[0] == '1';
@@ -27037,7 +27037,7 @@ ImGui::EndChild();
 					SofiWinOS2SystemPanelWindow[2].applyGeometry = false;
 				}
 
-				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				ImGui::SetNextWindowSizeConstraints(ImVec2(688.0f, 774.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
@@ -27072,32 +27072,34 @@ ImGui::EndChild();
 
 					// Marco interior ancho: bisel clásico de tres niveles, sin trazo negro.
 					// La arista superior queda interrumpida debajo de la pestaña activa.
-					// Tres pestañas de prueba con geometría proporcional al texto.
+					// Cuatro pestañas de Video con geometría proporcional al texto.
 					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
 					static int os2MasterWithFooterActiveTab = 0;
-					const int os2MasterTabCount = 3;
+					const int os2MasterTabCount = 4;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[3] = { "Sonido", "Icono", "Habla" };
-					const char* masterTabButtonIds[3] = {
-						"##OS2SystemvideoTab0", "##OS2SystemvideoTab1", "##OS2SystemvideoTab2"
+					const char* masterTabLabels[4] = { "Adaptador", "", "", "" };
+					const char* masterTabButtonIds[4] = {
+						"##OS2SystemvideoTab0", "##OS2SystemvideoTab1",
+						"##OS2SystemvideoTab2", "##OS2SystemvideoTab3"
 					};
 					const float tabBase = footerPageMin.y;
 					const float tabLeftShoulder = 10.0f;
 					const float tabRightShoulder = 12.0f;
 					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, "  ").x;
-					const ImVec2 tabTextSizes[3] = {
+					const ImVec2 tabTextSizes[4] = {
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[0]),
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[2])
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[2]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[3])
 					};
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
 					const float tabTextHeight = ImMax(tabTextSizes[0].y,
-						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+						ImMax(tabTextSizes[1].y, ImMax(tabTextSizes[2].y, tabTextSizes[3].y)));
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
-					float tabWidths[3] = {};
-					float tabX[3] = {};
+					float tabWidths[4] = {};
+					float tabX[4] = {};
 					const float tabOverlap = 10.0f;
 					const float tabStart = footerPageMin.x + 7.0f;
 					for (int i = 0; i < os2MasterTabCount; ++i)
@@ -27227,10 +27229,11 @@ ImGui::EndChild();
 
 					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
 					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
-					const ImU32 os2TabColors[3] = {
+					const ImU32 os2TabColors[4] = {
 						IM_COL32(65,198,220,255),
 						IM_COL32(143,218,177,255),
-						IM_COL32(138,137,225,255)
+						IM_COL32(138,137,225,255),
+						IM_COL32(212,184,173,255)
 					};
 
 					auto drawMasterTab = [&](int i)
@@ -27332,6 +27335,564 @@ ImGui::EndChild();
 					masterWithFooterDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
+
+
+					// Primera pestaña: Adaptador.
+					// Se conservan el diseño y la jerarquía del panel original:
+					// dos selectores arriba, SVGA con Memoria anidada abajo a la izquierda
+					// y Hércules abajo a la derecha.
+					static bool adapterListsPositioned = false;
+					if (os2MasterWithFooterActiveTab != 0)
+						adapterListsPositioned = false;
+					if (os2MasterWithFooterActiveTab == 0)
+					{
+						const ImU32 adapterFrameBase = IM_COL32(176,176,176,255);
+						const ImU32 adapterFrameLight = IM_COL32(255,255,255,255);
+						const ImU32 adapterFrameShadow = IM_COL32(160,160,160,255);
+						const ImU32 adapterBlue = IM_COL32(0,0,128,255);
+						const ImU32 adapterBlack = IM_COL32(0,0,0,255);
+
+						// Marcos OS/2 con el mismo bisel y la misma interrupción
+						// del título que los grupos del panel Audio.
+						auto drawAdapterFrame = [&](const ImVec2& frameMin,
+							const ImVec2& frameMax, const char* title)
+						{
+							const ImVec2 titleSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, title);
+							const float titleGapMin = frameMin.x + 5.0f;
+							const float titleGapMax = frameMin.x + 10.0f + titleSize.x;
+							masterWithFooterDraw->AddRectFilled(frameMin, frameMax, os2Gray);
+							masterWithFooterDraw->AddLine(frameMin,
+								ImVec2(titleGapMin, frameMin.y), adapterFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(titleGapMax, frameMin.y),
+								ImVec2(frameMax.x, frameMin.y), adapterFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(frameMin,
+								ImVec2(frameMin.x, frameMax.y), adapterFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMax.x, frameMin.y), frameMax,
+								adapterFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x, frameMax.y), frameMax,
+								adapterFrameBase, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMin.y + 1.0f),
+								ImVec2(titleGapMin, frameMin.y + 1.0f),
+								adapterFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(titleGapMax, frameMin.y + 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMin.y + 1.0f),
+								adapterFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMin.y + 1.0f),
+								ImVec2(frameMin.x + 1.0f, frameMax.y - 1.0f),
+								adapterFrameLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMin.x + 1.0f, frameMax.y - 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMax.y - 1.0f),
+								adapterFrameShadow, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(frameMax.x - 1.0f, frameMin.y + 1.0f),
+								ImVec2(frameMax.x - 1.0f, frameMax.y - 1.0f),
+								adapterFrameShadow, 1.0f);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(frameMin.x + 10.0f, frameMin.y - titleSize.y * 0.5f),
+								adapterBlue, title);
+						};
+
+						// Ventana Video usa el mismo ancho mínimo de Core/Audio.
+						// Así caben dos ListBox maestros completos, sin cambiar escalas.
+						const float adapterFrameWidth = sheetMax.x - sheetMin.x - 16.0f;
+						const float adapterFrameHeight = 380.0f;
+						const ImVec2 adapterFrameMin(sheetMin.x + 8.0f, headerRuleY + 14.0f);
+						const ImVec2 adapterFrameMax(adapterFrameMin.x + adapterFrameWidth,
+							adapterFrameMin.y + adapterFrameHeight);
+						drawAdapterFrame(adapterFrameMin, adapterFrameMax, "Adaptador");
+
+						// Las dos listas usan el tamaño maestro exacto: cuerpo de 220 px,
+						// barras originales y cinco filas visibles.
+						const float adapterVerticalScale = 0.340f;
+						const float adapterListTotalWidth = 220.0f + 73.0f * adapterVerticalScale;
+						const float adapterListHeight = 326.0f * adapterVerticalScale;
+						const float adapterHorizontalScale = adapterListTotalWidth / 694.0f;
+						const float adapterHorizontalHeight = 69.0f * adapterHorizontalScale;
+
+						auto drawAdapterControlImage = [&](int index, const ImVec2& min,
+							const ImVec2& size)
+						{
+							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+							if (texture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture,
+									min, ImVec2(min.x + size.x, min.y + size.y));
+						};
+
+		auto drawAdapterMasterListBox = [&](const char* widgetId,
+									const std::vector<std::string>& items,
+									int& selectedIndex, int& firstVisible, int& horizontalValue,
+									const ImVec2& listOrigin, float totalWidth) -> bool
+								{
+									const int visibleRows = 5;
+									const float verticalW = 73.0f * adapterVerticalScale;
+									const float listW = totalWidth - verticalW;
+									const float listH = adapterListHeight;
+									const float rowH = listH / (float)visibleRows;
+									const ImVec2 listMin(listOrigin.x, listOrigin.y);
+									const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+									const ImU32 listWhite = IM_COL32(255,255,255,255);
+									const ImU32 listBlack = IM_COL32(0,0,0,255);
+									const ImU32 listShadow = IM_COL32(64,64,64,255);
+									const ImU32 listSelection = IM_COL32(0,0,128,255);
+									const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
+									firstVisible = ImClamp(firstVisible, 0, maxFirstVisible);
+									selectedIndex = items.empty() ? -1 :
+										ImClamp(selectedIndex, -1, (int)items.size() - 1);
+		
+									masterWithFooterDraw->AddRectFilled(listMin, listMax, listWhite);
+									masterWithFooterDraw->AddLine(listMin,
+										ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+									masterWithFooterDraw->AddLine(listMin,
+										ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+									masterWithFooterDraw->AddLine(
+										ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+										ImVec2(listMax.x - 1.0f, listMin.y + 1.0f),
+										IM_COL32(128,128,128,255), 1.0f);
+									masterWithFooterDraw->AddLine(
+										ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+										ImVec2(listMin.x + 1.0f, listMax.y - 1.0f),
+										IM_COL32(128,128,128,255), 1.0f);
+									masterWithFooterDraw->PushClipRect(
+										ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+										ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+		
+									bool selectionChanged = false;
+									ImGui::PushID(widgetId);
+									for (int row = 0; row < visibleRows; ++row)
+									{
+										const int itemIndex = firstVisible + row;
+										if (itemIndex >= (int)items.size()) break;
+										const float rowY = listMin.y + row * rowH;
+										const ImVec2 rowMin(listMin.x + 2.0f, rowY + 1.0f);
+										const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
+										if (itemIndex == selectedIndex)
+											masterWithFooterDraw->AddRectFilled(rowMin, rowMax,
+												listSelection);
+										const ImU32 textColor = (itemIndex == selectedIndex) ?
+											listWhite : listBlack;
+										const float textOffset = (float)horizontalValue * 1.15f;
+										const ImVec2 textSize = SofiWinOS2RoleTextSize(
+											SOFI_WIN3X_FONT_MENU, items[itemIndex].c_str());
+										SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+											ImVec2(listMin.x + 9.0f - textOffset,
+												rowY + (rowH - textSize.y) * 0.5f),
+											textColor, items[itemIndex].c_str());
+		
+										ImGui::SetCursorScreenPos(rowMin);
+										ImGui::PushID(itemIndex);
+										if (ImGui::InvisibleButton("##OS2VideoAdapterListItem",
+											ImVec2(listW - 4.0f, rowH - 1.0f)))
+										{
+											selectedIndex = itemIndex;
+											selectionChanged = true;
+										}
+										ImGui::PopID();
+									}
+									ImGui::PopID();
+									masterWithFooterDraw->PopClipRect();
+		
+									// Barra vertical idéntica al control maestro.
+									const float vX = listMax.x;
+									const float vArrowW = 73.0f * adapterVerticalScale;
+									const float vUpH = 93.0f * adapterVerticalScale;
+									const float vDownH = 86.0f * adapterVerticalScale;
+									const float vChannelH = 147.0f * adapterVerticalScale;
+									const float vChannelY = listMin.y + vUpH;
+									const float vThumbH = 90.0f * adapterVerticalScale;
+									const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
+									const float vRatio = maxFirstVisible > 0 ?
+										(float)firstVisible / (float)maxFirstVisible : 0.0f;
+									const float vThumbY = vChannelY + vTravel * vRatio;
+									drawAdapterControlImage(0, ImVec2(vX, listMin.y),
+										ImVec2(vArrowW, vUpH));
+									drawAdapterControlImage(7, ImVec2(vX, vChannelY),
+										ImVec2(vArrowW, vChannelH));
+									drawAdapterControlImage(4,
+										ImVec2(vX + (vArrowW - 53.0f * adapterVerticalScale) * 0.5f,
+											vThumbY),
+										ImVec2(53.0f * adapterVerticalScale, vThumbH));
+									drawAdapterControlImage(1, ImVec2(vX, vChannelY + vChannelH),
+										ImVec2(vArrowW, vDownH));
+									ImGui::PushID(widgetId);
+									ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
+									if (ImGui::InvisibleButton("##OS2VideoAdapterScrollUp",
+										ImVec2(vArrowW, vUpH)) && firstVisible > 0)
+										--firstVisible;
+									ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+									ImGui::InvisibleButton("##OS2VideoAdapterScrollTrack",
+										ImVec2(vArrowW, vChannelH));
+									if (ImGui::IsItemActive() && maxFirstVisible > 0)
+									{
+										const float mouseRatio = ImClamp(
+											(ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) /
+											vTravel, 0.0f, 1.0f);
+										firstVisible = ImClamp((int)(mouseRatio * maxFirstVisible + 0.5f),
+											0, maxFirstVisible);
+									}
+									ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+									if (ImGui::InvisibleButton("##OS2VideoAdapterScrollDown",
+										ImVec2(vArrowW, vDownH)) && firstVisible < maxFirstVisible)
+										++firstVisible;
+									ImGui::PopID();
+		
+									// Barra horizontal idéntica al ListBox maestro.
+									const float hY = listMax.y;
+									const float hScale = adapterHorizontalScale;
+									const float hArrowLeftW = 95.0f * hScale;
+									const float hArrowRightW = 148.0f * hScale;
+									const float hArrowH = 67.0f * hScale;
+									const float hChannelW = ImMax(1.0f,
+										totalWidth - hArrowLeftW - hArrowRightW);
+									const float hChannelH = 69.0f * hScale;
+									const float hThumbW = 366.0f * hScale;
+									const float hThumbH = 48.0f * hScale;
+									const float hChannelX = listMin.x + hArrowLeftW;
+									const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
+									const float hThumbX = hChannelX + hTravel *
+										((float)horizontalValue / 100.0f);
+									drawAdapterControlImage(3, ImVec2(listMin.x, hY),
+										ImVec2(hArrowLeftW, hArrowH));
+									drawAdapterControlImage(6, ImVec2(hChannelX, hY),
+										ImVec2(hChannelW, hChannelH));
+									drawAdapterControlImage(5,
+										ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f),
+										ImVec2(hThumbW, hThumbH));
+									drawAdapterControlImage(2, ImVec2(hChannelX + hChannelW, hY),
+										ImVec2(hArrowRightW, hArrowH));
+									ImGui::PushID(widgetId);
+									ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
+									if (ImGui::InvisibleButton("##OS2VideoAdapterHorizontalDecrease",
+										ImVec2(hArrowLeftW, hArrowH)))
+										horizontalValue = ImMax(0, horizontalValue - 5);
+									ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+									ImGui::InvisibleButton("##OS2VideoAdapterHorizontalTrack",
+										ImVec2(hChannelW, hChannelH));
+									if (ImGui::IsItemActive() && hTravel > 0.5f)
+									{
+										const float mouseRatio = ImClamp(
+											(ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) /
+											hTravel, 0.0f, 1.0f);
+										horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f),
+											0, 100);
+									}
+									ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+									if (ImGui::InvisibleButton("##OS2VideoAdapterHorizontalIncrease",
+										ImVec2(hArrowRightW, hArrowH)))
+										horizontalValue = ImMin(100, horizontalValue + 5);
+									ImGui::PopID();
+									return selectionChanged;
+								}
+
+						// Recuperar los valores reales de DOSBox Pure; las listas no
+						// contienen valores inventados ni se desconectan del core.
+						const SofiVideoOptionDef* machineOption = NULL;
+						const SofiVideoOptionDef* cgaOption = NULL;
+						const SofiVideoOptionDef* svgaOption = NULL;
+						const SofiVideoOptionDef* svgaMemoryOption = NULL;
+						const SofiVideoOptionDef* herculesOption = NULL;
+						for (const SofiVideoOptionDef& option : SofiGetVideoOptionDefs())
+						{
+							if (!strcmp(option.key, "dosbox_pure_machine")) machineOption = &option;
+							else if (!strcmp(option.key, "dosbox_pure_cga")) cgaOption = &option;
+							else if (!strcmp(option.key, "dosbox_pure_svga")) svgaOption = &option;
+							else if (!strcmp(option.key, "dosbox_pure_svgamem")) svgaMemoryOption = &option;
+							else if (!strcmp(option.key, "dosbox_pure_hercules")) herculesOption = &option;
+						}
+
+						auto readAdapterOptionIndex = [&](const SofiVideoOptionDef* option) -> int
+						{
+							if (!option || !option->count || !option->values) return -1;
+							int selected = 0;
+							mtxCoreOptions.Lock();
+							const char* active = GetSetting(option->key, option->defaultValue);
+							if (active)
+							{
+								for (int i = 0; i < option->count; ++i)
+									if (!strcmp(active, option->values[i])) { selected = i; break; }
+							}
+							mtxCoreOptions.Unlock();
+							return selected;
+						};
+						auto writeAdapterOptionIndex = [&](const SofiVideoOptionDef* option, int index)
+						{
+							if (!option || index < 0 || index >= option->count || !option->values) return;
+							SofiVideoSetSetting(option->key, option->values[index]);
+							SofiPlaySystemSound("SELECT");
+						};
+						auto copyAdapterListValues = [&](const SofiVideoOptionDef* option,
+							std::vector<std::string>& labels, std::vector<std::string>& values,
+							int& selected)
+						{
+							labels.clear();
+							values.clear();
+							selected = -1;
+							if (!option || !option->items || !option->values) return;
+							mtxCoreOptions.Lock();
+							const char* active = GetSetting(option->key, option->defaultValue);
+							for (int i = 0; i < option->count; ++i)
+							{
+								const char* rawLabel = option->items[i] ? option->items[i] : option->values[i];
+								const char* translated = SofiTranslate(rawLabel);
+								labels.emplace_back(translated ? translated : rawLabel);
+								values.emplace_back(option->values[i]);
+								if (active && !strcmp(active, option->values[i])) selected = i;
+							}
+							mtxCoreOptions.Unlock();
+						};
+
+						std::vector<std::string> machineLabels, machineValues;
+						std::vector<std::string> cgaLabels, cgaValues;
+						int machineSelected = -1, cgaSelected = -1;
+						copyAdapterListValues(machineOption, machineLabels, machineValues, machineSelected);
+						copyAdapterListValues(cgaOption, cgaLabels, cgaValues, cgaSelected);
+
+						static int machineFirstVisible = 0, cgaFirstVisible = 0;
+						static int machineHorizontalValue = 0, cgaHorizontalValue = 0;
+						if (!adapterListsPositioned)
+						{
+							machineFirstVisible = machineSelected >= 5 ? machineSelected - 4 : 0;
+							cgaFirstVisible = cgaSelected >= 5 ? cgaSelected - 4 : 0;
+							adapterListsPositioned = true;
+						}
+
+						const float adapterColumnGap = 16.0f;
+						const float adapterColumnWidth = (adapterFrameWidth - 24.0f -
+							adapterColumnGap) * 0.5f;
+						const ImVec2 machineFrameMin(adapterFrameMin.x + 12.0f,
+							adapterFrameMin.y + 20.0f);
+						const ImVec2 machineFrameMax(machineFrameMin.x + adapterColumnWidth,
+							machineFrameMin.y + 165.0f);
+						const ImVec2 cgaFrameMin(machineFrameMin.x + adapterColumnWidth +
+							adapterColumnGap, machineFrameMin.y);
+						const ImVec2 cgaFrameMax(cgaFrameMin.x + adapterColumnWidth,
+							machineFrameMax.y);
+						drawAdapterFrame(machineFrameMin, machineFrameMax,
+							SofiText("Chip gráfico emulado (requiere reinicio)",
+								"Emulated graphics chip (requires restart)"));
+						drawAdapterFrame(cgaFrameMin, cgaFrameMax, "CGA");
+
+						const ImVec2 machineListOrigin(machineFrameMin.x +
+							(adapterColumnWidth - adapterListTotalWidth) * 0.5f,
+							machineFrameMin.y + 18.0f);
+						const ImVec2 cgaListOrigin(cgaFrameMin.x +
+							(adapterColumnWidth - adapterListTotalWidth) * 0.5f,
+							cgaFrameMin.y + 18.0f);
+						if (drawAdapterMasterListBox("##OS2VideoAdapterMachineList",
+							machineLabels, machineSelected, machineFirstVisible,
+							machineHorizontalValue, machineListOrigin, adapterListTotalWidth) &&
+							machineSelected >= 0 && machineSelected < (int)machineValues.size())
+						{
+							if (machineOption)
+							{
+								SofiVideoSetSetting(machineOption->key,
+									machineValues[machineSelected].c_str());
+								SofiPlaySystemSound("SELECT");
+							}
+						}
+						if (drawAdapterMasterListBox("##OS2VideoAdapterCgaList",
+							cgaLabels, cgaSelected, cgaFirstVisible,
+							cgaHorizontalValue, cgaListOrigin, adapterListTotalWidth) &&
+							cgaSelected >= 0 && cgaSelected < (int)cgaValues.size())
+						{
+							if (cgaOption)
+							{
+								SofiVideoSetSetting(cgaOption->key,
+									cgaValues[cgaSelected].c_str());
+								SofiPlaySystemSound("SELECT");
+							}
+						}
+
+						// SVGA: marco original con el grupo Memoria anidado.
+						// No se cambia su jerarquía: Modo a la izquierda, Memoria a la derecha.
+						const float lowerGroupsY = machineFrameMax.y + 18.0f;
+						const ImVec2 svgaFrameMin(adapterFrameMin.x + 12.0f, lowerGroupsY);
+						const ImVec2 svgaFrameMax(svgaFrameMin.x + 320.0f,
+							svgaFrameMin.y + 165.0f);
+						drawAdapterFrame(svgaFrameMin, svgaFrameMax, "SVGA");
+
+						const char* svgaModeTitle = SofiText("Modo", "Mode");
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(svgaFrameMin.x + 10.0f, svgaFrameMin.y + 19.0f),
+							adapterBlue, svgaModeTitle);
+						int svgaSelected = readAdapterOptionIndex(svgaOption);
+						const float radioRadius = 8.0f;
+						const float radioRowGap = 21.0f;
+						const float radioStartX = svgaFrameMin.x + 10.0f;
+						const float radioStartY = svgaFrameMin.y + 27.0f;
+
+						auto drawAdapterRadio = [&](int controlId, const char* label,
+							bool selected, const ImVec2& radioMin) -> bool
+						{
+							const float cy = radioMin.y + radioRadius;
+							const ImVec2 radioCenter(radioMin.x + radioRadius, cy);
+							const ImVec2 radioMax(radioMin.x + radioRadius * 2.0f,
+								cy + radioRadius);
+							const ImVec2 labelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+							masterWithFooterDraw->AddCircleFilled(radioCenter, radioRadius,
+								IM_COL32(206,206,206,255), 16);
+							masterWithFooterDraw->AddCircle(radioCenter, radioRadius,
+								IM_COL32(96,96,96,255), 16, 1.0f);
+							const float arcRadius = radioRadius - 1.5f;
+							for (int segment = 0; segment < 8; ++segment)
+							{
+								const float a0 = 3.14159265f +
+									(3.14159265f * segment / 8.0f);
+								const float a1 = 3.14159265f +
+									(3.14159265f * (segment + 1) / 8.0f);
+								masterWithFooterDraw->AddLine(
+									ImVec2(radioCenter.x + cosf(a0) * arcRadius,
+										radioCenter.y + sinf(a0) * arcRadius),
+									ImVec2(radioCenter.x + cosf(a1) * arcRadius,
+										radioCenter.y + sinf(a1) * arcRadius),
+									IM_COL32(255,255,255,255), 1.0f);
+								const float b0 = 3.14159265f * segment / 8.0f;
+								const float b1 = 3.14159265f * (segment + 1) / 8.0f;
+								masterWithFooterDraw->AddLine(
+									ImVec2(radioCenter.x + cosf(b0) * arcRadius,
+										radioCenter.y + sinf(b0) * arcRadius),
+									ImVec2(radioCenter.x + cosf(b1) * arcRadius,
+										radioCenter.y + sinf(b1) * arcRadius),
+									IM_COL32(128,128,128,255), 1.0f);
+							}
+							if (selected)
+								masterWithFooterDraw->AddCircleFilled(radioCenter, 3.0f,
+									IM_COL32(0,0,0,255), 12);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(radioMin.x + radioRadius * 2.0f + 5.0f,
+									cy - labelSize.y * 0.5f), adapterBlack, label);
+							ImGui::PushID(controlId);
+							ImGui::SetCursorScreenPos(ImVec2(radioMin.x, radioMin.y - 2.0f));
+							const bool clicked = ImGui::InvisibleButton("##OS2VideoAdapterRadio",
+								ImVec2(radioRadius * 2.0f + 5.0f + labelSize.x,
+									radioRadius * 2.0f + 4.0f));
+							ImGui::PopID();
+							return clicked;
+						};
+
+						if (svgaOption && svgaSelected >= 0)
+						{
+							for (int i = 0; i < svgaOption->count; ++i)
+							{
+								const char* rawLabel = svgaOption->items[i] ?
+									svgaOption->items[i] : svgaOption->values[i];
+								const char* translated = SofiTranslate(rawLabel);
+								const char* label = translated ? translated : rawLabel;
+								const ImVec2 radioMin(radioStartX,
+									radioStartY + (float)i * radioRowGap);
+								if (drawAdapterRadio(100 + i, label, svgaSelected == i, radioMin))
+								{
+									writeAdapterOptionIndex(svgaOption, i);
+									svgaSelected = i;
+								}
+							}
+						}
+
+						// Cuadro Memoria anidado y checkboxes del molde maestro.
+						const ImVec2 memoryFrameMin(svgaFrameMin.x + 166.0f,
+							svgaFrameMin.y + 22.0f);
+						const ImVec2 memoryFrameMax(memoryFrameMin.x + 145.0f,
+							memoryFrameMin.y + 110.0f);
+						drawAdapterFrame(memoryFrameMin, memoryFrameMax,
+							SofiText("Memoria", "Memory"));
+						int memorySelected = readAdapterOptionIndex(svgaMemoryOption);
+
+						auto drawAdapterCheckBox = [&](int controlId, const char* label,
+							bool checked, const ImVec2& checkMin) -> bool
+						{
+							const float checkSize = 15.0f;
+							const ImVec2 checkMax(checkMin.x + checkSize,
+								checkMin.y + checkSize);
+							const ImVec2 labelSize =
+								SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+							masterWithFooterDraw->AddRectFilled(checkMin, checkMax,
+								IM_COL32(192,192,192,255));
+							masterWithFooterDraw->AddLine(checkMin,
+								ImVec2(checkMax.x, checkMin.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(checkMin,
+								ImVec2(checkMin.x, checkMax.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(checkMin.x + 1.0f, checkMax.y - 1.0f),
+								ImVec2(checkMax.x, checkMax.y - 1.0f),
+								IM_COL32(255,255,255,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(checkMax.x - 1.0f, checkMin.y + 1.0f),
+								ImVec2(checkMax.x - 1.0f, checkMax.y),
+								IM_COL32(255,255,255,255), 1.0f);
+							if (checked)
+							{
+								const ImU32 tick = adapterBlue;
+								masterWithFooterDraw->AddLine(
+									ImVec2(checkMin.x + 3.0f, checkMin.y + 7.0f),
+									ImVec2(checkMin.x + 6.0f, checkMin.y + 10.0f), tick, 2.0f);
+								masterWithFooterDraw->AddLine(
+									ImVec2(checkMin.x + 6.0f, checkMin.y + 10.0f),
+									ImVec2(checkMin.x + 12.0f, checkMin.y + 3.0f), tick, 2.0f);
+							}
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(checkMax.x + 5.0f,
+									checkMin.y + (checkSize - labelSize.y) * 0.5f),
+								adapterBlack, label);
+							ImGui::PushID(controlId);
+							ImGui::SetCursorScreenPos(ImVec2(checkMin.x, checkMin.y - 2.0f));
+							const bool clicked = ImGui::InvisibleButton("##OS2VideoAdapterCheck",
+								ImVec2(checkSize + 5.0f + labelSize.x, checkSize + 4.0f));
+							ImGui::PopID();
+							return clicked;
+						};
+
+						if (svgaMemoryOption && memorySelected >= 0)
+						{
+							for (int i = 0; i < svgaMemoryOption->count; ++i)
+							{
+								const char* label = svgaMemoryOption->items[i] ?
+									svgaMemoryOption->items[i] : svgaMemoryOption->values[i];
+								const float x = memoryFrameMin.x + 10.0f + (float)(i % 2) * 67.0f;
+								const float y = memoryFrameMin.y + 18.0f + (float)(i / 2) * 27.0f;
+								if (drawAdapterCheckBox(200 + i, label, memorySelected == i,
+									ImVec2(x, y)) && memorySelected != i)
+								{
+									writeAdapterOptionIndex(svgaMemoryOption, i);
+									memorySelected = i;
+								}
+							}
+						}
+
+						// Hércules conserva su marco independiente y los tres radios.
+						const ImVec2 herculesFrameMin(adapterFrameMax.x - 12.0f - 150.0f,
+							svgaFrameMin.y + 77.0f);
+						const ImVec2 herculesFrameMax(herculesFrameMin.x + 150.0f,
+							herculesFrameMin.y + 88.0f);
+						drawAdapterFrame(herculesFrameMin, herculesFrameMax,
+							SofiText("Hércules", "Hercules"));
+						int herculesSelected = readAdapterOptionIndex(herculesOption);
+						if (herculesOption && herculesSelected >= 0)
+						{
+							for (int i = 0; i < herculesOption->count; ++i)
+							{
+								const char* rawLabel = herculesOption->items[i] ?
+									herculesOption->items[i] : herculesOption->values[i];
+								const char* translated = SofiTranslate(rawLabel);
+								const char* label = translated ? translated : rawLabel;
+								const ImVec2 radioMin(herculesFrameMin.x + 10.0f,
+									herculesFrameMin.y + 13.0f + (float)i * 21.0f);
+								if (drawAdapterRadio(300 + i, label,
+									herculesSelected == i, radioMin))
+								{
+									writeAdapterOptionIndex(herculesOption, i);
+									herculesSelected = i;
+								}
+							}
+						}
+					}
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
