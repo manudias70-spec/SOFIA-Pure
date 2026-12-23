@@ -27665,11 +27665,20 @@ ImGui::EndChild();
 							adapterListsPositioned = true;
 						}
 
+						// Todas las áreas de Adaptador se agrupan en la parte inferior,
+						// según la directiva OS/2: ListBox arriba de SVGA/Hércules.
+						const float svgaFrameHeight = 190.0f;
+						const float lowerGroupsBottomY = adapterFrameMax.y - 12.0f;
+						const float lowerGroupsY = lowerGroupsBottomY - svgaFrameHeight;
+						const float adapterTopGroupHeight = 165.0f;
+						const float adapterTopGroupGap = 18.0f;
+						const float adapterTopGroupY = lowerGroupsY -
+							adapterTopGroupGap - adapterTopGroupHeight;
 						const float adapterColumnGap = 16.0f;
 						const float adapterColumnWidth = (adapterFrameWidth - 24.0f -
 							adapterColumnGap) * 0.5f;
 						const ImVec2 machineFrameMin(adapterFrameMin.x + 12.0f,
-							adapterFrameMin.y + 20.0f);
+							adapterTopGroupY);
 						const ImVec2 machineFrameMax(machineFrameMin.x + adapterColumnWidth,
 							machineFrameMin.y + 165.0f);
 						const ImVec2 cgaFrameMin(machineFrameMin.x + adapterColumnWidth +
@@ -27717,10 +27726,7 @@ ImGui::EndChild();
 
 						// SVGA: marco original con el grupo Memoria anidado.
 						// Se conserva la jerarquía: Modo a la izquierda, Memoria a la derecha.
-						// La fila SVGA/Hércules se ancla al fondo útil de la ventana.
-						const float svgaFrameHeight = 190.0f;
-						const float lowerGroupsBottomY = adapterFrameMax.y - 12.0f;
-						const float lowerGroupsY = lowerGroupsBottomY - svgaFrameHeight;
+						// La fila SVGA/Hércules comparte el anclaje inferior calculado arriba.
 						const ImVec2 svgaFrameMin(adapterFrameMin.x + 12.0f, lowerGroupsY);
 						const float radioRadius = 8.0f;
 						float svgaMaxModeLabelWidth = 0.0f;
