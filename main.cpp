@@ -24617,8 +24617,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 1.0f, maxCheckMax.y - 1.0f), ImVec2(maxCheckMax.x, maxCheckMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
 						masterWithFooterDraw->AddLine(ImVec2(maxCheckMax.x - 1.0f, maxCheckMin.y + 1.0f), ImVec2(maxCheckMax.x - 1.0f, maxCheckMax.y), IM_COL32(255,255,255,255), 1.0f);
 						if (maximum) {
-							masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 3.0f, maxCheckCenterY), ImVec2(maxCheckMin.x + 6.0f, maxCheckCenterY + 3.0f), IM_COL32(0,0,0,255), 2.0f);
-							masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 6.0f, maxCheckCenterY + 3.0f), ImVec2(maxCheckMin.x + 12.0f, maxCheckCenterY - 4.0f), IM_COL32(0,0,0,255), 2.0f);
+							masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 3.0f, maxCheckCenterY), ImVec2(maxCheckMin.x + 6.0f, maxCheckCenterY + 3.0f), IM_COL32(0,0,128,255), 2.0f);
+							masterWithFooterDraw->AddLine(ImVec2(maxCheckMin.x + 6.0f, maxCheckCenterY + 3.0f), ImVec2(maxCheckMin.x + 12.0f, maxCheckCenterY - 4.0f), IM_COL32(0,0,128,255), 2.0f);
 						}
 						const char* maxLabel = SofiText("Máximo", "Maximum");
 						const ImVec2 maxLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, maxLabel);
@@ -24843,7 +24843,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						masterWithFooterDraw->AddLine(modemMin, ImVec2(modemMin.x, modemMax.y), IM_COL32(96,96,96,255), 1.0f);
 						masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 1.0f, modemMax.y - 1.0f), ImVec2(modemMax.x, modemMax.y - 1.0f), IM_COL32(255,255,255,255), 1.0f);
 						masterWithFooterDraw->AddLine(ImVec2(modemMax.x - 1.0f, modemMin.y + 1.0f), ImVec2(modemMax.x - 1.0f, modemMax.y), IM_COL32(255,255,255,255), 1.0f);
-						if (modem) { masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 3.0f, modemMin.y + 7.0f), ImVec2(modemMin.x + 6.0f, modemMin.y + 10.0f), IM_COL32(0,0,0,255), 2.0f); masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 6.0f, modemMin.y + 10.0f), ImVec2(modemMin.x + 12.0f, modemMin.y + 3.0f), IM_COL32(0,0,0,255), 2.0f); }
+						if (modem) { masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 3.0f, modemMin.y + 7.0f), ImVec2(modemMin.x + 6.0f, modemMin.y + 10.0f), IM_COL32(0,0,128,255), 2.0f); masterWithFooterDraw->AddLine(ImVec2(modemMin.x + 6.0f, modemMin.y + 10.0f), ImVec2(modemMin.x + 12.0f, modemMin.y + 3.0f), IM_COL32(0,0,128,255), 2.0f); }
 						const char* modemText = "Módem estándar";
 						const ImVec2 modemTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, modemText);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, ImVec2(modemMax.x + 6.0f, modemMin.y + (15.0f-modemTextSize.y)*0.5f), IM_COL32(0,0,128,255), modemText);
