@@ -24903,22 +24903,49 @@ ImGui::EndChild();
 						const char* freeLabels[6]={SofiText("1 GB (predeterminado)","1 GB (default)"),"2 GB","4 GB","8 GB",SofiText("Descartar cambios en D:","Discard changes on D:"),SofiText("Desactivar disco D: (usar solo CD-ROM)","Disable drive D: (CD-ROM only)")};
 						const char* freeValues[6]={"1024","2048","4096","8192","discard","hide"}; int selected=0; std::string freeValue=readOther("dosbox_pure_bootos_dfreespace","1024");
 						for(int n=0;n<6;++n) if(freeValue==freeValues[n]) selected=n;
-						ImVec2 lm(spaceMin.x+14,y+43), lmax(lm.x+groupW-28,lm.y+126); float rowH=20;
-						masterWithFooterDraw->AddRectFilled(lm,lmax,IM_COL32(255,255,255,255)); masterWithFooterDraw->AddLine(lm,ImVec2(lmax.x,lm.y),IM_COL32(64,64,64,255),1);
-						masterWithFooterDraw->AddLine(lm,ImVec2(lm.x,lmax.y),IM_COL32(64,64,64,255),1);
-						masterWithFooterDraw->AddLine(ImVec2(lm.x+1,lm.y+1),ImVec2(lmax.x-1,lm.y+1),IM_COL32(128,128,128,255),1);
-						masterWithFooterDraw->AddLine(ImVec2(lm.x+1,lm.y+1),ImVec2(lm.x+1,lmax.y-1),IM_COL32(128,128,128,255),1);
-						masterWithFooterDraw->PushClipRect(ImVec2(lm.x+2,lm.y+2),ImVec2(lmax.x-2,lmax.y-2),true);
-						for(int n=0;n<6;++n){
-							float ry=lm.y+1+n*rowH; ImVec2 rmin(lm.x+2,ry),rmax(lmax.x-2,ry+rowH);
-							if(selected==n) masterWithFooterDraw->AddRectFilled(rmin,rmax,IM_COL32(0,0,128,255));
-							ImVec2 ls=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,freeLabels[n]);
-							SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(lm.x+7,ry+(rowH-ls.y)*.5f),selected==n?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),freeLabels[n]);
-							ImGui::SetCursorScreenPos(rmin); ImGui::PushID(n+10);
-							if(ImGui::InvisibleButton("##OtherOSFreeSpace",ImVec2(groupW-32,rowH))) writeOther("dosbox_pure_bootos_dfreespace",freeValues[n]);
-							ImGui::PopID();
+						// Selector desplegable: cerrado por defecto, con el mismo bisel
+						// y la misma selección azul del control de lista del Panel maestro.
+						static bool freeSpaceDropdownOpen = false;
+						const ImVec2 selectorMin(spaceMin.x+14,y+45);
+						const ImVec2 selectorMax(selectorMin.x+groupW-28,selectorMin.y+27);
+						masterWithFooterDraw->AddRectFilled(selectorMin,selectorMax,IM_COL32(255,255,255,255));
+						masterWithFooterDraw->AddLine(selectorMin,ImVec2(selectorMax.x,selectorMin.y),IM_COL32(64,64,64,255),1);
+						masterWithFooterDraw->AddLine(selectorMin,ImVec2(selectorMin.x,selectorMax.y),IM_COL32(64,64,64,255),1);
+						masterWithFooterDraw->AddLine(ImVec2(selectorMin.x+1,selectorMin.y+1),ImVec2(selectorMax.x-1,selectorMin.y+1),IM_COL32(128,128,128,255),1);
+						masterWithFooterDraw->AddLine(ImVec2(selectorMin.x+1,selectorMin.y+1),ImVec2(selectorMin.x+1,selectorMax.y-1),IM_COL32(128,128,128,255),1);
+						ImVec2 selectedTextSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,freeLabels[selected]);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(selectorMin.x+7,selectorMin.y+(27-selectedTextSize.y)*.5f),IM_COL32(0,0,0,255),freeLabels[selected]);
+						const float arrowX=selectorMax.x-18.0f, arrowY=selectorMin.y+13.0f;
+						masterWithFooterDraw->AddTriangleFilled(ImVec2(arrowX-5,arrowY-2),ImVec2(arrowX+5,arrowY-2),ImVec2(arrowX,arrowY+4),IM_COL32(0,0,0,255));
+						ImGui::SetCursorScreenPos(selectorMin);
+						if(ImGui::InvisibleButton("##OtherOSFreeSpaceSelector",ImVec2(selectorMax.x-selectorMin.x,selectorMax.y-selectorMin.y)))
+							freeSpaceDropdownOpen=!freeSpaceDropdownOpen;
+						if(freeSpaceDropdownOpen)
+						{
+							const float rowH=20.0f;
+							const ImVec2 popupMin(selectorMin.x,selectorMax.y+2.0f), popupMax(selectorMax.x,popupMin.y+rowH*6.0f+4.0f);
+							masterWithFooterDraw->AddRectFilled(popupMin,popupMax,IM_COL32(255,255,255,255));
+							masterWithFooterDraw->AddLine(popupMin,ImVec2(popupMax.x,popupMin.y),IM_COL32(64,64,64,255),1);
+							masterWithFooterDraw->AddLine(popupMin,ImVec2(popupMin.x,popupMax.y),IM_COL32(64,64,64,255),1);
+							masterWithFooterDraw->AddLine(ImVec2(popupMin.x+1,popupMin.y+1),ImVec2(popupMax.x-1,popupMin.y+1),IM_COL32(128,128,128,255),1);
+							masterWithFooterDraw->AddLine(ImVec2(popupMin.x+1,popupMin.y+1),ImVec2(popupMin.x+1,popupMax.y-1),IM_COL32(128,128,128,255),1);
+							masterWithFooterDraw->PushClipRect(ImVec2(popupMin.x+2,popupMin.y+2),ImVec2(popupMax.x-2,popupMax.y-2),true);
+							for(int n=0;n<6;++n){
+								const float rowY=popupMin.y+2+n*rowH;
+								const ImVec2 rowMin(popupMin.x+2,rowY),rowMax(popupMax.x-2,rowY+rowH);
+								if(selected==n) masterWithFooterDraw->AddRectFilled(rowMin,rowMax,IM_COL32(0,0,128,255));
+								ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,freeLabels[n]);
+								SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+									ImVec2(rowMin.x+5,rowY+(rowH-labelSize.y)*.5f),selected==n?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),freeLabels[n]);
+								ImGui::SetCursorScreenPos(rowMin); ImGui::PushID(n+10);
+								if(ImGui::InvisibleButton("##OtherOSFreeSpaceOption",ImVec2(popupMax.x-popupMin.x-4,rowH))){
+									writeOther("dosbox_pure_bootos_dfreespace",freeValues[n]); freeSpaceDropdownOpen=false;
+								}
+								ImGui::PopID();
+							}
+							masterWithFooterDraw->PopClipRect();
 						}
-						masterWithFooterDraw->PopClipRect();
 						bool force=readOther("dosbox_pure_bootos_forcenormal","false")=="true";
 						ImVec2 cm(x+2,diskMax.y+28), cx(cm.x+15,cm.y+15);
 						masterWithFooterDraw->AddRectFilled(cm,cx,IM_COL32(192,192,192,255));
