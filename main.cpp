@@ -25559,7 +25559,7 @@ ImGui::EndChild();
 					// General del panel SOFI SONIDO; su relieve usa el bisel OS/2 del molde.
 					if (os2MasterWithFooterActiveTab == 0)
 					{
-						const ImVec2 generalFrameMin(sheetMin.x + 12.0f, headerRuleY + 16.0f);
+						const ImVec2 generalFrameMin(sheetMin.x + 12.0f, sheetMax.y - 18.0f - generalFrameHeight);
 						const float generalFrameWidth = sheetMax.x - sheetMin.x - 24.0f;
 						const float generalFrameHeight = 190.0f;
 						const ImVec2 generalFrameMax(generalFrameMin.x + generalFrameWidth,
