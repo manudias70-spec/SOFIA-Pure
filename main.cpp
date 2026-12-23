@@ -24062,8 +24062,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 					SofiWinOS2SystemPanelWindow[0].pos.x = ImMax(4.0f, ImMin(SofiWinOS2SystemPanelWindow[0].pos.x, display.x - SofiWinOS2SystemPanelWindow[0].size.x - 4.0f));
 					SofiWinOS2SystemPanelWindow[0].pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2SystemPanelWindow[0].pos.y, display.y - SofiWinOS2SystemPanelWindow[0].size.y - 4.0f));
-					SofiWinOS2SystemPanelWindow[0].size.x = ImMax(360.0f, ImMin(SofiWinOS2SystemPanelWindow[0].size.x, display.x - 8.0f));
-					SofiWinOS2SystemPanelWindow[0].size.y = ImMax(420.0f, ImMin(SofiWinOS2SystemPanelWindow[0].size.y, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+					SofiWinOS2SystemPanelWindow[0].size.x = ImMax(688.0f, ImMin(SofiWinOS2SystemPanelWindow[0].size.x, display.x - 8.0f));
+					SofiWinOS2SystemPanelWindow[0].size.y = ImMax(774.0f, ImMin(SofiWinOS2SystemPanelWindow[0].size.y, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
 					SofiWinOS2SystemPanelWindow[0].restoredPos = SofiWinOS2SystemPanelWindow[0].pos;
 					SofiWinOS2SystemPanelWindow[0].restoredSize = SofiWinOS2SystemPanelWindow[0].size;
 					SofiWinOS2SystemPanelWindow[0].maximized = sm.c_str()[0] == '1';
@@ -24090,7 +24090,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					SofiWinOS2SystemPanelWindow[0].applyGeometry = false;
 				}
 
-				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 420.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+				ImGui::SetNextWindowSizeConstraints(ImVec2(688.0f, 774.0f), ImVec2(display.x - 8.0f, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
