@@ -25762,9 +25762,9 @@ ImGui::EndChild();
 					// Las dimensiones y texturas de los controles permanecen idénticas al molde.
 					if (os2MasterWithFooterActiveTab == 1)
 					{
-						const float soundBlasterFrameWidth = 340.0f;
-						const float soundBlasterFrameHeight = 480.0f;
-						const ImVec2 soundBlasterFrameMin(sheetMin.x + 12.0f,
+						const float soundBlasterFrameWidth = sheetMax.x - sheetMin.x;
+						const float soundBlasterFrameHeight = 245.0f;
+						const ImVec2 soundBlasterFrameMin(sheetMin.x,
 							sheetMax.y - 18.0f - soundBlasterFrameHeight);
 						const ImVec2 soundBlasterFrameMax(
 							soundBlasterFrameMin.x + soundBlasterFrameWidth,
@@ -26064,12 +26064,16 @@ ImGui::EndChild();
 							SofiText("Tipo de Sound Blaster", "Sound Blaster type");
 						const ImVec2 soundBlasterTypeLabelSize =
 							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, soundBlasterTypeLabel);
-						const float soundBlasterControlX = soundBlasterFrameMin.x + 14.0f;
+						const float soundBlasterListTotalWidth = 220.0f + 73.0f * 0.340f;
+						const float soundBlasterLeftColumnX = soundBlasterFrameMin.x;
+						const float soundBlasterRightColumnX =
+							soundBlasterFrameMax.x - soundBlasterListTotalWidth;
+						const float soundBlasterControlX = soundBlasterLeftColumnX + 8.0f;
 						const float soundBlasterTypeLabelY = soundBlasterFrameMin.y + 22.0f;
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(soundBlasterControlX, soundBlasterTypeLabelY),
 							IM_COL32(0,0,0,255), soundBlasterTypeLabel);
-						const ImVec2 soundBlasterTypeListOrigin(soundBlasterControlX,
+						const ImVec2 soundBlasterTypeListOrigin(soundBlasterLeftColumnX,
 							soundBlasterFrameMin.y + 42.0f);
 						if (drawAudioMasterListBox("##OS2SoundBlasterTypeList",
 							soundBlasterTypeList, soundBlasterTypeSelected,
@@ -26084,7 +26088,7 @@ ImGui::EndChild();
 							SofiText("Configuración (1-10)", "Configuration (1-10)");
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(soundBlasterControlX,
-								soundBlasterFrameMin.y + 190.0f),
+								soundBlasterFrameMin.y + 163.0f),
 							IM_COL32(0,0,0,255), soundBlasterConfigLabel);
 						int soundBlasterConfigIndex = 1;
 						const std::string activeSoundBlasterConfig =
@@ -26096,7 +26100,7 @@ ImGui::EndChild();
 								break;
 							}
 						const float spinFieldX = soundBlasterControlX;
-						const float spinFieldY = soundBlasterFrameMin.y + 212.0f;
+						const float spinFieldY = soundBlasterFrameMin.y + 185.0f;
 						const float spinFieldW = 112.0f;
 						const float spinFieldH = 27.0f;
 						const ImU32 spinBlack = IM_COL32(0,0,0,255);
@@ -26175,14 +26179,14 @@ ImGui::EndChild();
 							saveSoundBlasterConfig(soundBlasterConfigIndex - 1);
 
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(soundBlasterControlX, soundBlasterFrameMin.y + 243.0f),
+							ImVec2(soundBlasterControlX, soundBlasterFrameMin.y + 217.0f),
 							IM_COL32(0,0,0,255),
 							soundBlasterConfigItems[soundBlasterConfigIndex - 1]);
 
 						const char* soundBlasterFmLabel =
 							SofiText("Modo AdLib / FM", "AdLib / FM mode");
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(soundBlasterControlX, soundBlasterFrameMin.y + 265.0f),
+							ImVec2(soundBlasterRightColumnX + 8.0f, soundBlasterFrameMin.y + 22.0f),
 							IM_COL32(0,0,0,255), soundBlasterFmLabel);
 
 						int soundBlasterFmSelected = 0;
@@ -26196,8 +26200,8 @@ ImGui::EndChild();
 							}
 						static int soundBlasterFmFirstVisible = 0;
 						static int soundBlasterFmHorizontalValue = 0;
-						const ImVec2 soundBlasterFmListOrigin(soundBlasterControlX,
-							soundBlasterFrameMin.y + 287.0f);
+						const ImVec2 soundBlasterFmListOrigin(soundBlasterRightColumnX,
+							soundBlasterFrameMin.y + 42.0f);
 						if (drawAudioMasterListBox("##OS2SoundBlasterFmList",
 							soundBlasterFmList, soundBlasterFmSelected,
 							soundBlasterFmFirstVisible, soundBlasterFmHorizontalValue,
@@ -26210,8 +26214,8 @@ ImGui::EndChild();
 						const char* nukedLabel =
 							SofiText("Alta calidad: Nuked OPL3", "High quality Nuked OPL3");
 						const float nukedCheckSize = 15.0f;
-						const ImVec2 nukedCheckMin(soundBlasterControlX,
-							soundBlasterFrameMin.y + 431.0f);
+						const ImVec2 nukedCheckMin(soundBlasterRightColumnX + 8.0f,
+							soundBlasterFrameMin.y + 163.0f);
 						const ImVec2 nukedCheckMax(nukedCheckMin.x + nukedCheckSize,
 							nukedCheckMin.y + nukedCheckSize);
 						const ImVec2 nukedLabelSize =
@@ -26260,7 +26264,7 @@ ImGui::EndChild();
 								"Requiere awe32.raw junto a DOSBoxPure.exe.",
 								"Place awe32.raw next to DOSBoxPure.exe.");
 							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(soundBlasterControlX, soundBlasterFrameMin.y + 455.0f),
+								ImVec2(soundBlasterRightColumnX + 8.0f, soundBlasterFrameMin.y + 188.0f),
 								IM_COL32(96,96,96,255), awe32Note);
 						}
 					}
