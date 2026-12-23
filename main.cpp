@@ -29451,7 +29451,7 @@ ImGui::EndChild();
 
 						const float crtFilterFrameHeight = 22.0f + crtListHeight +
 							crtHorizontalHeight + 12.0f;
-						const ImVec2 crtFilterFrameMin(crtLeftX - 14.0f,
+						const ImVec2 crtFilterFrameMin(crtLeftX - 32.0f,
 							crtFirstSliderY - 18.0f - crtFilterFrameHeight);
 						const ImVec2 crtFilterFrameMax(crtFilterFrameMin.x +
 							crtListTotalWidth + 28.0f, crtFilterFrameMin.y + crtFilterFrameHeight);
@@ -29463,7 +29463,7 @@ ImGui::EndChild();
 						// CheckBox maestro: caja gris y tilde azul; sin alterar geometría.
 						const char* crtEnableLabel = SofiText("Activar filtro CRT", "Enable CRT filter");
 						const float crtCheckSize = 15.0f;
-						const ImVec2 crtCheckMin(crtRightX + 6.0f,
+						const ImVec2 crtCheckMin(crtRightX + 52.0f,
 							crtFilterFrameMin.y + (crtFilterFrameHeight - crtCheckSize) * 0.5f);
 						const ImVec2 crtCheckMax(crtCheckMin.x + crtCheckSize,
 							crtCheckMin.y + crtCheckSize);
