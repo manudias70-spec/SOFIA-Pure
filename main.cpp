@@ -27589,7 +27589,7 @@ ImGui::EndChild();
 										horizontalValue = ImMin(100, horizontalValue + 5);
 									ImGui::PopID();
 									return selectionChanged;
-								}
+								};
 
 						// Recuperar los valores reales de DOSBox Pure; las listas no
 						// contienen valores inventados ni se desconectan del core.
