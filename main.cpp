@@ -25762,9 +25762,11 @@ ImGui::EndChild();
 					// Las dimensiones y texturas de los controles permanecen idénticas al molde.
 					if (os2MasterWithFooterActiveTab == 1)
 					{
-						const float soundBlasterFrameWidth = sheetMax.x - sheetMin.x;
+						const float soundBlasterFrameInset = 8.0f;
+						const float soundBlasterFrameWidth = sheetMax.x - sheetMin.x -
+							soundBlasterFrameInset * 2.0f;
 						const float soundBlasterFrameHeight = 270.0f;
-						const ImVec2 soundBlasterFrameMin(sheetMin.x,
+						const ImVec2 soundBlasterFrameMin(sheetMin.x + soundBlasterFrameInset,
 							sheetMax.y - 18.0f - soundBlasterFrameHeight);
 						const ImVec2 soundBlasterFrameMax(
 							soundBlasterFrameMin.x + soundBlasterFrameWidth,
@@ -25881,7 +25883,7 @@ ImGui::EndChild();
 						{
 							const int visibleRows = 5;
 							const float verticalScale = 0.340f;
-							const float listW = 220.0f;
+							const float listW = soundBlasterListBodyWidth;
 							const float listH = 326.0f * verticalScale;
 							const float rowH = listH / (float)visibleRows;
 							const float verticalW = 73.0f * verticalScale;
@@ -26064,10 +26066,15 @@ ImGui::EndChild();
 							SofiText("Tipo de Sound Blaster", "Sound Blaster type");
 						const ImVec2 soundBlasterTypeLabelSize =
 							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, soundBlasterTypeLabel);
-						const float soundBlasterListTotalWidth = 220.0f + 73.0f * 0.340f;
-						const float soundBlasterLeftColumnX = soundBlasterFrameMin.x;
+						const float soundBlasterListBodyWidth = 190.0f;
+						const float soundBlasterListTotalWidth =
+							soundBlasterListBodyWidth + 73.0f * 0.340f;
+						const float soundBlasterColumnInset = 8.0f;
+						const float soundBlasterLeftColumnX =
+							soundBlasterFrameMin.x + soundBlasterColumnInset;
 						const float soundBlasterRightColumnX =
-							soundBlasterFrameMax.x - soundBlasterListTotalWidth;
+							soundBlasterFrameMax.x - soundBlasterListTotalWidth -
+							soundBlasterColumnInset;
 						const float soundBlasterControlX = soundBlasterLeftColumnX + 8.0f;
 						const float soundBlasterTypeLabelY = soundBlasterFrameMin.y + 22.0f;
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
@@ -26264,7 +26271,7 @@ ImGui::EndChild();
 								"Requiere awe32.raw junto a DOSBoxPure.exe.",
 								"Place awe32.raw next to DOSBoxPure.exe.");
 							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(soundBlasterRightColumnX + 8.0f, soundBlasterFrameMin.y + 209.0f),
+								ImVec2(soundBlasterFrameMin.x + 8.0f, soundBlasterFrameMin.y + 225.0f),
 								IM_COL32(96,96,96,255), awe32Note);
 						}
 					}
