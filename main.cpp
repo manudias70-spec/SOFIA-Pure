@@ -24903,49 +24903,71 @@ ImGui::EndChild();
 						const char* freeLabels[6]={SofiText("1 GB (predeterminado)","1 GB (default)"),"2 GB","4 GB","8 GB",SofiText("Descartar cambios en D:","Discard changes on D:"),SofiText("Desactivar disco D: (usar solo CD-ROM)","Disable drive D: (CD-ROM only)")};
 						const char* freeValues[6]={"1024","2048","4096","8192","discard","hide"}; int selected=0; std::string freeValue=readOther("dosbox_pure_bootos_dfreespace","1024");
 						for(int n=0;n<6;++n) if(freeValue==freeValues[n]) selected=n;
-						// Selector desplegable: cerrado por defecto, con el mismo bisel
-						// y la misma selección azul del control de lista del Panel maestro.
-						static bool freeSpaceDropdownOpen = false;
-						const ImVec2 selectorMin(spaceMin.x+14,y+45);
-						const ImVec2 selectorMax(selectorMin.x+groupW-28,selectorMin.y+27);
-						masterWithFooterDraw->AddRectFilled(selectorMin,selectorMax,IM_COL32(255,255,255,255));
-						masterWithFooterDraw->AddLine(selectorMin,ImVec2(selectorMax.x,selectorMin.y),IM_COL32(64,64,64,255),1);
-						masterWithFooterDraw->AddLine(selectorMin,ImVec2(selectorMin.x,selectorMax.y),IM_COL32(64,64,64,255),1);
-						masterWithFooterDraw->AddLine(ImVec2(selectorMin.x+1,selectorMin.y+1),ImVec2(selectorMax.x-1,selectorMin.y+1),IM_COL32(128,128,128,255),1);
-						masterWithFooterDraw->AddLine(ImVec2(selectorMin.x+1,selectorMin.y+1),ImVec2(selectorMin.x+1,selectorMax.y-1),IM_COL32(128,128,128,255),1);
-						ImVec2 selectedTextSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,freeLabels[selected]);
+						// Cuadro de lista OS/2: copia del ListBox del Panel maestro controles.
+						// Se conservan bisel, cinco filas visibles, selección azul y scrollbar original.
+						static int freeSpaceListScroll = 0;
+					const float listScale = 0.340f;
+					const float listX = spaceMin.x + 14.0f;
+					const float listY = y + 43.0f;
+					const float listH = 326.0f * listScale;
+					const float scrollW = 73.0f * listScale;
+					const float listW = groupW - 28.0f - scrollW;
+					const float rowH = listH / 5.0f;
+					const ImVec2 listMin(listX,listY), listMax(listX+listW,listY+listH);
+					const ImU32 listWhite=IM_COL32(255,255,255,255), listBlack=IM_COL32(0,0,0,255);
+					const ImU32 listShadow=IM_COL32(64,64,64,255), listSelection=IM_COL32(0,0,128,255);
+					masterWithFooterDraw->AddRectFilled(listMin,listMax,listWhite);
+					masterWithFooterDraw->AddLine(listMin,ImVec2(listMax.x,listMin.y),listShadow,1.0f);
+					masterWithFooterDraw->AddLine(listMin,ImVec2(listMin.x,listMax.y),listShadow,1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(listMin.x+1,listMin.y+1),ImVec2(listMax.x-1,listMin.y+1),IM_COL32(128,128,128,255),1.0f);
+					masterWithFooterDraw->AddLine(ImVec2(listMin.x+1,listMin.y+1),ImVec2(listMin.x+1,listMax.y-1),IM_COL32(128,128,128,255),1.0f);
+					masterWithFooterDraw->PushClipRect(ImVec2(listMin.x+2,listMin.y+2),ImVec2(listMax.x-2,listMax.y-2),true);
+					const int maxListScroll=ImMax(0,6-5);
+					freeSpaceListScroll=ImClamp(freeSpaceListScroll,0,maxListScroll);
+					for(int row=0;row<5;++row)
+					{
+						const int item=freeSpaceListScroll+row;
+						if(item>=6) break;
+						const float rowY=listY+row*rowH;
+						const ImVec2 rowMin(listX+2,rowY+2),rowMax(listX+listW-2,rowY+rowH);
+						if(item==selected) masterWithFooterDraw->AddRectFilled(rowMin,rowMax,listSelection);
+						const ImVec2 textSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,freeLabels[item]);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
-							ImVec2(selectorMin.x+7,selectorMin.y+(27-selectedTextSize.y)*.5f),IM_COL32(0,0,0,255),freeLabels[selected]);
-						const float arrowX=selectorMax.x-18.0f, arrowY=selectorMin.y+13.0f;
-						masterWithFooterDraw->AddTriangleFilled(ImVec2(arrowX-5,arrowY-2),ImVec2(arrowX+5,arrowY-2),ImVec2(arrowX,arrowY+4),IM_COL32(0,0,0,255));
-						ImGui::SetCursorScreenPos(selectorMin);
-						if(ImGui::InvisibleButton("##OtherOSFreeSpaceSelector",ImVec2(selectorMax.x-selectorMin.x,selectorMax.y-selectorMin.y)))
-							freeSpaceDropdownOpen=!freeSpaceDropdownOpen;
-						if(freeSpaceDropdownOpen)
-						{
-							const float rowH=20.0f;
-							const ImVec2 popupMin(selectorMin.x,selectorMax.y+2.0f), popupMax(selectorMax.x,popupMin.y+rowH*6.0f+4.0f);
-							masterWithFooterDraw->AddRectFilled(popupMin,popupMax,IM_COL32(255,255,255,255));
-							masterWithFooterDraw->AddLine(popupMin,ImVec2(popupMax.x,popupMin.y),IM_COL32(64,64,64,255),1);
-							masterWithFooterDraw->AddLine(popupMin,ImVec2(popupMin.x,popupMax.y),IM_COL32(64,64,64,255),1);
-							masterWithFooterDraw->AddLine(ImVec2(popupMin.x+1,popupMin.y+1),ImVec2(popupMax.x-1,popupMin.y+1),IM_COL32(128,128,128,255),1);
-							masterWithFooterDraw->AddLine(ImVec2(popupMin.x+1,popupMin.y+1),ImVec2(popupMin.x+1,popupMax.y-1),IM_COL32(128,128,128,255),1);
-							masterWithFooterDraw->PushClipRect(ImVec2(popupMin.x+2,popupMin.y+2),ImVec2(popupMax.x-2,popupMax.y-2),true);
-							for(int n=0;n<6;++n){
-								const float rowY=popupMin.y+2+n*rowH;
-								const ImVec2 rowMin(popupMin.x+2,rowY),rowMax(popupMax.x-2,rowY+rowH);
-								if(selected==n) masterWithFooterDraw->AddRectFilled(rowMin,rowMax,IM_COL32(0,0,128,255));
-								ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,freeLabels[n]);
-								SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
-									ImVec2(rowMin.x+5,rowY+(rowH-labelSize.y)*.5f),selected==n?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),freeLabels[n]);
-								ImGui::SetCursorScreenPos(rowMin); ImGui::PushID(n+10);
-								if(ImGui::InvisibleButton("##OtherOSFreeSpaceOption",ImVec2(popupMax.x-popupMin.x-4,rowH))){
-									writeOther("dosbox_pure_bootos_dfreespace",freeValues[n]); freeSpaceDropdownOpen=false;
-								}
-								ImGui::PopID();
-							}
-							masterWithFooterDraw->PopClipRect();
-						}
+							ImVec2(listX+7,rowY+(rowH-textSize.y)*0.5f),
+							item==selected?listWhite:listBlack,freeLabels[item]);
+						ImGui::SetCursorScreenPos(rowMin); ImGui::PushID(item+30);
+						if(ImGui::InvisibleButton("##OtherOSFreeSpaceListItem",ImVec2(listW-4,rowH-1)))
+							writeOther("dosbox_pure_bootos_dfreespace",freeValues[item]);
+						ImGui::PopID();
+					}
+					masterWithFooterDraw->PopClipRect();
+
+					const float vX=listMax.x, vArrowW=73.0f*listScale;
+					const float vUpH=93.0f*listScale, vDownH=86.0f*listScale;
+					const float vChannelH=147.0f*listScale, vChannelY=listY+vUpH;
+					const float vThumbH=90.0f*listScale;
+					const float vThumbTravel=ImMax(1.0f,vChannelH-vThumbH);
+				const float vThumbY=vChannelY+vThumbTravel*((float)freeSpaceListScroll/(float)ImMax(1,maxListScroll));
+				auto drawOtherOSListTexture=[&](int index,const ImVec2& min,float scale){
+						static const float dimensions[10][2]={{73,93},{73,86},{148,67},{95,67},{53,90},{366,48},{451,69},{73,147},{694,69},{73,326}};
+						const unsigned int texture=SofiLoadOS2MasterControlTexture(index);
+						if(texture) masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture,min,
+							ImVec2(min.x+dimensions[index][0]*scale,min.y+dimensions[index][1]*scale));
+					};
+					drawOtherOSListTexture(0,ImVec2(vX,listY),listScale);
+					drawOtherOSListTexture(7,ImVec2(vX,vChannelY),listScale);
+					drawOtherOSListTexture(4,ImVec2(vX,vThumbY),listScale);
+					drawOtherOSListTexture(1,ImVec2(vX,vChannelY+vChannelH),listScale);
+					ImGui::SetCursorScreenPos(ImVec2(vX,listY));
+					if(ImGui::InvisibleButton("##OtherOSListScrollUp",ImVec2(vArrowW,vUpH))&&freeSpaceListScroll>0)--freeSpaceListScroll;
+					ImGui::SetCursorScreenPos(ImVec2(vX,vChannelY));
+					ImGui::InvisibleButton("##OtherOSListScrollThumb",ImVec2(vArrowW,vChannelH));
+					if(ImGui::IsItemActive()&&maxListScroll>0){
+						const float mouseRatio=ImClamp((ImGui::GetIO().MousePos.y-vChannelY-vThumbH*0.5f)/vThumbTravel,0.0f,1.0f);
+						freeSpaceListScroll=ImClamp((int)(mouseRatio*maxListScroll+0.5f),0,maxListScroll);
+					}
+					ImGui::SetCursorScreenPos(ImVec2(vX,vChannelY+vChannelH));
+					if(ImGui::InvisibleButton("##OtherOSListScrollDown",ImVec2(vArrowW,vDownH))&&freeSpaceListScroll<maxListScroll)++freeSpaceListScroll;
 						bool force=readOther("dosbox_pure_bootos_forcenormal","false")=="true";
 						ImVec2 cm(x+2,diskMax.y+28), cx(cm.x+15,cm.y+15);
 						masterWithFooterDraw->AddRectFilled(cm,cx,IM_COL32(192,192,192,255));
