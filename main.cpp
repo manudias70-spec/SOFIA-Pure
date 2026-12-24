@@ -30420,8 +30420,8 @@ ImGui::EndChild();
 							osdHotkeyListHeight + osdHotkeyHorizontalHeight + 16.0f +
 							osdHotkeyTextRowsHeight + 8.0f + osdHotkeyNoteHeight;
 						const float osdHotkeyBlockTop = sheetMax.y - 12.0f - osdHotkeyBlockHeight;
-						const float osdHotkeyListX = sheetMin.x +
-							((sheetMax.x - sheetMin.x) - osdHotkeyTotalWidth) * 0.5f;
+						// Margen interior uniforme: ListBox, rótulo y textos comparten la misma izquierda.
+						const float osdHotkeyListX = sheetMin.x + 20.0f;
 						const ImVec2 osdHotkeyListOrigin(osdHotkeyListX,
 							osdHotkeyBlockTop + osdHotkeyLabelHeight + 5.0f);
 
@@ -30460,21 +30460,33 @@ ImGui::EndChild();
 							osdHotkeyListHeight + osdHotkeyHorizontalHeight + 16.0f;
 						for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyLines); ++i)
 						{
-							const ImVec2 lineSize = SofiWinOS2RoleTextSize(
-								SOFI_WIN3X_FONT_MENU, osdHotkeyLines[i]);
-							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-								ImVec2(sheetMin.x + ((sheetMax.x - sheetMin.x) - lineSize.x) * 0.5f,
-									osdHotkeyTextStartY + i * 18.0f),
-								IM_COL32(0,0,0,255), osdHotkeyLines[i]);
+							const char* colon = strchr(osdHotkeyLines[i], ':');
+							if (colon)
+							{
+								const std::string prefix(osdHotkeyLines[i],
+									(size_t)(colon - osdHotkeyLines[i] + 1));
+								const char* description = colon + 1;
+								const ImVec2 prefixSize = SofiWinOS2RoleTextSize(
+									SOFI_WIN3X_FONT_MENU, prefix.c_str());
+								SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+									ImVec2(osdHotkeyListX, osdHotkeyTextStartY + i * 18.0f),
+									IM_COL32(0,0,128,255), prefix.c_str());
+								SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+									ImVec2(osdHotkeyListX + prefixSize.x,
+										osdHotkeyTextStartY + i * 18.0f),
+									IM_COL32(0,0,0,255), description);
+							}
+							else
+								SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+									ImVec2(osdHotkeyListX, osdHotkeyTextStartY + i * 18.0f),
+									IM_COL32(0,0,0,255), osdHotkeyLines[i]);
 						}
 
 						const char* osdHotkeyDosNote = SofiText(
 							"(F11 y F12 sin modificador se envían al programa DOS.)",
 							"(F11 and F12 without a modifier are sent to the DOS program.)");
-						const ImVec2 osdHotkeyDosNoteSize = SofiWinOS2RoleTextSize(
-							SOFI_WIN3X_FONT_MENU, osdHotkeyDosNote);
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(sheetMin.x + ((sheetMax.x - sheetMin.x) - osdHotkeyDosNoteSize.x) * 0.5f,
+							ImVec2(osdHotkeyListX,
 								osdHotkeyTextStartY + osdHotkeyTextRowsHeight + 8.0f),
 							IM_COL32(96,96,96,255), osdHotkeyDosNote);
 					}
