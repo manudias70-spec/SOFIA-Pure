@@ -3753,10 +3753,9 @@ static void SofiDrawWin3xSystemVolumeControl()
 
 					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
 					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
-					const ImU32 os2TabColors[3] = {
+					const ImU32 os2TabColors[2] = {
 						IM_COL32(65,198,220,255),
-						IM_COL32(143,218,177,255),
-						IM_COL32(138,137,225,255)
+						IM_COL32(143,218,177,255)
 					};
 
 					auto drawSystemSoundsTab = [&](int i)
@@ -19922,18 +19921,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float tabRightShoulder = 12.0f;
 					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, "  ").x;
-					const ImVec2 tabTextSizes[3] = {
+					const ImVec2 tabTextSizes[2] = {
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[0]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[2])
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1])
 					};
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
-					const float tabTextHeight = ImMax(tabTextSizes[0].y,
-						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					const float tabTextHeight = ImMax(tabTextSizes[0].y, tabTextSizes[1].y);
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
-					float tabWidths[3] = {};
-					float tabX[3] = {};
+					float tabWidths[2] = {};
+					float tabX[2] = {};
 					const float tabOverlap = 10.0f;
 					const float tabStart = pageMin.x + 7.0f;
 					for (int i = 0; i < os2MasterTabCount; ++i)
@@ -31169,11 +31166,11 @@ ImGui::EndChild();
 					// Tres pestañas de prueba con geometría proporcional al texto.
 					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
 					static int os2MasterWithFooterActiveTab = 0;
-					const int os2MasterTabCount = 3;
+					const int os2MasterTabCount = 2;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[3] = { "Entrada General", "Icono", "Habla" };
-					const char* masterTabButtonIds[3] = {
-						"##OS2SysteminputTab0", "##OS2SysteminputTab1", "##OS2SysteminputTab2"
+					const char* masterTabLabels[2] = { "Entrada General", "Mouse" };
+					const char* masterTabButtonIds[2] = {
+						"##OS2SysteminputTab0", "##OS2SysteminputTab1"
 					};
 					const float tabBase = footerPageMin.y;
 					const float tabLeftShoulder = 10.0f;
@@ -31842,6 +31839,457 @@ ImGui::EndChild();
 							timedEnabled,ImVec2(inputGroupX+14.0f,inputGroupY+338.0f),false))
 						{
 							SofiVideoSetSetting("dosbox_pure_joystick_timed",timedEnabled?"false":"true");
+							SofiPlaySystemSound("SELECT");
+						}
+					}
+					else if (os2MasterWithFooterActiveTab == 1)
+					{
+						// Mouse: controles funcionales copiados de Panel maestro controles.
+						// Se conservan las cotas originales de CheckBox, RadioButton,
+						// Slider y SpinButton. El molde maestro permanece intacto.
+						const ImU32 mouseBlack = IM_COL32(0,0,0,255);
+						const ImU32 mouseBlue = IM_COL32(0,0,128,255);
+						const ImU32 mouseWhite = IM_COL32(255,255,255,255);
+						const ImU32 mouseGray = IM_COL32(206,206,206,255);
+						const ImU32 mouseBase = IM_COL32(176,176,176,255);
+						const ImU32 mouseLight = IM_COL32(255,255,255,255);
+						const ImU32 mouseShadow = IM_COL32(160,160,160,255);
+
+						// Marco de grupo Mouse, alineado al pie como Entrada General.
+						const float mouseGroupX = sheetMin.x + 8.0f;
+						const float mouseGroupW = sheetMax.x - sheetMin.x - 16.0f;
+						const float mouseGroupH = 300.0f;
+						const float mouseGroupY = sheetMax.y - mouseGroupH - 8.0f;
+						const ImVec2 mouseGroupMin(mouseGroupX, mouseGroupY + 1.0f);
+						const ImVec2 mouseGroupMax(mouseGroupX + mouseGroupW, mouseGroupY + mouseGroupH);
+						const char* mouseGroupTitle = "Mouse";
+						const ImVec2 mouseTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, mouseGroupTitle);
+						const float mouseTitleGapMin = mouseGroupX + 5.0f;
+						const float mouseTitleGapMax = mouseGroupX + 10.0f + mouseTitleSize.x;
+						masterWithFooterDraw->AddRectFilled(mouseGroupMin, mouseGroupMax, os2Gray);
+						masterWithFooterDraw->AddLine(mouseGroupMin, ImVec2(mouseTitleGapMin,mouseGroupMin.y), mouseBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseTitleGapMax,mouseGroupMin.y), ImVec2(mouseGroupMax.x,mouseGroupMin.y), mouseBase, 1.0f);
+						masterWithFooterDraw->AddLine(mouseGroupMin, ImVec2(mouseGroupMin.x,mouseGroupMax.y), mouseBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseGroupMax.x,mouseGroupMin.y), mouseGroupMax, mouseBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseGroupMin.x,mouseGroupMax.y), mouseGroupMax, mouseBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseGroupMin.x+1,mouseGroupMin.y+1), ImVec2(mouseTitleGapMin,mouseGroupMin.y+1), mouseLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseTitleGapMax,mouseGroupMin.y+1), ImVec2(mouseGroupMax.x-1,mouseGroupMin.y+1), mouseLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseGroupMin.x+1,mouseGroupMin.y+1), ImVec2(mouseGroupMin.x+1,mouseGroupMax.y-1), mouseLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseGroupMin.x+1,mouseGroupMax.y-1), ImVec2(mouseGroupMax.x-1,mouseGroupMax.y-1), mouseShadow, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseGroupMax.x-1,mouseGroupMin.y+1), ImVec2(mouseGroupMax.x-1,mouseGroupMax.y-1), mouseShadow, 1.0f);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(mouseGroupX+10.0f,mouseGroupY-7.0f), mouseBlue, mouseGroupTitle);
+
+						// Lectura de las opciones reales del core.
+						std::string mouseModeActive, mouseSensitivityActive, mouseHorizontalActive;
+						mtxCoreOptions.Lock();
+						const retro_core_option_v2_definition* mouseModeOption = SofiLauncherFindCoreOption("dosbox_pure_mouse_input");
+						const char* mouseModeDefault = mouseModeOption && mouseModeOption->default_value ? mouseModeOption->default_value : "true";
+						const char* activeMouseMode = GetSetting("dosbox_pure_mouse_input", mouseModeDefault);
+						mouseModeActive = activeMouseMode ? activeMouseMode : mouseModeDefault;
+						const retro_core_option_v2_definition* mouseSpeedOption = SofiLauncherFindCoreOption("dosbox_pure_mouse_speed_factor");
+						const char* mouseSpeedDefault = mouseSpeedOption && mouseSpeedOption->default_value ? mouseSpeedOption->default_value : "1.0";
+						const char* activeMouseSpeed = GetSetting("dosbox_pure_mouse_speed_factor", mouseSpeedDefault);
+						mouseSensitivityActive = activeMouseSpeed ? activeMouseSpeed : mouseSpeedDefault;
+						const retro_core_option_v2_definition* mouseHorizontalOption = SofiLauncherFindCoreOption("dosbox_pure_mouse_speed_factor_x");
+						const char* mouseHorizontalDefault = mouseHorizontalOption && mouseHorizontalOption->default_value ? mouseHorizontalOption->default_value : "1.0";
+						const char* activeMouseHorizontal = GetSetting("dosbox_pure_mouse_speed_factor_x", mouseHorizontalDefault);
+						mouseHorizontalActive = activeMouseHorizontal ? activeMouseHorizontal : mouseHorizontalDefault;
+						mtxCoreOptions.Unlock();
+
+						bool mouseEnabled = mouseModeActive != "false";
+						int mouseModeSelection = mouseModeActive == "virtual" ? 1 :
+							mouseModeActive == "direct" ? 2 : mouseModeActive == "pad" ? 3 : 0;
+						const char* mouseModeLabels[4] = {
+							"Auto", "Virtual", SofiText("Directo", "Direct"), "Touchpad"
+						};
+						const char* mouseModeValues[4] = { "true", "virtual", "direct", "pad" };
+
+						static const int mouseSensitivityValues[] = {
+							20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95,
+							100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200,
+							220, 240, 260, 280, 300, 320, 340, 360, 380, 400, 420, 440, 460, 480, 500
+						};
+						bool mouseDisableX = mouseHorizontalActive == "0";
+						bool mouseDisableY = mouseHorizontalActive == "only";
+						auto closestMouseSensitivityIndex = [&](const std::string& current, bool disabled) -> int
+						{
+							if (disabled) return 16;
+							char* end = NULL;
+							float percent = (float)strtod(current.c_str(), &end) * 100.0f;
+							if (end == current.c_str() || *end) percent = 100.0f;
+							int best = 16;
+							float bestDelta = FLT_MAX;
+							for (int i = 0; i < IM_ARRAYSIZE(mouseSensitivityValues); ++i)
+							{
+								const float delta = fabsf((float)mouseSensitivityValues[i] - percent);
+								if (delta < bestDelta)
+								{
+									bestDelta = delta;
+									best = i;
+								}
+							}
+							return best;
+						};
+						int mouseSensitivitySelection = closestMouseSensitivityIndex(mouseSensitivityActive, false);
+						int mouseHorizontalSelection = closestMouseSensitivityIndex(
+							mouseHorizontalActive, mouseDisableX || mouseDisableY);
+
+						auto writeMouseSensitivity = [&](const char* key, int percent)
+						{
+							std::string selectedValue;
+							mtxCoreOptions.Lock();
+							const retro_core_option_v2_definition* option = SofiLauncherFindCoreOption(key);
+							if (option && option->values)
+							{
+								int bestIndex = -1;
+								float bestDelta = FLT_MAX;
+								for (int i = 0; option->values[i].value; ++i)
+								{
+									char* end = NULL;
+									float value = (float)strtod(option->values[i].value, &end);
+									if (end == option->values[i].value || *end) continue;
+									if (value <= 5.0f) value *= 100.0f;
+									const float delta = fabsf(value - (float)percent);
+									if (delta < bestDelta)
+									{
+										bestDelta = delta;
+										bestIndex = i;
+									}
+								}
+								if (bestIndex >= 0)
+									selectedValue = option->values[bestIndex].value;
+							}
+							mtxCoreOptions.Unlock();
+							if (!selectedValue.empty())
+								SofiVideoSetSetting(key, selectedValue.c_str());
+						};
+
+						// CheckBox maestro: 15 px, bisel original y solo tilde azul.
+						auto drawMouseCheckBox = [&](int controlId, const char* label, bool checked,
+							const ImVec2& checkMin, bool disabled) -> bool
+						{
+							const float checkSize = 15.0f;
+							const ImVec2 checkMax(checkMin.x + checkSize, checkMin.y + checkSize);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+							masterWithFooterDraw->AddRectFilled(checkMin, checkMax, IM_COL32(192,192,192,255));
+							masterWithFooterDraw->AddLine(checkMin, ImVec2(checkMax.x,checkMin.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(checkMin, ImVec2(checkMin.x,checkMax.y), IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(checkMin.x+1,checkMax.y-1), ImVec2(checkMax.x,checkMax.y-1), mouseWhite, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(checkMax.x-1,checkMin.y+1), ImVec2(checkMax.x-1,checkMax.y), mouseWhite, 1.0f);
+							if (checked)
+							{
+								masterWithFooterDraw->AddLine(ImVec2(checkMin.x+3,checkMin.y+7), ImVec2(checkMin.x+6,checkMin.y+10), mouseBlue, 2.0f);
+								masterWithFooterDraw->AddLine(ImVec2(checkMin.x+6,checkMin.y+10), ImVec2(checkMin.x+12,checkMin.y+3), mouseBlue, 2.0f);
+							}
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(checkMax.x+5.0f,checkMin.y+(checkSize-labelSize.y)*0.5f),
+								disabled ? IM_COL32(128,128,128,255) : mouseBlack, label);
+							ImGui::PushID(controlId);
+							if (disabled) ImGui::BeginDisabled();
+							ImGui::SetCursorScreenPos(ImVec2(checkMin.x,checkMin.y-2.0f));
+							const bool clicked = ImGui::InvisibleButton("##OS2MouseCheckBox",
+								ImVec2(checkSize+5.0f+labelSize.x,checkSize+4.0f));
+							if (disabled) ImGui::EndDisabled();
+							ImGui::PopID();
+							return clicked && !disabled;
+						};
+
+						if (drawMouseCheckBox(720, SofiText("Habilitado", "Enabled"),
+							mouseEnabled, ImVec2(mouseGroupX+14.0f,mouseGroupY+24.0f), false))
+						{
+							mouseEnabled = !mouseEnabled;
+							SofiVideoSetSetting("dosbox_pure_mouse_input", mouseEnabled ? "true" : "false");
+							SofiPlaySystemSound("SELECT");
+						}
+
+						// RadioButton OS/2 Warp: mismo radio de 16 px, bisel circular
+						// y punto negro del molde maestro. Los cuatro modos son excluyentes.
+						const float mouseRadioRadius = 8.0f;
+						float mouseRadioX = mouseGroupX + 160.0f;
+						const float mouseRadioY = mouseGroupY + 24.0f;
+						for (int radio = 0; radio < 4; ++radio)
+						{
+							const float cy = mouseRadioY + mouseRadioRadius;
+							const ImVec2 radioCenter(mouseRadioX + mouseRadioRadius, cy);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, mouseModeLabels[radio]);
+							masterWithFooterDraw->AddCircleFilled(radioCenter, mouseRadioRadius, mouseGray, 16);
+							masterWithFooterDraw->AddCircle(radioCenter, mouseRadioRadius, IM_COL32(96,96,96,255), 16, 1.0f);
+							const float arcRadius = mouseRadioRadius - 1.5f;
+							for (int segment = 0; segment < 8; ++segment)
+							{
+								const float a0 = 3.14159265f + (3.14159265f * segment / 8.0f);
+								const float a1 = 3.14159265f + (3.14159265f * (segment + 1) / 8.0f);
+								masterWithFooterDraw->AddLine(
+									ImVec2(radioCenter.x + cosf(a0) * arcRadius, radioCenter.y + sinf(a0) * arcRadius),
+									ImVec2(radioCenter.x + cosf(a1) * arcRadius, radioCenter.y + sinf(a1) * arcRadius),
+									mouseWhite, 1.0f);
+								const float b0 = 3.14159265f * segment / 8.0f;
+								const float b1 = 3.14159265f * (segment + 1) / 8.0f;
+								masterWithFooterDraw->AddLine(
+									ImVec2(radioCenter.x + cosf(b0) * arcRadius, radioCenter.y + sinf(b0) * arcRadius),
+									ImVec2(radioCenter.x + cosf(b1) * arcRadius, radioCenter.y + sinf(b1) * arcRadius),
+									IM_COL32(128,128,128,255), 1.0f);
+							}
+							if (mouseModeSelection == radio)
+								masterWithFooterDraw->AddCircleFilled(radioCenter, 3.0f, mouseBlack, 12);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(mouseRadioX + mouseRadioRadius*2.0f + 5.0f,
+									cy-labelSize.y*0.5f), mouseBlack, mouseModeLabels[radio]);
+							ImGui::SetCursorScreenPos(ImVec2(mouseRadioX,mouseRadioY-2.0f));
+							ImGui::PushID(radio + 720);
+							const bool clicked = ImGui::InvisibleButton("##OS2MouseRadio",
+								ImVec2(mouseRadioRadius*2.0f+5.0f+labelSize.x,mouseRadioRadius*2.0f+4.0f));
+							ImGui::PopID();
+							if (clicked && mouseEnabled)
+							{
+								mouseModeSelection = radio;
+								SofiVideoSetSetting("dosbox_pure_mouse_input", mouseModeValues[radio]);
+								SofiPlaySystemSound("SELECT");
+							}
+							mouseRadioX += mouseRadioRadius*2.0f + 5.0f + labelSize.x + 17.0f;
+						}
+
+						// Slider maestro: misma caja de 236x78, canal, cursor,
+						// botones, marcas y extremos; cambia únicamente el valor.
+						const char* mouseSliderTitle = SofiText("Sensibilidad del mouse", "Mouse sensitivity");
+						const float mouseSliderGroupX = mouseGroupX + 14.0f;
+						const float mouseSliderGroupY = mouseGroupY + 64.0f;
+						const ImVec2 mouseSliderGroupMin(mouseSliderGroupX, mouseSliderGroupY + 4.0f);
+						const ImVec2 mouseSliderGroupMax(mouseSliderGroupX + 236.0f, mouseSliderGroupY + 78.0f);
+						masterWithFooterDraw->AddRectFilled(mouseSliderGroupMin, mouseSliderGroupMax, os2Gray);
+						const ImVec2 mouseSliderTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, mouseSliderTitle);
+						const float mouseSliderTitleGapMin = mouseSliderGroupX + 5.0f;
+						const float mouseSliderTitleGapMax = mouseSliderGroupX + 10.0f + mouseSliderTitleSize.x;
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMin.x,mouseSliderGroupMin.y),
+							ImVec2(mouseSliderTitleGapMin,mouseSliderGroupMin.y), mouseBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderTitleGapMax,mouseSliderGroupMin.y),
+							ImVec2(mouseSliderGroupMax.x,mouseSliderGroupMin.y), mouseBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMin.x,mouseSliderGroupMin.y),
+							ImVec2(mouseSliderGroupMin.x,mouseSliderGroupMax.y), mouseBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMax.x,mouseSliderGroupMin.y),
+							ImVec2(mouseSliderGroupMax.x,mouseSliderGroupMax.y), mouseBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMin.x,mouseSliderGroupMax.y),
+							ImVec2(mouseSliderGroupMax.x,mouseSliderGroupMax.y), mouseBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMin.x+1.0f,mouseSliderGroupMin.y+1.0f),
+							ImVec2(mouseSliderTitleGapMin,mouseSliderGroupMin.y+1.0f), mouseLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderTitleGapMax,mouseSliderGroupMin.y+1.0f),
+							ImVec2(mouseSliderGroupMax.x-1.0f,mouseSliderGroupMin.y+1.0f), mouseLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMin.x+1.0f,mouseSliderGroupMin.y+1.0f),
+							ImVec2(mouseSliderGroupMin.x+1.0f,mouseSliderGroupMax.y-1.0f), mouseLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMin.x+1.0f,mouseSliderGroupMax.y-1.0f),
+							ImVec2(mouseSliderGroupMax.x-1.0f,mouseSliderGroupMax.y-1.0f), mouseShadow, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMax.x-1.0f,mouseSliderGroupMin.y+1.0f),
+							ImVec2(mouseSliderGroupMax.x-1.0f,mouseSliderGroupMax.y-1.0f), mouseShadow, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMin.x+1.0f,mouseSliderGroupMax.y+1.0f),
+							ImVec2(mouseSliderGroupMax.x+2.0f,mouseSliderGroupMax.y+1.0f), mouseLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMin.x+1.0f,mouseSliderGroupMax.y+2.0f),
+							ImVec2(mouseSliderGroupMax.x+2.0f,mouseSliderGroupMax.y+2.0f), mouseLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMax.x+1.0f,mouseSliderGroupMin.y+1.0f),
+							ImVec2(mouseSliderGroupMax.x+1.0f,mouseSliderGroupMax.y+2.0f), mouseLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSliderGroupMax.x+2.0f,mouseSliderGroupMin.y+1.0f),
+							ImVec2(mouseSliderGroupMax.x+2.0f,mouseSliderGroupMax.y+2.0f), mouseLight, 1.0f);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(mouseSliderGroupX+7.0f,mouseSliderGroupY), mouseBlue, mouseSliderTitle);
+
+						const float mouseSliderChannelX = mouseSliderGroupX + 12.0f;
+						const float mouseSliderChannelY = mouseSliderGroupY + 24.0f;
+						const float mouseSliderChannelW = 164.0f;
+						const float mouseSliderChannelH = 17.0f;
+						const float mouseSliderThumbW = 15.0f;
+						const float mouseSliderThumbH = 31.0f;
+						const float mouseSliderTravel = ImMax(1.0f,mouseSliderChannelW-mouseSliderThumbW);
+						const float mouseSliderRatio = (float)mouseSensitivitySelection /
+							(float)(IM_ARRAYSIZE(mouseSensitivityValues)-1);
+						const float mouseSliderThumbX = mouseSliderChannelX + mouseSliderTravel*mouseSliderRatio;
+						const float mouseSliderThumbY = mouseSliderChannelY+(mouseSliderChannelH-mouseSliderThumbH)*0.5f;
+						const unsigned int mouseSliderChannelTexture = SofiLoadOS2MasterControlTexture(12);
+						const unsigned int mouseSliderThumbTexture = SofiLoadOS2MasterControlTexture(10);
+						const unsigned int mouseSliderButtonsTexture = SofiLoadOS2MasterControlTexture(11);
+						if (mouseSliderChannelTexture)
+							masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)mouseSliderChannelTexture,
+								ImVec2(mouseSliderChannelX,mouseSliderChannelY),
+								ImVec2(mouseSliderChannelX+mouseSliderChannelW,mouseSliderChannelY+mouseSliderChannelH));
+						if (mouseSliderThumbTexture)
+							masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)mouseSliderThumbTexture,
+								ImVec2(mouseSliderThumbX,mouseSliderThumbY),
+								ImVec2(mouseSliderThumbX+mouseSliderThumbW,mouseSliderThumbY+mouseSliderThumbH));
+						const float mouseSliderButtonsX = mouseSliderChannelX+mouseSliderChannelW+5.0f;
+						const float mouseSliderButtonsY = mouseSliderChannelY+(mouseSliderChannelH-15.0f)*0.5f;
+						if (mouseSliderButtonsTexture)
+							masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)mouseSliderButtonsTexture,
+								ImVec2(mouseSliderButtonsX,mouseSliderButtonsY),
+								ImVec2(mouseSliderButtonsX+30.0f,mouseSliderButtonsY+15.0f));
+						for (int tick = 0; tick <= 10; ++tick)
+						{
+							const float tickX = mouseSliderChannelX+8.0f+
+								(mouseSliderChannelW-16.0f)*(float)tick/10.0f;
+							const float tickTop = mouseSliderGroupY+47.0f;
+							const float tickBottom = mouseSliderGroupY+55.0f;
+							masterWithFooterDraw->AddLine(ImVec2(tickX,tickTop),ImVec2(tickX,tickBottom),mouseBase,1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(tickX-1.0f,tickTop),ImVec2(tickX-1.0f,tickBottom-1.0f),mouseLight,1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(tickX+1.0f,tickTop+1.0f),ImVec2(tickX+1.0f,tickBottom+1.0f),mouseLight,1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(tickX,tickBottom+1.0f),ImVec2(tickX+1.0f,tickBottom+1.0f),mouseLight,1.0f);
+						}
+						const ImVec2 mouseSliderMaxSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,SofiText("Máximo","Maximum"));
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(mouseSliderChannelX,mouseSliderGroupY+58.0f),mouseBlue,SofiText("Mínimo","Minimum"));
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(mouseSliderChannelX+mouseSliderChannelW-mouseSliderMaxSize.x,
+								mouseSliderGroupY+58.0f),mouseBlue,SofiText("Máximo","Maximum"));
+						char mouseSliderPercent[16];
+						snprintf(mouseSliderPercent,sizeof(mouseSliderPercent),"%d%%",
+							mouseSensitivityValues[mouseSensitivitySelection]);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(mouseSliderGroupX+252.0f,mouseSliderGroupY+31.0f),mouseBlack,mouseSliderPercent);
+
+						bool mouseSliderChanged = false;
+						ImGui::PushID("OS2InputMouseSensitivity");
+						ImGui::SetCursorScreenPos(ImVec2(mouseSliderChannelX,mouseSliderThumbY));
+						ImGui::InvisibleButton("##OS2MouseSensitivityTrack",ImVec2(mouseSliderChannelW,mouseSliderThumbH));
+						if (ImGui::IsItemActive() && mouseEnabled)
+						{
+							const float ratio = ImClamp((ImGui::GetIO().MousePos.x-mouseSliderChannelX-
+								mouseSliderThumbW*0.5f)/mouseSliderTravel,0.0f,1.0f);
+							const int nextIndex = ImClamp((int)(ratio*(IM_ARRAYSIZE(mouseSensitivityValues)-1)+0.5f),
+								0,IM_ARRAYSIZE(mouseSensitivityValues)-1);
+							if (nextIndex != mouseSensitivitySelection)
+							{
+								mouseSensitivitySelection = nextIndex;
+								mouseSliderChanged = true;
+							}
+						}
+						ImGui::SetCursorScreenPos(ImVec2(mouseSliderButtonsX,mouseSliderButtonsY));
+						if (ImGui::InvisibleButton("##OS2MouseSensitivityDecrease",ImVec2(15.0f,15.0f)) &&
+							mouseEnabled && mouseSensitivitySelection > 0)
+						{
+							--mouseSensitivitySelection;
+							mouseSliderChanged = true;
+						}
+						ImGui::SetCursorScreenPos(ImVec2(mouseSliderButtonsX+15.0f,mouseSliderButtonsY));
+						if (ImGui::InvisibleButton("##OS2MouseSensitivityIncrease",ImVec2(15.0f,15.0f)) &&
+							mouseEnabled && mouseSensitivitySelection < IM_ARRAYSIZE(mouseSensitivityValues)-1)
+						{
+							++mouseSensitivitySelection;
+							mouseSliderChanged = true;
+						}
+						ImGui::PopID();
+						if (mouseSliderChanged)
+						{
+							writeMouseSensitivity("dosbox_pure_mouse_speed_factor",
+								mouseSensitivityValues[mouseSensitivitySelection]);
+							SofiPlaySystemSound("SELECT");
+						}
+
+						// SpinButton maestro: campo blanco hundido de 112x27 px,
+						// flechas originales de 23 px y biseles sin alteraciones.
+						const char* mouseHorizontalTitle = SofiText("Sensibilidad horizontal","Horizontal sensitivity");
+						const ImVec2 mouseHorizontalTitleSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,mouseHorizontalTitle);
+						const float mouseSpinFieldX = mouseGroupX + 244.0f;
+						const float mouseSpinFieldY = mouseGroupY + 174.0f;
+						const float mouseSpinFieldW = 112.0f;
+						const float mouseSpinFieldH = 27.0f;
+						const ImVec2 mouseSpinFieldMin(mouseSpinFieldX,mouseSpinFieldY);
+						const ImVec2 mouseSpinFieldMax(mouseSpinFieldX+mouseSpinFieldW,mouseSpinFieldY+mouseSpinFieldH);
+						const bool mouseHorizontalDisabled = !mouseEnabled || mouseDisableX || mouseDisableY;
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(mouseGroupX+14.0f,mouseSpinFieldY+(mouseSpinFieldH-mouseHorizontalTitleSize.y)*0.5f),
+							mouseHorizontalDisabled ? IM_COL32(128,128,128,255) : mouseBlack,mouseHorizontalTitle);
+						masterWithFooterDraw->AddRectFilled(mouseSpinFieldMin,mouseSpinFieldMax,mouseWhite);
+						masterWithFooterDraw->AddLine(mouseSpinFieldMin,ImVec2(mouseSpinFieldMax.x,mouseSpinFieldMin.y),mouseBlack,1.0f);
+						masterWithFooterDraw->AddLine(mouseSpinFieldMin,ImVec2(mouseSpinFieldMin.x,mouseSpinFieldMax.y),mouseBlack,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSpinFieldMin.x+1.0f,mouseSpinFieldMin.y+1.0f),
+							ImVec2(mouseSpinFieldMax.x-1.0f,mouseSpinFieldMin.y+1.0f),IM_COL32(96,96,96,255),1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSpinFieldMin.x+1.0f,mouseSpinFieldMin.y+1.0f),
+							ImVec2(mouseSpinFieldMin.x+1.0f,mouseSpinFieldMax.y-1.0f),IM_COL32(96,96,96,255),1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSpinFieldMin.x+1.0f,mouseSpinFieldMax.y-1.0f),
+							ImVec2(mouseSpinFieldMax.x-1.0f,mouseSpinFieldMax.y-1.0f),mouseWhite,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSpinFieldMax.x-1.0f,mouseSpinFieldMin.y+1.0f),
+							ImVec2(mouseSpinFieldMax.x-1.0f,mouseSpinFieldMax.y-1.0f),mouseWhite,1.0f);
+						const float mouseSpinButtonW = 23.0f;
+						const float mouseSpinButtonX = mouseSpinFieldMax.x-mouseSpinButtonW-2.0f;
+						const ImVec2 mouseSpinButtonMin(mouseSpinButtonX,mouseSpinFieldY+2.0f);
+						const ImVec2 mouseSpinButtonMax(mouseSpinFieldMax.x-2.0f,mouseSpinFieldMax.y-2.0f);
+						masterWithFooterDraw->AddRectFilled(mouseSpinButtonMin,mouseSpinButtonMax,os2Gray);
+						masterWithFooterDraw->AddLine(mouseSpinButtonMin,ImVec2(mouseSpinButtonMax.x,mouseSpinButtonMin.y),mouseWhite,1.0f);
+						masterWithFooterDraw->AddLine(mouseSpinButtonMin,ImVec2(mouseSpinButtonMin.x,mouseSpinButtonMax.y),mouseWhite,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSpinButtonMin.x,mouseSpinButtonMax.y),
+							ImVec2(mouseSpinButtonMax.x,mouseSpinButtonMin.y),IM_COL32(96,96,96,255),1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(mouseSpinButtonMin.x+1.0f,mouseSpinButtonMax.y-1.0f),
+							ImVec2(mouseSpinButtonMax.x-1.0f,mouseSpinButtonMin.y+1.0f),IM_COL32(128,128,128,255),1.0f);
+						const float mouseSpinCenterX = mouseSpinButtonMin.x+mouseSpinButtonW*0.28f;
+						const float mouseSpinUpperY = mouseSpinButtonMin.y+6.0f;
+						const ImVec2 mouseSpinUpTriangle[3] = {
+							ImVec2(mouseSpinCenterX-3.0f,mouseSpinUpperY+3.0f),
+							ImVec2(mouseSpinCenterX+3.0f,mouseSpinUpperY+3.0f),
+							ImVec2(mouseSpinCenterX,mouseSpinUpperY-2.0f)
+						};
+						masterWithFooterDraw->AddConvexPolyFilled(mouseSpinUpTriangle,3,mouseBlack);
+						const float mouseSpinLowerX = mouseSpinButtonMin.x+mouseSpinButtonW*0.72f;
+						const float mouseSpinLowerY = mouseSpinButtonMax.y-6.0f;
+						const ImVec2 mouseSpinDownTriangle[3] = {
+							ImVec2(mouseSpinLowerX-3.0f,mouseSpinLowerY-3.0f),
+							ImVec2(mouseSpinLowerX+3.0f,mouseSpinLowerY-3.0f),
+							ImVec2(mouseSpinLowerX,mouseSpinLowerY+2.0f)
+						};
+						masterWithFooterDraw->AddConvexPolyFilled(mouseSpinDownTriangle,3,mouseBlack);
+						char mouseHorizontalPercent[16];
+						snprintf(mouseHorizontalPercent,sizeof(mouseHorizontalPercent),"%d%%",
+							mouseSensitivityValues[mouseHorizontalSelection]);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(mouseSpinFieldX+5.0f,
+								mouseSpinFieldY+(mouseSpinFieldH-
+									SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,mouseHorizontalPercent).y)*0.5f),
+							mouseBlack,mouseHorizontalPercent);
+
+						if (!mouseHorizontalDisabled)
+						{
+							bool horizontalSpinChanged = false;
+							ImGui::PushID("OS2InputMouseHorizontalSensitivity");
+							ImGui::SetCursorScreenPos(mouseSpinButtonMin);
+							if (ImGui::InvisibleButton("##OS2MouseHorizontalIncrease",
+								ImVec2(mouseSpinButtonW,(mouseSpinFieldH-4.0f)*0.5f)) &&
+								mouseHorizontalSelection < IM_ARRAYSIZE(mouseSensitivityValues)-1)
+							{
+								++mouseHorizontalSelection;
+								horizontalSpinChanged = true;
+							}
+							ImGui::SetCursorScreenPos(ImVec2(mouseSpinButtonMin.x,
+								mouseSpinButtonMin.y+(mouseSpinFieldH-4.0f)*0.5f));
+							if (ImGui::InvisibleButton("##OS2MouseHorizontalDecrease",
+								ImVec2(mouseSpinButtonW,(mouseSpinFieldH-4.0f)*0.5f)) &&
+								mouseHorizontalSelection > 0)
+							{
+								--mouseHorizontalSelection;
+								horizontalSpinChanged = true;
+							}
+							ImGui::PopID();
+							if (horizontalSpinChanged)
+							{
+								writeMouseSensitivity("dosbox_pure_mouse_speed_factor_x",
+									mouseSensitivityValues[mouseHorizontalSelection]);
+								SofiPlaySystemSound("ENTER");
+							}
+						}
+
+						// Los dos CheckBox inferiores conservan el molde maestro.
+						if (drawMouseCheckBox(721,SofiText("Desactivar X","Disable X"),
+							mouseDisableX,ImVec2(mouseGroupX+165.0f,mouseGroupY+238.0f),!mouseEnabled))
+						{
+							mouseDisableX = !mouseDisableX;
+							mouseDisableY = false;
+							SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x",
+								mouseDisableX ? "0" : "1.0");
+							SofiPlaySystemSound("SELECT");
+						}
+						if (drawMouseCheckBox(722,SofiText("Desactivar Y","Disable Y"),
+							mouseDisableY,ImVec2(mouseGroupX+340.0f,mouseGroupY+238.0f),!mouseEnabled))
+						{
+							mouseDisableY = !mouseDisableY;
+							mouseDisableX = false;
+							SofiVideoSetSetting("dosbox_pure_mouse_speed_factor_x",
+								mouseDisableY ? "only" : "1.0");
 							SofiPlaySystemSound("SELECT");
 						}
 					}
