@@ -30955,14 +30955,14 @@ ImGui::EndChild();
 									ImGui::PopID();
 		
 									const float hY = listMax.y;
-									const float hArrowLeftW = 95.0f * osdHotkeyHorizontalScale;
-									const float hArrowRightW = 148.0f * osdHotkeyHorizontalScale;
-									const float hArrowH = 67.0f * osdHotkeyHorizontalScale;
+									const float hArrowLeftW = 95.0f * osdStatsHorizontalScale;
+									const float hArrowRightW = 148.0f * osdStatsHorizontalScale;
+									const float hArrowH = 67.0f * osdStatsHorizontalScale;
 									const float hChannelW = ImMax(1.0f,
 										totalWidth - hArrowLeftW - hArrowRightW);
-									const float hChannelH = 69.0f * osdHotkeyHorizontalScale;
-									const float hThumbW = 366.0f * osdHotkeyHorizontalScale;
-									const float hThumbH = 48.0f * osdHotkeyHorizontalScale;
+									const float hChannelH = 69.0f * osdStatsHorizontalScale;
+									const float hThumbW = 366.0f * osdStatsHorizontalScale;
+									const float hThumbH = 48.0f * osdStatsHorizontalScale;
 									const float hChannelX = listMin.x + hArrowLeftW;
 									const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
 									const float hThumbX = hChannelX + hTravel *
