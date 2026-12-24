@@ -10930,15 +10930,15 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 					// then keep the user's subsequently saved size and position.
 					if (SofiIsWin3xSkin(SofiSkinSelection))
 					{
-						ZL_String startupGeometryVersion = ZL_Application::SettingsGet("win3x_pm_startup_geometry_v2");
+						ZL_String startupGeometryVersion = ZL_Application::SettingsGet("win3x_pm_startup_geometry_v3");
 						if (startupGeometryVersion.c_str()[0] != '1')
 						{
 							restoredSize = ImVec2((display.x - 28.0f) * 0.5f, (display.y - 72.0f) * 0.5f);
-							windowPos = ImVec2((display.x - restoredSize.x) * 0.5f, (display.y - restoredSize.y) * 0.5f);
+							windowPos = ImVec2(24.0f, display.y * 0.167f);
 							restoredPos = windowPos;
 							maximized = false;
 							applyWindowSize = true;
-							ZL_Application::SettingsSet("win3x_pm_startup_geometry_v2", "1");
+							ZL_Application::SettingsSet("win3x_pm_startup_geometry_v3", "1");
 							DirtySettings();
 						}
 					}
@@ -33165,7 +33165,7 @@ ImGui::EndChild();
 					if (sx.c_str()[0] && sy.c_str()[0])
 						SofiWin3xChibiPosition = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
 				else
-					SofiWin3xChibiPosition = ImVec2(16.0f, chibiDisplay.y - 342.0f);
+					SofiWin3xChibiPosition = ImVec2(chibiDisplay.x - SofiWin3xChibiSize.x - 45.0f, 36.0f);
 					if (sw.c_str()[0] && sh.c_str()[0])
 						SofiWin3xChibiSize = ImVec2((float)atof(sw.c_str()), (float)atof(sh.c_str()));
 					// Migrate the former right-bottom default to the intended lower-left anchor.
