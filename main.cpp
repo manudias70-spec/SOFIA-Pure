@@ -297,7 +297,7 @@ static void SofiWin3xDrawMainChildWindowTransitions(bool coreOpen, bool audioOpe
 		{ SofiIsOS2Skin(SofiSkinSelection) ? "##WinOS2FontsPanel" : "##Win3xFontsPanel", SofiSkinSelection == 4 ? "FONTS" : "FUENTES", fontsOpen },
 		{ "##Win3xThemePanel", SofiSkinSelection == 4 ? "THEME" : "TEMA", themeOpen },
 		{ "##Win3xIconsPanel", SofiSkinSelection == 4 ? "ICONS" : "ICONOS", iconsOpen },
-		{ SofiIsOS2Skin(SofiSkinSelection) ? "##WinOS2SystemSoundsPanel" : "##Win3xSoundSelector", SofiSkinSelection == 4 ? "SYSTEM SOUNDS" : "SONIDOS DEL SISTEMA", soundSelectorOpen },
+		{ SofiIsOS2Skin(SofiSkinSelection) ? "##WinOS2SystemSoundsPanel" : "##Win3xSoundSelector", SofiSkinSelection == 4 ? "SYSTEM SOUNDS" : "SONIDOS DEL SISTEMA", soundSelectorOpen && !SofiIsOS2Skin(SofiSkinSelection) },
 		{ "##Win3xBackgroundsPanel", SofiSkinSelection == 4 ? "BACKGROUNDS" : "FONDOS", backgroundsOpen }
 	};
 	const float duration = 0.24f;
