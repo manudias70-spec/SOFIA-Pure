@@ -174,7 +174,7 @@ static SofiWin3xTypographyState SofiWin3xTypography;
 static SofiWin3xTypographyState SofiWinOS2Typography;
 static const float SOFI_UI_REFERENCE_WIDTH = 1920.0f;
 static const float SOFI_UI_REFERENCE_HEIGHT = 1080.0f;
-static int SofiSkinSelection = 5; // 5 = OS/2 Warp 4 (native default), 0 = Neon Blue, 1 = None, 2 = Neon Blue ENG, 3 = SOFI Win3x, 4 = SOFI Win3x ENG
+static int SofiSkinSelection = 4; // Release Win3x: Win3x ENG default; available skins: 0 Neon Blue, 2 Neon Blue ENG, 3 Win3x, 4 Win3x ENG
 static int SofiWin3xLanguage = 0; // 0 = Spanish, 1 = English. Isolated from the other skins.
 static bool SofiIsNeonSkin(int skin) { return skin == 0 || skin == 2; }
 static bool SofiIsWin3xSkin(int skin) { return skin == 3 || skin == 4; }
@@ -9919,7 +9919,7 @@ static struct sDOSBoxPure : public ZL_Application
 				ImGui::SameLine(0.0f, 8.0f);
 				ImGui::SetNextItemWidth(112.0f);
 				const char* skinPreview = (SofiSkinSelection == 0) ? "Neon Blue" :
-					((SofiSkinSelection == 2) ? "Neon Blue ENG" : ((SofiSkinSelection == 4) ? "Win3x ENG" : ((SofiSkinSelection == 3) ? "Win3x" : ((SofiSkinSelection == 5) ? "OS/2 Warp 4" : "None"))));
+					((SofiSkinSelection == 2) ? "Neon Blue ENG" : ((SofiSkinSelection == 3) ? "Win3x" : "Win3x ENG"));
 				if (ImGui::BeginCombo("##SofiSkinSelector", skinPreview))
 				{
 					if (ImGui::Selectable("Neon Blue", SofiSkinSelection == 0))
@@ -9928,16 +9928,11 @@ static struct sDOSBoxPure : public ZL_Application
 					if (ImGui::Selectable("Neon Blue ENG", SofiSkinSelection == 2))
 						SofiRequestSkinSelection(2);
 					if (SofiSkinSelection == 2) ImGui::SetItemDefaultFocus();
-					if (ImGui::Selectable("None", SofiSkinSelection == 1))
-						SofiRequestSkinSelection(1);
-					if (SofiSkinSelection == 1) ImGui::SetItemDefaultFocus();
 					if (ImGui::Selectable("Win3x", SofiSkinSelection == 3))
 						SofiRequestSkinSelection(3);
 					if (SofiSkinSelection == 3) ImGui::SetItemDefaultFocus();
 					if (ImGui::Selectable("Win3x ENG", SofiSkinSelection == 4)) SofiRequestSkinSelection(4);
 					if (SofiSkinSelection == 4) ImGui::SetItemDefaultFocus();
-					if (ImGui::Selectable("OS/2 Warp 4", SofiSkinSelection == 5)) SofiRequestSkinSelection(5);
-					if (SofiSkinSelection == 5) ImGui::SetItemDefaultFocus();
 					ImGui::EndCombo();
 				}
 				ImGui::End();
@@ -20649,10 +20644,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					themesSofiSpacePanelDraw->AddLine(ImVec2(themesFrameMin.x + 1.0f, themesFrameMax.y - 1.0f), ImVec2(themesFrameMax.x - 1.0f, themesFrameMax.y - 1.0f), themesFrameShadow, 1.0f);
 					themesSofiSpacePanelDraw->AddLine(ImVec2(themesFrameMax.x - 1.0f, themesFrameMin.y + 1.0f), ImVec2(themesFrameMax.x - 1.0f, themesFrameMax.y - 1.0f), themesFrameShadow, 1.0f);
 					SofiWinOS2DrawRoleText(themesSofiSpacePanelDraw, SOFI_WIN3X_FONT_MENU, ImVec2(themesGroupX + 10.0f, themesGroupY - 7.0f), IM_COL32(0,0,128,255), themesGroupTitle);
-					const char* themeNames[5] = { "OS/2 Warp 4", "Neon Blue", "Neon Blue ENG", "Win3x", "Win3x ENG" };
-					const int themeValues[5] = { 5, 0, 2, 3, 4 };
+					const char* themeNames[4] = { "Neon Blue", "Neon Blue ENG", "Win3x", "Win3x ENG" };
+					const int themeValues[4] = { 0, 2, 3, 4 };
 					int selectedTheme = SofiSkinSelection;
-					for (int i = 0; i < 5; ++i)
+					for (int i = 0; i < 4; ++i)
 					{
 						ImGui::SetCursorScreenPos(ImVec2(themesGroupX + 24.0f, themesGroupY + 22.0f + i * 25.0f));
 						if (ImGui::RadioButton(themeNames[i], &selectedTheme, themeValues[i]))
