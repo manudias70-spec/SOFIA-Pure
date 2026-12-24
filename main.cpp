@@ -9297,7 +9297,11 @@ static struct sDOSBoxPure : public ZL_Application
 		ZL_String savedWin3xLanguage = ZL_Application::SettingsGet("sofi_win3x_language");
 		SofiWin3xLanguage = !strcmp(savedWin3xLanguage.c_str(), "english") ? 1 : 0;
 		ZL_String savedSofiSkin = ZL_Application::SettingsGet("interface_skin");
-		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "none")) ? 1 : ((!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x_eng")) ? 4 : ((!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 : ((!strcmp(savedSofiSkin.c_str(), "os2_warp4")) ? 5 : 0))));
+		// Release Win3x: default to Win3x ENG on clean installs and reject retired skins.
+		SofiSkinSelection = (!strcmp(savedSofiSkin.c_str(), "neon_blue")) ? 0 :
+			(!strcmp(savedSofiSkin.c_str(), "neon_blue_eng")) ? 2 :
+			(!strcmp(savedSofiSkin.c_str(), "sofi_win3x")) ? 3 :
+			(!strcmp(savedSofiSkin.c_str(), "sofi_win3x_eng")) ? 4 : 4;
 		if (SofiIsWin3xSkin(SofiSkinSelection) || SofiIsOS2Skin(SofiSkinSelection)) SofiWin3xLoadSession();
 		ZL_String savedWin3xZoom = ZL_Application::SettingsGet("sofi_win3x_zoom");
 		if (savedWin3xZoom.c_str()[0])
