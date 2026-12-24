@@ -1792,10 +1792,11 @@ static void SofiWinOS2DrawFooterButton(ImDrawList* draw, const ImVec2& bmin, con
 	const char* label, ImU32 face, ImU32 bevelLight, ImU32 bevelDark, bool pressed)
 {
 	// Preserve the footer mold geometry; only invert the bevel while the button is held.
-	const ImU32 outerTopLeft = pressed ? bevelLight : bevelDark;
+	// OS/2 keeps the outer shadow/light fixed; only the inner bevel reverses.
+	const ImU32 outerTopLeft = bevelDark;
 	const ImU32 innerTopLeft = pressed ? bevelDark : bevelLight;
 	const ImU32 innerBottomRight = pressed ? bevelLight : bevelDark;
-	const ImU32 outerBottomRight = pressed ? bevelDark : bevelLight;
+	const ImU32 outerBottomRight = bevelLight;
 	draw->AddRectFilled(ImVec2(bmin.x - 2.0f, bmin.y - 2.0f), ImVec2(bmax.x, bmin.y), outerTopLeft);
 	draw->AddRectFilled(ImVec2(bmin.x - 2.0f, bmin.y), ImVec2(bmin.x, bmax.y), outerTopLeft);
 	draw->AddRectFilled(bmin, bmax, face);
