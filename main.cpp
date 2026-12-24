@@ -3753,9 +3753,10 @@ static void SofiDrawWin3xSystemVolumeControl()
 
 					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
 					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
-					const ImU32 os2TabColors[2] = {
+					const ImU32 os2TabColors[3] = {
 						IM_COL32(65,198,220,255),
-						IM_COL32(143,218,177,255)
+						IM_COL32(143,218,177,255),
+						IM_COL32(138,137,225,255)
 					};
 
 					auto drawSystemSoundsTab = [&](int i)
@@ -19921,16 +19922,18 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float tabRightShoulder = 12.0f;
 					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, "  ").x;
-					const ImVec2 tabTextSizes[2] = {
+					const ImVec2 tabTextSizes[3] = {
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[0]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1])
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[2])
 					};
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
-					const float tabTextHeight = ImMax(tabTextSizes[0].y, tabTextSizes[1].y);
+					const float tabTextHeight = ImMax(tabTextSizes[0].y,
+						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
-					float tabWidths[2] = {};
-					float tabX[2] = {};
+					float tabWidths[3] = {};
+					float tabX[3] = {};
 					const float tabOverlap = 10.0f;
 					const float tabStart = pageMin.x + 7.0f;
 					for (int i = 0; i < os2MasterTabCount; ++i)
@@ -31177,18 +31180,16 @@ ImGui::EndChild();
 					const float tabRightShoulder = 12.0f;
 					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, "  ").x;
-					const ImVec2 tabTextSizes[3] = {
+					const ImVec2 tabTextSizes[2] = {
 						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[0]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[2])
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, masterTabLabels[1])
 					};
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
-					const float tabTextHeight = ImMax(tabTextSizes[0].y,
-						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					const float tabTextHeight = ImMax(tabTextSizes[0].y, tabTextSizes[1].y);
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
-					float tabWidths[3] = {};
-					float tabX[3] = {};
+					float tabWidths[2] = {};
+					float tabX[2] = {};
 					const float tabOverlap = 10.0f;
 					const float tabStart = footerPageMin.x + 7.0f;
 					for (int i = 0; i < os2MasterTabCount; ++i)
@@ -31318,10 +31319,9 @@ ImGui::EndChild();
 
 					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
 					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
-					const ImU32 os2TabColors[3] = {
+					const ImU32 os2TabColors[2] = {
 						IM_COL32(65,198,220,255),
-						IM_COL32(143,218,177,255),
-						IM_COL32(138,137,225,255)
+						IM_COL32(143,218,177,255)
 					};
 
 					auto drawMasterTab = [&](int i)
