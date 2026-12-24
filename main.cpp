@@ -30775,9 +30775,11 @@ ImGui::EndChild();
 					if (drawOSDSpeedSpinButton("##OSDOpenSlowRate", slowRateLabel,
 						slowSpinY, slowRateSelection, IM_ARRAYSIZE(slowRateValues),
 						slowRateValues, "interface_slowrate"))
+					{
 						snprintf(slowRateLabel, sizeof(slowRateLabel), "%d%%",
 							(int)(atof(slowRateValues[slowRateSelection]) * 100.0 + 0.5));
-
+					}
+					}
 					else if (os2MasterWithFooterActiveTab == 2)
 					{
 						// Estadísticas: ListBox maestro a la izquierda y CheckBox maestro a la derecha.
