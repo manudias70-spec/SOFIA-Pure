@@ -6790,7 +6790,11 @@ void DBPS_OnContentLoad(const char* name, const char* dir, size_t dirlen)
 	{
 		ZL_String contentPath(dir, dirlen + (size_t)(dirlen == 2 && dir[1] == ':' && dir[2] == '\\'));
 		Cross::NormalizePath(Cross::MakePathAbsolute(contentPath));
-		if (ZL_Application::SettingsGet("interface_contentpath") != contentPath)
+		// The launcher passes the selected content again on every start. Do not persist
+		// the player's external game path in its managed configuration.
+		const char* recompLauncherData = getenv("RECOMPLAUNCHER_DATA");
+		if (!(recompLauncherData && recompLauncherData[0]) &&
+			ZL_Application::SettingsGet("interface_contentpath") != contentPath)
 		{
 			ZL_Application::SettingsSet("interface_contentpath", contentPath);
 			DirtySettings();
