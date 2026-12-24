@@ -1,0 +1,43 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "manudias70-spec/SOFIA-Pure",
+  "name": "SOFIA-Pure",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your DOS game file or folder (ZIP/archive, disk image, or extracted game folder).",
+      "formats": [
+        {
+          "type": "file"
+        },
+        {
+          "type": "folder"
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "SOFIA Space.exe"
+    ],
+    "args": [
+      "{input:game}"
+    ]
+  },
+  "folders": {
+    "saves": [
+      {
+        "path": "{data}/saves"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Open Save States",
+      "help": "DOSBox Pure save states for the games you have played.",
+      "open": "saves"
+    }
+  ]
+}
