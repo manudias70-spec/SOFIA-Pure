@@ -29939,7 +29939,7 @@ ImGui::EndChild();
 					static int os2MasterWithFooterActiveTab = 0;
 					const int os2MasterTabCount = 3;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[3] = { "Sonido", "Icono", "Habla" };
+					const char* masterTabLabels[3] = { "Hotkeys", "Icono", "Habla" };
 					const char* masterTabButtonIds[3] = {
 						"##OS2SystemosdTab0", "##OS2SystemosdTab1", "##OS2SystemosdTab2"
 					};
@@ -30194,6 +30194,292 @@ ImGui::EndChild();
 					masterWithFooterDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
 						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
 						IM_COL32(255,255,255,255), 1.0f);
+
+					// Primera pestaña: Hotkeys. El selector se copia exactamente del ListBox maestro.
+					static bool osdHotkeyInitialSelectionPositioned = false;
+					if (os2MasterWithFooterActiveTab == 0)
+					{
+						static const std::vector<std::string> osdHotkeyItems = {
+							"CTRL", "ALT", "SHIFT", "CTRL+ALT", "CTRL+SHIFT",
+							"ALT+SHIFT", "CTRL+ALT+SHIFT", "WIN", "MENU", "None"
+						};
+						static const char* osdHotkeyValues[] = {
+							"1", "2", "4", "3", "5", "6", "7", "8", "16", "0"
+						};
+
+						std::string osdHotkeyValue;
+						mtxCoreOptions.Lock();
+						const char* activeHotkey = GetSetting("interface_hotkeymod", "1");
+						osdHotkeyValue = activeHotkey ? activeHotkey : "1";
+						mtxCoreOptions.Unlock();
+
+						int osdHotkeySelected = 0;
+						for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyValues); ++i)
+							if (osdHotkeyValue == osdHotkeyValues[i])
+							{
+								osdHotkeySelected = i;
+								break;
+							}
+
+						static int osdHotkeyFirstVisible = 0;
+						static int osdHotkeyHorizontalValue = 0;
+						const float osdHotkeyVerticalScale = 0.340f;
+						const float osdHotkeyTotalWidth = 220.0f + 73.0f * osdHotkeyVerticalScale;
+						const float osdHotkeyListHeight = 326.0f * osdHotkeyVerticalScale;
+						const float osdHotkeyHorizontalScale = osdHotkeyTotalWidth / 694.0f;
+						const float osdHotkeyHorizontalHeight = 69.0f * osdHotkeyHorizontalScale;
+
+						if (!osdHotkeyInitialSelectionPositioned)
+						{
+							osdHotkeyFirstVisible = (osdHotkeySelected >= 5) ?
+								osdHotkeySelected - 4 : 0;
+							osdHotkeyInitialSelectionPositioned = true;
+						}
+
+						auto drawOSDHotkeyControlImage = [&](int index,
+							const ImVec2& min, const ImVec2& size)
+						{
+							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+							if (texture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture,
+									min, ImVec2(min.x + size.x, min.y + size.y));
+						};
+
+						auto drawOSDHotkeyMasterListBox = [&](const char* widgetId,
+							const std::vector<std::string>& items, int& selectedIndex,
+							int& firstVisible, int& horizontalValue,
+							const ImVec2& listOrigin, float totalWidth) -> bool
+						{
+							const int visibleRows = 5;
+							const float verticalW = 73.0f * osdHotkeyVerticalScale;
+							const float listW = totalWidth - verticalW;
+							const float listH = osdHotkeyListHeight;
+							const float rowH = listH / (float)visibleRows;
+							const ImVec2 listMin(listOrigin.x, listOrigin.y);
+							const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+							const ImU32 listWhite = IM_COL32(255,255,255,255);
+							const ImU32 listBlack = IM_COL32(0,0,0,255);
+							const ImU32 listShadow = IM_COL32(64,64,64,255);
+							const ImU32 listSelection = IM_COL32(0,0,128,255);
+							const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
+							firstVisible = ImClamp(firstVisible, 0, maxFirstVisible);
+							selectedIndex = items.empty() ? -1 :
+								ImClamp(selectedIndex, -1, (int)items.size() - 1);
+
+							masterWithFooterDraw->AddRectFilled(listMin, listMax, listWhite);
+							masterWithFooterDraw->AddLine(listMin,
+								ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+							masterWithFooterDraw->AddLine(listMin,
+								ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+								ImVec2(listMax.x - 1.0f, listMin.y + 1.0f),
+								IM_COL32(128,128,128,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+								ImVec2(listMin.x + 1.0f, listMax.y - 1.0f),
+								IM_COL32(128,128,128,255), 1.0f);
+							masterWithFooterDraw->PushClipRect(
+								ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+								ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+
+							bool selectionChanged = false;
+							ImGui::PushID(widgetId);
+							for (int row = 0; row < visibleRows; ++row)
+							{
+								const int itemIndex = firstVisible + row;
+								if (itemIndex >= (int)items.size()) break;
+								const float rowY = listMin.y + row * rowH;
+								const ImVec2 rowMin(listMin.x + 2.0f, rowY + 1.0f);
+								const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
+								if (itemIndex == selectedIndex)
+									masterWithFooterDraw->AddRectFilled(rowMin, rowMax,
+										listSelection);
+								const ImU32 textColor = (itemIndex == selectedIndex) ?
+									listWhite : listBlack;
+								const float textOffset = (float)horizontalValue * 1.15f;
+								const ImVec2 textSize = SofiWinOS2RoleTextSize(
+									SOFI_WIN3X_FONT_MENU, items[itemIndex].c_str());
+								SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+									ImVec2(listMin.x + 9.0f - textOffset,
+										rowY + (rowH - textSize.y) * 0.5f),
+									textColor, items[itemIndex].c_str());
+
+								ImGui::SetCursorScreenPos(rowMin);
+								ImGui::PushID(itemIndex);
+								if (ImGui::InvisibleButton("##OSDHotkeyListItem",
+									ImVec2(listW - 4.0f, rowH - 1.0f)))
+								{
+									selectedIndex = itemIndex;
+									selectionChanged = true;
+								}
+								ImGui::PopID();
+							}
+							ImGui::PopID();
+							masterWithFooterDraw->PopClipRect();
+
+							const float vX = listMax.x;
+							const float vArrowW = 73.0f * osdHotkeyVerticalScale;
+							const float vUpH = 93.0f * osdHotkeyVerticalScale;
+							const float vDownH = 86.0f * osdHotkeyVerticalScale;
+							const float vChannelH = 147.0f * osdHotkeyVerticalScale;
+							const float vChannelY = listMin.y + vUpH;
+							const float vThumbH = 90.0f * osdHotkeyVerticalScale;
+							const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
+							const float vRatio = maxFirstVisible > 0 ?
+								(float)firstVisible / (float)maxFirstVisible : 0.0f;
+							const float vThumbY = vChannelY + vTravel * vRatio;
+							drawOSDHotkeyControlImage(0, ImVec2(vX, listMin.y),
+								ImVec2(vArrowW, vUpH));
+							drawOSDHotkeyControlImage(7, ImVec2(vX, vChannelY),
+								ImVec2(vArrowW, vChannelH));
+							drawOSDHotkeyControlImage(4,
+								ImVec2(vX + (vArrowW - 53.0f * osdHotkeyVerticalScale) * 0.5f,
+									vThumbY),
+								ImVec2(53.0f * osdHotkeyVerticalScale, vThumbH));
+							drawOSDHotkeyControlImage(1,
+								ImVec2(vX, vChannelY + vChannelH),
+								ImVec2(vArrowW, vDownH));
+							ImGui::PushID(widgetId);
+							ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
+							if (ImGui::InvisibleButton("##OSDHotkeyScrollUp",
+								ImVec2(vArrowW, vUpH)) && firstVisible > 0)
+								--firstVisible;
+							ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+							ImGui::InvisibleButton("##OSDHotkeyScrollTrack",
+								ImVec2(vArrowW, vChannelH));
+							if (ImGui::IsItemActive() && maxFirstVisible > 0)
+							{
+								const float mouseRatio = ImClamp(
+									(ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) /
+									vTravel, 0.0f, 1.0f);
+								firstVisible = ImClamp((int)(mouseRatio * maxFirstVisible + 0.5f),
+									0, maxFirstVisible);
+							}
+							ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+							if (ImGui::InvisibleButton("##OSDHotkeyScrollDown",
+								ImVec2(vArrowW, vDownH)) && firstVisible < maxFirstVisible)
+								++firstVisible;
+							ImGui::PopID();
+
+							const float hY = listMax.y;
+							const float hArrowLeftW = 95.0f * osdHotkeyHorizontalScale;
+							const float hArrowRightW = 148.0f * osdHotkeyHorizontalScale;
+							const float hArrowH = 67.0f * osdHotkeyHorizontalScale;
+							const float hChannelW = ImMax(1.0f,
+								totalWidth - hArrowLeftW - hArrowRightW);
+							const float hChannelH = 69.0f * osdHotkeyHorizontalScale;
+							const float hThumbW = 366.0f * osdHotkeyHorizontalScale;
+							const float hThumbH = 48.0f * osdHotkeyHorizontalScale;
+							const float hChannelX = listMin.x + hArrowLeftW;
+							const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
+							const float hThumbX = hChannelX + hTravel *
+								((float)horizontalValue / 100.0f);
+							drawOSDHotkeyControlImage(3, ImVec2(listMin.x, hY),
+								ImVec2(hArrowLeftW, hArrowH));
+							drawOSDHotkeyControlImage(6, ImVec2(hChannelX, hY),
+								ImVec2(hChannelW, hChannelH));
+							drawOSDHotkeyControlImage(5,
+								ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f),
+								ImVec2(hThumbW, hThumbH));
+							drawOSDHotkeyControlImage(2,
+								ImVec2(hChannelX + hChannelW, hY),
+								ImVec2(hArrowRightW, hArrowH));
+							ImGui::PushID(widgetId);
+							ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
+							if (ImGui::InvisibleButton("##OSDHotkeyHorizontalDecrease",
+								ImVec2(hArrowLeftW, hArrowH)))
+								horizontalValue = ImMax(0, horizontalValue - 5);
+							ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+							ImGui::InvisibleButton("##OSDHotkeyHorizontalTrack",
+								ImVec2(hChannelW, hChannelH));
+							if (ImGui::IsItemActive() && hTravel > 0.5f)
+							{
+								const float mouseRatio = ImClamp(
+									(ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) /
+									hTravel, 0.0f, 1.0f);
+								horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f),
+									0, 100);
+							}
+							ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+							if (ImGui::InvisibleButton("##OSDHotkeyHorizontalIncrease",
+								ImVec2(hArrowRightW, hArrowH)))
+								horizontalValue = ImMin(100, horizontalValue + 5);
+							ImGui::PopID();
+							return selectionChanged;
+						};
+
+						const float osdHotkeyLabelHeight = SofiWinOS2RoleTextSize(
+							SOFI_WIN3X_FONT_MENU, SofiText("Modificador de atajo", "Hotkey modifier")).y;
+						const float osdHotkeyTextRowsHeight = 8.0f * 18.0f;
+						const float osdHotkeyNoteHeight = SofiWinOS2RoleTextSize(
+							SOFI_WIN3X_FONT_MENU, SofiText(
+								"(F11 y F12 sin modificador se envían al programa DOS.)",
+								"(F11 and F12 without a modifier are sent to the DOS program.)")).y;
+						const float osdHotkeyBlockHeight = osdHotkeyLabelHeight + 5.0f +
+							osdHotkeyListHeight + osdHotkeyHorizontalHeight + 16.0f +
+							osdHotkeyTextRowsHeight + 8.0f + osdHotkeyNoteHeight;
+						const float osdHotkeyBlockTop = sheetMax.y - 12.0f - osdHotkeyBlockHeight;
+						const float osdHotkeyListX = sheetMin.x +
+							((sheetMax.x - sheetMin.x) - osdHotkeyTotalWidth) * 0.5f;
+						const ImVec2 osdHotkeyListOrigin(osdHotkeyListX,
+							osdHotkeyBlockTop + osdHotkeyLabelHeight + 5.0f);
+
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(osdHotkeyListX, osdHotkeyBlockTop),
+							IM_COL32(0,0,128,255),
+							SofiText("Modificador de atajo", "Hotkey modifier"));
+
+						if (drawOSDHotkeyMasterListBox("##OS2SystemOSDHotkeyList",
+							osdHotkeyItems, osdHotkeySelected, osdHotkeyFirstVisible,
+							osdHotkeyHorizontalValue, osdHotkeyListOrigin,
+							osdHotkeyTotalWidth))
+						{
+							if (osdHotkeySelected >= 0 &&
+								osdHotkeySelected < IM_ARRAYSIZE(osdHotkeyValues))
+							{
+								SofiVideoSetSetting("interface_hotkeymod",
+									osdHotkeyValues[osdHotkeySelected]);
+								SofiPlaySystemSound("SELECT");
+							}
+						}
+
+						const char* osdHotkeyLines[] = {
+							SofiText("F1: Pausa", "F1: Pause"),
+							SofiText("F2: Cámara lenta", "F2: Slow motion"),
+							SofiText("F3: Avance rápido", "F3: Fast forward"),
+							SofiText("F5: Guardado rápido", "F5: Quick save"),
+							SofiText("F7: Pantalla completa", "F7: Fullscreen"),
+							SofiText("F9: Carga rápida", "F9: Quick load"),
+							SofiText("MIDI NEXT: Scroll Lock  |  Modificador de atajo + F12",
+								"MIDI NEXT: Scroll Lock  |  Hotkey modifier + F12"),
+							SofiText("Controller Mapper: Modificador de atajo + F11",
+								"Controller Mapper: Hotkey modifier + F11")
+						};
+						const float osdHotkeyTextStartY = osdHotkeyListOrigin.y +
+							osdHotkeyListHeight + osdHotkeyHorizontalHeight + 16.0f;
+						for (int i = 0; i < IM_ARRAYSIZE(osdHotkeyLines); ++i)
+						{
+							const ImVec2 lineSize = SofiWinOS2RoleTextSize(
+								SOFI_WIN3X_FONT_MENU, osdHotkeyLines[i]);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(sheetMin.x + ((sheetMax.x - sheetMin.x) - lineSize.x) * 0.5f,
+									osdHotkeyTextStartY + i * 18.0f),
+								IM_COL32(0,0,0,255), osdHotkeyLines[i]);
+						}
+
+						const char* osdHotkeyDosNote = SofiText(
+							"(F11 y F12 sin modificador se envían al programa DOS.)",
+							"(F11 and F12 without a modifier are sent to the DOS program.)");
+						const ImVec2 osdHotkeyDosNoteSize = SofiWinOS2RoleTextSize(
+							SOFI_WIN3X_FONT_MENU, osdHotkeyDosNote);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(sheetMin.x + ((sheetMax.x - sheetMin.x) - osdHotkeyDosNoteSize.x) * 0.5f,
+								osdHotkeyTextStartY + osdHotkeyTextRowsHeight + 8.0f),
+							IM_COL32(96,96,96,255), osdHotkeyDosNote);
+					}
+					else
+						osdHotkeyInitialSelectionPositioned = false;
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
