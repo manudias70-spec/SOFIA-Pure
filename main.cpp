@@ -29939,7 +29939,7 @@ ImGui::EndChild();
 					static int os2MasterWithFooterActiveTab = 0;
 					const int os2MasterTabCount = 3;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[3] = { "Hotkeys", "Icono", "Habla" };
+					const char* masterTabLabels[3] = { "Hotkeys", "Speed Hack", "Habla" };
 					const char* masterTabButtonIds[3] = {
 						"##OS2SystemosdTab0", "##OS2SystemosdTab1", "##OS2SystemosdTab2"
 					};
@@ -30489,6 +30489,295 @@ ImGui::EndChild();
 							ImVec2(osdHotkeyListX,
 								osdHotkeyTextStartY + osdHotkeyTextRowsHeight + 8.0f),
 							IM_COL32(96,96,96,255), osdHotkeyDosNote);
+					}
+					else if (os2MasterWithFooterActiveTab == 1)
+					{
+						// Speed Hack: RadioButtons y SpinButtons copiados del Panel Maestro Controles.
+						osdHotkeyInitialSelectionPositioned = false;
+						auto readOSDSpeedSetting = [](const char* key, const char* fallback) -> std::string
+						{
+							mtxCoreOptions.Lock();
+							const char* value = GetSetting(key, fallback);
+							std::string result = value ? value : fallback;
+							mtxCoreOptions.Unlock();
+							return result;
+						};
+
+						const char* speedModeValues[2] = { "toggle", "hold" };
+						const char* speedModeLabels[2] = { "Toggle", "Hold" };
+						const std::string activeSpeedMode =
+							readOSDSpeedSetting("interface_speedtoggle", "toggle");
+						int speedModeSelection = (activeSpeedMode == "hold") ? 1 : 0;
+
+						// Los dos botones originales conservan su posición relativa,
+						// sustituidos por los círculos OS/2 Warp de 16 px del molde.
+						const char* speedModeTitle = SofiText(
+							"Modo de avance rápido / cámara lenta",
+							"Fast forward / slow motion mode");
+						const ImVec2 speedModeTitleSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, speedModeTitle);
+						const float speedLeftX = sheetMin.x + 20.0f;
+						const float speedBottom = sheetMax.y - 18.0f;
+						const float speedSpinFieldW = 112.0f;
+						const float speedSpinFieldH = 27.0f;
+						const float speedSpinRowGap = 16.0f;
+						const float slowSpinY = speedBottom - speedSpinFieldH;
+						const float fastSpinY = slowSpinY - speedSpinFieldH - speedSpinRowGap;
+						const ImVec2 fastLabelSize = SofiWinOS2RoleTextSize(
+							SOFI_WIN3X_FONT_MENU,
+							SofiText("Límite de avance rápido", "Fast forward limit"));
+						const ImVec2 slowLabelSize = SofiWinOS2RoleTextSize(
+							SOFI_WIN3X_FONT_MENU,
+							SofiText("Velocidad de cámara lenta", "Slow motion speed"));
+						const float speedSpinLabelWidth = ImMax(fastLabelSize.x, slowLabelSize.x);
+						const float speedSpinFieldX = speedLeftX + 10.0f +
+							12.0f + speedSpinLabelWidth + 12.0f;
+
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(speedLeftX + 10.0f,
+								fastSpinY - 8.0f - speedModeTitleSize.y),
+							IM_COL32(0,0,128,255), speedModeTitle);
+
+						const float speedRadioRadius = 8.0f;
+						const float speedRadioY = fastSpinY - 8.0f;
+						float speedRadioX = speedLeftX + 10.0f;
+						for (int radio = 0; radio < 2; ++radio)
+						{
+							const float cy = speedRadioY;
+							const ImVec2 radioMin(speedRadioX, cy - speedRadioRadius);
+							const ImVec2 radioMax(speedRadioX + speedRadioRadius * 2.0f,
+								cy + speedRadioRadius);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(
+								SOFI_WIN3X_FONT_MENU, speedModeLabels[radio]);
+							const ImVec2 labelPos(radioMax.x + 5.0f,
+								cy - labelSize.y * 0.5f);
+
+							// Dibujo idéntico al RadioButton maestro: bisel circular,
+							// ocho segmentos de luz/sombra y punto negro de selección.
+							masterWithFooterDraw->AddCircleFilled(
+								ImVec2(speedRadioX + speedRadioRadius, cy),
+								speedRadioRadius, IM_COL32(206,206,206,255), 16);
+							masterWithFooterDraw->AddCircle(
+								ImVec2(speedRadioX + speedRadioRadius, cy),
+								speedRadioRadius, IM_COL32(96,96,96,255), 16, 1.0f);
+							const ImVec2 radioCenter(speedRadioX + speedRadioRadius, cy);
+							const float arcRadius = speedRadioRadius - 1.5f;
+							for (int segment = 0; segment < 8; ++segment)
+							{
+								const float a0 = 3.14159265f +
+									(3.14159265f * segment / 8.0f);
+								const float a1 = 3.14159265f +
+									(3.14159265f * (segment + 1) / 8.0f);
+								masterWithFooterDraw->AddLine(
+									ImVec2(radioCenter.x + cosf(a0) * arcRadius,
+										radioCenter.y + sinf(a0) * arcRadius),
+									ImVec2(radioCenter.x + cosf(a1) * arcRadius,
+										radioCenter.y + sinf(a1) * arcRadius),
+									IM_COL32(255,255,255,255), 1.0f);
+								const float b0 = 3.14159265f * segment / 8.0f;
+								const float b1 = 3.14159265f * (segment + 1) / 8.0f;
+								masterWithFooterDraw->AddLine(
+									ImVec2(radioCenter.x + cosf(b0) * arcRadius,
+										radioCenter.y + sinf(b0) * arcRadius),
+									ImVec2(radioCenter.x + cosf(b1) * arcRadius,
+										radioCenter.y + sinf(b1) * arcRadius),
+									IM_COL32(128,128,128,255), 1.0f);
+							}
+							if (speedModeSelection == radio)
+								masterWithFooterDraw->AddCircleFilled(
+									ImVec2(speedRadioX + speedRadioRadius, cy),
+									3.0f, IM_COL32(0,0,0,255), 12);
+
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								labelPos, IM_COL32(0,0,0,255), speedModeLabels[radio]);
+							ImGui::SetCursorScreenPos(
+								ImVec2(speedRadioX, cy - speedRadioRadius - 2.0f));
+							ImGui::PushID(radio);
+							if (ImGui::InvisibleButton("##OS2SpeedHackRadio",
+								ImVec2(speedRadioRadius * 2.0f + 5.0f + labelSize.x,
+									speedRadioRadius * 2.0f + 4.0f)))
+							{
+								speedModeSelection = radio;
+								SofiVideoSetSetting("interface_speedtoggle",
+										speedModeValues[radio]);
+								SofiPlaySystemSound("SELECT");
+							}
+							ImGui::PopID();
+							speedRadioX += speedRadioRadius * 2.0f + 5.0f +
+								labelSize.x + 28.0f;
+						}
+
+						// Rangos idénticos a los valores aceptados por el OSD original.
+						static const char* fastRateValues[] = {
+							"1.1", "1.2", "1.3", "1.5", "1.75", "2", "2.5", "3",
+							"4", "5", "6", "7", "8", "9", "10", "0"
+						};
+						static const char* slowRateValues[] = {
+							"0.1", "0.2", "0.3", "0.4", "0.5", "0.6",
+							"0.7", "0.75", "0.8", "0.85", "0.9", "0.95"
+						};
+
+						std::string fastRateValue =
+							readOSDSpeedSetting("interface_fastrate", "5");
+						std::string slowRateValue =
+							readOSDSpeedSetting("interface_slowrate", "0.3");
+						int fastRateSelection = 9;
+					int slowRateSelection = 2;
+					for (int i = 0; i < IM_ARRAYSIZE(fastRateValues); ++i)
+						if (fastRateValue == fastRateValues[i]) { fastRateSelection = i; break; }
+					for (int i = 0; i < IM_ARRAYSIZE(slowRateValues); ++i)
+						if (slowRateValue == slowRateValues[i]) { slowRateSelection = i; break; }
+
+					char fastRateLabel[24];
+					if (strcmp(fastRateValues[fastRateSelection], "0") == 0)
+						snprintf(fastRateLabel, sizeof(fastRateLabel), "%s",
+							SofiText("Máxima", "Maximum"));
+					else
+						snprintf(fastRateLabel, sizeof(fastRateLabel), "%d%%",
+							(int)(atof(fastRateValues[fastRateSelection]) * 100.0 + 0.5));
+				char slowRateLabel[24];
+					snprintf(slowRateLabel, sizeof(slowRateLabel), "%d%%",
+						(int)(atof(slowRateValues[slowRateSelection]) * 100.0 + 0.5));
+
+					// SpinButton maestro: campo 112x27, flechas 23px y biseles originales.
+					auto drawOSDSpeedSpinButton = [&](const char* controlId,
+							const char* valueLabel, float fieldY, int& selection,
+							int optionCount, const char* const* optionValues,
+							const char* settingKey) -> bool
+						{
+							const ImU32 spinBlack = IM_COL32(0,0,0,255);
+							const ImU32 spinDark = IM_COL32(96,96,96,255);
+							const ImU32 spinMid = IM_COL32(128,128,128,255);
+							const ImU32 spinLight = IM_COL32(255,255,255,255);
+							const ImVec2 spinFieldMin(speedSpinFieldX, fieldY);
+							const ImVec2 spinFieldMax(speedSpinFieldX + speedSpinFieldW,
+								fieldY + speedSpinFieldH);
+							masterWithFooterDraw->AddRectFilled(spinFieldMin, spinFieldMax, spinLight);
+							// Campo hundido: negro arriba/izquierda, luz abajo/derecha.
+							masterWithFooterDraw->AddLine(spinFieldMin,
+								ImVec2(spinFieldMax.x, spinFieldMin.y), spinBlack, 1.0f);
+							masterWithFooterDraw->AddLine(spinFieldMin,
+								ImVec2(spinFieldMin.x, spinFieldMax.y), spinBlack, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(spinFieldMin.x + 1.0f, spinFieldMin.y + 1.0f),
+								ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f),
+								IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(spinFieldMin.x + 1.0f, spinFieldMin.y + 1.0f),
+								ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f),
+								IM_COL32(96,96,96,255), 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(spinFieldMin.x + 1.0f, spinFieldMax.y - 1.0f),
+								ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f),
+								spinLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(spinFieldMax.x - 1.0f, spinFieldMin.y + 1.0f),
+								ImVec2(spinFieldMax.x - 1.0f, spinFieldMax.y - 1.0f),
+								spinLight, 1.0f);
+
+							const float spinButtonW = ImMin(23.0f, speedSpinFieldW - 42.0f);
+							const float spinButtonX = spinFieldMax.x - spinButtonW - 2.0f;
+							const ImVec2 spinButtonMin(spinButtonX, fieldY + 2.0f);
+							const ImVec2 spinButtonMax(spinFieldMax.x - 2.0f,
+								spinFieldMax.y - 2.0f);
+							masterWithFooterDraw->AddRectFilled(spinButtonMin, spinButtonMax, os2Gray);
+							masterWithFooterDraw->AddLine(spinButtonMin,
+								ImVec2(spinButtonMax.x, spinButtonMin.y), spinLight, 1.0f);
+							masterWithFooterDraw->AddLine(spinButtonMin,
+								ImVec2(spinButtonMin.x, spinButtonMax.y), spinLight, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(spinButtonMin.x, spinButtonMax.y),
+								ImVec2(spinButtonMax.x, spinButtonMin.y), spinDark, 1.0f);
+							masterWithFooterDraw->AddLine(
+								ImVec2(spinButtonMin.x + 1.0f, spinButtonMax.y - 1.0f),
+								ImVec2(spinButtonMax.x - 1.0f, spinButtonMin.y + 1.0f),
+								spinMid, 1.0f);
+
+							const float spinCenterX = spinButtonMin.x + spinButtonW * 0.28f;
+							const float spinUpperY = spinButtonMin.y + 6.0f;
+							const ImVec2 spinUpTriangle[3] = {
+								ImVec2(spinCenterX - 3.0f, spinUpperY + 3.0f),
+								ImVec2(spinCenterX + 3.0f, spinUpperY + 3.0f),
+								ImVec2(spinCenterX, spinUpperY - 2.0f)
+							};
+							masterWithFooterDraw->AddConvexPolyFilled(spinUpTriangle, 3, spinBlack);
+							const float spinLowerX = spinButtonMin.x + spinButtonW * 0.72f;
+							const float spinLowerY = spinButtonMax.y - 6.0f;
+							const ImVec2 spinDownTriangle[3] = {
+								ImVec2(spinLowerX - 3.0f, spinLowerY - 3.0f),
+								ImVec2(spinLowerX + 3.0f, spinLowerY - 3.0f),
+								ImVec2(spinLowerX, spinLowerY + 2.0f)
+							};
+							masterWithFooterDraw->AddConvexPolyFilled(spinDownTriangle, 3, spinBlack);
+
+							const ImVec2 valueSize = SofiWinOS2RoleTextSize(
+								SOFI_WIN3X_FONT_MENU, valueLabel);
+							SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(spinFieldMin.x + 5.0f,
+									fieldY + (speedSpinFieldH - valueSize.y) * 0.5f),
+								spinBlack, valueLabel);
+
+							bool changed = false;
+							ImGui::PushID(controlId);
+							ImGui::SetCursorScreenPos(spinButtonMin);
+							if (ImGui::InvisibleButton("##OS2SpinUp",
+								ImVec2(spinButtonW, (speedSpinFieldH - 4.0f) * 0.5f)))
+							{
+								const int nextIndex = ImMin(optionCount - 1, selection + 1);
+								if (nextIndex != selection)
+								{
+									selection = nextIndex;
+									changed = true;
+								}
+							}
+							ImGui::SetCursorScreenPos(ImVec2(spinButtonMin.x,
+								spinButtonMin.y + (speedSpinFieldH - 4.0f) * 0.5f));
+							if (ImGui::InvisibleButton("##OS2SpinDown",
+								ImVec2(spinButtonW, (speedSpinFieldH - 4.0f) * 0.5f)))
+							{
+								const int nextIndex = ImMax(0, selection - 1);
+								if (nextIndex != selection)
+								{
+									selection = nextIndex;
+									changed = true;
+								}
+							}
+							ImGui::PopID();
+							if (changed)
+							{
+								SofiVideoSetSetting(settingKey, optionValues[selection]);
+								SofiPlaySystemSound("SELECT");
+							}
+							return changed;
+						};
+
+					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(speedLeftX + 10.0f,
+							fastSpinY + (speedSpinFieldH - fastLabelSize.y) * 0.5f),
+						IM_COL32(0,0,128,255),
+						SofiText("Límite de avance rápido", "Fast forward limit"));
+					SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(speedLeftX + 10.0f,
+							slowSpinY + (speedSpinFieldH - slowLabelSize.y) * 0.5f),
+						IM_COL32(0,0,128,255),
+						SofiText("Velocidad de cámara lenta", "Slow motion speed"));
+
+					if (drawOSDSpeedSpinButton("##OSDOpenFastRate", fastRateLabel,
+						fastSpinY, fastRateSelection, IM_ARRAYSIZE(fastRateValues),
+						fastRateValues, "interface_fastrate"))
+					{
+						if (strcmp(fastRateValues[fastRateSelection], "0") == 0)
+							snprintf(fastRateLabel, sizeof(fastRateLabel), "%s",
+								SofiText("Máxima", "Maximum"));
+						else
+							snprintf(fastRateLabel, sizeof(fastRateLabel), "%d%%",
+								(int)(atof(fastRateValues[fastRateSelection]) * 100.0 + 0.5));
+					}
+					if (drawOSDSpeedSpinButton("##OSDOpenSlowRate", slowRateLabel,
+						slowSpinY, slowRateSelection, IM_ARRAYSIZE(slowRateValues),
+						slowRateValues, "interface_slowrate"))
+						snprintf(slowRateLabel, sizeof(slowRateLabel), "%d%%",
+							(int)(atof(slowRateValues[slowRateSelection]) * 100.0 + 0.5));
 					}
 					else
 						osdHotkeyInitialSelectionPositioned = false;
