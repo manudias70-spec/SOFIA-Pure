@@ -10926,6 +10926,22 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 						applyWindowSize = true;
 					}
 					maximized = savedMaxValue.c_str()[0] == '1';
+					// Win3x release: apply the compact 50% startup geometry once,
+					// then keep the user's subsequently saved size and position.
+					if (SofiIsWin3xSkin(SofiSkinSelection))
+					{
+						ZL_String startupGeometryVersion = ZL_Application::SettingsGet("win3x_pm_startup_geometry_v2");
+						if (startupGeometryVersion.c_str()[0] != '1')
+						{
+							restoredSize = ImVec2((display.x - 28.0f) * 0.5f, (display.y - 72.0f) * 0.5f);
+							windowPos = ImVec2((display.x - restoredSize.x) * 0.5f, (display.y - restoredSize.y) * 0.5f);
+							restoredPos = windowPos;
+							maximized = false;
+							applyWindowSize = true;
+							ZL_Application::SettingsSet("win3x_pm_startup_geometry_v2", "1");
+							DirtySettings();
+						}
+					}
 					geometryLoaded = true;
 				}
 				auto saveProgramManagerGeometry = [&](const ImVec2& pos, const ImVec2& size, bool isMaximized)
