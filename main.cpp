@@ -33175,6 +33175,16 @@ ImGui::EndChild();
 						SofiWin3xChibiPosition = ImVec2(16.0f, chibiDisplay.y - SofiWin3xChibiSize.y - 16.0f);
 					if (visible.c_str()[0]) SofiWin3xChibiVisible = visible.c_str()[0] == '1';
 					if (minimized.c_str()[0]) SofiWin3xChibiMinimized = minimized.c_str()[0] == '1';
+					// Apply the reference desktop placement once, then preserve user geometry.
+					ZL_String chibiStartupGeometryVersion = ZL_Application::SettingsGet("win3x_chibi_startup_geometry_v2");
+					if (chibiStartupGeometryVersion.c_str()[0] != '1')
+					{
+						SofiWin3xChibiSize = ImVec2(380.0f, 310.0f);
+						SofiWin3xChibiPosition = ImVec2(chibiDisplay.x - SofiWin3xChibiSize.x - 45.0f, 36.0f);
+						SofiWin3xChibiMinimized = false;
+						ZL_Application::SettingsSet("win3x_chibi_startup_geometry_v2", "1");
+						DirtySettings();
+					}
 					SofiWin3xChibiGeometryLoaded = true;
 				}
 				if (SofiWin3xChibiVisible)
