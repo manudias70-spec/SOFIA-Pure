@@ -2790,10 +2790,13 @@ static void SofiWin3xLoadSession()
 		: (savedFamily >= 0 && savedFamily < SOFI_WIN3X_FONT_FAMILY_COUNT);
 	SofiCurrentWin3xTypography().selectedFamily = validSavedFamily ? savedFamily :
 		(SofiIsOS2Skin(SofiSkinSelection) ? SOFI_WINOS2_FONT_WORKPLACE_GOTHIC : SOFI_WIN3X_FONT_IBM_PLEX);
+	const float win3xDefaultFontSizes[SOFI_WIN3X_FONT_ROLE_COUNT] = { 22.0f, 20.0f, 20.0f, 19.0f, 16.0f };
 	for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
 	{
 		const std::string prefix = std::string(SofiCurrentSkinSettingsPrefix()) + "font_role_" + std::to_string(role) + "_";
 		const std::string savedSize = ZL_Application::SettingsGet((prefix + "size").c_str()).c_str();
+		if (!SofiIsOS2Skin(SofiSkinSelection))
+			SofiCurrentWin3xTypography().roles[role].size = win3xDefaultFontSizes[role];
 		if (!savedSize.empty())
 		{
 			const float size=(float)atof(savedSize.c_str());
@@ -2802,8 +2805,10 @@ static void SofiWin3xLoadSession()
 			if(size>=minSize && size<=maxSize) SofiCurrentWin3xTypography().roles[role].size=size;
 		}
 		SofiCurrentWin3xTypography().roles[role].family = SofiCurrentWin3xTypography().selectedFamily;
-		SofiCurrentWin3xTypography().roles[role].style = SofiWin3xReadBoolSetting(prefix + "bold", false) ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
-		SofiCurrentWin3xTypography().roles[role].uppercase = SofiWin3xReadBoolSetting(prefix + "uppercase", false);
+		const bool defaultBold = !SofiIsOS2Skin(SofiSkinSelection) && (role == SOFI_WIN3X_FONT_TITLE || role == SOFI_WIN3X_FONT_GROUP || role == SOFI_WIN3X_FONT_TEXT);
+		const bool defaultUppercase = !SofiIsOS2Skin(SofiSkinSelection) && role == SOFI_WIN3X_FONT_TITLE;
+		SofiCurrentWin3xTypography().roles[role].style = SofiWin3xReadBoolSetting(prefix + "bold", defaultBold) ? SOFI_WIN3X_FONT_BOLD : SOFI_WIN3X_FONT_REGULAR;
+		SofiCurrentWin3xTypography().roles[role].uppercase = SofiWin3xReadBoolSetting(prefix + "uppercase", defaultUppercase);
 	}
 	for (int group = 0; group < 3; ++group)
 	{
@@ -11981,7 +11986,7 @@ else if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection
 								// Win3x GAMES: reuse the existing game library, but present each cover
 								// at classic Program Manager icon scale. This branch is Win3x-only.
 								ZL_String savedGameCoverSize = ZL_Application::SettingsGet("win3x_game_cover_size");
-								float coverWidth = savedGameCoverSize.c_str()[0] ? (float)atof(savedGameCoverSize.c_str()) : 44.0f;
+								float coverWidth = savedGameCoverSize.c_str()[0] ? (float)atof(savedGameCoverSize.c_str()) : 65.0f;
 								if (coverWidth < 44.0f || coverWidth > 110.0f) coverWidth = 44.0f;
 								const float coverHeight = coverWidth * (57.0f / 44.0f);
 								const float cellWidth = ImMax(76.0f, coverWidth + 32.0f);
