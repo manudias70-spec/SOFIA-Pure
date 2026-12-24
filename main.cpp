@@ -31443,9 +31443,9 @@ ImGui::EndChild();
 
 						// Marco de grupo Entrada General.
 						const float inputGroupX = sheetMin.x + 8.0f;
-						const float inputGroupY = sheetMax.y - inputGroupH - 8.0f;
 						const float inputGroupW = sheetMax.x - sheetMin.x - 16.0f;
 						const float inputGroupH = 370.0f;
+						const float inputGroupY = sheetMax.y - inputGroupH - 8.0f;
 						const ImVec2 inputGroupMin(inputGroupX, inputGroupY + 1.0f);
 						const ImVec2 inputGroupMax(inputGroupX + inputGroupW, inputGroupY + inputGroupH);
 						const char* inputGroupTitle = SofiText("Entrada General", "General Input");
