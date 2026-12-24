@@ -31566,8 +31566,7 @@ ImGui::EndChild();
 						const float listH = 326.0f*listScale;
 						const float listVWidth = 73.0f*listScale;
 						const float listHScale = listTotalW/694.0f;
-						const float listHHeight = 69.0f*listHScale;
-						const int listRows = 5;
+												const int listRows = 5;
 						const ImVec2 listMin(inputGroupX+14.0f,inputGroupY+78.0f);
 						const float listW = listTotalW-listVWidth;
 						const ImVec2 listMax(listMin.x+listW,listMin.y+listH);
@@ -31669,78 +31668,175 @@ ImGui::EndChild();
 						if (ImGui::InvisibleButton("##OS2InputHInc",ImVec2(hRight,hArrowH))) listHorizontal=ImMin(100,listHorizontal+5);
 						ImGui::PopID();
 
-						// Slider de la zona muerta: canal/cursor/botones/texturas con geometría del molde.
-						const char* deadzoneLabel=SofiText("Zona muerta analógica del joystick","Joystick analog deadzone");
-						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
-							ImVec2(inputGroupX+14.0f,inputGroupY+222.0f),inputBlue,deadzoneLabel);
+						// Slider maestro OS/2: marco, canal, cursor, botones y escala sin alterar ninguna cota.
 						if (deadzoneValues.empty())
 						{
-							static const char* fallback[]={"0","5","10","15","20","25","30","35","40"};
-							for (const char* value:fallback) { deadzoneValues.emplace_back(value); deadzoneNumbers.push_back(atoi(value)); }
-							deadzoneActive="15";
+							static const char* fallback[] = { "0", "5", "10", "15", "20", "25", "30", "35", "40" };
+							for (const char* value : fallback)
+							{
+								deadzoneValues.emplace_back(value);
+								deadzoneNumbers.push_back(atoi(value));
+							}
+							deadzoneActive = "15";
 						}
-						int deadzoneSelected=0, bestDelta=0x7fffffff;
-						const int activeDeadzone=atoi(deadzoneActive.c_str());
-						for (int i=0;i<(int)deadzoneValues.size();++i)
+						int deadzoneSelected = 0;
+						int deadzoneBestDelta = 0x7fffffff;
+						const int activeDeadzone = atoi(deadzoneActive.c_str());
+						for (int i = 0; i < (int)deadzoneValues.size(); ++i)
 						{
-							if (deadzoneValues[i]==deadzoneActive) { deadzoneSelected=i; bestDelta=-1; break; }
-							const int delta=abs(deadzoneNumbers[i]-activeDeadzone);
-							if (delta<bestDelta) { bestDelta=delta; deadzoneSelected=i; }
+							if (deadzoneValues[i] == deadzoneActive)
+							{
+								deadzoneSelected = i;
+								deadzoneBestDelta = -1;
+								break;
+							}
+							const int delta = abs(deadzoneNumbers[i] - activeDeadzone);
+							if (delta < deadzoneBestDelta)
+							{
+								deadzoneBestDelta = delta;
+								deadzoneSelected = i;
+							}
 						}
-						const float sgx=inputGroupX+14.0f, sgy=inputGroupY+243.0f;
-						const ImVec2 smin(sgx,sgy+4.0f), smax(sgx+236.0f,sgy+78.0f);
-						masterWithFooterDraw->AddRectFilled(smin,smax,os2Gray);
-						masterWithFooterDraw->AddLine(smin,ImVec2(smax.x,smin.y),inputBase,1.0f);
-						masterWithFooterDraw->AddLine(smin,ImVec2(smin.x,smax.y),inputBase,1.0f);
-						masterWithFooterDraw->AddLine(smax,ImVec2(smax.x,smin.y),inputBase,1.0f);
-						masterWithFooterDraw->AddLine(smin,ImVec2(smax.x,smax.y),inputBase,1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(smin.x+1,smin.y+1),ImVec2(smax.x-1,smin.y+1),inputLight,1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(smin.x+1,smin.y+1),ImVec2(smin.x+1,smax.y-1),inputLight,1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(smin.x+1,smax.y-1),ImVec2(smax.x-1,smax.y-1),inputShadow,1.0f);
-						masterWithFooterDraw->AddLine(ImVec2(smax.x-1,smin.y+1),ImVec2(smax.x-1,smax.y-1),inputShadow,1.0f);
-						const float sx=sgx+12.0f, sy=sgy+24.0f, sw=164.0f, sh=17.0f, tw=15.0f, th=31.0f;
-						const float travel=ImMax(1.0f,sw-tw), ratio=deadzoneValues.size()>1?(float)deadzoneSelected/(float)(deadzoneValues.size()-1):0.0f;
-						const float thumbX=sx+travel*ratio, thumbY=sy+(sh-th)*0.5f;
-						const unsigned int channelTexture=SofiLoadOS2MasterControlTexture(12);
-						const unsigned int thumbTexture=SofiLoadOS2MasterControlTexture(10);
-						const unsigned int buttonsTexture=SofiLoadOS2MasterControlTexture(11);
-						if (channelTexture) masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)channelTexture,ImVec2(sx,sy),ImVec2(sx+sw,sy+sh));
-						if (thumbTexture) masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)thumbTexture,ImVec2(thumbX,thumbY),ImVec2(thumbX+tw,thumbY+th));
-						const float bx=sx+sw+5.0f, by=sy+(sh-15.0f)*0.5f;
-						if (buttonsTexture) masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)buttonsTexture,ImVec2(bx,by),ImVec2(bx+30.0f,by+15.0f));
-						for (int tick=0;tick<=10;++tick)
+
+						const char* deadzoneLabel = SofiText(
+							"Zona muerta analógica del joystick", "Joystick analog deadzone");
+						const float sliderGroupX = inputGroupX + 14.0f;
+						const float sliderGroupY = inputGroupY + 222.0f;
+						const ImVec2 sliderGroupMin(sliderGroupX, sliderGroupY + 4.0f);
+						const ImVec2 sliderGroupMax(sliderGroupX + 236.0f, sliderGroupY + 78.0f);
+						masterWithFooterDraw->AddRectFilled(sliderGroupMin, sliderGroupMax, os2Gray);
+						const ImVec2 sliderTitleSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, deadzoneLabel);
+						const float sliderTitleGapMin = sliderGroupX + 5.0f;
+						const float sliderTitleGapMax = sliderGroupX + 10.0f + sliderTitleSize.x;
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMin.y),
+							ImVec2(sliderTitleGapMin, sliderGroupMin.y), inputBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderTitleGapMax, sliderGroupMin.y),
+							ImVec2(sliderGroupMax.x, sliderGroupMin.y), inputBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMin.y),
+							ImVec2(sliderGroupMin.x, sliderGroupMax.y), inputBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x, sliderGroupMin.y),
+							ImVec2(sliderGroupMax.x, sliderGroupMax.y), inputBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x, sliderGroupMax.y),
+							ImVec2(sliderGroupMax.x, sliderGroupMax.y), inputBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMin.y + 1.0f),
+							ImVec2(sliderTitleGapMin, sliderGroupMin.y + 1.0f), inputLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderTitleGapMax, sliderGroupMin.y + 1.0f),
+							ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMin.y + 1.0f), inputLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMin.y + 1.0f),
+							ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y - 1.0f), inputLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y - 1.0f),
+							ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMax.y - 1.0f), inputShadow, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMin.y + 1.0f),
+							ImVec2(sliderGroupMax.x - 1.0f, sliderGroupMax.y - 1.0f), inputShadow, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y + 1.0f),
+							ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 1.0f), inputLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMin.x + 1.0f, sliderGroupMax.y + 2.0f),
+							ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 2.0f), inputLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x + 1.0f, sliderGroupMin.y + 1.0f),
+							ImVec2(sliderGroupMax.x + 1.0f, sliderGroupMax.y + 2.0f), inputLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMin.y + 1.0f),
+							ImVec2(sliderGroupMax.x + 2.0f, sliderGroupMax.y + 2.0f), inputLight, 1.0f);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(sliderGroupX + 7.0f, sliderGroupY), inputBlue, deadzoneLabel);
+
+						const float sliderChannelX = sliderGroupX + 12.0f;
+						const float sliderChannelY = sliderGroupY + 24.0f;
+						const float sliderChannelW = 164.0f;
+						const float sliderChannelH = 17.0f;
+						const float sliderThumbW = 15.0f;
+						const float sliderThumbH = 31.0f;
+						const float sliderTravel = ImMax(1.0f, sliderChannelW - sliderThumbW);
+						const float sliderRatio = deadzoneValues.size() > 1
+							? (float)deadzoneSelected / (float)(deadzoneValues.size() - 1) : 0.0f;
+						const float sliderThumbX = sliderChannelX + sliderTravel * sliderRatio;
+						const float sliderThumbY = sliderChannelY + (sliderChannelH - sliderThumbH) * 0.5f;
+						const unsigned int sliderChannelTexture = SofiLoadOS2MasterControlTexture(12);
+						const unsigned int sliderThumbTexture = SofiLoadOS2MasterControlTexture(10);
+						const unsigned int sliderButtonsTexture = SofiLoadOS2MasterControlTexture(11);
+						if (sliderChannelTexture)
+							masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)sliderChannelTexture,
+								ImVec2(sliderChannelX, sliderChannelY),
+								ImVec2(sliderChannelX + sliderChannelW, sliderChannelY + sliderChannelH));
+						if (sliderThumbTexture)
+							masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)sliderThumbTexture,
+								ImVec2(sliderThumbX, sliderThumbY),
+								ImVec2(sliderThumbX + sliderThumbW, sliderThumbY + sliderThumbH));
+						const float sliderButtonsX = sliderChannelX + sliderChannelW + 5.0f;
+						const float sliderButtonsY = sliderChannelY + (sliderChannelH - 15.0f) * 0.5f;
+						if (sliderButtonsTexture)
+							masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)sliderButtonsTexture,
+								ImVec2(sliderButtonsX, sliderButtonsY),
+								ImVec2(sliderButtonsX + 30.0f, sliderButtonsY + 15.0f));
+
+						for (int tick = 0; tick <= 10; ++tick)
 						{
-							const float tx=sx+8.0f+(sw-16.0f)*(float)tick/10.0f;
-							masterWithFooterDraw->AddLine(ImVec2(tx,sgy+47.0f),ImVec2(tx,sgy+55.0f),inputBase,1.0f);
-							masterWithFooterDraw->AddLine(ImVec2(tx-1.0f,sgy+47.0f),ImVec2(tx-1.0f,sgy+54.0f),inputLight,1.0f);
-							masterWithFooterDraw->AddLine(ImVec2(tx+1.0f,sgy+48.0f),ImVec2(tx+1.0f,sgy+56.0f),inputLight,1.0f);
+							const float tickX = sliderChannelX + 8.0f +
+								(sliderChannelW - 16.0f) * (float)tick / 10.0f;
+							const float tickTop = sliderGroupY + 47.0f;
+							const float tickBottom = sliderGroupY + 55.0f;
+							masterWithFooterDraw->AddLine(ImVec2(tickX, tickTop),
+								ImVec2(tickX, tickBottom), inputBase, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(tickX - 1.0f, tickTop),
+								ImVec2(tickX - 1.0f, tickBottom - 1.0f), inputLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(tickX + 1.0f, tickTop + 1.0f),
+								ImVec2(tickX + 1.0f, tickBottom + 1.0f), inputLight, 1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(tickX, tickBottom + 1.0f),
+								ImVec2(tickX + 1.0f, tickBottom + 1.0f), inputLight, 1.0f);
 						}
-						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(sx,sgy+58.0f),inputBlue,SofiText("Mínimo","Minimum"));
-						const ImVec2 maxSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,SofiText("Máximo","Maximum"));
-						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(sx+sw-maxSize.x,sgy+58.0f),inputBlue,SofiText("Máximo","Maximum"));
-						const std::string percentLabel=deadzoneValues[deadzoneSelected]+"%";
-						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(sgx+252.0f,sgy+31.0f),inputBlack,percentLabel.c_str());
-						bool deadzoneChanged=false;
+						const ImVec2 sliderMaxLabelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Máximo", "Maximum"));
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(sliderChannelX, sliderGroupY + 58.0f), inputBlue,
+							SofiText("Mínimo", "Minimum"));
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(sliderChannelX + sliderChannelW - sliderMaxLabelSize.x,
+								sliderGroupY + 58.0f), inputBlue, SofiText("Máximo", "Maximum"));
+
+						const std::string deadzonePercentLabel = deadzoneValues[deadzoneSelected] + "%";
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(sliderGroupX + 252.0f, sliderGroupY + 31.0f),
+							inputBlack, deadzonePercentLabel.c_str());
+
+						bool deadzoneChanged = false;
 						ImGui::PushID("OS2InputJoystickDeadzone");
-						ImGui::SetCursorScreenPos(ImVec2(sx,thumbY));
-						ImGui::InvisibleButton("##OS2InputDeadzoneTrack",ImVec2(sw,th));
-						if (ImGui::IsItemActive() && deadzoneValues.size()>1)
+						ImGui::SetCursorScreenPos(ImVec2(sliderChannelX, sliderThumbY));
+						ImGui::InvisibleButton("##OS2InputDeadzoneTrack",
+							ImVec2(sliderChannelW, sliderThumbH));
+						if (ImGui::IsItemActive() && deadzoneValues.size() > 1)
 						{
-							const float t=ImClamp((ImGui::GetIO().MousePos.x-sx-tw*0.5f)/travel,0.0f,1.0f);
-							const int requested=ImClamp((int)(t*(deadzoneValues.size()-1)+0.5f),0,(int)deadzoneValues.size()-1);
-							if (requested!=deadzoneSelected) { deadzoneSelected=requested; deadzoneChanged=true; }
+							const float ratio = ImClamp((ImGui::GetIO().MousePos.x -
+								sliderChannelX - sliderThumbW * 0.5f) / sliderTravel, 0.0f, 1.0f);
+							const int requestedIndex = ImClamp(
+								(int)(ratio * (deadzoneValues.size() - 1) + 0.5f),
+								0, (int)deadzoneValues.size() - 1);
+							if (requestedIndex != deadzoneSelected)
+							{
+								deadzoneSelected = requestedIndex;
+								deadzoneChanged = true;
+							}
 						}
-						ImGui::SetCursorScreenPos(ImVec2(bx,by));
-						if (ImGui::InvisibleButton("##OS2InputDeadzoneMinus",ImVec2(15.0f,15.0f)) && deadzoneSelected>0)
-						{ --deadzoneSelected; deadzoneChanged=true; }
-						ImGui::SetCursorScreenPos(ImVec2(bx+15.0f,by));
-						if (ImGui::InvisibleButton("##OS2InputDeadzonePlus",ImVec2(15.0f,15.0f)) && deadzoneSelected<(int)deadzoneValues.size()-1)
-						{ ++deadzoneSelected; deadzoneChanged=true; }
+						ImGui::SetCursorScreenPos(ImVec2(sliderButtonsX, sliderButtonsY));
+						if (ImGui::InvisibleButton("##OS2InputDeadzoneDecrease",
+							ImVec2(15.0f, 15.0f)) && deadzoneSelected > 0)
+						{
+							--deadzoneSelected;
+							deadzoneChanged = true;
+						}
+						ImGui::SetCursorScreenPos(ImVec2(sliderButtonsX + 15.0f, sliderButtonsY));
+						if (ImGui::InvisibleButton("##OS2InputDeadzoneIncrease",
+							ImVec2(15.0f, 15.0f)) &&
+							deadzoneSelected < (int)deadzoneValues.size() - 1)
+						{
+							++deadzoneSelected;
+							deadzoneChanged = true;
+						}
 						ImGui::PopID();
 						if (deadzoneChanged)
-							SofiVideoSetSetting("dosbox_pure_joystick_analog_deadzone",deadzoneValues[deadzoneSelected].c_str());
+							SofiVideoSetSetting("dosbox_pure_joystick_analog_deadzone",
+								deadzoneValues[deadzoneSelected].c_str());
 
-						// Tercer CheckBox del grupo: intervalos temporizados del joystick.
+// Tercer CheckBox del grupo: intervalos temporizados del joystick.
 						const bool timedEnabled=joystickTimedActive!="false";
 						if (drawInputCheckBox(712,SofiText("Intervalos temporizados del joystick","Joystick timed intervals"),
 							timedEnabled,ImVec2(inputGroupX+14.0f,inputGroupY+338.0f),false))
