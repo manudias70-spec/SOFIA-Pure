@@ -31171,7 +31171,7 @@ ImGui::EndChild();
 					static int os2MasterWithFooterActiveTab = 0;
 					const int os2MasterTabCount = 3;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[3] = { "Sonido", "Icono", "Habla" };
+					const char* masterTabLabels[3] = { "Entrada General", "Icono", "Habla" };
 					const char* masterTabButtonIds[3] = {
 						"##OS2SysteminputTab0", "##OS2SysteminputTab1", "##OS2SysteminputTab2"
 					};
@@ -31429,6 +31429,329 @@ ImGui::EndChild();
 
 					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
 					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
+					// Primera pestaña: Entrada General.
+					// Copias funcionales de los controles de Panel maestro controles; el molde no se modifica.
+					static bool os2InputKeyboardSelectionPositioned = false;
+					if (os2MasterWithFooterActiveTab == 0)
+					{
+						const ImU32 inputBlack = IM_COL32(0,0,0,255);
+						const ImU32 inputBlue = IM_COL32(0,0,128,255);
+						const ImU32 inputWhite = IM_COL32(255,255,255,255);
+						const ImU32 inputBase = IM_COL32(176,176,176,255);
+						const ImU32 inputLight = IM_COL32(255,255,255,255);
+						const ImU32 inputShadow = IM_COL32(160,160,160,255);
+
+						// Marco de grupo Entrada General.
+						const float inputGroupX = sheetMin.x + 8.0f;
+						const float inputGroupY = headerRuleY + 15.0f;
+						const float inputGroupW = sheetMax.x - sheetMin.x - 16.0f;
+						const float inputGroupH = 370.0f;
+						const ImVec2 inputGroupMin(inputGroupX, inputGroupY + 1.0f);
+						const ImVec2 inputGroupMax(inputGroupX + inputGroupW, inputGroupY + inputGroupH);
+						const char* inputGroupTitle = SofiText("Entrada General", "General Input");
+						const ImVec2 inputTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, inputGroupTitle);
+						const float inputTitleGapMin = inputGroupX + 5.0f;
+						const float inputTitleGapMax = inputGroupX + 10.0f + inputTitleSize.x;
+						masterWithFooterDraw->AddRectFilled(inputGroupMin, inputGroupMax, os2Gray);
+						masterWithFooterDraw->AddLine(inputGroupMin, ImVec2(inputTitleGapMin,inputGroupMin.y), inputBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(inputTitleGapMax,inputGroupMin.y), ImVec2(inputGroupMax.x,inputGroupMin.y), inputBase, 1.0f);
+						masterWithFooterDraw->AddLine(inputGroupMin, ImVec2(inputGroupMin.x,inputGroupMax.y), inputBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(inputGroupMax.x,inputGroupMin.y), inputGroupMax, inputBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(inputGroupMin.x,inputGroupMax.y), inputGroupMax, inputBase, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(inputGroupMin.x+1,inputGroupMin.y+1), ImVec2(inputTitleGapMin,inputGroupMin.y+1), inputLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(inputTitleGapMax,inputGroupMin.y+1), ImVec2(inputGroupMax.x-1,inputGroupMin.y+1), inputLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(inputGroupMin.x+1,inputGroupMin.y+1), ImVec2(inputGroupMin.x+1,inputGroupMax.y-1), inputLight, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(inputGroupMin.x+1,inputGroupMax.y-1), ImVec2(inputGroupMax.x-1,inputGroupMax.y-1), inputShadow, 1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(inputGroupMax.x-1,inputGroupMin.y+1), ImVec2(inputGroupMax.x-1,inputGroupMax.y-1), inputShadow, 1.0f);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(inputGroupX+10.0f,inputGroupY-7.0f), inputBlue, inputGroupTitle);
+
+						// Valores reales y etiquetas de las opciones del core.
+						std::vector<std::string> keyboardLabels, keyboardValues, deadzoneValues;
+						std::vector<int> deadzoneNumbers;
+						std::string keyboardActive, autoMappingActive, joystickTimedActive, deadzoneActive;
+						mtxCoreOptions.Lock();
+						const retro_core_option_v2_definition* keyboardOption = SofiLauncherFindCoreOption("dosbox_pure_keyboard_layout");
+						if (keyboardOption && keyboardOption->values)
+						{
+							const char* active = GetSetting("dosbox_pure_keyboard_layout", keyboardOption->default_value ? keyboardOption->default_value : "");
+							keyboardActive = active ? active : "";
+							for (int i=0; keyboardOption->values[i].value; ++i)
+							{
+								const char* raw = keyboardOption->values[i].label && keyboardOption->values[i].label[0]
+									? keyboardOption->values[i].label : keyboardOption->values[i].value;
+								const char* translated = SofiTranslate(raw);
+								keyboardLabels.emplace_back(translated ? translated : raw);
+								keyboardValues.emplace_back(keyboardOption->values[i].value);
+							}
+						}
+						const retro_core_option_v2_definition* autoOption = SofiLauncherFindCoreOption("dosbox_pure_auto_mapping");
+						if (autoOption)
+						{
+							const char* active = GetSetting("dosbox_pure_auto_mapping", autoOption->default_value ? autoOption->default_value : "true");
+							autoMappingActive = active ? active : "true";
+						}
+						const retro_core_option_v2_definition* timedOption = SofiLauncherFindCoreOption("dosbox_pure_joystick_timed");
+						if (timedOption)
+						{
+							const char* active = GetSetting("dosbox_pure_joystick_timed", timedOption->default_value ? timedOption->default_value : "true");
+							joystickTimedActive = active ? active : "true";
+						}
+						const retro_core_option_v2_definition* deadzoneOption = SofiLauncherFindCoreOption("dosbox_pure_joystick_analog_deadzone");
+						if (deadzoneOption && deadzoneOption->values)
+						{
+							const char* active = GetSetting("dosbox_pure_joystick_analog_deadzone", deadzoneOption->default_value ? deadzoneOption->default_value : "15");
+							deadzoneActive = active ? active : "15";
+							for (int i=0; deadzoneOption->values[i].value; ++i)
+							{
+								deadzoneValues.emplace_back(deadzoneOption->values[i].value);
+								deadzoneNumbers.push_back(atoi(deadzoneOption->values[i].value));
+							}
+						}
+						mtxCoreOptions.Unlock();
+
+						// CheckBox maestro: 15 px, bisel original y solamente tilde azul.
+						auto drawInputCheckBox = [&](int controlId, const char* label, bool checked,
+							const ImVec2& checkMin, bool disabled) -> bool
+						{
+							const float size = 15.0f, cy = checkMin.y + 7.5f;
+							const ImVec2 checkMax(checkMin.x+size,checkMin.y+size);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,label);
+							masterWithFooterDraw->AddRectFilled(checkMin,checkMax,IM_COL32(192,192,192,255));
+							masterWithFooterDraw->AddLine(checkMin,ImVec2(checkMax.x,checkMin.y),IM_COL32(96,96,96,255),1.0f);
+							masterWithFooterDraw->AddLine(checkMin,ImVec2(checkMin.x,checkMax.y),IM_COL32(96,96,96,255),1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(checkMin.x+1,checkMax.y-1),ImVec2(checkMax.x,checkMax.y-1),inputWhite,1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(checkMax.x-1,checkMin.y+1),ImVec2(checkMax.x-1,checkMax.y),inputWhite,1.0f);
+							if (checked)
+							{
+								masterWithFooterDraw->AddLine(ImVec2(checkMin.x+3,checkMin.y+7),ImVec2(checkMin.x+6,checkMin.y+10),inputBlue,2.0f);
+								masterWithFooterDraw->AddLine(ImVec2(checkMin.x+6,checkMin.y+10),ImVec2(checkMin.x+12,checkMin.y+3),inputBlue,2.0f);
+							}
+							SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+								ImVec2(checkMax.x+5,cy-labelSize.y*0.5f),
+								disabled ? IM_COL32(128,128,128,255) : inputBlack,label);
+							ImGui::PushID(controlId);
+							if (disabled) ImGui::BeginDisabled();
+							ImGui::SetCursorScreenPos(ImVec2(checkMin.x,checkMin.y-2.0f));
+							const bool clicked = ImGui::InvisibleButton("##OS2InputCheckBox",
+								ImVec2(size+5.0f+labelSize.x,size+4.0f));
+							if (disabled) ImGui::EndDisabled();
+							ImGui::PopID();
+							return clicked && !disabled;
+						};
+
+						bool autoEnabled = autoMappingActive != "false";
+						bool autoNotice = autoMappingActive == "notify";
+						if (drawInputCheckBox(710,SofiText("Asignación automática del control","Automatic gamepad mapping"),
+							autoEnabled,ImVec2(inputGroupX+14.0f,inputGroupY+24.0f),false))
+						{
+							autoEnabled = !autoEnabled;
+							SofiVideoSetSetting("dosbox_pure_auto_mapping",autoEnabled ? "true" : "false");
+							SofiPlaySystemSound("SELECT");
+						}
+						if (drawInputCheckBox(711,SofiText("Aviso","Notification"),autoNotice,
+							ImVec2(inputGroupX+inputGroupW-108.0f,inputGroupY+24.0f),!autoEnabled))
+						{
+							autoNotice = !autoNotice;
+							SofiVideoSetSetting("dosbox_pure_auto_mapping",autoNotice ? "notify" : "true");
+							SofiPlaySystemSound("SELECT");
+						}
+
+						// Distribución del teclado: ListBox de cinco filas con las ocho texturas originales.
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(inputGroupX+14.0f,inputGroupY+56.0f),inputBlack,
+							SofiText("Distribución del teclado","Keyboard layout"));
+						const float listScale = 0.340f;
+						const float listTotalW = 220.0f + 73.0f*listScale;
+						const float listH = 326.0f*listScale;
+						const float listVWidth = 73.0f*listScale;
+						const float listHScale = listTotalW/694.0f;
+						const float listHHeight = 69.0f*listHScale;
+						const int listRows = 5;
+						const ImVec2 listMin(inputGroupX+14.0f,inputGroupY+78.0f);
+						const float listW = listTotalW-listVWidth;
+						const ImVec2 listMax(listMin.x+listW,listMin.y+listH);
+						const float rowH = listH/(float)listRows;
+						static int listFirst = 0, listHorizontal = 0;
+						int listSelected = -1;
+						for (int i=0;i<(int)keyboardValues.size();++i)
+							if (keyboardValues[i]==keyboardActive) { listSelected=i; break; }
+						if (!keyboardLabels.empty() && listSelected<0) listSelected=0;
+						const int listMaxFirst = ImMax(0,(int)keyboardLabels.size()-listRows);
+						listFirst = ImClamp(listFirst,0,listMaxFirst);
+						if (!os2InputKeyboardSelectionPositioned && listSelected>=0)
+						{
+							listFirst = listSelected>=listRows ? listSelected-listRows+1 : 0;
+							os2InputKeyboardSelectionPositioned = true;
+						}
+						masterWithFooterDraw->AddRectFilled(listMin,listMax,inputWhite);
+						masterWithFooterDraw->AddLine(listMin,ImVec2(listMax.x,listMin.y),IM_COL32(64,64,64,255),1.0f);
+						masterWithFooterDraw->AddLine(listMin,ImVec2(listMin.x,listMax.y),IM_COL32(64,64,64,255),1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(listMin.x+1,listMin.y+1),ImVec2(listMax.x-1,listMin.y+1),IM_COL32(128,128,128,255),1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(listMin.x+1,listMin.y+1),ImVec2(listMin.x+1,listMax.y-1),IM_COL32(128,128,128,255),1.0f);
+						masterWithFooterDraw->PushClipRect(ImVec2(listMin.x+2,listMin.y+2),ImVec2(listMax.x-2,listMax.y-2),true);
+						for (int row=0;row<listRows;++row)
+						{
+							const int item=listFirst+row;
+							if (item>=(int)keyboardLabels.size()) break;
+							const float y=listMin.y+(float)row*rowH;
+							const ImVec2 rmin(listMin.x+2,y+1), rmax(listMax.x-2,y+rowH);
+							const bool selected=item==listSelected;
+							if (selected) masterWithFooterDraw->AddRectFilled(rmin,rmax,IM_COL32(0,0,128,255));
+							const float offset=(float)listHorizontal*1.15f;
+							const ImVec2 textSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,keyboardLabels[item].c_str());
+							SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+								ImVec2(listMin.x+9.0f-offset,y+(rowH-textSize.y)*0.5f),
+								selected ? inputWhite : inputBlack,keyboardLabels[item].c_str());
+							ImGui::SetCursorScreenPos(rmin);
+							ImGui::PushID(item);
+							const bool pressed=ImGui::InvisibleButton("##OS2InputKeyboardRow",ImVec2(listW-4.0f,rowH-1.0f));
+							ImGui::PopID();
+							if (pressed && item<(int)keyboardValues.size())
+							{
+								listSelected=item;
+								SofiVideoSetSetting("dosbox_pure_keyboard_layout",keyboardValues[item].c_str());
+								SofiPlaySystemSound("SELECT");
+							}
+						}
+						if (keyboardLabels.empty())
+							SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+								ImVec2(listMin.x+8.0f,listMin.y+8.0f),IM_COL32(96,96,96,255),
+								SofiText("Distribuciones no disponibles","Keyboard layouts unavailable"));
+						masterWithFooterDraw->PopClipRect();
+
+						auto drawKeyboardTexture = [&](int index,const ImVec2& pos,const ImVec2& size)
+						{
+							const unsigned int texture=SofiLoadOS2MasterControlTexture(index);
+							if (texture) masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture,
+								pos,ImVec2(pos.x+size.x,pos.y+size.y));
+						};
+						const float vx=listMax.x, vArrow=73.0f*listScale, vUp=93.0f*listScale;
+						const float vDown=86.0f*listScale, vChannel=147.0f*listScale;
+						const float vY=listMin.y+vUp, vThumb=90.0f*listScale;
+						const float vTravel=ImMax(1.0f,vChannel-vThumb);
+						const float vThumbY=vY+vTravel*(listMaxFirst>0?(float)listFirst/(float)listMaxFirst:0.0f);
+						drawKeyboardTexture(0,ImVec2(vx,listMin.y),ImVec2(vArrow,vUp));
+						drawKeyboardTexture(7,ImVec2(vx,vY),ImVec2(vArrow,vChannel));
+						drawKeyboardTexture(4,ImVec2(vx+(vArrow-53.0f*listScale)*0.5f,vThumbY),ImVec2(53.0f*listScale,vThumb));
+						drawKeyboardTexture(1,ImVec2(vx,vY+vChannel),ImVec2(vArrow,vDown));
+						ImGui::PushID("OS2InputKeyboardList");
+						ImGui::SetCursorScreenPos(ImVec2(vx,listMin.y));
+						if (ImGui::InvisibleButton("##OS2InputScrollUp",ImVec2(vArrow,vUp)) && listFirst>0) --listFirst;
+						ImGui::SetCursorScreenPos(ImVec2(vx,vY));
+						ImGui::InvisibleButton("##OS2InputScrollTrack",ImVec2(vArrow,vChannel));
+						if (ImGui::IsItemActive() && listMaxFirst>0)
+						{
+							const float ratio=ImClamp((ImGui::GetIO().MousePos.y-vY-vThumb*0.5f)/vTravel,0.0f,1.0f);
+							listFirst=ImClamp((int)(ratio*listMaxFirst+0.5f),0,listMaxFirst);
+						}
+						ImGui::SetCursorScreenPos(ImVec2(vx,vY+vChannel));
+						if (ImGui::InvisibleButton("##OS2InputScrollDown",ImVec2(vArrow,vDown)) && listFirst<listMaxFirst) ++listFirst;
+						const float hy=listMax.y, hLeft=95.0f*listHScale, hRight=148.0f*listHScale;
+						const float hArrowH=67.0f*listHScale, hChannelW=ImMax(1.0f,listTotalW-hLeft-hRight);
+						const float hChannelH=69.0f*listHScale, hThumbW=366.0f*listHScale, hThumbH=48.0f*listHScale;
+						const float hX=listMin.x+hLeft, hTravel=ImMax(0.0f,hChannelW-hThumbW);
+						const float hThumbX=hX+hTravel*(float)listHorizontal/100.0f;
+						drawKeyboardTexture(3,ImVec2(listMin.x,hy),ImVec2(hLeft,hArrowH));
+						drawKeyboardTexture(6,ImVec2(hX,hy),ImVec2(hChannelW,hChannelH));
+						drawKeyboardTexture(5,ImVec2(hThumbX,hy+(hChannelH-hThumbH)*0.5f),ImVec2(hThumbW,hThumbH));
+						drawKeyboardTexture(2,ImVec2(hX+hChannelW,hy),ImVec2(hRight,hArrowH));
+						ImGui::SetCursorScreenPos(ImVec2(listMin.x,hy));
+						if (ImGui::InvisibleButton("##OS2InputHDec",ImVec2(hLeft,hArrowH))) listHorizontal=ImMax(0,listHorizontal-5);
+						ImGui::SetCursorScreenPos(ImVec2(hX,hy));
+						ImGui::InvisibleButton("##OS2InputHTrack",ImVec2(hChannelW,hChannelH));
+						if (ImGui::IsItemActive() && hTravel>0.5f)
+						{
+							const float ratio=ImClamp((ImGui::GetIO().MousePos.x-hX-hThumbW*0.5f)/hTravel,0.0f,1.0f);
+							listHorizontal=ImClamp((int)(ratio*100.0f+0.5f),0,100);
+						}
+						ImGui::SetCursorScreenPos(ImVec2(hX+hChannelW,hy));
+						if (ImGui::InvisibleButton("##OS2InputHInc",ImVec2(hRight,hArrowH))) listHorizontal=ImMin(100,listHorizontal+5);
+						ImGui::PopID();
+
+						// Slider de la zona muerta: canal/cursor/botones/texturas con geometría del molde.
+						const char* deadzoneLabel=SofiText("Zona muerta analógica del joystick","Joystick analog deadzone");
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(inputGroupX+14.0f,inputGroupY+222.0f),inputBlue,deadzoneLabel);
+						if (deadzoneValues.empty())
+						{
+							static const char* fallback[]={"0","5","10","15","20","25","30","35","40"};
+							for (const char* value:fallback) { deadzoneValues.emplace_back(value); deadzoneNumbers.push_back(atoi(value)); }
+							deadzoneActive="15";
+						}
+						int deadzoneSelected=0, bestDelta=0x7fffffff;
+						const int activeDeadzone=atoi(deadzoneActive.c_str());
+						for (int i=0;i<(int)deadzoneValues.size();++i)
+						{
+							if (deadzoneValues[i]==deadzoneActive) { deadzoneSelected=i; bestDelta=-1; break; }
+							const int delta=abs(deadzoneNumbers[i]-activeDeadzone);
+							if (delta<bestDelta) { bestDelta=delta; deadzoneSelected=i; }
+						}
+						const float sgx=inputGroupX+14.0f, sgy=inputGroupY+243.0f;
+						const ImVec2 smin(sgx,sgy+4.0f), smax(sgx+236.0f,sgy+78.0f);
+						masterWithFooterDraw->AddRectFilled(smin,smax,os2Gray);
+						masterWithFooterDraw->AddLine(smin,ImVec2(smax.x,smin.y),inputBase,1.0f);
+						masterWithFooterDraw->AddLine(smin,ImVec2(smin.x,smax.y),inputBase,1.0f);
+						masterWithFooterDraw->AddLine(smax,ImVec2(smax.x,smin.y),inputBase,1.0f);
+						masterWithFooterDraw->AddLine(smin,ImVec2(smax.x,smax.y),inputBase,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(smin.x+1,smin.y+1),ImVec2(smax.x-1,smin.y+1),inputLight,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(smin.x+1,smin.y+1),ImVec2(smin.x+1,smax.y-1),inputLight,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(smin.x+1,smax.y-1),ImVec2(smax.x-1,smax.y-1),inputShadow,1.0f);
+						masterWithFooterDraw->AddLine(ImVec2(smax.x-1,smin.y+1),ImVec2(smax.x-1,smax.y-1),inputShadow,1.0f);
+						const float sx=sgx+12.0f, sy=sgy+24.0f, sw=164.0f, sh=17.0f, tw=15.0f, th=31.0f;
+						const float travel=ImMax(1.0f,sw-tw), ratio=deadzoneValues.size()>1?(float)deadzoneSelected/(float)(deadzoneValues.size()-1):0.0f;
+						const float thumbX=sx+travel*ratio, thumbY=sy+(sh-th)*0.5f;
+						const unsigned int channelTexture=SofiLoadOS2MasterControlTexture(12);
+						const unsigned int thumbTexture=SofiLoadOS2MasterControlTexture(10);
+						const unsigned int buttonsTexture=SofiLoadOS2MasterControlTexture(11);
+						if (channelTexture) masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)channelTexture,ImVec2(sx,sy),ImVec2(sx+sw,sy+sh));
+						if (thumbTexture) masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)thumbTexture,ImVec2(thumbX,thumbY),ImVec2(thumbX+tw,thumbY+th));
+						const float bx=sx+sw+5.0f, by=sy+(sh-15.0f)*0.5f;
+						if (buttonsTexture) masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)buttonsTexture,ImVec2(bx,by),ImVec2(bx+30.0f,by+15.0f));
+						for (int tick=0;tick<=10;++tick)
+						{
+							const float tx=sx+8.0f+(sw-16.0f)*(float)tick/10.0f;
+							masterWithFooterDraw->AddLine(ImVec2(tx,sgy+47.0f),ImVec2(tx,sgy+55.0f),inputBase,1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(tx-1.0f,sgy+47.0f),ImVec2(tx-1.0f,sgy+54.0f),inputLight,1.0f);
+							masterWithFooterDraw->AddLine(ImVec2(tx+1.0f,sgy+48.0f),ImVec2(tx+1.0f,sgy+56.0f),inputLight,1.0f);
+						}
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(sx,sgy+58.0f),inputBlue,SofiText("Mínimo","Minimum"));
+						const ImVec2 maxSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,SofiText("Máximo","Maximum"));
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(sx+sw-maxSize.x,sgy+58.0f),inputBlue,SofiText("Máximo","Maximum"));
+						const std::string percentLabel=deadzoneValues[deadzoneSelected]+"%";
+						SofiWinOS2DrawRoleText(masterWithFooterDraw,SOFI_WIN3X_FONT_MENU,ImVec2(sgx+252.0f,sgy+31.0f),inputBlack,percentLabel.c_str());
+						bool deadzoneChanged=false;
+						ImGui::PushID("OS2InputJoystickDeadzone");
+						ImGui::SetCursorScreenPos(ImVec2(sx,thumbY));
+						ImGui::InvisibleButton("##OS2InputDeadzoneTrack",ImVec2(sw,th));
+						if (ImGui::IsItemActive() && deadzoneValues.size()>1)
+						{
+							const float t=ImClamp((ImGui::GetIO().MousePos.x-sx-tw*0.5f)/travel,0.0f,1.0f);
+							const int requested=ImClamp((int)(t*(deadzoneValues.size()-1)+0.5f),0,(int)deadzoneValues.size()-1);
+							if (requested!=deadzoneSelected) { deadzoneSelected=requested; deadzoneChanged=true; }
+						}
+						ImGui::SetCursorScreenPos(ImVec2(bx,by));
+						if (ImGui::InvisibleButton("##OS2InputDeadzoneMinus",ImVec2(15.0f,15.0f)) && deadzoneSelected>0)
+						{ --deadzoneSelected; deadzoneChanged=true; }
+						ImGui::SetCursorScreenPos(ImVec2(bx+15.0f,by));
+						if (ImGui::InvisibleButton("##OS2InputDeadzonePlus",ImVec2(15.0f,15.0f)) && deadzoneSelected<(int)deadzoneValues.size()-1)
+						{ ++deadzoneSelected; deadzoneChanged=true; }
+						ImGui::PopID();
+						if (deadzoneChanged)
+							SofiVideoSetSetting("dosbox_pure_joystick_analog_deadzone",deadzoneValues[deadzoneSelected].c_str());
+
+						// Tercer CheckBox del grupo: intervalos temporizados del joystick.
+						const bool timedEnabled=joystickTimedActive!="false";
+						if (drawInputCheckBox(712,SofiText("Intervalos temporizados del joystick","Joystick timed intervals"),
+							timedEnabled,ImVec2(inputGroupX+14.0f,inputGroupY+338.0f),false))
+						{
+							SofiVideoSetSetting("dosbox_pure_joystick_timed",timedEnabled?"false":"true");
+							SofiPlaySystemSound("SELECT");
+						}
+					}
+					else
+						os2InputKeyboardSelectionPositioned = false;
+
 					auto addMasterTabButton = [&](int i)
 					{
 						ImGui::SetCursorScreenPos(ImVec2(tabX[i], tabTop));
