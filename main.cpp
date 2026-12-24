@@ -30516,7 +30516,7 @@ ImGui::EndChild();
 							"Fast forward / slow motion mode");
 						const ImVec2 speedModeTitleSize =
 							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, speedModeTitle);
-						const float speedLeftX = sheetMin.x + 20.0f;
+						const float speedLeftX = sheetMin.x + 10.0f;
 						const float speedBottom = sheetMax.y - 18.0f;
 						const float speedSpinFieldW = 112.0f;
 						const float speedSpinFieldH = 27.0f;
