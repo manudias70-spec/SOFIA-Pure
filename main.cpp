@@ -30533,13 +30533,12 @@ ImGui::EndChild();
 						const float speedSpinFieldX = speedLeftX + 10.0f +
 							12.0f + speedSpinLabelWidth + 12.0f;
 
+						const float speedRadioRadius = 8.0f;
+						const float speedRadioY = fastSpinY - 24.0f;
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(speedLeftX + 10.0f,
-								fastSpinY - 8.0f - speedModeTitleSize.y),
+								speedRadioY - speedRadioRadius - 7.0f - speedModeTitleSize.y),
 							IM_COL32(0,0,128,255), speedModeTitle);
-
-						const float speedRadioRadius = 8.0f;
-						const float speedRadioY = fastSpinY - 8.0f;
 						float speedRadioX = speedLeftX + 10.0f;
 						for (int radio = 0; radio < 2; ++radio)
 						{
