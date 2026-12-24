@@ -29939,7 +29939,7 @@ ImGui::EndChild();
 					static int os2MasterWithFooterActiveTab = 0;
 					const int os2MasterTabCount = 3;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
-					const char* masterTabLabels[3] = { "Hotkeys", "Speed Hack", "Habla" };
+					const char* masterTabLabels[3] = { "Hotkeys", "Speed Hack", "Estadísticas" };
 					const char* masterTabButtonIds[3] = {
 						"##OS2SystemosdTab0", "##OS2SystemosdTab1", "##OS2SystemosdTab2"
 					};
@@ -30777,6 +30777,314 @@ ImGui::EndChild();
 						slowRateValues, "interface_slowrate"))
 						snprintf(slowRateLabel, sizeof(slowRateLabel), "%d%%",
 							(int)(atof(slowRateValues[slowRateSelection]) * 100.0 + 0.5));
+
+					else if (os2MasterWithFooterActiveTab == 2)
+					{
+						// Estadísticas: ListBox maestro a la izquierda y CheckBox maestro a la derecha.
+						const ImU32 osdStatsBlue = IM_COL32(0,0,128,255);
+						const ImU32 osdStatsBlack = IM_COL32(0,0,0,255);
+
+						static const std::vector<std::string> osdStatsFpsItems = {
+							SofiText("Desactivado", "Off"),
+							"10 FPS", "15 FPS", "20 FPS", "30 FPS", "35 FPS", "50 FPS",
+							"60 FPS", "70 FPS", "90 FPS", "120 FPS", "144 FPS", "240 FPS", "360 FPS"
+						};
+						static const char* osdStatsFpsValues[] = {
+							"false", "10", "15", "20", "30", "35", "50", "true",
+							"70", "90", "120", "144", "240", "360"
+						};
+
+						std::string activeFpsValue;
+						mtxCoreOptions.Lock();
+						const char* currentFps = GetSetting("dosbox_pure_force60fps", "false");
+						activeFpsValue = currentFps ? currentFps : "false";
+						const char* currentStrict = GetSetting("dosbox_pure_strict_mode", "false");
+						bool osdStrictMode = currentStrict &&
+							(!strcmp(currentStrict, "true") || !strcmp(currentStrict, "1"));
+						mtxCoreOptions.Unlock();
+
+						int osdStatsSelected = 0;
+						for (int i = 0; i < IM_ARRAYSIZE(osdStatsFpsValues); ++i)
+							if (activeFpsValue == osdStatsFpsValues[i])
+							{
+								osdStatsSelected = i;
+								break;
+							}
+
+						static int osdStatsFirstVisible = 0;
+						static int osdStatsHorizontalValue = 0;
+						const float osdStatsVerticalScale = 0.340f;
+						const float osdStatsTotalWidth = 220.0f + 73.0f * osdStatsVerticalScale;
+						const float osdStatsListHeight = 326.0f * osdStatsVerticalScale;
+						const float osdStatsHorizontalScale = osdStatsTotalWidth / 694.0f;
+						const float osdStatsHorizontalHeight = 69.0f * osdStatsHorizontalScale;
+						const int osdStatsVisibleRows = 5;
+						const int osdStatsMaxFirstVisible =
+							ImMax(0, (int)osdStatsFpsItems.size() - osdStatsVisibleRows);
+						if (osdStatsSelected < osdStatsFirstVisible ||
+							osdStatsSelected >= osdStatsFirstVisible + osdStatsVisibleRows)
+							osdStatsFirstVisible = ImClamp(osdStatsSelected - 4, 0,
+								osdStatsMaxFirstVisible);
+
+						auto drawOSDStatsControlImage = [&](int index,
+							const ImVec2& min, const ImVec2& size)
+						{
+							const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
+							if (texture)
+								masterWithFooterDraw->AddImage((ImTextureID)(intptr_t)texture,
+									min, ImVec2(min.x + size.x, min.y + size.y));
+						};
+
+		auto drawOSDStatsMasterListBox = [&](const char* widgetId,
+									const std::vector<std::string>& items, int& selectedIndex,
+									int& firstVisible, int& horizontalValue,
+									const ImVec2& listOrigin, float totalWidth) -> bool
+								{
+									const int visibleRows = 5;
+									const float verticalW = 73.0f * osdStatsVerticalScale;
+									const float listW = totalWidth - verticalW;
+									const float listH = osdStatsListHeight;
+									const float rowH = listH / (float)visibleRows;
+									const ImVec2 listMin(listOrigin.x, listOrigin.y);
+									const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
+									const ImU32 listWhite = IM_COL32(255,255,255,255);
+									const ImU32 listBlack = IM_COL32(0,0,0,255);
+									const ImU32 listShadow = IM_COL32(64,64,64,255);
+									const ImU32 listSelection = IM_COL32(0,0,128,255);
+									const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
+									firstVisible = ImClamp(firstVisible, 0, maxFirstVisible);
+									selectedIndex = items.empty() ? -1 :
+										ImClamp(selectedIndex, -1, (int)items.size() - 1);
+		
+									masterWithFooterDraw->AddRectFilled(listMin, listMax, listWhite);
+									masterWithFooterDraw->AddLine(listMin,
+										ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
+									masterWithFooterDraw->AddLine(listMin,
+										ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
+									masterWithFooterDraw->AddLine(
+										ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+										ImVec2(listMax.x - 1.0f, listMin.y + 1.0f),
+										IM_COL32(128,128,128,255), 1.0f);
+									masterWithFooterDraw->AddLine(
+										ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
+										ImVec2(listMin.x + 1.0f, listMax.y - 1.0f),
+										IM_COL32(128,128,128,255), 1.0f);
+									masterWithFooterDraw->PushClipRect(
+										ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
+										ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
+		
+									bool selectionChanged = false;
+									ImGui::PushID(widgetId);
+									for (int row = 0; row < visibleRows; ++row)
+									{
+										const int itemIndex = firstVisible + row;
+										if (itemIndex >= (int)items.size()) break;
+										const float rowY = listMin.y + row * rowH;
+										const ImVec2 rowMin(listMin.x + 2.0f, rowY + 1.0f);
+										const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
+										if (itemIndex == selectedIndex)
+											masterWithFooterDraw->AddRectFilled(rowMin, rowMax,
+												listSelection);
+										const ImU32 textColor = (itemIndex == selectedIndex) ?
+											listWhite : listBlack;
+										const float textOffset = (float)horizontalValue * 1.15f;
+										const ImVec2 textSize = SofiWinOS2RoleTextSize(
+											SOFI_WIN3X_FONT_MENU, items[itemIndex].c_str());
+										SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+											ImVec2(listMin.x + 9.0f - textOffset,
+												rowY + (rowH - textSize.y) * 0.5f),
+											textColor, items[itemIndex].c_str());
+		
+										ImGui::SetCursorScreenPos(rowMin);
+										ImGui::PushID(itemIndex);
+										if (ImGui::InvisibleButton("##OSDStatsListItem",
+											ImVec2(listW - 4.0f, rowH - 1.0f)))
+										{
+											selectedIndex = itemIndex;
+											selectionChanged = true;
+										}
+										ImGui::PopID();
+									}
+									ImGui::PopID();
+									masterWithFooterDraw->PopClipRect();
+		
+									const float vX = listMax.x;
+									const float vArrowW = 73.0f * osdStatsVerticalScale;
+									const float vUpH = 93.0f * osdStatsVerticalScale;
+									const float vDownH = 86.0f * osdStatsVerticalScale;
+									const float vChannelH = 147.0f * osdStatsVerticalScale;
+									const float vChannelY = listMin.y + vUpH;
+									const float vThumbH = 90.0f * osdStatsVerticalScale;
+									const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
+									const float vRatio = maxFirstVisible > 0 ?
+										(float)firstVisible / (float)maxFirstVisible : 0.0f;
+									const float vThumbY = vChannelY + vTravel * vRatio;
+									drawOSDStatsControlImage(0, ImVec2(vX, listMin.y),
+										ImVec2(vArrowW, vUpH));
+									drawOSDStatsControlImage(7, ImVec2(vX, vChannelY),
+										ImVec2(vArrowW, vChannelH));
+									drawOSDStatsControlImage(4,
+										ImVec2(vX + (vArrowW - 53.0f * osdStatsVerticalScale) * 0.5f,
+											vThumbY),
+										ImVec2(53.0f * osdStatsVerticalScale, vThumbH));
+									drawOSDStatsControlImage(1,
+										ImVec2(vX, vChannelY + vChannelH),
+										ImVec2(vArrowW, vDownH));
+									ImGui::PushID(widgetId);
+									ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
+									if (ImGui::InvisibleButton("##OSDStatsScrollUp",
+										ImVec2(vArrowW, vUpH)) && firstVisible > 0)
+										--firstVisible;
+									ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
+									ImGui::InvisibleButton("##OSDStatsScrollTrack",
+										ImVec2(vArrowW, vChannelH));
+									if (ImGui::IsItemActive() && maxFirstVisible > 0)
+									{
+										const float mouseRatio = ImClamp(
+											(ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) /
+											vTravel, 0.0f, 1.0f);
+										firstVisible = ImClamp((int)(mouseRatio * maxFirstVisible + 0.5f),
+											0, maxFirstVisible);
+									}
+									ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
+									if (ImGui::InvisibleButton("##OSDStatsScrollDown",
+										ImVec2(vArrowW, vDownH)) && firstVisible < maxFirstVisible)
+										++firstVisible;
+									ImGui::PopID();
+		
+									const float hY = listMax.y;
+									const float hArrowLeftW = 95.0f * osdHotkeyHorizontalScale;
+									const float hArrowRightW = 148.0f * osdHotkeyHorizontalScale;
+									const float hArrowH = 67.0f * osdHotkeyHorizontalScale;
+									const float hChannelW = ImMax(1.0f,
+										totalWidth - hArrowLeftW - hArrowRightW);
+									const float hChannelH = 69.0f * osdHotkeyHorizontalScale;
+									const float hThumbW = 366.0f * osdHotkeyHorizontalScale;
+									const float hThumbH = 48.0f * osdHotkeyHorizontalScale;
+									const float hChannelX = listMin.x + hArrowLeftW;
+									const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
+									const float hThumbX = hChannelX + hTravel *
+										((float)horizontalValue / 100.0f);
+									drawOSDStatsControlImage(3, ImVec2(listMin.x, hY),
+										ImVec2(hArrowLeftW, hArrowH));
+									drawOSDStatsControlImage(6, ImVec2(hChannelX, hY),
+										ImVec2(hChannelW, hChannelH));
+									drawOSDStatsControlImage(5,
+										ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f),
+										ImVec2(hThumbW, hThumbH));
+									drawOSDStatsControlImage(2,
+										ImVec2(hChannelX + hChannelW, hY),
+										ImVec2(hArrowRightW, hArrowH));
+									ImGui::PushID(widgetId);
+									ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
+									if (ImGui::InvisibleButton("##OSDStatsHorizontalDecrease",
+										ImVec2(hArrowLeftW, hArrowH)))
+										horizontalValue = ImMax(0, horizontalValue - 5);
+									ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
+									ImGui::InvisibleButton("##OSDStatsHorizontalTrack",
+										ImVec2(hChannelW, hChannelH));
+									if (ImGui::IsItemActive() && hTravel > 0.5f)
+									{
+										const float mouseRatio = ImClamp(
+											(ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) /
+											hTravel, 0.0f, 1.0f);
+										horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f),
+											0, 100);
+									}
+									ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
+									if (ImGui::InvisibleButton("##OSDStatsHorizontalIncrease",
+										ImVec2(hArrowRightW, hArrowH)))
+										horizontalValue = ImMin(100, horizontalValue + 5);
+									ImGui::PopID();
+									return selectionChanged;
+								};
+
+		auto drawOSDStatsCheckBox = [&](int controlId, const char* label,
+									bool checked, const ImVec2& checkMin) -> bool
+								{
+									const float checkSize = 15.0f;
+									const ImVec2 checkMax(checkMin.x + checkSize,
+										checkMin.y + checkSize);
+									const ImVec2 labelSize =
+										SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+									masterWithFooterDraw->AddRectFilled(checkMin, checkMax,
+										IM_COL32(192,192,192,255));
+									masterWithFooterDraw->AddLine(checkMin,
+										ImVec2(checkMax.x, checkMin.y), IM_COL32(96,96,96,255), 1.0f);
+									masterWithFooterDraw->AddLine(checkMin,
+										ImVec2(checkMin.x, checkMax.y), IM_COL32(96,96,96,255), 1.0f);
+									masterWithFooterDraw->AddLine(
+										ImVec2(checkMin.x + 1.0f, checkMax.y - 1.0f),
+										ImVec2(checkMax.x, checkMax.y - 1.0f),
+										IM_COL32(255,255,255,255), 1.0f);
+									masterWithFooterDraw->AddLine(
+										ImVec2(checkMax.x - 1.0f, checkMin.y + 1.0f),
+										ImVec2(checkMax.x - 1.0f, checkMax.y),
+										IM_COL32(255,255,255,255), 1.0f);
+									if (checked)
+									{
+										const ImU32 tick = osdStatsBlue;
+										masterWithFooterDraw->AddLine(
+											ImVec2(checkMin.x + 3.0f, checkMin.y + 7.0f),
+											ImVec2(checkMin.x + 6.0f, checkMin.y + 10.0f), tick, 2.0f);
+										masterWithFooterDraw->AddLine(
+											ImVec2(checkMin.x + 6.0f, checkMin.y + 10.0f),
+											ImVec2(checkMin.x + 12.0f, checkMin.y + 3.0f), tick, 2.0f);
+									}
+									SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+										ImVec2(checkMax.x + 5.0f,
+											checkMin.y + (checkSize - labelSize.y) * 0.5f),
+										osdStatsBlack, label);
+									ImGui::PushID(controlId);
+									ImGui::SetCursorScreenPos(ImVec2(checkMin.x, checkMin.y - 2.0f));
+									const bool clicked = ImGui::InvisibleButton("##OS2OSDStatsStrictCheck",
+										ImVec2(checkSize + 5.0f + labelSize.x, checkSize + 4.0f));
+									ImGui::PopID();
+									return clicked;
+								};
+
+						const char* forceFpsLabel = SofiText("Forzar FPS de salida", "Force output FPS");
+						const ImVec2 forceFpsLabelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, forceFpsLabel);
+						const float osdStatsListX = sheetMin.x + 20.0f;
+						const float osdStatsListY = sheetMax.y - 12.0f -
+							osdStatsListHeight - osdStatsHorizontalHeight;
+						const ImVec2 osdStatsListOrigin(osdStatsListX, osdStatsListY);
+						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(osdStatsListX, osdStatsListY - forceFpsLabelSize.y - 5.0f),
+							osdStatsBlue, forceFpsLabel);
+
+						if (drawOSDStatsMasterListBox("##OS2SystemOSDStatsFpsList",
+							osdStatsFpsItems, osdStatsSelected, osdStatsFirstVisible,
+							osdStatsHorizontalValue, osdStatsListOrigin, osdStatsTotalWidth))
+						{
+							if (osdStatsSelected >= 0 &&
+								osdStatsSelected < IM_ARRAYSIZE(osdStatsFpsValues))
+							{
+								SofiVideoSetSetting("dosbox_pure_force60fps",
+									osdStatsFpsValues[osdStatsSelected]);
+								SofiPlaySystemSound("SELECT");
+							}
+						}
+
+						const char* strictModeLabel = SofiText("Usar modo estricto", "Use strict mode");
+						const ImVec2 strictModeLabelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, strictModeLabel);
+						const float osdStatsCheckSize = 15.0f;
+						const float osdStatsCheckX = sheetMax.x - strictModeLabelSize.x -
+							osdStatsCheckSize - 28.0f;
+						const float osdStatsListFullHeight =
+							osdStatsListHeight + osdStatsHorizontalHeight;
+						const float osdStatsCheckY = osdStatsListY +
+							(osdStatsListFullHeight - osdStatsCheckSize) * 0.5f;
+						if (drawOSDStatsCheckBox(520, strictModeLabel, osdStrictMode,
+							ImVec2(osdStatsCheckX, osdStatsCheckY)))
+						{
+							osdStrictMode = !osdStrictMode;
+							SofiVideoSetSetting("dosbox_pure_strict_mode",
+								osdStrictMode ? "true" : "false");
+							SofiPlaySystemSound("SELECT");
+						}
 					}
 					else
 						osdHotkeyInitialSelectionPositioned = false;
