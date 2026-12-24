@@ -30197,6 +30197,9 @@ ImGui::EndChild();
 
 					// Primera pestaña: Hotkeys. El selector se copia exactamente del ListBox maestro.
 					static bool osdHotkeyInitialSelectionPositioned = false;
+					static bool osdStatsInitialSelectionPositioned = false;
+					if (os2MasterWithFooterActiveTab != 2)
+						osdStatsInitialSelectionPositioned = false;
 					if (os2MasterWithFooterActiveTab == 0)
 					{
 						static const std::vector<std::string> osdHotkeyItems = {
@@ -30823,10 +30826,16 @@ ImGui::EndChild();
 						const int osdStatsVisibleRows = 5;
 						const int osdStatsMaxFirstVisible =
 							ImMax(0, (int)osdStatsFpsItems.size() - osdStatsVisibleRows);
-						if (osdStatsSelected < osdStatsFirstVisible ||
-							osdStatsSelected >= osdStatsFirstVisible + osdStatsVisibleRows)
-							osdStatsFirstVisible = ImClamp(osdStatsSelected - 4, 0,
-								osdStatsMaxFirstVisible);
+						// La selección solo posiciona la lista al entrar en la pestaña.
+						// Después, el desplazamiento es independiente de la fila seleccionada.
+						if (!osdStatsInitialSelectionPositioned)
+						{
+							osdStatsFirstVisible = ImClamp(
+								osdStatsSelected >= osdStatsVisibleRows ?
+								osdStatsSelected - (osdStatsVisibleRows - 1) : 0,
+								0, osdStatsMaxFirstVisible);
+							osdStatsInitialSelectionPositioned = true;
+						}
 
 						auto drawOSDStatsControlImage = [&](int index,
 							const ImVec2& min, const ImVec2& size)
