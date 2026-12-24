@@ -1788,6 +1788,36 @@ static bool SofiWin3xDrawMainWindowButtons()
 }
 
 
+static void SofiWinOS2DrawFooterButton(ImDrawList* draw, const ImVec2& bmin, const ImVec2& bmax,
+	const char* label, ImU32 face, ImU32 bevelLight, ImU32 bevelDark, bool pressed)
+{
+	// Preserve the footer mold geometry; only invert the bevel while the button is held.
+	const ImU32 outerTopLeft = pressed ? bevelLight : bevelDark;
+	const ImU32 innerTopLeft = pressed ? bevelDark : bevelLight;
+	const ImU32 innerBottomRight = pressed ? bevelLight : bevelDark;
+	const ImU32 outerBottomRight = pressed ? bevelDark : bevelLight;
+	draw->AddRectFilled(ImVec2(bmin.x - 2.0f, bmin.y - 2.0f), ImVec2(bmax.x, bmin.y), outerTopLeft);
+	draw->AddRectFilled(ImVec2(bmin.x - 2.0f, bmin.y), ImVec2(bmin.x, bmax.y), outerTopLeft);
+	draw->AddRectFilled(bmin, bmax, face);
+	draw->AddRect(bmin, bmax, face, 0.0f, 0, 1.0f);
+	draw->AddRectFilled(ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
+		ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), innerTopLeft);
+	draw->AddRectFilled(ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
+		ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), innerTopLeft);
+	draw->AddRectFilled(ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
+		ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), innerBottomRight);
+	draw->AddRectFilled(ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
+		ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), innerBottomRight);
+	draw->AddRectFilled(ImVec2(bmin.x + 1.0f, bmax.y),
+		ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), outerBottomRight);
+	draw->AddRectFilled(ImVec2(bmax.x, bmin.y + 1.0f),
+		ImVec2(bmax.x + 2.0f, bmax.y), outerBottomRight);
+	const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, label);
+	const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f + (pressed ? 1.0f : 0.0f),
+		(bmin.y + bmax.y - labelSize.y) * 0.5f + (pressed ? 1.0f : 0.0f));
+	SofiWinOS2DrawRoleText(draw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), label);
+}
+
 static bool SofiWinOS2DrawBeveledButton(const char* id,const char* label,const ImVec2& size)
 {
  const ImVec2 a=ImGui::GetCursorScreenPos();
@@ -4186,39 +4216,11 @@ static void SofiDrawWin3xSystemVolumeControl()
 							soundFooterIndex * (soundFooterButtonWidth + soundFooterButtonGap),
 							soundFooterTop + 9.0f);
 						const ImVec2 bmax(bmin.x + soundFooterButtonWidth, p.y + z.y - 15.0f);
-						const ImU32 invisibleLine = os2Gray;
-						systemSoundDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
-							ImVec2(bmax.x, bmin.y), bevelDark);
-						systemSoundDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y),
-							ImVec2(bmin.x, bmax.y), bevelDark);
-						systemSoundDraw->AddRectFilled(bmin, bmax, os2Gray);
-						systemSoundDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
-						systemSoundDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
-						systemSoundDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
-						systemSoundDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						systemSoundDraw->AddRectFilled(
-							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						systemSoundDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y),
-							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
-						systemSoundDraw->AddRectFilled(
-							ImVec2(bmax.x, bmin.y + 1.0f),
-							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
-						const ImVec2 labelSize =
-							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, soundFooterLabels[soundFooterIndex]);
-						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f,
-							(bmin.y + bmax.y - labelSize.y) * 0.5f);
-						SofiWinOS2DrawRoleText(systemSoundDraw, SOFI_WIN3X_FONT_MENU,
-							labelPos, IM_COL32(0,0,0,255), soundFooterLabels[soundFooterIndex]);
+						const bool footerPressed = ImGui::IsWindowHovered() &&
+							ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+							ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(systemSoundDraw, bmin, bmax,
+							soundFooterLabels[soundFooterIndex], os2Gray, bevelLight, bevelDark, footerPressed);
 
 						// Superficie de clic sobre el botón OS/2 ya dibujado, sin alterar su aspecto.
 						ImGui::SetCursorScreenPos(bmin);
@@ -20679,40 +20681,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
 						// Línea base invisible de 1 px.
-						const ImU32 invisibleLine = os2Gray;
-						// Sombra exterior oscura de 2 px: arriba y a la izquierda de la línea.
-						themesSofiSpacePanelDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
-							ImVec2(bmax.x, bmin.y), bevelDark);
-						themesSofiSpacePanelDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y),
-							ImVec2(bmin.x, bmax.y), bevelDark);
-						themesSofiSpacePanelDraw->AddRectFilled(bmin, bmax, os2Gray);
-						themesSofiSpacePanelDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
-						// Luz interior existente: 3 px arriba y a la izquierda. Se conserva intacta.
-						themesSofiSpacePanelDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
-						themesSofiSpacePanelDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
-						// Sombra interior oscura de 3 px: abajo y a la derecha.
-						themesSofiSpacePanelDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						themesSofiSpacePanelDraw->AddRectFilled(
-							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						// Luz exterior inferior/derecha agregada anteriormente: se conserva intacta.
-						themesSofiSpacePanelDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y),
-							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
-						themesSofiSpacePanelDraw->AddRectFilled(
-							ImVec2(bmax.x, bmin.y + 1.0f),
-							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
-						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
-						SofiWinOS2DrawRoleText(themesSofiSpacePanelDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
+						const bool footerPressed = ImGui::IsWindowHovered() &&
+							ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+							ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(themesSofiSpacePanelDraw, bmin, bmax, footerLabels[footerIndex],
+							os2Gray, bevelLight, bevelDark, footerPressed);
 						if (footerIndex == 2 && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos))
 						{
 							SofiWinOS2ThemesHelpOpen = true;
@@ -23920,40 +23893,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
 						// Línea base invisible de 1 px.
-						const ImU32 invisibleLine = os2Gray;
-						// Sombra exterior oscura de 2 px: arriba y a la izquierda de la línea.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
-							ImVec2(bmax.x, bmin.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y),
-							ImVec2(bmin.x, bmax.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(bmin, bmax, os2Gray);
-						masterWithFooterDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
-						// Luz interior existente: 3 px arriba y a la izquierda. Se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
-						// Sombra interior oscura de 3 px: abajo y a la derecha.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						// Luz exterior inferior/derecha agregada anteriormente: se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y),
-							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x, bmin.y + 1.0f),
-							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
-						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
+						const bool footerPressed = ImGui::IsWindowHovered() &&
+							ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+							ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(masterWithFooterDraw, bmin, bmax, footerLabels[footerIndex],
+							os2Gray, bevelLight, bevelDark, footerPressed);
 						if (footerIndex == 2)
 						{
 							ImGui::SetCursorScreenPos(bmin);
@@ -25086,40 +25030,11 @@ ImGui::EndChild();
 						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
 						// Línea base invisible de 1 px.
-						const ImU32 invisibleLine = os2Gray;
-						// Sombra exterior oscura de 2 px: arriba y a la izquierda de la línea.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
-							ImVec2(bmax.x, bmin.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y),
-							ImVec2(bmin.x, bmax.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(bmin, bmax, os2Gray);
-						masterWithFooterDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
-						// Luz interior existente: 3 px arriba y a la izquierda. Se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
-						// Sombra interior oscura de 3 px: abajo y a la derecha.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						// Luz exterior inferior/derecha agregada anteriormente: se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y),
-							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x, bmin.y + 1.0f),
-							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
-						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
+						const bool footerPressed = ImGui::IsWindowHovered() &&
+							ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+							ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(masterWithFooterDraw, bmin, bmax, footerLabels[footerIndex],
+							os2Gray, bevelLight, bevelDark, footerPressed);
 						if (footerIndex == 2)
 						{
 							ImGui::SetCursorScreenPos(bmin);
@@ -26867,40 +26782,11 @@ ImGui::EndChild();
 						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
 						// Línea base invisible de 1 px.
-						const ImU32 invisibleLine = os2Gray;
-						// Sombra exterior oscura de 2 px: arriba y a la izquierda de la línea.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
-							ImVec2(bmax.x, bmin.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y),
-							ImVec2(bmin.x, bmax.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(bmin, bmax, os2Gray);
-						masterWithFooterDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
-						// Luz interior existente: 3 px arriba y a la izquierda. Se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
-						// Sombra interior oscura de 3 px: abajo y a la derecha.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						// Luz exterior inferior/derecha agregada anteriormente: se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y),
-							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x, bmin.y + 1.0f),
-							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
-						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
+						const bool footerPressed = ImGui::IsWindowHovered() &&
+							ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+							ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(masterWithFooterDraw, bmin, bmax, footerLabels[footerIndex],
+							os2Gray, bevelLight, bevelDark, footerPressed);
 						if (footerIndex == 2)
 						{
 							ImGui::SetCursorScreenPos(bmin);
@@ -29729,40 +29615,11 @@ ImGui::EndChild();
 						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
 						// Línea base invisible de 1 px.
-						const ImU32 invisibleLine = os2Gray;
-						// Sombra exterior oscura de 2 px: arriba y a la izquierda de la línea.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
-							ImVec2(bmax.x, bmin.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y),
-							ImVec2(bmin.x, bmax.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(bmin, bmax, os2Gray);
-						masterWithFooterDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
-						// Luz interior existente: 3 px arriba y a la izquierda. Se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
-						// Sombra interior oscura de 3 px: abajo y a la derecha.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						// Luz exterior inferior/derecha agregada anteriormente: se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y),
-							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x, bmin.y + 1.0f),
-							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
-						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
+						const bool footerPressed = ImGui::IsWindowHovered() &&
+							ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+							ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(masterWithFooterDraw, bmin, bmax, footerLabels[footerIndex],
+							os2Gray, bevelLight, bevelDark, footerPressed);
 						if (footerIndex == 2)
 						{
 							ImGui::SetCursorScreenPos(bmin);
@@ -31132,40 +30989,11 @@ ImGui::EndChild();
 						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
 						// Línea base invisible de 1 px.
-						const ImU32 invisibleLine = os2Gray;
-						// Sombra exterior oscura de 2 px: arriba y a la izquierda de la línea.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
-							ImVec2(bmax.x, bmin.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y),
-							ImVec2(bmin.x, bmax.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(bmin, bmax, os2Gray);
-						masterWithFooterDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
-						// Luz interior existente: 3 px arriba y a la izquierda. Se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
-						// Sombra interior oscura de 3 px: abajo y a la derecha.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						// Luz exterior inferior/derecha agregada anteriormente: se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y),
-							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x, bmin.y + 1.0f),
-							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
-						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
+						const bool footerPressed = ImGui::IsWindowHovered() &&
+							ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+							ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(masterWithFooterDraw, bmin, bmax, footerLabels[footerIndex],
+							os2Gray, bevelLight, bevelDark, footerPressed);
 						if (footerIndex == 2)
 						{
 							ImGui::SetCursorScreenPos(bmin);
@@ -31630,40 +31458,11 @@ ImGui::EndChild();
 						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
 						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
 						// Línea base invisible de 1 px.
-						const ImU32 invisibleLine = os2Gray;
-						// Sombra exterior oscura de 2 px: arriba y a la izquierda de la línea.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y - 2.0f),
-							ImVec2(bmax.x, bmin.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x - 2.0f, bmin.y),
-							ImVec2(bmin.x, bmax.y), bevelDark);
-						masterWithFooterDraw->AddRectFilled(bmin, bmax, os2Gray);
-						masterWithFooterDraw->AddRect(bmin, bmax, invisibleLine, 0.0f, 0, 1.0f);
-						// Luz interior existente: 3 px arriba y a la izquierda. Se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmin.y + 4.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmin.y + 1.0f),
-							ImVec2(bmin.x + 4.0f, bmax.y - 1.0f), bevelLight);
-						// Sombra interior oscura de 3 px: abajo y a la derecha.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y - 4.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x - 4.0f, bmin.y + 1.0f),
-							ImVec2(bmax.x - 1.0f, bmax.y - 1.0f), bevelDark);
-						// Luz exterior inferior/derecha agregada anteriormente: se conserva intacta.
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmin.x + 1.0f, bmax.y),
-							ImVec2(bmax.x + 2.0f, bmax.y + 2.0f), bevelLight);
-						masterWithFooterDraw->AddRectFilled(
-							ImVec2(bmax.x, bmin.y + 1.0f),
-							ImVec2(bmax.x + 2.0f, bmax.y), bevelLight);
-						const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, footerLabels[footerIndex]);
-						const ImVec2 labelPos((bmin.x + bmax.x - labelSize.x) * 0.5f, (bmin.y + bmax.y - labelSize.y) * 0.5f);
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), footerLabels[footerIndex]);
+						const bool footerPressed = ImGui::IsWindowHovered() &&
+							ImGui::IsMouseDown(ImGuiMouseButton_Left) &&
+							ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(masterWithFooterDraw, bmin, bmax, footerLabels[footerIndex],
+							os2Gray, bevelLight, bevelDark, footerPressed);
 						if (footerIndex == 2)
 						{
 							ImGui::SetCursorScreenPos(bmin);
