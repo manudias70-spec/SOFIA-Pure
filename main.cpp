@@ -9252,51 +9252,66 @@ static struct sDOSBoxPure : public ZL_Application
 	virtual void Load(int argc, char *argv[])
 	{
 		ZL_String basePath;
-		#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-		// Windows portable mode: all settings and launcher data live beside the executable.
-		Cross::MakePathAbsolute(Cross::NormalizePath(basePath.assign(argc ? argv[0] : "1").append("/../DOSBoxPure")));
-		if (libretro_vfs_implementation_dir *d = retro_vfs_opendir_impl(basePath.c_str(), true))
+		// RecompLauncher owns one portable data directory for settings, save states and system files.
+		const char* recompLauncherData = getenv("RECOMPLAUNCHER_DATA");
+		const bool runningUnderRecompLauncher = (recompLauncherData && recompLauncherData[0]);
+		if (runningUnderRecompLauncher)
 		{
-			retro_vfs_closedir_impl(d);
+			Cross::NormalizePath(basePath.assign(recompLauncherData));
+			basePath.append(1, CROSS_FILESPLIT).append("DOSBoxPure");
+			if (libretro_vfs_implementation_dir *d = retro_vfs_opendir_impl(basePath.c_str(), true))
+				retro_vfs_closedir_impl(d);
+			else
+				retro_vfs_mkdir_impl(basePath.c_str());
 		}
 		else
 		{
-			retro_vfs_mkdir_impl(basePath.c_str());
-		}
-		#else
-		if (FILE* curdirf = fopen_wrap("DOSBoxPure.cfg", "rb")) // If cfg file exists in current working directory, use that
-		{
-			fclose(curdirf);
-			Cross::MakePathAbsolute(basePath.assign("DOSBoxPure")); // relative to current working directory
-		}
-		else
-		{
-			bool useHome = false;
-			// On Linux/macOS we default to home directory
-			if (const char* homeEnvU8 = getenv("HOME"))
+			#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+			// Windows portable mode: all settings and launcher data live beside the executable.
+			Cross::MakePathAbsolute(Cross::NormalizePath(basePath.assign(argc ? argv[0] : "1").append("/../DOSBoxPure")));
+			if (libretro_vfs_implementation_dir *d = retro_vfs_opendir_impl(basePath.c_str(), true))
 			{
-				#if defined(__APPLE__)
-				basePath.assign(homeEnvU8).append("/Library/Application Support/DOSBoxPure");
-				#else
-				basePath.assign(homeEnvU8).append("/.config/DOSBoxPure");
-				#endif
-				useHome = (retro_vfs_mkdir_impl(basePath.c_str()) != -1);
+				retro_vfs_closedir_impl(d);
 			}
-
-			if (useHome)
+			else
 			{
-				// Use home subdirectory only if DOSBoxPure.cfg can be written there
-				FILE* f = fopen_wrap(basePath.append(1, CROSS_FILESPLIT).append("DOSBoxPure.cfg").c_str(), "ab+");
-				useHome = (f != NULL);
-				if (useHome) { fclose(f); basePath.resize(basePath.length() - 4); } // success
+				retro_vfs_mkdir_impl(basePath.c_str());
 			}
-			if (!useHome)
+			#else
+			if (FILE* curdirf = fopen_wrap("DOSBoxPure.cfg", "rb")) // If cfg file exists in current working directory, use that
 			{
-				// Otherwise use the current working directory on Linux/macOS.
+				fclose(curdirf);
 				Cross::MakePathAbsolute(basePath.assign("DOSBoxPure")); // relative to current working directory
 			}
+			else
+			{
+				bool useHome = false;
+				// On Linux/macOS we default to home directory
+				if (const char* homeEnvU8 = getenv("HOME"))
+				{
+					#if defined(__APPLE__)
+					basePath.assign(homeEnvU8).append("/Library/Application Support/DOSBoxPure");
+					#else
+					basePath.assign(homeEnvU8).append("/.config/DOSBoxPure");
+					#endif
+					useHome = (retro_vfs_mkdir_impl(basePath.c_str()) != -1);
+				}
+
+				if (useHome)
+				{
+					// Use home subdirectory only if DOSBoxPure.cfg can be written there
+					FILE* f = fopen_wrap(basePath.append(1, CROSS_FILESPLIT).append("DOSBoxPure.cfg").c_str(), "ab+");
+					useHome = (f != NULL);
+					if (useHome) { fclose(f); basePath.resize(basePath.length() - 4); } // success
+				}
+				if (!useHome)
+				{
+					// Otherwise use the current working directory on Linux/macOS.
+					Cross::MakePathAbsolute(basePath.assign("DOSBoxPure")); // relative to current working directory
+				}
+			}
+			#endif
 		}
-		#endif
 		ZL_Application::SettingsInit(basePath.c_str());
 		SofiConfigFilePath.assign(basePath.c_str()).append(".cfg");
 		ZL_String savedWin3xLanguage = ZL_Application::SettingsGet("sofi_win3x_language");
@@ -9327,19 +9342,30 @@ static struct sDOSBoxPure : public ZL_Application
 		SofiOS2IniPath.assign(basePath.c_str()).append(".sofi-os2-warp4.imgui.ini");
 		SofiCommanderSetGeometryPathForSkin();
 		SofiCommanderLoadGeometry();
-		ZL_String customPathSaves = ZL_Application::SettingsGet("path_saves"), customPathSystem = ZL_Application::SettingsGet("path_system");
-		for (bool useCustomPathSaves = !customPathSaves.empty(), useCustomPathSystem = !customPathSystem.empty();;)
+		if (runningUnderRecompLauncher)
 		{
-			if (useCustomPathSaves) Cross::NormalizePath(Cross::MakePathAbsolute(PathSaves.assign(customPathSaves)));
-			else PathSaves.assign(basePath.c_str(), basePath.length() - 10).append("saves"); // home path is absolute
+			// Ignore legacy absolute path overrides: writable data must stay within {data}.
+			PathSaves.assign(recompLauncherData).append(1, CROSS_FILESPLIT).append("saves");
+			PathSystem.assign(recompLauncherData).append(1, CROSS_FILESPLIT).append("system");
+			retro_vfs_mkdir_impl(PathSaves.c_str());
+			retro_vfs_mkdir_impl(PathSystem.c_str());
+		}
+		else
+		{
+			ZL_String customPathSaves = ZL_Application::SettingsGet("path_saves"), customPathSystem = ZL_Application::SettingsGet("path_system");
+			for (bool useCustomPathSaves = !customPathSaves.empty(), useCustomPathSystem = !customPathSystem.empty();;)
+			{
+				if (useCustomPathSaves) Cross::NormalizePath(Cross::MakePathAbsolute(PathSaves.assign(customPathSaves)));
+				else PathSaves.assign(basePath.c_str(), basePath.length() - 10).append("saves"); // home path is absolute
 
-			if (useCustomPathSystem) Cross::NormalizePath(Cross::MakePathAbsolute(PathSystem.assign(customPathSystem)));
-			else PathSystem.assign(basePath.c_str(), basePath.length() - 10).append("system");
+				if (useCustomPathSystem) Cross::NormalizePath(Cross::MakePathAbsolute(PathSystem.assign(customPathSystem)));
+				else PathSystem.assign(basePath.c_str(), basePath.length() - 10).append("system");
 
-			bool invalidPathSaves = (retro_vfs_mkdir_impl(PathSaves.c_str()) == -1), invalidPathSystem = (retro_vfs_mkdir_impl(PathSystem.c_str()) == -1);
-			if ((!invalidPathSaves || !useCustomPathSaves) && (!invalidPathSystem || !useCustomPathSystem)) break;
-			useCustomPathSaves &= !invalidPathSaves;
-			useCustomPathSystem &= !invalidPathSystem;
+				bool invalidPathSaves = (retro_vfs_mkdir_impl(PathSaves.c_str()) == -1), invalidPathSystem = (retro_vfs_mkdir_impl(PathSystem.c_str()) == -1);
+				if ((!invalidPathSaves || !useCustomPathSaves) && (!invalidPathSystem || !useCustomPathSystem)) break;
+				useCustomPathSaves &= !invalidPathSaves;
+				useCustomPathSystem &= !invalidPathSystem;
+			}
 		}
 
 		bool screen_fullscreen = (((*ZL_Application::SettingsGet("screen_fullscreen").c_str())|0x20) == 't'); // 't'rue
