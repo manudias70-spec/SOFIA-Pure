@@ -46,6 +46,12 @@ SOFIA-Pure no es un producto oficial ni está afiliado, respaldado o mantenido p
 
 La interfaz adopta una superficie lógica común de **1920 × 1080**, independiente de la resolución de salida. El renderizador OpenGL de ImGui aplica una escala uniforme y centra el área de interfaz cuando la relación de aspecto disponible es diferente. La transformación se comparte entre Neon Blue, None y las skins futuras; las coordenadas del mouse se convierten al mismo espacio lógico. El renderizado del juego permanece fuera de esta transformación.
 
+## RecompLauncher
+
+SOFIA-Pure can be installed and launched through [RecompLauncher](https://recomplauncher.com). Select a DOS game file or folder in Easy Setup; RecompLauncher passes it directly to SOFIA-Pure. When started by RecompLauncher, SOFIA-Pure stores its configuration under `{data}/DOSBoxPure.cfg`, save states under `{data}/saves`, and system files under `{data}/system`. These paths are managed by the launcher and kept separate from the installed program files.
+
+The Windows release workflow includes `recomplauncher.json` in both architecture packages. The user supplies their own DOS game files and any optional system ROMs; none are distributed with SOFIA-Pure.
+
 ## Qué es SOFIA-Pure
 
 El objetivo es ampliar la experiencia de escritorio sin perder de vista la compatibilidad y la sencillez que hacen útil a DOSBox Pure.
