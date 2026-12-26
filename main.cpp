@@ -18492,9 +18492,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 					};
 					auto setVideoSetting = [&](const char* key, const char* value) { SofiVideoSetSetting(key, value); };
-					auto frame = [&](const char* title, float x, float y, float w, float h)
+										// Estado de las pestañas y desplazamiento vertical de cada página.
+					static int videoActiveTab = 0;
+					videoActiveTab = ImClamp(videoActiveTab, 0, 1);
+					float videoTabYOffset = (videoActiveTab == 0) ? 70.0f : -380.0f;
+auto frame = [&](const char* title, float x, float y, float w, float h)
 					{
-						const ImVec2 p(wp.x+x,wp.y+y), q(p.x+w,p.y+h);
+						const ImVec2 p(wp.x+x,wp.y+y+videoTabYOffset), q(p.x+w,p.y+h);
 						const ImVec2 ts=ImGui::CalcTextSize(title);
 						dl->AddRect(p,q,IM_COL32(0,0,0,255),0.0f,0,1.0f);
 						dl->AddRectFilled(ImVec2(p.x+8.0f,p.y-7.0f),ImVec2(p.x+ts.x+16.0f,p.y+7.0f),IM_COL32(255,255,255,255));
@@ -18548,7 +18552,79 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						return selection != (active ? 1 : 0);
 					};
 
-					// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
+					
+					// Pestañas OS/2: geometría, biseles y navegación derivados del Panel maestro.
+					const ImU32 videoGray=IM_COL32(206,206,206,255), videoDark=IM_COL32(128,128,128,255), videoLight=IM_COL32(238,238,238,255);
+					const ImVec2 pageMin(wp.x+12.0f,wp.y+54.0f), pageMax(wp.x+ws.x-12.0f,wp.y+ws.y-25.0f);
+					dl->AddRectFilled(ImVec2(wp.x+7.0f,wp.y+55.0f),ImVec2(wp.x+ws.x-7.0f,wp.y+ws.y-7.0f),videoGray);
+					const char* tabLabels[2]={"Adaptador","Filtros"};
+					const char* tabIds[2]={"##OS2VideoAdapterTab","##OS2VideoFiltersTab"};
+					const float tabBase=pageMin.y, shoulderL=10.0f, shoulderR=12.0f;
+					const float twoSpaces=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,"  ").x;
+					const ImVec2 tabText[2]={SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,tabLabels[0]),SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,tabLabels[1])};
+					const float tabTop=tabBase-ImMax(tabText[0].y,tabText[1].y)-6.0f;
+					float tabW[2]={},tabX[2]={};
+					for(int i=0;i<2;++i){tabW[i]=tabText[i].x+twoSpaces*2.0f+shoulderL+shoulderR;tabX[i]=i==0?pageMin.x+7.0f:tabX[i-1]+tabW[i-1]-10.0f;}
+					auto edge=[&](const ImVec2& p0,const ImVec2& p1,ImU32 shade,float ox,float oy){
+						dl->AddLine(p0,p1,videoGray,1.0f);dl->AddLine(ImVec2(p0.x+ox,p0.y+oy),ImVec2(p1.x+ox,p1.y+oy),shade,2.0f);};
+					edge(pageMin,ImVec2(tabX[0],tabBase),videoLight,0,1);
+					edge(ImVec2(tabX[1]+tabW[1],tabBase),ImVec2(pageMax.x,pageMin.y),videoDark,0,1);
+					edge(ImVec2(pageMax.x,pageMin.y),pageMax,videoDark,-1,0);
+					edge(pageMax,ImVec2(pageMin.x,pageMax.y),videoDark,0,-1);
+					edge(ImVec2(pageMin.x,pageMax.y),pageMin,videoLight,1,0);
+					const ImVec2 innerMin(pageMin.x+15,pageMin.y+15),innerMax(pageMax.x-15,pageMax.y-15);
+					edge(innerMin,ImVec2(innerMax.x,innerMin.y),videoDark,0,1);
+					edge(ImVec2(innerMax.x,innerMin.y),innerMax,videoLight,-1,0);
+					edge(innerMax,ImVec2(innerMin.x,innerMax.y),videoLight,0,-1);
+					edge(ImVec2(innerMin.x,innerMax.y),innerMin,videoDark,1,0);
+					const ImVec2 sheetMin(innerMin.x+8,innerMin.y+8),sheetMax(innerMax.x-8,innerMax.y-8);
+					const ImVec2 foldA(sheetMax.x-32,sheetMin.y),foldB(sheetMax.x,sheetMin.y+32),foldC(sheetMax.x-32,sheetMin.y+32);
+					const ImVec2 foldShadow[3]={ImVec2(foldA.x+3,foldA.y+3),ImVec2(foldB.x+3,foldB.y+3),ImVec2(foldC.x+3,foldC.y+3)};
+					const ImVec2 foldPoly[3]={foldA,foldB,foldC};
+					dl->AddConvexPolyFilled(foldShadow,3,IM_COL32(0,0,0,255));dl->AddConvexPolyFilled(foldPoly,3,videoGray);
+					dl->AddLine(foldA,foldB,IM_COL32(0,0,0,255),1);dl->AddLine(foldB,foldC,IM_COL32(0,0,0,255),1);dl->AddLine(foldC,foldA,IM_COL32(0,0,0,255),1);
+					dl->AddLine(ImVec2(innerMin.x,sheetMin.y),ImVec2(foldA.x,sheetMin.y),IM_COL32(0,0,0,255),1);
+					dl->AddLine(ImVec2(sheetMax.x,foldB.y),sheetMax,IM_COL32(0,0,0,255),1);
+					if(videoActiveTab==0){
+						const float cx=foldA.x+24,cy=foldA.y+7;
+						dl->AddLine(ImVec2(cx-2.5f+1,cy+1),ImVec2(cx+2.5f+1,cy+1),IM_COL32(96,96,96,255),1);
+						dl->AddLine(ImVec2(cx-2.5f,cy),ImVec2(cx+2.5f,cy),IM_COL32(255,255,255,255),1);
+						dl->AddLine(ImVec2(cx+1,cy-2.5f+1),ImVec2(cx+1,cy+2.5f+1),IM_COL32(96,96,96,255),1);
+						dl->AddLine(ImVec2(cx,cy-2.5f),ImVec2(cx,cy+2.5f),IM_COL32(255,255,255,255),1);
+						ImGui::SetCursorScreenPos(ImVec2(cx-5,cy-5));if(ImGui::InvisibleButton("##OS2VideoNext",ImVec2(10,10)))videoActiveTab=1;
+					}else{
+						const float cx=foldA.x+7,cy=foldA.y+25;
+						dl->AddLine(ImVec2(cx-2.5f+1,cy+1),ImVec2(cx+2.5f+1,cy+1),IM_COL32(96,96,96,255),1);
+						dl->AddLine(ImVec2(cx-2.5f,cy),ImVec2(cx+2.5f,cy),IM_COL32(255,255,255,255),1);
+						ImGui::SetCursorScreenPos(ImVec2(cx-5,cy-5));if(ImGui::InvisibleButton("##OS2VideoPrevious",ImVec2(10,10)))videoActiveTab=0;
+					}
+					const ImU32 tabColors[2]={IM_COL32(65,198,220,255),IM_COL32(143,218,177,255)};
+					auto drawTab=[&](int i){
+						const bool active=i==videoActiveTab;
+						const ImVec2 poly[4]={ImVec2(tabX[i],tabBase),ImVec2(tabX[i]+shoulderL,tabTop),ImVec2(tabX[i]+tabW[i]-shoulderR,tabTop),ImVec2(tabX[i]+tabW[i],tabBase)};
+						dl->AddConvexPolyFilled(poly,4,tabColors[i]);
+						if(active)for(int n=0;n<7;++n)dl->AddRectFilled(ImVec2(tabX[i]+n,tabBase+n),ImVec2(tabX[i]+tabW[i]-n,tabBase+n+1),tabColors[i]);
+						else dl->AddLine(poly[0],poly[3],videoDark,1);
+						edge(poly[0],poly[1],videoLight,0,1);edge(poly[1],poly[2],videoLight,0,1);edge(poly[2],poly[3],videoDark,0,1);
+						const ImVec2 labelPos(tabX[i]+(tabW[i]-tabText[i].x)*0.5f,tabTop+(tabBase-tabTop-tabText[i].y)*0.5f+2);
+						SofiWinOS2DrawRoleText(dl,SOFI_WIN3X_FONT_MENU,labelPos,IM_COL32(0,0,0,255),tabLabels[i]);
+						if(active)SofiWinOS2DrawRoleText(dl,SOFI_WIN3X_FONT_MENU,ImVec2(labelPos.x+0.45f,labelPos.y),IM_COL32(0,0,0,255),tabLabels[i]);
+					};
+					drawTab(1);drawTab(0);
+					const ImVec2 titleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,tabLabels[videoActiveTab]);
+					const float titleY=(sheetMin.y+foldB.y-titleSize.y)*0.5f;
+					SofiWinOS2DrawRoleText(dl,SOFI_WIN3X_FONT_MENU,ImVec2(sheetMin.x,titleY),IM_COL32(0,0,0,255),tabLabels[videoActiveTab]);
+					char pageLabel[32];snprintf(pageLabel,sizeof(pageLabel),"Página %d de 2",videoActiveTab+1);
+					const ImVec2 pageLabelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,pageLabel);
+					SofiWinOS2DrawRoleText(dl,SOFI_WIN3X_FONT_MENU,ImVec2(foldA.x-pageLabelSize.x-12,titleY),IM_COL32(0,0,0,255),pageLabel);
+					dl->AddLine(ImVec2(sheetMin.x,foldB.y),ImVec2(foldA.x,foldB.y),IM_COL32(128,128,128,255),1);
+					dl->AddLine(ImVec2(sheetMin.x,foldB.y+1),ImVec2(foldA.x,foldB.y+1),IM_COL32(255,255,255,255),1);
+					for(int i=1;i>=0;--i){ImGui::SetCursorScreenPos(ImVec2(tabX[i],tabTop));if(ImGui::InvisibleButton(tabIds[i],ImVec2(tabW[i],tabBase-tabTop)))videoActiveTab=i;}
+					videoTabYOffset=(videoActiveTab==0)?70.0f:-380.0f;
+
+					if (videoActiveTab == 0)
+					{
+// Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame(SofiText("Adaptador", "Adapter"),18.0f,48.0f,687.0f,240.0f);
 					frame("Voodoo 3D",18.0f,312.0f,687.0f,174.0f);
 					frame(SofiText("Imagen", "Image"),18.0f,510.0f,687.0f,378.0f);
@@ -18564,9 +18640,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						"PCjr"
 					};
 					int emulatedGraphicsChip = videoOptionIndex("dosbox_pure_machine");
-					ImGui::SetCursorPos(ImVec2(30.0f, 58.0f));
+					ImGui::SetCursorPos(ImVec2(30.0f, 58.0f + videoTabYOffset)));
 					ImGui::TextUnformatted(SofiText("Chip gráfico emulado (requiere reinicio)", "Emulated graphics chip (requires restart)"));
-					ImGui::SetCursorPos(ImVec2(30.0f, 76.0f));
+					ImGui::SetCursorPos(ImVec2(30.0f, 76.0f + videoTabYOffset)));
 					ImGui::SetNextItemWidth(330.0f);
 					if (ImGui::Combo("##VideoEmulatedGraphicsChip", &emulatedGraphicsChip,
 						emulatedGraphicsChipItems, IM_ARRAYSIZE(emulatedGraphicsChipItems))) setVideoOptionIndex("dosbox_pure_machine", emulatedGraphicsChip);
@@ -18589,11 +18665,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					static const char* svgaMemoryLabels[] = { "512KB", "1MB", "2MB", "3MB", "4MB", "8MB" };
 					const int svgaMemoryIndex = videoOptionIndex("dosbox_pure_svgamem");
 
-					ImGui::SetCursorPos(ImVec2(40.0f, 126.0f));
+					ImGui::SetCursorPos(ImVec2(40.0f, 126.0f + videoTabYOffset)));
 					ImGui::TextUnformatted(SofiText("Modo", "Mode"));
 					for (int i = 0; i < IM_ARRAYSIZE(svgaModeLabels); ++i)
 					{
-						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 21.0f));
+						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 21.0f + videoTabYOffset)));
 						if (drawRadioButton(svgaModeLabels[i], svgaModeSelection == i)) { svgaModeSelection = i; setVideoOptionIndex("dosbox_pure_svga", i); }
 					}
 
@@ -18602,7 +18678,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					{
 						const float x = 202.0f + (i % 2) * 67.0f;
 						const float y = 151.0f + (i / 2) * 27.0f;
-						ImGui::SetCursorPos(ImVec2(x, y));
+						ImGui::SetCursorPos(ImVec2(x, y + videoTabYOffset)));
 						bool selectedMemory = (svgaMemoryIndex == i);
 						if (drawCheckbox(svgaMemoryLabels[i], &selectedMemory) && selectedMemory) setVideoOptionIndex("dosbox_pure_svgamem", i);
 					}
@@ -18617,7 +18693,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						SofiText("Modelo tardío, modo compuesto desactivado", "Late model, composite mode off")
 					};
 					int cgaModeSelection = videoOptionIndex("dosbox_pure_cga");
-					ImGui::SetCursorPos(ImVec2(377.0f, 124.0f));
+					ImGui::SetCursorPos(ImVec2(377.0f, 124.0f + videoTabYOffset)));
 					ImGui::SetNextItemWidth(305.0f);
 					if (ImGui::Combo("##VideoCgaMode", &cgaModeSelection, cgaModeLabels, IM_ARRAYSIZE(cgaModeLabels))) setVideoOptionIndex("dosbox_pure_cga", cgaModeSelection);
 
@@ -18626,7 +18702,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int herculesModeSelection = videoOptionIndex("dosbox_pure_hercules");
 					for (int i = 0; i < IM_ARRAYSIZE(herculesModeLabels); ++i)
 					{
-						ImGui::SetCursorPos(ImVec2(560.0f, 204.0f + i * 22.0f));
+						ImGui::SetCursorPos(ImVec2(560.0f, 204.0f + i * 22.0f + videoTabYOffset)));
 						if (drawRadioButton(herculesModeLabels[i], herculesModeSelection == i)) { herculesModeSelection = i; setVideoOptionIndex("dosbox_pure_hercules", i); }
 					}
  
@@ -18649,7 +18725,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					int voodooGammaSelection = voodooGammaValue == "999" ? -2 : atoi(voodooGammaValue.c_str());
 					bool voodooGammaEnabled = voodooGammaValue != "999";
 
-					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f));
+					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f + videoTabYOffset)));
 					if (drawCheckbox(SofiText("Emulación Voodoo", "Voodoo emulation"), &voodooEmulationEnabled)) setVideoOptionIndex("dosbox_pure_voodoo", voodooEmulationEnabled ? voodooMemorySelection : 3);
 					ImGui::BeginDisabled(!voodooEmulationEnabled);
 					ImGui::SameLine(205.0f);
@@ -18667,42 +18743,46 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float renderOpenGLWidth = ImGui::CalcTextSize("OpenGL").x + 30.0f;
 					const float renderSoftwareWidth = ImGui::CalcTextSize("Software").x + 30.0f;
 					float renderRadioX = 28.0f + (440.0f - renderAutoWidth - renderOpenGLWidth - renderSoftwareWidth - 2.0f * renderRadioGap) * 0.5f;
-					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f + videoTabYOffset)));
 					if (drawRadioButton("Auto", voodooRenderMode == 0)) { voodooRenderMode = 0; setVideoOptionIndex("dosbox_pure_voodoo_perf", 0); }
 					renderRadioX += renderAutoWidth + renderRadioGap;
-					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f + videoTabYOffset)));
 					if (drawRadioButton("OpenGL", voodooRenderMode == 1)) { voodooRenderMode = 1; setVideoOptionIndex("dosbox_pure_voodoo_perf", 1); }
 					renderRadioX += renderOpenGLWidth + renderRadioGap;
-					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f));
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f + videoTabYOffset)));
 					if (drawRadioButton("Software", voodooRenderMode == 2)) { voodooRenderMode = 2; setVideoOptionIndex("dosbox_pure_voodoo_perf", 2 + voodooSoftwarePerfSelection); }
 
-					ImGui::SetCursorPos(ImVec2(40.0f, 419.0f));
+					ImGui::SetCursorPos(ImVec2(40.0f, 419.0f + videoTabYOffset)));
 					ImGui::TextUnformatted(SofiText("Escalado OpenGL", "OpenGL Scaling"));
-					ImGui::SetCursorPos(ImVec2(40.0f, 437.0f));
+					ImGui::SetCursorPos(ImVec2(40.0f, 437.0f + videoTabYOffset)));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::BeginDisabled(voodooRenderMode == 2);
 					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1)) { voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8); setVideoSetting("dosbox_pure_voodoo_scale", std::to_string(voodooScaleSelection).c_str()); }
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(240.0f, 419.0f));
+					ImGui::SetCursorPos(ImVec2(240.0f, 419.0f + videoTabYOffset)));
 					ImGui::TextUnformatted(SofiText("Modo Software", "Software Mode"));
-					ImGui::SetCursorPos(ImVec2(240.0f, 437.0f));
+					ImGui::SetCursorPos(ImVec2(240.0f, 437.0f + videoTabYOffset)));
 					ImGui::SetNextItemWidth(210.0f);
 					ImGui::BeginDisabled(voodooRenderMode != 2);
 					ImGui::Combo("##VideoVoodooSoftwarePerformance", &voodooSoftwarePerfSelection,
 						voodooSoftwarePerfLabels, IM_ARRAYSIZE(voodooSoftwarePerfLabels));
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(555.0f, 408.0f));
+					ImGui::SetCursorPos(ImVec2(555.0f, 408.0f + videoTabYOffset)));
 					if (drawCheckbox(SofiText("Corrección gamma", "Gamma correction"), &voodooGammaEnabled)) setVideoSetting("dosbox_pure_voodoo_gamma", voodooGammaEnabled ? "-2" : "999");
-					ImGui::SetCursorPos(ImVec2(555.0f, 435.0f));
+					ImGui::SetCursorPos(ImVec2(555.0f, 435.0f + videoTabYOffset)));
 					ImGui::SetNextItemWidth(110.0f);
 					ImGui::BeginDisabled(!voodooGammaEnabled);
 					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1)) { voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10); setVideoSetting("dosbox_pure_voodoo_gamma", std::to_string(voodooGammaSelection).c_str()); }
 					ImGui::EndDisabled();
 					ImGui::EndDisabled();
 
-					// Imagen: composición completa de las opciones de presentación.
+					
+					}
+					if (videoActiveTab == 1)
+					{
+// Imagen: composición completa de las opciones de presentación.
 					static const char* imageScalingItems[] = { SofiText("Escalado nítido (predeterminado)", "Sharp Scaling (default)"), SofiText("Escalado simple (vecino más cercano)", "Simple Scaling (nearest neighbor)"), "Bilinear Scaling", "Integer Scaling", "xBRZ 4x" };
 					int imageScalingSelection = videoOptionIndex("interface_scaling");
 					static const char* imageCrtItems[] = { SofiText("Solo líneas de barrido", "Only Scanlines"), SofiText("Fósforo estilo TV", "TV style phosphors"), SofiText("Fósforo de rejilla de apertura", "Aperture-grille phosphors"), SofiText("Fósforo VGA estirado", "Stretched VGA style phosphors"), SofiText("Fósforo estilo VGA", "VGA style phosphors") };
@@ -18715,19 +18795,19 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float imageColX[] = { 30.0f, 258.0f, 486.0f };
 					auto drawImageCombo = [&](int column, float y, const char* label, int* selected, const char* const items[], int count) -> bool
 					{
-						const ImVec2 pos(imageColX[column], y);
+						const ImVec2 pos(imageColX[column], y + videoTabYOffset);
 						ImGui::SetCursorPos(pos);
 						ImGui::TextUnformatted(label);
-						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
+						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f + videoTabYOffset)));
 						ImGui::SetNextItemWidth(205.0f);
 						return ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
 					};
 					auto drawImageSlider = [&](float x, float y, const char* label, int* value, int positions, int defaultPosition) -> bool
 					{
-						const ImVec2 pos(x, y);
+						const ImVec2 pos(x, y + videoTabYOffset);
 						ImGui::SetCursorPos(pos);
 						ImGui::TextUnformatted(label);
-						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f));
+						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f + videoTabYOffset)));
 						const float sliderWidth = 165.0f;
 						ImGui::SetNextItemWidth(sliderWidth);
 						const ImVec2 sliderPos = ImGui::GetCursorScreenPos();
@@ -18771,12 +18851,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const float scalingColumnStep = ImGui::CalcTextSize("Bilinear").x + 28.0f;
 					for (int i = 0; i < 3; ++i)
 					{
-						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 550.0f));
+						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 550.0f + videoTabYOffset)));
 						if (drawRadioButton(imageScalingLabels[i], imageScalingSelection == i)) { imageScalingSelection = i; setVideoOptionIndex("interface_scaling", i); }
 					}
-					ImGui::SetCursorPos(ImVec2(38.0f, 579.0f));
+					ImGui::SetCursorPos(ImVec2(38.0f, 579.0f + videoTabYOffset)));
 					if (drawRadioButton(imageScalingLabels[3], imageScalingSelection == 3)) { imageScalingSelection = 3; setVideoOptionIndex("interface_scaling", 3); }
-					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 579.0f));
+					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 579.0f + videoTabYOffset)));
 					if (drawRadioButton(imageScalingLabels[4], imageScalingSelection == 4)) { imageScalingSelection = 4; setVideoOptionIndex("interface_scaling", 4); }
 
 					const std::string aspectValue = readVideoSetting("dosbox_pure_aspect_correction", "false");
@@ -18788,16 +18868,16 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							(imageAspectMode == 1 ? (imageDoubleScan ? "padded-doublescan" : "padded") : (imageDoubleScan ? "doublescan" : "true")));
 						setVideoSetting("dosbox_pure_aspect_correction", value);
 					};
-					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f));
+					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f + videoTabYOffset)));
 					if (drawCheckbox(SofiText("Activar", "Enable"), &imageAspectEnabled)) applyAspectSetting();
-					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f));
+					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f + videoTabYOffset)));
 					ImGui::BeginDisabled(!imageAspectEnabled);
 					if (drawRadioButton(SofiText("Activado", "On"), imageAspectMode == 0)) { imageAspectMode = 0; applyAspectSetting(); }
 					ImGui::SameLine(547.0f);
 					if (drawRadioButton("4:3", imageAspectMode == 1)) { imageAspectMode = 1; applyAspectSetting(); }
 					ImGui::SameLine(617.0f);
 					if (drawRadioButton(SofiText("Estirar", "Stretch"), imageAspectMode == 2)) { imageAspectMode = 2; applyAspectSetting(); }
-					ImGui::SetCursorPos(ImVec2(472.0f, 605.0f));
+					ImGui::SetCursorPos(ImVec2(472.0f, 605.0f + videoTabYOffset)));
 					if (drawCheckbox(SofiText("Doble barrido", "Double Scan"), &imageDoubleScan)) applyAspectSetting();
 					ImGui::EndDisabled();
 
@@ -18808,7 +18888,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
 					frame("CRT",28.0f,690.0f,667.0f,190.0f);
 					bool imageCrtEnabled = imageCrtOptionIndex != 0;
-					ImGui::SetCursorPos(ImVec2(38.0f, 700.0f));
+					ImGui::SetCursorPos(ImVec2(38.0f, 700.0f + videoTabYOffset)));
 					if (drawCheckbox(SofiText("Activar filtro CRT", "Enable CRT filter"), &imageCrtEnabled)) setVideoOptionIndex("interface_crtfilter", imageCrtEnabled ? imageCrtSelection + 1 : 0);
 					if (imageCrtEnabled) {
 						if (drawImageCombo(1, 700.0f, SofiText("Filtro CRT", "CRT Filter"), &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems))) setVideoOptionIndex("interface_crtfilter", imageCrtSelection + 1);
@@ -18834,7 +18914,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (drawImageSlider(384.0f, 808.0f, SofiText("Esquinas redondeadas", "Rounded corners"), &imageCornerValue, 5, 2)) setVideoOptionIndex("interface_crtcorner", imageCornerValue);
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
+					
+					}
+ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					if (SofiWin3xDrawBeveledButton("##TestPanelVAccept", SofiText("ACEPTAR", "OK"), ImVec2(88.0f, 26.0f)))
 						SofiWinOS2Session.videoPanelOpen = false;
 					ImGui::SameLine(0.0f, 8.0f);
