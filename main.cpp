@@ -13352,21 +13352,38 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 									bool createMaximized=false,createMinimize=false,createMaximize=false,createClose=false;
 									SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"Create Game Profile":"Crear perfil de juego","OS2CreateGameProfileWindow",7,createMaximized,createMinimize,createMaximize,createClose);
 									if(createMinimize||createClose)SofiLauncherCreateProfileOpen=false;
-									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x+18.0f,ImGui::GetWindowPos().y+66.0f));
+									ImDrawList* createProfileDraw=ImGui::GetWindowDrawList();
+									const ImVec2 createWindowPos=ImGui::GetWindowPos();
+									const ImVec2 createWindowSize=ImGui::GetWindowSize();
+									const ImU32 os2Gray=IM_COL32(206,206,206,255),bevelLight=IM_COL32(255,255,255,255),bevelDark=IM_COL32(96,96,96,255);
+									// Toda el área cliente usa gris OS/2; solo el campo de edición es blanco.
+									createProfileDraw->AddRectFilled(ImVec2(createWindowPos.x+7.0f,createWindowPos.y+55.0f),ImVec2(createWindowPos.x+createWindowSize.x-7.0f,createWindowPos.y+createWindowSize.y-7.0f),os2Gray);
+									ImGui::SetCursorScreenPos(ImVec2(createWindowPos.x+18.0f,createWindowPos.y+66.0f));
 									ImGui::TextUnformatted(SofiIsEnglish()?"Game name":"Nombre del juego");
-									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x+18.0f,ImGui::GetWindowPos().y+88.0f));
+									ImGui::SetCursorScreenPos(ImVec2(createWindowPos.x+18.0f,createWindowPos.y+88.0f));
 									ImGui::SetNextItemWidth(404.0f);
+									ImGui::PushStyleColor(ImGuiCol_FrameBg,IM_COL32(255,255,255,255));
+									ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,IM_COL32(255,255,255,255));
+									ImGui::PushStyleColor(ImGuiCol_FrameBgActive,IM_COL32(255,255,255,255));
 									ImGui::InputText("##OS2NewGameName",SofiLauncherNewProfileName,sizeof(SofiLauncherNewProfileName));
+									ImGui::PopStyleColor(3);
 									const bool validName=SofiLauncherNewProfileName[0]!=0;
-									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x+18.0f,ImGui::GetWindowPos().y+150.0f));
+									const float createButtonY=createWindowPos.y+150.0f;
+									const ImVec2 createButtonA(createWindowPos.x+18.0f,createButtonY),createButtonB(createButtonA.x+180.0f,createButtonY+34.0f);
+									const ImVec2 cancelButtonA(createWindowPos.x+218.0f,createButtonY),cancelButtonB(cancelButtonA.x+150.0f,cancelButtonA.y+34.0f);
+									const bool createPressed=ImGui::IsWindowHovered()&&ImGui::IsMouseDown(ImGuiMouseButton_Left)&&ImRect(createButtonA,createButtonB).Contains(ImGui::GetIO().MousePos);
+									const bool cancelPressed=ImGui::IsWindowHovered()&&ImGui::IsMouseDown(ImGuiMouseButton_Left)&&ImRect(cancelButtonA,cancelButtonB).Contains(ImGui::GetIO().MousePos);
+									SofiWinOS2DrawFooterButton(createProfileDraw,createButtonA,createButtonB,SofiIsEnglish()?"CREATE PROFILE":"CREAR PERFIL",os2Gray,bevelLight,bevelDark,createPressed);
+									SofiWinOS2DrawFooterButton(createProfileDraw,cancelButtonA,cancelButtonB,SofiIsEnglish()?"CANCEL":"CANCELAR",os2Gray,bevelLight,bevelDark,cancelPressed);
+									ImGui::SetCursorScreenPos(createButtonA);
 									if(!validName)ImGui::BeginDisabled();
-									if(ImGui::Button(SofiIsEnglish()?"CREATE PROFILE":"CREAR PERFIL",ImVec2(180.0f,34.0f))){
+									if(ImGui::InvisibleButton("##OS2CreateGameProfileConfirm",ImVec2(180.0f,34.0f))){
 										if(SofiLauncherCreateProfile(SofiLauncherNewProfileName)){SofiLauncherCreateProfileOpen=false;SofiLauncherProfileStatus="Perfil creado y guardado en la biblioteca.";SofiLauncherNewProfileName[0]=0;}
 										else SofiLauncherProfileStatus="No se pudo guardar el perfil. Revisá la carpeta DOSBoxPure.";
 									}
 									if(!validName)ImGui::EndDisabled();
-									ImGui::SameLine();
-									if(ImGui::Button(SofiIsEnglish()?"CANCEL":"CANCELAR",ImVec2(150.0f,34.0f)))SofiLauncherCreateProfileOpen=false;
+									ImGui::SetCursorScreenPos(cancelButtonA);
+									if(ImGui::InvisibleButton("##OS2CreateGameProfileCancel",ImVec2(150.0f,34.0f)))SofiLauncherCreateProfileOpen=false;
 								}
 								ImGui::End();
 								ImGui::PopStyleColor(3);
