@@ -2227,34 +2227,50 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 	};
 	draw->AddConvexPolyFilled(downTriangle, 3, black);
 
-	// El campo blanco muestra la opción seleccionada, nunca un índice.
-	// El texto se comprime solo lo necesario para permanecer dentro del campo,
-	// antes de las flechas; las dimensiones y el relieve del molde no cambian.
+	// Mantener el tamaño tipográfico original y desplazar horizontalmente el valor
+	// dentro del campo blanco cuando su texto excede el ancho disponible.
 	const std::string selectedValueText =
 		SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_MENU, items[selectedIndex].c_str());
 	ImFont* selectedValueFont = SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);
-	const float selectedValueBaseSize =
+	const float selectedValueFontSize =
 		SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size / SOFI_OS2_WORKSPACE_ZOOM;
 	const float selectedValueWidth = buttonMin.x - fieldMin.x - 10.0f;
-	const ImVec2 selectedValueNaturalSize = selectedValueFont
-		? selectedValueFont->CalcTextSizeA(selectedValueBaseSize, FLT_MAX, 0.0f, selectedValueText.c_str())
-		: ImGui::CalcTextSize(selectedValueText.c_str());
-	const float selectedValueScale = selectedValueNaturalSize.x > selectedValueWidth
-		? selectedValueWidth / selectedValueNaturalSize.x : 1.0f;
-	const float selectedValueFontSize = selectedValueBaseSize * selectedValueScale;
 	const ImVec2 selectedValueSize = selectedValueFont
 		? selectedValueFont->CalcTextSizeA(selectedValueFontSize, FLT_MAX, 0.0f, selectedValueText.c_str())
 		: ImGui::CalcTextSize(selectedValueText.c_str());
+	const float maxTextScroll = ImMax(0.0f, selectedValueSize.x - selectedValueWidth);
+
+	bool changed = false;
+	ImGui::PushID(widgetId);
+	ImGuiStorage* spinStorage = ImGui::GetStateStorage();
+	const ImGuiID textScrollId = ImGui::GetID("##OS2GameOptionTextScroll");
+	float textScroll = spinStorage->GetFloat(textScrollId, 0.0f);
+
+	// Arrastrar el texto dentro del campo permite leer opciones largas sin reducir la fuente.
+	ImGui::SetCursorScreenPos(ImVec2(fieldMin.x + 3.0f, fieldMin.y + 2.0f));
+	ImGui::InvisibleButton("##OS2GameOptionTextPan",
+		ImVec2(selectedValueWidth, fieldH - 4.0f));
+	if (ImGui::IsItemActive())
+		textScroll -= ImGui::GetIO().MouseDelta.x;
+	if (ImGui::IsItemHovered())
+	{
+		const ImGuiIO& io = ImGui::GetIO();
+		if (io.MouseWheelH != 0.0f)
+			textScroll -= io.MouseWheelH * 24.0f;
+		else if (io.KeyShift && io.MouseWheel != 0.0f)
+			textScroll -= io.MouseWheel * 24.0f;
+	}
+	textScroll = ImClamp(textScroll, 0.0f, maxTextScroll);
+	spinStorage->SetFloat(textScrollId, textScroll);
+
 	draw->PushClipRect(ImVec2(fieldMin.x + 2.0f, fieldMin.y + 2.0f),
 		ImVec2(buttonMin.x - 2.0f, fieldMax.y - 2.0f), true);
 	draw->AddText(selectedValueFont ? selectedValueFont : ImGui::GetFont(),
 		selectedValueFontSize,
-		ImVec2(fieldMin.x + 5.0f, fieldMin.y + (fieldH - selectedValueSize.y) * 0.5f),
+		ImVec2(fieldMin.x + 5.0f - textScroll,
+			fieldMin.y + (fieldH - selectedValueSize.y) * 0.5f),
 		black, selectedValueText.c_str());
 	draw->PopClipRect();
-
-	bool changed = false;
-	ImGui::PushID(widgetId);
 
 	ImGui::SetCursorScreenPos(buttonMin);
 	if (ImGui::InvisibleButton("##OS2GameOptionSpinUp",
