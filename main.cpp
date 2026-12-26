@@ -14052,6 +14052,43 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SameLine(0.0f, 8.0f);
 						cancelProperties = drawWin3xButton("##Win3xCancelProperties", SofiText("CANCELAR", "CANCEL"));
 					}
+					else if (os2Properties)
+					{
+						// Copia independiente del pie de Panel maestro con Pie.
+						// No se modifica el molde original: solo se conectan estas tres acciones.
+						const ImVec2 os2FooterPos = ImGui::GetWindowPos();
+						const ImVec2 os2FooterSize = ImGui::GetWindowSize();
+						ImDrawList* os2PropertiesFooterDraw = ImGui::GetWindowDrawList();
+						const ImU32 os2FooterGray = IM_COL32(206,206,206,255);
+						const ImU32 os2FooterLight = IM_COL32(255,255,255,255);
+						const ImU32 os2FooterDark = IM_COL32(96,96,96,255);
+						const float os2FooterTop = os2FooterPos.y + os2FooterSize.y - 48.0f;
+						const ImVec2 os2FooterMin(os2FooterPos.x + 7.0f, os2FooterTop);
+						const ImVec2 os2FooterMax(os2FooterPos.x + os2FooterSize.x - 7.0f, os2FooterPos.y + os2FooterSize.y - 7.0f);
+						os2PropertiesFooterDraw->AddRectFilled(os2FooterMin, os2FooterMax, os2FooterGray);
+						os2PropertiesFooterDraw->AddLine(os2FooterMin, ImVec2(os2FooterMax.x, os2FooterMin.y), os2FooterDark, 1.0f);
+						os2PropertiesFooterDraw->AddLine(ImVec2(os2FooterMin.x, os2FooterMin.y + 1.0f), ImVec2(os2FooterMax.x, os2FooterMin.y + 1.0f), os2FooterLight, 1.0f);
+						const char* os2FooterLabels[3] = { SofiText("GUARDAR", "SAVE"), SofiText("RESTABLECER", "RESET"), SofiText("CANCELAR", "CANCEL") };
+						const char* os2FooterIds[3] = { "##OS2GamePropertiesSave", "##OS2GamePropertiesReset", "##OS2GamePropertiesCancel" };
+						const float os2FooterButtonWidth = 104.0f;
+						const float os2FooterButtonGap = 12.0f;
+						const float os2FooterTotalWidth = os2FooterButtonWidth * 3.0f + os2FooterButtonGap * 2.0f;
+						const float os2FooterStartX = os2FooterPos.x + (os2FooterSize.x - os2FooterTotalWidth) * 0.5f;
+						for (int os2FooterIndex = 0; os2FooterIndex < 3; ++os2FooterIndex)
+						{
+							const ImVec2 bmin(os2FooterStartX + os2FooterIndex * (os2FooterButtonWidth + os2FooterButtonGap), os2FooterTop + 9.0f);
+							const ImVec2 bmax(bmin.x + os2FooterButtonWidth, os2FooterPos.y + os2FooterSize.y - 15.0f);
+							const bool footerPressed = ImGui::IsWindowHovered() && ImGui::IsMouseDown(ImGuiMouseButton_Left) && ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
+							SofiWinOS2DrawFooterButton(os2PropertiesFooterDraw, bmin, bmax, os2FooterLabels[os2FooterIndex], os2FooterGray, os2FooterLight, os2FooterDark, footerPressed);
+							ImGui::SetCursorScreenPos(bmin);
+							if (ImGui::InvisibleButton(os2FooterIds[os2FooterIndex], ImVec2(bmax.x - bmin.x, bmax.y - bmin.y)))
+							{
+								if (os2FooterIndex == 0) saveProperties = true;
+								else if (os2FooterIndex == 1) resetProperties = true;
+								else cancelProperties = true;
+							}
+						}
+					}
 					else
 					{
 						ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ImGui::GetStyle().WindowPadding.y - 36.0f);
