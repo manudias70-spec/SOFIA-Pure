@@ -2161,160 +2161,103 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 }
 
 
-struct SofiGamePropertiesListBoxState
-{
-	int firstVisible;
-	int horizontalValue;
-	SofiGamePropertiesListBoxState() : firstVisible(0), horizontalValue(0) {}
-};
-
-// Copia funcional del ListBox de Panel maestro controles.
-// Mantiene cinco filas, barras y texturas originales; solo recibe los valores del perfil.
+// SpinButton numérico OS/2 Warp para las opciones del perfil de juego.
+// Copia el esquema del control "Tecla primaria" de Panel maestro controles:
+// campo blanco hundido, caja gris y dos flechas independientes. El índice numérico
+// identifica la opción activa y el texto adyacente conserva su descripción completa.
 static bool SofiWinOS2DrawGamePropertiesListBox(const char* widgetId,
 	const std::vector<std::string>& items, int& selectedIndex)
 {
 	if (!widgetId || items.empty()) return false;
-	static std::map<std::string, SofiGamePropertiesListBoxState> states;
-	SofiGamePropertiesListBoxState& state = states[widgetId];
-
-	// Medidas fijas del ListBox OS/2 ya utilizado en el panel de Sonidos.
-	// No se cambia el tamaño de las piezas ni la proporción del molde.
-	const int visibleRows = 5;
-	const float verticalScale = 0.340f;
-	const float listHeight = 100.0f;
-	const float horizontalScale = 0.306f;
-	const float totalWidth = 250.0f;
-	const float verticalW = 73.0f * verticalScale;
-	const float listW = totalWidth - verticalW;
-	const float listH = listHeight;
-	const float horizontalH = 69.0f * horizontalScale;
-	const float rowH = listH / (float)visibleRows;
-	const ImVec2 origin = ImGui::GetCursorScreenPos();
-	const ImVec2 listMin(origin.x, origin.y);
-	const ImVec2 listMax(listMin.x + listW, listMin.y + listH);
-	const ImU32 listWhite = IM_COL32(255,255,255,255);
-	const ImU32 listBlack = IM_COL32(0,0,0,255);
-	const ImU32 listShadow = IM_COL32(64,64,64,255);
-	const ImU32 listSelection = IM_COL32(0,0,128,255);
-	const int maxFirstVisible = ImMax(0, (int)items.size() - visibleRows);
-	state.firstVisible = ImClamp(state.firstVisible, 0, maxFirstVisible);
 	selectedIndex = ImClamp(selectedIndex, 0, (int)items.size() - 1);
+	const float fieldW = 112.0f;
+	const float fieldH = 27.0f;
+	const float buttonW = 23.0f;
+	const ImVec2 origin = ImGui::GetCursorScreenPos();
+	ImGui::SameLine(0.0f, 8.0f);
+	const ImVec2 fieldMin = ImGui::GetCursorScreenPos();
+	const ImVec2 fieldMax(fieldMin.x + fieldW, fieldMin.y + fieldH);
+	const ImU32 black = IM_COL32(0,0,0,255);
+	const ImU32 dark = IM_COL32(96,96,96,255);
+	const ImU32 mid = IM_COL32(128,128,128,255);
+	const ImU32 white = IM_COL32(255,255,255,255);
+	const ImU32 gray = IM_COL32(206,206,206,255);
 	ImDrawList* draw = ImGui::GetWindowDrawList();
 
-	// Reservar en el flujo del contenido el mismo tamaño de la lista y su barra inferior.
-	ImGui::Dummy(ImVec2(totalWidth, listH + horizontalH + 5.0f));
-	draw->AddRectFilled(listMin, listMax, listWhite);
-	draw->AddLine(listMin, ImVec2(listMax.x, listMin.y), listShadow, 1.0f);
-	draw->AddLine(listMin, ImVec2(listMin.x, listMax.y), listShadow, 1.0f);
-	draw->AddLine(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
-		ImVec2(listMax.x - 1.0f, listMin.y + 1.0f), IM_COL32(128,128,128,255), 1.0f);
-	draw->AddLine(ImVec2(listMin.x + 1.0f, listMin.y + 1.0f),
-		ImVec2(listMin.x + 1.0f, listMax.y - 1.0f), IM_COL32(128,128,128,255), 1.0f);
-	draw->PushClipRect(ImVec2(listMin.x + 2.0f, listMin.y + 2.0f),
-		ImVec2(listMax.x - 2.0f, listMax.y - 2.0f), true);
-	bool selectionChanged = false;
-	ImGui::PushID(widgetId);
-	for (int row = 0; row < visibleRows; ++row)
-	{
-		const int itemIndex = state.firstVisible + row;
-		if (itemIndex >= (int)items.size()) break;
-		const float rowY = listMin.y + row * rowH;
-		const ImVec2 rowMin(listMin.x + 2.0f, rowY + 1.0f);
-		const ImVec2 rowMax(listMax.x - 2.0f, rowY + rowH);
-		if (itemIndex == selectedIndex)
-			draw->AddRectFilled(rowMin, rowMax, listSelection);
-		const ImU32 textColor = (itemIndex == selectedIndex) ? listWhite : listBlack;
-		const float textOffset = (float)state.horizontalValue * 1.15f;
-		const ImVec2 textSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, items[itemIndex].c_str());
-		SofiWinOS2DrawRoleText(draw, SOFI_WIN3X_FONT_MENU,
-			ImVec2(listMin.x + 9.0f - textOffset, rowY + (rowH - textSize.y) * 0.5f),
-			textColor, items[itemIndex].c_str());
-		ImGui::SetCursorScreenPos(rowMin);
-		ImGui::PushID(itemIndex);
-		if (ImGui::InvisibleButton("##OS2GamePropertiesListItem",
-			ImVec2(listW - 4.0f, rowH - 1.0f)))
-		{
-			selectedIndex = itemIndex;
-			selectionChanged = true;
-			SofiPlaySystemSound("SELECT");
-		}
-		ImGui::PopID();
-	}
-	ImGui::PopID();
-	draw->PopClipRect();
+	// Campo numérico hundido: mismas proporciones y relieve del molde maestro.
+	draw->AddRectFilled(fieldMin, fieldMax, white);
+	draw->AddLine(fieldMin, ImVec2(fieldMax.x, fieldMin.y), black, 1.0f);
+	draw->AddLine(fieldMin, ImVec2(fieldMin.x, fieldMax.y), black, 1.0f);
+	draw->AddLine(ImVec2(fieldMin.x + 1.0f, fieldMin.y + 1.0f),
+		ImVec2(fieldMax.x - 1.0f, fieldMin.y + 1.0f), dark, 1.0f);
+	draw->AddLine(ImVec2(fieldMin.x + 1.0f, fieldMin.y + 1.0f),
+		ImVec2(fieldMin.x + 1.0f, fieldMax.y - 1.0f), dark, 1.0f);
+	draw->AddLine(ImVec2(fieldMin.x + 1.0f, fieldMax.y - 1.0f),
+		ImVec2(fieldMax.x - 1.0f, fieldMax.y - 1.0f), white, 1.0f);
+	draw->AddLine(ImVec2(fieldMax.x - 1.0f, fieldMin.y + 1.0f),
+		ImVec2(fieldMax.x - 1.0f, fieldMax.y - 1.0f), white, 1.0f);
 
-	// Barra vertical: mismas piezas, escalas y comportamiento del ListBox OS/2 existente.
-	const float vX = listMax.x;
-	const float vArrowW = 73.0f * verticalScale;
-	const float vUpH = 93.0f * verticalScale;
-	const float vDownH = 86.0f * verticalScale;
-	const float vChannelH = ImMax(1.0f, listH - vUpH - vDownH);
-	const float vChannelY = listMin.y + vUpH;
-	const float vThumbH = 90.0f * verticalScale;
-	const float vTravel = ImMax(1.0f, vChannelH - vThumbH);
-	const float vRatio = maxFirstVisible > 0 ? (float)state.firstVisible / (float)maxFirstVisible : 0.0f;
-	const float vThumbY = vChannelY + vTravel * vRatio;
-	auto drawControlImage = [&](int index, const ImVec2& min, const ImVec2& size)
-	{
-		const unsigned int texture = SofiLoadOS2MasterControlTexture(index);
-		if (texture)
-			draw->AddImage((ImTextureID)(intptr_t)texture, min, ImVec2(min.x + size.x, min.y + size.y));
+	const float buttonX = fieldMax.x - buttonW - 2.0f;
+	const ImVec2 buttonMin(buttonX, fieldMin.y + 2.0f);
+	const ImVec2 buttonMax(fieldMax.x - 2.0f, fieldMax.y - 2.0f);
+	draw->AddRectFilled(buttonMin, buttonMax, gray);
+	draw->AddLine(buttonMin, ImVec2(buttonMax.x, buttonMin.y), white, 1.0f);
+	draw->AddLine(buttonMin, ImVec2(buttonMin.x, buttonMax.y), white, 1.0f);
+	draw->AddLine(ImVec2(buttonMin.x, buttonMax.y),
+		ImVec2(buttonMax.x, buttonMin.y), dark, 1.0f);
+	draw->AddLine(ImVec2(buttonMin.x + 1.0f, buttonMax.y - 1.0f),
+		ImVec2(buttonMax.x - 1.0f, buttonMin.y + 1.0f), mid, 1.0f);
+
+	const float upCenterX = buttonMin.x + buttonW * 0.28f;
+	const float upY = buttonMin.y + 6.0f;
+	const ImVec2 upTriangle[3] = {
+		ImVec2(upCenterX - 3.0f, upY + 3.0f),
+		ImVec2(upCenterX + 3.0f, upY + 3.0f),
+		ImVec2(upCenterX, upY - 2.0f)
 	};
-	drawControlImage(0, ImVec2(vX, listMin.y), ImVec2(vArrowW, vUpH));
-	drawControlImage(7, ImVec2(vX, vChannelY), ImVec2(vArrowW, vChannelH));
-	drawControlImage(4, ImVec2(vX + (vArrowW - 53.0f * verticalScale) * 0.5f, vThumbY),
-		ImVec2(53.0f * verticalScale, vThumbH));
-	drawControlImage(1, ImVec2(vX, vChannelY + vChannelH), ImVec2(vArrowW, vDownH));
+	draw->AddConvexPolyFilled(upTriangle, 3, black);
+	const float downCenterX = buttonMin.x + buttonW * 0.72f;
+	const float downY = buttonMax.y - 6.0f;
+	const ImVec2 downTriangle[3] = {
+		ImVec2(downCenterX - 3.0f, downY - 3.0f),
+		ImVec2(downCenterX + 3.0f, downY - 3.0f),
+		ImVec2(downCenterX, downY + 2.0f)
+	};
+	draw->AddConvexPolyFilled(downTriangle, 3, black);
+
+	char number[12];
+	snprintf(number, sizeof(number), "%d", selectedIndex + 1);
+	const ImVec2 numberSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, number);
+	SofiWinOS2DrawRoleText(draw, SOFI_WIN3X_FONT_MENU,
+		ImVec2(fieldMin.x + 7.0f, fieldMin.y + (fieldH - numberSize.y) * 0.5f),
+		black, number);
+
+	bool changed = false;
 	ImGui::PushID(widgetId);
-	ImGui::SetCursorScreenPos(ImVec2(vX, listMin.y));
-	if (ImGui::InvisibleButton("##OS2GamePropertiesListScrollUp", ImVec2(vArrowW, vUpH)) && state.firstVisible > 0)
-		--state.firstVisible;
-	ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY));
-	ImGui::InvisibleButton("##OS2GamePropertiesListScrollTrack", ImVec2(vArrowW, vChannelH));
-	if (ImGui::IsItemActive() && maxFirstVisible > 0)
+	ImGui::SetCursorScreenPos(buttonMin);
+	if (ImGui::InvisibleButton("##OS2GameOptionSpinUp",
+		ImVec2(buttonW, (fieldH - 4.0f) * 0.5f)))
 	{
-		const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.y - vChannelY - vThumbH * 0.5f) / vTravel, 0.0f, 1.0f);
-		state.firstVisible = ImClamp((int)(mouseRatio * maxFirstVisible + 0.5f), 0, maxFirstVisible);
+		selectedIndex = (selectedIndex + 1) % (int)items.size();
+		changed = true;
+		SofiPlaySystemSound("ENTER");
 	}
-	ImGui::SetCursorScreenPos(ImVec2(vX, vChannelY + vChannelH));
-	if (ImGui::InvisibleButton("##OS2GamePropertiesListScrollDown", ImVec2(vArrowW, vDownH)) && state.firstVisible < maxFirstVisible)
-		++state.firstVisible;
+	ImGui::SetCursorScreenPos(ImVec2(buttonMin.x,
+		buttonMin.y + (fieldH - 4.0f) * 0.5f));
+	if (ImGui::InvisibleButton("##OS2GameOptionSpinDown",
+		ImVec2(buttonW, (fieldH - 4.0f) * 0.5f)))
+	{
+		selectedIndex = (selectedIndex + (int)items.size() - 1) % (int)items.size();
+		changed = true;
+		SofiPlaySystemSound("ENTER");
+	}
 	ImGui::PopID();
 
-	// Barra horizontal: mismas medidas y desplazamiento de texto del ListBox OS/2 existente.
-	const float hY = listMax.y;
-	const float hArrowLeftW = 95.0f * horizontalScale;
-	const float hArrowRightW = 148.0f * horizontalScale;
-	const float hArrowH = 67.0f * horizontalScale;
-	const float hChannelW = ImMax(1.0f, totalWidth - hArrowLeftW - hArrowRightW);
-	const float hChannelH = 69.0f * horizontalScale;
-	const float hThumbW = 366.0f * horizontalScale;
-	const float hThumbH = 48.0f * horizontalScale;
-	const float hChannelX = listMin.x + hArrowLeftW;
-	const float hTravel = ImMax(0.0f, hChannelW - hThumbW);
-	const float hThumbX = hChannelX + hTravel * ((float)state.horizontalValue / 100.0f);
-	drawControlImage(3, ImVec2(listMin.x, hY), ImVec2(hArrowLeftW, hArrowH));
-	drawControlImage(6, ImVec2(hChannelX, hY), ImVec2(hChannelW, hChannelH));
-	drawControlImage(5, ImVec2(hThumbX, hY + (hChannelH - hThumbH) * 0.5f), ImVec2(hThumbW, hThumbH));
-	drawControlImage(2, ImVec2(hChannelX + hChannelW, hY), ImVec2(hArrowRightW, hArrowH));
-	ImGui::PushID(widgetId);
-	ImGui::SetCursorScreenPos(ImVec2(listMin.x, hY));
-	if (ImGui::InvisibleButton("##OS2GamePropertiesListHorizontalDecrease", ImVec2(hArrowLeftW, hArrowH)))
-		state.horizontalValue = ImMax(0, state.horizontalValue - 5);
-	ImGui::SetCursorScreenPos(ImVec2(hChannelX, hY));
-	ImGui::InvisibleButton("##OS2GamePropertiesListHorizontalTrack", ImVec2(hChannelW, hChannelH));
-	if (ImGui::IsItemActive() && hTravel > 0.5f)
-	{
-		const float mouseRatio = ImClamp((ImGui::GetIO().MousePos.x - hChannelX - hThumbW * 0.5f) / hTravel, 0.0f, 1.0f);
-		state.horizontalValue = ImClamp((int)(mouseRatio * 100.0f + 0.5f), 0, 100);
-	}
-	ImGui::SetCursorScreenPos(ImVec2(hChannelX + hChannelW, hY));
-	if (ImGui::InvisibleButton("##OS2GamePropertiesListHorizontalIncrease", ImVec2(hArrowRightW, hArrowH)))
-		state.horizontalValue = ImMin(100, state.horizontalValue + 5);
-	ImGui::PopID();
-
-	ImGui::SetCursorScreenPos(ImVec2(origin.x, origin.y + listH + horizontalH + 6.0f));
-	return selectionChanged;
+	// El valor descriptivo permanece visible junto al índice; no se descarta ninguna opción.
+	ImGui::SetCursorScreenPos(ImVec2(fieldMax.x + 9.0f, fieldMin.y + 5.0f));
+	ImGui::TextUnformatted(items[selectedIndex].c_str());
+	ImGui::SetCursorScreenPos(ImVec2(origin.x, fieldMin.y + fieldH + 2.0f));
+	return changed;
 }
 
 static bool SofiWinOS2DrawBeveledButton(const char* id,const char* label,const ImVec2& size)
