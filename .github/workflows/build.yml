@@ -1,5 +1,6 @@
 # SOFIA Space Windows branding build, based on validated build #599.
 name: Build
+# OS/2 visual refresh branch autobuild enabled.
 # Commander without maximize state
 on:
   push:
