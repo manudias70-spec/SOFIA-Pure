@@ -2170,12 +2170,14 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 {
 	if (!widgetId || items.empty()) return false;
 	selectedIndex = ImClamp(selectedIndex, 0, (int)items.size() - 1);
-	const float fieldW = 112.0f;
 	const float fieldH = 27.0f;
 	const float buttonW = 23.0f;
 	const ImVec2 origin = ImGui::GetCursorScreenPos();
 	ImGui::SameLine(0.0f, 8.0f);
 	const ImVec2 fieldMin = ImGui::GetCursorScreenPos();
+	// Expand each option SpinButton to the full remaining width of its tab row.
+	// The field height, arrow block, bevel and interaction areas remain unchanged.
+	const float fieldW = ImMax(72.0f, ImGui::GetContentRegionAvail().x - 4.0f);
 	const ImVec2 fieldMax(fieldMin.x + fieldW, fieldMin.y + fieldH);
 	const ImU32 black = IM_COL32(0,0,0,255);
 	const ImU32 dark = IM_COL32(96,96,96,255);
@@ -26738,7 +26740,9 @@ ImGui::EndChild();
 							}
 						const float spinFieldX = soundBlasterControlX;
 						const float spinFieldY = soundBlasterFrameMin.y + 206.0f;
-						const float spinFieldW = 112.0f;
+						// Use the full width of the left column, stopping before the right ListBox.
+						const float spinFieldW = ImMax(112.0f,
+							soundBlasterRightColumnX - spinFieldX - 8.0f);
 						const float spinFieldH = 27.0f;
 						const ImU32 spinBlack = IM_COL32(0,0,0,255);
 						const ImU32 spinDark = IM_COL32(96,96,96,255);
