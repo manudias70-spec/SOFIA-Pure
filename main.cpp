@@ -1843,32 +1843,40 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 
 					// Marco interior ancho: bisel clásico de tres niveles, sin trazo negro.
 					// La arista superior queda interrumpida debajo de la pestaña activa.
-					// Tres pestañas de prueba con geometría proporcional al texto.
+					// Seis pestañas con geometría proporcional al texto.
 					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
-					const int gamePropertiesTabCount = 4;
+					const int gamePropertiesTabCount = 6;
 					activeTab = ImClamp(activeTab, 0, gamePropertiesTabCount - 1);
-					const char* gamePropertiesTabLabels[4] = { SofiText("Imagen", "Image"), SofiText("Video", "Video"), SofiText("Sonido", "Audio"), "Core" };
-					const char* gamePropertiesTabButtonIds[4] = {
-						"##OS2GamePropertiesTab0", "##OS2GamePropertiesTab1", "##OS2GamePropertiesTab2", "##OS2GamePropertiesTab3"
+					const char* gamePropertiesTabLabels[6] = {
+						SofiText("Imagen", "Image"),
+						SofiText("Video", "Video"),
+						SofiText("Sonido", "Audio"),
+						"Core",
+						SofiText("Filtros & aspecto", "Filters & appearance"),
+						SofiText("Volumen", "Volume")
+					};
+					const char* gamePropertiesTabButtonIds[6] = {
+						"##OS2GamePropertiesTab0", "##OS2GamePropertiesTab1",
+						"##OS2GamePropertiesTab2", "##OS2GamePropertiesTab3",
+						"##OS2GamePropertiesTab4", "##OS2GamePropertiesTab5"
 					};
 					const float tabBase = footerPageMin.y;
 					const float tabLeftShoulder = 10.0f;
 					const float tabRightShoulder = 12.0f;
 					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, "  ").x;
-					const ImVec2 tabTextSizes[4] = {
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, gamePropertiesTabLabels[0]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, gamePropertiesTabLabels[1]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, gamePropertiesTabLabels[2]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, gamePropertiesTabLabels[3])
-					};
+					ImVec2 tabTextSizes[6] = {};
+					float tabTextHeight = 0.0f;
+					for (int i = 0; i < gamePropertiesTabCount; ++i)
+					{
+						tabTextSizes[i] = SofiWinOS2RoleTextSize(
+							SOFI_WIN3X_FONT_MENU, gamePropertiesTabLabels[i]);
+						tabTextHeight = ImMax(tabTextHeight, tabTextSizes[i].y);
+					}
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
-					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
-					const float tabTextHeight = ImMax(ImMax(tabTextSizes[0].y, tabTextSizes[1].y),
-						ImMax(tabTextSizes[2].y, tabTextSizes[3].y));
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
-					float tabWidths[4] = {};
-					float tabX[4] = {};
+					float tabWidths[6] = {};
+					float tabX[6] = {};
 					const float tabOverlap = 10.0f;
 					const float tabStart = footerPageMin.x + 7.0f;
 					for (int i = 0; i < gamePropertiesTabCount; ++i)
@@ -1996,13 +2004,16 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 							activeTab = ImMax(activeTab - 1, 0);
 					}
 
-					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
-					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
-					const ImU32 os2TabColors[4] = {
-						IM_COL32(65,198,220,255),
-						IM_COL32(143,218,177,255),
-						IM_COL32(138,137,225,255),
-						IM_COL32(65,198,220,255)
+					// Paleta de pestañas OS/2 tomada de la referencia visual:
+					// turquesa, verde, azul, salmón, amarillo y lavanda.
+					// Solo la pestaña activa prolonga su color 7 px bajo la línea base.
+					const ImU32 os2TabColors[6] = {
+						IM_COL32(81,218,255,255),
+						IM_COL32(132,216,174,255),
+						IM_COL32(131,145,255,255),
+						IM_COL32(214,181,174,255),
+						IM_COL32(255,255,174,255),
+						IM_COL32(172,145,172,255)
 					};
 
 					auto drawMasterTab = [&](int i)
@@ -14369,6 +14380,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (!SofiLauncherPropertiesWasOpen || SofiLauncherVideoDraftExe != SofiLauncherExePath || SofiLauncherAudioDraftExe != SofiLauncherExePath || SofiLauncherCoreDraftExe != SofiLauncherExePath)
 						SofiLauncherInitializePropertiesDrafts(SofiLauncherExePath);
 					static int selectedPropertiesSection = 0;
+					// Win3x conserva sus cuatro páginas; OS/2 dispone de seis.
+					if (win3xProperties)
+						selectedPropertiesSection = ImClamp(selectedPropertiesSection, 0, 3);
 					bool saveProperties = false, resetProperties = false, cancelProperties = false;
 					ImVec2 os2PropertiesContentMin(0.0f,0.0f), os2PropertiesContentMax(0.0f,0.0f);
 					bool os2PropertiesPageChildOpen = false;
@@ -14429,7 +14443,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							if (!win3xProperties && !os2Properties) ImGui::EndTabItem();
 						}
 
-						if ((win3xProperties || os2Properties) ? selectedPropertiesSection == 1 : ImGui::BeginTabItem(SofiText("VIDEO", "VIDEO")))
+						if ((win3xProperties || os2Properties)
+							? (selectedPropertiesSection == 1 || (os2Properties && selectedPropertiesSection == 4))
+							: ImGui::BeginTabItem(SofiText("VIDEO", "VIDEO")))
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
@@ -14437,6 +14453,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							const char* headings[] = { "ADAPTADORES DE VIDEO", "3DFX VOODOO", "PRESENTACIÓN DE IMAGEN" };
 							for (int group = 0; group < 3; ++group)
 							{
+								// OS/2 separa Presentación de imagen en Filtros & aspecto.
+								if (os2Properties &&
+									((selectedPropertiesSection == 1 && group == 2) ||
+									 (selectedPropertiesSection == 4 && group != 2)))
+									continue;
 								if (group) ImGui::Spacing();
 								if(os2Properties) ImGui::TextColored(ImVec4(0.0f,0.0f,128.0f/255.0f,1.0f),SofiTranslate(headings[group]));
 								else ImGui::TextColored(ImVec4(0.25f,0.75f,1.0f,1.0f),SofiTranslate(headings[group]));
@@ -14470,7 +14491,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						if (!win3xProperties && !os2Properties) ImGui::EndTabItem();
 						}
 
-						if ((win3xProperties || os2Properties) ? selectedPropertiesSection == 2 : ImGui::BeginTabItem(SofiText("SONIDO", "AUDIO")))
+						if ((win3xProperties || os2Properties)
+							? (selectedPropertiesSection == 2 || (os2Properties && selectedPropertiesSection == 5))
+							: ImGui::BeginTabItem(SofiText("SONIDO", "AUDIO")))
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
@@ -14478,6 +14501,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							const char* groups[]={"AUDIO","SOUNDBLASTER","VOLUMEN","AVANZADO"};
 							for(int group=0;group<4;++group)
 							{
+								// OS/2 muestra los seis niveles de salida solo en Volumen.
+								if(os2Properties &&
+									((selectedPropertiesSection == 2 && group == 2) ||
+									 (selectedPropertiesSection == 5 && group != 2)))
+									continue;
 								if(group)ImGui::Spacing();
 								if(os2Properties)ImGui::TextColored(ImVec4(0.0f,0.0f,128.0f/255.0f,1.0f),SofiTranslate(groups[group]));
 								else ImGui::TextColored(ImVec4(0.25f,0.75f,1.0f,1.0f),SofiTranslate(groups[group]));
