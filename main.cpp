@@ -14148,8 +14148,17 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				else if (os2Properties)
 				{
 					const float top = SofiOS2WorkAreaTop(propertiesDisplay);
-					ImGui::SetNextWindowPos(ImVec2((propertiesDisplay.x-620.0f)*0.5f, top+(propertiesDisplay.y-top-700.0f)*0.5f), ImGuiCond_FirstUseEver);
-					ImGui::SetNextWindowSize(ImVec2(620.0f,700.0f),ImGuiCond_FirstUseEver);
+					const ImVec2 defaultSize(560.0f,680.0f);
+					ImGui::SetNextWindowPos(ImVec2((propertiesDisplay.x-defaultSize.x)*0.5f, top+(propertiesDisplay.y-top-defaultSize.y)*0.5f), ImGuiCond_FirstUseEver);
+					ImGui::SetNextWindowSize(defaultSize,ImGuiCond_FirstUseEver);
+					ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,420.0f),ImVec2(propertiesDisplay.x-8.0f,propertiesDisplay.y-top-4.0f));
+					// Propiedades usa una copia independiente del estilo base de Panel maestro con pie.
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
+					ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+					ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
 				}
 				else
 				{
@@ -14196,9 +14205,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					else if (os2Properties)
 					{
 						const ImVec2 propertiesPos=ImGui::GetWindowPos();
-						static bool os2PropertiesMaximized=false;static ImVec2 os2PropertiesRestorePos(180.0f,150.0f),os2PropertiesRestoreSize(620.0f,700.0f);
+						static bool os2PropertiesMaximized=false;static ImVec2 os2PropertiesRestorePos(180.0f,150.0f),os2PropertiesRestoreSize(560.0f,680.0f);
 						bool minimizeRequested=false,maximizeRequested=false,closeRequested=false;
-						SofiWinOS2DrawWindowChrome(SofiText("Propiedades del juego","Game properties"),"WinOS2GameProperties",0,os2PropertiesMaximized,minimizeRequested,maximizeRequested,closeRequested);
+						SofiWinOS2DrawWindowChrome(SofiText("Propiedades del juego","Game properties"),"OS2GamePropertiesMasterCopy",7,os2PropertiesMaximized,minimizeRequested,maximizeRequested,closeRequested);
 						if(minimizeRequested||closeRequested)SofiLauncherPropertiesOpen=false;
 						if(maximizeRequested){if(!os2PropertiesMaximized){os2PropertiesRestorePos=propertiesPos;os2PropertiesRestoreSize=ImGui::GetWindowSize();os2PropertiesMaximized=true;}else{os2PropertiesMaximized=false;ImGui::SetNextWindowPos(os2PropertiesRestorePos,ImGuiCond_Always);ImGui::SetNextWindowSize(os2PropertiesRestoreSize,ImGuiCond_Always);}}
 						if(os2PropertiesMaximized){const float top=SofiOS2WorkAreaTop(propertiesDisplay);ImGui::SetWindowPos(ImVec2(4.0f,top),ImGuiCond_Always);ImGui::SetWindowSize(ImVec2(propertiesDisplay.x-8.0f,propertiesDisplay.y-top-4.0f),ImGuiCond_Always);}
@@ -14209,9 +14218,23 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					if (!SofiLauncherPropertiesWasOpen || SofiLauncherVideoDraftExe != SofiLauncherExePath || SofiLauncherAudioDraftExe != SofiLauncherExePath || SofiLauncherCoreDraftExe != SofiLauncherExePath)
 						SofiLauncherInitializePropertiesDrafts(SofiLauncherExePath);
 					static int selectedPropertiesSection = 0;
+					bool saveProperties = false, resetProperties = false, cancelProperties = false;
+					ImVec2 os2PropertiesContentMin(0.0f,0.0f), os2PropertiesContentMax(0.0f,0.0f);
+					bool os2PropertiesPageChildOpen = false;
 					auto propertiesItemFeedback = [&](bool activated) {
 						if (win3xProperties) SofiWin3xSoundItemFeedback(activated);
 					};
+					if (os2Properties)
+					{
+						SofiWinOS2DrawGamePropertiesMasterCopy(selectedPropertiesSection,
+							os2PropertiesContentMin,os2PropertiesContentMax,
+							saveProperties,resetProperties,cancelProperties);
+						ImGui::SetCursorScreenPos(os2PropertiesContentMin);
+						os2PropertiesPageChildOpen=ImGui::BeginChild("##OS2GamePropertiesPageContent",
+							ImVec2(os2PropertiesContentMax.x-os2PropertiesContentMin.x,
+								os2PropertiesContentMax.y-os2PropertiesContentMin.y),false,
+							ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoBackground);
+					}
 					bool propertiesTabBarOpen = false;
 					if (win3xProperties)
 					{
@@ -14227,15 +14250,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::PopStyleColor();
 						ImGui::Separator();
 					}
-					else
+					else if (!os2Properties)
 						propertiesTabBarOpen = ImGui::BeginTabBar("##SofiGamePropertiesTabs");
 					if (win3xProperties) ImGui::Indent(19.0f); // 0.5 cm: shift Win3x section content only.
-					if (win3xProperties || propertiesTabBarOpen)
+					if (win3xProperties || os2Properties || propertiesTabBarOpen)
 					{
-						if (win3xProperties ? selectedPropertiesSection == 0 : ImGui::BeginTabItem(SofiText("IMAGEN", "IMAGE")))
+						if ((win3xProperties || os2Properties) ? selectedPropertiesSection == 0 : ImGui::BeginTabItem(SofiText("IMAGEN", "IMAGE")))
 						{
-							if (win3xProperties)
-								ImGui::BeginChild("##SofiGameImageOptions", ImVec2(0.0f, -104.0f), false, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground);
+							if (win3xProperties || os2Properties)
+								ImGui::BeginChild("##SofiGameImageOptions", ImVec2(0.0f, os2Properties ? 0.0f : -104.0f), false, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground);
 							ImGui::TextDisabled(SofiText("IMAGEN DE LA TARJETA  //  153 x 198", "CARD IMAGE  //  153 x 198"));
 							const bool selectImagePressed = ImGui::Button(SofiText("SELECCIONAR IMAGEN", "SELECT IMAGE"), ImVec2(220.0f, 36.0f));
 							propertiesItemFeedback(selectImagePressed);
@@ -14249,15 +14272,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							}
 							else ImGui::TextDisabled(SofiText("Todavía no hay una imagen seleccionada.", "No image selected yet."));
 							if(!SofiLauncherImageStatus.empty())ImGui::TextWrapped("%s",SofiTranslate(SofiLauncherImageStatus.c_str()));
-							if (win3xProperties) ImGui::EndChild();
-							if (!win3xProperties) ImGui::EndTabItem();
+							if (win3xProperties || os2Properties) ImGui::EndChild();
+							if (!win3xProperties && !os2Properties) ImGui::EndTabItem();
 						}
 
-						if (win3xProperties ? selectedPropertiesSection == 1 : ImGui::BeginTabItem(SofiText("VIDEO", "VIDEO")))
+						if ((win3xProperties || os2Properties) ? selectedPropertiesSection == 1 : ImGui::BeginTabItem(SofiText("VIDEO", "VIDEO")))
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameVideoOptions", ImVec2(0.0f, -104.0f), false, (win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							ImGui::BeginChild("##SofiGameVideoOptions", ImVec2(0.0f, os2Properties ? 0.0f : -104.0f), false, (win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* headings[] = { "ADAPTADORES DE VIDEO", "3DFX VOODOO", "PRESENTACIÓN DE IMAGEN" };
 							for (int group = 0; group < 3; ++group)
 							{
@@ -14284,14 +14307,14 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								}
 							}
 							ImGui::EndChild();
-						if (!win3xProperties) ImGui::EndTabItem();
+						if (!win3xProperties && !os2Properties) ImGui::EndTabItem();
 						}
 
-						if (win3xProperties ? selectedPropertiesSection == 2 : ImGui::BeginTabItem(SofiText("SONIDO", "AUDIO")))
+						if ((win3xProperties || os2Properties) ? selectedPropertiesSection == 2 : ImGui::BeginTabItem(SofiText("SONIDO", "AUDIO")))
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameAudioOptions",ImVec2(0.0f,-104.0f),false,(win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							ImGui::BeginChild("##SofiGameAudioOptions",ImVec2(0.0f,os2Properties ? 0.0f : -104.0f),false,(win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* groups[]={"AUDIO","SOUNDBLASTER","VOLUMEN","AVANZADO"};
 							for(int group=0;group<4;++group){if(group)ImGui::Spacing();ImGui::TextColored(ImVec4(0.25f,0.75f,1.0f,1.0f),SofiTranslate(groups[group]));
 								for(const SofiAudioOptionDef& d:SofiGetAudioOptionDefs())if(d.group==group){std::string& v=SofiLauncherAudioDraft[d.key];int selected=0;for(int i=0;i<d.count;++i)if(v==d.values[i]){selected=i;break;}std::vector<const char*> labels;for(int i=0;i<d.count;++i)labels.push_back(SofiTranslate(d.items[i]));ImGui::SetNextItemWidth(300.0f);const bool audioOptionChanged=ImGui::Combo(SofiTranslate(d.label),&selected,labels.data(),d.count);propertiesItemFeedback(audioOptionChanged);if(audioOptionChanged){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}if(!strcmp(d.key,"dosbox_pure_sblaster_type")&&v=="awe32")ImGui::TextDisabled(SofiText("Requiere awe32.raw junto a DOSBoxPure.exe.","Place awe32.raw next to DOSBoxPure.exe."));}
@@ -14300,11 +14323,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::EndChild();if (!win3xProperties) ImGui::EndTabItem();
 						}
 
-						if (win3xProperties ? selectedPropertiesSection == 3 : ImGui::BeginTabItem(SofiText("CORE", "CORE")))
+						if ((win3xProperties || os2Properties) ? selectedPropertiesSection == 3 : ImGui::BeginTabItem(SofiText("CORE", "CORE")))
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,-104.0f),false,(win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,os2Properties ? 0.0f : -104.0f),false,(win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* groupNames[]={"HARDWARE","OTROS SO","ESTADÍSTICAS"};
 							for(int group=0;group<3;++group)
 							{
@@ -14329,13 +14352,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							ImGui::EndChild();
 							if (!win3xProperties) ImGui::EndTabItem();
 						}
-						if (!win3xProperties) ImGui::EndTabBar();
+						if (!win3xProperties && !os2Properties) ImGui::EndTabBar();
 					}
+					if (os2Properties && os2PropertiesPageChildOpen) ImGui::EndChild();
 					if (win3xProperties) ImGui::Unindent(19.0f);
 					if (!win3xProperties) ImGui::Separator();
 					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
 					if (SofiLauncherVideoDraftDirty || SofiLauncherAudioDraftDirty || SofiLauncherCoreDraftDirty) ImGui::TextDisabled(SofiText("CAMBIOS SIN GUARDAR", "UNSAVED CHANGES"));
-					bool saveProperties = false, resetProperties = false, cancelProperties = false;
 					const float footerButtonsWidth = win3xProperties ? (82.0f * 3.0f + 8.0f * 2.0f) : (140.0f * 3.0f + ImGui::GetStyle().ItemSpacing.x * 2.0f);
 					if (win3xProperties)
 					{
@@ -14390,44 +14413,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::SameLine(0.0f, 8.0f);
 						cancelProperties = drawWin3xButton("##Win3xCancelProperties", SofiText("CANCELAR", "CANCEL"));
 					}
-					else if (os2Properties)
-					{
-						// Copia independiente del pie de Panel maestro con Pie.
-						// No se modifica el molde original: solo se conectan estas tres acciones.
-						const ImVec2 os2FooterPos = ImGui::GetWindowPos();
-						const ImVec2 os2FooterSize = ImGui::GetWindowSize();
-						ImDrawList* os2PropertiesFooterDraw = ImGui::GetWindowDrawList();
-						const ImU32 os2FooterGray = IM_COL32(206,206,206,255);
-						const ImU32 os2FooterLight = IM_COL32(255,255,255,255);
-						const ImU32 os2FooterDark = IM_COL32(96,96,96,255);
-						const float os2FooterTop = os2FooterPos.y + os2FooterSize.y - 48.0f;
-						const ImVec2 os2FooterMin(os2FooterPos.x + 7.0f, os2FooterTop);
-						const ImVec2 os2FooterMax(os2FooterPos.x + os2FooterSize.x - 7.0f, os2FooterPos.y + os2FooterSize.y - 7.0f);
-						os2PropertiesFooterDraw->AddRectFilled(os2FooterMin, os2FooterMax, os2FooterGray);
-						os2PropertiesFooterDraw->AddLine(os2FooterMin, ImVec2(os2FooterMax.x, os2FooterMin.y), os2FooterDark, 1.0f);
-						os2PropertiesFooterDraw->AddLine(ImVec2(os2FooterMin.x, os2FooterMin.y + 1.0f), ImVec2(os2FooterMax.x, os2FooterMin.y + 1.0f), os2FooterLight, 1.0f);
-						const char* os2FooterLabels[3] = { SofiText("GUARDAR", "SAVE"), SofiText("RESTABLECER", "RESET"), SofiText("CANCELAR", "CANCEL") };
-						const char* os2FooterIds[3] = { "##OS2GamePropertiesSave", "##OS2GamePropertiesReset", "##OS2GamePropertiesCancel" };
-						const float os2FooterButtonWidth = 104.0f;
-						const float os2FooterButtonGap = 12.0f;
-						const float os2FooterTotalWidth = os2FooterButtonWidth * 3.0f + os2FooterButtonGap * 2.0f;
-						const float os2FooterStartX = os2FooterPos.x + (os2FooterSize.x - os2FooterTotalWidth) * 0.5f;
-						for (int os2FooterIndex = 0; os2FooterIndex < 3; ++os2FooterIndex)
-						{
-							const ImVec2 bmin(os2FooterStartX + os2FooterIndex * (os2FooterButtonWidth + os2FooterButtonGap), os2FooterTop + 9.0f);
-							const ImVec2 bmax(bmin.x + os2FooterButtonWidth, os2FooterPos.y + os2FooterSize.y - 15.0f);
-							const bool footerPressed = ImGui::IsWindowHovered() && ImGui::IsMouseDown(ImGuiMouseButton_Left) && ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
-							SofiWinOS2DrawFooterButton(os2PropertiesFooterDraw, bmin, bmax, os2FooterLabels[os2FooterIndex], os2FooterGray, os2FooterLight, os2FooterDark, footerPressed);
-							ImGui::SetCursorScreenPos(bmin);
-							if (ImGui::InvisibleButton(os2FooterIds[os2FooterIndex], ImVec2(bmax.x - bmin.x, bmax.y - bmin.y)))
-							{
-								if (os2FooterIndex == 0) saveProperties = true;
-								else if (os2FooterIndex == 1) resetProperties = true;
-								else cancelProperties = true;
-							}
-						}
-					}
-					else
+					else if (!os2Properties)
+					{else
 					{
 						ImGui::SetCursorPosY(ImGui::GetWindowHeight() - ImGui::GetStyle().WindowPadding.y - 36.0f);
 						ImGui::SetCursorPosX(ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x - footerButtonsWidth);
@@ -14460,6 +14447,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					}
 				}
 				ImGui::End();
+				if (os2Properties)
+				{
+					ImGui::PopStyleColor(3);
+					ImGui::PopStyleVar(3);
+				}
 				if (win3xProperties)
 				{
 					ImGui::PopStyleColor(22);
