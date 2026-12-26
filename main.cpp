@@ -2175,9 +2175,25 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 	const ImVec2 origin = ImGui::GetCursorScreenPos();
 	ImGui::SameLine(0.0f, 8.0f);
 	const ImVec2 fieldMin = ImGui::GetCursorScreenPos();
-	// Expand each option SpinButton to the full remaining width of its tab row.
-	// The field height, arrow block, bevel and interaction areas remain unchanged.
-	const float fieldW = ImMax(72.0f, ImGui::GetContentRegionAvail().x - 4.0f);
+	ImFont* selectedValueFont = SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);
+	const float selectedValueFontSize =
+		SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size / SOFI_OS2_WORKSPACE_ZOOM;
+	// Size the SpinButton to the longest option in this list, not to the whole row.
+	// If the longest option exceeds the panel width, keep the horizontal text pan.
+	float longestOptionWidth = 0.0f;
+	for (const std::string& option : items)
+	{
+		const std::string formattedOption =
+			SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_MENU, option.c_str());
+		const ImVec2 optionSize = selectedValueFont
+			? selectedValueFont->CalcTextSizeA(selectedValueFontSize, FLT_MAX, 0.0f, formattedOption.c_str())
+			: ImGui::CalcTextSize(formattedOption.c_str());
+		longestOptionWidth = ImMax(longestOptionWidth, optionSize.x);
+	}
+	const float spinTextPadding = 10.0f;
+	const float fieldWForLongestOption = longestOptionWidth + spinTextPadding + buttonW + 4.0f;
+	const float availableFieldW = ImMax(72.0f, ImGui::GetContentRegionAvail().x - 4.0f);
+	const float fieldW = ImClamp(fieldWForLongestOption, 72.0f, availableFieldW);
 	const ImVec2 fieldMax(fieldMin.x + fieldW, fieldMin.y + fieldH);
 	const ImU32 black = IM_COL32(0,0,0,255);
 	const ImU32 dark = IM_COL32(96,96,96,255);
@@ -2231,9 +2247,6 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 	// dentro del campo blanco cuando su texto excede el ancho disponible.
 	const std::string selectedValueText =
 		SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_MENU, items[selectedIndex].c_str());
-	ImFont* selectedValueFont = SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);
-	const float selectedValueFontSize =
-		SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size / SOFI_OS2_WORKSPACE_ZOOM;
 	const float selectedValueWidth = buttonMin.x - fieldMin.x - 10.0f;
 	const ImVec2 selectedValueSize = selectedValueFont
 		? selectedValueFont->CalcTextSizeA(selectedValueFontSize, FLT_MAX, 0.0f, selectedValueText.c_str())
@@ -26756,9 +26769,24 @@ ImGui::EndChild();
 							}
 						const float spinFieldX = soundBlasterControlX;
 						const float spinFieldY = soundBlasterFrameMin.y + 206.0f;
-						// Use the full width of the left column, stopping before the right ListBox.
-						const float spinFieldW = ImMax(112.0f,
+						// Size this SpinButton to its longest stored configuration, capped by the left column.
+						ImFont* configWidthFont = SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);
+						const float configWidthFontSize =
+							SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size / SOFI_OS2_WORKSPACE_ZOOM;
+						float longestConfigWidth = 0.0f;
+						for (int n = 0; n < IM_ARRAYSIZE(soundBlasterConfigValues); ++n)
+						{
+							const std::string formatted =
+								SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_MENU, soundBlasterConfigValues[n]);
+							const ImVec2 size = configWidthFont
+								? configWidthFont->CalcTextSizeA(configWidthFontSize, FLT_MAX, 0.0f, formatted.c_str())
+								: ImGui::CalcTextSize(formatted.c_str());
+							longestConfigWidth = ImMax(longestConfigWidth, size.x);
+						}
+						const float configWidthWithChrome = longestConfigWidth + 10.0f + 23.0f + 4.0f;
+						const float configColumnMaxW = ImMax(112.0f,
 							soundBlasterRightColumnX - spinFieldX - 8.0f);
+						const float spinFieldW = ImClamp(configWidthWithChrome, 112.0f, configColumnMaxW);
 						const float spinFieldH = 27.0f;
 						const ImU32 spinBlack = IM_COL32(0,0,0,255);
 						const ImU32 spinDark = IM_COL32(96,96,96,255);
