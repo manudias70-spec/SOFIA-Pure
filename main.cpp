@@ -2225,12 +2225,31 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 	};
 	draw->AddConvexPolyFilled(downTriangle, 3, black);
 
-	char number[12];
-	snprintf(number, sizeof(number), "%d", selectedIndex + 1);
-	const ImVec2 numberSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, number);
-	SofiWinOS2DrawRoleText(draw, SOFI_WIN3X_FONT_MENU,
-		ImVec2(fieldMin.x + 7.0f, fieldMin.y + (fieldH - numberSize.y) * 0.5f),
-		black, number);
+	// El campo blanco muestra la opción seleccionada, nunca un índice.
+	// El texto se comprime solo lo necesario para permanecer dentro del campo,
+	// antes de las flechas; las dimensiones y el relieve del molde no cambian.
+	const std::string selectedValueText =
+		SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_MENU, items[selectedIndex].c_str());
+	ImFont* selectedValueFont = SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);
+	const float selectedValueBaseSize =
+		SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size / SOFI_OS2_WORKSPACE_ZOOM;
+	const float selectedValueWidth = buttonMin.x - fieldMin.x - 10.0f;
+	const ImVec2 selectedValueNaturalSize = selectedValueFont
+		? selectedValueFont->CalcTextSizeA(selectedValueBaseSize, FLT_MAX, 0.0f, selectedValueText.c_str())
+		: ImGui::CalcTextSize(selectedValueText.c_str());
+	const float selectedValueScale = selectedValueNaturalSize.x > selectedValueWidth
+		? selectedValueWidth / selectedValueNaturalSize.x : 1.0f;
+	const float selectedValueFontSize = selectedValueBaseSize * selectedValueScale;
+	const ImVec2 selectedValueSize = selectedValueFont
+		? selectedValueFont->CalcTextSizeA(selectedValueFontSize, FLT_MAX, 0.0f, selectedValueText.c_str())
+		: ImGui::CalcTextSize(selectedValueText.c_str());
+	draw->PushClipRect(ImVec2(fieldMin.x + 2.0f, fieldMin.y + 2.0f),
+		ImVec2(buttonMin.x - 2.0f, fieldMax.y - 2.0f), true);
+	draw->AddText(selectedValueFont ? selectedValueFont : ImGui::GetFont(),
+		selectedValueFontSize,
+		ImVec2(fieldMin.x + 5.0f, fieldMin.y + (fieldH - selectedValueSize.y) * 0.5f),
+		black, selectedValueText.c_str());
+	draw->PopClipRect();
 
 	bool changed = false;
 	ImGui::PushID(widgetId);
@@ -2253,11 +2272,8 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 	}
 	ImGui::PopID();
 
-	// El valor descriptivo permanece visible junto al índice; no se descarta ninguna opción.
-	ImGui::SetCursorScreenPos(ImVec2(fieldMax.x + 9.0f, fieldMin.y + 5.0f));
-	ImGui::TextWrapped("%s", items[selectedIndex].c_str());
-	const float nextRowY = ImMax(fieldMin.y + fieldH + 2.0f, ImGui::GetCursorScreenPos().y + 2.0f);
-	ImGui::SetCursorScreenPos(ImVec2(origin.x, nextRowY));
+	// La descripción de la opción ya está dentro del campo; no se repite afuera.
+	ImGui::SetCursorScreenPos(ImVec2(origin.x, fieldMin.y + fieldH + 2.0f));
 	return changed;
 }
 
@@ -26736,15 +26752,32 @@ ImGui::EndChild();
 							ImVec2(spinLowerX, spinLowerY + 2.0f)
 						};
 						masterWithFooterDraw->AddConvexPolyFilled(spinDownTriangle, 3, spinBlack);
-						char configIndexLabel[8];
-						snprintf(configIndexLabel, sizeof(configIndexLabel), "%d",
-							soundBlasterConfigIndex);
-						const ImVec2 configIndexLabelSize =
-							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, configIndexLabel);
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(spinFieldX + 5.0f,
-								spinFieldY + (spinFieldH - configIndexLabelSize.y) * 0.5f),
-							spinBlack, configIndexLabel);
+						// El valor activo de DOSBox Pure se presenta dentro del campo.
+						const char* configValueLabel =
+							soundBlasterConfigValues[soundBlasterConfigIndex - 1];
+						const ImVec2 configValueLabelSize =
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, configValueLabel);
+						const float configValueAvailableWidth = spinButtonMin.x - spinFieldX - 10.0f;
+						const float configValueScale = configValueLabelSize.x > configValueAvailableWidth
+							? configValueAvailableWidth / configValueLabelSize.x : 1.0f;
+					const float configValueFontSize =
+						SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size /
+						SOFI_OS2_WORKSPACE_ZOOM * configValueScale;
+					const std::string configValueFormatted =
+						SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_MENU, configValueLabel);
+					ImFont* configValueFont = SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);
+					const ImVec2 configValueDrawSize = configValueFont
+						? configValueFont->CalcTextSizeA(configValueFontSize, FLT_MAX, 0.0f, configValueFormatted.c_str())
+						: ImGui::CalcTextSize(configValueFormatted.c_str());
+					masterWithFooterDraw->PushClipRect(
+						ImVec2(spinFieldMin.x + 2.0f, spinFieldMin.y + 2.0f),
+						ImVec2(spinButtonMin.x - 2.0f, spinFieldMax.y - 2.0f), true);
+					masterWithFooterDraw->AddText(configValueFont ? configValueFont : ImGui::GetFont(),
+						configValueFontSize,
+						ImVec2(spinFieldX + 5.0f,
+							spinFieldY + (spinFieldH - configValueDrawSize.y) * 0.5f),
+						spinBlack, configValueFormatted.c_str());
+					masterWithFooterDraw->PopClipRect();
 
 						auto saveSoundBlasterConfig = [&](int value)
 						{
@@ -26763,10 +26796,7 @@ ImGui::EndChild();
 							ImVec2(spinButtonW, (spinFieldH - 4.0f) * 0.5f)))
 							saveSoundBlasterConfig(soundBlasterConfigIndex - 1);
 
-						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(soundBlasterControlX, soundBlasterFrameMin.y + 238.0f),
-							IM_COL32(0,0,128,255),
-							soundBlasterConfigItems[soundBlasterConfigIndex - 1]);
+						// La configuración seleccionada ya está visible dentro del SpinButton.
 
 						const char* soundBlasterFmLabel =
 							SofiText("Modo AdLib / FM", "AdLib / FM mode");
