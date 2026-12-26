@@ -14580,7 +14580,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								}
 							}
 							}
-			ImGui::EndChild();
+							ImGui::EndChild();
 							if (!win3xProperties && !os2Properties) ImGui::EndTabItem();
 						}
 						if (!win3xProperties && !os2Properties) ImGui::EndTabBar();
