@@ -18640,9 +18640,9 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 						"PCjr"
 					};
 					int emulatedGraphicsChip = videoOptionIndex("dosbox_pure_machine");
-					ImGui::SetCursorPos(ImVec2(30.0f, 58.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(30.0f, 58.0f + videoTabYOffset));
 					ImGui::TextUnformatted(SofiText("Chip gráfico emulado (requiere reinicio)", "Emulated graphics chip (requires restart)"));
-					ImGui::SetCursorPos(ImVec2(30.0f, 76.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(30.0f, 76.0f + videoTabYOffset));
 					ImGui::SetNextItemWidth(330.0f);
 					if (ImGui::Combo("##VideoEmulatedGraphicsChip", &emulatedGraphicsChip,
 						emulatedGraphicsChipItems, IM_ARRAYSIZE(emulatedGraphicsChipItems))) setVideoOptionIndex("dosbox_pure_machine", emulatedGraphicsChip);
@@ -18665,11 +18665,11 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 					static const char* svgaMemoryLabels[] = { "512KB", "1MB", "2MB", "3MB", "4MB", "8MB" };
 					const int svgaMemoryIndex = videoOptionIndex("dosbox_pure_svgamem");
 
-					ImGui::SetCursorPos(ImVec2(40.0f, 126.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(40.0f, 126.0f + videoTabYOffset));
 					ImGui::TextUnformatted(SofiText("Modo", "Mode"));
 					for (int i = 0; i < IM_ARRAYSIZE(svgaModeLabels); ++i)
 					{
-						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 21.0f + videoTabYOffset)));
+						ImGui::SetCursorPos(ImVec2(40.0f, 141.0f + i * 21.0f + videoTabYOffset));
 						if (drawRadioButton(svgaModeLabels[i], svgaModeSelection == i)) { svgaModeSelection = i; setVideoOptionIndex("dosbox_pure_svga", i); }
 					}
 
@@ -18678,7 +18678,7 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 					{
 						const float x = 202.0f + (i % 2) * 67.0f;
 						const float y = 151.0f + (i / 2) * 27.0f;
-						ImGui::SetCursorPos(ImVec2(x, y + videoTabYOffset)));
+						ImGui::SetCursorPos(ImVec2(x, y + videoTabYOffset));
 						bool selectedMemory = (svgaMemoryIndex == i);
 						if (drawCheckbox(svgaMemoryLabels[i], &selectedMemory) && selectedMemory) setVideoOptionIndex("dosbox_pure_svgamem", i);
 					}
@@ -18693,7 +18693,7 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 						SofiText("Modelo tardío, modo compuesto desactivado", "Late model, composite mode off")
 					};
 					int cgaModeSelection = videoOptionIndex("dosbox_pure_cga");
-					ImGui::SetCursorPos(ImVec2(377.0f, 124.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(377.0f, 124.0f + videoTabYOffset));
 					ImGui::SetNextItemWidth(305.0f);
 					if (ImGui::Combo("##VideoCgaMode", &cgaModeSelection, cgaModeLabels, IM_ARRAYSIZE(cgaModeLabels))) setVideoOptionIndex("dosbox_pure_cga", cgaModeSelection);
 
@@ -18702,7 +18702,7 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 					int herculesModeSelection = videoOptionIndex("dosbox_pure_hercules");
 					for (int i = 0; i < IM_ARRAYSIZE(herculesModeLabels); ++i)
 					{
-						ImGui::SetCursorPos(ImVec2(560.0f, 204.0f + i * 22.0f + videoTabYOffset)));
+						ImGui::SetCursorPos(ImVec2(560.0f, 204.0f + i * 22.0f + videoTabYOffset));
 						if (drawRadioButton(herculesModeLabels[i], herculesModeSelection == i)) { herculesModeSelection = i; setVideoOptionIndex("dosbox_pure_hercules", i); }
 					}
  
@@ -18725,7 +18725,7 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 					int voodooGammaSelection = voodooGammaValue == "999" ? -2 : atoi(voodooGammaValue.c_str());
 					bool voodooGammaEnabled = voodooGammaValue != "999";
 
-					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(30.0f, 322.0f + videoTabYOffset));
 					if (drawCheckbox(SofiText("Emulación Voodoo", "Voodoo emulation"), &voodooEmulationEnabled)) setVideoOptionIndex("dosbox_pure_voodoo", voodooEmulationEnabled ? voodooMemorySelection : 3);
 					ImGui::BeginDisabled(!voodooEmulationEnabled);
 					ImGui::SameLine(205.0f);
@@ -18743,35 +18743,35 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 					const float renderOpenGLWidth = ImGui::CalcTextSize("OpenGL").x + 30.0f;
 					const float renderSoftwareWidth = ImGui::CalcTextSize("Software").x + 30.0f;
 					float renderRadioX = 28.0f + (440.0f - renderAutoWidth - renderOpenGLWidth - renderSoftwareWidth - 2.0f * renderRadioGap) * 0.5f;
-					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f + videoTabYOffset));
 					if (drawRadioButton("Auto", voodooRenderMode == 0)) { voodooRenderMode = 0; setVideoOptionIndex("dosbox_pure_voodoo_perf", 0); }
 					renderRadioX += renderAutoWidth + renderRadioGap;
-					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f + videoTabYOffset));
 					if (drawRadioButton("OpenGL", voodooRenderMode == 1)) { voodooRenderMode = 1; setVideoOptionIndex("dosbox_pure_voodoo_perf", 1); }
 					renderRadioX += renderOpenGLWidth + renderRadioGap;
-					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(renderRadioX, 384.0f + videoTabYOffset));
 					if (drawRadioButton("Software", voodooRenderMode == 2)) { voodooRenderMode = 2; setVideoOptionIndex("dosbox_pure_voodoo_perf", 2 + voodooSoftwarePerfSelection); }
 
-					ImGui::SetCursorPos(ImVec2(40.0f, 419.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(40.0f, 419.0f + videoTabYOffset));
 					ImGui::TextUnformatted(SofiText("Escalado OpenGL", "OpenGL Scaling"));
-					ImGui::SetCursorPos(ImVec2(40.0f, 437.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(40.0f, 437.0f + videoTabYOffset));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::BeginDisabled(voodooRenderMode == 2);
 					if (ImGui::InputInt("##VideoVoodooScaling", &voodooScaleSelection, 1, 1)) { voodooScaleSelection = ImClamp(voodooScaleSelection, 1, 8); setVideoSetting("dosbox_pure_voodoo_scale", std::to_string(voodooScaleSelection).c_str()); }
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(240.0f, 419.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(240.0f, 419.0f + videoTabYOffset));
 					ImGui::TextUnformatted(SofiText("Modo Software", "Software Mode"));
-					ImGui::SetCursorPos(ImVec2(240.0f, 437.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(240.0f, 437.0f + videoTabYOffset));
 					ImGui::SetNextItemWidth(210.0f);
 					ImGui::BeginDisabled(voodooRenderMode != 2);
 					ImGui::Combo("##VideoVoodooSoftwarePerformance", &voodooSoftwarePerfSelection,
 						voodooSoftwarePerfLabels, IM_ARRAYSIZE(voodooSoftwarePerfLabels));
 					ImGui::EndDisabled();
 
-					ImGui::SetCursorPos(ImVec2(555.0f, 408.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(555.0f, 408.0f + videoTabYOffset));
 					if (drawCheckbox(SofiText("Corrección gamma", "Gamma correction"), &voodooGammaEnabled)) setVideoSetting("dosbox_pure_voodoo_gamma", voodooGammaEnabled ? "-2" : "999");
-					ImGui::SetCursorPos(ImVec2(555.0f, 435.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(555.0f, 435.0f + videoTabYOffset));
 					ImGui::SetNextItemWidth(110.0f);
 					ImGui::BeginDisabled(!voodooGammaEnabled);
 					if (ImGui::InputInt("##VideoVoodooGamma", &voodooGammaSelection, 1, 1)) { voodooGammaSelection = ImClamp(voodooGammaSelection, -10, 10); setVideoSetting("dosbox_pure_voodoo_gamma", std::to_string(voodooGammaSelection).c_str()); }
@@ -18799,7 +18799,7 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 						const ImVec2 pos(imageColX[column], y + videoTabYOffset);
 						ImGui::SetCursorPos(pos);
 						ImGui::TextUnformatted(label);
-						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f + videoTabYOffset)));
+						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f + videoTabYOffset));
 						ImGui::SetNextItemWidth(205.0f);
 						return ImGui::Combo(("##Image" + std::to_string(column) + "_" + std::to_string((int)y)).c_str(), selected, items, count);
 					};
@@ -18808,7 +18808,7 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 						const ImVec2 pos(x, y + videoTabYOffset);
 						ImGui::SetCursorPos(pos);
 						ImGui::TextUnformatted(label);
-						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f + videoTabYOffset)));
+						ImGui::SetCursorPos(ImVec2(pos.x, pos.y + 17.0f + videoTabYOffset));
 						const float sliderWidth = 165.0f;
 						ImGui::SetNextItemWidth(sliderWidth);
 						const ImVec2 sliderPos = ImGui::GetCursorScreenPos();
@@ -18852,12 +18852,12 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 					const float scalingColumnStep = ImGui::CalcTextSize("Bilinear").x + 28.0f;
 					for (int i = 0; i < 3; ++i)
 					{
-						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 550.0f + videoTabYOffset)));
+						ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep * i, 550.0f + videoTabYOffset));
 						if (drawRadioButton(imageScalingLabels[i], imageScalingSelection == i)) { imageScalingSelection = i; setVideoOptionIndex("interface_scaling", i); }
 					}
-					ImGui::SetCursorPos(ImVec2(38.0f, 579.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(38.0f, 579.0f + videoTabYOffset));
 					if (drawRadioButton(imageScalingLabels[3], imageScalingSelection == 3)) { imageScalingSelection = 3; setVideoOptionIndex("interface_scaling", 3); }
-					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 579.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(38.0f + scalingColumnStep, 579.0f + videoTabYOffset));
 					if (drawRadioButton(imageScalingLabels[4], imageScalingSelection == 4)) { imageScalingSelection = 4; setVideoOptionIndex("interface_scaling", 4); }
 
 					const std::string aspectValue = readVideoSetting("dosbox_pure_aspect_correction", "false");
@@ -18869,16 +18869,16 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 							(imageAspectMode == 1 ? (imageDoubleScan ? "padded-doublescan" : "padded") : (imageDoubleScan ? "doublescan" : "true")));
 						setVideoSetting("dosbox_pure_aspect_correction", value);
 					};
-					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(472.0f, 550.0f + videoTabYOffset));
 					if (drawCheckbox(SofiText("Activar", "Enable"), &imageAspectEnabled)) applyAspectSetting();
-					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(472.0f, 579.0f + videoTabYOffset));
 					ImGui::BeginDisabled(!imageAspectEnabled);
 					if (drawRadioButton(SofiText("Activado", "On"), imageAspectMode == 0)) { imageAspectMode = 0; applyAspectSetting(); }
 					ImGui::SameLine(547.0f);
 					if (drawRadioButton("4:3", imageAspectMode == 1)) { imageAspectMode = 1; applyAspectSetting(); }
 					ImGui::SameLine(617.0f);
 					if (drawRadioButton(SofiText("Estirar", "Stretch"), imageAspectMode == 2)) { imageAspectMode = 2; applyAspectSetting(); }
-					ImGui::SetCursorPos(ImVec2(472.0f, 605.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(472.0f, 605.0f + videoTabYOffset));
 					if (drawCheckbox(SofiText("Doble barrido", "Double Scan"), &imageDoubleScan)) applyAspectSetting();
 					ImGui::EndDisabled();
 
@@ -18889,7 +18889,7 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 					// CRT: selector principal y cinco ajustes continuos con sliders sin valores numéricos.
 					frame("CRT",28.0f,690.0f,667.0f,190.0f);
 					bool imageCrtEnabled = imageCrtOptionIndex != 0;
-					ImGui::SetCursorPos(ImVec2(38.0f, 700.0f + videoTabYOffset)));
+					ImGui::SetCursorPos(ImVec2(38.0f, 700.0f + videoTabYOffset));
 					if (drawCheckbox(SofiText("Activar filtro CRT", "Enable CRT filter"), &imageCrtEnabled)) setVideoOptionIndex("interface_crtfilter", imageCrtEnabled ? imageCrtSelection + 1 : 0);
 					if (imageCrtEnabled) {
 						if (drawImageCombo(1, 700.0f, SofiText("Filtro CRT", "CRT Filter"), &imageCrtSelection, imageCrtItems, IM_ARRAYSIZE(imageCrtItems))) setVideoOptionIndex("interface_crtfilter", imageCrtSelection + 1);
