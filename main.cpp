@@ -14453,7 +14453,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							if (win3xProperties || os2Properties)
 								ImGui::BeginChild("##SofiGameImageOptions", ImVec2(0.0f, os2Properties ? -36.0f : -104.0f), false, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground);
-							ImGui::TextDisabled(SofiText("IMAGEN DE LA TARJETA  //  153 x 198", "CARD IMAGE  //  153 x 198"));
+							ImVec2 os2ImageFrameStart(0.0f, 0.0f);
+							if (os2Properties)
+								os2ImageFrameStart = beginOS2ValueFrame(SofiText("Imagen de la tarjeta", "Card image"));
+							else
+								ImGui::TextDisabled(SofiText("IMAGEN DE LA TARJETA  //  153 x 198", "CARD IMAGE  //  153 x 198"));
 							const bool selectImagePressed = os2Properties
 								? SofiWinOS2DrawBeveledButton("##OS2GameSelectImage", SofiText("SELECCIONAR IMAGEN", "SELECT IMAGE"), ImVec2(220.0f, 36.0f))
 								: ImGui::Button(SofiText("SELECCIONAR IMAGEN", "SELECT IMAGE"), ImVec2(220.0f, 36.0f));
@@ -14468,6 +14472,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							}
 							else ImGui::TextDisabled(SofiText("Todavía no hay una imagen seleccionada.", "No image selected yet."));
 							if(!SofiLauncherImageStatus.empty())ImGui::TextWrapped("%s",SofiTranslate(SofiLauncherImageStatus.c_str()));
+							if (os2Properties)
+								endOS2ValueFrame(SofiText("Imagen de la tarjeta", "Card image"), os2ImageFrameStart);
 							if (win3xProperties || os2Properties) ImGui::EndChild();
 							if (!win3xProperties && !os2Properties) ImGui::EndTabItem();
 						}
