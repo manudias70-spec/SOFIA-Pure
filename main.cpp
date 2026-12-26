@@ -14526,7 +14526,21 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									{
 										ImGui::TextUnformatted(SofiTranslate(d.label));
 										std::vector<std::string> listLabels;listLabels.reserve(labels.size());
-										for(const std::string& item:labels)listLabels.emplace_back(SofiTranslate(item.c_str()));
+										for(const std::string& item:labels)
+										{
+											std::string displayLabel = SofiTranslate(item.c_str());
+											// Emulated Performance option labels append explanations after
+											// the short CPU mode; the SpinButton field shows the mode only.
+											if (!strcmp(d.key, "dosbox_pure_cycles"))
+											{
+												size_t separator = displayLabel.find(':');
+												if (separator == std::string::npos)
+												separator = displayLabel.find(',');
+												if (separator != std::string::npos)
+													displayLabel.erase(separator);
+											}
+											listLabels.emplace_back(displayLabel);
+										}
 										const std::string listId=std::string("OS2GameCore_")+d.key;
 										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listLabels,selected)){SofiLauncherCoreDraft[d.key]=values[selected];SofiLauncherCoreDraftDirty=true;}
 									}
