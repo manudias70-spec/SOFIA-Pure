@@ -14449,7 +14449,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameVideoOptions", ImVec2(0.0f, os2Properties ? -36.0f : -104.0f), false, (win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							ImGui::BeginChild("##SofiGameVideoOptions", ImVec2(0.0f, os2Properties ? -36.0f : -104.0f), false, ((win3xProperties || os2Properties) ? (ImGuiWindowFlags_NoScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0)) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* headings[] = { "ADAPTADORES DE VIDEO", "3DFX VOODOO", "PRESENTACIÓN DE IMAGEN" };
 							for (int group = 0; group < 3; ++group)
 							{
@@ -14497,7 +14497,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameAudioOptions",ImVec2(0.0f,os2Properties ? -36.0f : -104.0f),false,(win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							ImGui::BeginChild("##SofiGameAudioOptions",ImVec2(0.0f,os2Properties ? -36.0f : -104.0f),false,((win3xProperties || os2Properties) ? (ImGuiWindowFlags_NoScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0)) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* groups[]={"AUDIO","SOUNDBLASTER","VOLUMEN","AVANZADO"};
 							for(int group=0;group<4;++group)
 							{
@@ -14567,7 +14567,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,os2Properties ? -36.0f : -104.0f),false,(win3xProperties ? (ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoBackground) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,os2Properties ? -36.0f : -104.0f),false,((win3xProperties || os2Properties) ? (ImGuiWindowFlags_NoScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0)) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* groupNames[]={"HARDWARE","OTROS SO","ESTADÍSTICAS"};
 							for(int group=0;group<3;++group)
 							{
