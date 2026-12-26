@@ -2261,7 +2261,8 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 		ImVec2(buttonMin.x - fieldMin.x - 2.0f, fieldH)))
 		ImGui::OpenPopup("##OS2GameOptionDropDownPopup");
 
-	ImGui::SetNextWindowSizeConstraints(ImVec2(220.0f, 0.0f), ImVec2(340.0f, 300.0f));
+	if (ImGui::IsPopupOpen("##OS2GameOptionDropDownPopup"))
+		ImGui::SetNextWindowSizeConstraints(ImVec2(220.0f, 0.0f), ImVec2(340.0f, 300.0f));
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4.0f, 4.0f));
 	ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(206,206,206,255));
 	ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
@@ -26823,7 +26824,8 @@ ImGui::EndChild();
 						if (ImGui::InvisibleButton("##OS2SoundBlasterConfigDropDown",
 							ImVec2(spinButtonMin.x - spinFieldMin.x - 2.0f, spinFieldH)))
 							ImGui::OpenPopup("##OS2SoundBlasterConfigDropDownPopup");
-						ImGui::SetNextWindowSizeConstraints(ImVec2(250.0f, 0.0f), ImVec2(360.0f, 280.0f));
+						if (ImGui::IsPopupOpen("##OS2SoundBlasterConfigDropDownPopup"))
+							ImGui::SetNextWindowSizeConstraints(ImVec2(250.0f, 0.0f), ImVec2(360.0f, 280.0f));
 						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4.0f, 4.0f));
 						ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(206,206,206,255));
 						ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
