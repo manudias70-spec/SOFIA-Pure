@@ -13349,8 +13349,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
 								ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
 								if(ImGui::Begin("##OS2CreateGameProfileWindow",&SofiLauncherCreateProfileOpen,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoResize)){
-									bool createMinimize=false,createMaximize=false,createClose=false;
-									SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"Create Game Profile":"Crear perfil de juego","OS2CreateGameProfileWindow",7,false,createMinimize,createMaximize,createClose);
+									bool createMaximized=false,createMinimize=false,createMaximize=false,createClose=false;
+									SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"Create Game Profile":"Crear perfil de juego","OS2CreateGameProfileWindow",7,createMaximized,createMinimize,createMaximize,createClose);
 									if(createMinimize||createClose)SofiLauncherCreateProfileOpen=false;
 									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x+18.0f,ImGui::GetWindowPos().y+66.0f));
 									ImGui::TextUnformatted(SofiIsEnglish()?"Game name":"Nombre del juego");
