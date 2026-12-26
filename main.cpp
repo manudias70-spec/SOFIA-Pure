@@ -1819,6 +1819,346 @@ static void SofiWinOS2DrawFooterButton(ImDrawList* draw, const ImVec2& bmin, con
 	SofiWinOS2DrawRoleText(draw, SOFI_WIN3X_FONT_MENU, labelPos, IM_COL32(0,0,0,255), label);
 }
 
+
+// Copia independiente del marco de Panel maestro con pie para Propiedades del juego.
+// El molde original permanece intacto; esta copia expone Imagen, Video, Sonido y Core.
+static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& contentMin, ImVec2& contentMax,
+	bool& saveAction, bool& resetAction, bool& cancelAction)
+{
+	const ImVec2 p = ImGui::GetWindowPos();
+	const ImVec2 z = ImGui::GetWindowSize();
+					ImDrawList* gamePropertiesDraw = ImGui::GetWindowDrawList();
+					const ImU32 os2Gray = IM_COL32(206,206,206,255);
+					const ImU32 bevelLight = IM_COL32(255,255,255,255);
+					const ImU32 bevelMid = IM_COL32(160,160,160,255);
+					const ImU32 bevelDark = IM_COL32(96,96,96,255);
+
+					const ImVec2 footerPageMin(p.x + 12.0f, p.y + 54.0f);
+					const ImVec2 footerPageMax(p.x + z.x - 12.0f, p.y + z.y - 70.0f);
+				gamePropertiesDraw->AddRectFilled(ImVec2(p.x + 7.0f, p.y + 55.0f),
+					ImVec2(p.x + z.x - 7.0f, p.y + z.y - 52.0f), os2Gray);
+
+					// Marco interior ancho: bisel clásico de tres niveles, sin trazo negro.
+					// La arista superior queda interrumpida debajo de la pestaña activa.
+					// Tres pestañas de prueba con geometría proporcional al texto.
+					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
+					static int activeTab = 0;
+					const int gamePropertiesTabCount = 4;
+					activeTab = ImClamp(activeTab, 0, gamePropertiesTabCount - 1);
+					const char* gamePropertiesTabLabels[4] = { SofiText("Imagen", "Image"), SofiText("Video", "Video"), SofiText("Sonido", "Audio"), "Core" };
+					const char* gamePropertiesTabButtonIds[4] = {
+						"##OS2GamePropertiesTab0", "##OS2GamePropertiesTab1", "##OS2GamePropertiesTab2", "##OS2GamePropertiesTab3"
+					};
+					const float tabBase = footerPageMin.y;
+					const float tabLeftShoulder = 10.0f;
+					const float tabRightShoulder = 12.0f;
+					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, "  ").x;
+					const ImVec2 tabTextSizes[4] = {
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, gamePropertiesTabLabels[0]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, gamePropertiesTabLabels[1]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, gamePropertiesTabLabels[2]),
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, gamePropertiesTabLabels[3])
+					};
+					// Altura compacta: altura real de la tipografía más 6 px de aire.
+					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
+					const float tabTextHeight = ImMax(tabTextSizes[0].y,
+						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					const float tabTop = tabBase - tabTextHeight - 6.0f;
+					float tabWidths[4] = {};
+					float tabX[4] = {};
+					const float tabOverlap = 10.0f;
+					const float tabStart = footerPageMin.x + 7.0f;
+					for (int i = 0; i < gamePropertiesTabCount; ++i)
+					{
+						// Dos espacios antes + dos después, más las dos diagonales del perfil.
+						tabWidths[i] = tabTextSizes[i].x + tabTwoSpaces * 2.0f +
+							tabLeftShoulder + tabRightShoulder;
+						tabX[i] = (i == 0) ? tabStart :
+							tabX[i - 1] + tabWidths[i - 1] - tabOverlap;
+					}
+
+					// Dos marcos independientes. La pestaña activa se dibujará al final
+					// para quedar por delante de las otras, como en OS/2 Warp.
+					const ImU32 frameDark = IM_COL32(128,128,128,255);
+					const ImU32 frameLight = IM_COL32(238,238,238,255);
+					const float frameSeparation = 15.0f;
+
+					// El marco exterior queda elevado: luz arriba/izquierda y sombra
+					// abajo/derecha. El interior invierte exactamente ese relieve.
+					const ImU32 outerLight = frameLight;
+					const ImU32 outerShadow = frameDark;
+					const ImU32 innerLight = frameDark;
+					const ImU32 innerShadow = frameLight;
+
+					auto drawEdge = [&](const ImVec2& a, const ImVec2& b, ImU32 shade, float ox, float oy)
+					{
+						// La línea base es idéntica al fondo: solo se percibe su luz/sombra.
+						gamePropertiesDraw->AddLine(a, b, os2Gray, 1.0f);
+						gamePropertiesDraw->AddLine(ImVec2(a.x + ox, a.y + oy),
+							ImVec2(b.x + ox, b.y + oy), shade, 2.0f);
+					};
+
+					// Tramo izquierdo y derecho del borde superior maestro.
+					// Entre pestañas no hay huecos: sus perfiles se montan entre sí.
+					drawEdge(ImVec2(footerPageMin.x, footerPageMin.y), ImVec2(tabX[0], tabBase),
+						outerLight, 0.0f, 1.0f);
+					const float lastTabEnd = tabX[gamePropertiesTabCount - 1] +
+						tabWidths[gamePropertiesTabCount - 1];
+					drawEdge(ImVec2(lastTabEnd, tabBase), ImVec2(footerPageMax.x, footerPageMin.y),
+						outerShadow, 0.0f, 1.0f);
+
+					// Laterales y base del marco exterior.
+					drawEdge(ImVec2(footerPageMax.x, footerPageMin.y), ImVec2(footerPageMax.x, footerPageMax.y),
+						outerShadow, -1.0f, 0.0f);
+					drawEdge(ImVec2(footerPageMax.x, footerPageMax.y), ImVec2(footerPageMin.x, footerPageMax.y),
+						outerShadow, 0.0f, -1.0f);
+					drawEdge(ImVec2(footerPageMin.x, footerPageMax.y), ImVec2(footerPageMin.x, footerPageMin.y),
+						outerLight, 1.0f, 0.0f);
+
+					// Marco interior independiente: rectángulo simple, con relieve inverso.
+					const ImVec2 innerFrameMin(footerPageMin.x + frameSeparation, footerPageMin.y + frameSeparation);
+					const ImVec2 innerFrameMax(footerPageMax.x - frameSeparation, footerPageMax.y - frameSeparation);
+					drawEdge(ImVec2(innerFrameMin.x, innerFrameMin.y),
+						ImVec2(innerFrameMax.x, innerFrameMin.y), innerLight, 0.0f, 1.0f);
+					drawEdge(ImVec2(innerFrameMax.x, innerFrameMin.y),
+						ImVec2(innerFrameMax.x, innerFrameMax.y), innerShadow, -1.0f, 0.0f);
+					drawEdge(ImVec2(innerFrameMax.x, innerFrameMax.y),
+						ImVec2(innerFrameMin.x, innerFrameMax.y), innerShadow, 0.0f, -1.0f);
+					drawEdge(ImVec2(innerFrameMin.x, innerFrameMax.y),
+						ImVec2(innerFrameMin.x, innerFrameMin.y), innerLight, 1.0f, 0.0f);
+
+					// Hoja interior: solo borde superior y derecho, negros y de 1 px,
+					// colocados muy cerca del marco interior.
+					const float sheetInset = 8.0f;
+					const ImVec2 sheetMin(innerFrameMin.x + sheetInset, innerFrameMin.y + sheetInset);
+					const ImVec2 sheetMax(innerFrameMax.x - sheetInset, innerFrameMax.y - sheetInset);
+					const ImU32 sheetBlack = IM_COL32(0,0,0,255);
+					const float foldSize = 32.0f;
+					const ImVec2 foldA(sheetMax.x - foldSize, sheetMin.y);
+					const ImVec2 foldB(sheetMax.x, sheetMin.y + foldSize);
+					const ImVec2 foldC(sheetMax.x - foldSize, sheetMin.y + foldSize);
+
+					// La sombra negra de 3 px queda debajo/detrás del triángulo gris.
+					const ImVec2 foldShadow[3] = {
+						ImVec2(foldA.x + 3.0f, foldA.y + 3.0f),
+						ImVec2(foldB.x + 3.0f, foldB.y + 3.0f),
+						ImVec2(foldC.x + 3.0f, foldC.y + 3.0f)
+					};
+					gamePropertiesDraw->AddConvexPolyFilled(foldShadow, 3, sheetBlack);
+
+					// Triángulo pegado a la esquina: mismo gris de la hoja, contorno de 1 px.
+					const ImVec2 foldTriangle[3] = { foldA, foldB, foldC };
+					gamePropertiesDraw->AddConvexPolyFilled(foldTriangle, 3, os2Gray);
+					gamePropertiesDraw->AddLine(foldA, foldB, sheetBlack, 1.0f);
+					gamePropertiesDraw->AddLine(foldB, foldC, sheetBlack, 1.0f);
+					gamePropertiesDraw->AddLine(foldC, foldA, sheetBlack, 1.0f);
+
+					// Los dos bordes de la hoja se interrumpen donde comienza el pliegue.
+					gamePropertiesDraw->AddLine(ImVec2(innerFrameMin.x, sheetMin.y), ImVec2(foldA.x, sheetMin.y), sheetBlack, 1.0f);
+					gamePropertiesDraw->AddLine(ImVec2(sheetMax.x, foldB.y), sheetMax, sheetBlack, 1.0f);
+
+					// Navegador integrado en el pliegue: + al avanzar, - al retroceder.
+					// Los símbolos son pequeños relieves, no caracteres de texto planos.
+					const bool masterCanGoNext = activeTab < gamePropertiesTabCount - 1;
+					const bool masterCanGoPrevious = activeTab > 0;
+					const ImU32 markLight = IM_COL32(255,255,255,255);
+					const ImU32 markShadow = IM_COL32(96,96,96,255);
+					auto drawNavigatorMark = [&](float cx, float cy, bool plus)
+					{
+						gamePropertiesDraw->AddLine(ImVec2(cx - 2.5f + 1.0f, cy + 1.0f),
+							ImVec2(cx + 2.5f + 1.0f, cy + 1.0f), markShadow, 1.0f);
+						gamePropertiesDraw->AddLine(ImVec2(cx - 2.5f, cy),
+							ImVec2(cx + 2.5f, cy), markLight, 1.0f);
+						if (plus)
+						{
+							gamePropertiesDraw->AddLine(ImVec2(cx + 1.0f, cy - 2.5f + 1.0f),
+								ImVec2(cx + 1.0f, cy + 2.5f + 1.0f), markShadow, 1.0f);
+							gamePropertiesDraw->AddLine(ImVec2(cx, cy - 2.5f),
+								ImVec2(cx, cy + 2.5f), markLight, 1.0f);
+						}
+					};
+
+					if (masterCanGoNext)
+					{
+						drawNavigatorMark(foldA.x + 24.0f, foldA.y + 7.0f, true);
+						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 19.0f, foldA.y + 2.0f));
+						if (ImGui::InvisibleButton("##OS2GamePropertiesNextTab", ImVec2(10.0f, 10.0f)))
+							activeTab = ImMin(activeTab + 1, gamePropertiesTabCount - 1);
+					}
+					if (masterCanGoPrevious)
+					{
+						drawNavigatorMark(foldA.x + 7.0f, foldA.y + 25.0f, false);
+						ImGui::SetCursorScreenPos(ImVec2(foldA.x + 2.0f, foldA.y + 20.0f));
+						if (ImGui::InvisibleButton("##OS2GamePropertiesPreviousTab", ImVec2(10.0f, 10.0f)))
+							activeTab = ImMax(activeTab - 1, 0);
+					}
+
+					// Colores clásicos OS/2 por posición: turquesa, verde y azul violáceo.
+					// Solo la pestaña activa prolonga su color 4 px bajo la línea base.
+					const ImU32 os2TabColors[4] = {
+						IM_COL32(65,198,220,255),
+						IM_COL32(143,218,177,255),
+						IM_COL32(138,137,225,255),
+						IM_COL32(65,198,220,255)
+					};
+
+					auto drawMasterTab = [&](int i)
+					{
+						const bool isActive = (i == activeTab);
+						// El cuerpo de la pestaña termina en tabBase. La prolongación
+						// activa se construye en franjas escalonadas: cada línea baja
+						// un píxel y se retrae un píxel por cada lado.
+						const float fillBaseY = tabBase;
+						const ImVec2 tabFill[4] = {
+							ImVec2(tabX[i], fillBaseY),
+							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i], fillBaseY)
+						};
+						const ImVec2 tabOutline[4] = {
+							ImVec2(tabX[i], tabBase),
+							ImVec2(tabX[i] + tabLeftShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i] - tabRightShoulder, tabTop),
+							ImVec2(tabX[i] + tabWidths[i], tabBase)
+						};
+						gamePropertiesDraw->AddConvexPolyFilled(tabFill, 4, os2TabColors[i]);
+
+						if (isActive)
+						{
+							const int overhangPixels = 7;
+							for (int step = 0; step < overhangPixels; ++step)
+							{
+								const float inset = (float)step;
+								gamePropertiesDraw->AddRectFilled(
+									ImVec2(tabX[i] + inset, tabBase + (float)step),
+									ImVec2(tabX[i] + tabWidths[i] - inset, tabBase + (float)step + 1.0f),
+									os2TabColors[i]);
+							}
+						}
+
+						// El marco horizontal pasa por encima de las pestañas inactivas.
+						// La pestaña activa queda abierta, integrada con el interior del panel.
+						if (!isActive)
+							gamePropertiesDraw->AddLine(ImVec2(tabX[i], tabBase),
+								ImVec2(tabX[i] + tabWidths[i], tabBase), outerShadow, 1.0f);
+
+						// El perfil conserva su altura original: solo el relleno activo baja.
+						drawEdge(tabOutline[0], tabOutline[1], outerLight, 0.0f, 1.0f);
+						drawEdge(tabOutline[1], tabOutline[2], outerLight, 0.0f, 1.0f);
+						drawEdge(tabOutline[2], tabOutline[3], outerShadow, 0.0f, 1.0f);
+
+						const ImVec2 tabLabelPos(
+							tabX[i] + (tabWidths[i] - tabTextSizes[i].x) * 0.5f,
+							tabTop + (tabBase - tabTop - tabTextSizes[i].y) * 0.5f + 2.0f);
+						SofiWinOS2DrawRoleText(gamePropertiesDraw, SOFI_WIN3X_FONT_MENU,
+							tabLabelPos, IM_COL32(0,0,0,255), gamePropertiesTabLabels[i]);
+						// OS/2 resalta la pestaña activa en negrita; duplicación subpíxel
+						// muy leve para simular el peso sin cambiar la fuente del sistema.
+						if (isActive)
+							SofiWinOS2DrawRoleText(gamePropertiesDraw, SOFI_WIN3X_FONT_MENU,
+								ImVec2(tabLabelPos.x + 0.45f, tabLabelPos.y),
+								IM_COL32(0,0,0,255), gamePropertiesTabLabels[i]);
+					};
+					// Pintar de derecha a izquierda: el borde derecho de cada pestaña
+					// queda por encima del borde izquierdo de la siguiente. La activa
+					// se repinta al final para conservar siempre el primer plano.
+					for (int i = gamePropertiesTabCount - 1; i >= 0; --i)
+						if (i != activeTab) drawMasterTab(i);
+					drawMasterTab(activeTab);
+
+					// Nombre y contador comparten una misma línea vertical, centrada
+					// entre la referencia superior (a) y la nueva regla inferior (b).
+					const float headerLineA = sheetMin.y;
+					const float headerLineB = foldB.y;
+					const ImVec2 activeTitleSize = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, gamePropertiesTabLabels[activeTab]);
+					const float headerTextY = (headerLineA + headerLineB - activeTitleSize.y) * 0.5f;
+					const ImVec2 contentTitlePos(sheetMin.x, headerTextY);
+					SofiWinOS2DrawRoleText(gamePropertiesDraw, SOFI_WIN3X_FONT_MENU,
+						contentTitlePos, IM_COL32(0,0,0,255), gamePropertiesTabLabels[activeTab]);
+					SofiWinOS2DrawRoleText(gamePropertiesDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(contentTitlePos.x + 0.45f, contentTitlePos.y),
+						IM_COL32(0,0,0,255), gamePropertiesTabLabels[activeTab]);
+
+					// Indicador de página: índice y cantidad total de pestañas.
+					char pageIndicator[48];
+					snprintf(pageIndicator, sizeof(pageIndicator), "Página %d de %d",
+						activeTab + 1, gamePropertiesTabCount);
+					const ImVec2 pageIndicatorSize = SofiWinOS2RoleTextSize(
+						SOFI_WIN3X_FONT_MENU, pageIndicator);
+					const ImVec2 pageIndicatorPos(
+						foldA.x - pageIndicatorSize.x - 12.0f, contentTitlePos.y);
+					SofiWinOS2DrawRoleText(gamePropertiesDraw, SOFI_WIN3X_FONT_MENU,
+						pageIndicatorPos, IM_COL32(0,0,0,255), pageIndicator);
+
+					// Regla de 1 px gris con sombra blanca de 1 px debajo.
+					// Termina alineada con el comienzo del pliegue triangular.
+					const float headerRuleY = headerLineB;
+					const ImVec2 headerRuleStart(sheetMin.x, headerRuleY);
+					const ImVec2 headerRuleEnd(foldA.x, headerRuleY);
+					gamePropertiesDraw->AddLine(headerRuleStart, headerRuleEnd,
+						IM_COL32(128,128,128,255), 1.0f);
+					gamePropertiesDraw->AddLine(ImVec2(headerRuleStart.x, headerRuleStart.y + 1.0f),
+						ImVec2(headerRuleEnd.x, headerRuleEnd.y + 1.0f),
+						IM_COL32(255,255,255,255), 1.0f);
+					// Las áreas de clic siguen el mismo orden de profundidad que el dibujo.
+					// Al pulsar una pestaña, esa pasa al frente en el siguiente fotograma.
+					auto addMasterTabButton = [&](int i)
+					{
+						ImGui::SetCursorScreenPos(ImVec2(tabX[i], tabTop));
+						if (ImGui::InvisibleButton(gamePropertiesTabButtonIds[i],
+							ImVec2(tabWidths[i], tabBase - tabTop)))
+							activeTab = i;
+					};
+					for (int i = gamePropertiesTabCount - 1; i >= 0; --i)
+						if (i != activeTab) addMasterTabButton(i);
+					addMasterTabButton(activeTab);
+					const float headerRuleY = headerLineB;
+					contentMin = ImVec2(sheetMin.x + 8.0f, headerRuleY + 8.0f);
+					contentMax = ImVec2(foldA.x - 8.0f, sheetMax.y - 8.0f);
+
+					// Franja inferior copiada del molde: las tres superficies conservan su geometría.
+					const float footerTop = p.y + z.y - 48.0f;
+					const ImVec2 footerMin(p.x + 7.0f, footerTop);
+					const ImVec2 footerMax(p.x + z.x - 7.0f, p.y + z.y - 7.0f);
+					gamePropertiesDraw->AddRectFilled(footerMin, footerMax, os2Gray);
+					gamePropertiesDraw->AddLine(footerMin, ImVec2(footerMax.x, footerMin.y), bevelDark, 1.0f);
+					gamePropertiesDraw->AddLine(ImVec2(footerMin.x, footerMin.y + 1.0f), ImVec2(footerMax.x, footerMin.y + 1.0f), bevelLight, 1.0f);
+					const char* footerLabels[3] = { SofiText("GUARDAR", "SAVE"), SofiText("RESTABLECER", "RESET"), SofiText("CANCELAR", "CANCEL") };
+					const char* footerIds[3] = { "##OS2GamePropertiesSave", "##OS2GamePropertiesReset", "##OS2GamePropertiesCancel" };
+					const float footerButtonWidth = 104.0f;
+					const float footerButtonGap = 12.0f;
+					const float footerTotalWidth = footerButtonWidth * 3.0f + footerButtonGap * 2.0f;
+					const float footerStartX = p.x + (z.x - footerTotalWidth) * 0.5f;
+					for (int footerIndex = 0; footerIndex < 3; ++footerIndex)
+					{
+						const ImVec2 bmin(footerStartX + footerIndex * (footerButtonWidth + footerButtonGap), footerTop + 9.0f);
+						const ImVec2 bmax(bmin.x + footerButtonWidth, p.y + z.y - 15.0f);
+						const bool footerPressed = ImGui::IsWindowHovered() && ImGui::IsMouseDown(ImGuiMouseButton_Left) && ImRect(bmin, bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(gamePropertiesDraw, bmin, bmax, footerLabels[footerIndex], os2Gray, bevelLight, bevelDark, footerPressed);
+						ImGui::SetCursorScreenPos(bmin);
+						if (ImGui::InvisibleButton(footerIds[footerIndex], ImVec2(bmax.x - bmin.x, bmax.y - bmin.y)))
+						{
+							if (footerIndex == 0) saveAction = true;
+							else if (footerIndex == 1) resetAction = true;
+							else cancelAction = true;
+							SofiPlaySystemSound("ENTER");
+						}
+					}
+					if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+					{
+						const ImVec2 clickPos = ImGui::GetIO().MousePos;
+						bool clickedGamePropertiesTab = false;
+						for (int i = 0; i < gamePropertiesTabCount; ++i)
+						{
+							const ImRect tabRect(ImVec2(tabX[i], tabTop), ImVec2(tabX[i] + tabWidths[i], tabBase));
+							if (tabRect.Contains(clickPos)) { clickedGamePropertiesTab = true; break; }
+						}
+						if (!clickedGamePropertiesTab) GImGui->NavCursorVisible = false;
+					}
+}
+
 static bool SofiWinOS2DrawBeveledButton(const char* id,const char* label,const ImVec2& size)
 {
  const ImVec2 a=ImGui::GetCursorScreenPos();
