@@ -19404,8 +19404,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				SofiWinOS2DrawWindowChrome("Configuración del Sistema", "WinOS2SystemConfiguration", 7, maximized, minimizeRequested, maximizeRequested, closeRequested);
 				if (minimizeRequested || closeRequested) SofiWinOS2SystemConfigurationOpen = false;
 
-				// Accesos anteriores conservados y cinco copias nuevas del Panel Maestro con Pie.
-				// Los antiguos abren sus paneles originales; los nuevos abren sus moldes vacíos.
+				// Los cinco accesos antiguos se conservan en el código, pero quedan anulados en esta ventana.
+				// Solo se muestran y activan los cinco paneles nativos de Sistema OS/2.
 				const ImVec2 configPos = ImGui::GetWindowPos();
 				const ImVec2 configSize = ImGui::GetWindowSize();
 				const float configLeft = configPos.x + 18.0f;
@@ -19445,10 +19445,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 				};
 				static bool selected[10] = {};
 				ImDrawList* configDraw = ImGui::GetWindowDrawList();
-				for (int i = 0; i < 10; ++i)
+				for (int slot = 0; slot < 5; ++slot)
 				{
-					const int column = i % 3;
-					const int row = i / 3;
+					const int i = slot + 5; // Conserva los cinco accesos antiguos sin mostrarlos ni activarlos.
+					const int column = slot % 3;
+					const int row = slot / 3;
 					const ImVec2 cellMin(
 						configLeft + column * (slotWidth + iconGap),
 						iconY + row * (slotHeight + rowGap));
