@@ -1822,6 +1822,9 @@ static void SofiWinOS2DrawFooterButton(ImDrawList* draw, const ImVec2& bmin, con
 
 // Copia independiente del marco de Panel maestro con pie para Propiedades del juego.
 // El molde original permanece intacto; esta copia expone Imagen, Video, Sonido y Core.
+static const char* SofiText(const char* spanish, const char* english);
+static unsigned int SofiLoadOS2MasterControlTexture(int index);
+
 static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& contentMin, ImVec2& contentMax,
 	bool& saveAction, bool& resetAction, bool& cancelAction)
 {
