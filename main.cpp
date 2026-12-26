@@ -1842,7 +1842,6 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 					// La arista superior queda interrumpida debajo de la pestaña activa.
 					// Tres pestañas de prueba con geometría proporcional al texto.
 					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
-					static int activeTab = 0;
 					const int gamePropertiesTabCount = 4;
 					activeTab = ImClamp(activeTab, 0, gamePropertiesTabCount - 1);
 					const char* gamePropertiesTabLabels[4] = { SofiText("Imagen", "Image"), SofiText("Video", "Video"), SofiText("Sonido", "Audio"), "Core" };
@@ -1862,8 +1861,8 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 					};
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
-					const float tabTextHeight = ImMax(tabTextSizes[0].y,
-						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
+					const float tabTextHeight = ImMax(ImMax(tabTextSizes[0].y, tabTextSizes[1].y),
+						ImMax(tabTextSizes[2].y, tabTextSizes[3].y));
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
 					float tabWidths[4] = {};
 					float tabX[4] = {};
@@ -2114,7 +2113,6 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 					for (int i = gamePropertiesTabCount - 1; i >= 0; --i)
 						if (i != activeTab) addMasterTabButton(i);
 					addMasterTabButton(activeTab);
-					const float headerRuleY = headerLineB;
 					contentMin = ImVec2(sheetMin.x + 8.0f, headerRuleY + 8.0f);
 					contentMax = ImVec2(foldA.x - 8.0f, sheetMax.y - 8.0f);
 
