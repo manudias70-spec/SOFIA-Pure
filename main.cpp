@@ -2161,10 +2161,10 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 }
 
 
-// SpinButton numérico OS/2 Warp para las opciones del perfil de juego.
+// SpinButton OS/2 Warp para las opciones del perfil de juego.
 // Copia el esquema del control "Tecla primaria" de Panel maestro controles:
-// campo blanco hundido, caja gris y dos flechas independientes. El índice numérico
-// identifica la opción activa y el texto adyacente conserva su descripción completa.
+// campo blanco hundido, caja gris y dos flechas independientes.
+// El nombre de la opción seleccionada se muestra dentro del campo blanco.
 static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 	const std::vector<std::string>& items, int& selectedIndex)
 {
