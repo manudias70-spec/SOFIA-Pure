@@ -2315,7 +2315,8 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 	ImGui::PopID();
 
 	// La opción permanece dentro del campo; no se repite como texto externo.
-	ImGui::SetCursorScreenPos(ImVec2(origin.x, fieldMin.y + fieldH + 2.0f));
+	// Separación vertical adicional para que los SpinButtons no queden pegados.
+	ImGui::SetCursorScreenPos(ImVec2(origin.x, fieldMin.y + fieldH + 7.0f));
 	return changed;
 }
 
@@ -14406,10 +14407,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						const ImU32 frameBorder = IM_COL32(128, 128, 128, 255);
 						const ImU32 titleBlue = IM_COL32(0, 0, 128, 255);
 						const ImVec2 titleSize = ImGui::CalcTextSize(title);
-						draw->AddRect(frameMin, frameMax, frameBorder, 0.0f, 0, 1.0f);
-						draw->AddRectFilled(ImVec2(frameMin.x + 8.0f, frameMin.y - 7.0f),
-							ImVec2(frameMin.x + titleSize.x + 16.0f, frameMin.y + 7.0f),
-							IM_COL32(255, 255, 255, 255));
+						// Borde superior interrumpido detrás del título: sin placa ni fondo blanco.
+						const float titleGapStart = frameMin.x + 8.0f;
+						const float titleGapEnd = titleGapStart + titleSize.x + 6.0f;
+						draw->AddLine(frameMin, ImVec2(titleGapStart, frameMin.y), frameBorder, 1.0f);
+						draw->AddLine(ImVec2(titleGapEnd, frameMin.y),
+							ImVec2(frameMax.x, frameMin.y), frameBorder, 1.0f);
+						draw->AddLine(frameMin, ImVec2(frameMin.x, frameMax.y), frameBorder, 1.0f);
+						draw->AddLine(ImVec2(frameMin.x, frameMax.y), frameMax, frameBorder, 1.0f);
+						draw->AddLine(ImVec2(frameMax.x, frameMin.y), frameMax, frameBorder, 1.0f);
 						draw->AddText(ImVec2(frameMin.x + 11.0f, frameMin.y - 7.0f), titleBlue, title);
 					};
 					if (os2Properties)
@@ -14485,7 +14491,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									((selectedPropertiesSection == 1 && group == 2) ||
 									 (selectedPropertiesSection == 4 && group != 2)))
 									continue;
-								if (group) ImGui::Spacing();
+								if (group) { ImGui::Spacing(); ImGui::Dummy(ImVec2(0.0f, 8.0f)); }
 								ImVec2 os2VideoFrameStart(0.0f, 0.0f);
 								if (os2Properties)
 									os2VideoFrameStart = beginOS2ValueFrame(SofiTranslate(headings[group]));
@@ -14543,7 +14549,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									((selectedPropertiesSection == 2 && group == 2) ||
 									 (selectedPropertiesSection == 5 && group != 2)))
 									continue;
-								if(group)ImGui::Spacing();
+								if(group) { ImGui::Spacing(); ImGui::Dummy(ImVec2(0.0f, 8.0f)); }
 								ImVec2 os2AudioFrameStart(0.0f, 0.0f);
 								if (os2Properties)
 									os2AudioFrameStart = beginOS2ValueFrame(SofiTranslate(groups[group]));
@@ -14617,7 +14623,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							};
 							for(int group=0;group<3;++group)
 							{
-								if(group)ImGui::Spacing();
+								if(group) { ImGui::Spacing(); ImGui::Dummy(ImVec2(0.0f, 8.0f)); }
 								ImVec2 os2CoreFrameStart(0.0f, 0.0f);
 								if (os2Properties)
 									os2CoreFrameStart = beginOS2ValueFrame(SofiTranslate(groupNames[group]));
