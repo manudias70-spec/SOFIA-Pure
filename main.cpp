@@ -2254,38 +2254,6 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 	bool changed = false;
 	ImGui::PushID(widgetId);
 
-	// El campo de texto abre la lista original de opciones, integrada al SpinButton.
-	// Las flechas permanecen activas para recorrer la selección paso a paso.
-	ImGui::SetCursorScreenPos(fieldMin);
-	if (ImGui::InvisibleButton("##OS2GameOptionDropDown",
-		ImVec2(buttonMin.x - fieldMin.x - 2.0f, fieldH)))
-		ImGui::OpenPopup("##OS2GameOptionDropDownPopup");
-
-	if (ImGui::IsPopupOpen("##OS2GameOptionDropDownPopup"))
-		ImGui::SetNextWindowSizeConstraints(ImVec2(220.0f, 0.0f), ImVec2(340.0f, 300.0f));
-	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4.0f, 4.0f));
-	ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(206,206,206,255));
-	ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
-	ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,128,255));
-	ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
-	if (ImGui::BeginPopup("##OS2GameOptionDropDownPopup"))
-	{
-		for (int i = 0; i < (int)items.size(); ++i)
-		{
-			const bool selected = (i == selectedIndex);
-			if (ImGui::Selectable(items[i].c_str(), selected))
-			{
-				selectedIndex = i;
-				changed = true;
-				SofiPlaySystemSound("ENTER");
-			}
-			if (selected) ImGui::SetItemDefaultFocus();
-		}
-		ImGui::EndPopup();
-	}
-	ImGui::PopStyleColor(4);
-	ImGui::PopStyleVar();
-
 	ImGui::SetCursorScreenPos(buttonMin);
 	if (ImGui::InvisibleButton("##OS2GameOptionSpinUp",
 		ImVec2(buttonW, (fieldH - 4.0f) * 0.5f)))
@@ -26719,7 +26687,7 @@ ImGui::EndChild();
 						// SpinButton numérico: mismo campo, tamaño, flechas y relieve
 						// del control maestro; solo varían la etiqueta y el índice.
 						const char* soundBlasterConfigLabel =
-							SofiText("Configuración (1-10)", "Configuration (1-10)");
+							SofiText("Configuración", "Configuration");
 						SofiWinOS2DrawRoleText(masterWithFooterDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(soundBlasterControlX,
 								soundBlasterFrameMin.y + 184.0f),
@@ -26819,32 +26787,6 @@ ImGui::EndChild();
 								soundBlasterConfigValues[soundBlasterConfigIndex - 1]);
 							SofiPlaySystemSound("ENTER");
 						};
-						ImGui::PushID("OS2SoundBlasterConfiguration");
-						ImGui::SetCursorScreenPos(spinFieldMin);
-						if (ImGui::InvisibleButton("##OS2SoundBlasterConfigDropDown",
-							ImVec2(spinButtonMin.x - spinFieldMin.x - 2.0f, spinFieldH)))
-							ImGui::OpenPopup("##OS2SoundBlasterConfigDropDownPopup");
-						if (ImGui::IsPopupOpen("##OS2SoundBlasterConfigDropDownPopup"))
-							ImGui::SetNextWindowSizeConstraints(ImVec2(250.0f, 0.0f), ImVec2(360.0f, 280.0f));
-						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(4.0f, 4.0f));
-						ImGui::PushStyleColor(ImGuiCol_PopupBg, IM_COL32(206,206,206,255));
-						ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(0,0,128,255));
-						ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(0,0,128,255));
-						ImGui::PushStyleColor(ImGuiCol_HeaderActive, IM_COL32(0,0,96,255));
-						if (ImGui::BeginPopup("##OS2SoundBlasterConfigDropDownPopup"))
-						{
-							for (int n = 0; n < IM_ARRAYSIZE(soundBlasterConfigItems); ++n)
-							{
-								const bool selected = (n + 1 == soundBlasterConfigIndex);
-								if (ImGui::Selectable(soundBlasterConfigItems[n], selected))
-									saveSoundBlasterConfig(n + 1);
-								if (selected) ImGui::SetItemDefaultFocus();
-							}
-							ImGui::EndPopup();
-						}
-						ImGui::PopStyleColor(4);
-						ImGui::PopStyleVar();
-						ImGui::PopID();
 						ImGui::SetCursorScreenPos(spinButtonMin);
 						if (ImGui::InvisibleButton("##OS2SoundBlasterConfigSpinUp",
 							ImVec2(spinButtonW, (spinFieldH - 4.0f) * 0.5f)))
