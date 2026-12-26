@@ -18627,7 +18627,7 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 // Áreas independientes apiladas verticalmente para el futuro panel VIDEO.
 					frame(SofiText("Adaptador", "Adapter"),18.0f,48.0f,687.0f,240.0f);
 					frame("Voodoo 3D",18.0f,312.0f,687.0f,174.0f);
-					frame(SofiText("Imagen", "Image"),18.0f,510.0f,687.0f,378.0f);
+					
 
 					// Adaptador: controles conectados a las opciones reales de DOSBox Pure.
 					static const char* emulatedGraphicsChipItems[] = {
@@ -18782,6 +18782,7 @@ auto frame = [&](const char* title, float x, float y, float w, float h)
 					}
 					if (videoActiveTab == 1)
 					{
+						frame(SofiText("Imagen", "Image"),18.0f,510.0f,687.0f,378.0f);
 // Imagen: composición completa de las opciones de presentación.
 					static const char* imageScalingItems[] = { SofiText("Escalado nítido (predeterminado)", "Sharp Scaling (default)"), SofiText("Escalado simple (vecino más cercano)", "Simple Scaling (nearest neighbor)"), "Bilinear Scaling", "Integer Scaling", "xBRZ 4x" };
 					int imageScalingSelection = videoOptionIndex("interface_scaling");
