@@ -13255,8 +13255,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								ImGui::EndPopup();
 							}
 							ImGui::PopStyleColor(7);ImGui::PopStyleVar(4);if(gamesMenuFont)ImGui::PopFont();
-							// Open modal dialogs at the OS/2 window root, not as children of a menu popup.
-							if(SofiLauncherCreateProfileOpen&&!ImGui::IsPopupOpen("##OS2CreateGameProfile"))ImGui::OpenPopup("##OS2CreateGameProfile");
+							// El alta de perfiles se presenta como ventana nativa OS/2, no como popup modal.
 							if(SofiLauncherDeleteProfileOpen&&!ImGui::IsPopupOpen("##OS2DeleteGameProfile"))ImGui::OpenPopup("##OS2DeleteGameProfile");
 							// OS/2-native clean icon workspace: same game entries and shared library as Win3x,
 							// rendered as Workplace Shell-style desktop objects rather than a text list.
@@ -13341,18 +13340,37 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								SofiLauncherSelectedProfileId.clear();SofiLauncherCardSelected=false;
 							}
 							ImGui::EndChild();
-							if(SofiLauncherCreateProfileOpen&&ImGui::BeginPopupModal("##OS2CreateGameProfile",&SofiLauncherCreateProfileOpen,ImGuiWindowFlags_AlwaysAutoResize)){
-								ImGui::TextUnformatted(SofiIsEnglish()?"CREATE GAME PROFILE":"CREAR PERFIL DE JUEGO");
-								ImGui::TextUnformatted(SofiIsEnglish()?"Game name":"Nombre del juego");
-								ImGui::SetNextItemWidth(-1.0f);ImGui::InputText("##OS2NewGameName",SofiLauncherNewProfileName,sizeof(SofiLauncherNewProfileName));
-								const bool validName=SofiLauncherNewProfileName[0]!=0;if(!validName)ImGui::BeginDisabled();
-								if(ImGui::Button(SofiIsEnglish()?"CREATE PROFILE":"CREAR PERFIL",ImVec2(150,34))){
-									if(SofiLauncherCreateProfile(SofiLauncherNewProfileName)){SofiLauncherCreateProfileOpen=false;ImGui::CloseCurrentPopup();SofiLauncherProfileStatus="Perfil creado y guardado en la biblioteca.";SofiLauncherNewProfileName[0]=0;}
-									else SofiLauncherProfileStatus="No se pudo guardar el perfil. Revisá la carpeta DOSBoxPure.";
+							if(SofiLauncherCreateProfileOpen){
+								ImGui::SetNextWindowPos(ImVec2(p.x+z.x*0.5f-220.0f,p.y+z.y*0.5f-105.0f),ImGuiCond_Appearing);
+								ImGui::SetNextWindowSize(ImVec2(440.0f,210.0f),ImGuiCond_Appearing);
+								ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
+								ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));
+								ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+								ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+								if(ImGui::Begin("##OS2CreateGameProfileWindow",&SofiLauncherCreateProfileOpen,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoResize)){
+									bool createMinimize=false,createMaximize=false,createClose=false;
+									SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"Create Game Profile":"Crear perfil de juego","OS2CreateGameProfileWindow",7,false,createMinimize,createMaximize,createClose);
+									if(createMinimize||createClose)SofiLauncherCreateProfileOpen=false;
+									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x+18.0f,ImGui::GetWindowPos().y+66.0f));
+									ImGui::TextUnformatted(SofiIsEnglish()?"Game name":"Nombre del juego");
+									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x+18.0f,ImGui::GetWindowPos().y+88.0f));
+									ImGui::SetNextItemWidth(404.0f);
+									ImGui::InputText("##OS2NewGameName",SofiLauncherNewProfileName,sizeof(SofiLauncherNewProfileName));
+									const bool validName=SofiLauncherNewProfileName[0]!=0;
+									ImGui::SetCursorScreenPos(ImVec2(ImGui::GetWindowPos().x+18.0f,ImGui::GetWindowPos().y+150.0f));
+									if(!validName)ImGui::BeginDisabled();
+									if(ImGui::Button(SofiIsEnglish()?"CREATE PROFILE":"CREAR PERFIL",ImVec2(180.0f,34.0f))){
+										if(SofiLauncherCreateProfile(SofiLauncherNewProfileName)){SofiLauncherCreateProfileOpen=false;SofiLauncherProfileStatus="Perfil creado y guardado en la biblioteca.";SofiLauncherNewProfileName[0]=0;}
+										else SofiLauncherProfileStatus="No se pudo guardar el perfil. Revisá la carpeta DOSBoxPure.";
+									}
+									if(!validName)ImGui::EndDisabled();
+									ImGui::SameLine();
+									if(ImGui::Button(SofiIsEnglish()?"CANCEL":"CANCELAR",ImVec2(150.0f,34.0f)))SofiLauncherCreateProfileOpen=false;
 								}
-								if(!validName)ImGui::EndDisabled();ImGui::SameLine();
-								if(ImGui::Button(SofiIsEnglish()?"CANCEL":"CANCELAR",ImVec2(120,34))){SofiLauncherCreateProfileOpen=false;ImGui::CloseCurrentPopup();}
-								ImGui::EndPopup();
+								ImGui::End();
+								ImGui::PopStyleColor(3);
+								ImGui::PopStyleVar(2);
 							}
 							if(SofiLauncherDeleteProfileOpen&&ImGui::BeginPopupModal("##OS2DeleteGameProfile",&SofiLauncherDeleteProfileOpen,ImGuiWindowFlags_AlwaysAutoResize)){
 								auto* deleting=SofiLauncherFindProfile(SofiLauncherDeleteProfileId);
