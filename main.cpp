@@ -14534,10 +14534,31 @@ ImGui::SameLine(0.0f, quickButtonGap);
 											if (!strcmp(d.key, "dosbox_pure_cycles"))
 											{
 												size_t separator = displayLabel.find(':');
-												if (separator == std::string::npos)
-												separator = displayLabel.find(',');
 												if (separator != std::string::npos)
 													displayLabel.erase(separator);
+												else
+												{
+													separator = displayLabel.find(',');
+													if (separator != std::string::npos)
+													{
+														size_t unitEnd = displayLabel.find("MHz", separator + 1);
+														if (unitEnd == std::string::npos)
+														{
+															unitEnd = displayLabel.find("GHz", separator + 1);
+														}
+														if (unitEnd != std::string::npos)
+														{
+															const size_t unitLength = 3;
+															std::string frequency = displayLabel.substr(separator + 1,
+																unitEnd + unitLength - separator - 1);
+															while (!frequency.empty() && frequency[0] == ' ')
+																frequency.erase(0, 1);
+															displayLabel = displayLabel.substr(0, separator) + " " + frequency;
+														}
+													else
+														displayLabel.erase(separator);
+												}
+												}
 											}
 											listLabels.emplace_back(displayLabel);
 										}
