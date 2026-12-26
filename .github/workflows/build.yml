@@ -75,35 +75,29 @@ jobs:
         python main/tools/patch_osd_disable_mouse_joy_tab_navigation.py
         python main/tools/patch_sofi_controller_mapper_hotkey.py
         python main/tools/patch_sofi_shortcuts_bullets.py
-        # Rajdhani SemiBold is used only by the Neon Blue sidebar.
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/Rajdhani-SemiBold.ttf" -OutFile "main/Rajdhani-SemiBold.ttf"
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
-        if (-not (Test-Path "main/Rajdhani-SemiBold.ttf")) { throw "Rajdhani font download failed" }
-        if (-not (Test-Path "main/Rajdhani-OFL.txt")) { throw "Rajdhani OFL license download failed" }
-        # SOFI Win3x typography assets: TTF only, with each family's OFL license.
-        $fontDir = "main/SOFI Space/fonts"
-        New-Item -ItemType Directory -Force -Path $fontDir | Out-Null
-        $fontFiles = @(
-          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf"; Name = "IBMPlexSans-Regular.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Bold.ttf"; Name = "IBMPlexSans-Bold.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Italic.ttf"; Name = "IBMPlexSans-Italic.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-BoldItalic.ttf"; Name = "IBMPlexSans-BoldItalic.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Regular.ttf"; Name = "WorkSans-Regular.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Bold.ttf"; Name = "WorkSans-Bold.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Italic.ttf"; Name = "WorkSans-Italic.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-BoldItalic.ttf"; Name = "WorkSans-BoldItalic.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/phoikoi/VT323/master/fonts/ttf/VT323-Regular.ttf"; Name = "VT323-Regular.ttf" }
+        # Fonts and OFL licenses are committed to this repository; no network download is needed.
+        $requiredFontFiles = @(
+          "main/Rajdhani-SemiBold.ttf",
+          "main/Rajdhani-OFL.txt",
+          "main/SOFI Space/fonts/IBMPlexSans-Regular.ttf",
+          "main/SOFI Space/fonts/IBMPlexSans-Bold.ttf",
+          "main/SOFI Space/fonts/IBMPlexSans-Italic.ttf",
+          "main/SOFI Space/fonts/IBMPlexSans-BoldItalic.ttf",
+          "main/SOFI Space/fonts/IBM-Plex-OFL.txt",
+          "main/SOFI Space/fonts/WorkSans-Regular.ttf",
+          "main/SOFI Space/fonts/WorkSans-Bold.ttf",
+          "main/SOFI Space/fonts/WorkSans-Italic.ttf",
+          "main/SOFI Space/fonts/WorkSans-BoldItalic.ttf",
+          "main/SOFI Space/fonts/Work-Sans-OFL.txt",
+          "main/SOFI Space/fonts/VT323-Regular.ttf",
+          "main/SOFI Space/fonts/VT323-OFL.txt"
         )
-        foreach ($font in $fontFiles) {
-          Invoke-WebRequest -Uri $font.Url -OutFile (Join-Path $fontDir $font.Name)
-          if (-not (Test-Path (Join-Path $fontDir $font.Name))) { throw "Font download failed: $($font.Name)" }
+        foreach ($fontFile in $requiredFontFiles) {
+          if (-not (Test-Path -LiteralPath $fontFile -PathType Leaf)) {
+            throw "Required repository font asset is missing: $fontFile"
+          }
         }
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/license.txt" -OutFile (Join-Path $fontDir "IBM-Plex-OFL.txt")
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/OFL.txt" -OutFile (Join-Path $fontDir "Work-Sans-OFL.txt")
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/phoikoi/VT323/master/OFL.txt" -OutFile (Join-Path $fontDir "VT323-OFL.txt")
-        foreach ($license in @("IBM-Plex-OFL.txt", "Work-Sans-OFL.txt", "VT323-OFL.txt")) {
-          if (-not (Test-Path (Join-Path $fontDir $license))) { throw "Font license download failed: $license" }
-        }
+        Write-Host "Verified all $($requiredFontFiles.Count) committed font assets and OFL licenses; no font downloads were performed."
     - name: Prepare libVLC runtime (Win64)
       shell: pwsh
       run: |
@@ -619,35 +613,29 @@ jobs:
         python main/tools/patch_osd_disable_mouse_joy_tab_navigation.py
         python main/tools/patch_sofi_controller_mapper_hotkey.py
         python main/tools/patch_sofi_shortcuts_bullets.py
-        # Rajdhani SemiBold is used only by the Neon Blue sidebar.
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/Rajdhani-SemiBold.ttf" -OutFile "main/Rajdhani-SemiBold.ttf"
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt" -OutFile "main/Rajdhani-OFL.txt"
-        if (-not (Test-Path "main/Rajdhani-SemiBold.ttf")) { throw "Rajdhani font download failed" }
-        if (-not (Test-Path "main/Rajdhani-OFL.txt")) { throw "Rajdhani OFL license download failed" }
-        # SOFI Win3x typography assets: TTF only, with each family's OFL license.
-        $fontDir = "main/SOFI Space/fonts"
-        New-Item -ItemType Directory -Force -Path $fontDir | Out-Null
-        $fontFiles = @(
-          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf"; Name = "IBMPlexSans-Regular.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Bold.ttf"; Name = "IBMPlexSans-Bold.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Italic.ttf"; Name = "IBMPlexSans-Italic.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/IBMPlexSans-BoldItalic.ttf"; Name = "IBMPlexSans-BoldItalic.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Regular.ttf"; Name = "WorkSans-Regular.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Bold.ttf"; Name = "WorkSans-Bold.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-Italic.ttf"; Name = "WorkSans-Italic.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/fonts/ttf/WorkSans-BoldItalic.ttf"; Name = "WorkSans-BoldItalic.ttf" },
-          @{ Url = "https://raw.githubusercontent.com/phoikoi/VT323/master/fonts/ttf/VT323-Regular.ttf"; Name = "VT323-Regular.ttf" }
+        # Fonts and OFL licenses are committed to this repository; no network download is needed.
+        $requiredFontFiles = @(
+          "main/Rajdhani-SemiBold.ttf",
+          "main/Rajdhani-OFL.txt",
+          "main/SOFI Space/fonts/IBMPlexSans-Regular.ttf",
+          "main/SOFI Space/fonts/IBMPlexSans-Bold.ttf",
+          "main/SOFI Space/fonts/IBMPlexSans-Italic.ttf",
+          "main/SOFI Space/fonts/IBMPlexSans-BoldItalic.ttf",
+          "main/SOFI Space/fonts/IBM-Plex-OFL.txt",
+          "main/SOFI Space/fonts/WorkSans-Regular.ttf",
+          "main/SOFI Space/fonts/WorkSans-Bold.ttf",
+          "main/SOFI Space/fonts/WorkSans-Italic.ttf",
+          "main/SOFI Space/fonts/WorkSans-BoldItalic.ttf",
+          "main/SOFI Space/fonts/Work-Sans-OFL.txt",
+          "main/SOFI Space/fonts/VT323-Regular.ttf",
+          "main/SOFI Space/fonts/VT323-OFL.txt"
         )
-        foreach ($font in $fontFiles) {
-          Invoke-WebRequest -Uri $font.Url -OutFile (Join-Path $fontDir $font.Name)
-          if (-not (Test-Path (Join-Path $fontDir $font.Name))) { throw "Font download failed: $($font.Name)" }
+        foreach ($fontFile in $requiredFontFiles) {
+          if (-not (Test-Path -LiteralPath $fontFile -PathType Leaf)) {
+            throw "Required repository font asset is missing: $fontFile"
+          }
         }
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/IBM/plex/master/packages/plex-sans/fonts/complete/ttf/license.txt" -OutFile (Join-Path $fontDir "IBM-Plex-OFL.txt")
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/weiweihuanghuang/Work-Sans/master/OFL.txt" -OutFile (Join-Path $fontDir "Work-Sans-OFL.txt")
-        Invoke-WebRequest -Uri "https://raw.githubusercontent.com/phoikoi/VT323/master/OFL.txt" -OutFile (Join-Path $fontDir "VT323-OFL.txt")
-        foreach ($license in @("IBM-Plex-OFL.txt", "Work-Sans-OFL.txt", "VT323-OFL.txt")) {
-          if (-not (Test-Path (Join-Path $fontDir $license))) { throw "Font license download failed: $license" }
-        }
+        Write-Host "Verified all $($requiredFontFiles.Count) committed font assets and OFL licenses; no font downloads were performed."
     - name: Prepare libVLC runtime (Win32)
       shell: pwsh
       run: |
