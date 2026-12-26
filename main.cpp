@@ -14395,14 +14395,15 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					auto beginOS2ValueFrame = [&](const char* title) -> ImVec2 {
 						ImGui::BeginGroup();
 						const ImVec2 frameStart = ImGui::GetCursorScreenPos();
-						ImGui::SetCursorScreenPos(ImVec2(frameStart.x + 9.0f, frameStart.y + 13.0f));
+						// Margen interior OS/2 uniforme para títulos, etiquetas y controles.
+						ImGui::SetCursorScreenPos(ImVec2(frameStart.x + 15.0f, frameStart.y + 16.0f));
 						return frameStart;
 					};
 					auto endOS2ValueFrame = [&](const char* title, const ImVec2& frameStart) {
 						ImGui::EndGroup();
 						const ImVec2 contentMax = ImGui::GetItemRectMax();
-						const ImVec2 frameMin(frameStart.x + 2.0f, frameStart.y + 5.0f);
-						const ImVec2 frameMax(contentMax.x + 9.0f, contentMax.y + 8.0f);
+						const ImVec2 frameMin(frameStart.x + 4.0f, frameStart.y + 7.0f);
+						const ImVec2 frameMax(contentMax.x + 15.0f, contentMax.y + 12.0f);
 						ImDrawList* draw = ImGui::GetWindowDrawList();
 						const ImU32 frameBorder = IM_COL32(128, 128, 128, 255);
 						const ImU32 titleBlue = IM_COL32(0, 0, 128, 255);
@@ -14697,6 +14698,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								}
 								if (os2Properties)
 									endOS2ValueFrame(SofiTranslate(groupNames[group]), os2CoreFrameStart);
+								// Reservar espacio real entre marcos consecutivos de Core.
+								if (os2Properties)
+									ImGui::Dummy(ImVec2(0.0f, 10.0f));
 							}
 							}
 							ImGui::EndChild();
