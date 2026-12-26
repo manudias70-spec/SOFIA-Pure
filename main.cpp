@@ -2165,7 +2165,7 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 // Copia el esquema del control "Tecla primaria" de Panel maestro controles:
 // campo blanco hundido, caja gris y dos flechas independientes. El índice numérico
 // identifica la opción activa y el texto adyacente conserva su descripción completa.
-static bool SofiWinOS2DrawGamePropertiesListBox(const char* widgetId,
+static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 	const std::vector<std::string>& items, int& selectedIndex)
 {
 	if (!widgetId || items.empty()) return false;
@@ -2255,8 +2255,9 @@ static bool SofiWinOS2DrawGamePropertiesListBox(const char* widgetId,
 
 	// El valor descriptivo permanece visible junto al índice; no se descarta ninguna opción.
 	ImGui::SetCursorScreenPos(ImVec2(fieldMax.x + 9.0f, fieldMin.y + 5.0f));
-	ImGui::TextUnformatted(items[selectedIndex].c_str());
-	ImGui::SetCursorScreenPos(ImVec2(origin.x, fieldMin.y + fieldH + 2.0f));
+	ImGui::TextWrapped("%s", items[selectedIndex].c_str());
+	const float nextRowY = ImMax(fieldMin.y + fieldH + 2.0f, ImGui::GetCursorScreenPos().y + 2.0f);
+	ImGui::SetCursorScreenPos(ImVec2(origin.x, nextRowY));
 	return changed;
 }
 
@@ -14404,7 +14405,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 										std::vector<std::string> listItems;listItems.reserve(def.count);
 										for(int i=0;i<def.count;++i)listItems.emplace_back(SofiTranslate(def.items[i]));
 										const std::string listId=std::string("OS2GameVideo_")+def.key;
-										if(SofiWinOS2DrawGamePropertiesListBox(listId.c_str(),listItems,selected))
+										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected))
 										{activeValue=def.values[selected];SofiLauncherVideoDraftDirty=true;}
 									}
 									else
@@ -14443,7 +14444,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 										std::vector<std::string> listItems;listItems.reserve(d.count);
 										for(int i=0;i<d.count;++i)listItems.emplace_back(SofiTranslate(d.items[i]));
 										const std::string listId=std::string("OS2GameAudio_")+d.key;
-										if(SofiWinOS2DrawGamePropertiesListBox(listId.c_str(),listItems,selected)){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}
+										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected)){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}
 									}
 									else
 									{
@@ -14471,7 +14472,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 										if(os2Properties)
 										{
 											ImGui::TextUnformatted(SofiTranslate("MIDI Output"));
-											if(SofiWinOS2DrawGamePropertiesListBox("OS2GameAudio_MIDI",midiLabels,midiSelected)){SofiLauncherAudioDraft["dosbox_pure_midi"]=midiValues[midiSelected];SofiLauncherAudioDraftDirty=true;}
+											if(SofiWinOS2DrawGamePropertiesSpinButton("OS2GameAudio_MIDI",midiLabels,midiSelected)){SofiLauncherAudioDraft["dosbox_pure_midi"]=midiValues[midiSelected];SofiLauncherAudioDraftDirty=true;}
 										}
 										else
 										{
@@ -14510,7 +14511,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 										std::vector<std::string> listLabels;listLabels.reserve(labels.size());
 										for(const std::string& item:labels)listLabels.emplace_back(SofiTranslate(item.c_str()));
 										const std::string listId=std::string("OS2GameCore_")+d.key;
-										if(SofiWinOS2DrawGamePropertiesListBox(listId.c_str(),listLabels,selected)){SofiLauncherCoreDraft[d.key]=values[selected];SofiLauncherCoreDraftDirty=true;}
+										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listLabels,selected)){SofiLauncherCoreDraft[d.key]=values[selected];SofiLauncherCoreDraftDirty=true;}
 									}
 									else
 									{
