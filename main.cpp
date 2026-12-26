@@ -14593,6 +14593,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						}
 						if (!win3xProperties && !os2Properties) ImGui::EndTabBar();
 					}
+					}
 					if (win3xProperties) ImGui::Unindent(19.0f);
 					if (!win3xProperties && !os2Properties) ImGui::Separator();
 					if (!SofiLauncherProfileStatus.empty()) ImGui::TextWrapped("%s", SofiTranslate(SofiLauncherProfileStatus.c_str()));
