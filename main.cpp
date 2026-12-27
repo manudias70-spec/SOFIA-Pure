@@ -34189,16 +34189,16 @@ ImGui::EndChild();
 							iconsPanelDraw->AddImage((ImTextureID)(intptr_t)customPreviewTexture, previewIconMin, previewIconMax);
 						else if (selectedDesktopObject >= 15 && selectedDesktopObject <= 19)
 						{
-						const char* configGlyphs[5] = {"C", "A", "V", "O", "I"};
-						const char* glyph = configGlyphs[selectedDesktopObject - 15];
-						iconsPanelDraw->AddRectFilled(previewIconMin, previewIconMax, IM_COL32(255,255,255,255));
-						iconsPanelDraw->AddRect(previewIconMin, previewIconMax, IM_COL32(0,0,0,255));
-						iconsPanelDraw->AddRectFilled(ImVec2(previewIconMin.x + previewSize * 0.10f, previewIconMin.y + previewSize * 0.10f),
-						ImVec2(previewIconMax.x - previewSize * 0.10f, previewIconMin.y + previewSize * 0.30f), IM_COL32(0,0,128,255));
-						const ImVec2 glyphSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, glyph);
-						SofiWinOS2DrawRoleText(iconsPanelDraw, SOFI_WIN3X_FONT_ICON,
-						ImVec2(previewIconMin.x + (previewSize - glyphSize.x) * 0.5f, previewIconMin.y + previewSize * 0.40f),
-						IM_COL32(0,0,0,255), glyph);
+							const char* configGlyphs[5] = {"C", "A", "V", "O", "I"};
+							const char* glyph = configGlyphs[selectedDesktopObject - 15];
+							iconsPanelDraw->AddRectFilled(previewIconMin, previewIconMax, IM_COL32(255,255,255,255));
+							iconsPanelDraw->AddRect(previewIconMin, previewIconMax, IM_COL32(0,0,0,255));
+							iconsPanelDraw->AddRectFilled(ImVec2(previewIconMin.x + previewSize * 0.10f, previewIconMin.y + previewSize * 0.10f),
+								ImVec2(previewIconMax.x - previewSize * 0.10f, previewIconMin.y + previewSize * 0.30f), IM_COL32(0,0,128,255));
+							const ImVec2 glyphSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, glyph);
+							SofiWinOS2DrawRoleText(iconsPanelDraw, SOFI_WIN3X_FONT_ICON,
+								ImVec2(previewIconMin.x + (previewSize - glyphSize.x) * 0.5f, previewIconMin.y + previewSize * 0.40f),
+								IM_COL32(0,0,0,255), glyph);
 						}
 						else if (selectedDesktopObject == 2 || selectedDesktopObject == 5)
 						{
