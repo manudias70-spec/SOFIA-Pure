@@ -8181,13 +8181,13 @@ static unsigned int SofiCreateBackgroundTexture(const std::vector<unsigned char>
 	return texture;
 }
 
-static unsigned int SofiOS2ToolbarTextures[14] = {};
-static bool SofiOS2ToolbarTextureAttempted[14] = {};
+static unsigned int SofiOS2ToolbarTextures[18] = {};
+static bool SofiOS2ToolbarTextureAttempted[18] = {};
 static unsigned int SofiLoadOS2ToolbarTexture(int index)
 {
- if(index<0||index>=14)return 0;
+ if(index<0||index>=18)return 0;
  if(SofiOS2ToolbarTextures[index]||SofiOS2ToolbarTextureAttempted[index])return SofiOS2ToolbarTextures[index];
- static const char* files[14]={"00_os2_warp_logo.png","01_switch_application.png","02_lockup.png","03_find.png","04_shutdown.png",NULL,"06_object_tray.png","07_drives.png","08_printer.png","09_voice_manager.png","10_volume.png","11_system_setup.png","12_command_prompt.png","13_help.png"};
+ static const char* files[18]={"00_os2_warp_logo.png","01_switch_application.png","02_lockup.png","03_find.png","04_shutdown.png",NULL,"06_object_tray.png","07_drives.png","08_printer.png","09_voice_manager.png","10_volume.png","11_system_setup.png","12_command_prompt.png","13_help.png","barra diskette.png","barra prompt.png","W4_WP_ASSISTANCE.png","W4_WP_SHREDDER.png"};
  if(!files[index])return 0;
  wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
  std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
@@ -35212,7 +35212,7 @@ ImGui::EndChild();
 					ImGuiWindowFlags_NoBackground|ImGuiWindowFlags_NoCollapse))
 				{
 					ImDrawList* toolbarDraw=ImGui::GetWindowDrawList();
-					const ImU32 face=IM_COL32(206,206,206,255),light=IM_COL32(255,255,255,255),dark=IM_COL32(64,64,64,255),black=IM_COL32(0,0,0,255);
+					const ImU32 face=IM_COL32(190,192,194,255),light=IM_COL32(255,255,255,255),dark=IM_COL32(64,64,64,255),black=IM_COL32(0,0,0,255);
 					toolbarDraw->AddRectFilled(toolbarPos,toolbarMax,face);
 					toolbarDraw->AddRect(toolbarPos,toolbarMax,black,0.0f,0,1.0f);
 					toolbarDraw->AddLine(ImVec2(toolbarPos.x+1.0f,toolbarPos.y+1.0f),ImVec2(toolbarMax.x-2.0f,toolbarPos.y+1.0f),light,1.0f);
@@ -35258,12 +35258,23 @@ ImGui::EndChild();
 							toolbarDraw->AddTriangleFilled(ImVec2(center.x-arrowW,center.y+arrowH*0.5f),ImVec2(center.x+arrowW,center.y+arrowH*0.5f),ImVec2(center.x,center.y-arrowH),dark);
 						}
 					}
-					// Cuatro botones grandes sin dibujo: espacios reservados para los iconos reales.
+					// Cuatro botones grandes con los PNG originales, en el orden aprobado por el usuario.
 					for(int i=0;i<4;++i)
 					{
 						const float x=rightX+i*(smallW+smallGap);
 						ImGui::SetCursorScreenPos(ImVec2(x,iconY));
 						SofiWinOS2DrawBeveledButton(("##OS2ToolbarIconButton"+std::to_string(i)).c_str(),"",ImVec2(smallW,iconH));
+						const unsigned int texture=SofiLoadOS2ToolbarTexture(14+i);
+						if(texture)
+						{
+							const float inset=2.0f;
+						const float availableW=smallW-2.0f*inset,availableH=iconH-2.0f*inset;
+						const float aspect=(i==1)?(1201.0f/1177.0f):1.0f;
+						float imageW=availableW,imageH=imageW/aspect;
+						if(imageH>availableH){imageH=availableH;imageW=imageH*aspect;}
+						const ImVec2 imageMin(x+(smallW-imageW)*0.5f,iconY+(iconH-imageH)*0.5f);
+						toolbarDraw->AddImage((ImTextureID)(intptr_t)texture,imageMin,ImVec2(imageMin.x+imageW,imageMin.y+imageH));
+						}
 					}
 				}
 				ImGui::End();
