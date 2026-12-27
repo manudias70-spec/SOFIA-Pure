@@ -29,6 +29,31 @@ SOFIA-Pure combina dos objetivos: conservar la esencia de la emulación DOS y de
 
 El proyecto evoluciona mediante builds de desarrollo y pruebas. El alcance y la disponibilidad de cada función pueden variar entre versiones; las integraciones experimentales no implican compatibilidad universal.
 
+
+## Evolución del proyecto
+
+SOFIA-Pure es el resultado de un desarrollo por etapas. Cada una permitió explorar nuevas posibilidades, superar desafíos técnicos y ampliar la experiencia del proyecto.
+
+### ZillaLib — Los comienzos
+
+La etapa inicial del proyecto. Trabajamos sobre ZillaLib y construimos las primeras herramientas propias, entre ellas SOFI Commander.
+
+### Neon — Una nueva arquitectura
+
+Con Neon RC1 y RC2 llegó el salto a Dear ImGui. Nació una nueva generación de interfaz y se consolidó la identidad visual que se convertiría en el núcleo de SOFIA-Pure.
+
+### Win3x — Aprendizaje y nuevas posibilidades
+
+La exploración de una interfaz inspirada en Windows 3.x nos permitió desarrollar nuevas capacidades: sonidos, videos, animaciones, ventanas, paneles y sistemas de personalización.
+
+### OS/2 — Profundizando la experiencia
+
+Una nueva etapa de diseño y desarrollo, con recursos propios, ventanas independientes y estructuras de paneles más elaboradas.
+
+### El futuro — Neon Remastered
+
+Todo lo aprendido en Win3x y OS/2 abre nuevas posibilidades para Neon. La intención es recuperar y evolucionar el entorno original, incorporando nuevos estilos visuales, menús, ventanas, animaciones, sonidos y opciones de visualización, manteniendo su identidad y libertad creativa.
+
 ## Una interfaz con identidad propia
 
 **SOFI Space** es el entorno que da identidad al proyecto. Su desarrollo explora distintas formas de integrar la experiencia DOS con interfaces de escritorio reconocibles, sin depender de una única estética.
