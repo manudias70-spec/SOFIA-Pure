@@ -57,6 +57,23 @@ Una selección de capturas reales de SOFIA-Pure y sus entornos visuales.
 
 ![Windows 3.x - Escritorio clásico](images/06-win3x-escritorio-clasico.webp)
 
+
+---
+
+## Instalación y primeros pasos
+
+SOFIA-Pure es portable: no requiere una instalación tradicional ni un emulador externo. El entorno de emulación forma parte del propio programa; basta con ejecutar SOFIA-Pure desde su carpeta.
+
+### Juegos y archivos
+
+Los juegos pueden estar almacenados en cualquier carpeta; no es necesario reunirlos en una ubicación fija.
+
+- **SOFI Commander:** permite explorar y utilizar juegos y contenido desde archivos ZIP e imágenes ISO.
+- **Hub de juegos:** para incorporar un juego al Hub, este debe estar previamente descomprimido. El Hub no carga directamente juegos desde archivos ZIP o imágenes ISO.
+
+Ten en cuenta esta diferencia: que SOFI Commander pueda trabajar con ZIP e ISO no significa que esos mismos archivos puedan agregarse directamente al Hub de juegos.
+
+
 ---
 
 ## Requisitos de ROM
