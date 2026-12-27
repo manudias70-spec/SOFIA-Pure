@@ -23950,16 +23950,11 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 						SOFI_WIN3X_FONT_MENU, fontsTabLabels[os2FontsActiveTab]);
 					const float headerTextY = (headerLineA + headerLineB - activeTitleSize.y) * 0.5f;
 					const ImVec2 contentTitlePos(sheetMin.x, headerTextY);
-					// La segunda página ya identifica el grupo con su título azul;
-					// no repetir el nombre de la pestaña en negro sobre el encabezado.
-					if (os2FontsActiveTab == 0)
-					{
-						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
-							contentTitlePos, IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
-						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
-							ImVec2(contentTitlePos.x + 0.45f, contentTitlePos.y),
-							IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
-					}
+					SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+						contentTitlePos, IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
+					SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+						ImVec2(contentTitlePos.x + 0.45f, contentTitlePos.y),
+						IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
 
 					// Indicador de página: índice y cantidad total de pestañas.
 					char pageIndicator[48];
@@ -24154,7 +24149,6 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					// Conserva los cinco roles y todos sus controles; no se dibuja el marco negro importado.
 					if (os2FontsActiveTab == 1)
 					{
-						const char* sectionGroupTitle = SofiText("Ajustes por sección", "Section settings");
 						const ImU32 sectionTitleColor = IM_COL32(0,0,128,255);
 						const char* roleNames[SOFI_WIN3X_FONT_ROLE_COUNT] = {
 							SofiText("Títulos", "Titles"),
@@ -24172,9 +24166,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 						const float sectionGroupGapY = 122.0f;
 						// IBM reservaba el área superior: los grupos se anclan abajo.
 						const float sectionFirstGroupY = sheetMax.y - (2.0f * sectionGroupGapY) - sectionGroupH - 12.0f;
-						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_GROUP,
-							ImVec2(sheetMin.x + 12.0f, sheetMin.y + 12.0f),
-							sectionTitleColor, sectionGroupTitle);
+
 
 						ImGui::PushID("OS2FontsCopySectionSettings");
 						for (int role = 0; role < SOFI_WIN3X_FONT_ROLE_COUNT; ++role)
