@@ -35199,7 +35199,7 @@ ImGui::EndChild();
 				const ImVec2 display=ImGui::GetIO().DisplaySize;
 				const float toolbarWidth=ImMin(display.x-24.0f,display.x*0.533f);
 				const float toolbarHeight=ImMin(display.y-24.0f,display.y*0.1235f);
-				const ImVec2 toolbarPos((display.x-toolbarWidth)*0.5f,display.y-toolbarHeight-18.0f);
+				const ImVec2 toolbarPos((display.x-toolbarWidth)*0.5f,display.y-toolbarHeight-display.y*0.047f);
 				const ImVec2 toolbarMax(toolbarPos.x+toolbarWidth,toolbarPos.y+toolbarHeight);
 				ImGui::SetNextWindowPos(toolbarPos,ImGuiCond_Always);
 				ImGui::SetNextWindowSize(ImVec2(toolbarWidth,toolbarHeight),ImGuiCond_Always);
