@@ -34079,9 +34079,9 @@ ImGui::EndChild();
 						const float downArrowH = 86.0f * verticalScrollbarScale;
 						const float trackY = listY + upArrowH;
 						const float trackH = ImMax(24.0f, listH - upArrowH - downArrowH);
-						const float thumbW = 53.0f * verticalScrollbarScale;
+						const float scrollThumbW = 53.0f * verticalScrollbarScale;
 						const float thumbH = 90.0f * verticalScrollbarScale;
-						const float thumbX = scrollX + (scrollbarW - thumbW) * 0.5f;
+						const float scrollThumbX = scrollX + (scrollbarW - scrollThumbW) * 0.5f;
 						const float thumbTravel = ImMax(1.0f, trackH - thumbH);
 						const float thumbY = trackY + thumbTravel * ((float)iconsScroll / (float)scrollMax);
 						const float downArrowY = listY + listH - downArrowH;
@@ -34103,10 +34103,10 @@ ImGui::EndChild();
 								ImVec2(scrollX + scrollbarW, trackY + trackH), os2Gray);
 						if (thumbTexture)
 							iconsPanelDraw->AddImage((ImTextureID)(intptr_t)thumbTexture,
-								ImVec2(thumbX, thumbY), ImVec2(thumbX + thumbW, thumbY + thumbH));
+								ImVec2(scrollThumbX, thumbY), ImVec2(scrollThumbX + scrollThumbW, thumbY + thumbH));
 						else
-							iconsPanelDraw->AddRectFilled(ImVec2(thumbX, thumbY),
-								ImVec2(thumbX + thumbW, thumbY + thumbH), IM_COL32(96,96,96,255));
+							iconsPanelDraw->AddRectFilled(ImVec2(scrollThumbX, thumbY),
+								ImVec2(scrollThumbX + scrollThumbW, thumbY + thumbH), IM_COL32(96,96,96,255));
 						if (downTexture)
 							iconsPanelDraw->AddImage((ImTextureID)(intptr_t)downTexture,
 								ImVec2(scrollX, downArrowY),
