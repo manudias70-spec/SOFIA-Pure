@@ -14622,21 +14622,21 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,(win3xProperties || os2Properties) ? -36.0f : -104.0f),false,((win3xProperties || os2Properties) ? (ImGuiWindowFlags_NoScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0)) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,os2Properties ? -36.0f : -104.0f),false,((win3xProperties || os2Properties) ? (ImGuiWindowFlags_NoScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0)) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* groupNames[] = {
 								"Hardware",
 								SofiText("Otros SO", "Other OS"),
 								SofiText("Estadísticas", "Statistics")
 							};
-							for(int group=0;group<3;++group)
+							for(int group=0;group<(os2Properties ? 1 : 3);++group)
 							{
-								if(group && !win3xProperties) { ImGui::Spacing(); ImGui::Dummy(ImVec2(0.0f, 8.0f)); }
+								if(group && !os2Properties) { ImGui::Spacing(); ImGui::Dummy(ImVec2(0.0f, 8.0f)); }
 								ImVec2 os2CoreFrameStart(0.0f, 0.0f);
 								if (os2Properties)
-									os2CoreFrameStart = beginOS2ValueFrame(SofiTranslate(groupNames[group]));
-								else if (!win3xProperties)
+									os2CoreFrameStart = beginOS2ValueFrame(SofiTranslate("Core"));
+								else
 									ImGui::TextColored(ImVec4(0.25f,0.75f,1.0f,1.0f),SofiTranslate(groupNames[group]));
-								for(const SofiLauncherCoreOptionDef& d:SofiLauncherGetCoreOptionDefs())if(d.group==group)
+								for(const SofiLauncherCoreOptionDef& d:SofiLauncherGetCoreOptionDefs())if(os2Properties || d.group==group)
 								{
 									std::vector<std::string> values,labels;std::string current=SofiLauncherCoreDraft[d.key];std::string preview=current;
 									mtxCoreOptions.Lock();const retro_core_option_v2_definition* o=SofiLauncherFindCoreOption(d.key);if(o&&o->values)for(int i=0;o->values[i].value;++i){values.push_back(o->values[i].value);labels.push_back(o->values[i].label?o->values[i].label:o->values[i].value);}mtxCoreOptions.Unlock();
@@ -14697,10 +14697,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									
 								}
 								if (os2Properties)
-									endOS2ValueFrame(SofiTranslate(groupNames[group]), os2CoreFrameStart);
-								// Reservar espacio real entre marcos consecutivos de Core.
-								if (os2Properties)
-									ImGui::Dummy(ImVec2(0.0f, 10.0f));
+									endOS2ValueFrame(SofiTranslate("Core"), os2CoreFrameStart);
+								// En OS/2 las nueve opciones comparten un único marco y quedan consecutivas.
 							}
 							}
 							ImGui::EndChild();
