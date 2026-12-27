@@ -604,6 +604,7 @@ static ImFont* SofiWinOS2GetRoleFont(int role);
 static ImVec2 SofiWinOS2RoleTextSize(int role,const char* text);
 static void SofiWinOS2DrawRoleText(ImDrawList* drawList,int role,const ImVec2& pos,ImU32 color,const char* text);
 static unsigned int SofiLoadOS2DesktopTexture(int index);
+static unsigned int SofiWinOS2LoadDesktopObjectIconTexture(int objectId);
 static unsigned int SofiLoadOS2TitleControlTexture(int index);
 static void SofiWinOS2DrawFontsCopyIcon(ImDrawList* draw, const ImVec2& min, const ImVec2& max)
 {
@@ -663,6 +664,52 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  if(minRestoreTex)d->AddImage((ImTextureID)(intptr_t)minRestoreTex,ImVec2(x+21,p.y+9),ImVec2(x+39,p.y+27));
  ImGui::SetCursorScreenPos(ImVec2(x+42,p.y+9));if(ImGui::InvisibleButton("##OS2Max",ImVec2(18,18)))maximize=true;
  if(restoreTex)d->AddImage((ImTextureID)(intptr_t)restoreTex,ImVec2(x+42,p.y+9),ImVec2(x+60,p.y+27));
+  int desktopObjectId = -1;
+  if(id)
+  {
+   if(strcmp(id,"WinOS2System")==0) desktopObjectId = 0;
+   else if(strcmp(id,"WinOS2Assistance")==0) desktopObjectId = 1;
+   else if(strcmp(id,"WinOS2Games")==0) desktopObjectId = 2;
+   else if(strcmp(id,"WinOS2Programs")==0) desktopObjectId = 3;
+   else if(strcmp(id,"WinOS2Shredder")==0) desktopObjectId = 4;
+   else if(strcmp(id,"WinOS2GamesEmpty")==0) desktopObjectId = 5;
+  }
+  if(desktopObjectId >= 0)
+  {
+   const ImVec2 objectIconMin(e.x-98.0f,p.y+9.0f),objectIconMax(e.x-78.0f,p.y+29.0f);
+   d->AddRectFilled(objectIconMin,objectIconMax,g);
+   const unsigned int customObjectIcon = SofiWinOS2LoadDesktopObjectIconTexture(desktopObjectId);
+   if(customObjectIcon)
+    d->AddImage((ImTextureID)(intptr_t)customObjectIcon,
+     ImVec2(objectIconMin.x+1.0f,objectIconMin.y+1.0f),ImVec2(objectIconMax.x-1.0f,objectIconMax.y-1.0f));
+   else if(desktopObjectId==2 || desktopObjectId==5)
+   {
+    const float q=18.0f/76.0f;
+    const ImVec2 origin(objectIconMin.x+1.0f,objectIconMin.y+1.0f);
+    const ImU32 ink=IM_COL32(32,32,40,255),mid=IM_COL32(190,190,190,255),white=IM_COL32(255,255,255,255);
+    const ImU32 blue=IM_COL32(0,0,128,255),red=IM_COL32(180,24,24,255);
+    auto gameRect=[&](float x1,float y1,float x2,float y2,ImU32 color)
+    {
+     d->AddRectFilled(ImVec2(origin.x+x1*q,origin.y+y1*q),ImVec2(origin.x+x2*q,origin.y+y2*q),color);
+    };
+    gameRect(13,19,63,51,ink);gameRect(17,16,59,47,mid);gameRect(21,18,55,43,white);gameRect(25,22,51,39,blue);
+    gameRect(4,27,18,46,ink);gameRect(8,30,15,43,mid);gameRect(10,32,13,35,ink);gameRect(7,36,16,39,ink);
+    gameRect(58,27,72,46,ink);gameRect(61,30,68,43,mid);gameRect(63,32,66,35,red);gameRect(62,37,67,40,blue);
+    gameRect(19,48,57,54,ink);gameRect(22,49,54,52,mid);gameRect(28,51,48,53,white);
+   }
+   else
+   {
+    const int defaultIconIds[6]={0,1,-1,3,8,-1};
+    const int resourceId=defaultIconIds[desktopObjectId];
+    if(resourceId>=0)
+    {
+     const unsigned int defaultTexture=SofiLoadOS2DesktopTexture(resourceId);
+     if(defaultTexture)d->AddImage((ImTextureID)(intptr_t)defaultTexture,
+      ImVec2(objectIconMin.x+1.0f,objectIconMin.y+1.0f),ImVec2(objectIconMax.x-1.0f,objectIconMax.y-1.0f));
+    }
+   }
+   d->AddRect(objectIconMin,objectIconMax,dk);
+  }
  const ImVec2 sysMin(p.x+7,p.y+7),sysMax(p.x+31,p.y+31);
  ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(24,24));
  d->AddRectFilled(sysMin,sysMax,g);
@@ -8648,6 +8695,142 @@ static bool SofiWin3xSelectCustomIcon(int icon)
 #endif
 }
 
+
+// Each OS/2 desktop shortcut owns one copied icon file under SOFI Space/os2.
+static std::string SofiWinOS2DesktopObjectIconKey(int objectId)
+{
+	return std::string("winos2_desktop_object_icon_") + std::to_string(objectId);
+}
+
+static unsigned int SofiWinOS2LoadDesktopObjectIconTexture(int objectId)
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	if (objectId < 0 || objectId >= 6) return 0;
+	static std::map<int, std::string> loadedPaths;
+	static std::map<int, unsigned int> textures;
+	const std::string key = SofiWinOS2DesktopObjectIconKey(objectId);
+	ZL_String saved = ZL_Application::SettingsGet(key.c_str());
+	const std::string relativePath(saved.c_str());
+	auto cached = textures.find(objectId);
+	if (relativePath.empty())
+	{
+		if (cached != textures.end())
+		{
+			typedef void (APIENTRY* DeleteTexturesFn)(int, const unsigned int*);
+			DeleteTexturesFn deleteTextures = (DeleteTexturesFn)SDL_GL_GetProcAddress("glDeleteTextures");
+			if (deleteTextures) deleteTextures(1, &cached->second);
+			textures.erase(cached);
+			loadedPaths.erase(objectId);
+		}
+		return 0;
+	}
+	if (cached != textures.end() && loadedPaths[objectId] == relativePath)
+		return cached->second;
+	if (cached != textures.end())
+	{
+		typedef void (APIENTRY* DeleteTexturesFn)(int, const unsigned int*);
+		DeleteTexturesFn deleteTextures = (DeleteTexturesFn)SDL_GL_GetProcAddress("glDeleteTextures");
+		if (deleteTextures) deleteTextures(1, &cached->second);
+		textures.erase(cached);
+		loadedPaths.erase(objectId);
+	}
+
+	std::wstring widePath;
+	if (!SofiUtf8ToWide(relativePath, widePath)) return 0;
+	if (widePath.find(L":") == std::wstring::npos &&
+		(widePath.empty() || (widePath[0] != L'\\' && widePath[0] != L'/')))
+	{
+		wchar_t executablePath[MAX_PATH] = {};
+		const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+		if (!executableLength || executableLength >= MAX_PATH) return 0;
+		std::wstring base(executablePath, executableLength);
+		const size_t separator = base.find_last_of(L"\\/");
+		if (separator == std::wstring::npos) return 0;
+		base.resize(separator + 1);
+		widePath = base + widePath;
+	}
+	std::vector<unsigned char> bytes;
+	if (!SofiReadImageBytes(widePath, bytes)) return 0;
+	const unsigned int texture = SofiCreateIconTexture(bytes);
+	if (!texture) return 0;
+	loadedPaths[objectId] = relativePath;
+	textures[objectId] = texture;
+	return texture;
+#else
+	(void)objectId;
+	return 0;
+#endif
+}
+
+static bool SofiWinOS2SelectDesktopObjectIcon(int objectId)
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	if (objectId < 0 || objectId >= 6) return false;
+	wchar_t selected[32768] = {};
+	static const wchar_t filter[] = L"Imágenes (*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0Todos los archivos (*.*)\0*.*\0\0";
+	HWND owner = GetActiveWindow();
+	if (!owner) owner = GetForegroundWindow();
+	OPENFILENAMEW dialog = {};
+	dialog.lStructSize = sizeof(dialog);
+	dialog.hwndOwner = owner;
+	dialog.lpstrFilter = filter;
+	dialog.lpstrFile = selected;
+	dialog.nMaxFile = 32768;
+	dialog.lpstrTitle = L"Seleccionar icono de acceso OS/2";
+	dialog.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+	HMODULE lib = LoadLibraryW(L"comdlg32.dll");
+	if (!lib) return false;
+	typedef BOOL (WINAPI *OpenFn)(LPOPENFILENAMEW);
+	OpenFn open = (OpenFn)GetProcAddress(lib, "GetOpenFileNameW");
+	const bool accepted = open && open(&dialog);
+	FreeLibrary(lib);
+	SofiRestoreAfterNativeFileDialog(owner);
+	if (!accepted) return false;
+
+	const wchar_t* extension = wcsrchr(selected, L'.');
+	if (!extension || (_wcsicmp(extension, L".png") && _wcsicmp(extension, L".jpg") &&
+		_wcsicmp(extension, L".jpeg") && _wcsicmp(extension, L".bmp")))
+		return false;
+
+	wchar_t executablePath[MAX_PATH] = {};
+	const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+	if (!executableLength || executableLength >= MAX_PATH) return false;
+	std::wstring destination(executablePath, executableLength);
+	const size_t separator = destination.find_last_of(L"\\/");
+	if (separator == std::wstring::npos) return false;
+	destination.resize(separator + 1);
+	const std::wstring sofiSpaceDirectory = destination + L"SOFI Space";
+	if (!CreateDirectoryW(sofiSpaceDirectory.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
+		return false;
+	const std::wstring os2Directory = sofiSpaceDirectory + L"\\os2";
+	if (!CreateDirectoryW(os2Directory.c_str(), NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
+		return false;
+
+	FILETIME fileTime = {};
+	GetSystemTimeAsFileTime(&fileTime);
+	const ULONGLONG uniqueStamp = (static_cast<ULONGLONG>(fileTime.dwHighDateTime) << 32) |
+		static_cast<ULONGLONG>(fileTime.dwLowDateTime);
+	const std::wstring extensionValue(extension);
+	const std::wstring fileName = L"winos2_desktop_icon_" + std::to_wstring(objectId) +
+		L"_" + std::to_wstring(uniqueStamp) + extensionValue;
+	const std::wstring destinationFile = os2Directory + L"\\" + fileName;
+	if (!CopyFileW(selected, destinationFile.c_str(), FALSE)) return false;
+
+	const std::string relativePath = std::string("SOFI Space/os2/winos2_desktop_icon_") +
+		std::to_string(objectId) + "_" + std::to_string(uniqueStamp) +
+		(_wcsicmp(extension, L".png") == 0 ? ".png" :
+		 (_wcsicmp(extension, L".jpg") == 0 ? ".jpg" :
+		  (_wcsicmp(extension, L".jpeg") == 0 ? ".jpeg" : ".bmp")));
+	const std::string key = SofiWinOS2DesktopObjectIconKey(objectId);
+	ZL_Application::SettingsSet(key.c_str(), relativePath.c_str());
+	DirtySettings();
+	return true;
+#else
+	(void)objectId;
+	return false;
+#endif
+}
+
 static unsigned int SofiLoadRetroBackgroundTexture(int skin)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
@@ -10205,7 +10388,10 @@ static struct sDOSBoxPure : public ZL_Application
 				const char* desktopLabels[6]={"Sistema OS/2","Centro de asistencia","Juegos","Programas","Troceadora","Juegos OS/2"};
 				const int desktopTextures[6]={0,1,-1,3,8,-1};
 				for(int i=0;i<6;++i){
-					if(i==2||i==5){
+					const unsigned int customObjectTexture=SofiWinOS2LoadDesktopObjectIconTexture(i);
+					if(customObjectTexture){
+						desktopObject(customObjectTexture,desktopLabels[i],os2DesktopObjectPos[i].x,os2DesktopObjectPos[i].y,os2DesktopObjectSelected[i]);
+					}else if(i==2||i==5){
 						const float gameIconScale=os2DesktopIconLogicalSize/76.0f;
 						const float gameCellSize=ImMax(76.0f,os2DesktopIconLogicalSize);
 						const float gameIconOffset=(gameCellSize-os2DesktopIconLogicalSize)*0.5f;
@@ -10214,7 +10400,10 @@ static struct sDOSBoxPure : public ZL_Application
 						const ImVec2 p(os2DesktopObjectPos[i].x*s,os2DesktopObjectPos[i].y*s);
 						const ImVec2 ts=os2Font->CalcTextSizeA(17.0f*s,FLT_MAX,0.0f,desktopLabels[i]);
 						desktopDraw->AddText(os2Font,17.0f*s,ImVec2(p.x+(gameCellSize*s-ts.x)*0.5f,p.y+gameCellSize*s+5.0f*s),IM_COL32(255,255,255,255),desktopLabels[i]);
-					}else desktopObject(SofiLoadOS2DesktopTexture(desktopTextures[i]),desktopLabels[i],os2DesktopObjectPos[i].x,os2DesktopObjectPos[i].y,os2DesktopObjectSelected[i]);
+					}else{
+						desktopObject(SofiLoadOS2DesktopTexture(desktopTextures[i]),desktopLabels[i],
+							os2DesktopObjectPos[i].x,os2DesktopObjectPos[i].y,os2DesktopObjectSelected[i]);
+					}
 				}
 				const float iconW=ImMax(76.0f,os2DesktopIconLogicalSize),iconH=iconW+26.0f;
 				ImVec2 desktopIconMins[6],desktopIconMaxs[6];
@@ -33928,21 +34117,17 @@ ImGui::EndChild();
 					// Lista y slider reutilizan los recursos del Panel Maestro Controles.
 					if (os2IconsActiveTab == 0)
 					{
-						// Recursos nativos Warp 4 disponibles para asignación manual.
-						// Se muestran los nombres originales del paquete, sin catálogo Win3x.
-						const char* iconNames[9] = {
-							"W4_OS2SYS.png",
-							"W4_WP_ASSISTANCE.png",
-							"W4_WP_CONNECTIONSFOLDER.png",
-							"W4_WP_PROGRAMSFOLDER.png",
-							"W4_WP_START.png",
-							"W4_WP_DRIVES.png",
-							"W4_WP_PROMPTS2.png",
-							"W4_WP_CONFIG.png",
-							"W4_WP_SHREDDER.png"
+						// Primera etapa: solo los seis accesos del escritorio OS/2.
+						const char* desktopObjectNames[6] = {
+							SofiText("Sistema OS/2", "OS/2 System"),
+							SofiText("Centro de asistencia", "Help Center"),
+							SofiText("Juegos", "Games"),
+							SofiText("Programas", "Programs"),
+							SofiText("Troceadora", "Shredder"),
+							SofiText("Juegos OS/2", "OS/2 Games")
 						};
 						if (SofiWinOS2Session.selectedCustomIcon < 0 ||
-							SofiWinOS2Session.selectedCustomIcon >= 9)
+							SofiWinOS2Session.selectedCustomIcon >= 6)
 							SofiWinOS2Session.selectedCustomIcon = 0;
 
 						const float contentX = sheetMin.x + 10.0f;
@@ -33982,24 +34167,46 @@ ImGui::EndChild();
 								ImVec2(groupMin.x + 7.0f, groupMin.y - 4.0f), IM_COL32(0,0,128,255), title);
 						};
 
-						// Vista previa del icono seleccionado.
+						// Vista previa del acceso OS/2 seleccionado.
 						drawIconsGroup(previewMin, previewMax, SofiText("Vista previa", "Preview"));
 						const float previewSize = ImMin(96.0f, previewWidth - 34.0f);
 						const ImVec2 previewIconMin(
 							previewMin.x + (previewWidth - previewSize) * 0.5f, previewMin.y + 30.0f);
 						const ImVec2 previewIconMax(previewIconMin.x + previewSize, previewIconMin.y + previewSize);
+						const int selectedDesktopObject = SofiWinOS2Session.selectedCustomIcon;
 						const unsigned int customPreviewTexture =
-							SofiWinOS2LoadApplicationIconTexture(SofiWinOS2Session.selectedCustomIcon);
-						const unsigned int previewTexture = customPreviewTexture
-							? customPreviewTexture
-							: SofiLoadOS2DesktopTexture(SofiWinOS2Session.selectedCustomIcon);
-						if (previewTexture)
-							iconsPanelDraw->AddImage((ImTextureID)(intptr_t)previewTexture, previewIconMin, previewIconMax);
+							SofiWinOS2LoadDesktopObjectIconTexture(selectedDesktopObject);
+						if (customPreviewTexture)
+							iconsPanelDraw->AddImage((ImTextureID)(intptr_t)customPreviewTexture, previewIconMin, previewIconMax);
+						else if (selectedDesktopObject == 2 || selectedDesktopObject == 5)
+						{
+							const float q = previewSize / 76.0f;
+							const ImU32 ink = IM_COL32(32,32,40,255), hi = IM_COL32(255,255,255,255);
+							const ImU32 mid = IM_COL32(190,190,190,255), blue = IM_COL32(0,0,128,255);
+							const ImU32 red = IM_COL32(180,24,24,255);
+							auto rect = [&](float x1,float y1,float x2,float y2,ImU32 col)
+							{
+								iconsPanelDraw->AddRectFilled(ImVec2(previewIconMin.x+x1*q,previewIconMin.y+y1*q),
+									ImVec2(previewIconMin.x+x2*q,previewIconMin.y+y2*q),col);
+							};
+							rect(13,19,63,51,ink); rect(17,16,59,47,mid); rect(21,18,55,43,hi); rect(25,22,51,39,blue);
+							rect(4,27,18,46,ink); rect(8,30,15,43,mid); rect(10,32,13,35,ink); rect(7,36,16,39,ink);
+							rect(58,27,72,46,ink); rect(61,30,68,43,mid); rect(63,32,66,35,red); rect(62,37,67,40,blue);
+							rect(19,48,57,54,ink); rect(22,49,54,52,mid); rect(28,51,48,53,hi);
+						}
 						else
-							SofiWinOS2DrawFontsCopyIcon(iconsPanelDraw, previewIconMin, previewIconMax);
+						{
+							const int defaultTextureIds[6] = {0,1,-1,3,8,-1};
+							const unsigned int defaultPreviewTexture =
+								SofiLoadOS2DesktopTexture(defaultTextureIds[selectedDesktopObject]);
+							if (defaultPreviewTexture)
+								iconsPanelDraw->AddImage((ImTextureID)(intptr_t)defaultPreviewTexture, previewIconMin, previewIconMax);
+							else
+								SofiWinOS2DrawFontsCopyIcon(iconsPanelDraw, previewIconMin, previewIconMax);
+						}
 						SofiWinOS2DrawRoleText(iconsPanelDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(previewMin.x + 8.0f, previewMin.y + 30.0f + previewSize + 8.0f),
-							IM_COL32(0,0,0,255), iconNames[SofiWinOS2Session.selectedCustomIcon]);
+							IM_COL32(0,0,0,255), desktopObjectNames[selectedDesktopObject]);
 
 						const float changeW = ImMin(112.0f, previewWidth - 20.0f);
 						const float changeH = 26.0f;
@@ -34014,13 +34221,13 @@ ImGui::EndChild();
 						ImGui::SetCursorScreenPos(changeMin);
 						if (ImGui::InvisibleButton("##OS2IconsChange", ImVec2(changeW, changeH)))
 						{
-							if (SofiWin3xSelectCustomIcon(SofiWinOS2Session.selectedCustomIcon))
+							if (SofiWinOS2SelectDesktopObjectIcon(SofiWinOS2Session.selectedCustomIcon))
 								SofiPlaySystemSound("ENTER");
 						}
 
-						// ListBox de 9 recursos OS/2, con selección azul y scrollbar del molde maestro.
+						// ListBox de seis accesos del escritorio OS/2.
 						drawIconsGroup(listGroupMin, listGroupMax,
-							SofiText("Iconos personalizables", "Custom icons"));
+							SofiText("Accesos del escritorio", "Desktop shortcuts"));
 						const float listX = listGroupMin.x + 8.0f;
 						const float listY = listGroupMin.y + 20.0f;
 						const float listW = listWidth - 16.0f;
@@ -34030,7 +34237,7 @@ ImGui::EndChild();
 						const int visibleRows = 8;
 						const float rowH = listH / (float)visibleRows;
 						static int iconsScroll = 0;
-						const int scrollMax = 9 - visibleRows;
+						const int scrollMax = ImMax(0, 6 - visibleRows);
 						iconsScroll = ImClamp(iconsScroll, 0, scrollMax);
 						const ImVec2 listMin(listX, listY);
 						const ImVec2 listMax(listX + rowsW, listY + listH);
@@ -34050,16 +34257,16 @@ ImGui::EndChild();
 						for (int row = 0; row < visibleRows; ++row)
 						{
 							const int iconIndex = iconsScroll + row;
-							if (iconIndex >= 9) break;
+							if (iconIndex >= 6) break;
 							const float rowY = listY + row * rowH;
 							const ImVec2 rowMin(listX + 2.0f, rowY + 1.0f);
 							const ImVec2 rowMax(listX + rowsW - 2.0f, rowY + rowH);
 							const bool selected = SofiWinOS2Session.selectedCustomIcon == iconIndex;
 							if (selected) iconsPanelDraw->AddRectFilled(rowMin, rowMax, listSelection);
-							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, iconNames[iconIndex]);
+							const ImVec2 labelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, desktopObjectNames[iconIndex]);
 							SofiWinOS2DrawRoleText(iconsPanelDraw, SOFI_WIN3X_FONT_MENU,
 								ImVec2(rowMin.x + 7.0f, rowY + (rowH - labelSize.y) * 0.5f),
-								selected ? listWhite : listBlack, iconNames[iconIndex]);
+								selected ? listWhite : listBlack, desktopObjectNames[iconIndex]);
 							ImGui::SetCursorScreenPos(rowMin);
 							ImGui::PushID(iconIndex);
 							if (ImGui::InvisibleButton("##OS2IconListRow", ImVec2(rowsW - 4.0f, rowH - 1.0f)))
@@ -34083,7 +34290,7 @@ ImGui::EndChild();
 						const float thumbH = 90.0f * verticalScrollbarScale;
 						const float scrollThumbX = scrollX + (scrollbarW - scrollThumbW) * 0.5f;
 						const float thumbTravel = ImMax(1.0f, trackH - thumbH);
-						const float thumbY = trackY + thumbTravel * ((float)iconsScroll / (float)scrollMax);
+						const float thumbY = trackY + thumbTravel * (scrollMax > 0 ? (float)iconsScroll / (float)scrollMax : 0.0f);
 						const float downArrowY = listY + listH - downArrowH;
 						const unsigned int upTexture = SofiLoadOS2MasterControlTexture(0);
 						const unsigned int trackTexture = SofiLoadOS2MasterControlTexture(7);
@@ -34122,7 +34329,7 @@ ImGui::EndChild();
 							++iconsScroll;
 						ImGui::SetCursorScreenPos(ImVec2(scrollX, trackY));
 						ImGui::InvisibleButton("##OS2IconsScrollTrack", ImVec2(scrollbarW, trackH));
-						if (ImGui::IsItemActive())
+						if (scrollMax > 0 && ImGui::IsItemActive())
 						{
 							const float ratio = ImClamp((ImGui::GetIO().MousePos.y - trackY - thumbH * 0.5f) /
 								thumbTravel, 0.0f, 1.0f);
@@ -34251,8 +34458,8 @@ ImGui::EndChild();
 							if (ImGui::InvisibleButton("##OS2IconsPanelDefault",
 								ImVec2(bmax.x - bmin.x, bmax.y - bmin.y)))
 							{
-								const std::string key = "winos2_custom_icon_" +
-									std::to_string(SofiWinOS2Session.selectedCustomIcon);
+								const std::string key = SofiWinOS2DesktopObjectIconKey(
+									SofiWinOS2Session.selectedCustomIcon);
 								ZL_Application::SettingsSet(key.c_str(), "");
 								DirtySettings();
 								SofiPlaySystemSound("ENTER");
