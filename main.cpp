@@ -2177,14 +2177,17 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 // campo blanco hundido, caja gris y dos flechas independientes.
 // El nombre de la opción seleccionada se muestra dentro del campo blanco.
 static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
-	const std::vector<std::string>& items, int& selectedIndex)
+	const std::vector<std::string>& items, int& selectedIndex, float alignedX = 0.0f)
 {
 	if (!widgetId || items.empty()) return false;
 	selectedIndex = ImClamp(selectedIndex, 0, (int)items.size() - 1);
 	const float fieldH = 27.0f;
 	const float buttonW = 23.0f;
 	const ImVec2 origin = ImGui::GetCursorScreenPos();
-	ImGui::SameLine(0.0f, 8.0f);
+	if (alignedX > 0.0f)
+		ImGui::SetCursorScreenPos(ImVec2(alignedX, origin.y));
+	else
+		ImGui::SameLine(0.0f, 8.0f);
 	const ImVec2 fieldMin = ImGui::GetCursorScreenPos();
 	ImFont* selectedValueFont = SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);
 	const float selectedValueFontSize =
@@ -2202,7 +2205,7 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 		longestOptionWidth = ImMax(longestOptionWidth, optionSize.x);
 	}
 	const float widthForLongestOption = longestOptionWidth + 10.0f + buttonW + 4.0f;
-	const float availableFieldW = ImMax(112.0f, ImGui::GetContentRegionAvail().x - 4.0f);
+	const float availableFieldW = ImMax(112.0f, ImGui::GetContentRegionAvail().x - (alignedX > 0.0f ? 20.0f : 4.0f));
 	const float fieldW = ImClamp(widthForLongestOption, 112.0f, availableFieldW);
 	const std::string selectedValueText =
 		SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_MENU, items[selectedIndex].c_str());
