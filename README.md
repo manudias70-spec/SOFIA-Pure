@@ -86,6 +86,22 @@ Cada juego conserva su propia configuración, listo para volver a jugar cuando q
 SOFIA-Pure permite seleccionar imágenes JPG desde el equipo para utilizarlas como fondos de escritorio. Así, cada usuario puede adaptar la apariencia de su entorno con sus propias imágenes.
 
 
+
+### Personalización del entorno Windows 3.x
+
+El entorno Windows 3.x incorpora opciones propias de personalización:
+
+- **Fuentes:** selección y administración de tipografías.
+- **Iconos:** personalización de los iconos del entorno.
+- **Sonidos:** configuración de sonidos para las interacciones.
+- **Ventanas:** ajuste de tamaños y posiciones.
+- **Juegos propios:** juegos integrados en el entorno.
+
+#### Sofi Chibi — Transmisión desde la estación espacial
+
+Sofi Chibi es una animación propia integrada en el escritorio de Windows 3.x. Acompaña la navegación por el entorno y puede activarse o desactivarse desde **PManager**.
+
+
 ## Una interfaz con identidad propia
 
 **SOFI Space** es el entorno que da identidad al proyecto. Su desarrollo explora distintas formas de integrar la experiencia DOS con interfaces de escritorio reconocibles, sin depender de una única estética.
