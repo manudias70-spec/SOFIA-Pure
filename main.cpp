@@ -34067,22 +34067,29 @@ ImGui::EndChild();
 						iconsPanelDraw->PopClipRect();
 
 						const float scrollX = listX + rowsW + 2.0f;
-						const float arrowH = 22.0f;
-						const float trackY = listY + arrowH;
-						const float trackH = ImMax(24.0f, listH - arrowH * 2.0f);
-						const float thumbH = ImMax(20.0f, trackH * (float)visibleRows / 18.0f);
+						// Conservar las proporciones originales del molde maestro:
+						// las flechas y el tirador mantienen su escala; solo se alarga el canal.
+						const float verticalScrollbarScale = scrollbarW / 73.0f;
+						const float upArrowH = 93.0f * verticalScrollbarScale;
+						const float downArrowH = 86.0f * verticalScrollbarScale;
+						const float trackY = listY + upArrowH;
+						const float trackH = ImMax(24.0f, listH - upArrowH - downArrowH);
+						const float thumbW = 53.0f * verticalScrollbarScale;
+						const float thumbH = 90.0f * verticalScrollbarScale;
+						const float thumbX = scrollX + (scrollbarW - thumbW) * 0.5f;
 						const float thumbTravel = ImMax(1.0f, trackH - thumbH);
 						const float thumbY = trackY + thumbTravel * ((float)iconsScroll / (float)scrollMax);
+						const float downArrowY = listY + listH - downArrowH;
 						const unsigned int upTexture = SofiLoadOS2MasterControlTexture(0);
 						const unsigned int trackTexture = SofiLoadOS2MasterControlTexture(7);
 						const unsigned int thumbTexture = SofiLoadOS2MasterControlTexture(4);
 						const unsigned int downTexture = SofiLoadOS2MasterControlTexture(1);
 						if (upTexture)
 							iconsPanelDraw->AddImage((ImTextureID)(intptr_t)upTexture,
-								ImVec2(scrollX, listY), ImVec2(scrollX + scrollbarW, listY + arrowH));
+								ImVec2(scrollX, listY), ImVec2(scrollX + scrollbarW, listY + upArrowH));
 						else
 							iconsPanelDraw->AddRectFilled(ImVec2(scrollX, listY),
-								ImVec2(scrollX + scrollbarW, listY + arrowH), os2Gray);
+								ImVec2(scrollX + scrollbarW, listY + upArrowH), os2Gray);
 						if (trackTexture)
 							iconsPanelDraw->AddImage((ImTextureID)(intptr_t)trackTexture,
 								ImVec2(scrollX, trackY), ImVec2(scrollX + scrollbarW, trackY + trackH));
@@ -34091,22 +34098,22 @@ ImGui::EndChild();
 								ImVec2(scrollX + scrollbarW, trackY + trackH), os2Gray);
 						if (thumbTexture)
 							iconsPanelDraw->AddImage((ImTextureID)(intptr_t)thumbTexture,
-								ImVec2(scrollX, thumbY), ImVec2(scrollX + scrollbarW, thumbY + thumbH));
+								ImVec2(thumbX, thumbY), ImVec2(thumbX + thumbW, thumbY + thumbH));
 						else
-							iconsPanelDraw->AddRectFilled(ImVec2(scrollX, thumbY),
-								ImVec2(scrollX + scrollbarW, thumbY + thumbH), IM_COL32(96,96,96,255));
+							iconsPanelDraw->AddRectFilled(ImVec2(thumbX, thumbY),
+								ImVec2(thumbX + thumbW, thumbY + thumbH), IM_COL32(96,96,96,255));
 						if (downTexture)
 							iconsPanelDraw->AddImage((ImTextureID)(intptr_t)downTexture,
-								ImVec2(scrollX, listY + listH - arrowH),
-								ImVec2(scrollX + scrollbarW, listY + listH));
+								ImVec2(scrollX, downArrowY),
+								ImVec2(scrollX + scrollbarW, downArrowY + downArrowH));
 						else
-							iconsPanelDraw->AddRectFilled(ImVec2(scrollX, listY + listH - arrowH),
-								ImVec2(scrollX + scrollbarW, listY + listH), os2Gray);
+							iconsPanelDraw->AddRectFilled(ImVec2(scrollX, downArrowY),
+								ImVec2(scrollX + scrollbarW, downArrowY + downArrowH), os2Gray);
 						ImGui::SetCursorScreenPos(ImVec2(scrollX, listY));
-						if (ImGui::InvisibleButton("##OS2IconsScrollUp", ImVec2(scrollbarW, arrowH)) && iconsScroll > 0)
+						if (ImGui::InvisibleButton("##OS2IconsScrollUp", ImVec2(scrollbarW, upArrowH)) && iconsScroll > 0)
 							--iconsScroll;
-						ImGui::SetCursorScreenPos(ImVec2(scrollX, listY + listH - arrowH));
-						if (ImGui::InvisibleButton("##OS2IconsScrollDown", ImVec2(scrollbarW, arrowH)) && iconsScroll < scrollMax)
+						ImGui::SetCursorScreenPos(ImVec2(scrollX, downArrowY));
+						if (ImGui::InvisibleButton("##OS2IconsScrollDown", ImVec2(scrollbarW, downArrowH)) && iconsScroll < scrollMax)
 							++iconsScroll;
 						ImGui::SetCursorScreenPos(ImVec2(scrollX, trackY));
 						ImGui::InvisibleButton("##OS2IconsScrollTrack", ImVec2(scrollbarW, trackH));
