@@ -10353,7 +10353,7 @@ static struct sDOSBoxPure : public ZL_Application
 				const ImVec2 clockMin(cl,3*s), clockMax(cr,bh-3*s);
 				// Warp clock: a broad, chunky raised panel with the original's strong lower shadow.
 				os2->AddRectFilled(ImVec2(cl,4*s),ImVec2(cr+1*s,bh-1*s),IM_COL32(0,0,0,255));
-				os2->AddRectFilled(clockMin,clockMax,IM_COL32(205,207,209,255));
+				os2->AddRectFilled(clockMin,clockMax,face);
 				os2->AddLine(clockMin,ImVec2(cr,3*s),IM_COL32(255,255,255,255),2*s);
 				os2->AddLine(clockMin,ImVec2(cl,bh-3*s),IM_COL32(255,255,255,255),2*s);
 				os2->AddLine(ImVec2(cl+2*s,bh-4*s),ImVec2(cr-1*s,bh-4*s),IM_COL32(70,72,75,255),s);
