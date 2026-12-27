@@ -33928,19 +33928,21 @@ ImGui::EndChild();
 					// Lista y slider reutilizan los recursos del Panel Maestro Controles.
 					if (os2IconsActiveTab == 0)
 					{
-						const char* iconNames[18] = {
-							SofiText("PANEL DE CONTROL", "CONTROL PANEL"), "AUDIO", "VIDEO",
-							SofiText("ENTRADA", "INPUT"), "OSD", "MS-DOS COMMANDER",
-							SofiText("FUENTES", "FONTS"), SofiText("TEMA", "THEME"),
-							SofiText("FONDOS", "BACKGROUNDS"), SofiText("ICONOS", "ICONS"),
-							SofiText("SONIDOS", "SYSTEM SOUNDS"),
-							SofiText("GRUPO PRINCIPAL", "MAIN GROUP"),
-							SofiText("GRUPO JUEGOS", "GAMES GROUP"),
-							SofiText("GRUPO AYUDA", "HELP GROUP"), "INFO",
-							SofiText("ACERCA DE", "ABOUT"), "SOLITARIO", "BUSCAMINAS"
+						// Recursos nativos Warp 4 disponibles para asignación manual.
+						// Se muestran los nombres originales del paquete, sin catálogo Win3x.
+						const char* iconNames[9] = {
+							"W4_OS2SYS.png",
+							"W4_WP_ASSISTANCE.png",
+							"W4_WP_CONNECTIONSFOLDER.png",
+							"W4_WP_PROGRAMSFOLDER.png",
+							"W4_WP_START.png",
+							"W4_WP_DRIVES.png",
+							"W4_WP_PROMPTS2.png",
+							"W4_WP_CONFIG.png",
+							"W4_WP_SHREDDER.png"
 						};
 						if (SofiWinOS2Session.selectedCustomIcon < 0 ||
-							SofiWinOS2Session.selectedCustomIcon >= 18)
+							SofiWinOS2Session.selectedCustomIcon >= 9)
 							SofiWinOS2Session.selectedCustomIcon = 0;
 
 						const float contentX = sheetMin.x + 10.0f;
@@ -33986,8 +33988,11 @@ ImGui::EndChild();
 						const ImVec2 previewIconMin(
 							previewMin.x + (previewWidth - previewSize) * 0.5f, previewMin.y + 30.0f);
 						const ImVec2 previewIconMax(previewIconMin.x + previewSize, previewIconMin.y + previewSize);
-						const unsigned int previewTexture =
+						const unsigned int customPreviewTexture =
 							SofiWinOS2LoadApplicationIconTexture(SofiWinOS2Session.selectedCustomIcon);
+						const unsigned int previewTexture = customPreviewTexture
+							? customPreviewTexture
+							: SofiLoadOS2DesktopTexture(SofiWinOS2Session.selectedCustomIcon);
 						if (previewTexture)
 							iconsPanelDraw->AddImage((ImTextureID)(intptr_t)previewTexture, previewIconMin, previewIconMax);
 						else
@@ -34013,7 +34018,7 @@ ImGui::EndChild();
 								SofiPlaySystemSound("ENTER");
 						}
 
-						// ListBox de 18 objetos, con selección azul y scrollbar del molde maestro.
+						// ListBox de 9 recursos OS/2, con selección azul y scrollbar del molde maestro.
 						drawIconsGroup(listGroupMin, listGroupMax,
 							SofiText("Iconos personalizables", "Custom icons"));
 						const float listX = listGroupMin.x + 8.0f;
@@ -34025,7 +34030,7 @@ ImGui::EndChild();
 						const int visibleRows = 8;
 						const float rowH = listH / (float)visibleRows;
 						static int iconsScroll = 0;
-						const int scrollMax = 18 - visibleRows;
+						const int scrollMax = 9 - visibleRows;
 						iconsScroll = ImClamp(iconsScroll, 0, scrollMax);
 						const ImVec2 listMin(listX, listY);
 						const ImVec2 listMax(listX + rowsW, listY + listH);
@@ -34045,7 +34050,7 @@ ImGui::EndChild();
 						for (int row = 0; row < visibleRows; ++row)
 						{
 							const int iconIndex = iconsScroll + row;
-							if (iconIndex >= 18) break;
+							if (iconIndex >= 9) break;
 							const float rowY = listY + row * rowH;
 							const ImVec2 rowMin(listX + 2.0f, rowY + 1.0f);
 							const ImVec2 rowMax(listX + rowsW - 2.0f, rowY + rowH);
