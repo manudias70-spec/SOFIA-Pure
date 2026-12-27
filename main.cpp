@@ -886,6 +886,7 @@ static bool SofiWinOS2BackgroundStylesPanelOpen = false;
 static bool SofiWinOS2BackgroundStylesPanelFocusPending = false;
 static SofiWinOS2SystemWindowState SofiWinOS2SystemState;
 static bool SofiWinOS2MinimizedViewerOpen=false;
+static bool SofiWinOS2ToolbarVisible=true;
 struct SofiWinOS2MinimizedViewerWindowState
 {
  bool geometryLoaded,maximized;ImVec2 pos,size,restoredPos,restoredSize;
@@ -13511,6 +13512,10 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const float os2MinimizedViewerSlotWidth=ImMax(os2DesktopIconMinCellWidth,SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,os2MinimizedViewerLabel).x+10.0f);
 					const float os2MinimizedViewerSlotHeight=ImMax(os2DesktopIconMinCellHeight,os2DesktopIconDisplaySize+14.0f+SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,os2MinimizedViewerLabel).y);
 					const ImVec2 os2MinimizedViewerSlotPos=nextOS2DesktopSlot(os2MinimizedViewerSlotWidth,os2MinimizedViewerSlotHeight);
+					const char* os2ToolbarDesktopLabel=SofiText("Barra de herramientas","Toolbar");
+					const float os2ToolbarDesktopSlotWidth=ImMax(os2DesktopIconMinCellWidth,SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,os2ToolbarDesktopLabel).x+10.0f);
+					const float os2ToolbarDesktopSlotHeight=ImMax(os2DesktopIconMinCellHeight,os2DesktopIconDisplaySize+14.0f+SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,os2ToolbarDesktopLabel).y);
+					const ImVec2 os2ToolbarDesktopSlotPos=nextOS2DesktopSlot(os2ToolbarDesktopSlotWidth,os2ToolbarDesktopSlotHeight);
 					const float os2FontsCopySlotX = os2FontsCopySlotPos.x;
 					const float os2MasterPanelSlotX = os2MasterPanelSlotPos.x;
 					const float os2ThemesSofiSpaceSlotX = os2ThemesSofiSpaceSlotPos.x;
@@ -13925,6 +13930,26 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						SofiWinOS2DrawRoleText(systemDraw,SOFI_WIN3X_FONT_ICON,ImVec2(labelMin.x+3.0f,labelMin.y),viewerIconSelected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),os2MinimizedViewerLabel);
 						if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiPlaySystemSound("ENTER");SofiWinOS2MinimizedViewerOpen=true;}
 					}
+					// Acceso WPS a la Barra de herramientas OS/2.
+					{
+						static bool toolbarIconSelected=false;
+						const ImVec2 cell(os2ToolbarDesktopSlotPos),cellSize(os2ToolbarDesktopSlotWidth,os2ToolbarDesktopSlotHeight);
+						ImGui::SetCursorScreenPos(cell);
+						const bool pressed=ImGui::InvisibleButton("##WinOS2ToolbarDesktopIcon",cellSize),hovered=ImGui::IsItemHovered();
+						if(pressed){toolbarIconSelected=true;SofiPlaySystemSound("SELECT");}
+						else if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!hovered)toolbarIconSelected=false;
+						const ImVec2 iconMin(cell.x+(cellSize.x-os2DesktopIconDisplaySize)*0.5f,cell.y+2.0f),iconMax(iconMin.x+os2DesktopIconDisplaySize,iconMin.y+os2DesktopIconDisplaySize);
+						systemDraw->AddRectFilled(iconMin,iconMax,IM_COL32(206,206,206,255));
+						systemDraw->AddRect(iconMin,iconMax,IM_COL32(0,0,0,255));
+						systemDraw->AddRectFilled(ImVec2(iconMin.x+3.0f,iconMin.y+3.0f),ImVec2(iconMax.x-3.0f,iconMin.y+12.0f),IM_COL32(0,0,128,255));
+						systemDraw->AddLine(ImVec2(iconMin.x+6.0f,iconMin.y+17.0f),ImVec2(iconMax.x-6.0f,iconMin.y+17.0f),IM_COL32(64,64,64,255));
+						for(int k=0;k<3;++k)systemDraw->AddRectFilled(ImVec2(iconMin.x+6.0f+k*9.0f,iconMin.y+22.0f),ImVec2(iconMin.x+12.0f+k*9.0f,iconMin.y+29.0f),IM_COL32(128,128,128,255));
+						const ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,os2ToolbarDesktopLabel),labelMin(cell.x+(cellSize.x-labelSize.x)*0.5f-3.0f,cell.y+os2DesktopIconLabelOffset);
+						if(toolbarIconSelected)systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f),ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f),IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw,SOFI_WIN3X_FONT_ICON,ImVec2(labelMin.x+3.0f,labelMin.y),toolbarIconSelected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),os2ToolbarDesktopLabel);
+						if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiPlaySystemSound("ENTER");SofiWinOS2ToolbarVisible=!SofiWinOS2ToolbarVisible;}
+					}
+
 
 
 
@@ -35167,6 +35192,83 @@ ImGui::EndChild();
 				}
 			}
 			#endif
+
+			// OS/2 Warp 4 bottom toolbar: 12 buttons, with four icon slots reserved for the user's artwork.
+			if(SofiIsOS2Skin(SofiSkinSelection)&&SofiWinOS2ToolbarVisible&&SofiUIVisible)
+			{
+				const ImVec2 display=ImGui::GetIO().DisplaySize;
+				const float toolbarWidth=ImMin(display.x-24.0f,display.x*0.533f);
+				const float toolbarHeight=ImMin(display.y-24.0f,display.y*0.1235f);
+				const ImVec2 toolbarPos((display.x-toolbarWidth)*0.5f,display.y-toolbarHeight-18.0f);
+				const ImVec2 toolbarMax(toolbarPos.x+toolbarWidth,toolbarPos.y+toolbarHeight);
+				ImGui::SetNextWindowPos(toolbarPos,ImGuiCond_Always);
+				ImGui::SetNextWindowSize(ImVec2(toolbarWidth,toolbarHeight),ImGuiCond_Always);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+				if(ImGui::Begin("##WinOS2WarpToolbar",NULL,
+					ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|
+					ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|
+					ImGuiWindowFlags_NoBackground|ImGuiWindowFlags_NoCollapse))
+				{
+					ImDrawList* toolbarDraw=ImGui::GetWindowDrawList();
+					const ImU32 face=IM_COL32(206,206,206,255),light=IM_COL32(255,255,255,255),dark=IM_COL32(64,64,64,255),black=IM_COL32(0,0,0,255);
+					toolbarDraw->AddRectFilled(toolbarPos,toolbarMax,face);
+					toolbarDraw->AddRect(toolbarPos,toolbarMax,black,0.0f,0,1.0f);
+					toolbarDraw->AddLine(ImVec2(toolbarPos.x+1.0f,toolbarPos.y+1.0f),ImVec2(toolbarMax.x-2.0f,toolbarPos.y+1.0f),light,1.0f);
+					toolbarDraw->AddLine(ImVec2(toolbarPos.x+1.0f,toolbarPos.y+1.0f),ImVec2(toolbarPos.x+1.0f,toolbarMax.y-2.0f),light,1.0f);
+					toolbarDraw->AddLine(ImVec2(toolbarPos.x+2.0f,toolbarMax.y-2.0f),ImVec2(toolbarMax.x-2.0f,toolbarMax.y-2.0f),dark,1.0f);
+					toolbarDraw->AddLine(ImVec2(toolbarMax.x-2.0f,toolbarPos.y+2.0f),ImVec2(toolbarMax.x-2.0f,toolbarMax.y-2.0f),dark,1.0f);
+					const float pad=toolbarWidth*0.020f;
+					const float leftWidth=toolbarWidth*0.50f;
+					const float sectionGap=toolbarWidth*0.018f;
+					const float buttonGap=toolbarWidth*0.010f;
+					const float leftX=toolbarPos.x+pad;
+					const float leftY=toolbarPos.y+toolbarHeight*0.105f;
+					const float leftButtonW=(leftWidth-buttonGap)*0.5f;
+					const float leftButtonH=(toolbarHeight-toolbarHeight*0.21f-toolbarHeight*0.055f)*0.5f;
+					const float leftRowGap=toolbarHeight*0.055f;
+					const float rightX=leftX+leftWidth+sectionGap;
+					const float rightWidth=toolbarWidth-(rightX-toolbarPos.x)-pad;
+					const float smallGap=rightWidth*0.028f;
+					const float smallW=(rightWidth-smallGap*3.0f)*0.25f;
+					const float smallH=toolbarHeight*0.125f;
+					const float smallY=toolbarPos.y+toolbarHeight*0.095f;
+					const float iconY=toolbarPos.y+toolbarHeight*0.285f;
+					const float iconH=toolbarHeight*0.555f;
+					const char* commandLabels[4]={SofiText("Bloquear","Lock"),SofiText("Buscar","Find"),SofiText("Concluir","Close"),SofiText("Lista de ventanas","Window list")};
+					// Cuatro botones de funciones: dos columnas por dos filas.
+					for(int i=0;i<4;++i)
+					{
+						const int row=i/2,col=i%2;
+						const ImVec2 buttonPos(leftX+col*(leftButtonW+buttonGap),leftY+row*(leftButtonH+leftRowGap));
+						ImGui::SetCursorScreenPos(buttonPos);
+						SofiWinOS2DrawBeveledButton(("##OS2ToolbarCommand"+std::to_string(i)).c_str(),commandLabels[i],ImVec2(leftButtonW,leftButtonH));
+					}
+					// Cuatro controles compactos superiores; las dos flechas se dibujan sin iconos externos.
+					for(int i=0;i<4;++i)
+					{
+						const float x=rightX+i*(smallW+smallGap);
+						ImGui::SetCursorScreenPos(ImVec2(x,smallY));
+						SofiWinOS2DrawBeveledButton(("##OS2ToolbarTopButton"+std::to_string(i)).c_str(),"",ImVec2(smallW,smallH));
+						if(i<2)
+						{
+							const ImVec2 center(x+smallW*0.5f,smallY+smallH*0.52f);
+							const float arrowW=smallW*0.16f,arrowH=smallH*0.28f;
+							toolbarDraw->AddTriangleFilled(ImVec2(center.x-arrowW,center.y+arrowH*0.5f),ImVec2(center.x+arrowW,center.y+arrowH*0.5f),ImVec2(center.x,center.y-arrowH),dark);
+						}
+					}
+					// Cuatro botones grandes sin dibujo: espacios reservados para los iconos reales.
+					for(int i=0;i<4;++i)
+					{
+						const float x=rightX+i*(smallW+smallGap);
+						ImGui::SetCursorScreenPos(ImVec2(x,iconY));
+						SofiWinOS2DrawBeveledButton(("##OS2ToolbarIconButton"+std::to_string(i)).c_str(),"",ImVec2(smallW,iconH));
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleVar(3);
+			}
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xFontAtlasRebuildPending)
