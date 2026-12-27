@@ -14653,7 +14653,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									if(values.empty()){ImGui::TextDisabled("%s: %s",SofiTranslate(d.label),SofiTranslate("unavailable"));continue;}
 									if(os2Properties)
 									{
-										const float valueColumnX = ImGui::GetCursorScreenPos().x + 230.0f;
+										const float rowStartX = ImGui::GetCursorScreenPos().x;
+										const float valueColumnX = rowStartX + 230.0f;
 										ImGui::TextUnformatted(SofiTranslate(d.label));
 										std::vector<std::string> listLabels;listLabels.reserve(labels.size());
 										for(const std::string& item:labels)
