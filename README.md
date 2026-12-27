@@ -78,6 +78,14 @@ Cada juego conserva su propia configuración, listo para volver a jugar cuando q
 **Tu colección de juegos DOS, organizada en un solo lugar y lista para disfrutar con un clic.**
 
 
+
+## Personalización
+
+### Fondos personalizados
+
+SOFIA-Pure permite seleccionar imágenes JPG desde el equipo para utilizarlas como fondos de escritorio. Así, cada usuario puede adaptar la apariencia de su entorno con sus propias imágenes.
+
+
 ## Una interfaz con identidad propia
 
 **SOFI Space** es el entorno que da identidad al proyecto. Su desarrollo explora distintas formas de integrar la experiencia DOS con interfaces de escritorio reconocibles, sin depender de una única estética.
