@@ -23950,11 +23950,16 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 						SOFI_WIN3X_FONT_MENU, fontsTabLabels[os2FontsActiveTab]);
 					const float headerTextY = (headerLineA + headerLineB - activeTitleSize.y) * 0.5f;
 					const ImVec2 contentTitlePos(sheetMin.x, headerTextY);
-					SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
-						contentTitlePos, IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
-					SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
-						ImVec2(contentTitlePos.x + 0.45f, contentTitlePos.y),
-						IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
+					// La segunda página ya identifica el grupo con su título azul;
+					// no repetir el nombre de la pestaña en negro sobre el encabezado.
+					if (os2FontsActiveTab == 0)
+					{
+						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+							contentTitlePos, IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
+						SofiWinOS2DrawRoleText(fontsDraw, SOFI_WIN3X_FONT_MENU,
+							ImVec2(contentTitlePos.x + 0.45f, contentTitlePos.y),
+							IM_COL32(0,0,0,255), fontsTabLabels[os2FontsActiveTab]);
+					}
 
 					// Indicador de página: índice y cantidad total de pestañas.
 					char pageIndicator[48];
