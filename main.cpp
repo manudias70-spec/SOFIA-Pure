@@ -2177,7 +2177,7 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 // campo blanco hundido, caja gris y dos flechas independientes.
 // El nombre de la opción seleccionada se muestra dentro del campo blanco.
 static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
-	const std::vector<std::string>& items, int& selectedIndex, float alignedX = 0.0f)
+	const std::vector<std::string>& items, int& selectedIndex, float alignedX = 0.0f, float rowStartX = 0.0f)
 {
 	if (!widgetId || items.empty()) return false;
 	selectedIndex = ImClamp(selectedIndex, 0, (int)items.size() - 1);
@@ -2319,7 +2319,7 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 
 	// La opción permanece dentro del campo; no se repite como texto externo.
 	// Separación vertical adicional para que los SpinButtons no queden pegados.
-	ImGui::SetCursorScreenPos(ImVec2(origin.x, fieldMin.y + fieldH + 7.0f));
+	ImGui::SetCursorScreenPos(ImVec2(rowStartX > 0.0f ? rowStartX : origin.x, fieldMin.y + fieldH + 7.0f));
 	return changed;
 }
 
@@ -14515,12 +14515,13 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									for (int i = 0; i < def.count; ++i) if (activeValue == def.values[i]) { selected = i; break; }
 									if(os2Properties)
 									{
-										const float valueColumnX = ImGui::GetCursorScreenPos().x + 230.0f;
+										const float rowStartX = ImGui::GetCursorScreenPos().x;
+										const float valueColumnX = rowStartX + 230.0f;
 										ImGui::TextUnformatted(SofiTranslate(def.label));
 										std::vector<std::string> listItems;listItems.reserve(def.count);
 										for(int i=0;i<def.count;++i)listItems.emplace_back(SofiTranslate(def.items[i]));
 										const std::string listId=std::string("OS2GameVideo_")+def.key;
-										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected,valueColumnX))
+										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected,valueColumnX,rowStartX))
 										{activeValue=def.values[selected];SofiLauncherVideoDraftDirty=true;}
 									}
 									else
@@ -14572,7 +14573,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									int selected=0;for(int i=0;i<d.count;++i)if(v==d.values[i]){selected=i;break;}
 									if(os2Properties)
 									{
-										const float valueColumnX = ImGui::GetCursorScreenPos().x + 230.0f;
+										const float rowStartX = ImGui::GetCursorScreenPos().x;
+										const float valueColumnX = rowStartX + 230.0f;
 										ImGui::TextUnformatted(SofiTranslate(d.label));
 										std::vector<std::string> listItems;listItems.reserve(d.count);
 										for(int i=0;i<d.count;++i)listItems.emplace_back(SofiTranslate(d.items[i]));
@@ -14604,9 +14606,10 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									{
 										if(os2Properties)
 										{
-											const float valueColumnX = ImGui::GetCursorScreenPos().x + 230.0f;
+											const float rowStartX = ImGui::GetCursorScreenPos().x;
+											const float valueColumnX = rowStartX + 230.0f;
 											ImGui::TextUnformatted(SofiTranslate("MIDI Output"));
-											if(SofiWinOS2DrawGamePropertiesSpinButton("OS2GameAudio_MIDI",midiLabels,midiSelected,valueColumnX)){SofiLauncherAudioDraft["dosbox_pure_midi"]=midiValues[midiSelected];SofiLauncherAudioDraftDirty=true;}
+											if(SofiWinOS2DrawGamePropertiesSpinButton("OS2GameAudio_MIDI",midiLabels,midiSelected,valueColumnX,rowStartX)){SofiLauncherAudioDraft["dosbox_pure_midi"]=midiValues[midiSelected];SofiLauncherAudioDraftDirty=true;}
 										}
 										else
 										{
@@ -14690,7 +14693,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 											listLabels.emplace_back(displayLabel);
 										}
 										const std::string listId=std::string("OS2GameCore_")+d.key;
-										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listLabels,selected,valueColumnX)){SofiLauncherCoreDraft[d.key]=values[selected];SofiLauncherCoreDraftDirty=true;}
+										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listLabels,selected,valueColumnX,rowStartX)){SofiLauncherCoreDraft[d.key]=values[selected];SofiLauncherCoreDraftDirty=true;}
 									}
 									else
 									{
