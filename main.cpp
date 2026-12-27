@@ -14390,6 +14390,31 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					bool saveProperties = false, resetProperties = false, cancelProperties = false;
 					ImVec2 os2PropertiesContentMin(0.0f,0.0f), os2PropertiesContentMax(0.0f,0.0f);
 					bool os2PropertiesPageChildOpen = false;
+					// Recordar la altura real de cada página OS/2 y apoyar su contenido
+					// sobre el borde inferior del área útil. Imagen (página 0) no participa.
+					static float os2PropertiesMeasuredPageHeights[6] = {};
+					int os2ActiveBottomLayoutPage = -1;
+					float os2BottomLayoutStartY = 0.0f;
+					auto beginOS2BottomLayout = [&](int page) {
+						os2ActiveBottomLayoutPage = -1;
+						if (!os2Properties || page < 1 || page > 5) return;
+						const ImVec2 start = ImGui::GetCursorScreenPos();
+						const float availableHeight = ImGui::GetContentRegionAvail().y;
+						const float measuredHeight = os2PropertiesMeasuredPageHeights[page];
+						const float topSpacer = measuredHeight > 0.0f
+							? ImMax(0.0f, availableHeight - measuredHeight) : 0.0f;
+						ImGui::SetCursorScreenPos(ImVec2(start.x, start.y + topSpacer));
+						os2BottomLayoutStartY = ImGui::GetCursorScreenPos().y;
+						os2ActiveBottomLayoutPage = page;
+					};
+					auto endOS2BottomLayout = [&]() {
+						if (os2ActiveBottomLayoutPage < 1) return;
+						const float measuredHeight =
+							ImGui::GetCursorScreenPos().y - os2BottomLayoutStartY;
+						if (measuredHeight > 0.0f)
+							os2PropertiesMeasuredPageHeights[os2ActiveBottomLayoutPage] = measuredHeight;
+						os2ActiveBottomLayoutPage = -1;
+					};
 					auto propertiesItemFeedback = [&](bool activated) {
 						if (win3xProperties) SofiWin3xSoundItemFeedback(activated);
 					};
@@ -14483,6 +14508,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
 							ImGui::BeginChild("##SofiGameVideoOptions", ImVec2(0.0f, os2Properties ? -36.0f : -104.0f), false, ((win3xProperties || os2Properties) ? (ImGuiWindowFlags_NoScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0)) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							beginOS2BottomLayout(selectedPropertiesSection);
 							const char* headings[] = {
 								SofiText("Adaptadores de video", "Video adapters"),
 								"3dfx Voodoo",
@@ -14532,6 +14558,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								if (os2Properties)
 									endOS2ValueFrame(SofiTranslate(headings[group]), os2VideoFrameStart);
 							}
+							endOS2BottomLayout();
 							ImGui::EndChild();
 						if (!win3xProperties && !os2Properties) ImGui::EndTabItem();
 						}
@@ -14543,6 +14570,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
 							ImGui::BeginChild("##SofiGameAudioOptions",ImVec2(0.0f,os2Properties ? -36.0f : -104.0f),false,((win3xProperties || os2Properties) ? (ImGuiWindowFlags_NoScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0)) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							beginOS2BottomLayout(selectedPropertiesSection);
 							const char* groups[] = {
 								SofiText("Audio", "Audio"),
 								"Sound Blaster",
@@ -14621,6 +14649,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									endOS2ValueFrame(SofiTranslate(groups[group]), os2AudioFrameStart);
 							}
 
+							endOS2BottomLayout();
 							ImGui::EndChild();if (!win3xProperties && !os2Properties) ImGui::EndTabItem();
 						}
 
@@ -14629,6 +14658,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
 							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,os2Properties ? -36.0f : -104.0f),false,((win3xProperties || os2Properties) ? (ImGuiWindowFlags_NoScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0)) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							beginOS2BottomLayout(selectedPropertiesSection);
 							const char* groupNames[] = {
 								"Hardware",
 								SofiText("Otros SO", "Other OS"),
@@ -14704,6 +14734,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 								}
 							}
 							}
+							endOS2BottomLayout();
 							ImGui::EndChild();
 							if (!win3xProperties && !os2Properties) ImGui::EndTabItem();
 						}
