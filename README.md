@@ -69,6 +69,8 @@ Una nueva manera de disfrutar tus juegos favoritos de MS-DOS con un solo clic.
 
 Configurás cada juego una sola vez: elegís su ejecutable, ajustás sus parámetros y seleccionás su portada. A partir de entonces, no necesitás volver a buscar ejecutables ni configurar todo cada vez que quieras jugar.
 
+El Hub presenta tu colección como una biblioteca visual, con **carátulas grandes al estilo de Steam**, para reconocer y elegir tus juegos de un vistazo.
+
 Podés reunir en una misma biblioteca clásicos de los años 80 y grandes títulos de los últimos años de MS-DOS, desde juegos clásicos hasta propuestas como **Chasm** y **Command & Conquer**.
 
 Cada juego conserva su propia configuración, listo para volver a jugar cuando quieras.
