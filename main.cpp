@@ -13624,10 +13624,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) backgroundsDesktopIconSelected = false;
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
-						const unsigned int texture = SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty()
-							? SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath, SofiSkinSelection)
-							: SofiLoadOS2WallpaperTexture(SofiBackgroundSelection >= 6 && SofiBackgroundSelection <= 9
-								? SofiBackgroundSelection - 6 : 0);
+						const unsigned int texture = SofiLoadOS2DesktopTexture(7);
 						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - os2BackgroundsDesktopLabelSize.x) * 0.5f - 3.0f,
 							cellMin.y + os2DesktopIconLabelOffset);
@@ -13642,7 +13639,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 						{
 							SofiPlaySystemSound("ENTER");
-							SofiWinOS2Session.backgroundsPanelOpen = true;
+							SofiWinOS2BackgroundStylesPanelOpen = true;
+							SofiWinOS2BackgroundStylesPanelFocusPending = true;
 						}
 					}
 
