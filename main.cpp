@@ -14575,7 +14575,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 										std::vector<std::string> listItems;listItems.reserve(d.count);
 										for(int i=0;i<d.count;++i)listItems.emplace_back(SofiTranslate(d.items[i]));
 										const std::string listId=std::string("OS2GameAudio_")+d.key;
-										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected,valueColumnX,rowStartX)){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}
+										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected,valueColumnX,rowStartX,rowStart.y)){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}
 									}
 									else
 									{
