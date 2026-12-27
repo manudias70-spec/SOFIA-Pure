@@ -1,45 +1,51 @@
 # SOFIA-Pure
-### Emulación retro, herramientas propias e identidad independiente
 
-**SOFIA-Pure** es un proyecto independiente y experimental derivado de **DOSBox Pure Unleashed**, la versión de escritorio de DOSBox Pure. Conserva como punto de partida la experiencia de emulación DOS y desarrolla modificaciones, herramientas y una interfaz con identidad propia.
+### Emulación clásica. Herramientas propias. Una identidad independiente.
 
-El proyecto combina programación e integración con asistencia de inteligencia artificial. SOFI es una asistente experimental basada en IA que colabora en tareas de programación, arquitectura, diseño y documentación. La dirección del proyecto, sus decisiones y las pruebas funcionales se realizan bajo control de Manu.
+**SOFIA-Pure** es un proyecto independiente de emulación retro basado en **DOSBox Pure Unleashed**. Nació de la intención de ampliar la experiencia de DOSBox con herramientas propias, modificaciones técnicas y una interfaz de escritorio con personalidad propia.
 
-> DOSBox Pure es nuestro punto de partida; SOFIA-Pure es nuestro proyecto con identidad propia.
+No se limita a cambiar la apariencia del emulador: el proyecto reúne trabajo sobre el core, herramientas de navegación y gestión de contenido, opciones de personalización y entornos visuales inspirados en la informática clásica.
 
-SOFIA-Pure no es un producto oficial ni está afiliado, respaldado o mantenido por los autores de DOSBox Pure, DOSBox Pure Unleashed, DOSBox-X o 86Box.
+> **DOSBox Pure es nuestro punto de partida. SOFIA-Pure es el camino que construimos a partir de él.**
 
-## Qué es SOFIA-Pure
+SOFIA-Pure es un proyecto independiente. No es un producto oficial ni está afiliado, respaldado o mantenido por los autores de DOSBox Pure, DOSBox Pure Unleashed, DOSBox-X o 86Box.
 
-El objetivo es ampliar la experiencia de escritorio sin perder de vista la compatibilidad y la sencillez que hacen útil a DOSBox Pure.
+---
 
-Entre las áreas de trabajo se encuentran:
+## El proyecto
 
-- Modificaciones e integraciones a nivel del core.
-- Rediseño del explorador y de la experiencia de uso.
-- **SOFI Commander**, una herramienta propia para ampliar el control de la interfaz.
-- Conservación de los mecanismos esenciales de carga de contenido de DOSBox Pure, incluidos archivos ZIP e imágenes de disco.
-- Integración del escalado **xBRZ 4x**.
-- Integración experimental de emulación **Sound Blaster AWE32 / EMU8000**.
-- Una interfaz visual propia, desarrollada bajo el concepto **SOFI Space**.
+SOFIA-Pure combina dos objetivos: conservar la esencia de la emulación DOS y desarrollar una experiencia de escritorio propia alrededor de ella.
 
-El proyecto evoluciona de manera incremental. Las funciones y su estado pueden cambiar entre builds; una característica experimental no debe interpretarse como garantía de compatibilidad universal.
+### Características y áreas de desarrollo
 
-## Requisito externo: ROM de AWE
+- **Core de emulación:** modificaciones e integraciones desarrolladas sobre la base de DOSBox Pure Unleashed.
+- **SOFI Commander:** herramienta propia para explorar y gestionar contenido desde la interfaz.
+- **Carga de contenido:** trabajo con archivos comprimidos ZIP e imágenes de disco, aprovechando los mecanismos de DOSBox Pure.
+- **Escalado xBRZ 4x:** integración de filtros de escalado para mejorar la presentación de gráficos clásicos.
+- **Audio AWE32 / EMU8000:** integración experimental de soporte para la familia Sound Blaster AWE.
+- **SOFI Space:** entorno visual propio que reúne navegación, personalización y herramientas del proyecto.
+- **Personalización:** desarrollo de skins, recursos gráficos, tipografías y sonidos propios.
+- **Entornos retro:** evolución de interfaces inspiradas en Windows 3.x y OS/2, con recursos y criterios visuales diferenciados.
 
-Para utilizar el soporte **Sound Blaster AWE32 / EMU8000**, DOSBox Pure requiere el archivo `awerom.raw` en el directorio raíz. Este archivo no se incluye ni se distribuye con SOFIA-Pure, y el proyecto no proporciona enlaces para obtenerlo. Cada usuario debe conseguirlo por sus propios medios y respetar las condiciones de uso que correspondan.
+El proyecto evoluciona mediante builds de desarrollo y pruebas. El alcance y la disponibilidad de cada función pueden variar entre versiones; las integraciones experimentales no implican compatibilidad universal.
 
-Para utilizar la emulación **Roland MT-32 / Sound Canvas y sus variantes**, los archivos ROM correspondientes deben estar en la carpeta `system`. Estos archivos tampoco se incluyen ni se distribuyen con SOFIA-Pure, y el proyecto no proporciona archivos ni enlaces para obtenerlos. Cada usuario debe conseguir sus propias ROMs por sus propios medios y respetar las condiciones de uso que correspondan.
+## Una interfaz con identidad propia
 
-## Identidad visual
+**SOFI Space** es el entorno que da identidad al proyecto. Su desarrollo explora distintas formas de integrar la experiencia DOS con interfaces de escritorio reconocibles, sin depender de una única estética.
 
-**SOFI Space** es la identidad visual principal: una estética retrofuturista que combina referencias a la informática clásica, la ciencia ficción y una interfaz de estilo espacial.
+Las líneas visuales incluyen referencias a Windows 3.x y OS/2. Cada entorno tiene sus propios criterios de presentación y recursos: la intención es que la personalización tenga identidad propia y no mezcle elementos que pertenecen a sistemas visuales diferentes.
 
-La personalización mediante skins forma parte de la visión del proyecto. La apariencia es independiente de la emulación y no debe alterar su funcionamiento.
+## Requisitos de ROM
 
-## Procedencia y agradecimientos
+Para utilizar el soporte **Sound Blaster AWE32 / EMU8000**, DOSBox Pure requiere el archivo `awerom.raw` en el directorio raíz. Este archivo no se incluye ni se distribuye con SOFIA-Pure. Cada usuario debe conseguirlo por sus propios medios y respetar las condiciones de uso correspondientes.
 
-SOFIA-Pure reconoce expresamente los proyectos y autores cuyo trabajo constituye su base o se utiliza en componentes integrados:
+Para utilizar la emulación **Roland MT-32 / Sound Canvas y sus variantes**, los archivos ROM correspondientes deben estar en la carpeta `system`. Estos archivos tampoco se incluyen ni se distribuyen con SOFIA-Pure.
+
+---
+
+## Origen, procedencia y agradecimientos
+
+SOFIA-Pure se construye sobre el trabajo de otros proyectos y desarrolladores. Reconocemos expresamente las siguientes contribuciones:
 
 - **Bernhard Schelling y colaboradores de DOSBox Pure** — emulador original y trabajo de base.
 - **DOSBox Pure Unleashed** — versión de escritorio utilizada como punto de partida.
@@ -52,18 +58,18 @@ La sección de avisos de terceros detalla la procedencia conocida, los enlaces a
 
 ### Correcciones y solicitudes de atribución
 
-Hemos procurado identificar y acreditar correctamente a todas las personas y proyectos cuyo trabajo forma parte de SOFIA-Pure. Si alguna persona considera que una contribución propia no ha sido reconocida o que su autoría merece una mención adicional, le pedimos disculpas y agradecemos que nos lo comunique. Revisaremos la observación y, una vez verificada, incorporaremos el crédito correspondiente sin demora.
+Hemos procurado identificar y acreditar correctamente a todas las personas y proyectos cuyo trabajo forma parte de SOFIA-Pure. Si alguna persona considera que una contribución propia no ha sido reconocida o que su autoría merece una mención adicional, agradecemos que nos lo comunique. Revisaremos la observación y, una vez verificada, incorporaremos el crédito correspondiente.
 
-## Licencia y componentes de terceros
+## Licencias y componentes de terceros
 
 El repositorio conserva el archivo `LICENSE` procedente de la base DOSBox Pure Unleashed. Los componentes incorporados pueden tener avisos y condiciones específicos. Antes de redistribuir el programa o sus binarios, deben revisarse conjuntamente la licencia del repositorio, los encabezados de los archivos y los avisos de terceros.
 
 Consulta [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) para conocer las atribuciones y referencias disponibles. No se reclama autoría sobre código, tecnologías ni recursos pertenecientes a terceros.
 
-## Créditos
+## Créditos del proyecto
 
 - **Manu** — dirección y control del proyecto, decisiones, pruebas y beta testing.
-- **SOFI** — asistente experimental basada en IA; colaboración en programación, arquitectura, diseño y documentación.
+- **SOFI** — asistente experimental basada en inteligencia artificial; colaboración en programación, arquitectura, diseño y documentación.
 - **Autores y colaboradores de los proyectos upstream** — desarrollo de las tecnologías y componentes reconocidos en los avisos de terceros.
 
 ## Proyectos de origen
@@ -76,4 +82,4 @@ Consulta [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) para conocer las atrib
 
 ---
 
-SOFIA-Pure es un proyecto experimental en desarrollo. La documentación, los créditos y los avisos se actualizan a medida que se revisan e incorporan componentes.
+**SOFIA-Pure es un proyecto independiente y experimental en desarrollo.** La documentación, los créditos y los avisos se actualizan a medida que se revisan e incorporan componentes.
