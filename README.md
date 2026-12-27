@@ -1,3 +1,6 @@
+<a href="https://quiverlauncher.com/apps/sofia-pure">
+  <img src="https://quiverlauncher.com/badges/available-on-quiver-shield.png" alt="Available on Quiver Launcher" height="26" />
+</a>
 # SOFIA-Pure
 
 ### Emulación clásica. Herramientas propias. Una identidad independiente.
