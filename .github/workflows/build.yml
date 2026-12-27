@@ -215,6 +215,24 @@ jobs:
         $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
         if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
+        # Package the first approved OS/2 icon pack as default object icons.
+        # User-specific icons remain higher priority through the saved object setting.
+        $os2DefaultIconsZip = "assets/os2/os2-icons-pack1-final.zip"
+        $os2DefaultIconsExtract = Join-Path $env:RUNNER_TEMP "OS2_Default_Icons_Pack1"
+        $os2DefaultIconsRuntime = "main/dist/SOFI Space/os2"
+        if (-not (Test-Path -LiteralPath $os2DefaultIconsZip -PathType Leaf)) { throw "Missing OS/2 default icon pack: $os2DefaultIconsZip" }
+        New-Item -ItemType Directory -Force -Path $os2DefaultIconsExtract,$os2DefaultIconsRuntime | Out-Null
+        Expand-Archive -LiteralPath $os2DefaultIconsZip -DestinationPath $os2DefaultIconsExtract -Force
+        $expectedOS2DefaultIconIds = @(2,5,6,7,8,10,12,13,14,15,16,17,18,19)
+        foreach ($iconId in $expectedOS2DefaultIconIds) {
+          $matches = @(Get-ChildItem -LiteralPath $os2DefaultIconsExtract -Filter "winos2_desktop_icon_${iconId}_*.png" -File -Recurse)
+          if ($matches.Count -ne 1) { throw "OS/2 default icon pack: expected one PNG for object ID $iconId, found $($matches.Count)" }
+          $destination = Join-Path $os2DefaultIconsRuntime "winos2_default_icon_${iconId}.png"
+          Copy-Item -LiteralPath $matches[0].FullName -Destination $destination -Force
+        }
+        $packagedOS2DefaultIconCount = @($expectedOS2DefaultIconIds | Where-Object { Test-Path -LiteralPath (Join-Path $os2DefaultIconsRuntime "winos2_default_icon_$_.png") -PathType Leaf }).Count
+        if ($packagedOS2DefaultIconCount -ne 14) { throw "Expected 14 OS/2 default icons, packaged $packagedOS2DefaultIconCount" }
+        Write-Host "Packaged and verified $packagedOS2DefaultIconCount default OS/2 object icons."
         # Install the four independent OS/2 desktop wallpapers.
         $os2WallpapersZip = "main/SOFI Space/backgrounds/os2fondos.zip"
         $os2WallpapersExtract = "main/dist/SOFI Space/os2_wallpapers_extract"
@@ -753,6 +771,24 @@ jobs:
         $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
         if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
+        # Package the first approved OS/2 icon pack as default object icons.
+        # User-specific icons remain higher priority through the saved object setting.
+        $os2DefaultIconsZip = "assets/os2/os2-icons-pack1-final.zip"
+        $os2DefaultIconsExtract = Join-Path $env:RUNNER_TEMP "OS2_Default_Icons_Pack1"
+        $os2DefaultIconsRuntime = "main/dist/SOFI Space/os2"
+        if (-not (Test-Path -LiteralPath $os2DefaultIconsZip -PathType Leaf)) { throw "Missing OS/2 default icon pack: $os2DefaultIconsZip" }
+        New-Item -ItemType Directory -Force -Path $os2DefaultIconsExtract,$os2DefaultIconsRuntime | Out-Null
+        Expand-Archive -LiteralPath $os2DefaultIconsZip -DestinationPath $os2DefaultIconsExtract -Force
+        $expectedOS2DefaultIconIds = @(2,5,6,7,8,10,12,13,14,15,16,17,18,19)
+        foreach ($iconId in $expectedOS2DefaultIconIds) {
+          $matches = @(Get-ChildItem -LiteralPath $os2DefaultIconsExtract -Filter "winos2_desktop_icon_${iconId}_*.png" -File -Recurse)
+          if ($matches.Count -ne 1) { throw "OS/2 default icon pack: expected one PNG for object ID $iconId, found $($matches.Count)" }
+          $destination = Join-Path $os2DefaultIconsRuntime "winos2_default_icon_${iconId}.png"
+          Copy-Item -LiteralPath $matches[0].FullName -Destination $destination -Force
+        }
+        $packagedOS2DefaultIconCount = @($expectedOS2DefaultIconIds | Where-Object { Test-Path -LiteralPath (Join-Path $os2DefaultIconsRuntime "winos2_default_icon_$_.png") -PathType Leaf }).Count
+        if ($packagedOS2DefaultIconCount -ne 14) { throw "Expected 14 OS/2 default icons, packaged $packagedOS2DefaultIconCount" }
+        Write-Host "Packaged and verified $packagedOS2DefaultIconCount default OS/2 object icons."
         # Install the four independent OS/2 desktop wallpapers.
         $os2WallpapersZip = "main/SOFI Space/backgrounds/os2fondos.zip"
         $os2WallpapersExtract = "main/dist/SOFI Space/os2_wallpapers_extract"
