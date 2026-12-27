@@ -23256,7 +23256,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 						const float desktopSizeLabelY = styleFirstRowY + 180.0f;
 						SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 							ImVec2(styleLabelX, desktopSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
-							SofiText("Tamaño de iconos del escritorio", "Desktop icon size"));
+							SofiText("Tamaño de iconos", "Icon size"));
 
 						// Slider horizontal: canal, cursor vertical y botones de ajuste
 						// son las tres piezas originales del molde Panel maestro controles.
@@ -23272,12 +23272,12 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 						const ImU32 iconFrameShadow = IM_COL32(160,160,160,255);
 						backgroundStylesDraw->AddRectFilled(iconGroupMin, iconGroupMax, os2Gray);
 						backgroundStylesDraw->AddLine(iconGroupMin, ImVec2(iconGroupX + 5.0f, iconGroupMin.y), iconFrameBase, 1.0f);
-						backgroundStylesDraw->AddLine(ImVec2(iconGroupX + 10.0f + SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Tamaño de iconos del escritorio", "Desktop icon size")).x, iconGroupMin.y), ImVec2(iconGroupMax.x, iconGroupMin.y), iconFrameBase, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupX + 10.0f + SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Tamaño de iconos", "Icon size")).x, iconGroupMin.y), ImVec2(iconGroupMax.x, iconGroupMin.y), iconFrameBase, 1.0f);
 						backgroundStylesDraw->AddLine(iconGroupMin, ImVec2(iconGroupMin.x, iconGroupMax.y), iconFrameBase, 1.0f);
 						backgroundStylesDraw->AddLine(ImVec2(iconGroupMax.x, iconGroupMin.y), iconGroupMax, iconFrameBase, 1.0f);
 						backgroundStylesDraw->AddLine(ImVec2(iconGroupMin.x, iconGroupMax.y), iconGroupMax, iconFrameBase, 1.0f);
 						backgroundStylesDraw->AddLine(ImVec2(iconGroupMin.x + 1.0f, iconGroupMin.y + 1.0f), ImVec2(iconGroupX + 5.0f, iconGroupMin.y + 1.0f), iconFrameLight, 1.0f);
-						backgroundStylesDraw->AddLine(ImVec2(iconGroupX + 10.0f + SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Tamaño de iconos del escritorio", "Desktop icon size")).x, iconGroupMin.y + 1.0f), ImVec2(iconGroupMax.x - 1.0f, iconGroupMin.y + 1.0f), iconFrameLight, 1.0f);
+						backgroundStylesDraw->AddLine(ImVec2(iconGroupX + 10.0f + SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Tamaño de iconos", "Icon size")).x, iconGroupMin.y + 1.0f), ImVec2(iconGroupMax.x - 1.0f, iconGroupMin.y + 1.0f), iconFrameLight, 1.0f);
 						backgroundStylesDraw->AddLine(ImVec2(iconGroupMin.x + 1.0f, iconGroupMin.y + 1.0f), ImVec2(iconGroupMin.x + 1.0f, iconGroupMax.y - 1.0f), iconFrameLight, 1.0f);
 						backgroundStylesDraw->AddLine(ImVec2(iconGroupMin.x + 1.0f, iconGroupMax.y - 1.0f), ImVec2(iconGroupMax.x - 1.0f, iconGroupMax.y - 1.0f), iconFrameShadow, 1.0f);
 						backgroundStylesDraw->AddLine(ImVec2(iconGroupMax.x - 1.0f, iconGroupMin.y + 1.0f), ImVec2(iconGroupMax.x - 1.0f, iconGroupMax.y - 1.0f), iconFrameShadow, 1.0f);
@@ -23414,7 +23414,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					const float windowGroupH = 91.0f;
 					const ImVec2 windowGroupMin(windowGroupX, windowGroupY + 4.0f);
 					const ImVec2 windowGroupMax(windowGroupX + windowGroupW, windowGroupY + windowGroupH);
-					const ImVec2 windowTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Tamaño de iconos", "Icon size"));
+					const ImVec2 windowTitleSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, SofiText("Tamaño de iconos del escritorio", "Desktop icon size"));
 					backgroundStylesDraw->AddRectFilled(windowGroupMin, windowGroupMax, os2Gray);
 					backgroundStylesDraw->AddLine(windowGroupMin, ImVec2(windowGroupX + 5.0f, windowGroupMin.y), IM_COL32(176,176,176,255), 1.0f);
 					backgroundStylesDraw->AddLine(ImVec2(windowGroupX + 10.0f + windowTitleSize.x, windowGroupMin.y), ImVec2(windowGroupMax.x, windowGroupMin.y), IM_COL32(176,176,176,255), 1.0f);
@@ -23433,10 +23433,10 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					// Redibujar los títulos sobre el marco: el relleno del grupo no debe taparlos.
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(styleLabelX, desktopSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
-						SofiText("Tamaño de iconos del escritorio", "Desktop icon size"));
+						SofiText("Tamaño de iconos", "Icon size"));
 					SofiWinOS2DrawRoleText(backgroundStylesDraw, SOFI_WIN3X_FONT_MENU,
 						ImVec2(windowGroupX + 10.0f, windowSizeLabelY - 7.0f), IM_COL32(0,0,128,255),
-						SofiText("Tamaño de iconos", "Icon size"));
+						SofiText("Tamaño de iconos del escritorio", "Desktop icon size"));
 					const float windowChannelX = windowGroupX + 12.0f;
 					const float windowChannelY = windowSizeLabelY + 25.0f;
 					const float windowChannelW = 164.0f;
