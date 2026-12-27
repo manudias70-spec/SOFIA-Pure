@@ -14512,11 +14512,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									for (int i = 0; i < def.count; ++i) if (activeValue == def.values[i]) { selected = i; break; }
 									if(os2Properties)
 									{
+										const float valueColumnX = ImGui::GetCursorScreenPos().x + 230.0f;
 										ImGui::TextUnformatted(SofiTranslate(def.label));
 										std::vector<std::string> listItems;listItems.reserve(def.count);
 										for(int i=0;i<def.count;++i)listItems.emplace_back(SofiTranslate(def.items[i]));
 										const std::string listId=std::string("OS2GameVideo_")+def.key;
-										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected))
+										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected,valueColumnX))
 										{activeValue=def.values[selected];SofiLauncherVideoDraftDirty=true;}
 									}
 									else
@@ -14568,11 +14569,12 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									int selected=0;for(int i=0;i<d.count;++i)if(v==d.values[i]){selected=i;break;}
 									if(os2Properties)
 									{
+										const float valueColumnX = ImGui::GetCursorScreenPos().x + 230.0f;
 										ImGui::TextUnformatted(SofiTranslate(d.label));
 										std::vector<std::string> listItems;listItems.reserve(d.count);
 										for(int i=0;i<d.count;++i)listItems.emplace_back(SofiTranslate(d.items[i]));
 										const std::string listId=std::string("OS2GameAudio_")+d.key;
-										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected)){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}
+										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected,valueColumnX)){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}
 									}
 									else
 									{
@@ -14599,8 +14601,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									{
 										if(os2Properties)
 										{
+											const float valueColumnX = ImGui::GetCursorScreenPos().x + 230.0f;
 											ImGui::TextUnformatted(SofiTranslate("MIDI Output"));
-											if(SofiWinOS2DrawGamePropertiesSpinButton("OS2GameAudio_MIDI",midiLabels,midiSelected)){SofiLauncherAudioDraft["dosbox_pure_midi"]=midiValues[midiSelected];SofiLauncherAudioDraftDirty=true;}
+											if(SofiWinOS2DrawGamePropertiesSpinButton("OS2GameAudio_MIDI",midiLabels,midiSelected,valueColumnX)){SofiLauncherAudioDraft["dosbox_pure_midi"]=midiValues[midiSelected];SofiLauncherAudioDraftDirty=true;}
 										}
 										else
 										{
@@ -14632,7 +14635,9 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							{
 								if(group && !os2Properties) { ImGui::Spacing(); ImGui::Dummy(ImVec2(0.0f, 8.0f)); }
 								ImVec2 os2CoreFrameStart(0.0f, 0.0f);
-								if (!os2Properties)
+								if (os2Properties)
+									os2CoreFrameStart = beginOS2ValueFrame(SofiTranslate("Hardware"));
+								else
 									ImGui::TextColored(ImVec4(0.25f,0.75f,1.0f,1.0f),SofiTranslate(groupNames[group]));
 								for(const SofiLauncherCoreOptionDef& d:SofiLauncherGetCoreOptionDefs())if(os2Properties || d.group==group)
 								{
@@ -14642,6 +14647,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									if(values.empty()){ImGui::TextDisabled("%s: %s",SofiTranslate(d.label),SofiTranslate("unavailable"));continue;}
 									if(os2Properties)
 									{
+										const float valueColumnX = ImGui::GetCursorScreenPos().x + 230.0f;
 										ImGui::TextUnformatted(SofiTranslate(d.label));
 										std::vector<std::string> listLabels;listLabels.reserve(labels.size());
 										for(const std::string& item:labels)
@@ -14681,7 +14687,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 											listLabels.emplace_back(displayLabel);
 										}
 										const std::string listId=std::string("OS2GameCore_")+d.key;
-										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listLabels,selected)){SofiLauncherCoreDraft[d.key]=values[selected];SofiLauncherCoreDraftDirty=true;}
+										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listLabels,selected,valueColumnX)){SofiLauncherCoreDraft[d.key]=values[selected];SofiLauncherCoreDraftDirty=true;}
 									}
 									else
 									{
@@ -14694,7 +14700,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 										}
 									
 								}
-								// OS/2: opciones consecutivas, sin marcos ni divisiones decorativas.
+								if (os2Properties)
+									endOS2ValueFrame(SofiTranslate("Hardware"), os2CoreFrameStart);
 							}
 							}
 							ImGui::EndChild();
