@@ -33681,9 +33681,7 @@ ImGui::EndChild();
 					const float tabTwoSpaces = SofiWinOS2RoleTextSize(
 						SOFI_WIN3X_FONT_MENU, "  ").x;
 					const ImVec2 tabTextSizes[1] = {
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, iconsTabLabels[0]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, iconsTabLabels[1]),
-						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, iconsTabLabels[2])
+						SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU, iconsTabLabels[0])
 					};
 					// Altura compacta: altura real de la tipografía más 6 px de aire.
 					// La pestaña acompaña al texto, sin el exceso vertical de la versión anterior.
