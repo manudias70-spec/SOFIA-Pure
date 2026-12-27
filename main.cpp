@@ -2128,7 +2128,7 @@ static void SofiWinOS2DrawGamePropertiesMasterCopy(int& activeTab, ImVec2& conte
 						if (i != activeTab) addMasterTabButton(i);
 					addMasterTabButton(activeTab);
 					contentMin = ImVec2(sheetMin.x + 8.0f, headerRuleY + 8.0f);
-					contentMax = ImVec2(foldA.x - 8.0f, sheetMax.y - 8.0f);
+					contentMax = ImVec2(sheetMax.x - 8.0f, sheetMax.y - 8.0f);
 
 					// Franja inferior copiada del molde: las tres superficies conservan su geometría.
 					const float footerTop = p.y + z.y - 48.0f;
@@ -14432,7 +14432,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						ImGui::EndGroup();
 						const ImVec2 contentMax = ImGui::GetItemRectMax();
 						const ImVec2 frameMin(frameStart.x + 4.0f, frameStart.y + 7.0f);
-						const ImVec2 frameMax(contentMax.x + 11.0f, contentMax.y + 12.0f);
+						const ImVec2 frameMax(contentMax.x + 15.0f, contentMax.y + 12.0f);
 						ImDrawList* draw = ImGui::GetWindowDrawList();
 						const ImU32 frameBorder = IM_COL32(128, 128, 128, 255);
 						const ImU32 titleBlue = IM_COL32(0, 0, 128, 255);
