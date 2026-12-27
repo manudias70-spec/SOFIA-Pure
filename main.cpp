@@ -14306,6 +14306,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					SofiWinOS2CommandIndicatorsSize = ImGui::GetWindowSize();
 					bool maximized = false, minimizeRequested = false, maximizeRequested = false, closeRequested = false;
 					SofiWinOS2DrawWindowChrome("Indicadores de mandato", "WinOS2CommandIndicators", 6, maximized, minimizeRequested, maximizeRequested, closeRequested);
+					SofiWinOS2CommandIndicatorsPos = ImGui::GetWindowPos();
 					if (minimizeRequested || closeRequested) SofiWinOS2CommandIndicatorsOpen = false;
 
 					// OS/2 command launchers: single click selects; double-click opens.
