@@ -194,6 +194,27 @@ jobs:
         $os2ToolbarPngs = @($expectedOS2ToolbarPngs | ForEach-Object { Join-Path $os2ToolbarDestination $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
         if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
         Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
+        # Package the five original bottom-toolbar button icons supplied for OS/2 Warp 4.
+        $os2BottomToolbarZip = "main/assets/os2/barraicons-os2-warp4.zip"
+        $os2BottomToolbarExtract = Join-Path $env:RUNNER_TEMP "OS2_Warp4_Bottom_Toolbar"
+        if (-not (Test-Path -LiteralPath $os2BottomToolbarZip -PathType Leaf)) { throw "Missing OS/2 bottom-toolbar icon pack: $os2BottomToolbarZip" }
+        New-Item -ItemType Directory -Force -Path $os2BottomToolbarExtract,$os2ToolbarDestination | Out-Null
+        Expand-Archive -LiteralPath $os2BottomToolbarZip -DestinationPath $os2BottomToolbarExtract -Force
+        $expectedOS2BottomToolbarPngs = @(
+          "barra drive a.png",
+          "barra prompt.png",
+          "barra diskette.png",
+          "W4_WP_ASSISTANCE.png",
+          "W4_WP_SHREDDER.png"
+        )
+        foreach ($name in $expectedOS2BottomToolbarPngs) {
+          $asset = Get-ChildItem -LiteralPath $os2BottomToolbarExtract -Filter $name -File -Recurse | Select-Object -First 1
+          if (-not $asset) { throw "OS/2 bottom-toolbar icon pack is missing PNG: $name" }
+          Copy-Item -LiteralPath $asset.FullName -Destination (Join-Path $os2ToolbarDestination $name) -Force
+        }
+        $os2BottomToolbarPngs = @($expectedOS2BottomToolbarPngs | ForEach-Object { Join-Path $os2ToolbarDestination $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+        if ($os2BottomToolbarPngs.Count -ne 5) { throw "Expected 5 OS/2 bottom-toolbar PNG icons at runtime root, found $($os2BottomToolbarPngs.Count)" }
+        Write-Host "Packaged and verified $($os2BottomToolbarPngs.Count) original OS/2 bottom-toolbar icons."
         # Package the separate original Workplace Shell desktop resources.
         $os2DesktopZip = "main/assets/os2/os2_warp4_resources.zip"
         $os2DesktopExtract = "main/dist/SOFI Space/os2_resources_extract"
@@ -750,6 +771,27 @@ jobs:
         $os2ToolbarPngs = @($expectedOS2ToolbarPngs | ForEach-Object { Join-Path $os2ToolbarDestination $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
         if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
         Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
+        # Package the five original bottom-toolbar button icons supplied for OS/2 Warp 4.
+        $os2BottomToolbarZip = "main/assets/os2/barraicons-os2-warp4.zip"
+        $os2BottomToolbarExtract = Join-Path $env:RUNNER_TEMP "OS2_Warp4_Bottom_Toolbar"
+        if (-not (Test-Path -LiteralPath $os2BottomToolbarZip -PathType Leaf)) { throw "Missing OS/2 bottom-toolbar icon pack: $os2BottomToolbarZip" }
+        New-Item -ItemType Directory -Force -Path $os2BottomToolbarExtract,$os2ToolbarDestination | Out-Null
+        Expand-Archive -LiteralPath $os2BottomToolbarZip -DestinationPath $os2BottomToolbarExtract -Force
+        $expectedOS2BottomToolbarPngs = @(
+          "barra drive a.png",
+          "barra prompt.png",
+          "barra diskette.png",
+          "W4_WP_ASSISTANCE.png",
+          "W4_WP_SHREDDER.png"
+        )
+        foreach ($name in $expectedOS2BottomToolbarPngs) {
+          $asset = Get-ChildItem -LiteralPath $os2BottomToolbarExtract -Filter $name -File -Recurse | Select-Object -First 1
+          if (-not $asset) { throw "OS/2 bottom-toolbar icon pack is missing PNG: $name" }
+          Copy-Item -LiteralPath $asset.FullName -Destination (Join-Path $os2ToolbarDestination $name) -Force
+        }
+        $os2BottomToolbarPngs = @($expectedOS2BottomToolbarPngs | ForEach-Object { Join-Path $os2ToolbarDestination $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+        if ($os2BottomToolbarPngs.Count -ne 5) { throw "Expected 5 OS/2 bottom-toolbar PNG icons at runtime root, found $($os2BottomToolbarPngs.Count)" }
+        Write-Host "Packaged and verified $($os2BottomToolbarPngs.Count) original OS/2 bottom-toolbar icons."
         # Package the separate original Workplace Shell desktop resources.
         $os2DesktopZip = "main/assets/os2/os2_warp4_resources.zip"
         $os2DesktopExtract = "main/dist/SOFI Space/os2_resources_extract"
