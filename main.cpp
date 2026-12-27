@@ -14622,7 +14622,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 						{
 							
 							ImGui::TextDisabled(SofiText("PERFIL INDIVIDUAL  //  LOS CAMBIOS GLOBALES NO SE MODIFICAN", "PER-GAME PROFILE  //  GLOBAL SETTINGS ARE NOT MODIFIED"));
-							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,os2Properties ? -36.0f : -104.0f),false,((win3xProperties || os2Properties) ? (ImGuiWindowFlags_NoScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0)) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
+							ImGui::BeginChild("##SofiGameCoreOptions",ImVec2(0.0f,(win3xProperties || os2Properties) ? -36.0f : -104.0f),false,((win3xProperties || os2Properties) ? (ImGuiWindowFlags_NoScrollbar | (win3xProperties ? ImGuiWindowFlags_NoBackground : 0)) : ImGuiWindowFlags_AlwaysVerticalScrollbar));
 							const char* groupNames[] = {
 								"Hardware",
 								SofiText("Otros SO", "Other OS"),
@@ -14630,11 +14630,11 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							};
 							for(int group=0;group<3;++group)
 							{
-								if(group) { ImGui::Spacing(); ImGui::Dummy(ImVec2(0.0f, 8.0f)); }
+								if(group && !win3xProperties) { ImGui::Spacing(); ImGui::Dummy(ImVec2(0.0f, 8.0f)); }
 								ImVec2 os2CoreFrameStart(0.0f, 0.0f);
 								if (os2Properties)
 									os2CoreFrameStart = beginOS2ValueFrame(SofiTranslate(groupNames[group]));
-								else
+								else if (!win3xProperties)
 									ImGui::TextColored(ImVec4(0.25f,0.75f,1.0f,1.0f),SofiTranslate(groupNames[group]));
 								for(const SofiLauncherCoreOptionDef& d:SofiLauncherGetCoreOptionDefs())if(d.group==group)
 								{
