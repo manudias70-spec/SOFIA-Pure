@@ -14602,7 +14602,8 @@ ImGui::SameLine(0.0f, quickButtonGap);
 									{
 										if(os2Properties)
 										{
-											const float rowStartX = ImGui::GetCursorScreenPos().x;
+											const ImVec2 rowStart = ImGui::GetCursorScreenPos();
+											const float rowStartX = rowStart.x;
 											const float valueColumnX = rowStartX + 230.0f;
 											ImGui::TextUnformatted(SofiTranslate("MIDI Output"));
 											if(SofiWinOS2DrawGamePropertiesSpinButton("OS2GameAudio_MIDI",midiLabels,midiSelected,valueColumnX,rowStartX,rowStart.y)){SofiLauncherAudioDraft["dosbox_pure_midi"]=midiValues[midiSelected];SofiLauncherAudioDraftDirty=true;}
