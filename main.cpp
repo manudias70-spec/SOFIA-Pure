@@ -2319,7 +2319,7 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 
 	// La opción permanece dentro del campo; no se repite como texto externo.
 	// Separación vertical adicional para que los SpinButtons no queden pegados.
-	ImGui::SetCursorScreenPos(ImVec2(rowStartX > 0.0f ? rowStartX : origin.x, fieldMin.y + fieldH + 0.335f));
+	ImGui::SetCursorScreenPos(ImVec2(rowStartX > 0.0f ? rowStartX : origin.x, fieldMin.y + fieldH + 5.335f));
 	return changed;
 }
 
