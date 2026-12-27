@@ -68,11 +68,23 @@ SOFIA-Pure es portable: no requiere una instalación tradicional ni un emulador 
 
 Los juegos pueden estar almacenados en cualquier carpeta; no es necesario reunirlos en una ubicación fija.
 
-- **SOFI Commander:** permite explorar y utilizar juegos y contenido desde archivos ZIP e imágenes ISO.
-- **Hub de juegos:** para incorporar un juego al Hub, este debe estar previamente descomprimido. El Hub no carga directamente juegos desde archivos ZIP o imágenes ISO.
+**SOFI Commander** permite explorar y utilizar juegos y contenido desde archivos ZIP e imágenes ISO.
 
-Ten en cuenta esta diferencia: que SOFI Commander pueda trabajar con ZIP e ISO no significa que esos mismos archivos puedan agregarse directamente al Hub de juegos.
+**Hub de juegos**
 
+Para incorporar un juego al Hub, este debe estar previamente descomprimido. El Hub no carga directamente juegos desde archivos ZIP o imágenes ISO.
+
+El proceso de creación y configuración de un acceso es el siguiente:
+
+1. **Nombre del juego:** escribís el nombre. Se crea un acceso modificable, pero todavía no está vinculado al juego.
+2. **Ejecutable:** seleccionás el archivo que inicia el juego: `.EXE`, `.BAT` o `.COM`.
+3. **Setup (opcional):** podés seleccionar el ejecutable de configuración del juego, si dispone de uno.
+4. **Parámetros específicos:** ajustás las opciones disponibles para ese juego, como procesador, vídeo, filtros gráficos y CRT.
+5. **Portada:** elegís la imagen que representará al juego. Podés buscar y descargar una portada desde Google y utilizarla para personalizar el acceso.
+
+Cada juego conserva su propia configuración y portada. Por ejemplo, Alley Cat y DOOM pueden tener parámetros de procesador, vídeo y filtros diferentes. Los cambios de un juego no afectan a SOFI Commander ni a los demás juegos.
+
+Una vez completados estos pasos, el acceso queda configurado y listo para jugar.
 
 ---
 
