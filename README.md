@@ -62,6 +62,20 @@ SOFI Commander es una remasterización del antiguo panel de DOSBox Pure, inspira
 Ofrece una navegación sencilla y permite cargar ejecutables de MS-DOS, así como abrir y administrar archivos ZIP e imágenes ISO. Estas operaciones se reúnen dentro del propio entorno, sin depender de un explorador externo.
 
 
+
+## Hub de juegos
+
+Una nueva manera de disfrutar tus juegos favoritos de MS-DOS con un solo clic.
+
+Configurás cada juego una sola vez: elegís su ejecutable, ajustás sus parámetros y seleccionás su portada. A partir de entonces, no necesitás volver a buscar ejecutables ni configurar todo cada vez que quieras jugar.
+
+Podés reunir en una misma biblioteca clásicos de los años 80 y grandes títulos de los últimos años de MS-DOS, desde juegos clásicos hasta propuestas como **Chasm** y **Command & Conquer**.
+
+Cada juego conserva su propia configuración, listo para volver a jugar cuando quieras.
+
+**Tu colección de juegos DOS, organizada en un solo lugar y lista para disfrutar con un clic.**
+
+
 ## Una interfaz con identidad propia
 
 **SOFI Space** es el entorno que da identidad al proyecto. Su desarrollo explora distintas formas de integrar la experiencia DOS con interfaces de escritorio reconocibles, sin depender de una única estética.
