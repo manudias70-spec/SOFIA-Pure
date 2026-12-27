@@ -54,6 +54,14 @@ Una nueva etapa de diseño y desarrollo, con recursos propios, ventanas independ
 
 Todo lo aprendido en Win3x y OS/2 abre nuevas posibilidades para Neon. La intención es recuperar y evolucionar el entorno original, incorporando nuevos estilos visuales, menús, ventanas, animaciones, sonidos y opciones de visualización, manteniendo su identidad y libertad creativa.
 
+
+## SOFI Commander
+
+SOFI Commander es una remasterización del antiguo panel de DOSBox Pure, inspirada en la estética clásica de los *shells* de MS-DOS y adaptada a la identidad visual de SOFIA-Pure.
+
+Ofrece una navegación sencilla y permite cargar ejecutables de MS-DOS, así como abrir y administrar archivos ZIP e imágenes ISO. Estas operaciones se reúnen dentro del propio entorno, sin depender de un explorador externo.
+
+
 ## Una interfaz con identidad propia
 
 **SOFI Space** es el entorno que da identidad al proyecto. Su desarrollo explora distintas formas de integrar la experiencia DOS con interfaces de escritorio reconocibles, sin depender de una única estética.
