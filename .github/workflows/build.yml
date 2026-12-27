@@ -217,7 +217,7 @@ jobs:
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
         # Package the first approved OS/2 icon pack as default object icons.
         # User-specific icons remain higher priority through the saved object setting.
-        $os2DefaultIconsZip = "assets/os2/os2-icons-pack1-final.zip"
+        $os2DefaultIconsZip = "main/assets/os2/os2-icons-pack1-final.zip"
         $os2DefaultIconsExtract = Join-Path $env:RUNNER_TEMP "OS2_Default_Icons_Pack1"
         $os2DefaultIconsRuntime = "main/dist/SOFI Space/os2"
         if (-not (Test-Path -LiteralPath $os2DefaultIconsZip -PathType Leaf)) { throw "Missing OS/2 default icon pack: $os2DefaultIconsZip" }
@@ -773,7 +773,7 @@ jobs:
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
         # Package the first approved OS/2 icon pack as default object icons.
         # User-specific icons remain higher priority through the saved object setting.
-        $os2DefaultIconsZip = "assets/os2/os2-icons-pack1-final.zip"
+        $os2DefaultIconsZip = "main/assets/os2/os2-icons-pack1-final.zip"
         $os2DefaultIconsExtract = Join-Path $env:RUNNER_TEMP "OS2_Default_Icons_Pack1"
         $os2DefaultIconsRuntime = "main/dist/SOFI Space/os2"
         if (-not (Test-Path -LiteralPath $os2DefaultIconsZip -PathType Leaf)) { throw "Missing OS/2 default icon pack: $os2DefaultIconsZip" }
