@@ -8690,20 +8690,16 @@ static unsigned int SofiWinOS2LoadDesktopObjectIconTexture(int objectId)
 	static std::map<int, unsigned int> textures;
 	const std::string key = SofiWinOS2DesktopObjectIconKey(objectId);
 	ZL_String saved = ZL_Application::SettingsGet(key.c_str());
-	const std::string relativePath(saved.c_str());
+	const std::string configuredPath(saved.c_str());
+	static const bool hasPackDefault[20] = {
+		false, false, true, false, false, true, true, true, true, false,
+		true, false, true, true, true, true, true, true, true, true
+	};
+	if (configuredPath.empty() && !hasPackDefault[objectId]) return 0;
+	const std::string relativePath = configuredPath.empty()
+		? (std::string("SOFI Space/os2/winos2_default_icon_") + std::to_string(objectId) + ".png")
+		: configuredPath;
 	auto cached = textures.find(objectId);
-	if (relativePath.empty())
-	{
-		if (cached != textures.end())
-		{
-			typedef void (APIENTRY* DeleteTexturesFn)(int, const unsigned int*);
-			DeleteTexturesFn deleteTextures = (DeleteTexturesFn)SDL_GL_GetProcAddress("glDeleteTextures");
-			if (deleteTextures) deleteTextures(1, &cached->second);
-			textures.erase(cached);
-			loadedPaths.erase(objectId);
-		}
-		return 0;
-	}
 	if (cached != textures.end() && loadedPaths[objectId] == relativePath)
 		return cached->second;
 	if (cached != textures.end())
