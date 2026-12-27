@@ -13537,7 +13537,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !iconHovered)
 							themesSofiSpaceDesktopIconSelected = false;
 
-						const unsigned int masterPanelIconTexture = SofiLoadOS2DesktopTexture(7);
+						const unsigned int customObjectTexture = SofiWinOS2LoadDesktopObjectIconTexture(7);
+						const unsigned int masterPanelIconTexture = customObjectTexture ? customObjectTexture : SofiLoadOS2DesktopTexture(7);
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
 						if (masterPanelIconTexture)
@@ -13695,7 +13696,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
-						SofiWinOS2DrawFontsCopyIcon(systemDraw,iconMin,iconMax);
+						const unsigned int customObjectTexture = SofiWinOS2LoadDesktopObjectIconTexture(6);
+						if (customObjectTexture) systemDraw->AddImage((ImTextureID)(intptr_t)customObjectTexture, iconMin, iconMax);
+						else SofiWinOS2DrawFontsCopyIcon(systemDraw,iconMin,iconMax);
 						const ImVec2 labelSize = os2FontsCopyLabelSize;
 						const std::string& formattedFontsCopyLabel = os2FormattedFontsCopyLabel;
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + os2DesktopIconLabelOffset);
@@ -13730,7 +13733,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) iconsCopyDesktopIconSelected = false;
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
-						const unsigned int texture = SofiWinOS2LoadApplicationIconTexture(9);
+						const unsigned int customObjectTexture = SofiWinOS2LoadDesktopObjectIconTexture(8);
+						const unsigned int texture = customObjectTexture ? customObjectTexture : SofiWinOS2LoadApplicationIconTexture(9);
 						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
 						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + os2DesktopIconLabelOffset);
@@ -13754,7 +13758,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) systemConfigurationIconSelected = false;
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
-						const unsigned int texture = SofiLoadOS2DesktopTexture(7);
+						const unsigned int customObjectTexture = SofiWinOS2LoadDesktopObjectIconTexture(9);
+						const unsigned int texture = customObjectTexture ? customObjectTexture : SofiLoadOS2DesktopTexture(7);
 						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
 						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + os2DesktopIconLabelOffset);
@@ -13778,7 +13783,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) commandIndicatorsIconSelected = false;
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
-						const unsigned int texture = SofiLoadOS2DesktopTexture(6);
+						const unsigned int customObjectTexture = SofiWinOS2LoadDesktopObjectIconTexture(11);
+						const unsigned int texture = customObjectTexture ? customObjectTexture : SofiLoadOS2DesktopTexture(6);
 						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
 						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + os2DesktopIconLabelOffset);
@@ -13799,7 +13805,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) backgroundsDesktopIconSelected = false;
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
-						const unsigned int texture = SofiLoadOS2DesktopTexture(7);
+						const unsigned int customObjectTexture = SofiWinOS2LoadDesktopObjectIconTexture(12);
+						const unsigned int texture = customObjectTexture ? customObjectTexture : SofiLoadOS2DesktopTexture(7);
 						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - os2BackgroundsDesktopLabelSize.x) * 0.5f - 3.0f,
 							cellMin.y + os2DesktopIconLabelOffset);
@@ -13835,7 +13842,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) soundsCopyDesktopIconSelected = false;
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
-						const unsigned int texture = SofiWinOS2LoadApplicationIconTexture(10);
+						const unsigned int customObjectTexture = SofiWinOS2LoadDesktopObjectIconTexture(10);
+						const unsigned int texture = customObjectTexture ? customObjectTexture : SofiWinOS2LoadApplicationIconTexture(10);
 						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
 						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + os2DesktopIconLabelOffset);
