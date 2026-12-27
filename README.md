@@ -33,7 +33,7 @@ El proyecto evoluciona mediante builds de desarrollo y pruebas. El alcance y la 
 
 **SOFI Space** es el entorno que da identidad al proyecto. Su desarrollo explora distintas formas de integrar la experiencia DOS con interfaces de escritorio reconocibles, sin depender de una única estética.
 
-Las líneas visuales incluyen referencias a Windows 3.x y OS/2. Cada entorno tiene sus propios criterios de presentación y recursos: la intención es que la personalización tenga identidad propia y no mezcle elementos que pertenecen a sistemas visuales diferentes.
+La línea visual de Windows 3.x forma parte del trabajo del proyecto. El entorno inspirado en OS/2 todavía está en desarrollo y no debe interpretarse como una versión terminada o disponible. Cada entorno tiene sus propios criterios de presentación y recursos: la intención es que la personalización tenga identidad propia y no mezcle elementos que pertenecen a sistemas visuales diferentes.
 
 ## Requisitos de ROM
 
