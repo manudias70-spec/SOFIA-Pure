@@ -688,6 +688,8 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
   ? SofiWinOS2LoadDesktopObjectIconTexture(desktopObjectId) : 0;
  if(customObjectIcon)
   d->AddImage((ImTextureID)(intptr_t)customObjectIcon,sysMin,sysMax);
+ else if(id && strcmp(id,"OS2FontsCopy")==0)
+  SofiWinOS2DrawFontsCopyIcon(d,ImVec2(sysMin.x+1.0f,sysMin.y+1.0f),ImVec2(sysMax.x-1.0f,sysMax.y-1.0f));
  else
  {
   const unsigned int iconTexture=SofiLoadOS2DesktopTexture(applicationIcon);
