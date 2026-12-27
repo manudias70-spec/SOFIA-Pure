@@ -2319,7 +2319,7 @@ static bool SofiWinOS2DrawGamePropertiesSpinButton(const char* widgetId,
 
 	// La opción permanece dentro del campo; no se repite como texto externo.
 	// Separación vertical adicional para que los SpinButtons no queden pegados.
-	ImGui::SetCursorScreenPos(ImVec2(rowStartX > 0.0f ? rowStartX : origin.x, fieldMin.y + fieldH + 7.0f));
+	ImGui::SetCursorScreenPos(ImVec2(rowStartX > 0.0f ? rowStartX : origin.x, fieldMin.y + fieldH + 2.0f));
 	return changed;
 }
 
@@ -14579,7 +14579,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 										std::vector<std::string> listItems;listItems.reserve(d.count);
 										for(int i=0;i<d.count;++i)listItems.emplace_back(SofiTranslate(d.items[i]));
 										const std::string listId=std::string("OS2GameAudio_")+d.key;
-										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected,valueColumnX)){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}
+										if(SofiWinOS2DrawGamePropertiesSpinButton(listId.c_str(),listItems,selected,valueColumnX,rowStartX)){v=d.values[selected];SofiLauncherAudioDraftDirty=true;}
 									}
 									else
 									{
