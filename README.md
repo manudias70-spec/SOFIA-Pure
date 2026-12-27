@@ -86,6 +86,34 @@ Cada juego conserva su propia configuración y portada. Por ejemplo, Alley Cat y
 
 Una vez completados estos pasos, el acceso queda configurado y listo para jugar.
 
+
+---
+
+## Descargas
+
+### Versión pública
+
+**SOFIA-Pure Win3x v1.0.0.0** es la versión pública principal.
+
+- [Windows 32 bits (x86) — descargar ZIP](https://github.com/manudias70-spec/SOFIA-Pure/releases/download/v1.0.0.0/sofia-space_win32.zip)
+- [Windows 64 bits (x64) — descargar ZIP](https://github.com/manudias70-spec/SOFIA-Pure/releases/download/v1.0.0.0/sofia-space_win64.zip)
+- [Ver publicación y notas de la versión](https://github.com/manudias70-spec/SOFIA-Pure/releases/tag/v1.0.0.0)
+
+Los paquetes son portables: descargá el ZIP correspondiente a tu arquitectura y extraé su contenido en una carpeta.
+
+### Versiones anteriores y pre-releases
+
+Las versiones de prueba anteriores se conservan en GitHub Releases y están identificadas como *pre-release*. No deben confundirse con la versión pública principal.
+
+- [SOFI Space Beta 1.0 RC2](https://github.com/manudias70-spec/SOFIA-Pure/releases/tag/v1.0.0-rc2)
+- [SOFI Space Beta 1.0 RC1](https://github.com/manudias70-spec/SOFIA-Pure/releases/tag/v1.0.0-rc1)
+- [Versiones y publicaciones anteriores](https://github.com/manudias70-spec/SOFIA-Pure/releases)
+
+### Builds experimentales
+
+Los builds generados durante el desarrollo se pueden consultar desde [GitHub Actions](https://github.com/manudias70-spec/SOFIA-Pure/actions). Son compilaciones de prueba, pueden cambiar entre ejecuciones y no reemplazan a la versión pública. Revisá el estado y el origen de cada ejecución antes de utilizar un artefacto.
+
+
 ---
 
 ## Requisitos de ROM
