@@ -89,7 +89,7 @@ SOFIA-Pure permite seleccionar imágenes JPG desde el equipo para utilizarlas co
 
 ### Personalización del entorno Windows 3.x
 
-El entorno Windows 3.x ofrece **tres estilos visuales totalmente diferenciados: Classic, Moderno y Chibi**, cada uno con sus propios iconos y fondos personalizados.
+El entorno Windows 3.x ofrece **tres estilos visuales totalmente diferenciados: Classic, Moderno y Chibi**, cada uno con sus propios iconos y fondos personalizados. También incorpora **menús completamente rediseñados** y una **pantalla de inicio** propia.
 
 Además, incorpora opciones propias de personalización:
 
