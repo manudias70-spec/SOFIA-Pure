@@ -24,7 +24,7 @@ SOFIA-Pure combina dos objetivos: conservar la esencia de la emulación DOS y de
 - **Escalado xBRZ 4x:** integración de filtros de escalado para mejorar la presentación de gráficos clásicos.
 - **Audio AWE32 / EMU8000:** integración experimental de soporte para la familia Sound Blaster AWE.
 - **SOFI Space:** entorno visual propio que reúne navegación, personalización y herramientas del proyecto.
-- **Personalización:** desarrollo de skins, recursos gráficos, tipografías y sonidos propios.
+- **Personalización:** skins propias, incluida la identidad **Neon Blue**, junto con recursos gráficos, tipografías y sonidos.
 - **Entornos retro:** evolución de interfaces inspiradas en Windows 3.x y OS/2, con recursos y criterios visuales diferenciados.
 
 El proyecto evoluciona mediante builds de desarrollo y pruebas. El alcance y la disponibilidad de cada función pueden variar entre versiones; las integraciones experimentales no implican compatibilidad universal.
