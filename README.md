@@ -35,6 +35,30 @@ El proyecto evoluciona mediante builds de desarrollo y pruebas. El alcance y la 
 
 La línea visual de Windows 3.x forma parte del trabajo del proyecto. El entorno inspirado en OS/2 todavía está en desarrollo y no debe interpretarse como una versión terminada o disponible. Cada entorno tiene sus propios criterios de presentación y recursos: la intención es que la personalización tenga identidad propia y no mezcle elementos que pertenecen a sistemas visuales diferentes.
 
+## Galería
+
+Una selección de capturas reales de SOFIA-Pure y sus entornos visuales.
+
+### Neon Blue
+
+![SOFIA-Pure - Neon Blue, pantalla principal](images/01-neon-blue-principal.webp)
+
+![SOFIA-Pure - Neon Blue, escritorio](images/02-neon-blue-escritorio.webp)
+
+### SOFI Commander
+
+![SOFI Commander](images/03-sofi-commander.webp)
+
+### Entorno Windows 3.x
+
+![Windows 3.x - Solitario y herramientas](images/04-win3x-solitaire-y-herramientas.webp)
+
+![Windows 3.x - Personalización y sonidos](images/05-win3x-personalizacion-y-sonidos.webp)
+
+![Windows 3.x - Escritorio clásico](images/06-win3x-escritorio-clasico.webp)
+
+---
+
 ## Requisitos de ROM
 
 Para utilizar el soporte **Sound Blaster AWE32 / EMU8000**, DOSBox Pure requiere el archivo `awerom.raw` en el directorio raíz. Este archivo no se incluye ni se distribuye con SOFIA-Pure. Cada usuario debe conseguirlo por sus propios medios y respetar las condiciones de uso correspondientes.
