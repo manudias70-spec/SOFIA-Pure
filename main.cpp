@@ -674,42 +674,6 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
    else if(strcmp(id,"WinOS2Shredder")==0) desktopObjectId = 4;
    else if(strcmp(id,"WinOS2GamesEmpty")==0) desktopObjectId = 5;
   }
-  if(desktopObjectId >= 0)
-  {
-   const ImVec2 objectIconMin(e.x-98.0f,p.y+9.0f),objectIconMax(e.x-78.0f,p.y+29.0f);
-   d->AddRectFilled(objectIconMin,objectIconMax,g);
-   const unsigned int customObjectIcon = SofiWinOS2LoadDesktopObjectIconTexture(desktopObjectId);
-   if(customObjectIcon)
-    d->AddImage((ImTextureID)(intptr_t)customObjectIcon,
-     ImVec2(objectIconMin.x+1.0f,objectIconMin.y+1.0f),ImVec2(objectIconMax.x-1.0f,objectIconMax.y-1.0f));
-   else if(desktopObjectId==2 || desktopObjectId==5)
-   {
-    const float q=18.0f/76.0f;
-    const ImVec2 origin(objectIconMin.x+1.0f,objectIconMin.y+1.0f);
-    const ImU32 ink=IM_COL32(32,32,40,255),mid=IM_COL32(190,190,190,255),white=IM_COL32(255,255,255,255);
-    const ImU32 blue=IM_COL32(0,0,128,255),red=IM_COL32(180,24,24,255);
-    auto gameRect=[&](float x1,float y1,float x2,float y2,ImU32 color)
-    {
-     d->AddRectFilled(ImVec2(origin.x+x1*q,origin.y+y1*q),ImVec2(origin.x+x2*q,origin.y+y2*q),color);
-    };
-    gameRect(13,19,63,51,ink);gameRect(17,16,59,47,mid);gameRect(21,18,55,43,white);gameRect(25,22,51,39,blue);
-    gameRect(4,27,18,46,ink);gameRect(8,30,15,43,mid);gameRect(10,32,13,35,ink);gameRect(7,36,16,39,ink);
-    gameRect(58,27,72,46,ink);gameRect(61,30,68,43,mid);gameRect(63,32,66,35,red);gameRect(62,37,67,40,blue);
-    gameRect(19,48,57,54,ink);gameRect(22,49,54,52,mid);gameRect(28,51,48,53,white);
-   }
-   else
-   {
-    const int defaultIconIds[6]={0,1,-1,3,8,-1};
-    const int resourceId=defaultIconIds[desktopObjectId];
-    if(resourceId>=0)
-    {
-     const unsigned int defaultTexture=SofiLoadOS2DesktopTexture(resourceId);
-     if(defaultTexture)d->AddImage((ImTextureID)(intptr_t)defaultTexture,
-      ImVec2(objectIconMin.x+1.0f,objectIconMin.y+1.0f),ImVec2(objectIconMax.x-1.0f,objectIconMax.y-1.0f));
-    }
-   }
-   d->AddRect(objectIconMin,objectIconMax,dk);
-  }
  const ImVec2 sysMin(p.x+7,p.y+7),sysMax(p.x+31,p.y+31);
  ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(24,24));
  d->AddRectFilled(sysMin,sysMax,g);
@@ -717,9 +681,16 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
   SofiWinOS2DrawFontsCopyIcon(d,ImVec2(sysMin.x+1.0f,sysMin.y+1.0f),ImVec2(sysMax.x-1.0f,sysMax.y-1.0f));
  else
  {
-  const unsigned int iconTexture=SofiLoadOS2DesktopTexture(applicationIcon);
-  if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x,sysMin.y),ImVec2(sysMax.x,sysMax.y));
-  else {d->AddRectFilled(ImVec2(sysMin.x+6,sysMin.y+7),ImVec2(sysMin.x+18,sysMin.y+17),b);d->AddLine(ImVec2(sysMin.x+7,sysMin.y+7),ImVec2(sysMin.x+17,sysMin.y+7),w);}
+  const unsigned int customObjectIcon = desktopObjectId >= 0
+   ? SofiWinOS2LoadDesktopObjectIconTexture(desktopObjectId) : 0;
+  if(customObjectIcon)
+   d->AddImage((ImTextureID)(intptr_t)customObjectIcon,sysMin,sysMax);
+  else
+  {
+   const unsigned int iconTexture=SofiLoadOS2DesktopTexture(applicationIcon);
+   if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x,sysMin.y),ImVec2(sysMax.x,sysMax.y));
+   else {d->AddRectFilled(ImVec2(sysMin.x+6,sysMin.y+7),ImVec2(sysMin.x+18,sysMin.y+17),b);d->AddLine(ImVec2(sysMin.x+7,sysMin.y+7),ImVec2(sysMin.x+17,sysMin.y+7),w);}
+  }
  }
  if(sysClicked)ImGui::OpenPopup("##OS2SysPopup");
  ImGui::SetNextWindowPos(ImVec2(sysMin.x,sysMax.y),ImGuiCond_Appearing);ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(6.0f,4.0f));ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
