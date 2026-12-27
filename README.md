@@ -89,7 +89,9 @@ SOFIA-Pure permite seleccionar imágenes JPG desde el equipo para utilizarlas co
 
 ### Personalización del entorno Windows 3.x
 
-El entorno Windows 3.x incorpora opciones propias de personalización:
+El entorno Windows 3.x ofrece **tres estilos visuales totalmente diferenciados**, cada uno con sus propios iconos y fondos personalizados.
+
+Además, incorpora opciones propias de personalización:
 
 - **Fuentes:** selección y administración de tipografías.
 - **Iconos:** personalización de los iconos del entorno.
