@@ -14632,9 +14632,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 							{
 								if(group && !os2Properties) { ImGui::Spacing(); ImGui::Dummy(ImVec2(0.0f, 8.0f)); }
 								ImVec2 os2CoreFrameStart(0.0f, 0.0f);
-								if (os2Properties)
-									os2CoreFrameStart = beginOS2ValueFrame(SofiTranslate("Core"));
-								else
+								if (!os2Properties)
 									ImGui::TextColored(ImVec4(0.25f,0.75f,1.0f,1.0f),SofiTranslate(groupNames[group]));
 								for(const SofiLauncherCoreOptionDef& d:SofiLauncherGetCoreOptionDefs())if(os2Properties || d.group==group)
 								{
@@ -14696,9 +14694,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 										}
 									
 								}
-								if (os2Properties)
-									endOS2ValueFrame(SofiTranslate("Core"), os2CoreFrameStart);
-								// En OS/2 las nueve opciones comparten un único marco y quedan consecutivas.
+								// OS/2: opciones consecutivas, sin marcos ni divisiones decorativas.
 							}
 							}
 							ImGui::EndChild();
