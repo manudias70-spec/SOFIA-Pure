@@ -13271,7 +13271,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const char* os2SoundsDesktopLabel = SofiText("Sonidos del Sistema OS/2", "OS/2 System Sounds");
 					const float os2SoundsSlotWidth = ImMax(os2DesktopIconMinCellWidth, SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2SoundsDesktopLabel).x + 10.0f);
 					const float os2CommandIndicatorsSlotWidth = ImMax(os2DesktopIconMinCellWidth, SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, "Indicadores de mandato").x + 10.0f);
-					const char* os2BackgroundsDesktopLabel = SofiText("Fondos", "Backgrounds");
+					const char* os2BackgroundsDesktopLabel = SofiText("Fondos & Estilos de OS/2", "OS/2 Backgrounds & Styles");
 					const std::string os2FormattedBackgroundsDesktopLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, os2BackgroundsDesktopLabel);
 					const ImVec2 os2BackgroundsDesktopLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2FormattedBackgroundsDesktopLabel.c_str());
 					const float os2BackgroundsSlotWidth = ImMax(os2DesktopIconMinCellWidth, os2BackgroundsDesktopLabelSize.x + 10.0f);
