@@ -673,24 +673,26 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
    else if(strcmp(id,"WinOS2Programs")==0) desktopObjectId = 3;
    else if(strcmp(id,"WinOS2Shredder")==0) desktopObjectId = 4;
    else if(strcmp(id,"WinOS2GamesEmpty")==0) desktopObjectId = 5;
+   else if(strcmp(id,"OS2FontsCopy")==0) desktopObjectId = 6;
+   else if(strcmp(id,"OS2ThemesSofiSpacePanel")==0) desktopObjectId = 7;
+   else if(strcmp(id,"OS2IconsPanel")==0) desktopObjectId = 8;
+   else if(strcmp(id,"WinOS2SystemConfiguration")==0) desktopObjectId = 9;
+   else if(strcmp(id,"OS2SystemSounds")==0) desktopObjectId = 10;
+   else if(strcmp(id,"WinOS2CommandIndicators")==0) desktopObjectId = 11;
+   else if(strcmp(id,"OS2BackgroundStylesPanel")==0) desktopObjectId = 12;
   }
  const ImVec2 sysMin(p.x+7,p.y+7),sysMax(p.x+31,p.y+31);
  ImGui::SetCursorScreenPos(sysMin);const bool sysClicked=ImGui::InvisibleButton("##OS2Sys",ImVec2(24,24));
  d->AddRectFilled(sysMin,sysMax,g);
- if(id && strcmp(id,"OS2FontsCopy")==0)
-  SofiWinOS2DrawFontsCopyIcon(d,ImVec2(sysMin.x+1.0f,sysMin.y+1.0f),ImVec2(sysMax.x-1.0f,sysMax.y-1.0f));
+ const unsigned int customObjectIcon = desktopObjectId >= 0
+  ? SofiWinOS2LoadDesktopObjectIconTexture(desktopObjectId) : 0;
+ if(customObjectIcon)
+  d->AddImage((ImTextureID)(intptr_t)customObjectIcon,sysMin,sysMax);
  else
  {
-  const unsigned int customObjectIcon = desktopObjectId >= 0
-   ? SofiWinOS2LoadDesktopObjectIconTexture(desktopObjectId) : 0;
-  if(customObjectIcon)
-   d->AddImage((ImTextureID)(intptr_t)customObjectIcon,sysMin,sysMax);
-  else
-  {
-   const unsigned int iconTexture=SofiLoadOS2DesktopTexture(applicationIcon);
-   if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x,sysMin.y),ImVec2(sysMax.x,sysMax.y));
-   else {d->AddRectFilled(ImVec2(sysMin.x+6,sysMin.y+7),ImVec2(sysMin.x+18,sysMin.y+17),b);d->AddLine(ImVec2(sysMin.x+7,sysMin.y+7),ImVec2(sysMin.x+17,sysMin.y+7),w);}
-  }
+  const unsigned int iconTexture=SofiLoadOS2DesktopTexture(applicationIcon);
+  if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x,sysMin.y),ImVec2(sysMax.x,sysMax.y));
+  else {d->AddRectFilled(ImVec2(sysMin.x+6,sysMin.y+7),ImVec2(sysMin.x+18,sysMin.y+17),b);d->AddLine(ImVec2(sysMin.x+7,sysMin.y+7),ImVec2(sysMin.x+17,sysMin.y+7),w);}
  }
  if(sysClicked)ImGui::OpenPopup("##OS2SysPopup");
  ImGui::SetNextWindowPos(ImVec2(sysMin.x,sysMax.y),ImGuiCond_Appearing);ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(6.0f,4.0f));ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
@@ -8676,7 +8678,7 @@ static std::string SofiWinOS2DesktopObjectIconKey(int objectId)
 static unsigned int SofiWinOS2LoadDesktopObjectIconTexture(int objectId)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-	if (objectId < 0 || objectId >= 6) return 0;
+	if (objectId < 0 || objectId >= 13) return 0;
 	static std::map<int, std::string> loadedPaths;
 	static std::map<int, unsigned int> textures;
 	const std::string key = SofiWinOS2DesktopObjectIconKey(objectId);
@@ -8736,7 +8738,7 @@ static unsigned int SofiWinOS2LoadDesktopObjectIconTexture(int objectId)
 static bool SofiWinOS2SelectDesktopObjectIcon(int objectId)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-	if (objectId < 0 || objectId >= 6) return false;
+	if (objectId < 0 || objectId >= 13) return false;
 	wchar_t selected[32768] = {};
 	static const wchar_t filter[] = L"Imágenes (*.png;*.jpg;*.jpeg;*.bmp)\0*.png;*.jpg;*.jpeg;*.bmp\0Todos los archivos (*.*)\0*.*\0\0";
 	HWND owner = GetActiveWindow();
@@ -34089,16 +34091,23 @@ ImGui::EndChild();
 					if (os2IconsActiveTab == 0)
 					{
 						// Primera etapa: solo los seis accesos del escritorio OS/2.
-						const char* desktopObjectNames[6] = {
-							SofiText("Sistema OS/2", "OS/2 System"),
-							SofiText("Centro de asistencia", "Help Center"),
-							SofiText("Juegos", "Games"),
-							SofiText("Programas", "Programs"),
-							SofiText("Troceadora", "Shredder"),
-							SofiText("Juegos OS/2", "OS/2 Games")
-						};
+						const char* desktopObjectNames[13] = {
+                            SofiText("Sistema OS/2", "OS/2 System"),
+                            SofiText("Centro de asistencia", "Help Center"),
+                            SofiText("Juegos", "Games"),
+                            SofiText("Programas", "Programs"),
+                            SofiText("Troceadora", "Shredder"),
+                            SofiText("Juegos OS/2", "OS/2 Games"),
+                            "Fuentes OS/2",
+                            "Temas de Sofi Space",
+                            "Iconos",
+                            "Configuración del Sistema",
+                            "Sonidos del Sistema OS/2",
+                            "Indicadores de mandato",
+                            "Fondos & Estilos de OS/2"
+                        };
 						if (SofiWinOS2Session.selectedCustomIcon < 0 ||
-							SofiWinOS2Session.selectedCustomIcon >= 6)
+							SofiWinOS2Session.selectedCustomIcon >= 13)
 							SofiWinOS2Session.selectedCustomIcon = 0;
 
 						const float contentX = sheetMin.x + 10.0f;
@@ -34167,7 +34176,7 @@ ImGui::EndChild();
 						}
 						else
 						{
-							const int defaultTextureIds[6] = {0,1,-1,3,8,-1};
+							const int defaultTextureIds[13] = {0,1,-1,3,8,-1,9,7,9,7,10,6,7};
 							const unsigned int defaultPreviewTexture =
 								SofiLoadOS2DesktopTexture(defaultTextureIds[selectedDesktopObject]);
 							if (defaultPreviewTexture)
@@ -34198,7 +34207,7 @@ ImGui::EndChild();
 
 						// ListBox de seis accesos del escritorio OS/2.
 						drawIconsGroup(listGroupMin, listGroupMax,
-							SofiText("Accesos del escritorio", "Desktop shortcuts"));
+							SofiText("Objetos de Sistema OS/2", "OS/2 System objects"));
 						const float listX = listGroupMin.x + 8.0f;
 						const float listY = listGroupMin.y + 20.0f;
 						const float listW = listWidth - 16.0f;
@@ -34208,7 +34217,7 @@ ImGui::EndChild();
 						const int visibleRows = 8;
 						const float rowH = listH / (float)visibleRows;
 						static int iconsScroll = 0;
-						const int scrollMax = ImMax(0, 6 - visibleRows);
+						const int scrollMax = ImMax(0, 13 - visibleRows);
 						iconsScroll = ImClamp(iconsScroll, 0, scrollMax);
 						const ImVec2 listMin(listX, listY);
 						const ImVec2 listMax(listX + rowsW, listY + listH);
@@ -34228,7 +34237,7 @@ ImGui::EndChild();
 						for (int row = 0; row < visibleRows; ++row)
 						{
 							const int iconIndex = iconsScroll + row;
-							if (iconIndex >= 6) break;
+							if (iconIndex >= 13) break;
 							const float rowY = listY + row * rowH;
 							const ImVec2 rowMin(listX + 2.0f, rowY + 1.0f);
 							const ImVec2 rowMax(listX + rowsW - 2.0f, rowY + rowH);
