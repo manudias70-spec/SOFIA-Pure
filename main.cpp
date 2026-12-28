@@ -962,6 +962,113 @@ static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[27]={
 static void SofiWinOS2MinimizeWindow(int i){if(i>=0&&i<27){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=true;}}
 static void SofiWinOS2CloseWindow(int i){if(i>=0&&i<27){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=false;}}
 static void SofiWinOS2RestoreMinimizedWindow(int i){if(i>=0&&i<27){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=true;if(e.minimized)*e.minimized=false;if(e.focusPending)*e.focusPending=true;}}
+
+struct SofiWinOS2FindObjectResult
+{
+ std::string name;
+ std::string location;
+ int windowIndex;
+ int action; // 0: abrir ventana registrada; 1: abrir panel de audio SOFI.
+};
+static std::vector<SofiWinOS2FindObjectResult> SofiWinOS2FindObjectResults;
+static int SofiWinOS2FindObjectSelected=-1;
+static int SofiWinOS2SearchResultScroll=0;
+
+static std::string SofiWinOS2FindNormalize(const std::string& input)
+{
+ std::string result=input;
+ for(char& ch:result) if(ch>='A'&&ch<='Z') ch=(char)(ch-'A'+'a');
+ return result;
+}
+
+static void SofiWinOS2RunFindObjectsSearch()
+{
+ SofiWinOS2FindObjectResults.clear();
+ SofiWinOS2FindObjectSelected=-1;
+ SofiWinOS2SearchResultScroll=0;
+ const std::string query=SofiWinOS2FindNormalize(SofiWinOS2SearchName);
+ if(query.empty())
+ {
+  SofiWinOS2SearchStatus="Ingrese un nombre para buscar.";
+  return;
+ }
+ auto addResult=[&](const std::string& name,const std::string& location,int windowIndex,int action)
+ {
+  for(const auto& item:SofiWinOS2FindObjectResults)
+   if(item.name==name&&item.location==location) return;
+  SofiWinOS2FindObjectResult item;
+  item.name=name; item.location=location; item.windowIndex=windowIndex; item.action=action;
+  SofiWinOS2FindObjectResults.push_back(item);
+ };
+ // Índice de ventanas y objetos que pertenecen exclusivamente al escritorio virtual OS/2.
+ for(int i=0;i<27;++i)
+ {
+  const auto& entry=SofiWinOS2MinimizedWindows[i];
+  std::string terms=SofiWinOS2FindNormalize(std::string(entry.title?entry.title:"")+" "+(entry.titleEnglish?entry.titleEnglish:""));
+  if(i==0) terms+=" escritorio desktop pmanager administrador de programas";
+  if(i==2) terms+=" sonidos sonido wav eventos";
+  if(i==3) terms+=" fuente tipografia letras";
+  if(i==6) terms+=" icono iconos";
+  if(i==7) terms+=" configuracion sistema preferencias";
+  if(i==8) terms+=" fondo wallpaper papel tapiz estilos";
+  if(i==9||i==10||i==11) terms+=" controles control casillas checkbox selector spinbutton bisel";
+  if(i==12) terms+=" core nucleo";
+  if(i==13) terms+=" audio sonido awe32 emu8000 sound blaster";
+  if(i==14) terms+=" video pantalla resolucion";
+  if(i==15) terms+=" osd visualizacion";
+  if(i==16) terms+=" entrada teclado mando gamepad";
+  if(i==17) terms+=" ayuda asistencia soporte";
+  if(i==18||i==21) terms+=" juegos game";
+  if(i==19) terms+=" programas aplicaciones software";
+  if(i==20) terms+=" eliminar papelera shred";
+  if(i==25) terms+=" bloqueo bloquear candado lock pin clave contraseña seguridad";
+  if(i==26) terms+=" busqueda buscar localizar find";
+  if(terms.find(query)==std::string::npos) continue;
+  std::string location;
+  if(i==0||(i>=17&&i<=21)) location="Escritorio OS/2 > "+std::string(entry.title?entry.title:"");
+  else if(i>=12&&i<=16) location="Sistema OS/2 > Configuración > "+std::string(entry.title?entry.title:"");
+  else location="Sistema OS/2 > "+std::string(entry.title?entry.title:"");
+  addResult(entry.title?entry.title:"Objeto OS/2",location,i,0);
+ }
+ // Opciones internas del panel SOFI SONIDO: se indexan por nombre, nunca inspeccionando archivos.
+ const std::string audioTerms="awe32 emu8000 sound blaster soundblaster tarjeta de sonido tipo de sound blaster audio sonido sb16";
+ if(audioTerms.find(query)!=std::string::npos && SofiWinOS2SearchSubfolders)
+  addResult("Sound Blaster AWE32 / EMU8000","SOFI SONIDO > Sound Blaster > Tipo de Sound Blaster",-1,1);
+ const std::string midiTerms="midi salida midi general midi soundfont";
+ if(midiTerms.find(query)!=std::string::npos && SofiWinOS2SearchSubfolders)
+  addResult("Salida MIDI","SOFI SONIDO > MIDI",-1,1);
+ const std::string volumeTerms="volumen volume master left right";
+ if(volumeTerms.find(query)!=std::string::npos && SofiWinOS2SearchSubfolders)
+  addResult("Control de volumen","SOFI SONIDO > Volumen",-1,1);
+
+ if(SofiWinOS2FindObjectResults.empty())
+  SofiWinOS2SearchStatus="No se encontraron objetos en Unidades OS/2.";
+ else
+ {
+  char message[128];
+  snprintf(message,sizeof(message),"Se encontraron %d objetos. Doble clic para abrir.",(int)SofiWinOS2FindObjectResults.size());
+  SofiWinOS2SearchStatus=message;
+  SofiWinOS2FindObjectSelected=0;
+ }
+}
+
+static void SofiWinOS2OpenFindObjectResult(int resultIndex)
+{
+ if(resultIndex<0||resultIndex>=(int)SofiWinOS2FindObjectResults.size()) return;
+ const SofiWinOS2FindObjectResult& result=SofiWinOS2FindObjectResults[(size_t)resultIndex];
+ if(result.action==1)
+  SofiWinOS2Session.audioPanelOpen=true;
+ else if(result.windowIndex>=0&&result.windowIndex<27)
+ {
+  auto& entry=SofiWinOS2MinimizedWindows[result.windowIndex];
+  if(entry.open)*entry.open=true;
+  if(entry.minimized)*entry.minimized=false;
+  if(entry.focusPending)*entry.focusPending=true;
+ }
+ SofiWinOS2SearchWindowOpen=false;
+ SofiWinOS2SearchWindowFocusPending=false;
+}
+
 // WINOS2 owns its own panel open/close flags. Other skins keep their original flags.
 #define SofiCorePanelOpen  (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.corePanelOpen  : SofiLegacyCorePanelOpen)
 #define SofiAudioPanelOpen (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.audioPanelOpen : SofiLegacyAudioPanelOpen)
@@ -2497,6 +2604,7 @@ static bool SofiWinOS2DrawMasterControlsCheckBox(const char* id,const char* labe
  const ImU32 dark=IM_COL32(96,96,96,255);
  const ImU32 white=IM_COL32(255,255,255,255);
  const ImU32 black=IM_COL32(0,0,0,255);
+ const ImU32 blue=IM_COL32(0,0,128,255);
  // Casilla hundida: mismo relieve y proporción del modelo del Panel Maestro Controles.
  draw->AddRectFilled(boxMin,boxMax,gray);
  draw->AddLine(boxMin,ImVec2(boxMax.x,boxMin.y),dark,1.0f);
@@ -2505,8 +2613,8 @@ static bool SofiWinOS2DrawMasterControlsCheckBox(const char* id,const char* labe
  draw->AddLine(ImVec2(boxMax.x-1.0f,boxMin.y+1.0f),ImVec2(boxMax.x-1.0f,boxMax.y),white,1.0f);
  if(checked)
  {
-  draw->AddLine(ImVec2(boxMin.x+3.0f,boxMin.y+8.0f),ImVec2(boxMin.x+6.0f,boxMin.y+11.0f),black,2.0f);
-  draw->AddLine(ImVec2(boxMin.x+6.0f,boxMin.y+11.0f),ImVec2(boxMin.x+12.0f,boxMin.y+4.0f),black,2.0f);
+  draw->AddLine(ImVec2(boxMin.x+3.0f,boxMin.y+8.0f),ImVec2(boxMin.x+6.0f,boxMin.y+11.0f),blue,2.0f);
+  draw->AddLine(ImVec2(boxMin.x+6.0f,boxMin.y+11.0f),ImVec2(boxMin.x+12.0f,boxMin.y+4.0f),blue,2.0f);
  }
  SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,
   ImVec2(boxMax.x+7.0f,origin.y+(rowHeight-labelSize.y)*0.5f),black,label);
@@ -25673,11 +25781,24 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					draw->AddRectFilled(ImVec2(p.x+7.0f,p.y+55.0f),ImVec2(p.x+z.x-7.0f,p.y+z.y-7.0f),gray);
 
 					const float left=pageMin.x+18.0f,right=pageMax.x-18.0f;
+					const float actionY=pageMax.y-45.0f;
 					const float nameY=pageMin.y+28.0f,scopeY=pageMin.y+76.0f,fieldX=left+112.0f;
-					const ImU32 fieldWhite=IM_COL32(255,255,255,255),fieldBlack=IM_COL32(0,0,0,255),fieldDark=IM_COL32(96,96,96,255);
-					// Campo de edición hundido, con el mismo bisel del control de texto maestro.
+					const ImU32 fieldWhite=IM_COL32(255,255,255,255),fieldBlack=IM_COL32(0,0,0,255),fieldDark=IM_COL32(96,96,96,255),os2Blue=IM_COL32(0,0,128,255);
+					// Marco exterior OS/2 para toda el área de búsqueda; termina antes de los tres botones inferiores.
+					const ImVec2 searchFrameMin(left-10.0f,pageMin.y+7.0f),searchFrameMax(right+10.0f,actionY-11.0f);
+					draw->AddRectFilled(searchFrameMin,searchFrameMax,gray);
+					const ImU32 frameBase=IM_COL32(128,128,128,255),frameLight=IM_COL32(255,255,255,255),frameShadow=IM_COL32(96,96,96,255),frameSoft=IM_COL32(160,160,160,255);
+					draw->AddRect(searchFrameMin,searchFrameMax,frameBase,0.0f,0,1.0f);
+					draw->AddLine(ImVec2(searchFrameMin.x+1.0f,searchFrameMin.y+1.0f),ImVec2(searchFrameMax.x-2.0f,searchFrameMin.y+1.0f),frameLight,1.0f);
+					draw->AddLine(ImVec2(searchFrameMin.x+1.0f,searchFrameMin.y+1.0f),ImVec2(searchFrameMin.x+1.0f,searchFrameMax.y-2.0f),frameLight,1.0f);
+					draw->AddLine(ImVec2(searchFrameMin.x+2.0f,searchFrameMax.y-2.0f),ImVec2(searchFrameMax.x-1.0f,searchFrameMax.y-2.0f),frameShadow,1.0f);
+					draw->AddLine(ImVec2(searchFrameMax.x-2.0f,searchFrameMin.y+2.0f),ImVec2(searchFrameMax.x-2.0f,searchFrameMax.y-1.0f),frameShadow,1.0f);
+					draw->AddLine(ImVec2(searchFrameMin.x+2.0f,searchFrameMin.y+2.0f),ImVec2(searchFrameMax.x-3.0f,searchFrameMin.y+2.0f),frameSoft,1.0f);
+					draw->AddLine(ImVec2(searchFrameMin.x+2.0f,searchFrameMin.y+2.0f),ImVec2(searchFrameMin.x+2.0f,searchFrameMax.y-3.0f),frameSoft,1.0f);
+
+					// Etiquetas principales OS/2 en azul oscuro.
 					ImGui::SetCursorScreenPos(ImVec2(left,nameY+5.0f));
-					ImGui::TextUnformatted(SofiIsEnglish()?"Name:":"Nombre:");
+					SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImGui::GetCursorScreenPos(),os2Blue,SofiIsEnglish()?"Name:":"Nombre:");
 					const ImVec2 searchFieldMin(fieldX,nameY),searchFieldMax(right,nameY+29.0f);
 					draw->AddRectFilled(searchFieldMin,searchFieldMax,fieldWhite);
 					draw->AddLine(searchFieldMin,ImVec2(searchFieldMax.x,searchFieldMin.y),fieldBlack,1.0f);
@@ -25700,9 +25821,8 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					ImGui::PopStyleColor(4);
 
 					ImGui::SetCursorScreenPos(ImVec2(left,scopeY+5.0f));
-					ImGui::TextUnformatted(SofiIsEnglish()?"Look in:":"Buscar en:");
-					// Find Objects conserva el selector original, pero solo ofrece el espacio virtual OS/2.
-					// Nunca enumera letras de unidad ni consulta el sistema de archivos anfitrión.
+					SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImGui::GetCursorScreenPos(),os2Blue,SofiIsEnglish()?"Look in:":"Buscar en:");
+					// Único alcance seleccionable: las Unidades OS/2 virtuales del skin.
 					const std::vector<std::string> os2SearchScopes={SofiIsEnglish()?"OS/2 Drives":"Unidades OS/2"};
 					SofiWinOS2SearchRootIndex=0;
 					SofiWinOS2DrawGamePropertiesSpinButton("##OS2SearchScope",os2SearchScopes,SofiWinOS2SearchRootIndex,fieldX,0.0f,scopeY);
@@ -25711,9 +25831,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					const ImVec2 optionsMin(left,optionsTop),optionsMax(left+364.0f,optionsTop+112.0f);
 					const char* optionsTitle=SofiIsEnglish()?"Options:":"Opciones:";
 					const ImVec2 titleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,optionsTitle);
-					// Group box OS/2 reutilizando el bisel hundido del Panel Maestro Controles.
 					draw->AddRectFilled(optionsMin,optionsMax,gray);
-					const ImU32 frameBase=IM_COL32(176,176,176,255),frameLight=IM_COL32(255,255,255,255),frameShadow=IM_COL32(160,160,160,255);
 					const float titleGapMin=optionsMin.x+5.0f,titleGapMax=optionsMin.x+10.0f+titleSize.x;
 					draw->AddLine(ImVec2(optionsMin.x,optionsMin.y),ImVec2(titleGapMin,optionsMin.y),frameBase,1.0f);
 					draw->AddLine(ImVec2(titleGapMax,optionsMin.y),ImVec2(optionsMax.x,optionsMin.y),frameBase,1.0f);
@@ -25725,7 +25843,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					draw->AddLine(ImVec2(optionsMin.x+1.0f,optionsMin.y+1.0f),ImVec2(optionsMin.x+1.0f,optionsMax.y-1.0f),frameLight,1.0f);
 					draw->AddLine(ImVec2(optionsMin.x+1.0f,optionsMax.y-1.0f),ImVec2(optionsMax.x-1.0f,optionsMax.y-1.0f),frameShadow,1.0f);
 					draw->AddLine(ImVec2(optionsMax.x-1.0f,optionsMin.y+1.0f),ImVec2(optionsMax.x-1.0f,optionsMax.y-1.0f),frameShadow,1.0f);
-					SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(optionsMin.x+7.0f,optionsMin.y-8.0f),IM_COL32(0,0,128,255),optionsTitle);
+					SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(optionsMin.x+7.0f,optionsMin.y-8.0f),os2Blue,optionsTitle);
 					ImGui::SetCursorScreenPos(ImVec2(optionsMin.x+16.0f,optionsMin.y+25.0f));
 					SofiWinOS2DrawMasterControlsCheckBox("##OS2SearchSubfolders",SofiIsEnglish()?"Search in all subfolders":"Buscar en todas las subcarpetas",SofiWinOS2SearchSubfolders);
 					ImGui::SetCursorScreenPos(ImVec2(optionsMin.x+16.0f,optionsMin.y+66.0f));
@@ -25739,9 +25857,58 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 						SofiPlaySystemSound("SELECT");
 					}
 					if(SofiWinOS2SearchMoreOptions){ImGui::SetCursorScreenPos(ImVec2(moreMin.x,moreMin.y+36.0f));ImGui::TextUnformatted(SofiIsEnglish()?"Additional options":"Opciones adicionales");}
-					if(!SofiWinOS2SearchStatus.empty()){ImGui::SetCursorScreenPos(ImVec2(left,optionsMax.y+12.0f));ImGui::TextWrapped("%s",SofiWinOS2SearchStatus.c_str());}
 
-					const float actionY=pageMax.y-45.0f,actionW=100.0f,actionGap=18.0f;
+					if(!SofiWinOS2SearchStatus.empty())
+					{
+						ImGui::SetCursorScreenPos(ImVec2(left,optionsMax.y+12.0f));
+						ImGui::TextWrapped("%s",SofiWinOS2SearchStatus.c_str());
+					}
+					// Lista de resultados interna: nombres y destinos del catálogo OS/2, sin acceso al host.
+					if(!SofiWinOS2FindObjectResults.empty())
+					{
+						const float resultY=optionsMax.y+37.0f;
+						const float rowH=20.0f;
+						const int visibleRows=4;
+						const int maxScroll=ImMax(0,(int)SofiWinOS2FindObjectResults.size()-visibleRows);
+					SofiWinOS2SearchResultScroll=ImClamp(SofiWinOS2SearchResultScroll,0,maxScroll);
+					const ImVec2 listMin(left,resultY),listMax(right,ImMin(actionY-12.0f,resultY+rowH*visibleRows+4.0f));
+					draw->AddRectFilled(listMin,listMax,fieldWhite);
+					draw->AddLine(listMin,ImVec2(listMax.x,listMin.y),fieldBlack,1.0f);
+					draw->AddLine(listMin,ImVec2(listMin.x,listMax.y),fieldBlack,1.0f);
+					draw->AddLine(ImVec2(listMin.x+1.0f,listMin.y+1.0f),ImVec2(listMax.x-1.0f,listMin.y+1.0f),fieldDark,1.0f);
+					draw->AddLine(ImVec2(listMin.x+1.0f,listMin.y+1.0f),ImVec2(listMin.x+1.0f,listMax.y-1.0f),fieldDark,1.0f);
+					const ImVec2 mouse=ImGui::GetIO().MousePos;
+					if(ImRect(listMin,listMax).Contains(mouse)&&ImGui::GetIO().MouseWheel!=0.0f)
+						SofiWinOS2SearchResultScroll=ImClamp(SofiWinOS2SearchResultScroll-(int)ImGui::GetIO().MouseWheel,0,maxScroll);
+					const int rowsToDraw=ImMin(visibleRows,(int)SofiWinOS2FindObjectResults.size()-SofiWinOS2SearchResultScroll);
+					for(int row=0;row<rowsToDraw;++row)
+					{
+						const int resultIndex=SofiWinOS2SearchResultScroll+row;
+						const float rowY=listMin.y+2.0f+row*rowH;
+						const ImVec2 rowMin(listMin.x+2.0f,rowY),rowMax(listMax.x-2.0f,rowY+rowH);
+						const bool selected=resultIndex==SofiWinOS2FindObjectSelected;
+						if(selected)draw->AddRectFilled(rowMin,rowMax,os2Blue);
+						const std::string line=SofiWinOS2FindObjectResults[(size_t)resultIndex].name+"   —   "+SofiWinOS2FindObjectResults[(size_t)resultIndex].location;
+						SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(rowMin.x+5.0f,rowMin.y+2.0f),selected?fieldWhite:fieldBlack,line.c_str());
+						ImGui::SetCursorScreenPos(rowMin);
+						if(ImGui::InvisibleButton(row==0?"##OS2FindResult0":row==1?"##OS2FindResult1":row==2?"##OS2FindResult2":"##OS2FindResult3",ImVec2(listMax.x-listMin.x-4.0f,rowH)))
+						{
+							SofiWinOS2FindObjectSelected=resultIndex;
+						if(ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiWinOS2OpenFindObjectResult(resultIndex);}
+						}
+					}
+					if(SofiWinOS2FindObjectSelected>=0&&ImGui::IsKeyPressed(ImGuiKey_Enter))
+						SofiWinOS2OpenFindObjectResult(SofiWinOS2FindObjectSelected);
+					if((int)SofiWinOS2FindObjectResults.size()>visibleRows)
+					{
+						char moreLabel[64];snprintf(moreLabel,sizeof(moreLabel),"Mostrando %d-%d de %d",(SofiWinOS2SearchResultScroll+1),ImMin((int)SofiWinOS2FindObjectResults.size(),SofiWinOS2SearchResultScroll+visibleRows),(int)SofiWinOS2FindObjectResults.size());
+						ImGui::SetCursorScreenPos(ImVec2(left, listMax.y+2.0f));
+						ImGui::TextUnformatted(moreLabel);
+					}
+					}
+
+
+					const float actionW=100.0f,actionGap=18.0f;
 					const float actionStart=left+(right-left-(actionW*3.0f+actionGap*2.0f))*0.5f;
 					const char* actionLabels[3]={SofiIsEnglish()?"Search":"Buscar",SofiIsEnglish()?"Cancel":"Cancelar",SofiIsEnglish()?"Help":"Ayuda"};
 					for(int action=0;action<3;++action)
@@ -25750,7 +25917,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 						ImGui::SetCursorScreenPos(bmin);
 						if(SofiWinOS2DrawBeveledButton(action==0?"##OS2SearchExecute":action==1?"##OS2SearchCancel":"##OS2SearchHelp",actionLabels[action],ImVec2(actionW,30.0f)))
 						{
-							if(action==0)SofiWinOS2SearchStatus=SofiWinOS2SearchName[0]?(SofiIsEnglish()?"Search criteria ready.":"Criterio de búsqueda preparado."):(SofiIsEnglish()?"Enter a name to search for.":"Ingrese un nombre para buscar.");
+							if(action==0)SofiWinOS2RunFindObjectsSearch();
 							else if(action==1){SofiWinOS2SearchWindowOpen=false;SofiWinOS2SearchWindowFocusPending=false;SofiWinOS2SearchFieldFocusPending=false;}
 							else{SofiWinOS2SearchStatus=SofiIsEnglish()?"Help is not available.":"Ayuda no disponible.";SofiPlaySystemSound("error");}
 						}
