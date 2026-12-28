@@ -853,8 +853,12 @@ struct SofiWinOS2LockScreenWindowState
   restoredPos(0.0f,0.0f), restoredSize(560.0f,680.0f) {}
 };
 static SofiWinOS2LockScreenWindowState SofiWinOS2LockScreenWindow;
-static bool SofiWinOS2LockScreenOpen = false;
+static bool SofiWinOS2LockScreenOpen = false; // PIN settings panel.
 static bool SofiWinOS2LockScreenFocusPending = false;
+static bool SofiWinOS2LockOverlayOpen = false; // Active fullscreen lock view.
+static char SofiWinOS2AppliedLockPin[5] = {};
+static bool SofiWinOS2LockPinEnabled = false;
+static char SofiWinOS2EnteredLockPin[5] = {};
 
 struct SofiWinOS2IconsPanelWindowState
 {
@@ -8394,6 +8398,30 @@ static unsigned int SofiCreateIconTexture(const std::vector<unsigned char>& byte
 	pixelStore(0x0CF5,4);bind(0x0DE1,0);stbi_image_free(pixels);
 	return texture;
 }
+static unsigned int SofiLoadOS2LockDecorativeTexture()
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	static unsigned int texture = 0;
+	static bool attempted = false;
+	if (texture || attempted) return texture;
+	attempted = true;
+	wchar_t executablePath[MAX_PATH] = {};
+	const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+	if (!executableLength || executableLength >= MAX_PATH) return 0;
+	std::wstring fullPath(executablePath, executableLength);
+	const size_t separator = fullPath.find_last_of(L"\\/");
+	if (separator == std::wstring::npos) return 0;
+	fullPath.resize(separator + 1);
+	fullPath.append(L"assets\\os2\\lock.png");
+	std::vector<unsigned char> bytes;
+	if (!SofiReadImageBytes(fullPath, bytes)) return 0;
+	texture = SofiCreateIconTexture(bytes);
+	return texture;
+#else
+	return 0;
+#endif
+}
+
 static unsigned int SofiLoadBackgroundFileTexture(const std::string& path, int skin)
 {
 	if(path.empty())return 0;
@@ -25332,8 +25360,6 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					// Contenido del panel Bloqueo del sistema. Se conserva un solo marco exterior.
 					static char newLockPin[5] = {};
 					static char confirmLockPin[5] = {};
-					static char appliedLockPin[5] = {};
-					static bool systemLockEnabled = false;
 					static bool lockPinMessageError = false;
 					static bool lockPinMessageApplied = false;
 					const ImVec2 contentMin(pageMin.x+12.0f,pageMin.y+12.0f);
@@ -25407,7 +25433,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					ImGui::SetCursorScreenPos(ImVec2(inputX,statusY+9.0f));
 					ImGui::SetNextItemWidth(220.0f);
 					char statusText[64];
-					snprintf(statusText,sizeof(statusText),"%s",systemLockEnabled ? (SofiIsEnglish()?"Lock: Enabled":"Bloqueo: Activado") : (SofiIsEnglish()?"Lock: Disabled":"Bloqueo: Desactivado"));
+					snprintf(statusText,sizeof(statusText),"%s",SofiWinOS2LockPinEnabled ? (SofiIsEnglish()?"Lock: Enabled":"Bloqueo: Activado") : (SofiIsEnglish()?"Lock: Disabled":"Bloqueo: Desactivado"));
 					ImGui::InputText("##OS2LockStatus",statusText,sizeof(statusText),ImGuiInputTextFlags_ReadOnly);
 					ImGui::PopStyleColor(3);
 					if(lockPinMessageError)
@@ -25440,15 +25466,15 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 								const bool validNew=strlen(newLockPin)==4 && strlen(confirmLockPin)==4;
 								if(validNew && strcmp(newLockPin,confirmLockPin)==0)
 								{
-									strcpy(appliedLockPin,newLockPin);
-									systemLockEnabled=true; lockPinMessageError=false; lockPinMessageApplied=true;
+									strcpy(SofiWinOS2AppliedLockPin,newLockPin);
+									SofiWinOS2LockPinEnabled=true; lockPinMessageError=false; lockPinMessageApplied=true;
 								}
 								else { lockPinMessageError=true; lockPinMessageApplied=false; SofiPlaySystemSound("error"); }
 							}
 							else if(action==1)
 							{
-								newLockPin[0]=confirmLockPin[0]=appliedLockPin[0]='\0';
-								systemLockEnabled=false; lockPinMessageError=false; lockPinMessageApplied=false;
+								newLockPin[0]=confirmLockPin[0]=SofiWinOS2AppliedLockPin[0]='\0';
+								SofiWinOS2LockPinEnabled=false; lockPinMessageError=false; lockPinMessageApplied=false;
 							}
 							else { SofiWinOS2LockScreenOpen=false; SofiWinOS2LockScreenFocusPending=false; }
 						}
@@ -35537,7 +35563,12 @@ ImGui::EndChild();
 						const int row=i/2,col=i%2;
 						const ImVec2 buttonPos(leftX+col*(leftButtonW+buttonGap),leftY+row*(leftButtonH+leftRowGap));
 						ImGui::SetCursorScreenPos(buttonPos);
-						SofiWinOS2DrawBeveledButton(("##OS2ToolbarCommand"+std::to_string(i)).c_str(),commandLabels[i],ImVec2(leftButtonW,leftButtonH));
+						const bool commandPressed = SofiWinOS2DrawBeveledButton(("##OS2ToolbarCommand"+std::to_string(i)).c_str(),commandLabels[i],ImVec2(leftButtonW,leftButtonH));
+						if (commandPressed && i == 0)
+						{
+							SofiWinOS2EnteredLockPin[0] = '\0';
+							SofiWinOS2LockOverlayOpen = true;
+						}
 					}
 					// Cuatro controles compactos superiores; las dos flechas se dibujan sin iconos externos.
 					for(int i=0;i<4;++i)
@@ -35574,6 +35605,134 @@ ImGui::EndChild();
 				ImGui::End();
 				ImGui::PopStyleVar(3);
 			}
+			// OS/2 top-toolbar lock button (second control after the application switcher).
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiUIVisible && !SofiWinOS2LockOverlayOpen)
+			{
+				const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+				const float toolbarScale = displaySize.x / 1920.0f;
+				const ImVec2 targetPos(163.0f * toolbarScale, 2.0f * toolbarScale);
+				const ImVec2 targetSize(53.0f * toolbarScale, 45.0f * toolbarScale);
+				ImGui::SetNextWindowPos(targetPos, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(targetSize, ImGuiCond_Always);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(0, 0, 0, 0));
+				const ImGuiWindowFlags hitFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+					ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+					ImGuiWindowFlags_NoBackground;
+				if (ImGui::Begin("##OS2TopLockActivation", NULL, hitFlags))
+				{
+					if (ImGui::InvisibleButton("##OS2ActivateLockScreen", targetSize))
+					{
+						SofiWinOS2EnteredLockPin[0] = '\0';
+						SofiWinOS2LockOverlayOpen = true;
+						SofiPlaySystemSound("SELECT");
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor();
+				ImGui::PopStyleVar(2);
+			}
+
+			// Fullscreen OS/2 Warp lock screen. Background artwork stays independent
+			// from the live PIN control and the decorative lock image.
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2LockOverlayOpen)
+			{
+				ImGuiIO& lockIO = ImGui::GetIO();
+				lockIO.MouseDrawCursor = true;
+				const ImVec2 displaySize = lockIO.DisplaySize;
+				ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f), ImGuiCond_Always);
+				ImGui::SetNextWindowSize(displaySize, ImGuiCond_Always);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(0, 0, 0, 0));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(0, 0, 0, 0));
+				const ImGuiWindowFlags lockFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+					ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
+					ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground;
+				if (ImGui::Begin("##OS2FullscreenLockScreen", NULL, lockFlags))
+				{
+					ImDrawList* lockDraw = ImGui::GetWindowDrawList();
+					const float sourceWidth = 1438.0f, sourceHeight = 1094.0f;
+					const float imageScale = ImMax(displaySize.x / sourceWidth, displaySize.y / sourceHeight);
+					const ImVec2 imageMin((displaySize.x - sourceWidth * imageScale) * 0.5f,
+						(displaySize.y - sourceHeight * imageScale) * 0.5f);
+					const ImVec2 imageMax(imageMin.x + sourceWidth * imageScale, imageMin.y + sourceHeight * imageScale);
+					auto lockPoint = [&](float x, float y) -> ImVec2
+					{
+						return ImVec2(imageMin.x + x * imageScale, imageMin.y + y * imageScale);
+					};
+					const unsigned int backgroundTexture = SofiLoadBackgroundFileTexture("assets/os2/lockscreen.jpg", SofiSkinSelection);
+					if (backgroundTexture)
+						lockDraw->AddImage((ImTextureID)(intptr_t)backgroundTexture, imageMin, imageMax);
+					else
+					{
+						lockDraw->AddRectFilled(ImVec2(0.0f, 0.0f), displaySize, IM_COL32(224, 224, 224, 255));
+						lockDraw->AddText(ImVec2(24.0f, 24.0f), IM_COL32(0, 0, 0, 255), "No se pudo cargar assets/os2/lockscreen.jpg");
+					}
+
+					// The supplied lock icon is decorative only.
+					const unsigned int decorativeLock = SofiLoadOS2LockDecorativeTexture();
+					if (decorativeLock)
+						lockDraw->AddImage((ImTextureID)(intptr_t)decorativeLock,
+							lockPoint(887.0f, 842.0f), lockPoint(937.0f, 906.0f));
+
+					// Remove the sample asterisks from the artwork field while preserving its bevel.
+					lockDraw->AddRectFilled(lockPoint(984.0f, 865.0f), lockPoint(1147.0f, 905.0f), IM_COL32(255, 255, 255, 255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 0));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255, 255, 255, 0));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255, 255, 255, 0));
+					ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
+					ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 5.0f * imageScale));
+					ImGui::SetCursorScreenPos(lockPoint(988.0f, 864.0f));
+					ImGui::SetNextItemWidth(155.0f * imageScale);
+					ImGui::InputText("##OS2LockScreenPIN", SofiWinOS2EnteredLockPin,
+						sizeof(SofiWinOS2EnteredLockPin), ImGuiInputTextFlags_Password | ImGuiInputTextFlags_CharsDecimal);
+					const bool lockPinInputActive = ImGui::IsItemActive();
+					for (int digit = 0; digit <= 9 && lockPinInputActive; ++digit)
+					{
+						if (ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_Keypad0 + digit), false))
+						{
+							const size_t length = strlen(SofiWinOS2EnteredLockPin);
+							if (length + 1 < sizeof(SofiWinOS2EnteredLockPin))
+							{
+								SofiWinOS2EnteredLockPin[length] = (char)('0' + digit);
+								SofiWinOS2EnteredLockPin[length + 1] = '\0';
+							}
+						}
+					}
+					ImGui::PopStyleVar();
+					ImGui::PopStyleColor(4);
+
+					ImGui::SetCursorScreenPos(lockPoint(1178.0f, 857.0f));
+					const bool unlockClicked = ImGui::InvisibleButton("##OS2LockScreenUnlock",
+						ImVec2(186.0f * imageScale, 58.0f * imageScale));
+					const bool enterPressed = lockPinInputActive &&
+						(ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false));
+					if (unlockClicked || enterPressed)
+					{
+						const bool pinAccepted = !SofiWinOS2LockPinEnabled ||
+							(strlen(SofiWinOS2EnteredLockPin) == 4 &&
+							 strcmp(SofiWinOS2EnteredLockPin, SofiWinOS2AppliedLockPin) == 0);
+						if (pinAccepted)
+						{
+							SofiWinOS2LockOverlayOpen = false;
+							SofiWinOS2EnteredLockPin[0] = '\0';
+							SofiPlaySystemSound("ENTER");
+						}
+						else
+						{
+							SofiWinOS2EnteredLockPin[0] = '\0';
+							SofiPlaySystemSound("error");
+						}
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(2);
+				ImGui::PopStyleVar(3);
+			}
+
 			ImGui::Render();
 			ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 			if (SofiIsWin3xSkin(SofiSkinSelection) && SofiWin3xFontAtlasRebuildPending)
