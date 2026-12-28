@@ -923,6 +923,7 @@ static bool SofiWinOS2BackgroundStylesPanelFocusPending = false;
 static SofiWinOS2SystemWindowState SofiWinOS2SystemState;
 static bool SofiWinOS2MinimizedViewerOpen=false;
 static bool SofiWinOS2ToolbarVisible=true;
+static bool SofiWinOS2PromptMenuOpen=false;
 static bool SofiWinOS2DisketteErrorOpen=false;
 static bool SofiWinOS2DisketteErrorFocusPending=false;
 static bool SofiWinOS2DisketteErrorReturnCode=false;
@@ -36070,7 +36071,13 @@ ImGui::EndChild();
 					{
 						const float x=rightX+i*(smallW+smallGap);
 						ImGui::SetCursorScreenPos(ImVec2(x,smallY));
-						SofiWinOS2DrawBeveledButton(("##OS2ToolbarTopButton"+std::to_string(i)).c_str(),"",ImVec2(smallW,smallH));
+						const bool smallButtonPressed=SofiWinOS2DrawBeveledButton(("##OS2ToolbarTopButton"+std::to_string(i)).c_str(),"",ImVec2(smallW,smallH));
+						// El control superior alineado con Prompt despliega sus dos accesos OS/2.
+						if(i==1 && smallButtonPressed)
+						{
+							SofiWinOS2PromptMenuOpen=!SofiWinOS2PromptMenuOpen;
+							SofiPlaySystemSound("SELECT");
+						}
 						if(i<2)
 						{
 							const ImVec2 center(x+smallW*0.5f,smallY+smallH*0.52f);
@@ -36128,6 +36135,96 @@ ImGui::EndChild();
 				ImGui::End();
 				ImGui::PopStyleVar(3);
 			}
+
+			// Desplegable de Prompt: dos botones OS/2 del mismo tamaño que los iconos inferiores.
+			if(SofiIsOS2Skin(SofiSkinSelection)&&SofiWinOS2ToolbarVisible&&SofiUIVisible&&SofiWinOS2PromptMenuOpen)
+			{
+				const ImVec2 display=ImGui::GetIO().DisplaySize;
+				const float toolbarWidth=ImMin(display.x-24.0f,display.x*0.533f);
+				const float toolbarHeight=ImMin(display.y-24.0f,display.y*0.1235f);
+				const ImVec2 toolbarPos((display.x-toolbarWidth)*0.5f,display.y-toolbarHeight-display.y*0.047f);
+				const float pad=toolbarWidth*0.020f;
+				const float leftWidth=toolbarWidth*0.50f;
+				const float sectionGap=toolbarWidth*0.018f;
+				const float rightX=toolbarPos.x+pad+leftWidth+sectionGap;
+				const float rightWidth=toolbarWidth-(rightX-toolbarPos.x)-pad;
+				const float smallGap=rightWidth*0.028f;
+				const float smallW=(rightWidth-smallGap*3.0f)*0.25f;
+				const float iconH=toolbarHeight*0.555f;
+				const float smallY=toolbarPos.y+toolbarHeight*0.095f;
+				const ImVec2 triggerMin(rightX+(smallW+smallGap),smallY);
+				const ImVec2 triggerMax(triggerMin.x+smallW,smallY+toolbarHeight*0.125f);
+				const float menuGap=2.0f;
+				const ImVec2 menuSize(smallW,iconH*2.0f+menuGap);
+				const ImVec2 menuPos(triggerMin.x,ImMax(4.0f,toolbarPos.y-menuSize.y-2.0f));
+				ImGui::SetNextWindowPos(menuPos,ImGuiCond_Always);
+				ImGui::SetNextWindowSize(menuSize,ImGuiCond_Always);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(190,192,194,255));
+				ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(32,32,32,255));
+				bool menuHovered=false;
+				if(ImGui::Begin("##OS2PromptDropMenu",NULL,
+					ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|
+					ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|
+					ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoFocusOnAppearing))
+				{
+					ImDrawList* menuDraw=ImGui::GetWindowDrawList();
+					const ImVec2 menuMin=ImGui::GetWindowPos();
+					menuDraw->AddRectFilled(menuMin,ImVec2(menuMin.x+menuSize.x,menuMin.y+menuSize.y),IM_COL32(190,192,194,255));
+					menuDraw->AddRect(menuMin,ImVec2(menuMin.x+menuSize.x,menuMin.y+menuSize.y),IM_COL32(32,32,32,255));
+					const int commandIconIds[2]={6,0};
+					for(int i=0;i<2;++i)
+					{
+						const ImVec2 itemPos(menuMin.x,menuMin.y+i*(iconH+menuGap));
+						ImGui::SetCursorScreenPos(itemPos);
+						const bool itemPressed=SofiWinOS2DrawBeveledButton(
+							i==0?"##OS2PromptDropDOS":"##OS2PromptDropWinOS2","",ImVec2(smallW,iconH));
+						const unsigned int customTexture=SofiWinOS2LoadDesktopObjectIconTexture(13+i);
+						const unsigned int iconTexture=customTexture?customTexture:SofiLoadOS2DesktopTexture(commandIconIds[i]);
+						if(iconTexture)
+						{
+							const float inset=3.0f;
+							const float availableW=smallW-2.0f*inset,availableH=iconH-2.0f*inset;
+							float imageW=availableW,imageH=availableH;
+							if(imageW>imageH)imageW=imageH;else imageH=imageW;
+							const ImVec2 imageMin(itemPos.x+(smallW-imageW)*0.5f,itemPos.y+(iconH-imageH)*0.5f);
+							menuDraw->AddImage((ImTextureID)(intptr_t)iconTexture,imageMin,ImVec2(imageMin.x+imageW,imageMin.y+imageH));
+						}
+						if(itemPressed)
+						{
+							SofiPlaySystemSound("ENTER");
+							SofiWinOS2PromptMenuOpen=false;
+							if(i==0)
+							{
+								SofiCommanderOpen=true;
+								SofiCommanderFocusRequested=true;
+								SofiCommanderMinimized=false;
+								SofiCommanderApplyMinimized=true;
+								SofiCommanderApplyGeometry=(SofiActiveCommanderMaximized||SofiActiveCommanderRestoreSize.x>0.0f);
+							}
+							else
+							{
+								SofiWinOS2MainOpen=true;
+								SofiCurrentWin3xSession().groupOpen[0]=true;
+								SofiCurrentWin3xSession().groupMinimized[0]=false;
+								SofiCurrentWin3xSession().groupApplyPosition[0]=true;
+							}
+						}
+					}
+					menuHovered=ImGui::IsWindowHovered();
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(2);
+				ImGui::PopStyleVar(3);
+				if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!menuHovered&&
+					!ImGui::IsMouseHoveringRect(triggerMin,triggerMax,false))
+					SofiWinOS2PromptMenuOpen=false;
+			}
+			else if(!SofiWinOS2ToolbarVisible||!SofiUIVisible)
+				SofiWinOS2PromptMenuOpen=false;
+
 			// OS/2 Warp 4 simulated SYS0039 dialog for the bottom-toolbar diskette icon.
 			// This is a pure SOFIA-Pure UI message: it never accesses a host A: drive.
 			if(SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2DisketteErrorOpen && SofiUIVisible)
