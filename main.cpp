@@ -25581,6 +25581,178 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 				ImGui::PopStyleVar(3);
 			}
 
+			// Buscar objetos OS/2: copia independiente del marco de la ventana de bloqueo.
+			// Solo se comparte el molde exterior (chrome, geometría y botones); sin campos ni lógica de PIN.
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2SearchWindowOpen && SofiUIVisible)
+			{
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				if (!SofiWinOS2SearchWindow.geometryLoaded)
+				{
+					ZL_String sx=ZL_Application::SettingsGet("winos2_search_objects_x");
+					ZL_String sy=ZL_Application::SettingsGet("winos2_search_objects_y");
+					ZL_String sw=ZL_Application::SettingsGet("winos2_search_objects_width");
+					ZL_String sh=ZL_Application::SettingsGet("winos2_search_objects_height");
+					ZL_String sm=ZL_Application::SettingsGet("winos2_search_objects_maximized");
+					if(sx.c_str()[0]&&sy.c_str()[0])SofiWinOS2SearchWindow.pos=ImVec2((float)atof(sx.c_str()),(float)atof(sy.c_str()));
+					else SofiWinOS2SearchWindow.pos=ImVec2((display.x-560.0f)*0.5f,(display.y-500.0f)*0.5f);
+					if(sw.c_str()[0]&&sh.c_str()[0])
+					{
+						const float savedWidth=(float)atof(sw.c_str()),savedHeight=(float)atof(sh.c_str());
+						if(savedWidth>=420.0f&&savedHeight>=360.0f)SofiWinOS2SearchWindow.size=ImVec2(savedWidth,savedHeight);
+					}
+					SofiWinOS2SearchWindow.pos.x=ImMax(4.0f,ImMin(SofiWinOS2SearchWindow.pos.x,display.x-SofiWinOS2SearchWindow.size.x-4.0f));
+					SofiWinOS2SearchWindow.pos.y=ImMax(SofiOS2WorkAreaTop(display),ImMin(SofiWinOS2SearchWindow.pos.y,display.y-SofiWinOS2SearchWindow.size.y-4.0f));
+					SofiWinOS2SearchWindow.size.x=ImMax(420.0f,ImMin(SofiWinOS2SearchWindow.size.x,display.x-8.0f));
+					SofiWinOS2SearchWindow.size.y=ImMax(360.0f,ImMin(SofiWinOS2SearchWindow.size.y,display.y-SofiOS2WorkAreaTop(display)-4.0f));
+					SofiWinOS2SearchWindow.restoredPos=SofiWinOS2SearchWindow.pos;
+					SofiWinOS2SearchWindow.restoredSize=SofiWinOS2SearchWindow.size;
+					SofiWinOS2SearchWindow.maximized=sm.c_str()[0]=='1';
+					SofiWinOS2SearchWindow.geometryLoaded=true;
+					SofiWinOS2SearchWindow.applyGeometry=true;
+				}
+				if(SofiWinOS2SearchWindowFocusPending){ImGui::SetNextWindowFocus();SofiWinOS2SearchWindowFocusPending=false;}
+				if(SofiWinOS2SearchWindow.maximized)
+				{
+					const float workTop=SofiOS2WorkAreaTop(display);
+					ImGui::SetNextWindowPos(ImVec2(4.0f,workTop),ImGuiCond_Always);
+					ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-workTop-4.0f),ImGuiCond_Always);
+				}
+				else if(SofiWinOS2SearchWindow.applyGeometry)
+				{
+					ImGui::SetNextWindowPos(SofiWinOS2SearchWindow.pos,ImGuiCond_Always);
+					ImGui::SetNextWindowSize(SofiWinOS2SearchWindow.size,ImGuiCond_Always);
+					SofiWinOS2SearchWindow.applyGeometry=false;
+				}
+				ImGui::SetNextWindowSizeConstraints(ImVec2(420.0f,360.0f),ImVec2(display.x-8.0f,display.y-SofiOS2WorkAreaTop(display)-4.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+				const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
+				if(ImGui::Begin("##WinOS2SearchObjects",&SofiWinOS2SearchWindowOpen,flags))
+				{
+					const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
+					bool minimizeRequested=false,maximizeRequested=false,closeRequested=false;
+					SofiWinOS2DrawWindowChrome("Buscar objetos","OS2FindObjects",7,SofiWinOS2SearchWindow.maximized,minimizeRequested,maximizeRequested,closeRequested);
+					ImDrawList* draw=ImGui::GetWindowDrawList();
+					const ImU32 gray=IM_COL32(206,206,206,255),white=IM_COL32(255,255,255,255),dark=IM_COL32(96,96,96,255);
+					const ImVec2 pageMin(p.x+12.0f,p.y+54.0f),pageMax(p.x+z.x-12.0f,p.y+z.y-18.0f);
+					draw->AddRectFilled(ImVec2(p.x+7.0f,p.y+55.0f),ImVec2(p.x+z.x-7.0f,p.y+z.y-7.0f),gray);
+
+					const float left=pageMin.x+18.0f,right=pageMax.x-18.0f;
+					const float nameY=pageMin.y+28.0f,folderY=pageMin.y+76.0f,fieldX=left+112.0f;
+					ImGui::PushStyleColor(ImGuiCol_FrameBg,white);
+					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,white);
+					ImGui::PushStyleColor(ImGuiCol_FrameBgActive,white);
+					ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize,1.0f);
+					ImGui::SetCursorScreenPos(ImVec2(left,nameY+4.0f));
+					ImGui::TextUnformatted(SofiIsEnglish()?"Name:":"Nombre:");
+					ImGui::SetCursorScreenPos(ImVec2(fieldX,nameY));
+					ImGui::SetNextItemWidth(right-fieldX);
+					if(SofiWinOS2SearchFieldFocusPending){ImGui::SetKeyboardFocusHere();SofiWinOS2SearchFieldFocusPending=false;}
+					ImGui::InputText("##OS2SearchObjectName",SofiWinOS2SearchName,sizeof(SofiWinOS2SearchName));
+
+					ImGui::SetCursorScreenPos(ImVec2(left,folderY+4.0f));
+					ImGui::TextUnformatted(SofiIsEnglish()?"Starting folder:":"Carpeta de inicio:");
+					static std::vector<std::string> searchRoots;
+					static bool searchRootsLoaded=false;
+					if(!searchRootsLoaded)
+					{
+						searchRoots.push_back(SofiIsEnglish()?"<All drives>":"<Todas las unidades>");
+#if defined(_WIN32)
+						const DWORD driveMask=GetLogicalDrives();
+						for(int drive=0;drive<26;++drive)
+							if(driveMask&(1u<<drive)){char drivePath[4]={(char)('A'+drive),':','\\','\0'};searchRoots.push_back(drivePath);}
+#endif
+						searchRootsLoaded=true;
+					}
+					if(SofiWinOS2SearchRootIndex>=(int)searchRoots.size())SofiWinOS2SearchRootIndex=0;
+					ImGui::SetCursorScreenPos(ImVec2(fieldX,folderY));
+					ImGui::SetNextItemWidth(ImMax(150.0f,right-fieldX-112.0f));
+					const char* rootPreview=searchRoots.empty()?(SofiIsEnglish()?"<All drives>":"<Todas las unidades>"):searchRoots[(size_t)SofiWinOS2SearchRootIndex].c_str();
+					if(ImGui::BeginCombo("##OS2SearchStartingFolder",rootPreview))
+					{
+						for(int root=0;root<(int)searchRoots.size();++root)
+						{
+							const bool selected=root==SofiWinOS2SearchRootIndex;
+							if(ImGui::Selectable(searchRoots[(size_t)root].c_str(),selected)){SofiWinOS2SearchRootIndex=root;SofiPlaySystemSound("ENTER");}
+							if(selected)ImGui::SetItemDefaultFocus();
+						}
+						ImGui::EndCombo();
+					}
+					ImGui::SameLine();
+					if(SofiWinOS2DrawBeveledButton("##OS2SearchLocate",SofiIsEnglish()?"Locate...":"Localizar...",ImVec2(96.0f,25.0f)))
+						SofiWinOS2SearchStatus=SofiIsEnglish()?"Choose a drive from the list.":"Seleccione una unidad de la lista.";
+					ImGui::PopStyleVar();
+					ImGui::PopStyleColor(4);
+
+					const float optionsTop=folderY+46.0f;
+					const ImVec2 optionsMin(left,optionsTop),optionsMax(left+340.0f,optionsTop+104.0f);
+					const char* optionsTitle=SofiIsEnglish()?"Options:":"Opciones:";
+					const ImVec2 titleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,optionsTitle);
+					draw->AddRectFilled(optionsMin,optionsMax,gray);
+					draw->AddLine(optionsMin,ImVec2(optionsMin.x+8.0f,optionsMin.y),dark,1.0f);
+					draw->AddLine(ImVec2(optionsMin.x+titleSize.x+16.0f,optionsMin.y),ImVec2(optionsMax.x,optionsMin.y),dark,1.0f);
+					draw->AddLine(optionsMin,ImVec2(optionsMin.x,optionsMax.y),dark,1.0f);
+					draw->AddLine(ImVec2(optionsMax.x,optionsMin.y),optionsMax,dark,1.0f);
+					draw->AddLine(ImVec2(optionsMin.x,optionsMax.y),optionsMax,dark,1.0f);
+					SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(optionsMin.x+10.0f,optionsMin.y-8.0f),IM_COL32(0,0,128,255),optionsTitle);
+					ImGui::SetCursorScreenPos(ImVec2(optionsMin.x+16.0f,optionsMin.y+22.0f));
+					ImGui::Checkbox(SofiIsEnglish()?"Search in all subfolders":"Buscar en todas las subcarpetas",&SofiWinOS2SearchSubfolders);
+					ImGui::SetCursorScreenPos(ImVec2(optionsMin.x+16.0f,optionsMin.y+58.0f));
+					ImGui::Checkbox(SofiIsEnglish()?"Save results":"Guardar los resultados",&SofiWinOS2SearchSaveResults);
+
+					const ImVec2 moreMin(optionsMax.x+18.0f,optionsTop+34.0f);
+					ImGui::SetCursorScreenPos(moreMin);
+					if(SofiWinOS2DrawBeveledButton("##OS2SearchMore",SofiIsEnglish()?"More...":"Más...",ImVec2(96.0f,28.0f)))
+					{
+						SofiWinOS2SearchMoreOptions=!SofiWinOS2SearchMoreOptions;
+						SofiPlaySystemSound("SELECT");
+					}
+					if(SofiWinOS2SearchMoreOptions){ImGui::SetCursorScreenPos(ImVec2(moreMin.x,moreMin.y+36.0f));ImGui::TextUnformatted(SofiIsEnglish()?"Additional options":"Opciones adicionales");}
+					if(!SofiWinOS2SearchStatus.empty()){ImGui::SetCursorScreenPos(ImVec2(left,optionsMax.y+12.0f));ImGui::TextWrapped("%s",SofiWinOS2SearchStatus.c_str());}
+
+					const float actionY=pageMax.y-45.0f,actionW=100.0f,actionGap=18.0f;
+					const float actionStart=left+(right-left-(actionW*3.0f+actionGap*2.0f))*0.5f;
+					const char* actionLabels[3]={SofiIsEnglish()?"Search":"Buscar",SofiIsEnglish()?"Cancel":"Cancelar",SofiIsEnglish()?"Help":"Ayuda"};
+					for(int action=0;action<3;++action)
+					{
+						const ImVec2 bmin(actionStart+action*(actionW+actionGap),actionY);
+						ImGui::SetCursorScreenPos(bmin);
+						if(SofiWinOS2DrawBeveledButton(action==0?"##OS2SearchExecute":action==1?"##OS2SearchCancel":"##OS2SearchHelp",actionLabels[action],ImVec2(actionW,30.0f)))
+						{
+							if(action==0)SofiWinOS2SearchStatus=SofiWinOS2SearchName[0]?(SofiIsEnglish()?"Search criteria ready.":"Criterio de búsqueda preparado."):(SofiIsEnglish()?"Enter a name to search for.":"Ingrese un nombre para buscar.");
+							else if(action==1){SofiWinOS2SearchWindowOpen=false;SofiWinOS2SearchWindowFocusPending=false;SofiWinOS2SearchFieldFocusPending=false;}
+							else{SofiWinOS2SearchStatus=SofiIsEnglish()?"Help is not available.":"Ayuda no disponible.";SofiPlaySystemSound("error");}
+						}
+					}
+					if(closeRequested)SofiWinOS2CloseWindow(26);
+					else if(minimizeRequested)SofiWinOS2MinimizeWindow(26);
+					else if(maximizeRequested)
+					{
+						if(!SofiWinOS2SearchWindow.maximized){SofiWinOS2SearchWindow.restoredPos=ImGui::GetWindowPos();SofiWinOS2SearchWindow.restoredSize=ImGui::GetWindowSize();SofiWinOS2SearchWindow.maximized=true;}
+						else{SofiWinOS2SearchWindow.maximized=false;SofiWinOS2SearchWindow.pos=SofiWinOS2SearchWindow.restoredPos;SofiWinOS2SearchWindow.size=SofiWinOS2SearchWindow.restoredSize;SofiWinOS2SearchWindow.applyGeometry=true;}
+						ZL_Application::SettingsSet("winos2_search_objects_maximized",SofiWinOS2SearchWindow.maximized?"1":"0");DirtySettings();
+					}
+					if(!SofiWinOS2SearchWindow.maximized&&!SofiWinOS2SearchWindow.applyGeometry)
+					{
+						const ImVec2 currentPos=ImGui::GetWindowPos(),currentSize=ImGui::GetWindowSize();
+						if(fabsf(currentPos.x-SofiWinOS2SearchWindow.pos.x)>0.5f||fabsf(currentPos.y-SofiWinOS2SearchWindow.pos.y)>0.5f||fabsf(currentSize.x-SofiWinOS2SearchWindow.size.x)>0.5f||fabsf(currentSize.y-SofiWinOS2SearchWindow.size.y)>0.5f)
+						{
+							SofiWinOS2SearchWindow.pos=currentPos;SofiWinOS2SearchWindow.size=currentSize;SofiWinOS2SearchWindow.restoredPos=currentPos;SofiWinOS2SearchWindow.restoredSize=currentSize;
+							ZL_Application::SettingsSet("winos2_search_objects_x",std::to_string(currentPos.x).c_str());
+							ZL_Application::SettingsSet("winos2_search_objects_y",std::to_string(currentPos.y).c_str());
+							ZL_Application::SettingsSet("winos2_search_objects_width",std::to_string(currentSize.x).c_str());
+							ZL_Application::SettingsSet("winos2_search_objects_height",std::to_string(currentSize.y).c_str());DirtySettings();
+						}
+					}
+				}
+				ImGui::End();ImGui::PopStyleColor(3);ImGui::PopStyleVar(3);
+			}
+
 			// Copia independiente del Panel Maestro con Pie: Sistema OS/2 Core.
 			// Plantilla copiada: estructura, pestañas y pie independientes.
 			// El contenido funcional se migrará aquí sin alterar el molde original.
@@ -35626,6 +35798,13 @@ ImGui::EndChild();
 							SofiWinOS2LockOverlayOpen = true;
 							SofiWinOS2LockPinFocusPending = true;
 						}
+						else if (commandPressed && i == 1)
+						{
+							SofiWinOS2SearchWindowOpen = true;
+							SofiWinOS2SearchWindowFocusPending = true;
+							SofiWinOS2SearchFieldFocusPending = true;
+							SofiPlaySystemSound("SELECT");
+						}
 					}
 					// Cuatro controles compactos superiores; las dos flechas se dibujan sin iconos externos.
 					for(int i=0;i<4;++i)
@@ -35684,6 +35863,36 @@ ImGui::EndChild();
 						SofiWinOS2EnteredLockPin[0] = '\0';
 						SofiWinOS2LockOverlayOpen = true;
 							SofiWinOS2LockPinFocusPending = true;
+						SofiPlaySystemSound("SELECT");
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor();
+				ImGui::PopStyleVar(2);
+			}
+
+			// OS/2 top-toolbar Search Objects button (button id 3 in the Warp bar).
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiUIVisible)
+			{
+				const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+				const float toolbarScale = displaySize.x / 1920.0f;
+				const ImVec2 targetPos(218.0f * toolbarScale, 2.0f * toolbarScale);
+				const ImVec2 targetSize(53.0f * toolbarScale, 45.0f * toolbarScale);
+				ImGui::SetNextWindowPos(targetPos, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(targetSize, ImGuiCond_Always);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(0, 0, 0, 0));
+				const ImGuiWindowFlags hitFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+					ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
+					ImGuiWindowFlags_NoBackground;
+				if (ImGui::Begin("##OS2TopSearchActivation", NULL, hitFlags))
+				{
+					if (ImGui::InvisibleButton("##OS2ActivateSearchObjects", targetSize))
+					{
+						SofiWinOS2SearchWindowOpen = true;
+						SofiWinOS2SearchWindowFocusPending = true;
+						SofiWinOS2SearchFieldFocusPending = true;
 						SofiPlaySystemSound("SELECT");
 					}
 				}
