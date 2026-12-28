@@ -859,6 +859,7 @@ static bool SofiWinOS2LockOverlayOpen = false; // Active fullscreen lock view.
 static char SofiWinOS2AppliedLockPin[5] = {};
 static bool SofiWinOS2LockPinEnabled = false;
 static char SofiWinOS2EnteredLockPin[5] = {};
+static bool SofiWinOS2LockPinFocusPending = false;
 
 struct SofiWinOS2IconsPanelWindowState
 {
@@ -7580,6 +7581,7 @@ static void OnKeyDown(ZL_KeyboardEvent& e)
 		// Emergency release is available only while no PIN has been configured.
 		SofiWinOS2LockOverlayOpen = false;
 		SofiWinOS2EnteredLockPin[0] = '\0';
+		SofiWinOS2LockPinFocusPending = false;
 		SofiImGuiKeyboardCaptured = false;
 		return;
 	}
@@ -35603,6 +35605,7 @@ ImGui::EndChild();
 						{
 							SofiWinOS2EnteredLockPin[0] = '\0';
 							SofiWinOS2LockOverlayOpen = true;
+							SofiWinOS2LockPinFocusPending = true;
 						}
 					}
 					// Cuatro controles compactos superiores; las dos flechas se dibujan sin iconos externos.
@@ -35661,6 +35664,7 @@ ImGui::EndChild();
 					{
 						SofiWinOS2EnteredLockPin[0] = '\0';
 						SofiWinOS2LockOverlayOpen = true;
+							SofiWinOS2LockPinFocusPending = true;
 						SofiPlaySystemSound("SELECT");
 					}
 				}
@@ -35736,6 +35740,11 @@ ImGui::EndChild();
 					ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f * imageScale, inputFramePaddingY));
 					ImGui::SetCursorScreenPos(ImVec2(fieldMin.x + 3.0f * imageScale, fieldMin.y));
 					ImGui::SetNextItemWidth((fieldMax.x - fieldMin.x) - 6.0f * imageScale);
+					if (SofiWinOS2LockPinFocusPending)
+					{
+						ImGui::SetKeyboardFocusHere();
+						SofiWinOS2LockPinFocusPending = false;
+					}
 					ImGui::InputText("##OS2LockScreenPIN", SofiWinOS2EnteredLockPin,
 						sizeof(SofiWinOS2EnteredLockPin), ImGuiInputTextFlags_Password | ImGuiInputTextFlags_CharsDecimal);
 					const bool lockPinInputActive = ImGui::IsItemActive();
@@ -35790,11 +35799,13 @@ ImGui::EndChild();
 						{
 							SofiWinOS2LockOverlayOpen = false;
 							SofiWinOS2EnteredLockPin[0] = '\0';
+							SofiWinOS2LockPinFocusPending = false;
 							SofiPlaySystemSound("ENTER");
 						}
 						else
 						{
 							SofiWinOS2EnteredLockPin[0] = '\0';
+							SofiWinOS2LockPinFocusPending = true;
 							SofiPlaySystemSound("error");
 						}
 					}
