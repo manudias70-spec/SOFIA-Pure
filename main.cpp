@@ -36052,6 +36052,18 @@ ImGui::EndChild();
 							SofiWinOS2SearchFieldFocusPending = true;
 							SofiPlaySystemSound("SELECT");
 						}
+						else if (commandPressed && i == 2)
+						{
+							// Concluir: salir de OS/2 por la rutina normal de cierre.
+							SofiPlaySystemSound("ENTER");
+							ZL_Application::Quit();
+						}
+						else if (commandPressed && i == 3)
+						{
+							// Lista de ventanas: abrir el visor WPS existente.
+							SofiWinOS2MinimizedViewerOpen = true;
+							SofiPlaySystemSound("SELECT");
+						}
 					}
 					// Cuatro controles compactos superiores; las dos flechas se dibujan sin iconos externos.
 					for(int i=0;i<4;++i)
@@ -36081,6 +36093,24 @@ ImGui::EndChild();
 							SofiWinOS2DisketteErrorHelpShown=false;
 							SofiWinOS2DisketteErrorReturnCode=false;
 							SofiPlaySystemSound("error");
+						}
+						else if(toolbarIconPressed && i==1)
+						{
+							// Prompt Commander OS/2: abrir el panel existente de Indicadores de mandato.
+							SofiWinOS2CommandIndicatorsOpen=true;
+							SofiPlaySystemSound("SELECT");
+						}
+						else if(toolbarIconPressed && i==2)
+						{
+							// Centro de asistencia OS/2: reutilizar el objeto ya implementado.
+							os2DesktopWindowOpen[0]=true;
+							SofiPlaySystemSound("SELECT");
+						}
+						else if(toolbarIconPressed && i==3)
+						{
+							// Troceadora OS/2: reutilizar su ventana WPS existente.
+							os2DesktopWindowOpen[3]=true;
+							SofiPlaySystemSound("os2_shredder");
 						}
 						const unsigned int texture=SofiLoadOS2ToolbarTexture(14+i);
 						if(texture)
