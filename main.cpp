@@ -878,6 +878,7 @@ static bool SofiWinOS2SearchSubfolders = true;
 static bool SofiWinOS2SearchSaveResults = false;
 static bool SofiWinOS2SearchMoreOptions = false;
 static std::string SofiWinOS2SearchStatus;
+static int SofiWinOS2SystemAudioActiveTab=0;
 
 struct SofiWinOS2IconsPanelWindowState
 {
@@ -968,7 +969,8 @@ struct SofiWinOS2FindObjectResult
  std::string name;
  std::string location;
  int windowIndex;
- int action; // 0: abrir ventana registrada; 1: abrir panel de audio SOFI.
+ int action;
+ int tabIndex;
 };
 static std::vector<SofiWinOS2FindObjectResult> SofiWinOS2FindObjectResults;
 static int SofiWinOS2FindObjectSelected=-1;
@@ -992,12 +994,12 @@ static void SofiWinOS2RunFindObjectsSearch()
   SofiWinOS2SearchStatus="Ingrese un nombre para buscar.";
   return;
  }
- auto addResult=[&](const std::string& name,const std::string& location,int windowIndex,int action)
+ auto addResult=[&](const std::string& name,const std::string& location,int windowIndex,int action,int tabIndex=0)
  {
   for(const auto& item:SofiWinOS2FindObjectResults)
    if(item.name==name&&item.location==location) return;
   SofiWinOS2FindObjectResult item;
-  item.name=name; item.location=location; item.windowIndex=windowIndex; item.action=action;
+  item.name=name; item.location=location; item.windowIndex=windowIndex; item.action=action; item.tabIndex=tabIndex;
   SofiWinOS2FindObjectResults.push_back(item);
  };
  // Índice de ventanas y objetos que pertenecen exclusivamente al escritorio virtual OS/2.
@@ -1032,23 +1034,23 @@ static void SofiWinOS2RunFindObjectsSearch()
   else location="Sistema OS/2 > "+std::string(entry.title?entry.title:"");
   addResult(entry.title?entry.title:"Objeto OS/2",location,i,0);
  }
- // Opciones internas del panel SOFI SONIDO: se indexan por nombre, nunca inspeccionando archivos.
- const std::string audioTerms="awe32 emu8000 sound blaster soundblaster tarjeta de sonido tipo de sound blaster audio sonido sb16";
+ // Subobjetos del panel Sistema OS/2 Audio: cada resultado abre su pestaña nativa.
+ const std::string audioTerms="awe awe32 emu8000 sound blaster soundblaster tarjeta de sonido tipo de sound blaster audio sonido sb16";
  if(audioTerms.find(query)!=std::string::npos && SofiWinOS2SearchSubfolders)
-  addResult("Sound Blaster AWE32 / EMU8000","SOFI SONIDO > Sound Blaster > Tipo de Sound Blaster",-1,1);
+  addResult("Sound Blaster AWE32 / EMU8000","Sistema OS/2 > Configuración > Sistema OS/2 Audio > Sound Blaster",13,0,1);
  const std::string midiTerms="midi salida midi general midi soundfont";
  if(midiTerms.find(query)!=std::string::npos && SofiWinOS2SearchSubfolders)
-  addResult("Salida MIDI","SOFI SONIDO > MIDI",-1,1);
+  addResult("Salida MIDI","Sistema OS/2 > Configuración > Sistema OS/2 Audio > MIDI",13,0,2);
  const std::string volumeTerms="volumen volume master left right";
  if(volumeTerms.find(query)!=std::string::npos && SofiWinOS2SearchSubfolders)
-  addResult("Control de volumen","SOFI SONIDO > Volumen",-1,1);
+  addResult("Control de volumen","Sistema OS/2 > Configuración > Sistema OS/2 Audio > Volumen",13,0,3);
 
  if(SofiWinOS2FindObjectResults.empty())
   SofiWinOS2SearchStatus="No se encontraron objetos en Unidades OS/2.";
  else
  {
   char message[128];
-  snprintf(message,sizeof(message),"Se encontraron %d objetos. Doble clic para abrir.",(int)SofiWinOS2FindObjectResults.size());
+  snprintf(message,sizeof(message),"Se encontraron %d objetos. Haga clic para abrir.",(int)SofiWinOS2FindObjectResults.size());
   SofiWinOS2SearchStatus=message;
   SofiWinOS2FindObjectSelected=0;
  }
@@ -1058,10 +1060,10 @@ static void SofiWinOS2OpenFindObjectResult(int resultIndex)
 {
  if(resultIndex<0||resultIndex>=(int)SofiWinOS2FindObjectResults.size()) return;
  const SofiWinOS2FindObjectResult& result=SofiWinOS2FindObjectResults[(size_t)resultIndex];
- if(result.action==1)
-  SofiWinOS2Session.audioPanelOpen=true;
- else if(result.windowIndex>=0&&result.windowIndex<27)
+ if(result.windowIndex>=0&&result.windowIndex<27)
  {
+  // El audio se abre exclusivamente en la ventana nativa Sistema OS/2 Audio.
+  if(result.windowIndex==13)SofiWinOS2SystemAudioActiveTab=ImClamp(result.tabIndex,0,3);
   auto& entry=SofiWinOS2MinimizedWindows[result.windowIndex];
   if(entry.open)*entry.open=true;
   if(entry.minimized)*entry.minimized=false;
@@ -27171,7 +27173,7 @@ ImGui::EndChild();
 					// La arista superior queda interrumpida debajo de la pestaña activa.
 					// Tres pestañas de prueba con geometría proporcional al texto.
 					// Cada etiqueta conserva dos espacios de carácter a izquierda y derecha.
-					static int os2MasterWithFooterActiveTab = 0;
+					int& os2MasterWithFooterActiveTab = SofiWinOS2SystemAudioActiveTab;
 					const int os2MasterTabCount = 4;
 					os2MasterWithFooterActiveTab = ImClamp(os2MasterWithFooterActiveTab, 0, os2MasterTabCount - 1);
 					const char* masterTabLabels[4] = { "General", "Sound Blaster", "MIDI", "Volumen" };
