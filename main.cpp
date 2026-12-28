@@ -2483,6 +2483,37 @@ static bool SofiWinOS2DrawBeveledButton(const char* id,const char* label,const I
  return clicked;
 }
 
+static bool SofiWinOS2DrawMasterControlsCheckBox(const char* id,const char* label,bool& checked)
+{
+ const ImVec2 origin=ImGui::GetCursorScreenPos();
+ const ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,label);
+ const float boxSize=15.0f;
+ const float rowHeight=ImMax(19.0f,labelSize.y+2.0f);
+ const ImVec2 boxMin(origin.x,origin.y+(rowHeight-boxSize)*0.5f);
+ const ImVec2 boxMax(boxMin.x+boxSize,boxMin.y+boxSize);
+ const bool clicked=ImGui::InvisibleButton(id,ImVec2(boxSize+7.0f+labelSize.x,rowHeight));
+ ImDrawList* draw=ImGui::GetWindowDrawList();
+ const ImU32 gray=IM_COL32(192,192,192,255);
+ const ImU32 dark=IM_COL32(96,96,96,255);
+ const ImU32 white=IM_COL32(255,255,255,255);
+ const ImU32 black=IM_COL32(0,0,0,255);
+ // Casilla hundida: mismo relieve y proporción del modelo del Panel Maestro Controles.
+ draw->AddRectFilled(boxMin,boxMax,gray);
+ draw->AddLine(boxMin,ImVec2(boxMax.x,boxMin.y),dark,1.0f);
+ draw->AddLine(boxMin,ImVec2(boxMin.x,boxMax.y),dark,1.0f);
+ draw->AddLine(ImVec2(boxMin.x+1.0f,boxMax.y-1.0f),ImVec2(boxMax.x,boxMax.y-1.0f),white,1.0f);
+ draw->AddLine(ImVec2(boxMax.x-1.0f,boxMin.y+1.0f),ImVec2(boxMax.x-1.0f,boxMax.y),white,1.0f);
+ if(checked)
+ {
+  draw->AddLine(ImVec2(boxMin.x+3.0f,boxMin.y+8.0f),ImVec2(boxMin.x+6.0f,boxMin.y+11.0f),black,2.0f);
+  draw->AddLine(ImVec2(boxMin.x+6.0f,boxMin.y+11.0f),ImVec2(boxMin.x+12.0f,boxMin.y+4.0f),black,2.0f);
+ }
+ SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,
+  ImVec2(boxMax.x+7.0f,origin.y+(rowHeight-labelSize.y)*0.5f),black,label);
+ if(clicked){checked=!checked;SofiPlaySystemSound("ENTER");}
+ return clicked;
+}
+
 static bool SofiWin3xDrawBeveledButton(const char* id, const char* label, const ImVec2& size)
 {
 	const ImVec2 a = ImGui::GetCursorScreenPos();
@@ -25642,68 +25673,63 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					draw->AddRectFilled(ImVec2(p.x+7.0f,p.y+55.0f),ImVec2(p.x+z.x-7.0f,p.y+z.y-7.0f),gray);
 
 					const float left=pageMin.x+18.0f,right=pageMax.x-18.0f;
-					const float nameY=pageMin.y+28.0f,folderY=pageMin.y+76.0f,fieldX=left+112.0f;
-					ImGui::PushStyleColor(ImGuiCol_FrameBg,white);
-					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,white);
-					ImGui::PushStyleColor(ImGuiCol_FrameBgActive,white);
-					ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
-					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize,1.0f);
-					ImGui::SetCursorScreenPos(ImVec2(left,nameY+4.0f));
+					const float nameY=pageMin.y+28.0f,scopeY=pageMin.y+76.0f,fieldX=left+112.0f;
+					const ImU32 fieldWhite=IM_COL32(255,255,255,255),fieldBlack=IM_COL32(0,0,0,255),fieldDark=IM_COL32(96,96,96,255);
+					// Campo de edición hundido, con el mismo bisel del control de texto maestro.
+					ImGui::SetCursorScreenPos(ImVec2(left,nameY+5.0f));
 					ImGui::TextUnformatted(SofiIsEnglish()?"Name:":"Nombre:");
-					ImGui::SetCursorScreenPos(ImVec2(fieldX,nameY));
-					ImGui::SetNextItemWidth(right-fieldX);
+					const ImVec2 searchFieldMin(fieldX,nameY),searchFieldMax(right,nameY+29.0f);
+					draw->AddRectFilled(searchFieldMin,searchFieldMax,fieldWhite);
+					draw->AddLine(searchFieldMin,ImVec2(searchFieldMax.x,searchFieldMin.y),fieldBlack,1.0f);
+					draw->AddLine(searchFieldMin,ImVec2(searchFieldMin.x,searchFieldMax.y),fieldBlack,1.0f);
+					draw->AddLine(ImVec2(searchFieldMin.x+1.0f,searchFieldMin.y+1.0f),ImVec2(searchFieldMax.x-1.0f,searchFieldMin.y+1.0f),fieldDark,1.0f);
+					draw->AddLine(ImVec2(searchFieldMin.x+1.0f,searchFieldMin.y+1.0f),ImVec2(searchFieldMin.x+1.0f,searchFieldMax.y-1.0f),fieldDark,1.0f);
+					draw->AddLine(ImVec2(searchFieldMin.x+1.0f,searchFieldMax.y-1.0f),ImVec2(searchFieldMax.x-1.0f,searchFieldMax.y-1.0f),fieldWhite,1.0f);
+					draw->AddLine(ImVec2(searchFieldMax.x-1.0f,searchFieldMin.y+1.0f),ImVec2(searchFieldMax.x-1.0f,searchFieldMax.y-1.0f),fieldWhite,1.0f);
+					ImGui::SetCursorScreenPos(ImVec2(searchFieldMin.x+3.0f,searchFieldMin.y+2.0f));
+					ImGui::PushStyleColor(ImGuiCol_FrameBg,fieldWhite);
+					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,fieldWhite);
+					ImGui::PushStyleColor(ImGuiCol_FrameBgActive,fieldWhite);
+					ImGui::PushStyleColor(ImGuiCol_Border,fieldWhite);
+					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,ImVec2(1.0f,2.0f));
+					ImGui::SetNextItemWidth(searchFieldMax.x-searchFieldMin.x-7.0f);
 					if(SofiWinOS2SearchFieldFocusPending){ImGui::SetKeyboardFocusHere();SofiWinOS2SearchFieldFocusPending=false;}
 					ImGui::InputText("##OS2SearchObjectName",SofiWinOS2SearchName,sizeof(SofiWinOS2SearchName));
-
-					ImGui::SetCursorScreenPos(ImVec2(left,folderY+4.0f));
-					ImGui::TextUnformatted(SofiIsEnglish()?"Starting folder:":"Carpeta de inicio:");
-					static std::vector<std::string> searchRoots;
-					static bool searchRootsLoaded=false;
-					if(!searchRootsLoaded)
-					{
-						searchRoots.push_back(SofiIsEnglish()?"<All drives>":"<Todas las unidades>");
-#if defined(_WIN32)
-						const DWORD driveMask=GetLogicalDrives();
-						for(int drive=0;drive<26;++drive)
-							if(driveMask&(1u<<drive)){char drivePath[4]={(char)('A'+drive),':','\\','\0'};searchRoots.push_back(drivePath);}
-#endif
-						searchRootsLoaded=true;
-					}
-					if(SofiWinOS2SearchRootIndex>=(int)searchRoots.size())SofiWinOS2SearchRootIndex=0;
-					ImGui::SetCursorScreenPos(ImVec2(fieldX,folderY));
-					ImGui::SetNextItemWidth(ImMax(150.0f,right-fieldX-112.0f));
-					const char* rootPreview=searchRoots.empty()?(SofiIsEnglish()?"<All drives>":"<Todas las unidades>"):searchRoots[(size_t)SofiWinOS2SearchRootIndex].c_str();
-					if(ImGui::BeginCombo("##OS2SearchStartingFolder",rootPreview))
-					{
-						for(int root=0;root<(int)searchRoots.size();++root)
-						{
-							const bool selected=root==SofiWinOS2SearchRootIndex;
-							if(ImGui::Selectable(searchRoots[(size_t)root].c_str(),selected)){SofiWinOS2SearchRootIndex=root;SofiPlaySystemSound("ENTER");}
-							if(selected)ImGui::SetItemDefaultFocus();
-						}
-						ImGui::EndCombo();
-					}
-					ImGui::SameLine();
-					if(SofiWinOS2DrawBeveledButton("##OS2SearchLocate",SofiIsEnglish()?"Locate...":"Localizar...",ImVec2(96.0f,25.0f)))
-						SofiWinOS2SearchStatus=SofiIsEnglish()?"Choose a drive from the list.":"Seleccione una unidad de la lista.";
-					ImGui::PopStyleVar();
+					ImGui::PopStyleVar(2);
 					ImGui::PopStyleColor(4);
 
-					const float optionsTop=folderY+46.0f;
-					const ImVec2 optionsMin(left,optionsTop),optionsMax(left+340.0f,optionsTop+104.0f);
+					ImGui::SetCursorScreenPos(ImVec2(left,scopeY+5.0f));
+					ImGui::TextUnformatted(SofiIsEnglish()?"Look in:":"Buscar en:");
+					// Find Objects conserva el selector original, pero solo ofrece el espacio virtual OS/2.
+					// Nunca enumera letras de unidad ni consulta el sistema de archivos anfitrión.
+					const std::vector<std::string> os2SearchScopes={SofiIsEnglish()?"OS/2 Drives":"Unidades OS/2"};
+					SofiWinOS2SearchRootIndex=0;
+					SofiWinOS2DrawGamePropertiesSpinButton("##OS2SearchScope",os2SearchScopes,SofiWinOS2SearchRootIndex,fieldX,0.0f,scopeY);
+
+					const float optionsTop=scopeY+54.0f;
+					const ImVec2 optionsMin(left,optionsTop),optionsMax(left+364.0f,optionsTop+112.0f);
 					const char* optionsTitle=SofiIsEnglish()?"Options:":"Opciones:";
 					const ImVec2 titleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,optionsTitle);
+					// Group box OS/2 reutilizando el bisel hundido del Panel Maestro Controles.
 					draw->AddRectFilled(optionsMin,optionsMax,gray);
-					draw->AddLine(optionsMin,ImVec2(optionsMin.x+8.0f,optionsMin.y),dark,1.0f);
-					draw->AddLine(ImVec2(optionsMin.x+titleSize.x+16.0f,optionsMin.y),ImVec2(optionsMax.x,optionsMin.y),dark,1.0f);
-					draw->AddLine(optionsMin,ImVec2(optionsMin.x,optionsMax.y),dark,1.0f);
-					draw->AddLine(ImVec2(optionsMax.x,optionsMin.y),optionsMax,dark,1.0f);
-					draw->AddLine(ImVec2(optionsMin.x,optionsMax.y),optionsMax,dark,1.0f);
-					SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(optionsMin.x+10.0f,optionsMin.y-8.0f),IM_COL32(0,0,128,255),optionsTitle);
-					ImGui::SetCursorScreenPos(ImVec2(optionsMin.x+16.0f,optionsMin.y+22.0f));
-					ImGui::Checkbox(SofiIsEnglish()?"Search in all subfolders":"Buscar en todas las subcarpetas",&SofiWinOS2SearchSubfolders);
-					ImGui::SetCursorScreenPos(ImVec2(optionsMin.x+16.0f,optionsMin.y+58.0f));
-					ImGui::Checkbox(SofiIsEnglish()?"Save results":"Guardar los resultados",&SofiWinOS2SearchSaveResults);
+					const ImU32 frameBase=IM_COL32(176,176,176,255),frameLight=IM_COL32(255,255,255,255),frameShadow=IM_COL32(160,160,160,255);
+					const float titleGapMin=optionsMin.x+5.0f,titleGapMax=optionsMin.x+10.0f+titleSize.x;
+					draw->AddLine(ImVec2(optionsMin.x,optionsMin.y),ImVec2(titleGapMin,optionsMin.y),frameBase,1.0f);
+					draw->AddLine(ImVec2(titleGapMax,optionsMin.y),ImVec2(optionsMax.x,optionsMin.y),frameBase,1.0f);
+					draw->AddLine(optionsMin,ImVec2(optionsMin.x,optionsMax.y),frameBase,1.0f);
+					draw->AddLine(ImVec2(optionsMax.x,optionsMin.y),optionsMax,frameBase,1.0f);
+					draw->AddLine(ImVec2(optionsMin.x,optionsMax.y),optionsMax,frameBase,1.0f);
+					draw->AddLine(ImVec2(optionsMin.x+1.0f,optionsMin.y+1.0f),ImVec2(titleGapMin,optionsMin.y+1.0f),frameLight,1.0f);
+					draw->AddLine(ImVec2(titleGapMax,optionsMin.y+1.0f),ImVec2(optionsMax.x-1.0f,optionsMin.y+1.0f),frameLight,1.0f);
+					draw->AddLine(ImVec2(optionsMin.x+1.0f,optionsMin.y+1.0f),ImVec2(optionsMin.x+1.0f,optionsMax.y-1.0f),frameLight,1.0f);
+					draw->AddLine(ImVec2(optionsMin.x+1.0f,optionsMax.y-1.0f),ImVec2(optionsMax.x-1.0f,optionsMax.y-1.0f),frameShadow,1.0f);
+					draw->AddLine(ImVec2(optionsMax.x-1.0f,optionsMin.y+1.0f),ImVec2(optionsMax.x-1.0f,optionsMax.y-1.0f),frameShadow,1.0f);
+					SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(optionsMin.x+7.0f,optionsMin.y-8.0f),IM_COL32(0,0,128,255),optionsTitle);
+					ImGui::SetCursorScreenPos(ImVec2(optionsMin.x+16.0f,optionsMin.y+25.0f));
+					SofiWinOS2DrawMasterControlsCheckBox("##OS2SearchSubfolders",SofiIsEnglish()?"Search in all subfolders":"Buscar en todas las subcarpetas",SofiWinOS2SearchSubfolders);
+					ImGui::SetCursorScreenPos(ImVec2(optionsMin.x+16.0f,optionsMin.y+66.0f));
+					SofiWinOS2DrawMasterControlsCheckBox("##OS2SearchSaveResults",SofiIsEnglish()?"Save results":"Guardar los resultados",SofiWinOS2SearchSaveResults);
 
 					const ImVec2 moreMin(optionsMax.x+18.0f,optionsTop+34.0f);
 					ImGui::SetCursorScreenPos(moreMin);
