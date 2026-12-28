@@ -783,8 +783,8 @@ struct SofiWinOS2MasterPanelWindowState
  bool geometryLoaded, applyGeometry, maximized;
  ImVec2 pos, size, restoredPos, restoredSize;
  SofiWinOS2MasterPanelWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
-  pos(0.0f,0.0f), size(560.0f,680.0f),
-  restoredPos(0.0f,0.0f), restoredSize(560.0f,680.0f) {}
+  pos(0.0f,0.0f), size(560.0f,500.0f),
+  restoredPos(0.0f,0.0f), restoredSize(560.0f,500.0f) {}
 };
 static SofiWinOS2MasterPanelWindowState SofiWinOS2MasterPanelWindow;
 struct SofiWinOS2ThemesSofiSpacePanelWindowState
@@ -17673,7 +17673,7 @@ ImGui::SameLine(0.0f, quickButtonGap);
 					const ImVec2 display = ImGui::GetIO().DisplaySize;
 					if (!SofiWin3xVideoGeometryInitialized)
 					{
-						SofiWin3xVideoRestorePos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+						SofiWin3xVideoRestorePos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 500.0f) * 0.5f);
 						SofiWin3xVideoRestoreSize = ImVec2(560.0f, 680.0f);
 						ImGui::SetNextWindowPos(SofiWin3xVideoRestorePos, ImGuiCond_Always);
 						ImGui::SetNextWindowSize(SofiWin3xVideoRestoreSize, ImGuiCond_Always);
@@ -25277,7 +25277,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 						const float savedWidth = (float)atof(sw.c_str());
 						const float savedHeight = (float)atof(sh.c_str());
 						if (savedWidth >= 360.0f && savedHeight >= 420.0f)
-							SofiWinOS2LockScreenWindow.size = ImVec2(savedWidth, savedHeight);
+							SofiWinOS2LockScreenWindow.size = ImVec2(savedWidth, ImMin(savedHeight, 500.0f));
 					}
 					SofiWinOS2LockScreenWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2LockScreenWindow.pos.x, display.x - SofiWinOS2LockScreenWindow.size.x - 4.0f));
 					SofiWinOS2LockScreenWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2LockScreenWindow.pos.y, display.y - SofiWinOS2LockScreenWindow.size.y - 4.0f));
@@ -25326,8 +25326,8 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					const ImU32 gray = IM_COL32(206,206,206,255);
 					const ImU32 light = IM_COL32(255,255,255,255);
 					const ImU32 dark = IM_COL32(96,96,96,255);
-					const ImVec2 pageMin(p.x+12.0f,p.y+54.0f), pageMax(p.x+z.x-12.0f,p.y+z.y-70.0f);
-					draw->AddRectFilled(ImVec2(p.x+7.0f,p.y+55.0f),ImVec2(p.x+z.x-7.0f,p.y+z.y-52.0f),gray);
+					const ImVec2 pageMin(p.x+12.0f,p.y+54.0f), pageMax(p.x+z.x-12.0f,p.y+z.y-18.0f);
+					draw->AddRectFilled(ImVec2(p.x+7.0f,p.y+55.0f),ImVec2(p.x+z.x-7.0f,p.y+z.y-7.0f),gray);
 					// Se elimina el marco de la hoja; queda el bisel del grupo de bloqueo.
 					// Contenido del panel Bloqueo del sistema. Se conserva un solo marco exterior.
 					static char newLockPin[5] = {};
@@ -25361,6 +25361,10 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					const float fieldsTop=contentMin.y+91.0f;
 					const float labelX=contentMin.x+18.0f;
 					const float inputX=contentMin.x+145.0f;
+					// Los tres campos del panel usan blanco OS/2, también en hover y foco.
+					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255,255,255,255));
+					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,255));
 					ImGui::SetCursorScreenPos(ImVec2(labelX,fieldsTop+5.0f));
 					ImGui::TextUnformatted(SofiIsEnglish() ? "New PIN:" : "Nuevo PIN:");
 					ImGui::SetCursorScreenPos(ImVec2(inputX,fieldsTop));
@@ -25379,14 +25383,11 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					ImGui::SetCursorScreenPos(ImVec2(labelX,statusY+13.0f));
 					ImGui::TextUnformatted(SofiIsEnglish() ? "Status:" : "Estado:");
 					ImGui::SetCursorScreenPos(ImVec2(inputX,statusY+9.0f));
-					ImGui::PushItemFlag(ImGuiItemFlags_Disabled,true);
-					ImGui::PushStyleVar(ImGuiStyleVar_Alpha,0.85f);
 					ImGui::SetNextItemWidth(220.0f);
 					char statusText[64];
 					snprintf(statusText,sizeof(statusText),"%s",systemLockEnabled ? (SofiIsEnglish()?"Lock: Enabled":"Bloqueo: Activado") : (SofiIsEnglish()?"Lock: Disabled":"Bloqueo: Desactivado"));
 					ImGui::InputText("##OS2LockStatus",statusText,sizeof(statusText),ImGuiInputTextFlags_ReadOnly);
-					ImGui::PopStyleVar();
-					ImGui::PopItemFlag();
+					ImGui::PopStyleColor(3);
 					if(lockPinMessageError)
 					{
 						ImGui::SetCursorScreenPos(ImVec2(labelX,statusY+43.0f));
