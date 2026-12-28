@@ -652,7 +652,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  else d->AddRect(p,e,dk);
  d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
  const bool isOS2IconView = id && (strcmp(id, "WinOS2System") == 0 || strcmp(id, "WinOS2SystemConfiguration") == 0 || strcmp(id, "WinOS2CommandIndicators") == 0 || strcmp(id, "WinOS2MinimizedViewer") == 0);
- const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0);
+ const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0 || strcmp(id, "OS2DisketteError") == 0);
  const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : (isOS2HelpPanel ? "" : " - Propiedades");
  const std::string os2Caption = std::string(title ? title : "") + os2CaptionSuffix;
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
@@ -923,6 +923,11 @@ static bool SofiWinOS2BackgroundStylesPanelFocusPending = false;
 static SofiWinOS2SystemWindowState SofiWinOS2SystemState;
 static bool SofiWinOS2MinimizedViewerOpen=false;
 static bool SofiWinOS2ToolbarVisible=true;
+static bool SofiWinOS2DisketteErrorOpen=false;
+static bool SofiWinOS2DisketteErrorFocusPending=false;
+static bool SofiWinOS2DisketteErrorReturnCode=false;
+static bool SofiWinOS2DisketteErrorHelpShown=false;
+
 struct SofiWinOS2MinimizedViewerWindowState
 {
  bool geometryLoaded,maximized;ImVec2 pos,size,restoredPos,restoredSize;
@@ -36064,7 +36069,15 @@ ImGui::EndChild();
 					{
 						const float x=rightX+i*(smallW+smallGap);
 						ImGui::SetCursorScreenPos(ImVec2(x,iconY));
-						SofiWinOS2DrawBeveledButton(("##OS2ToolbarIconButton"+std::to_string(i)).c_str(),"",ImVec2(smallW,iconH));
+						const bool toolbarIconPressed=SofiWinOS2DrawBeveledButton(("##OS2ToolbarIconButton"+std::to_string(i)).c_str(),"",ImVec2(smallW,iconH));
+						if(toolbarIconPressed && i==0)
+						{
+							SofiWinOS2DisketteErrorOpen=true;
+							SofiWinOS2DisketteErrorFocusPending=true;
+							SofiWinOS2DisketteErrorHelpShown=false;
+							SofiWinOS2DisketteErrorReturnCode=false;
+							SofiPlaySystemSound("error");
+						}
 						const unsigned int texture=SofiLoadOS2ToolbarTexture(14+i);
 						if(texture)
 						{
@@ -36081,6 +36094,153 @@ ImGui::EndChild();
 				ImGui::End();
 				ImGui::PopStyleVar(3);
 			}
+			// OS/2 Warp 4 simulated SYS0039 dialog for the bottom-toolbar diskette icon.
+			// This is a pure SOFIA-Pure UI message: it never accesses a host A: drive.
+			if(SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2DisketteErrorOpen && SofiUIVisible)
+			{
+				const ImVec2 display=ImGui::GetIO().DisplaySize;
+				// Modal click shield: prevents interaction with desktop/toolbar behind the error.
+				ImGui::SetNextWindowPos(ImVec2(0.0f,0.0f),ImGuiCond_Always);
+				ImGui::SetNextWindowSize(display,ImGuiCond_Always);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(0,0,0,0));
+				const ImGuiWindowFlags shieldFlags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|
+					ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse|
+					ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBackground;
+				if(ImGui::Begin("##OS2DisketteErrorShield",NULL,shieldFlags))
+					ImGui::InvisibleButton("##OS2DisketteErrorShieldButton",display);
+				ImGui::End();
+				ImGui::PopStyleColor();
+				ImGui::PopStyleVar(3);
+
+				const ImVec2 dialogSize(520.0f,350.0f);
+				ImGui::SetNextWindowPos(ImVec2((display.x-dialogSize.x)*0.5f,(display.y-dialogSize.y)*0.5f),ImGuiCond_Appearing);
+				ImGui::SetNextWindowSize(dialogSize,ImGuiCond_Appearing);
+				if(SofiWinOS2DisketteErrorFocusPending)
+				{
+					ImGui::SetNextWindowFocus();
+					SofiWinOS2DisketteErrorFocusPending=false;
+				}
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));
+				ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+				const ImGuiWindowFlags dialogFlags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|
+					ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
+				if(ImGui::Begin("##OS2DisketteErrorDialog",&SofiWinOS2DisketteErrorOpen,dialogFlags))
+				{
+					const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
+					bool minimizeRequested=false,maximizeRequested=false,closeRequested=false;
+					SofiWinOS2DrawWindowChrome("System Error - Toolbar","OS2DisketteError",7,false,
+						minimizeRequested,maximizeRequested,closeRequested);
+					ImDrawList* errorDraw=ImGui::GetWindowDrawList();
+					const ImU32 face=IM_COL32(206,206,206,255);
+					const ImU32 black=IM_COL32(0,0,0,255);
+					const ImU32 blue=IM_COL32(0,0,128,255);
+					const ImU32 light=IM_COL32(255,255,255,255);
+					const ImU32 mid=IM_COL32(160,160,160,255);
+					const ImU32 shadow=IM_COL32(96,96,96,255);
+					errorDraw->AddRectFilled(ImVec2(p.x+7.0f,p.y+55.0f),ImVec2(p.x+z.x-7.0f,p.y+z.y-7.0f),face);
+
+					// Group box helper: same gray 3D frames and blue captions as Master Panel Controls.
+					auto drawErrorGroup=[&](const char* caption,const ImVec2& a,const ImVec2& b)
+					{
+						const ImVec2 captionSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,caption);
+						const float gapA=a.x+7.0f,gapB=gapA+captionSize.x+8.0f;
+						errorDraw->AddRectFilled(a,b,face);
+						errorDraw->AddLine(a,ImVec2(gapA,a.y),mid,1.0f);
+						errorDraw->AddLine(ImVec2(gapB,a.y),ImVec2(b.x,a.y),mid,1.0f);
+						errorDraw->AddLine(a,ImVec2(a.x,b.y),mid,1.0f);
+						errorDraw->AddLine(ImVec2(b.x,a.y),b,mid,1.0f);
+						errorDraw->AddLine(ImVec2(a.x,b.y),b,mid,1.0f);
+						errorDraw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(gapA,a.y+1.0f),light,1.0f);
+						errorDraw->AddLine(ImVec2(gapB,a.y+1.0f),ImVec2(b.x-1.0f,a.y+1.0f),light,1.0f);
+						errorDraw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(a.x+1.0f,b.y-1.0f),light,1.0f);
+						errorDraw->AddLine(ImVec2(a.x+1.0f,b.y-1.0f),ImVec2(b.x-1.0f,b.y-1.0f),shadow,1.0f);
+						errorDraw->AddLine(ImVec2(b.x-1.0f,a.y+1.0f),ImVec2(b.x-1.0f,b.y-1.0f),shadow,1.0f);
+						SofiWinOS2DrawRoleText(errorDraw,SOFI_WIN3X_FONT_MENU,ImVec2(a.x+7.0f,a.y-8.0f),blue,caption);
+					};
+
+					const float contentLeft=p.x+22.0f,contentRight=p.x+z.x-22.0f;
+					const ImVec2 messageMin(contentLeft,p.y+82.0f),messageMax(contentRight,p.y+171.0f);
+					drawErrorGroup("SYS0039",messageMin,messageMax);
+					SofiWinOS2DrawRoleText(errorDraw,SOFI_WIN3X_FONT_MENU,
+						ImVec2(contentLeft+17.0f,messageMin.y+25.0f),black,"The A: device is not ready.");
+					if(SofiWinOS2DisketteErrorHelpShown)
+						SofiWinOS2DrawRoleText(errorDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(contentLeft+17.0f,messageMin.y+49.0f),blue,"Help is not available for this simulated device.");
+
+					const ImVec2 optionsMin(contentLeft,p.y+187.0f),optionsMax(contentRight,p.y+287.0f);
+					drawErrorGroup("Options",optionsMin,optionsMax);
+					const char* radioLabels[2]={"Return error code to program","Retry command or operation"};
+					const float radioX=contentLeft+19.0f,radioStartY=optionsMin.y+25.0f,radioRadius=8.0f,radioGap=31.0f;
+					for(int i=0;i<2;++i)
+					{
+						const float cy=radioStartY+(float)i*radioGap+radioRadius;
+						const ImVec2 center(radioX+radioRadius,cy);
+						const ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,radioLabels[i]);
+						errorDraw->AddCircleFilled(center,radioRadius,face,16);
+						errorDraw->AddCircle(center,radioRadius,shadow,16,1.0f);
+						const float arcRadius=radioRadius-1.5f;
+						for(int segment=0;segment<8;++segment)
+						{
+							const float a0=3.14159265f+(3.14159265f*(float)segment/8.0f);
+							const float a1=3.14159265f+(3.14159265f*(float)(segment+1)/8.0f);
+							errorDraw->AddLine(ImVec2(center.x+cosf(a0)*arcRadius,center.y+sinf(a0)*arcRadius),
+								ImVec2(center.x+cosf(a1)*arcRadius,center.y+sinf(a1)*arcRadius),light,1.0f);
+							const float b0=3.14159265f*(float)segment/8.0f;
+							const float b1=3.14159265f*(float)(segment+1)/8.0f;
+							errorDraw->AddLine(ImVec2(center.x+cosf(b0)*arcRadius,center.y+sinf(b0)*arcRadius),
+								ImVec2(center.x+cosf(b1)*arcRadius,center.y+sinf(b1)*arcRadius),mid,1.0f);
+						}
+						if((SofiWinOS2DisketteErrorReturnCode?0:1)==i)
+							errorDraw->AddCircleFilled(center,3.0f,black,12);
+						SofiWinOS2DrawRoleText(errorDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(radioX+radioRadius*2.0f+6.0f,cy-labelSize.y*0.5f),black,radioLabels[i]);
+						ImGui::SetCursorScreenPos(ImVec2(radioX,cy-radioRadius-2.0f));
+						if(ImGui::InvisibleButton(i==0?"##OS2DisketteErrorReturn":"##OS2DisketteErrorRetry",
+							ImVec2(radioRadius*2.0f+8.0f+labelSize.x,radioRadius*2.0f+4.0f)))
+						{
+							SofiWinOS2DisketteErrorReturnCode=(i==0);
+							SofiPlaySystemSound("SELECT");
+						}
+					}
+
+					const float buttonY=p.y+z.y-45.0f;
+					const ImVec2 okMin(contentLeft+5.0f,buttonY),okMax(okMin.x+76.0f,buttonY+28.0f);
+					const ImVec2 helpMin(okMax.x+15.0f,buttonY),helpMax(helpMin.x+82.0f,buttonY+28.0f);
+					const bool okDown=ImGui::IsWindowHovered()&&ImGui::IsMouseDown(ImGuiMouseButton_Left)&&ImRect(okMin,okMax).Contains(ImGui::GetIO().MousePos);
+					SofiWinOS2DrawFooterButton(errorDraw,okMin,okMax,"OK",face,light,shadow,okDown);
+					ImGui::SetCursorScreenPos(okMin);
+					if(ImGui::InvisibleButton("##OS2DisketteErrorOK",ImVec2(okMax.x-okMin.x,okMax.y-okMin.y)))
+					{
+						SofiWinOS2DisketteErrorOpen=false;
+						SofiWinOS2DisketteErrorHelpShown=false;
+						SofiPlaySystemSound("ENTER");
+					}
+					const bool helpDown=ImGui::IsWindowHovered()&&ImGui::IsMouseDown(ImGuiMouseButton_Left)&&ImRect(helpMin,helpMax).Contains(ImGui::GetIO().MousePos);
+					SofiWinOS2DrawFooterButton(errorDraw,helpMin,helpMax,"Help",face,light,shadow,helpDown);
+					ImGui::SetCursorScreenPos(helpMin);
+					if(ImGui::InvisibleButton("##OS2DisketteErrorHelp",ImVec2(helpMax.x-helpMin.x,helpMax.y-helpMin.y)))
+					{
+						SofiWinOS2DisketteErrorHelpShown=true;
+						SofiPlaySystemSound("SELECT");
+					}
+					if(closeRequested)
+					{
+						SofiWinOS2DisketteErrorOpen=false;
+						SofiWinOS2DisketteErrorHelpShown=false;
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(3);
+				ImGui::PopStyleVar(3);
+			}
+
 			// OS/2 top-toolbar lock button (second control after the application switcher).
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiUIVisible && !SofiWinOS2LockOverlayOpen)
 			{
