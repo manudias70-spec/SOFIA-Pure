@@ -1006,6 +1006,11 @@ static void SofiWinOS2RunFindObjectsSearch()
  for(int i=0;i<27;++i)
  {
   const auto& entry=SofiWinOS2MinimizedWindows[i];
+  // Solo objetos OS/2 habilitados: objetos registrados en el escritorio/sistema,
+  // carpetas reales del escritorio y la función de bloqueo OS/2.
+  // Excluir paneles de prueba, paneles retirados, ventanas heredadas y el propio buscador.
+  const bool activeOS2Object=(entry.desktopObjectId>=0||(i>=17&&i<=21)||i==25);
+  if(!activeOS2Object) continue;
   const bool topLevelObject=(i==0||(i>=17&&i<=21));
   if(!SofiWinOS2SearchSubfolders&&!topLevelObject) continue;
   std::string terms=SofiWinOS2FindNormalize(std::string(entry.title?entry.title:"")+" "+(entry.titleEnglish?entry.titleEnglish:""));
