@@ -3469,7 +3469,7 @@ static void SofiSystemSoundLog(const std::string& message)
 	char* lastSeparator = strrchr(executablePath, '\\\\');
 	if (!lastSeparator) lastSeparator = strrchr(executablePath, '/');
 	if (!lastSeparator) return;
-	*(lastSeparator + 1) = '\\0';
+	*(lastSeparator + 1) = '\0';
 	std::ofstream log((std::string(executablePath) + "sofi_system_sounds.log").c_str(), std::ios::out | std::ios::app);
 	if (log) log << message << std::endl;
 #else
@@ -25428,7 +25428,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 							}
 							else if(action==1)
 							{
-								newLockPin[0]=confirmLockPin[0]=appliedLockPin[0]='\\0';
+								newLockPin[0]=confirmLockPin[0]=appliedLockPin[0]='\0';
 								systemLockEnabled=false; lockPinMessageError=false; lockPinMessageApplied=false;
 							}
 							else { SofiWinOS2LockScreenOpen=false; SofiWinOS2LockScreenFocusPending=false; }
