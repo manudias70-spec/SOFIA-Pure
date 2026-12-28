@@ -927,6 +927,8 @@ static bool SofiWinOS2DisketteErrorOpen=false;
 static bool SofiWinOS2DisketteErrorFocusPending=false;
 static bool SofiWinOS2DisketteErrorReturnCode=false;
 static bool SofiWinOS2DisketteErrorHelpShown=false;
+static bool SofiWinOS2DisketteErrorMaximized=false;
+static bool SofiWinOS2DisketteErrorRestorePending=false;
 
 struct SofiWinOS2MinimizedViewerWindowState
 {
@@ -36074,6 +36076,8 @@ ImGui::EndChild();
 						{
 							SofiWinOS2DisketteErrorOpen=true;
 							SofiWinOS2DisketteErrorFocusPending=true;
+							SofiWinOS2DisketteErrorMaximized=false;
+							SofiWinOS2DisketteErrorRestorePending=false;
 							SofiWinOS2DisketteErrorHelpShown=false;
 							SofiWinOS2DisketteErrorReturnCode=false;
 							SofiPlaySystemSound("error");
@@ -36116,8 +36120,23 @@ ImGui::EndChild();
 				ImGui::PopStyleVar(3);
 
 				const ImVec2 dialogSize(520.0f,350.0f);
-				ImGui::SetNextWindowPos(ImVec2((display.x-dialogSize.x)*0.5f,(display.y-dialogSize.y)*0.5f),ImGuiCond_Appearing);
-				ImGui::SetNextWindowSize(dialogSize,ImGuiCond_Appearing);
+				if(SofiWinOS2DisketteErrorMaximized)
+				{
+					const float workTop=SofiOS2WorkAreaTop(display);
+					ImGui::SetNextWindowPos(ImVec2(4.0f,workTop),ImGuiCond_Always);
+					ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-workTop-4.0f),ImGuiCond_Always);
+				}
+				else if(SofiWinOS2DisketteErrorRestorePending)
+				{
+					ImGui::SetNextWindowPos(ImVec2((display.x-dialogSize.x)*0.5f,(display.y-dialogSize.y)*0.5f),ImGuiCond_Always);
+					ImGui::SetNextWindowSize(dialogSize,ImGuiCond_Always);
+					SofiWinOS2DisketteErrorRestorePending=false;
+				}
+				else
+				{
+					ImGui::SetNextWindowPos(ImVec2((display.x-dialogSize.x)*0.5f,(display.y-dialogSize.y)*0.5f),ImGuiCond_Appearing);
+					ImGui::SetNextWindowSize(dialogSize,ImGuiCond_Appearing);
+				}
 				if(SofiWinOS2DisketteErrorFocusPending)
 				{
 					ImGui::SetNextWindowFocus();
@@ -36135,7 +36154,7 @@ ImGui::EndChild();
 				{
 					const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
 					bool minimizeRequested=false,maximizeRequested=false,closeRequested=false;
-					SofiWinOS2DrawWindowChrome("System Error - Toolbar","OS2DisketteError",7,false,
+					SofiWinOS2DrawWindowChrome("System Error - Toolbar","OS2DisketteError",7,SofiWinOS2DisketteErrorMaximized,
 						minimizeRequested,maximizeRequested,closeRequested);
 					ImDrawList* errorDraw=ImGui::GetWindowDrawList();
 					const ImU32 face=IM_COL32(206,206,206,255);
@@ -36230,10 +36249,16 @@ ImGui::EndChild();
 						SofiWinOS2DisketteErrorHelpShown=true;
 						SofiPlaySystemSound("SELECT");
 					}
-					if(closeRequested)
+					if(maximizeRequested)
+					{
+						SofiWinOS2DisketteErrorMaximized=!SofiWinOS2DisketteErrorMaximized;
+						SofiWinOS2DisketteErrorRestorePending=!SofiWinOS2DisketteErrorMaximized;
+					}
+					if(closeRequested||minimizeRequested)
 					{
 						SofiWinOS2DisketteErrorOpen=false;
 						SofiWinOS2DisketteErrorHelpShown=false;
+						SofiWinOS2DisketteErrorMaximized=false;
 					}
 				}
 				ImGui::End();
