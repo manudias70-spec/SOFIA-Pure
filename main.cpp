@@ -36483,66 +36483,6 @@ ImGui::EndChild();
 				ImGui::PopStyleVar(3);
 			}
 
-			// OS/2 top-toolbar lock button (second control after the application switcher).
-			if (SofiIsOS2Skin(SofiSkinSelection) && SofiUIVisible && !SofiWinOS2LockOverlayOpen)
-			{
-				const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
-				const float toolbarScale = displaySize.x / 1920.0f;
-				const ImVec2 targetPos(163.0f * toolbarScale, 2.0f * toolbarScale);
-				const ImVec2 targetSize(53.0f * toolbarScale, 45.0f * toolbarScale);
-				ImGui::SetNextWindowPos(targetPos, ImGuiCond_Always);
-				ImGui::SetNextWindowSize(targetSize, ImGuiCond_Always);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(0, 0, 0, 0));
-				const ImGuiWindowFlags hitFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
-					ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
-					ImGuiWindowFlags_NoBackground;
-				if (ImGui::Begin("##OS2TopLockActivation", NULL, hitFlags))
-				{
-					if (ImGui::InvisibleButton("##OS2ActivateLockScreen", targetSize))
-					{
-						SofiWinOS2EnteredLockPin[0] = '\0';
-						SofiWinOS2LockOverlayOpen = true;
-							SofiWinOS2LockPinFocusPending = true;
-						SofiPlaySystemSound("SELECT");
-					}
-				}
-				ImGui::End();
-				ImGui::PopStyleColor();
-				ImGui::PopStyleVar(2);
-			}
-
-			// OS/2 top-toolbar Search Objects button (button id 3 in the Warp bar).
-			if (SofiIsOS2Skin(SofiSkinSelection) && SofiUIVisible)
-			{
-				const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
-				const float toolbarScale = displaySize.x / 1920.0f;
-				const ImVec2 targetPos(218.0f * toolbarScale, 2.0f * toolbarScale);
-				const ImVec2 targetSize(53.0f * toolbarScale, 45.0f * toolbarScale);
-				ImGui::SetNextWindowPos(targetPos, ImGuiCond_Always);
-				ImGui::SetNextWindowSize(targetSize, ImGuiCond_Always);
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(0, 0, 0, 0));
-				const ImGuiWindowFlags hitFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
-					ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings |
-					ImGuiWindowFlags_NoBackground;
-				if (ImGui::Begin("##OS2TopSearchActivation", NULL, hitFlags))
-				{
-					if (ImGui::InvisibleButton("##OS2ActivateSearchObjects", targetSize))
-					{
-						SofiWinOS2SearchWindowOpen = true;
-						SofiWinOS2SearchWindowFocusPending = true;
-						SofiWinOS2SearchFieldFocusPending = true;
-						SofiPlaySystemSound("SELECT");
-					}
-				}
-				ImGui::End();
-				ImGui::PopStyleColor();
-				ImGui::PopStyleVar(2);
-			}
-
 			// Fullscreen OS/2 Warp lock screen. Background artwork stays independent
 			// from the live PIN control and the decorative lock image.
 			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2LockOverlayOpen)
