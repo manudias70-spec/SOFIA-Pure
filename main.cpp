@@ -10562,8 +10562,20 @@ static struct sDOSBoxPure : public ZL_Application
 					os2WindowIconSizeLoaded = true;
 				}
 				const float os2DesktopIconLogicalSize = ImClamp(SofiWinOS2IconDisplaySize, 36.0f, 96.0f);
-				ImDrawList* os2=ImGui::GetForegroundDrawList();
 				const float s=io.DisplaySize.x/1920.0f, bh=50.0f*s;
+				const ImVec2 topBarSize(io.DisplaySize.x,bh);
+				ImGui::SetNextWindowPos(ImVec2(0.0f,0.0f),ImGuiCond_Always);
+				ImGui::SetNextWindowSize(topBarSize,ImGuiCond_Always);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+				ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(0,0,0,0));
+				const ImGuiWindowFlags topBarFlags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|
+					ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse|
+					ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBackground|ImGuiWindowFlags_NoCollapse|
+					ImGuiWindowFlags_NoFocusOnAppearing;
+				if(ImGui::Begin("##OS2WarpTopBarControls",NULL,topBarFlags))
+				{
+				ImDrawList* os2=ImGui::GetForegroundDrawList();
 				const ImU32 face=IM_COL32(190,192,194,255), hi=IM_COL32(250,250,250,255), lo=IM_COL32(91,94,98,255), ink=IM_COL32(28,29,32,255);
 				const char* os2HoveredTip=nullptr;
 				ImVec2 os2TipMouse(0.0f,0.0f);
@@ -10572,18 +10584,48 @@ static struct sDOSBoxPure : public ZL_Application
 				os2->AddLine(ImVec2(0,0),ImVec2(io.DisplaySize.x,0),hi,s);
 				os2->AddLine(ImVec2(0,bh-s),ImVec2(io.DisplaySize.x,bh-s),lo,s);
 				auto button=[&](float x,float w,int id,float iw,float ih){
-					ImVec2 a(x*s,2*s),b((x+w)*s,bh-3*s);
-					// OS/2-style raised 3D button: outer shadow, bright bevel, and inner edge.
+					(void)iw;(void)ih;
+					const ImVec2 a(x*s,2*s),b((x+w)*s,bh-3*s);
+					ImGui::SetCursorScreenPos(a);
+					ImGui::PushID(id);
+					const bool clicked=ImGui::InvisibleButton("##OS2WarpTopBarButton",ImVec2(b.x-a.x,b.y-a.y));
+					const bool hovered=ImGui::IsItemHovered();
+					const bool pressed=ImGui::IsItemActive();
+					const bool activated=ImGui::IsItemActivated();
+					ImGui::PopID();
+					if(activated)SofiPlaySystemSound("SELECT");
+
+					// Botón OS/2 real: el bisel se invierte mientras el puntero lo mantiene presionado.
 					os2->AddRectFilled(ImVec2(a.x+s,a.y+s),ImVec2(b.x+s,b.y+s),IM_COL32(72,74,77,150));
 					os2->AddRectFilled(a,b,face);
-					os2->AddLine(a,ImVec2(b.x-s,a.y),IM_COL32(255,255,255,255),2*s);
-					os2->AddLine(a,ImVec2(a.x,b.y-s),IM_COL32(255,255,255,255),2*s);
-					os2->AddLine(ImVec2(a.x+2*s,b.y-2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(105,108,112,255),2*s);
-					os2->AddLine(ImVec2(b.x-2*s,a.y+2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(0,0,0,255),2*s);
-					os2->AddLine(ImVec2(a.x+2*s,a.y+2*s),ImVec2(b.x-2*s,a.y+2*s),IM_COL32(225,226,228,255),s);
-					os2->AddLine(ImVec2(a.x+2*s,a.y+2*s),ImVec2(a.x+2*s,b.y-2*s),IM_COL32(225,226,228,255),s);
-					unsigned int t=SofiLoadOS2ToolbarTexture(id);
-					if(t){ImVec2 c((a.x+b.x)*.5f,(a.y+b.y)*.5f);os2->AddImage((ImTextureID)(intptr_t)t,ImVec2(c.x-iw*s*.5f,c.y-ih*s*.5f),ImVec2(c.x+iw*s*.5f,c.y+ih*s*.5f));}
+					os2->AddRect(a,b,IM_COL32(0,0,0,255),0.0f,0,1.0f*s);
+					if(pressed)
+					{
+						os2->AddLine(ImVec2(a.x+1*s,a.y+1*s),ImVec2(b.x-2*s,a.y+1*s),IM_COL32(64,64,64,255),2*s);
+						os2->AddLine(ImVec2(a.x+1*s,a.y+1*s),ImVec2(a.x+1*s,b.y-2*s),IM_COL32(64,64,64,255),2*s);
+						os2->AddLine(ImVec2(a.x+2*s,b.y-2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(255,255,255,255),2*s);
+						os2->AddLine(ImVec2(b.x-2*s,a.y+2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(255,255,255,255),2*s);
+					}
+					else
+					{
+						os2->AddLine(ImVec2(a.x+1*s,a.y+1*s),ImVec2(b.x-2*s,a.y+1*s),IM_COL32(255,255,255,255),2*s);
+						os2->AddLine(ImVec2(a.x+1*s,a.y+1*s),ImVec2(a.x+1*s,b.y-2*s),IM_COL32(255,255,255,255),2*s);
+						os2->AddLine(ImVec2(a.x+2*s,b.y-2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(105,108,112,255),2*s);
+						os2->AddLine(ImVec2(b.x-2*s,a.y+2*s),ImVec2(b.x-2*s,b.y-2*s),IM_COL32(0,0,0,255),2*s);
+						os2->AddLine(ImVec2(a.x+2*s,a.y+2*s),ImVec2(b.x-2*s,a.y+2*s),IM_COL32(225,226,228,255),s);
+						os2->AddLine(ImVec2(a.x+2*s,a.y+2*s),ImVec2(a.x+2*s,b.y-2*s),IM_COL32(225,226,228,255),s);
+					}
+
+					// Los PNG originales llenan toda la cara interior; no se cambian ni se vuelven a empaquetar.
+					const unsigned int t=SofiLoadOS2ToolbarTexture(id);
+					if(t)
+					{
+						const float inset=3.0f*s, shift=pressed?1.0f*s:0.0f;
+						os2->AddImage((ImTextureID)(intptr_t)t,
+							ImVec2(a.x+inset+shift,a.y+inset+shift),
+							ImVec2(b.x-inset+shift,b.y-inset+shift));
+					}
+
 					const char* tip=nullptr;
 					switch(id){
 						case 0: tip="Iniciar la aplicación o abrir el objeto"; break;
@@ -10600,9 +10642,31 @@ static struct sDOSBoxPure : public ZL_Application
 						case 12: tip="Indicadores de mandatos"; break;
 						case 13: tip="Centro de asistencia"; break;
 					}
-					if(tip && ImGui::IsMouseHoveringRect(a,b,false)){
-						os2HoveredTip=tip;
-						os2TipMouse=io.MousePos;
+					if(tip&&hovered){os2HoveredTip=tip;os2TipMouse=io.MousePos;}
+
+					// Conectar solo acciones que ya existen en el entorno OS/2.
+					if(clicked)
+					{
+						switch(id)
+						{
+							case 0: SofiWinOS2SystemOpen=true; break;
+							case 1: SofiWinOS2MinimizedViewerOpen=true; break;
+							case 2:
+								SofiWinOS2EnteredLockPin[0]='\\0';
+								SofiWinOS2LockOverlayOpen=true;
+								SofiWinOS2LockPinFocusPending=true;
+								break;
+							case 3:
+								SofiWinOS2SearchWindowOpen=true;
+								SofiWinOS2SearchWindowFocusPending=true;
+								SofiWinOS2SearchFieldFocusPending=true;
+								break;
+							case 4: ZL_Application::Quit(); break;
+							case 11: SofiWinOS2SystemConfigurationOpen=true; break;
+							case 12: SofiWinOS2CommandIndicatorsOpen=true; break;
+							case 13: os2DesktopWindowOpen[0]=true; break;
+							default: break; // Bandeja, unidades, impresoras, voz y volumen se conectan en su etapa propia.
+						}
 					}
 				};
 				button(2,104,0,96,25.3f);
@@ -10622,6 +10686,32 @@ static struct sDOSBoxPure : public ZL_Application
 				for(int i=1;i<180;++i){int a=(head+i-1)%180,b=(head+i)%180;float x1=gl+(i-1)/179.0f*(gr-gl),x2=gl+i/179.0f*(gr-gl);float y1=gb-2*s-samples[a]/100.0f*(gb-gt-4*s),y2=gb-2*s-samples[b]/100.0f*(gb-gt-4*s);os2->AddLine(ImVec2(x1,y1),ImVec2(x2,y2),IM_COL32(0,24,205,255),1.5f*s);}
 				const int ids[7]={6,7,8,9,10,11,12};for(int i=0;i<7;++i)button(756+i*55,53,ids[i],34,29);
 				button(1647,54,13,32,29);
+				const float cr=io.DisplaySize.x-2*s, clockWidth=210*s, cl=cr-clockWidth;
+				const ImVec2 clockMin(cl,3*s), clockMax(cr,bh-3*s);
+				os2->AddRectFilled(ImVec2(cl,4*s),ImVec2(cr+1*s,bh-1*s),IM_COL32(0,0,0,255));
+				os2->AddRectFilled(clockMin,clockMax,face);
+				os2->AddLine(clockMin,ImVec2(cr,3*s),IM_COL32(255,255,255,255),2*s);
+				os2->AddLine(clockMin,ImVec2(cl,bh-3*s),IM_COL32(255,255,255,255),2*s);
+				os2->AddLine(ImVec2(cl+2*s,bh-4*s),ImVec2(cr-1*s,bh-4*s),IM_COL32(70,72,75,255),s);
+				std::time_t nowTime=std::time(NULL);std::tm tmNow={};
+				#if defined(_WIN32)
+				localtime_s(&tmNow,&nowTime);
+				#else
+				if(const std::tm* local=std::localtime(&nowTime))tmNow=*local;
+				#endif
+				char clock[24]={};std::strftime(clock,sizeof(clock),"%I:%M:%S %p",&tmNow);
+				ImFont* clockFont=os2Font;
+				const float clockSize=22.0f*s;
+				ImVec2 cs=clockFont->CalcTextSizeA(clockSize,FLT_MAX,0.0f,clock);
+				const ImVec2 clockPos(cl+(clockWidth-cs.x)*0.5f,(bh-clockSize)*0.5f-1*s);
+				const ImU32 clockInk=IM_COL32(24,25,27,255);
+				os2->AddText(clockFont,clockSize,ImVec2(clockPos.x+0.7f*s,clockPos.y),clockInk,clock);
+				os2->AddText(clockFont,clockSize,clockPos,clockInk,clock);
+				}
+				ImGui::End();
+				ImGui::PopStyleColor();
+				ImGui::PopStyleVar(2);
+
 				const float cr=io.DisplaySize.x-2*s, clockWidth=210*s, cl=cr-clockWidth;
 				const ImVec2 clockMin(cl,3*s), clockMax(cr,bh-3*s);
 				// Warp clock: a broad, chunky raised panel with the original's strong lower shadow.
