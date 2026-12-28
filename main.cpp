@@ -25370,6 +25370,26 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					ImGui::SetCursorScreenPos(ImVec2(inputX,fieldsTop));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::InputText("##OS2LockNewPin",newLockPin,sizeof(newLockPin),ImGuiInputTextFlags_Password|ImGuiInputTextFlags_CharsDecimal);
+					const bool newPinFieldActive = ImGui::IsItemActive();
+					// Algunos backends no convierten las teclas Keypad en caracteres de texto.
+					// Capturamos explícitamente el teclado numérico mientras el campo tiene foco.
+					auto appendOS2KeypadDigit = [](char* value, size_t capacity, bool active)
+					{
+						if (!active) return;
+						for (int digit = 0; digit <= 9; ++digit)
+						{
+							if (ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_Keypad0 + digit), false))
+							{
+								const size_t length = strlen(value);
+								if (length + 1 < capacity)
+								{
+									value[length] = (char)('0' + digit);
+									value[length + 1] = '\\0';
+								}
+							}
+						}
+					};
+					appendOS2KeypadDigit(newLockPin, sizeof(newLockPin), newPinFieldActive);
 					ImGui::SetCursorScreenPos(ImVec2(inputX+178.0f,fieldsTop+5.0f));
 					ImGui::TextUnformatted("(4 dígitos)");
 					ImGui::SetCursorScreenPos(ImVec2(labelX,fieldsTop+39.0f));
@@ -25377,6 +25397,8 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					ImGui::SetCursorScreenPos(ImVec2(inputX,fieldsTop+34.0f));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::InputText("##OS2LockConfirmPin",confirmLockPin,sizeof(confirmLockPin),ImGuiInputTextFlags_Password|ImGuiInputTextFlags_CharsDecimal);
+					const bool confirmPinFieldActive = ImGui::IsItemActive();
+					appendOS2KeypadDigit(confirmLockPin, sizeof(confirmLockPin), confirmPinFieldActive);
 					const float statusY=fieldsTop+83.0f;
 					draw->AddLine(ImVec2(contentMin.x+12.0f,statusY),ImVec2(contentMax.x-12.0f,statusY),panelDark,1.0f);
 					draw->AddLine(ImVec2(contentMin.x+12.0f,statusY+1.0f),ImVec2(contentMax.x-12.0f,statusY+1.0f),panelLight,1.0f);
