@@ -9126,6 +9126,8 @@ static bool SofiLauncherSelectImage()
 	return texture!=0;
 }
 #else
+static unsigned int SofiLoadOS2LockScreenBackgroundTexture(){return 0;}
+static unsigned int SofiLoadOS2LockDecorativeTexture(){return 0;}
 static unsigned int SofiLoadOS2ToolbarTexture(int){return 0;}
 static unsigned int SofiLoadOS2DesktopTexture(int){return 0;}
 static unsigned int SofiLoadOS2WallpaperTexture(int){return 0;}
