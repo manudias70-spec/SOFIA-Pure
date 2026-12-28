@@ -1013,7 +1013,7 @@ static void SofiWinOS2RunFindObjectsSearch()
   if(i==8) terms+=" fondo wallpaper papel tapiz estilos";
   if(i==9||i==10||i==11) terms+=" controles control casillas checkbox selector spinbutton bisel";
   if(i==12) terms+=" core nucleo";
-  if(i==13) terms+=" audio sonido awe32 emu8000 sound blaster";
+  if(i==13) terms+=" audio sonido";
   if(i==14) terms+=" video pantalla resolucion";
   if(i==15) terms+=" osd visualizacion";
   if(i==16) terms+=" entrada teclado mando gamepad";
