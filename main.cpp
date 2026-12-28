@@ -25605,7 +25605,6 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					draw->AddLine(ImVec2(lockBase.x+21.0f,lockBase.y+33.0f),ImVec2(lockBase.x+21.0f,lockBase.y+41.0f),IM_COL32(0,0,0,255),2.0f);
 					const float textX=lockBase.x+56.0f;
 					const char* lockHeading=SofiIsEnglish() ? "System lock" : "Bloqueo del sistema";
-					const ImVec2 lockHeadingSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,lockHeading);
 					SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,
 						ImVec2(textX,contentMin.y+23.0f),IM_COL32(0,0,128,255),lockHeading);
 					ImGui::SetCursorScreenPos(ImVec2(textX,contentMin.y+49.0f));
