@@ -7502,6 +7502,17 @@ static ImGuiKey SofiImGuiKeyFromZL(int key)
 		case ZLK_RIGHT: return ImGuiKey_RightArrow;
 		case ZLK_UP: return ImGuiKey_UpArrow;
 		case ZLK_DOWN: return ImGuiKey_DownArrow;
+		case ZLK_KP_0: return ImGuiKey_Keypad0;
+		case ZLK_KP_1: return ImGuiKey_Keypad1;
+		case ZLK_KP_2: return ImGuiKey_Keypad2;
+		case ZLK_KP_3: return ImGuiKey_Keypad3;
+		case ZLK_KP_4: return ImGuiKey_Keypad4;
+		case ZLK_KP_5: return ImGuiKey_Keypad5;
+		case ZLK_KP_6: return ImGuiKey_Keypad6;
+		case ZLK_KP_7: return ImGuiKey_Keypad7;
+		case ZLK_KP_8: return ImGuiKey_Keypad8;
+		case ZLK_KP_9: return ImGuiKey_Keypad9;
+		case ZLK_KP_ENTER: return ImGuiKey_KeypadEnter;
 		case ZLK_LCTRL: case ZLK_RCTRL: return ImGuiKey_LeftCtrl;
 		case ZLK_LSHIFT: case ZLK_RSHIFT: return ImGuiKey_LeftShift;
 		case ZLK_LALT: case ZLK_RALT: return ImGuiKey_LeftAlt;
@@ -7543,6 +7554,16 @@ static void SofiImGuiAddTextCharacter(const ZL_KeyboardEvent& e)
 			case ZLK_COMMA: c = shift ? '<' : ','; break;
 			case ZLK_PERIOD: c = shift ? '>' : '.'; break;
 			case ZLK_SLASH: c = shift ? '?' : '/'; break;
+			case ZLK_KP_0: c = '0'; break;
+			case ZLK_KP_1: c = '1'; break;
+			case ZLK_KP_2: c = '2'; break;
+			case ZLK_KP_3: c = '3'; break;
+			case ZLK_KP_4: c = '4'; break;
+			case ZLK_KP_5: c = '5'; break;
+			case ZLK_KP_6: c = '6'; break;
+			case ZLK_KP_7: c = '7'; break;
+			case ZLK_KP_8: c = '8'; break;
+			case ZLK_KP_9: c = '9'; break;
 			case ZLK_SHARP: c = shift ? '~' : '#'; break;
 			default: break;
 		}
@@ -7554,6 +7575,13 @@ static void OnKeyDown(ZL_KeyboardEvent& e)
 {
 	if (IntroActive && e.is_down) { IntroDismissRequested = true; return; }
 	if (ImGuiReady) SofiActivateImGuiContextForCurrentSkin();
+	if (SofiWinOS2LockOverlayOpen && e.is_down && e.key == ZLK_ESCAPE)
+	{
+		SofiWinOS2LockOverlayOpen = false;
+		SofiWinOS2EnteredLockPin[0] = '\0';
+		SofiImGuiKeyboardCaptured = false;
+		return;
+	}
 	if (ImGuiReady && SofiUIVisible && !SofiCommanderCaptured && ImGui::GetIO().WantTextInput)
 	{
 		SofiImGuiKeyboardCaptured = true;
@@ -25422,26 +25450,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					ImGui::SetCursorScreenPos(ImVec2(inputX,fieldsTop));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::InputText("##OS2LockNewPin",newLockPin,sizeof(newLockPin),ImGuiInputTextFlags_Password|ImGuiInputTextFlags_CharsDecimal);
-					const bool newPinFieldActive = ImGui::IsItemActive();
-					// Algunos backends no convierten las teclas Keypad en caracteres de texto.
-					// Capturamos explícitamente el teclado numérico mientras el campo tiene foco.
-					auto appendOS2KeypadDigit = [](char* value, size_t capacity, bool active)
-					{
-						if (!active) return;
-						for (int digit = 0; digit <= 9; ++digit)
-						{
-							if (ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_Keypad0 + digit), false))
-							{
-								const size_t length = strlen(value);
-								if (length + 1 < capacity)
-								{
-									value[length] = (char)('0' + digit);
-									value[length + 1] = '\0';
-								}
-							}
-						}
-					};
-					appendOS2KeypadDigit(newLockPin, sizeof(newLockPin), newPinFieldActive);
+					// El puente de teclado ya traduce KP_0..KP_9 a caracteres de texto ImGui.
 					ImGui::SetCursorScreenPos(ImVec2(inputX+178.0f,fieldsTop+5.0f));
 					ImGui::TextUnformatted("(4 dígitos)");
 					ImGui::SetCursorScreenPos(ImVec2(labelX,fieldsTop+39.0f));
@@ -25449,8 +25458,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					ImGui::SetCursorScreenPos(ImVec2(inputX,fieldsTop+34.0f));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::InputText("##OS2LockConfirmPin",confirmLockPin,sizeof(confirmLockPin),ImGuiInputTextFlags_Password|ImGuiInputTextFlags_CharsDecimal);
-					const bool confirmPinFieldActive = ImGui::IsItemActive();
-					appendOS2KeypadDigit(confirmLockPin, sizeof(confirmLockPin), confirmPinFieldActive);
+					// El puente de teclado entrega también los dígitos del keypad a InputText.
 					const float statusY=fieldsTop+83.0f;
 					draw->AddLine(ImVec2(contentMin.x+12.0f,statusY),ImVec2(contentMax.x-12.0f,statusY),panelDark,1.0f);
 					draw->AddLine(ImVec2(contentMin.x+12.0f,statusY+1.0f),ImVec2(contentMax.x-12.0f,statusY+1.0f),panelLight,1.0f);
@@ -35698,44 +35706,80 @@ ImGui::EndChild();
 						lockDraw->AddText(ImVec2(24.0f, 24.0f), IM_COL32(0, 0, 0, 255), "No se pudo cargar assets/os2/lockscreen.jpg");
 					}
 
-					// The supplied lock icon is decorative only.
+					// Decorative lock at native asset size (32x40 design units).
 					const unsigned int decorativeLock = SofiLoadOS2LockDecorativeTexture();
 					if (decorativeLock)
 						lockDraw->AddImage((ImTextureID)(intptr_t)decorativeLock,
-							lockPoint(887.0f, 842.0f), lockPoint(937.0f, 906.0f));
+							lockPoint(896.0f, 854.0f), lockPoint(928.0f, 894.0f));
 
-					// Remove the sample asterisks from the artwork field while preserving its bevel.
-					lockDraw->AddRectFilled(lockPoint(984.0f, 865.0f), lockPoint(1147.0f, 905.0f), IM_COL32(255, 255, 255, 255));
+					// Compact recessed OS/2 PIN field with its own visible bevel.
+					const ImVec2 fieldMin = lockPoint(1000.0f, 865.0f);
+					const ImVec2 fieldMax = lockPoint(1130.0f, 905.0f);
+					const ImU32 fieldWhite = IM_COL32(255, 255, 255, 255);
+					const ImU32 fieldDark = IM_COL32(64, 64, 64, 255);
+					const ImU32 fieldLight = IM_COL32(255, 255, 255, 255);
+					lockDraw->AddRectFilled(fieldMin, fieldMax, fieldWhite);
+					lockDraw->AddRect(fieldMin, fieldMax, IM_COL32(0, 0, 0, 255), 0.0f, 0, imageScale);
+					lockDraw->AddLine(fieldMin, ImVec2(fieldMax.x, fieldMin.y), fieldDark, imageScale);
+					lockDraw->AddLine(fieldMin, ImVec2(fieldMin.x, fieldMax.y), fieldDark, imageScale);
+					lockDraw->AddLine(fieldMax, ImVec2(fieldMin.x, fieldMax.y), fieldLight, imageScale);
+					lockDraw->AddLine(fieldMax, ImVec2(fieldMax.x, fieldMin.y), fieldLight, imageScale);
+
 					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 0));
 					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255, 255, 255, 0));
 					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255, 255, 255, 0));
 					ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0, 0, 0, 255));
-					ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 5.0f * imageScale));
-					ImGui::SetCursorScreenPos(lockPoint(988.0f, 864.0f));
-					ImGui::SetNextItemWidth(155.0f * imageScale);
+					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+					const float inputTextHeight = ImGui::GetTextLineHeight();
+					const float inputFramePaddingY = ImMax(0.0f, ((fieldMax.y - fieldMin.y) - inputTextHeight) * 0.5f);
+					ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f * imageScale, inputFramePaddingY));
+					ImGui::SetCursorScreenPos(ImVec2(fieldMin.x + 3.0f * imageScale, fieldMin.y));
+					ImGui::SetNextItemWidth((fieldMax.x - fieldMin.x) - 6.0f * imageScale);
 					ImGui::InputText("##OS2LockScreenPIN", SofiWinOS2EnteredLockPin,
 						sizeof(SofiWinOS2EnteredLockPin), ImGuiInputTextFlags_Password | ImGuiInputTextFlags_CharsDecimal);
 					const bool lockPinInputActive = ImGui::IsItemActive();
-					for (int digit = 0; digit <= 9 && lockPinInputActive; ++digit)
-					{
-						if (ImGui::IsKeyPressed((ImGuiKey)(ImGuiKey_Keypad0 + digit), false))
-						{
-							const size_t length = strlen(SofiWinOS2EnteredLockPin);
-							if (length + 1 < sizeof(SofiWinOS2EnteredLockPin))
-							{
-								SofiWinOS2EnteredLockPin[length] = (char)('0' + digit);
-								SofiWinOS2EnteredLockPin[length + 1] = '\0';
-							}
-						}
-					}
-					ImGui::PopStyleVar();
+					ImGui::PopStyleVar(2);
 					ImGui::PopStyleColor(4);
 
-					ImGui::SetCursorScreenPos(lockPoint(1178.0f, 857.0f));
+					// Visible OS/2 Warp "Desbloquear" button; it is not baked into the JPG.
+					const ImVec2 unlockMin = lockPoint(1178.0f, 857.0f);
+					const ImVec2 unlockMax = lockPoint(1364.0f, 915.0f);
+					ImGui::SetCursorScreenPos(unlockMin);
 					const bool unlockClicked = ImGui::InvisibleButton("##OS2LockScreenUnlock",
-						ImVec2(186.0f * imageScale, 58.0f * imageScale));
-					const bool enterPressed = lockPinInputActive &&
-						(ImGui::IsKeyPressed(ImGuiKey_Enter, false) || ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false));
+						ImVec2(unlockMax.x - unlockMin.x, unlockMax.y - unlockMin.y));
+					const bool unlockPressed = ImGui::IsItemActive();
+					const ImU32 buttonFace = IM_COL32(206, 206, 206, 255);
+					const ImU32 buttonBlack = IM_COL32(0, 0, 0, 255);
+					const ImU32 buttonWhite = IM_COL32(255, 255, 255, 255);
+					const ImU32 buttonDark = IM_COL32(64, 64, 64, 255);
+					lockDraw->AddRectFilled(unlockMin, unlockMax, buttonFace);
+					lockDraw->AddRect(unlockMin, unlockMax, buttonBlack, 0.0f, 0, imageScale);
+					if (unlockPressed)
+					{
+						lockDraw->AddLine(ImVec2(unlockMin.x + imageScale, unlockMin.y + imageScale),
+							ImVec2(unlockMax.x - imageScale, unlockMin.y + imageScale), buttonDark, 2.0f * imageScale);
+						lockDraw->AddLine(ImVec2(unlockMin.x + imageScale, unlockMin.y + imageScale),
+							ImVec2(unlockMin.x + imageScale, unlockMax.y - imageScale), buttonDark, 2.0f * imageScale);
+					}
+					else
+					{
+						lockDraw->AddLine(ImVec2(unlockMin.x + imageScale, unlockMin.y + imageScale),
+							ImVec2(unlockMax.x - imageScale, unlockMin.y + imageScale), buttonWhite, 2.0f * imageScale);
+						lockDraw->AddLine(ImVec2(unlockMin.x + imageScale, unlockMin.y + imageScale),
+							ImVec2(unlockMin.x + imageScale, unlockMax.y - imageScale), buttonWhite, 2.0f * imageScale);
+						lockDraw->AddLine(ImVec2(unlockMin.x + imageScale, unlockMax.y - imageScale),
+							ImVec2(unlockMax.x - imageScale, unlockMax.y - imageScale), buttonDark, 2.0f * imageScale);
+						lockDraw->AddLine(ImVec2(unlockMax.x - imageScale, unlockMin.y + imageScale),
+							ImVec2(unlockMax.x - imageScale, unlockMax.y - imageScale), buttonDark, 2.0f * imageScale);
+					}
+					const char* unlockLabel = SofiIsEnglish() ? "Unlock" : "Desbloquear";
+					const ImVec2 unlockTextSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TEXT, unlockLabel);
+					SofiWinOS2DrawRoleText(lockDraw, SOFI_WIN3X_FONT_TEXT,
+						ImVec2(unlockMin.x + (unlockMax.x - unlockMin.x - unlockTextSize.x) * 0.5f,
+							unlockMin.y + (unlockMax.y - unlockMin.y - unlockTextSize.y) * 0.5f),
+						IM_COL32(0, 0, 0, 255), unlockLabel);
+					const bool enterPressed = ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+						ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false);
 					if (unlockClicked || enterPressed)
 					{
 						const bool pinAccepted = !SofiWinOS2LockPinEnabled ||
