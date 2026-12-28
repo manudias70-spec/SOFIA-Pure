@@ -236,6 +236,19 @@ jobs:
         $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
         if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
+        # Add only the two dedicated lock-screen files; leave all other assets/os2 resources untouched.
+        $os2LockScreenSource = "main/assets/os2"
+        $os2LockScreenRuntime = "main/dist/assets/os2"
+        $os2LockScreenFiles = @("lock.png", "lockscreen.jpg")
+        New-Item -ItemType Directory -Force -Path $os2LockScreenRuntime | Out-Null
+        foreach ($name in $os2LockScreenFiles) {
+          $source = Join-Path $os2LockScreenSource $name
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Missing OS/2 lock-screen asset: $source" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2LockScreenRuntime $name) -Force
+        }
+        $packagedLockScreenFiles = @($os2LockScreenFiles | Where-Object { Test-Path -LiteralPath (Join-Path $os2LockScreenRuntime $_) -PathType Leaf })
+        if ($packagedLockScreenFiles.Count -ne 2) { throw "Expected 2 OS/2 lock-screen assets, packaged $($packagedLockScreenFiles.Count)" }
+        Write-Host "Packaged and verified only lock.png and lockscreen.jpg under dist/assets/os2."
         # Package the first approved OS/2 icon pack as default object icons.
         # User-specific icons remain higher priority through the saved object setting.
         $os2DefaultIconsZip = "main/assets/os2/os2-icons-pack1-final.zip"
@@ -813,6 +826,19 @@ jobs:
         $os2DesktopExtracted = @(Get-ChildItem -LiteralPath $os2ToolbarDestination -File | Where-Object { $_.Name -in $os2DesktopNames })
         if ($os2DesktopExtracted.Count -ne 10) { throw "Expected 10 OS/2 desktop resources at runtime root, found $($os2DesktopExtracted.Count)" }
         Write-Host "Packaged and verified $($os2DesktopExtracted.Count) OS/2 Warp 4 desktop resources."
+        # Add only the two dedicated lock-screen files; leave all other assets/os2 resources untouched.
+        $os2LockScreenSource = "main/assets/os2"
+        $os2LockScreenRuntime = "main/dist/assets/os2"
+        $os2LockScreenFiles = @("lock.png", "lockscreen.jpg")
+        New-Item -ItemType Directory -Force -Path $os2LockScreenRuntime | Out-Null
+        foreach ($name in $os2LockScreenFiles) {
+          $source = Join-Path $os2LockScreenSource $name
+          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Missing OS/2 lock-screen asset: $source" }
+          Copy-Item -LiteralPath $source -Destination (Join-Path $os2LockScreenRuntime $name) -Force
+        }
+        $packagedLockScreenFiles = @($os2LockScreenFiles | Where-Object { Test-Path -LiteralPath (Join-Path $os2LockScreenRuntime $_) -PathType Leaf })
+        if ($packagedLockScreenFiles.Count -ne 2) { throw "Expected 2 OS/2 lock-screen assets, packaged $($packagedLockScreenFiles.Count)" }
+        Write-Host "Packaged and verified only lock.png and lockscreen.jpg under dist/assets/os2."
         # Package the first approved OS/2 icon pack as default object icons.
         # User-specific icons remain higher priority through the saved object setting.
         $os2DefaultIconsZip = "main/assets/os2/os2-icons-pack1-final.zip"
