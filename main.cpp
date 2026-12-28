@@ -25384,7 +25384,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 								if (length + 1 < capacity)
 								{
 									value[length] = (char)('0' + digit);
-									value[length + 1] = '\\0';
+									value[length + 1] = '\0';
 								}
 							}
 						}
