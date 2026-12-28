@@ -1004,6 +1004,8 @@ static void SofiWinOS2RunFindObjectsSearch()
  for(int i=0;i<27;++i)
  {
   const auto& entry=SofiWinOS2MinimizedWindows[i];
+  const bool topLevelObject=(i==0||(i>=17&&i<=21));
+  if(!SofiWinOS2SearchSubfolders&&!topLevelObject) continue;
   std::string terms=SofiWinOS2FindNormalize(std::string(entry.title?entry.title:"")+" "+(entry.titleEnglish?entry.titleEnglish:""));
   if(i==0) terms+=" escritorio desktop pmanager administrador de programas";
   if(i==2) terms+=" sonidos sonido wav eventos";
