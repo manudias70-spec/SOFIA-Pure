@@ -25604,41 +25604,77 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					draw->AddCircleFilled(ImVec2(lockBase.x+21.0f,lockBase.y+31.0f),3.0f,IM_COL32(0,0,0,255));
 					draw->AddLine(ImVec2(lockBase.x+21.0f,lockBase.y+33.0f),ImVec2(lockBase.x+21.0f,lockBase.y+41.0f),IM_COL32(0,0,0,255),2.0f);
 					const float textX=lockBase.x+56.0f;
-					ImGui::SetCursorScreenPos(ImVec2(textX,contentMin.y+23.0f));
-					ImGui::TextUnformatted(SofiIsEnglish() ? "System lock" : "Bloqueo del sistema");
+					const char* lockHeading=SofiIsEnglish() ? "System lock" : "Bloqueo del sistema";
+					const ImVec2 lockHeadingSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,lockHeading);
+					SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,
+						ImVec2(textX,contentMin.y+23.0f),IM_COL32(0,0,128,255),lockHeading);
 					ImGui::SetCursorScreenPos(ImVec2(textX,contentMin.y+49.0f));
 					ImGui::TextWrapped("%s",SofiIsEnglish() ? "Set a PIN to lock and unlock the system." : "Permite definir un PIN para bloquear y desbloquear el sistema.");
 					const float fieldsTop=contentMin.y+91.0f;
 					const float labelX=contentMin.x+18.0f;
 					const float inputX=contentMin.x+145.0f;
-					// Los tres campos del panel usan blanco OS/2, también en hover y foco.
-					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255,255,255,255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255,255,255,255));
-					ImGui::PushStyleColor(ImGuiCol_FrameBgActive, IM_COL32(255,255,255,255));
-					ImGui::SetCursorScreenPos(ImVec2(labelX,fieldsTop+5.0f));
-					ImGui::TextUnformatted(SofiIsEnglish() ? "New PIN:" : "Nuevo PIN:");
+					const ImU32 lockLabelBlue=IM_COL32(0,0,128,255);
+					const ImU32 lockFieldWhite=IM_COL32(255,255,255,255);
+					const ImU32 lockFieldDark=IM_COL32(64,64,64,255);
+					const ImU32 lockFieldShadow=IM_COL32(96,96,96,255);
+					// Campos hundidos con sombra inferior/derecha, siguiendo los controles OS/2.
+					ImGui::PushStyleColor(ImGuiCol_FrameBg,lockFieldWhite);
+					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,lockFieldWhite);
+					ImGui::PushStyleColor(ImGuiCol_FrameBgActive,lockFieldWhite);
+					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,ImVec2(4.0f,3.0f));
+					const float lockFieldHeight=ImGui::GetFrameHeight();
+					auto drawLockFieldShadow=[&](float x,float y,float width)
+					{
+						const ImVec2 a(x,y),b(x+width,y+lockFieldHeight);
+						draw->AddRectFilled(ImVec2(a.x+2.0f,a.y+2.0f),ImVec2(b.x+2.0f,b.y+2.0f),lockFieldShadow);
+					};
+					auto drawLockFieldBevel=[&](float x,float y,float width)
+					{
+						const ImVec2 a(x,y),b(x+width,y+lockFieldHeight);
+						draw->AddLine(a,ImVec2(b.x,a.y),IM_COL32(0,0,0,255),1.0f);
+						draw->AddLine(a,ImVec2(a.x,b.y),IM_COL32(0,0,0,255),1.0f);
+						draw->AddLine(ImVec2(a.x+1.0f,b.y-1.0f),ImVec2(b.x-1.0f,b.y-1.0f),lockFieldWhite,1.0f);
+						draw->AddLine(ImVec2(b.x-1.0f,a.y+1.0f),ImVec2(b.x-1.0f,b.y-1.0f),lockFieldWhite,1.0f);
+						draw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(b.x-1.0f,a.y+1.0f),lockFieldDark,1.0f);
+						draw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(a.x+1.0f,b.y-1.0f),lockFieldDark,1.0f);
+					};
+					auto drawLockLabel=[&](const char* text,float y)
+					{
+						const ImVec2 textSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,text);
+						SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(labelX,y+(lockFieldHeight-textSize.y)*0.5f),lockLabelBlue,text);
+					};
+
+					drawLockLabel(SofiIsEnglish() ? "New PIN:" : "Nuevo PIN:",fieldsTop);
+					drawLockFieldShadow(inputX,fieldsTop,170.0f);
 					ImGui::SetCursorScreenPos(ImVec2(inputX,fieldsTop));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::InputText("##OS2LockNewPin",newLockPin,sizeof(newLockPin),ImGuiInputTextFlags_Password|ImGuiInputTextFlags_CharsDecimal);
+					drawLockFieldBevel(inputX,fieldsTop,170.0f);
 					// El puente de teclado ya traduce KP_0..KP_9 a caracteres de texto ImGui.
 					ImGui::SetCursorScreenPos(ImVec2(inputX+178.0f,fieldsTop+5.0f));
 					ImGui::TextUnformatted("(4 dígitos)");
-					ImGui::SetCursorScreenPos(ImVec2(labelX,fieldsTop+39.0f));
-					ImGui::TextUnformatted(SofiIsEnglish() ? "Confirm PIN:" : "Confirmar PIN:");
+
+					drawLockLabel(SofiIsEnglish() ? "Confirm PIN:" : "Confirmar PIN:",fieldsTop+34.0f);
+					drawLockFieldShadow(inputX,fieldsTop+34.0f,170.0f);
 					ImGui::SetCursorScreenPos(ImVec2(inputX,fieldsTop+34.0f));
 					ImGui::SetNextItemWidth(170.0f);
 					ImGui::InputText("##OS2LockConfirmPin",confirmLockPin,sizeof(confirmLockPin),ImGuiInputTextFlags_Password|ImGuiInputTextFlags_CharsDecimal);
+					drawLockFieldBevel(inputX,fieldsTop+34.0f,170.0f);
 					// El puente de teclado entrega también los dígitos del keypad a InputText.
 					const float statusY=fieldsTop+83.0f;
 					draw->AddLine(ImVec2(contentMin.x+12.0f,statusY),ImVec2(contentMax.x-12.0f,statusY),panelDark,1.0f);
 					draw->AddLine(ImVec2(contentMin.x+12.0f,statusY+1.0f),ImVec2(contentMax.x-12.0f,statusY+1.0f),panelLight,1.0f);
-					ImGui::SetCursorScreenPos(ImVec2(labelX,statusY+13.0f));
-					ImGui::TextUnformatted(SofiIsEnglish() ? "Status:" : "Estado:");
-					ImGui::SetCursorScreenPos(ImVec2(inputX,statusY+9.0f));
-					ImGui::SetNextItemWidth(220.0f);
+					drawLockLabel(SofiIsEnglish() ? "Status:" : "Estado:",statusY+9.0f);
 					char statusText[64];
 					snprintf(statusText,sizeof(statusText),"%s",SofiWinOS2LockPinEnabled ? (SofiIsEnglish()?"Lock: Enabled":"Bloqueo: Activado") : (SofiIsEnglish()?"Lock: Disabled":"Bloqueo: Desactivado"));
+					drawLockFieldShadow(inputX,statusY+9.0f,220.0f);
+					ImGui::SetCursorScreenPos(ImVec2(inputX,statusY+9.0f));
+					ImGui::SetNextItemWidth(220.0f);
 					ImGui::InputText("##OS2LockStatus",statusText,sizeof(statusText),ImGuiInputTextFlags_ReadOnly);
+					drawLockFieldBevel(inputX,statusY+9.0f,220.0f);
+					ImGui::PopStyleVar(2);
 					ImGui::PopStyleColor(3);
 					if(lockPinMessageError)
 					{
