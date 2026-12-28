@@ -932,7 +932,8 @@ static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[26]={
  {"Juegos OS/2","OS/2 Games",0,-1,&os2DesktopWindowOpen[4],&SofiWinOS2MinimizedWindowFlags[21],nullptr},
  {"Información de SOFIA SPACE","SOFIA SPACE Information",1,-1,&os2HelpInfoOpen,&SofiWinOS2MinimizedWindowFlags[22],nullptr},
  {"Acerca de SOFIA SPACE","About SOFIA SPACE",1,-1,&os2HelpAboutOpen,&SofiWinOS2MinimizedWindowFlags[23],nullptr},
- {"Propiedades del juego","Game Properties",7,-1,&SofiLauncherPropertiesOpen,&SofiWinOS2MinimizedWindowFlags[24],nullptr}
+ {"Propiedades del juego","Game Properties",7,-1,&SofiLauncherPropertiesOpen,&SofiWinOS2MinimizedWindowFlags[24],nullptr},
+ {"Pantalla de Bloqueo OS/2","OS/2 Lock Screen",7,-1,&SofiWinOS2LockScreenOpen,&SofiWinOS2MinimizedWindowFlags[25],&SofiWinOS2LockScreenFocusPending}
 };
 static void SofiWinOS2MinimizeWindow(int i){if(i>=0&&i<26){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=true;}}
 static void SofiWinOS2CloseWindow(int i){if(i>=0&&i<26){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=false;}}
