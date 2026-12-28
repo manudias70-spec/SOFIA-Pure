@@ -25896,7 +25896,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 						if(ImGui::InvisibleButton(row==0?"##OS2FindResult0":row==1?"##OS2FindResult1":row==2?"##OS2FindResult2":"##OS2FindResult3",ImVec2(listMax.x-listMin.x-4.0f,rowH)))
 						{
 							SofiWinOS2FindObjectSelected=resultIndex;
-						if(ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiWinOS2OpenFindObjectResult(resultIndex);}
+						SofiPlaySystemSound("ENTER");SofiWinOS2OpenFindObjectResult(resultIndex);
 						}
 					}
 					if(SofiWinOS2FindObjectSelected>=0&&ImGui::IsKeyPressed(ImGuiKey_Enter))
