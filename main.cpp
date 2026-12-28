@@ -25805,10 +25805,12 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					draw->AddLine(ImVec2(searchFrameMin.x+2.0f,searchFrameMin.y+2.0f),ImVec2(searchFrameMax.x-3.0f,searchFrameMin.y+2.0f),frameSoft,1.0f);
 					draw->AddLine(ImVec2(searchFrameMin.x+2.0f,searchFrameMin.y+2.0f),ImVec2(searchFrameMin.x+2.0f,searchFrameMax.y-3.0f),frameSoft,1.0f);
 
-					// Etiquetas principales OS/2 en azul oscuro.
-					ImGui::SetCursorScreenPos(ImVec2(left,nameY+5.0f));
+					// Campo de búsqueda compacto, con el texto centrado verticalmente.
+					const float searchFieldHeight=24.0f;
+					const ImVec2 searchLabelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,SofiIsEnglish()?"Name:":"Nombre:");
+					ImGui::SetCursorScreenPos(ImVec2(left,nameY+(searchFieldHeight-searchLabelSize.y)*0.5f));
 					SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImGui::GetCursorScreenPos(),os2Blue,SofiIsEnglish()?"Name:":"Nombre:");
-					const ImVec2 searchFieldMin(fieldX,nameY),searchFieldMax(right,nameY+29.0f);
+					const ImVec2 searchFieldMin(fieldX,nameY),searchFieldMax(right,nameY+searchFieldHeight);
 					draw->AddRectFilled(searchFieldMin,searchFieldMax,fieldWhite);
 					draw->AddLine(searchFieldMin,ImVec2(searchFieldMax.x,searchFieldMin.y),fieldBlack,1.0f);
 					draw->AddLine(searchFieldMin,ImVec2(searchFieldMin.x,searchFieldMax.y),fieldBlack,1.0f);
@@ -25816,14 +25818,15 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					draw->AddLine(ImVec2(searchFieldMin.x+1.0f,searchFieldMin.y+1.0f),ImVec2(searchFieldMin.x+1.0f,searchFieldMax.y-1.0f),fieldDark,1.0f);
 					draw->AddLine(ImVec2(searchFieldMin.x+1.0f,searchFieldMax.y-1.0f),ImVec2(searchFieldMax.x-1.0f,searchFieldMax.y-1.0f),fieldWhite,1.0f);
 					draw->AddLine(ImVec2(searchFieldMax.x-1.0f,searchFieldMin.y+1.0f),ImVec2(searchFieldMax.x-1.0f,searchFieldMax.y-1.0f),fieldWhite,1.0f);
-					ImGui::SetCursorScreenPos(ImVec2(searchFieldMin.x+3.0f,searchFieldMin.y+2.0f));
+					ImGui::SetCursorScreenPos(ImVec2(searchFieldMin.x+3.0f,searchFieldMin.y));
 					ImGui::PushStyleColor(ImGuiCol_FrameBg,fieldWhite);
 					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,fieldWhite);
 					ImGui::PushStyleColor(ImGuiCol_FrameBgActive,fieldWhite);
 					ImGui::PushStyleColor(ImGuiCol_Border,fieldWhite);
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize,0.0f);
-					ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,ImVec2(1.0f,2.0f));
-					ImGui::SetNextItemWidth(searchFieldMax.x-searchFieldMin.x-7.0f);
+					const float searchInputPaddingY=ImMax(0.0f,(searchFieldHeight-ImGui::GetTextLineHeight())*0.5f);
+					ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,ImVec2(1.0f,searchInputPaddingY));
+					ImGui::SetNextItemWidth(searchFieldMax.x-searchFieldMin.x-6.0f);
 					if(SofiWinOS2SearchFieldFocusPending){ImGui::SetKeyboardFocusHere();SofiWinOS2SearchFieldFocusPending=false;}
 					ImGui::InputText("##OS2SearchObjectName",SofiWinOS2SearchName,sizeof(SofiWinOS2SearchName));
 					ImGui::PopStyleVar(2);
@@ -36120,6 +36123,8 @@ ImGui::EndChild();
 				const ImGuiWindowFlags lockFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
 					ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
 					ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBackground;
+				// Mantener la pantalla de bloqueo delante de la barra Warp y de cualquier ventana.
+				ImGui::SetNextWindowFocus();
 				if (ImGui::Begin("##OS2FullscreenLockScreen", NULL, lockFlags))
 				{
 					ImDrawList* lockDraw = ImGui::GetWindowDrawList();
@@ -36141,24 +36146,28 @@ ImGui::EndChild();
 						lockDraw->AddText(ImVec2(24.0f, 24.0f), IM_COL32(0, 0, 0, 255), "No se pudo cargar assets/os2/lockscreen.jpg");
 					}
 
-					// Decorative lock at native asset size (32x40 design units).
+					// Compact OS/2 lock/PIN/unlock group: aligned and closely spaced.
 					const unsigned int decorativeLock = SofiLoadOS2LockDecorativeTexture();
 					if (decorativeLock)
 						lockDraw->AddImage((ImTextureID)(intptr_t)decorativeLock,
-							lockPoint(896.0f, 854.0f), lockPoint(928.0f, 894.0f));
+							lockPoint(1050.0f, 875.0f), lockPoint(1076.0f, 907.0f));
 
-					// Compact recessed OS/2 PIN field with its own visible bevel.
-					const ImVec2 fieldMin = lockPoint(1000.0f, 865.0f);
-					const ImVec2 fieldMax = lockPoint(1130.0f, 905.0f);
+					// Short recessed PIN field with the OS/2 inner bevel and lower-right shadow.
+					const ImVec2 fieldMin = lockPoint(1084.0f, 878.0f);
+					const ImVec2 fieldMax = lockPoint(1184.0f, 904.0f);
 					const ImU32 fieldWhite = IM_COL32(255, 255, 255, 255);
 					const ImU32 fieldDark = IM_COL32(64, 64, 64, 255);
 					const ImU32 fieldLight = IM_COL32(255, 255, 255, 255);
+					lockDraw->AddRectFilled(ImVec2(fieldMin.x+2.0f*imageScale,fieldMin.y+2.0f*imageScale),
+						ImVec2(fieldMax.x+2.0f*imageScale,fieldMax.y+2.0f*imageScale),fieldDark);
 					lockDraw->AddRectFilled(fieldMin, fieldMax, fieldWhite);
 					lockDraw->AddRect(fieldMin, fieldMax, IM_COL32(0, 0, 0, 255), 0.0f, 0, imageScale);
 					lockDraw->AddLine(fieldMin, ImVec2(fieldMax.x, fieldMin.y), fieldDark, imageScale);
 					lockDraw->AddLine(fieldMin, ImVec2(fieldMin.x, fieldMax.y), fieldDark, imageScale);
-					lockDraw->AddLine(fieldMax, ImVec2(fieldMin.x, fieldMax.y), fieldLight, imageScale);
-					lockDraw->AddLine(fieldMax, ImVec2(fieldMax.x, fieldMin.y), fieldLight, imageScale);
+					lockDraw->AddLine(ImVec2(fieldMin.x+imageScale,fieldMax.y-imageScale),
+						ImVec2(fieldMax.x-imageScale,fieldMax.y-imageScale),fieldLight,imageScale);
+					lockDraw->AddLine(ImVec2(fieldMax.x-imageScale,fieldMin.y+imageScale),
+						ImVec2(fieldMax.x-imageScale,fieldMax.y-imageScale),fieldLight,imageScale);
 
 					ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(255, 255, 255, 0));
 					ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, IM_COL32(255, 255, 255, 0));
@@ -36167,9 +36176,9 @@ ImGui::EndChild();
 					ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
 					const float inputTextHeight = ImGui::GetTextLineHeight();
 					const float inputFramePaddingY = ImMax(0.0f, ((fieldMax.y - fieldMin.y) - inputTextHeight) * 0.5f);
-					ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f * imageScale, inputFramePaddingY));
-					ImGui::SetCursorScreenPos(ImVec2(fieldMin.x + 3.0f * imageScale, fieldMin.y));
-					ImGui::SetNextItemWidth((fieldMax.x - fieldMin.x) - 6.0f * imageScale);
+					ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(3.0f * imageScale, inputFramePaddingY));
+					ImGui::SetCursorScreenPos(ImVec2(fieldMin.x + 2.0f * imageScale, fieldMin.y));
+					ImGui::SetNextItemWidth((fieldMax.x - fieldMin.x) - 4.0f * imageScale);
 					if (SofiWinOS2LockPinFocusPending)
 					{
 						ImGui::SetKeyboardFocusHere();
@@ -36182,8 +36191,8 @@ ImGui::EndChild();
 					ImGui::PopStyleColor(4);
 
 					// Visible OS/2 Warp "Desbloquear" button; it is not baked into the JPG.
-					const ImVec2 unlockMin = lockPoint(1178.0f, 857.0f);
-					const ImVec2 unlockMax = lockPoint(1364.0f, 915.0f);
+					const ImVec2 unlockMin = lockPoint(1192.0f, 874.0f);
+					const ImVec2 unlockMax = lockPoint(1330.0f, 908.0f);
 					ImGui::SetCursorScreenPos(unlockMin);
 					const bool unlockClicked = ImGui::InvisibleButton("##OS2LockScreenUnlock",
 						ImVec2(unlockMax.x - unlockMin.x, unlockMax.y - unlockMin.y));
