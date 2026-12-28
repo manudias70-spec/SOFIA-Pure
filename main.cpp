@@ -14544,7 +14544,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					ImFont* font=SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);if(font)ImGui::PushFont(font);const float fs=SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size,fb=font?font->FontSize:ImGui::GetFontSize();
 					ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,black);ImGui::PushStyleColor(ImGuiCol_Header,blue);ImGui::PushStyleColor(ImGuiCol_HeaderHovered,blue);ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
 					const auto restoreSelected=[&](){for(int i=0;i<26;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2RestoreMinimizedWindow(i);selected[i]=false;}};
-					const auto closeSelected=[&](){for(int i=0;i<25;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2CloseWindow(i);selected[i]=false;}};
+					const auto closeSelected=[&](){for(int i=0;i<26;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2CloseWindow(i);selected[i]=false;}};
 					ImGui::SetNextWindowPos(ImVec2(mmin[0].x,mmax[0].y),ImGuiCond_Always);
 					if(ImGui::BeginPopup(pids[0])){ImGui::SetWindowFontScale(fb>0?fs/fb:1);if(ImGui::MenuItem(SofiIsEnglish()?"Restore selected":"Restaurar seleccionado",nullptr,false,selectedCount>0)){restoreSelected();SofiPlaySystemSound("ENTER");}ImGui::Separator();if(ImGui::MenuItem(SofiIsEnglish()?"Close viewer":"Cerrar visor")){SofiWinOS2MinimizedViewerOpen=false;SofiPlaySystemSound("ENTER");}ImGui::EndPopup();}
 					ImGui::SetNextWindowPos(ImVec2(mmin[1].x,mmax[1].y),ImGuiCond_Always);
