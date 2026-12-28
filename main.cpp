@@ -25328,11 +25328,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					const ImU32 dark = IM_COL32(96,96,96,255);
 					const ImVec2 pageMin(p.x+12.0f,p.y+54.0f), pageMax(p.x+z.x-12.0f,p.y+z.y-70.0f);
 					draw->AddRectFilled(ImVec2(p.x+7.0f,p.y+55.0f),ImVec2(p.x+z.x-7.0f,p.y+z.y-52.0f),gray);
-					// Marco exterior e interior: mismos biseles del molde, sin pestañas ni hoja.
-					draw->AddLine(ImVec2(pageMin.x,pageMin.y),ImVec2(pageMax.x,pageMin.y),light,2.0f);
-					draw->AddLine(ImVec2(pageMax.x,pageMin.y),ImVec2(pageMax.x,pageMax.y),dark,2.0f);
-					draw->AddLine(ImVec2(pageMax.x,pageMax.y),ImVec2(pageMin.x,pageMax.y),dark,2.0f);
-					draw->AddLine(ImVec2(pageMin.x,pageMax.y),ImVec2(pageMin.x,pageMin.y),light,2.0f);
+					// Se elimina el marco de la hoja; queda el bisel del grupo de bloqueo.
 					// Contenido del panel Bloqueo del sistema. Se conserva un solo marco exterior.
 					static char newLockPin[5] = {};
 					static char confirmLockPin[5] = {};
@@ -25434,31 +25430,7 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 							else { SofiWinOS2LockScreenOpen=false; SofiWinOS2LockScreenFocusPending=false; }
 						}
 					}
-					// Pie idéntico al Panel Maestro con Pie: tres botones OS/2 estándar.
-					const float footerTop = p.y+z.y-48.0f;
-					const ImVec2 footerMin(p.x+7.0f,footerTop), footerMax(p.x+z.x-7.0f,p.y+z.y-7.0f);
-					draw->AddRectFilled(footerMin,footerMax,gray);
-					draw->AddLine(footerMin,ImVec2(footerMax.x,footerMin.y),dark,1.0f);
-					draw->AddLine(ImVec2(footerMin.x,footerMin.y+1.0f),ImVec2(footerMax.x,footerMin.y+1.0f),light,1.0f);
-					const char* labels[3]={"Deshacer","Por omisión","Ayuda"};
-					const float buttonWidth=104.0f, buttonGap=12.0f;
-					const float startX=p.x+(z.x-(buttonWidth*3.0f+buttonGap*2.0f))*0.5f;
-					for(int i=0;i<3;++i)
-					{
-						const ImVec2 bmin(startX+i*(buttonWidth+buttonGap),footerTop+9.0f);
-						const ImVec2 bmax(bmin.x+buttonWidth,p.y+z.y-15.0f);
-						const bool pressed=ImGui::IsWindowHovered() && ImGui::IsMouseDown(ImGuiMouseButton_Left) && ImRect(bmin,bmax).Contains(ImGui::GetIO().MousePos);
-						SofiWinOS2DrawFooterButton(draw,bmin,bmax,labels[i],gray,light,dark,pressed);
-						if(i==2)
-						{
-							ImGui::SetCursorScreenPos(bmin);
-							if(ImGui::InvisibleButton("##OS2LockScreenHelp",ImVec2(bmax.x-bmin.x,bmax.y-bmin.y)))
-							{
-								SofiWinOS2ThemesHelpOpen=true;
-								SofiPlaySystemSound("error");
-							}
-						}
-					}
+					// Sin pie heredado: se conservan solo Aplicar, Resetear y Cancelar.
 					if(closeRequested) SofiWinOS2CloseWindow(25);
 					else if(minimizeRequested) SofiWinOS2MinimizeWindow(25);
 					else if(maximizeRequested)
