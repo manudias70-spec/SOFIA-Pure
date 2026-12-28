@@ -25333,11 +25333,107 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					draw->AddLine(ImVec2(pageMax.x,pageMin.y),ImVec2(pageMax.x,pageMax.y),dark,2.0f);
 					draw->AddLine(ImVec2(pageMax.x,pageMax.y),ImVec2(pageMin.x,pageMax.y),dark,2.0f);
 					draw->AddLine(ImVec2(pageMin.x,pageMax.y),ImVec2(pageMin.x,pageMin.y),light,2.0f);
-					const ImVec2 innerMin(pageMin.x+15.0f,pageMin.y+15.0f), innerMax(pageMax.x-15.0f,pageMax.y-15.0f);
-					draw->AddLine(ImVec2(innerMin.x,innerMin.y),ImVec2(innerMax.x,innerMin.y),dark,2.0f);
-					draw->AddLine(ImVec2(innerMax.x,innerMin.y),ImVec2(innerMax.x,innerMax.y),light,2.0f);
-					draw->AddLine(ImVec2(innerMax.x,innerMax.y),ImVec2(innerMin.x,innerMax.y),light,2.0f);
-					draw->AddLine(ImVec2(innerMin.x,innerMax.y),ImVec2(innerMin.x,innerMin.y),dark,2.0f);
+					// Contenido del panel Bloqueo del sistema. Se conserva un solo marco exterior.
+					static char newLockPin[5] = {};
+					static char confirmLockPin[5] = {};
+					static char appliedLockPin[5] = {};
+					static bool systemLockEnabled = false;
+					static bool lockPinMessageError = false;
+					static bool lockPinMessageApplied = false;
+					const ImVec2 contentMin(pageMin.x+12.0f,pageMin.y+12.0f);
+					const ImVec2 contentMax(pageMax.x-12.0f,pageMax.y-12.0f);
+					const ImU32 panelLight=IM_COL32(255,255,255,255), panelDark=IM_COL32(96,96,96,255);
+					// Grupo superior con bisel OS/2 clásico.
+					draw->AddRectFilled(contentMin,contentMax,gray);
+					draw->AddLine(contentMin,ImVec2(contentMax.x,contentMin.y),panelLight,2.0f);
+					draw->AddLine(ImVec2(contentMax.x,contentMin.y),contentMax,panelDark,2.0f);
+					draw->AddLine(contentMax,ImVec2(contentMin.x,contentMax.y),panelDark,2.0f);
+					draw->AddLine(ImVec2(contentMin.x,contentMax.y),contentMin,panelLight,2.0f);
+					// Candado dibujado con primitivas, sin sustituir ni inventar recursos de iconos.
+					const ImVec2 lockBase(contentMin.x+22.0f,contentMin.y+31.0f);
+					draw->AddRectFilled(ImVec2(lockBase.x+8.0f,lockBase.y),ImVec2(lockBase.x+34.0f,lockBase.y+29.0f),IM_COL32(150,150,150,255),2.0f);
+					draw->AddRect(ImVec2(lockBase.x+8.0f,lockBase.y),ImVec2(lockBase.x+34.0f,lockBase.y+29.0f),IM_COL32(0,0,0,255),2.0f,0,2.0f);
+					draw->AddRectFilled(ImVec2(lockBase.x+3.0f,lockBase.y+18.0f),ImVec2(lockBase.x+39.0f,lockBase.y+52.0f),IM_COL32(190,190,190,255));
+					draw->AddRect(ImVec2(lockBase.x+3.0f,lockBase.y+18.0f),ImVec2(lockBase.x+39.0f,lockBase.y+52.0f),IM_COL32(0,0,0,255),0.0f,0,2.0f);
+					draw->AddCircleFilled(ImVec2(lockBase.x+21.0f,lockBase.y+31.0f),3.0f,IM_COL32(0,0,0,255));
+					draw->AddLine(ImVec2(lockBase.x+21.0f,lockBase.y+33.0f),ImVec2(lockBase.x+21.0f,lockBase.y+41.0f),IM_COL32(0,0,0,255),2.0f);
+					const float textX=lockBase.x+56.0f;
+					ImGui::SetCursorScreenPos(ImVec2(textX,contentMin.y+23.0f));
+					ImGui::TextUnformatted(SofiIsEnglish() ? "System lock" : "Bloqueo del sistema");
+					ImGui::SetCursorScreenPos(ImVec2(textX,contentMin.y+49.0f));
+					ImGui::TextWrapped("%s",SofiIsEnglish() ? "Set a PIN to lock and unlock the system." : "Permite definir un PIN para bloquear y desbloquear el sistema.");
+					const float fieldsTop=contentMin.y+91.0f;
+					const float labelX=contentMin.x+18.0f;
+					const float inputX=contentMin.x+145.0f;
+					ImGui::SetCursorScreenPos(ImVec2(labelX,fieldsTop+5.0f));
+					ImGui::TextUnformatted(SofiIsEnglish() ? "New PIN:" : "Nuevo PIN:");
+					ImGui::SetCursorScreenPos(ImVec2(inputX,fieldsTop));
+					ImGui::SetNextItemWidth(170.0f);
+					ImGui::InputText("##OS2LockNewPin",newLockPin,sizeof(newLockPin),ImGuiInputTextFlags_Password|ImGuiInputTextFlags_CharsDecimal);
+					ImGui::SetCursorScreenPos(ImVec2(inputX+178.0f,fieldsTop+5.0f));
+					ImGui::TextUnformatted("(4 dígitos)");
+					ImGui::SetCursorScreenPos(ImVec2(labelX,fieldsTop+39.0f));
+					ImGui::TextUnformatted(SofiIsEnglish() ? "Confirm PIN:" : "Confirmar PIN:");
+					ImGui::SetCursorScreenPos(ImVec2(inputX,fieldsTop+34.0f));
+					ImGui::SetNextItemWidth(170.0f);
+					ImGui::InputText("##OS2LockConfirmPin",confirmLockPin,sizeof(confirmLockPin),ImGuiInputTextFlags_Password|ImGuiInputTextFlags_CharsDecimal);
+					const float statusY=fieldsTop+83.0f;
+					draw->AddLine(ImVec2(contentMin.x+12.0f,statusY),ImVec2(contentMax.x-12.0f,statusY),panelDark,1.0f);
+					draw->AddLine(ImVec2(contentMin.x+12.0f,statusY+1.0f),ImVec2(contentMax.x-12.0f,statusY+1.0f),panelLight,1.0f);
+					ImGui::SetCursorScreenPos(ImVec2(labelX,statusY+13.0f));
+					ImGui::TextUnformatted(SofiIsEnglish() ? "Status:" : "Estado:");
+					ImGui::SetCursorScreenPos(ImVec2(inputX,statusY+9.0f));
+					ImGui::PushItemFlag(ImGuiItemFlags_Disabled,true);
+					ImGui::PushStyleVar(ImGuiStyleVar_Alpha,0.85f);
+					ImGui::SetNextItemWidth(220.0f);
+					char statusText[64];
+					snprintf(statusText,sizeof(statusText),"%s",systemLockEnabled ? (SofiIsEnglish()?"Lock: Enabled":"Bloqueo: Activado") : (SofiIsEnglish()?"Lock: Disabled":"Bloqueo: Desactivado"));
+					ImGui::InputText("##OS2LockStatus",statusText,sizeof(statusText),ImGuiInputTextFlags_ReadOnly);
+					ImGui::PopStyleVar();
+					ImGui::PopItemFlag();
+					if(lockPinMessageError)
+					{
+						ImGui::SetCursorScreenPos(ImVec2(labelX,statusY+43.0f));
+						ImGui::TextColored(ImVec4(0.65f,0.0f,0.0f,1.0f),"%s",SofiIsEnglish()?"Enter matching four-digit PINs.":"Ingrese dos PIN de cuatro dígitos iguales.");
+					}
+					else if(lockPinMessageApplied)
+					{
+						ImGui::SetCursorScreenPos(ImVec2(labelX,statusY+43.0f));
+						ImGui::TextUnformatted(SofiIsEnglish()?"PIN applied.":"PIN aplicado.");
+					}
+					// Acciones propias del panel, en el mismo orden de la referencia.
+					const float actionY=contentMax.y-48.0f;
+					const char* actionLabels[3]={SofiIsEnglish()?"Apply":"Aplicar",SofiIsEnglish()?"Reset":"Resetear",SofiIsEnglish()?"Cancel":"Cancelar"};
+					const float actionWidth=108.0f, actionGap=12.0f;
+					const float actionStart=contentMin.x+(contentMax.x-contentMin.x-(actionWidth*3.0f+actionGap*2.0f))*0.5f;
+					for(int action=0;action<3;++action)
+					{
+						const ImVec2 bmin(actionStart+action*(actionWidth+actionGap),actionY);
+						const ImVec2 bmax(bmin.x+actionWidth,actionY+30.0f);
+						const bool down=ImGui::IsWindowHovered() && ImGui::IsMouseDown(ImGuiMouseButton_Left) && ImRect(bmin,bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(draw,bmin,bmax,actionLabels[action],gray,panelLight,panelDark,down);
+						ImGui::SetCursorScreenPos(bmin);
+						if(ImGui::InvisibleButton(action==0?"##OS2LockApply":action==1?"##OS2LockReset":"##OS2LockCancel",ImVec2(actionWidth,30.0f)))
+						{
+							SofiPlaySystemSound("SELECT");
+							if(action==0)
+							{
+								const bool validNew=strlen(newLockPin)==4 && strlen(confirmLockPin)==4;
+								if(validNew && strcmp(newLockPin,confirmLockPin)==0)
+								{
+									strcpy(appliedLockPin,newLockPin);
+									systemLockEnabled=true; lockPinMessageError=false; lockPinMessageApplied=true;
+								}
+								else { lockPinMessageError=true; lockPinMessageApplied=false; SofiPlaySystemSound("error"); }
+							}
+							else if(action==1)
+							{
+								newLockPin[0]=confirmLockPin[0]=appliedLockPin[0]='\\0';
+								systemLockEnabled=false; lockPinMessageError=false; lockPinMessageApplied=false;
+							}
+							else { SofiWinOS2LockScreenOpen=false; SofiWinOS2LockScreenFocusPending=false; }
+						}
+					}
 					// Pie idéntico al Panel Maestro con Pie: tres botones OS/2 estándar.
 					const float footerTop = p.y+z.y-48.0f;
 					const ImVec2 footerMin(p.x+7.0f,footerTop), footerMax(p.x+z.x-7.0f,p.y+z.y-7.0f);
