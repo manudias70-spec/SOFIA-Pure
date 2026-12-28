@@ -8198,6 +8198,30 @@ static unsigned int SofiCreateBackgroundTexture(const std::vector<unsigned char>
 	return texture;
 }
 
+static unsigned int SofiLoadOS2LockScreenBackgroundTexture()
+{
+#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
+	static unsigned int texture = 0;
+	static bool attempted = false;
+	if (texture || attempted) return texture;
+	attempted = true;
+	wchar_t executablePath[MAX_PATH] = {};
+	const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+	if (!executableLength || executableLength >= MAX_PATH) return 0;
+	std::wstring fullPath(executablePath, executableLength);
+	const size_t separator = fullPath.find_last_of(L"\\/");
+	if (separator == std::wstring::npos) return 0;
+	fullPath.resize(separator + 1);
+	fullPath.append(L"assets\\os2\\lockscreen.jpg");
+	std::vector<unsigned char> bytes;
+	if (!SofiReadImageBytes(fullPath, bytes)) return 0;
+	texture = SofiCreateBackgroundTexture(bytes);
+	return texture;
+#else
+	return 0;
+#endif
+}
+
 static unsigned int SofiOS2ToolbarTextures[18] = {};
 static bool SofiOS2ToolbarTextureAttempted[18] = {};
 static unsigned int SofiLoadOS2ToolbarTexture(int index)
@@ -35663,7 +35687,7 @@ ImGui::EndChild();
 					{
 						return ImVec2(imageMin.x + x * imageScale, imageMin.y + y * imageScale);
 					};
-					const unsigned int backgroundTexture = SofiLoadBackgroundFileTexture("assets/os2/lockscreen.jpg", SofiSkinSelection);
+					const unsigned int backgroundTexture = SofiLoadOS2LockScreenBackgroundTexture();
 					if (backgroundTexture)
 						lockDraw->AddImage((ImTextureID)(intptr_t)backgroundTexture, imageMin, imageMax);
 					else
