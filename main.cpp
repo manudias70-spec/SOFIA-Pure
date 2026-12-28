@@ -844,6 +844,18 @@ static SofiWinOS2MasterPanelWithFooterWindowState SofiWinOS2MasterPanelWithFoote
 static bool SofiWinOS2MasterPanelWithFooterOpen = false;
 static bool SofiWinOS2MasterPanelWithFooterFocusPending = false;
 
+struct SofiWinOS2LockScreenWindowState
+{
+ bool geometryLoaded, applyGeometry, maximized;
+ ImVec2 pos, size, restoredPos, restoredSize;
+ SofiWinOS2LockScreenWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
+  pos(0.0f,0.0f), size(560.0f,680.0f),
+  restoredPos(0.0f,0.0f), restoredSize(560.0f,680.0f) {}
+};
+static SofiWinOS2LockScreenWindowState SofiWinOS2LockScreenWindow;
+static bool SofiWinOS2LockScreenOpen = false;
+static bool SofiWinOS2LockScreenFocusPending = false;
+
 struct SofiWinOS2IconsPanelWindowState
 {
  bool geometryLoaded, applyGeometry, maximized;
@@ -893,9 +905,9 @@ struct SofiWinOS2MinimizedViewerWindowState
  SofiWinOS2MinimizedViewerWindowState():geometryLoaded(false),maximized(false),pos(32,62),size(920,250),restoredPos(32,62),restoredSize(920,250){}
 };
 static SofiWinOS2MinimizedViewerWindowState SofiWinOS2MinimizedViewerWindow;
-static bool SofiWinOS2MinimizedWindowFlags[25]={};
+static bool SofiWinOS2MinimizedWindowFlags[26]={};
 struct SofiWinOS2MinimizedWindowEntry{const char* title;const char* titleEnglish;int applicationIcon;int desktopObjectId;bool* open;bool* minimized;bool* focusPending;};
-static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[25]={
+static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[26]={
  {"Sistema OS/2","OS/2 System",0,0,&SofiWinOS2SystemOpen,&SofiWinOS2MinimizedWindowFlags[0],nullptr},
  {"Indicadores de mandato","Command Prompts",6,11,&SofiWinOS2CommandIndicatorsOpen,&SofiWinOS2MinimizedWindowFlags[1],nullptr},
  {"Sonidos del Sistema OS/2","OS/2 System Sounds",10,10,&SofiWinOS2SystemSoundsPanelOpen,&SofiWinOS2MinimizedWindowFlags[2],&SofiWinOS2SystemSoundsPanelFocusPending},
@@ -922,8 +934,8 @@ static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[25]={
  {"Acerca de SOFIA SPACE","About SOFIA SPACE",1,-1,&os2HelpAboutOpen,&SofiWinOS2MinimizedWindowFlags[23],nullptr},
  {"Propiedades del juego","Game Properties",7,-1,&SofiLauncherPropertiesOpen,&SofiWinOS2MinimizedWindowFlags[24],nullptr}
 };
-static void SofiWinOS2MinimizeWindow(int i){if(i>=0&&i<25){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=true;}}
-static void SofiWinOS2CloseWindow(int i){if(i>=0&&i<25){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=false;}}
+static void SofiWinOS2MinimizeWindow(int i){if(i>=0&&i<26){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=true;}}
+static void SofiWinOS2CloseWindow(int i){if(i>=0&&i<26){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=false;}}
 static void SofiWinOS2RestoreMinimizedWindow(int i){if(i>=0&&i<25){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=true;if(e.minimized)*e.minimized=false;if(e.focusPending)*e.focusPending=true;}}
 // WINOS2 owns its own panel open/close flags. Other skins keep their original flags.
 #define SofiCorePanelOpen  (SofiIsOS2Skin(SofiSkinSelection) ? SofiWinOS2Session.corePanelOpen  : SofiLegacyCorePanelOpen)
@@ -13516,6 +13528,12 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const float os2ToolbarDesktopSlotWidth=ImMax(os2DesktopIconMinCellWidth,SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,os2ToolbarDesktopLabel).x+10.0f);
 					const float os2ToolbarDesktopSlotHeight=ImMax(os2DesktopIconMinCellHeight,os2DesktopIconDisplaySize+14.0f+SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,os2ToolbarDesktopLabel).y);
 					const ImVec2 os2ToolbarDesktopSlotPos=nextOS2DesktopSlot(os2ToolbarDesktopSlotWidth,os2ToolbarDesktopSlotHeight);
+					const char* os2LockScreenLabel = "Pantalla de Bloqueo OS/2";
+					const std::string os2FormattedLockScreenLabel = SofiWinOS2FormatRoleText(SOFI_WIN3X_FONT_ICON, os2LockScreenLabel);
+					const ImVec2 os2LockScreenLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON, os2FormattedLockScreenLabel.c_str());
+					const float os2LockScreenSlotWidth = ImMax(os2DesktopIconMinCellWidth, os2LockScreenLabelSize.x + 10.0f);
+					const float os2LockScreenSlotHeight = ImMax(os2DesktopIconMinCellHeight, os2DesktopIconDisplaySize + 14.0f + os2LockScreenLabelSize.y);
+					const ImVec2 os2LockScreenSlotPos = nextOS2DesktopSlot(os2LockScreenSlotWidth, os2LockScreenSlotHeight);
 					const float os2FontsCopySlotX = os2FontsCopySlotPos.x;
 					const float os2MasterPanelSlotX = os2MasterPanelSlotPos.x;
 					const float os2ThemesSofiSpaceSlotX = os2ThemesSofiSpaceSlotPos.x;
@@ -13844,6 +13862,37 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						if (commandIndicatorsIconSelected) systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f), ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f), IM_COL32(0,0,128,255));
 						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x+3.0f,labelMin.y), commandIndicatorsIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), formatted.c_str());
 						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { SofiPlaySystemSound("ENTER"); SofiWinOS2CommandIndicatorsOpen = true; }
+					}
+
+
+					// Acceso a Pantalla de Bloqueo OS/2 dentro de Sistema OS/2.
+					{
+						static bool lockScreenDesktopIconSelected = false;
+						const ImVec2 cellMin(os2LockScreenSlotPos);
+						const ImVec2 cellSize(os2LockScreenSlotWidth, os2LockScreenSlotHeight);
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool pressed = ImGui::InvisibleButton("##WinOS2LockScreenDesktopIcon", cellSize);
+						const bool hovered = ImGui::IsItemHovered();
+						if (pressed) { lockScreenDesktopIconSelected = true; SofiPlaySystemSound("SELECT"); }
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) lockScreenDesktopIconSelected = false;
+						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
+						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
+						const unsigned int texture = SofiLoadOS2DesktopTexture(7);
+						if (texture) systemDraw->AddImage((ImTextureID)(intptr_t)texture, iconMin, iconMax);
+						else SofiWinOS2DrawFontsCopyIcon(systemDraw, iconMin, iconMax);
+						const ImVec2 labelMin(cellMin.x + (cellSize.x - os2LockScreenLabelSize.x) * 0.5f - 3.0f, cellMin.y + os2DesktopIconLabelOffset);
+						if (lockScreenDesktopIconSelected)
+							systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f), ImVec2(labelMin.x+os2LockScreenLabelSize.x+6.0f,labelMin.y+os2LockScreenLabelSize.y+2.0f), IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON,
+							ImVec2(labelMin.x+3.0f,labelMin.y),
+							lockScreenDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255),
+							os2FormattedLockScreenLabel.c_str());
+						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						{
+							SofiPlaySystemSound("ENTER");
+							SofiWinOS2LockScreenOpen = true;
+							SofiWinOS2LockScreenFocusPending = true;
+						}
 					}
 
 					// Acceso directo al panel Fondos ya existente de Sistema OS/2.
@@ -25204,6 +25253,159 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 				ImGui::PopStyleVar(3);
 			}
 
+
+
+			// Copia independiente del Panel Maestro con Pie: Pantalla de Bloqueo OS/2.
+			// Molde visual: marco OS/2, área interior vacía y pie estándar; sin pestañas.
+			if (SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2LockScreenOpen && SofiUIVisible)
+			{
+				const ImVec2 display = ImGui::GetIO().DisplaySize;
+				if (!SofiWinOS2LockScreenWindow.geometryLoaded)
+				{
+					ZL_String sx = ZL_Application::SettingsGet("winos2_lock_screen_x");
+					ZL_String sy = ZL_Application::SettingsGet("winos2_lock_screen_y");
+					ZL_String sw = ZL_Application::SettingsGet("winos2_lock_screen_width");
+					ZL_String sh = ZL_Application::SettingsGet("winos2_lock_screen_height");
+					ZL_String sm = ZL_Application::SettingsGet("winos2_lock_screen_maximized");
+					if (sx.c_str()[0] && sy.c_str()[0])
+						SofiWinOS2LockScreenWindow.pos = ImVec2((float)atof(sx.c_str()), (float)atof(sy.c_str()));
+					else
+						SofiWinOS2LockScreenWindow.pos = ImVec2((display.x - 560.0f) * 0.5f, (display.y - 680.0f) * 0.5f);
+					if (sw.c_str()[0] && sh.c_str()[0])
+					{
+						const float savedWidth = (float)atof(sw.c_str());
+						const float savedHeight = (float)atof(sh.c_str());
+						if (savedWidth >= 360.0f && savedHeight >= 420.0f)
+							SofiWinOS2LockScreenWindow.size = ImVec2(savedWidth, savedHeight);
+					}
+					SofiWinOS2LockScreenWindow.pos.x = ImMax(4.0f, ImMin(SofiWinOS2LockScreenWindow.pos.x, display.x - SofiWinOS2LockScreenWindow.size.x - 4.0f));
+					SofiWinOS2LockScreenWindow.pos.y = ImMax(SofiOS2WorkAreaTop(display), ImMin(SofiWinOS2LockScreenWindow.pos.y, display.y - SofiWinOS2LockScreenWindow.size.y - 4.0f));
+					SofiWinOS2LockScreenWindow.size.x = ImMax(360.0f, ImMin(SofiWinOS2LockScreenWindow.size.x, display.x - 8.0f));
+					SofiWinOS2LockScreenWindow.size.y = ImMax(420.0f, ImMin(SofiWinOS2LockScreenWindow.size.y, display.y - SofiOS2WorkAreaTop(display) - 4.0f));
+					SofiWinOS2LockScreenWindow.restoredPos = SofiWinOS2LockScreenWindow.pos;
+					SofiWinOS2LockScreenWindow.restoredSize = SofiWinOS2LockScreenWindow.size;
+					SofiWinOS2LockScreenWindow.maximized = sm.c_str()[0] == '1';
+					SofiWinOS2LockScreenWindow.geometryLoaded = true;
+					SofiWinOS2LockScreenWindow.applyGeometry = true;
+				}
+				if (SofiWinOS2LockScreenFocusPending)
+				{
+					ImGui::SetNextWindowFocus();
+					SofiWinOS2LockScreenFocusPending = false;
+				}
+				if (SofiWinOS2LockScreenWindow.maximized)
+				{
+					const float workTop = SofiOS2WorkAreaTop(display);
+					ImGui::SetNextWindowPos(ImVec2(4.0f, workTop), ImGuiCond_Always);
+					ImGui::SetNextWindowSize(ImVec2(display.x - 8.0f, display.y - workTop - 4.0f), ImGuiCond_Always);
+				}
+				else if (SofiWinOS2LockScreenWindow.applyGeometry)
+				{
+					ImGui::SetNextWindowPos(SofiWinOS2LockScreenWindow.pos, ImGuiCond_Always);
+					ImGui::SetNextWindowSize(SofiWinOS2LockScreenWindow.size, ImGuiCond_Always);
+					SofiWinOS2LockScreenWindow.applyGeometry = false;
+				}
+				ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f,420.0f), ImVec2(display.x-8.0f,display.y-SofiOS2WorkAreaTop(display)-4.0f));
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f,0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg, IM_COL32(255,255,255,255));
+				ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,0,0,255));
+				ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(64,64,64,255));
+				const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
+					ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings;
+				if (ImGui::Begin("##WinOS2LockScreen", &SofiWinOS2LockScreenOpen, flags))
+				{
+					const ImVec2 p = ImGui::GetWindowPos();
+					const ImVec2 z = ImGui::GetWindowSize();
+					bool minimizeRequested = false, maximizeRequested = false, closeRequested = false;
+					SofiWinOS2DrawWindowChrome("Pantalla de Bloqueo OS/2", "OS2LockScreen", 7,
+						SofiWinOS2LockScreenWindow.maximized, minimizeRequested, maximizeRequested, closeRequested);
+					ImDrawList* draw = ImGui::GetWindowDrawList();
+					const ImU32 gray = IM_COL32(206,206,206,255);
+					const ImU32 light = IM_COL32(255,255,255,255);
+					const ImU32 dark = IM_COL32(96,96,96,255);
+					const ImVec2 pageMin(p.x+12.0f,p.y+54.0f), pageMax(p.x+z.x-12.0f,p.y+z.y-70.0f);
+					draw->AddRectFilled(ImVec2(p.x+7.0f,p.y+55.0f),ImVec2(p.x+z.x-7.0f,p.y+z.y-52.0f),gray);
+					// Marco exterior e interior: mismos biseles del molde, sin pestañas ni hoja.
+					draw->AddLine(ImVec2(pageMin.x,pageMin.y),ImVec2(pageMax.x,pageMin.y),light,2.0f);
+					draw->AddLine(ImVec2(pageMax.x,pageMin.y),ImVec2(pageMax.x,pageMax.y),dark,2.0f);
+					draw->AddLine(ImVec2(pageMax.x,pageMax.y),ImVec2(pageMin.x,pageMax.y),dark,2.0f);
+					draw->AddLine(ImVec2(pageMin.x,pageMax.y),ImVec2(pageMin.x,pageMin.y),light,2.0f);
+					const ImVec2 innerMin(pageMin.x+15.0f,pageMin.y+15.0f), innerMax(pageMax.x-15.0f,pageMax.y-15.0f);
+					draw->AddLine(ImVec2(innerMin.x,innerMin.y),ImVec2(innerMax.x,innerMin.y),dark,2.0f);
+					draw->AddLine(ImVec2(innerMax.x,innerMin.y),ImVec2(innerMax.x,innerMax.y),light,2.0f);
+					draw->AddLine(ImVec2(innerMax.x,innerMax.y),ImVec2(innerMin.x,innerMax.y),light,2.0f);
+					draw->AddLine(ImVec2(innerMin.x,innerMax.y),ImVec2(innerMin.x,innerMin.y),dark,2.0f);
+					// Pie idéntico al Panel Maestro con Pie: tres botones OS/2 estándar.
+					const float footerTop = p.y+z.y-48.0f;
+					const ImVec2 footerMin(p.x+7.0f,footerTop), footerMax(p.x+z.x-7.0f,p.y+z.y-7.0f);
+					draw->AddRectFilled(footerMin,footerMax,gray);
+					draw->AddLine(footerMin,ImVec2(footerMax.x,footerMin.y),dark,1.0f);
+					draw->AddLine(ImVec2(footerMin.x,footerMin.y+1.0f),ImVec2(footerMax.x,footerMin.y+1.0f),light,1.0f);
+					const char* labels[3]={"Deshacer","Por omisión","Ayuda"};
+					const float buttonWidth=104.0f, buttonGap=12.0f;
+					const float startX=p.x+(z.x-(buttonWidth*3.0f+buttonGap*2.0f))*0.5f;
+					for(int i=0;i<3;++i)
+					{
+						const ImVec2 bmin(startX+i*(buttonWidth+buttonGap),footerTop+9.0f);
+						const ImVec2 bmax(bmin.x+buttonWidth,p.y+z.y-15.0f);
+						const bool pressed=ImGui::IsWindowHovered() && ImGui::IsMouseDown(ImGuiMouseButton_Left) && ImRect(bmin,bmax).Contains(ImGui::GetIO().MousePos);
+						SofiWinOS2DrawFooterButton(draw,bmin,bmax,labels[i],gray,light,dark,pressed);
+						if(i==2)
+						{
+							ImGui::SetCursorScreenPos(bmin);
+							if(ImGui::InvisibleButton("##OS2LockScreenHelp",ImVec2(bmax.x-bmin.x,bmax.y-bmin.y)))
+							{
+								SofiWinOS2ThemesHelpOpen=true;
+								SofiPlaySystemSound("error");
+							}
+						}
+					}
+					if(closeRequested) SofiWinOS2CloseWindow(25);
+					else if(minimizeRequested) SofiWinOS2MinimizeWindow(25);
+					else if(maximizeRequested)
+					{
+						if(!SofiWinOS2LockScreenWindow.maximized)
+						{
+							SofiWinOS2LockScreenWindow.restoredPos=ImGui::GetWindowPos();
+							SofiWinOS2LockScreenWindow.restoredSize=ImGui::GetWindowSize();
+							SofiWinOS2LockScreenWindow.maximized=true;
+						}
+						else
+						{
+							SofiWinOS2LockScreenWindow.maximized=false;
+							SofiWinOS2LockScreenWindow.pos=SofiWinOS2LockScreenWindow.restoredPos;
+							SofiWinOS2LockScreenWindow.size=SofiWinOS2LockScreenWindow.restoredSize;
+							SofiWinOS2LockScreenWindow.applyGeometry=true;
+						}
+						ZL_Application::SettingsSet("winos2_lock_screen_maximized",SofiWinOS2LockScreenWindow.maximized?"1":"0");
+						DirtySettings();
+					}
+					if(!SofiWinOS2LockScreenWindow.maximized && !SofiWinOS2LockScreenWindow.applyGeometry)
+					{
+						const ImVec2 currentPos=ImGui::GetWindowPos(), currentSize=ImGui::GetWindowSize();
+						if(fabsf(currentPos.x-SofiWinOS2LockScreenWindow.pos.x)>0.5f ||
+						   fabsf(currentPos.y-SofiWinOS2LockScreenWindow.pos.y)>0.5f ||
+						   fabsf(currentSize.x-SofiWinOS2LockScreenWindow.size.x)>0.5f ||
+						   fabsf(currentSize.y-SofiWinOS2LockScreenWindow.size.y)>0.5f)
+						{
+							SofiWinOS2LockScreenWindow.pos=currentPos;
+							SofiWinOS2LockScreenWindow.size=currentSize;
+							SofiWinOS2LockScreenWindow.restoredPos=currentPos;
+							SofiWinOS2LockScreenWindow.restoredSize=currentSize;
+							ZL_Application::SettingsSet("winos2_lock_screen_x",std::to_string(currentPos.x).c_str());
+							ZL_Application::SettingsSet("winos2_lock_screen_y",std::to_string(currentPos.y).c_str());
+							ZL_Application::SettingsSet("winos2_lock_screen_width",std::to_string(currentSize.x).c_str());
+							ZL_Application::SettingsSet("winos2_lock_screen_height",std::to_string(currentSize.y).c_str());
+							DirtySettings();
+						}
+					}
+				}
+				ImGui::End();
+				ImGui::PopStyleColor(3);
+				ImGui::PopStyleVar(3);
+			}
 
 			// Copia independiente del Panel Maestro con Pie: Sistema OS/2 Core.
 			// Plantilla copiada: estructura, pestañas y pie independientes.
