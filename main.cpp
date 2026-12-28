@@ -7575,8 +7575,9 @@ static void OnKeyDown(ZL_KeyboardEvent& e)
 {
 	if (IntroActive && e.is_down) { IntroDismissRequested = true; return; }
 	if (ImGuiReady) SofiActivateImGuiContextForCurrentSkin();
-	if (SofiWinOS2LockOverlayOpen && e.is_down && e.key == ZLK_ESCAPE)
+	if (SofiWinOS2LockOverlayOpen && !SofiWinOS2LockPinEnabled && e.is_down && e.key == ZLK_ESCAPE)
 	{
+		// Emergency release is available only while no PIN has been configured.
 		SofiWinOS2LockOverlayOpen = false;
 		SofiWinOS2EnteredLockPin[0] = '\0';
 		SofiImGuiKeyboardCaptured = false;
