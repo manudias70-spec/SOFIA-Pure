@@ -10773,6 +10773,8 @@ static struct sDOSBoxPure : public ZL_Application
 						const bool hasSubmenu[6]={true,true,true,true,true,false};
 						const float iconSize=38.0f*menuScale;
 						const float textSize=25.0f*menuScale;
+						ImFont* menuTextFont=SofiWinOS2Typography.library[SOFI_WINOS2_FONT_WORKPLACE_GOTHIC][SOFI_WIN3X_FONT_REGULAR];
+						if(!menuTextFont)menuTextFont=ImGui::GetFont();
 						float y=p.y+outerPad;
 						for(int i=0;i<6;++i)
 						{
@@ -10793,7 +10795,7 @@ static struct sDOSBoxPure : public ZL_Application
 							const float iconY=y+(rowHeight-iconSize)*0.5f;
 							if(iconTexture)menuDraw->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(iconX,iconY),ImVec2(iconX+iconSize,iconY+iconSize));
 							const ImU32 textColor=selected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255);
-							menuDraw->AddText(os2Font,textSize,ImVec2(p.x+70.0f*menuScale,y+(rowHeight-textSize)*0.5f),textColor,labels[i]);
+							menuDraw->AddText(menuTextFont,textSize,ImVec2(p.x+70.0f*menuScale,y+(rowHeight-textSize)*0.5f),textColor,labels[i]);
 							if(hasSubmenu[i])
 							{
 								const float ax=q.x-17.0f*menuScale, ay=y+rowHeight*0.5f;
