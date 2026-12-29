@@ -10861,20 +10861,24 @@ static struct sDOSBoxPure : public ZL_Application
 						const ImVec2 warn(p.x+30*ds,p.y+105*ds);
 						d->AddTriangleFilled(ImVec2(warn.x+31*ds,warn.y),ImVec2(warn.x,warn.y+58*ds),ImVec2(warn.x+62*ds,warn.y+58*ds),IM_COL32(0,155,170,255));
 						d->AddText(titleFont,34*ds,ImVec2(warn.x+24*ds,warn.y+12*ds),white,"!");
-						const char* message="Are you sure that you want to shut down\nthe system?";
+						const char* message="¿Está seguro de que desea apagar\nel sistema?";
 						d->AddText(titleFont,23*ds,ImVec2(p.x+112*ds,p.y+111*ds),blue,message);
 						// Recessed separator defines the classic OS/2 button footer.
 						const float footerY=p.y+177*ds;
 						d->AddLine(ImVec2(p.x+12*ds,footerY),ImVec2(q.x-12*ds,footerY),gray,2*ds);
 						d->AddLine(ImVec2(p.x+12*ds,footerY+2*ds),ImVec2(q.x-12*ds,footerY+2*ds),white,2*ds);
-						ImGui::SetCursorScreenPos(ImVec2(p.x+28*ds,p.y+192*ds));
-						const bool yes=ImGui::Button("Yes##OS2ShutdownYes",ImVec2(118*ds,48*ds));
-						ImGui::SetCursorScreenPos(ImVec2(p.x+183*ds,p.y+192*ds));
-						const bool no=ImGui::Button("No##OS2ShutdownNo",ImVec2(118*ds,48*ds));
-						// Raised OS/2 3D bevels in the footer.
 						const ImVec2 y0(p.x+28*ds,p.y+192*ds), y1(y0.x+118*ds,y0.y+48*ds);
 						const ImVec2 n0(p.x+183*ds,p.y+192*ds), n1(n0.x+118*ds,n0.y+48*ds);
-						for(int b=0;b<2;++b){const ImVec2 a=b?n0:y0,z=b?n1:y1;d->AddLine(a,ImVec2(z.x,a.y),white,2*ds);d->AddLine(a,ImVec2(a.x,z.y),white,2*ds);d->AddLine(ImVec2(a.x,z.y),z,gray,2*ds);d->AddLine(ImVec2(z.x,a.y),z,black,2*ds);}
+						const bool yesHover=ImGui::IsMouseHoveringRect(y0,y1,false);
+						const bool noHover=ImGui::IsMouseHoveringRect(n0,n1,false);
+						const bool yes=ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&yesHover;
+						const bool no=ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&noHover;
+						// Matching OS/2 raised bevels and blue regular-weight captions.
+						for(int b=0;b<2;++b){const ImVec2 a=b?n0:y0,z=b?n1:y1;d->AddRectFilled(a,z,IM_COL32(192,192,192,255));d->AddLine(a,ImVec2(z.x,a.y),white,2*ds);d->AddLine(a,ImVec2(a.x,z.y),white,2*ds);d->AddLine(ImVec2(a.x,z.y),z,gray,2*ds);d->AddLine(ImVec2(z.x,a.y),z,black,2*ds);}
+						const char* yesLabel="Sí"; const char* noLabel="No";
+						ImVec2 yesText=titleFont->CalcTextSizeA(20*ds,FLT_MAX,0,yesLabel), noText=titleFont->CalcTextSizeA(20*ds,FLT_MAX,0,noLabel);
+						d->AddText(titleFont,20*ds,ImVec2(y0.x+(118*ds-yesText.x)*0.5f,y0.y+(48*ds-yesText.y)*0.5f),blue,yesLabel);
+						d->AddText(titleFont,20*ds,ImVec2(n0.x+(118*ds-noText.x)*0.5f,n0.y+(48*ds-noText.y)*0.5f),blue,noLabel);
 						if(yes){SofiPlaySystemSound("ENTER");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=true;}
 						if(no){SofiPlaySystemSound("SELECT");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=false;}
 					}
