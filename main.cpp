@@ -10842,6 +10842,8 @@ static struct sDOSBoxPure : public ZL_Application
 						const ImVec2 titleMin(p.x+32*ds,p.y+7*ds),titleMax(q.x-32*ds,p.y+32*ds);
 						d->AddRectFilled(titleMin,titleMax,blue);
 						ImFont* titleFont=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
+						ImFont* dialogBoldFont=SofiWinOS2Typography.library[SOFI_WINOS2_FONT_WORKPLACE_GOTHIC][SOFI_WIN3X_FONT_BOLD];
+						if(!dialogBoldFont)dialogBoldFont=titleFont;
 						// Compact OS/2 system-menu glyph at the left edge of the title bar.
 						const float sysX=p.x+8*ds, sysY=p.y+10*ds;
 						d->AddLine(ImVec2(sysX,sysY),ImVec2(sysX+13*ds,sysY),white,1.5f*ds);
@@ -10858,20 +10860,20 @@ static struct sDOSBoxPure : public ZL_Application
 						if(closeClicked){SofiPlaySystemSound("SELECT");SofiWinOS2ShutdownConfirmOpen=false;}
 						// Original WarpCenter prompt: one line, no warning icon.
 						const char* message="¿Está seguro de que desea concluir el sistema?";
-						d->AddText(titleFont,16*ds,ImVec2(p.x+23*ds,p.y+61*ds),blue,message);
+						d->AddText(dialogBoldFont,16*ds,ImVec2(p.x+23*ds,p.y+61*ds),blue,message);
 						// Recessed separator defines the classic OS/2 button footer.
-						const ImVec2 y0(p.x+16*ds,p.y+151*ds), y1(y0.x+92*ds,y0.y+30*ds);
-						const ImVec2 n0(p.x+123*ds,p.y+151*ds), n1(n0.x+92*ds,n0.y+30*ds);
+						const ImVec2 y0(p.x+16*ds,p.y+177*ds), y1(y0.x+92*ds,y0.y+211*ds);
+						const ImVec2 n0(p.x+123*ds,p.y+177*ds), n1(n0.x+92*ds,n0.y+211*ds);
 						const bool yesHover=ImGui::IsMouseHoveringRect(y0,y1,false);
 						const bool noHover=ImGui::IsMouseHoveringRect(n0,n1,false);
 						const bool yes=ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&yesHover;
 						const bool no=ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&noHover;
-						// Matching OS/2 raised bevels and blue regular-weight captions.
-						for(int b=0;b<2;++b){const ImVec2 a=b?n0:y0,z=b?n1:y1;d->AddRectFilled(a,z,IM_COL32(192,192,192,255));d->AddLine(a,ImVec2(z.x,a.y),white,2*ds);d->AddLine(a,ImVec2(a.x,z.y),white,2*ds);d->AddLine(ImVec2(a.x,z.y),z,gray,2*ds);d->AddLine(ImVec2(z.x,a.y),z,black,2*ds);}
+						// Same raised 3D treatment as the four command buttons on the OS/2 bottom bar.
+						for(int b=0;b<2;++b){const ImVec2 a=b?n0:y0,z=b?n1:y1;d->AddRectFilled(a,z,IM_COL32(206,206,206,255));d->AddRect(a,z,black,0.0f,0,1.0f);d->AddLine(ImVec2(a.x+1*ds,a.y+1*ds),ImVec2(z.x-2*ds,a.y+1*ds),white,1.5f*ds);d->AddLine(ImVec2(a.x+1*ds,a.y+1*ds),ImVec2(a.x+1*ds,z.y-2*ds),white,1.5f*ds);d->AddLine(ImVec2(a.x+1*ds,z.y-2*ds),ImVec2(z.x-2*ds,z.y-2*ds),IM_COL32(64,64,64,255),1.5f*ds);d->AddLine(ImVec2(z.x-2*ds,a.y+1*ds),ImVec2(z.x-2*ds,z.y-2*ds),IM_COL32(64,64,64,255),1.5f*ds);}
 						const char* yesLabel="Sí"; const char* noLabel="No";
-						ImVec2 yesText=titleFont->CalcTextSizeA(15*ds,FLT_MAX,0,yesLabel), noText=titleFont->CalcTextSizeA(15*ds,FLT_MAX,0,noLabel);
-						d->AddText(titleFont,20*ds,ImVec2(y0.x+(92*ds-yesText.x)*0.5f,y0.y+(30*ds-yesText.y)*0.5f),blue,yesLabel);
-						d->AddText(titleFont,20*ds,ImVec2(n0.x+(92*ds-noText.x)*0.5f,n0.y+(30*ds-noText.y)*0.5f),blue,noLabel);
+						ImVec2 yesText=dialogBoldFont->CalcTextSizeA(15*ds,FLT_MAX,0,yesLabel), noText=dialogBoldFont->CalcTextSizeA(15*ds,FLT_MAX,0,noLabel);
+						d->AddText(dialogBoldFont,15*ds,ImVec2(y0.x+(92*ds-yesText.x)*0.5f,y0.y+(34*ds-yesText.y)*0.5f),blue,yesLabel);
+						d->AddText(dialogBoldFont,15*ds,ImVec2(n0.x+(92*ds-noText.x)*0.5f,n0.y+(34*ds-noText.y)*0.5f),blue,noLabel);
 						if(yes){SofiPlaySystemSound("ENTER");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=true;}
 						if(no){SofiPlaySystemSound("SELECT");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=false;}
 					}
