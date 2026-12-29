@@ -10563,14 +10563,14 @@ static struct sDOSBoxPure : public ZL_Application
 				}
 				const float os2DesktopIconLogicalSize = ImClamp(SofiWinOS2IconDisplaySize, 36.0f, 96.0f);
 				const float s=io.DisplaySize.x/1920.0f;
-				if (!SofiWinOS2LockOverlayOpen)
-				{
-				const float bh=50.0f*s;
-				const ImVec2 topBarSize(io.DisplaySize.x,bh);
 				ImDrawList* os2=ImGui::GetForegroundDrawList();
 				const char* os2HoveredTip=nullptr;
 				ImVec2 os2TipMouse(0.0f,0.0f);
 				ImFont* os2Font=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
+				if (!SofiWinOS2LockOverlayOpen)
+				{
+				const float bh=50.0f*s;
+				const ImVec2 topBarSize(io.DisplaySize.x,bh);
 				ImGui::SetNextWindowPos(ImVec2(0.0f,0.0f),ImGuiCond_Always);
 				ImGui::SetNextWindowSize(topBarSize,ImGuiCond_Always);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
