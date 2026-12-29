@@ -10633,7 +10633,7 @@ static struct sDOSBoxPure : public ZL_Application
 						{
 							// Iconos de la barra Warp 4: centrados y con margen alrededor,
 							// siguiendo la proporción observada en la barra original.
-							const float iconW=32.0f*s, iconH=29.0f*s;
+							const float iconW=34.0f*s, iconH=31.0f*s;
 							const ImVec2 center((a.x+b.x)*0.5f+shift,(a.y+b.y)*0.5f+shift);
 							os2->AddImage((ImTextureID)(intptr_t)t,
 								ImVec2(center.x-iconW*0.5f,center.y-iconH*0.5f),
