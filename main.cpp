@@ -8473,13 +8473,13 @@ static unsigned int SofiLoadOS2DesktopTexture(int index)
 	unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2DesktopTextures[index]=tex;}
 	bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2DesktopTextureAttempted[index]=true;return tex;
 }
-static unsigned int SofiOS2TitleControlTextures[4] = {};
-static bool SofiOS2TitleControlTextureAttempted[4] = {};
+static unsigned int SofiOS2TitleControlTextures[5] = {};
+static bool SofiOS2TitleControlTextureAttempted[5] = {};
 static unsigned int SofiLoadOS2TitleControlTexture(int index)
 {
- if(index<0||index>=4)return 0;
+ if(index<0||index>=5)return 0;
  if(SofiOS2TitleControlTextures[index]||SofiOS2TitleControlTextureAttempted[index])return SofiOS2TitleControlTextures[index];
- static const char* files[4]={"os2_close.png","os2_minimize_restore.png","os2_maximize.png","os2_restore.png"};
+ static const char* files[5]={"os2_close.png","os2_minimize_restore.png","os2_maximize.png","os2_restore.png","os2_system_menu.png"};
  wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
  std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
  path.resize(slash+1);path.append(L"SOFI Space\\os2\\");
@@ -10844,17 +10844,12 @@ static struct sDOSBoxPure : public ZL_Application
 						ImFont* titleFont=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
 						ImFont* dialogBoldFont=SofiWinOS2Typography.library[SOFI_WINOS2_FONT_WORKPLACE_GOTHIC][SOFI_WIN3X_FONT_BOLD];
 						if(!dialogBoldFont)dialogBoldFont=titleFont;
-						// Native OS/2 system-menu mark: inverted triangle resting on a short 3D line.
-						const float sysX=p.x+8*ds, sysY=p.y+10*ds;
-						const ImU32 markLight=IM_COL32(255,255,255,255), markFace=IM_COL32(192,192,192,255), markDark=IM_COL32(80,80,80,255);
-						// Raised top edge and shaded lower edge give the small control its Warp 4 relief.
-						d->AddLine(ImVec2(sysX,sysY+10*ds),ImVec2(sysX+15*ds,sysY+10*ds),markLight,2.0f*ds);
-						d->AddLine(ImVec2(sysX,sysY+12*ds),ImVec2(sysX+15*ds,sysY+12*ds),markDark,1.5f*ds);
-						d->AddTriangleFilled(ImVec2(sysX+3*ds,sysY+1*ds),ImVec2(sysX+12*ds,sysY+1*ds),ImVec2(sysX+7.5f*ds,sysY+8*ds),markFace);
-						d->AddLine(ImVec2(sysX+3*ds,sysY+1*ds),ImVec2(sysX+7.5f*ds,sysY+8*ds),markLight,1.2f*ds);
-						d->AddLine(ImVec2(sysX+12*ds,sysY+1*ds),ImVec2(sysX+7.5f*ds,sysY+8*ds),markDark,1.2f*ds);
+						// Use the supplied original OS/2 system-menu PNG at native proportions.
+						const unsigned int systemMenuTexture=SofiLoadOS2TitleControlTexture(4);
+						const ImVec2 systemMenuMin(p.x+5*ds,p.y+6*ds), systemMenuMax(p.x+25*ds,p.y+27*ds);
+						if(systemMenuTexture)d->AddImage((ImTextureID)(intptr_t)systemMenuTexture,systemMenuMin,systemMenuMax);
 						// Reuse the exact OS/2 Warp title-bar close PNG used by the master window.
-						const ImVec2 closeMin(q.x-27*ds,p.y+7*ds), closeMax(q.x-7*ds,p.y+27*ds);
+						const ImVec2 closeMin(q.x-30*ds,p.y+5*ds), closeMax(q.x-6*ds,p.y+29*ds);
 						const unsigned int os2CloseTexture=SofiLoadOS2TitleControlTexture(0);
 						if(os2CloseTexture)d->AddImage((ImTextureID)(intptr_t)os2CloseTexture,closeMin,closeMax);
 						ImGui::SetCursorScreenPos(closeMin);
@@ -10865,8 +10860,8 @@ static struct sDOSBoxPure : public ZL_Application
 						const char* message="¿Está seguro de que desea concluir el sistema?";
 						d->AddText(dialogBoldFont,16*ds,ImVec2(p.x+23*ds,p.y+61*ds),blue,message);
 						// Recessed separator defines the classic OS/2 button footer.
-						const ImVec2 y0(p.x+16*ds,p.y+177*ds), y1(y0.x+92*ds,y0.y+211*ds);
-						const ImVec2 n0(p.x+123*ds,p.y+177*ds), n1(n0.x+92*ds,n0.y+211*ds);
+						const ImVec2 y0(p.x+16*ds,p.y+177*ds), y1(y0.x+108*ds,y0.y+211*ds);
+						const ImVec2 n0(p.x+139*ds,p.y+177*ds), n1(n0.x+108*ds,n0.y+211*ds);
 						const bool yesHover=ImGui::IsMouseHoveringRect(y0,y1,false);
 						const bool noHover=ImGui::IsMouseHoveringRect(n0,n1,false);
 						const bool yes=ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&yesHover;
@@ -10875,8 +10870,8 @@ static struct sDOSBoxPure : public ZL_Application
 						for(int b=0;b<2;++b){const ImVec2 a=b?n0:y0,z=b?n1:y1;d->AddRectFilled(a,z,IM_COL32(206,206,206,255));d->AddRect(a,z,black,0.0f,0,1.0f);d->AddLine(ImVec2(a.x+1*ds,a.y+1*ds),ImVec2(z.x-2*ds,a.y+1*ds),white,1.5f*ds);d->AddLine(ImVec2(a.x+1*ds,a.y+1*ds),ImVec2(a.x+1*ds,z.y-2*ds),white,1.5f*ds);d->AddLine(ImVec2(a.x+1*ds,z.y-2*ds),ImVec2(z.x-2*ds,z.y-2*ds),IM_COL32(64,64,64,255),1.5f*ds);d->AddLine(ImVec2(z.x-2*ds,a.y+1*ds),ImVec2(z.x-2*ds,z.y-2*ds),IM_COL32(64,64,64,255),1.5f*ds);}
 						const char* yesLabel="Sí"; const char* noLabel="No";
 						ImVec2 yesText=dialogBoldFont->CalcTextSizeA(15*ds,FLT_MAX,0,yesLabel), noText=dialogBoldFont->CalcTextSizeA(15*ds,FLT_MAX,0,noLabel);
-						d->AddText(dialogBoldFont,15*ds,ImVec2(y0.x+(92*ds-yesText.x)*0.5f,y0.y+(34*ds-yesText.y)*0.5f),blue,yesLabel);
-						d->AddText(dialogBoldFont,15*ds,ImVec2(n0.x+(92*ds-noText.x)*0.5f,n0.y+(34*ds-noText.y)*0.5f),blue,noLabel);
+						d->AddText(dialogBoldFont,15*ds,ImVec2(y0.x+(108*ds-yesText.x)*0.5f,y0.y+(34*ds-yesText.y)*0.5f),blue,yesLabel);
+						d->AddText(dialogBoldFont,15*ds,ImVec2(n0.x+(108*ds-noText.x)*0.5f,n0.y+(34*ds-noText.y)*0.5f),blue,noLabel);
 						if(yes){SofiPlaySystemSound("ENTER");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=true;}
 						if(no){SofiPlaySystemSound("SELECT");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=false;}
 					}
