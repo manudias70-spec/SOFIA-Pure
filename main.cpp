@@ -10564,6 +10564,7 @@ static struct sDOSBoxPure : public ZL_Application
 				const float os2DesktopIconLogicalSize = ImClamp(SofiWinOS2IconDisplaySize, 36.0f, 96.0f);
 				const float s=io.DisplaySize.x/1920.0f;
 				ImDrawList* os2=ImGui::GetForegroundDrawList();
+				static bool os2WarpMenuOpen=false;
 				const char* os2HoveredTip=nullptr;
 				ImVec2 os2TipMouse(0.0f,0.0f);
 				ImFont* os2Font=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
@@ -10667,7 +10668,7 @@ static struct sDOSBoxPure : public ZL_Application
 					{
 						switch(id)
 						{
-							case 0: SofiWinOS2SystemOpen=true; break;
+							case 0: os2WarpMenuOpen=!os2WarpMenuOpen; break;
 							case 1: SofiWinOS2MinimizedViewerOpen=true; break;
 							case 2:
 								SofiWinOS2EnteredLockPin[0]='\\0';
@@ -10735,6 +10736,78 @@ static struct sDOSBoxPure : public ZL_Application
 				ImGui::End();
 				ImGui::PopStyleColor();
 				ImGui::PopStyleVar(2);
+				}
+
+
+				// Menú principal OS/2 Warp: comportamiento de menú Inicio, con presentación 3D nativa Warp 4.
+				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiWinOS2ToolbarVisible&&SofiUIVisible&&os2WarpMenuOpen&&!SofiWinOS2LockOverlayOpen)
+				{
+					const float menuScale=io.DisplaySize.x/1920.0f;
+					const float menuWidth=433.0f*menuScale;
+					const float rowHeight=54.0f*menuScale;
+					const float outerPad=5.0f*menuScale;
+					const float separatorHeight=13.0f*menuScale;
+					const float menuHeight=outerPad*2.0f+rowHeight*6.0f+separatorHeight;
+					const ImVec2 menuPos(2.0f*menuScale,50.0f*menuScale);
+					const ImVec2 menuSize(menuWidth,menuHeight);
+					ImGui::SetNextWindowPos(menuPos,ImGuiCond_Always);
+					ImGui::SetNextWindowSize(menuSize,ImGuiCond_Always);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0,0));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(190,192,194,255));
+					if(ImGui::Begin("##OS2WarpMainMenu",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoFocusOnAppearing))
+					{
+						ImDrawList* menuDraw=ImGui::GetWindowDrawList();
+						const ImVec2 p=ImGui::GetWindowPos();
+						const ImVec2 q(p.x+menuWidth,p.y+menuHeight);
+						const ImU32 face=IM_COL32(192,192,192,255), light=IM_COL32(255,255,255,255), mid=IM_COL32(223,223,223,255), dark=IM_COL32(96,96,96,255), black=IM_COL32(0,0,0,255);
+						menuDraw->AddRectFilled(p,q,face);
+						menuDraw->AddLine(ImVec2(p.x,p.y),ImVec2(q.x,p.y),light,2.0f*menuScale);
+						menuDraw->AddLine(ImVec2(p.x,p.y),ImVec2(p.x,q.y),light,2.0f*menuScale);
+						menuDraw->AddLine(ImVec2(p.x+2*menuScale,q.y-2*menuScale),ImVec2(q.x-2*menuScale,q.y-2*menuScale),dark,2.0f*menuScale);
+						menuDraw->AddLine(ImVec2(q.x-2*menuScale,p.y+2*menuScale),ImVec2(q.x-2*menuScale,q.y-2*menuScale),black,2.0f*menuScale);
+						menuDraw->AddLine(ImVec2(p.x+3*menuScale,p.y+3*menuScale),ImVec2(q.x-3*menuScale,p.y+3*menuScale),mid,menuScale);
+						const char* labels[6]={"Assistance Center","Connections","OS/2 System","Programs","WebExplorer","Shredder"};
+						const int icons[6]={1,2,0,3,4,8};
+						const bool hasSubmenu[6]={true,true,true,true,true,false};
+						const float iconSize=38.0f*menuScale;
+						const float textSize=25.0f*menuScale;
+						float y=p.y+outerPad;
+						for(int i=0;i<6;++i)
+						{
+							if(i==5)
+							{
+								const float sy=y+separatorHeight*0.5f;
+								menuDraw->AddLine(ImVec2(p.x+8*menuScale,sy),ImVec2(q.x-8*menuScale,sy),dark,2.0f*menuScale);
+								menuDraw->AddLine(ImVec2(p.x+8*menuScale,sy+2*menuScale),ImVec2(q.x-8*menuScale,sy+2*menuScale),light,2.0f*menuScale);
+								y+=separatorHeight;
+							}
+							const ImVec2 rowMin(p.x+3*menuScale,y),rowMax(q.x-3*menuScale,y+rowHeight);
+							ImGui::SetCursorScreenPos(rowMin);
+							const bool hovered=ImGui::IsMouseHoveringRect(rowMin,rowMax,false);
+							const bool selected=hovered;
+							if(selected)menuDraw->AddRectFilled(rowMin,rowMax,IM_COL32(0,0,128,255));
+							const unsigned int iconTexture=SofiLoadOS2DesktopTexture(icons[i]);
+							const float iconX=p.x+9.0f*menuScale;
+							const float iconY=y+(rowHeight-iconSize)*0.5f;
+							if(iconTexture)menuDraw->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(iconX,iconY),ImVec2(iconX+iconSize,iconY+iconSize));
+							const ImU32 textColor=selected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255);
+							menuDraw->AddText(os2Font,textSize,ImVec2(p.x+70.0f*menuScale,y+(rowHeight-textSize)*0.5f),textColor,labels[i]);
+							if(hasSubmenu[i])
+							{
+								const float ax=q.x-17.0f*menuScale, ay=y+rowHeight*0.5f;
+								const ImU32 arrowColor=selected?IM_COL32(255,255,255,255):black;
+								menuDraw->AddTriangleFilled(ImVec2(ax-5*menuScale,ay-7*menuScale),ImVec2(ax-5*menuScale,ay+7*menuScale),ImVec2(ax+5*menuScale,ay),arrowColor);
+							}
+							y+=rowHeight;
+						}
+					}
+					ImGui::End();
+					ImGui::PopStyleColor();
+					ImGui::PopStyleVar(3);
+					if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!ImGui::IsMouseHoveringRect(menuPos,ImVec2(menuPos.x+menuSize.x,menuPos.y+menuSize.y),false)&&!ImGui::IsMouseHoveringRect(ImVec2(0,0),ImVec2(106.0f*menuScale,50.0f*menuScale),false))
+						os2WarpMenuOpen=false;
 				}
 
 				// OS/2 Workplace Shell desktop: Sistema, Asistencia, Juegos, Programas y Troceadora.
