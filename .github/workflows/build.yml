@@ -194,6 +194,12 @@ jobs:
         $os2ToolbarPngs = @($expectedOS2ToolbarPngs | ForEach-Object { Join-Path $os2ToolbarDestination $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
         if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
         Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
+        # Package the original OS/2 system-menu title-bar glyph used by the shutdown dialog.
+        $os2SystemMenuPng = "main/assets/os2/os2_system_menu.png"
+        if (-not (Test-Path -LiteralPath $os2SystemMenuPng -PathType Leaf)) { throw "Missing OS/2 system-menu PNG: $os2SystemMenuPng" }
+        Copy-Item -LiteralPath $os2SystemMenuPng -Destination (Join-Path $os2ToolbarDestination "os2_system_menu.png") -Force
+        if (-not (Test-Path -LiteralPath (Join-Path $os2ToolbarDestination "os2_system_menu.png") -PathType Leaf)) { throw "OS/2 system-menu PNG was not packaged." }
+        Write-Host "Packaged and verified original OS/2 system-menu PNG."
         # Package the five original bottom-toolbar button icons supplied for OS/2 Warp 4.
         $os2BottomToolbarZip = "main/assets/os2/barraicons-os2-warp4.zip"
         $os2BottomToolbarExtract = Join-Path $env:RUNNER_TEMP "OS2_Warp4_Bottom_Toolbar"
