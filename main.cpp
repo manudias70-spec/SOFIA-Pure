@@ -10858,7 +10858,7 @@ static struct sDOSBoxPure : public ZL_Application
 						if(closeClicked){SofiPlaySystemSound("SELECT");SofiWinOS2ShutdownConfirmOpen=false;}
 						// Original WarpCenter prompt: one line, no warning icon.
 						const char* message="¿Está seguro de que desea concluir el sistema?";
-						const float messageFontSize=22.0f*ds;
+						const float messageFontSize=18.0f*ds;
 						const ImVec2 messageSize=dialogBoldFont->CalcTextSizeA(messageFontSize,FLT_MAX,0,message);
 						d->AddText(dialogBoldFont,messageFontSize,ImVec2(p.x+(dialogSize.x-messageSize.x)*0.5f,p.y+70*ds),blue,message);
 						// Compact original WarpCenter pushbuttons.
