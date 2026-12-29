@@ -10620,10 +10620,22 @@ static struct sDOSBoxPure : public ZL_Application
 					const unsigned int t=SofiLoadOS2ToolbarTexture(id);
 					if(t)
 					{
-						const float inset=3.0f*s, shift=pressed?1.0f*s:0.0f;
-						os2->AddImage((ImTextureID)(intptr_t)t,
-							ImVec2(a.x+inset+shift,a.y+inset+shift),
-							ImVec2(b.x-inset+shift,b.y-inset+shift));
+						const float shift=pressed?1.0f*s:0.0f;
+						if(id==0)
+						{
+							// Mantener el logo OS/2 Warp en su escala original: 96 x 25,3.
+							const ImVec2 center((a.x+b.x)*0.5f+shift,(a.y+b.y)*0.5f+shift);
+							os2->AddImage((ImTextureID)(intptr_t)t,
+								ImVec2(center.x-iw*s*0.5f,center.y-ih*s*0.5f),
+								ImVec2(center.x+iw*s*0.5f,center.y+ih*s*0.5f));
+						}
+						else
+						{
+							const float inset=3.0f*s;
+							os2->AddImage((ImTextureID)(intptr_t)t,
+								ImVec2(a.x+inset+shift,a.y+inset+shift),
+								ImVec2(b.x-inset+shift,b.y-inset+shift));
+						}
 					}
 
 					const char* tip=nullptr;
