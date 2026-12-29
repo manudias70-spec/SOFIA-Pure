@@ -10562,9 +10562,10 @@ static struct sDOSBoxPure : public ZL_Application
 					os2WindowIconSizeLoaded = true;
 				}
 				const float os2DesktopIconLogicalSize = ImClamp(SofiWinOS2IconDisplaySize, 36.0f, 96.0f);
+				const float s=io.DisplaySize.x/1920.0f;
 				if (!SofiWinOS2LockOverlayOpen)
 				{
-				const float s=io.DisplaySize.x/1920.0f, bh=50.0f*s;
+				const float bh=50.0f*s;
 				const ImVec2 topBarSize(io.DisplaySize.x,bh);
 				ImGui::SetNextWindowPos(ImVec2(0.0f,0.0f),ImGuiCond_Always);
 				ImGui::SetNextWindowSize(topBarSize,ImGuiCond_Always);
