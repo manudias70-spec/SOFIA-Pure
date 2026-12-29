@@ -10662,10 +10662,16 @@ static struct sDOSBoxPure : public ZL_Application
 								SofiWinOS2SearchFieldFocusPending=true;
 								break;
 							case 4: ZL_Application::Quit(); break;
+							case 10:
+								// Volumen: abrir la ventana nativa Sistema OS/2 Audio directamente en su pestaña.
+								SofiWinOS2SystemAudioActiveTab=3;
+								SofiWinOS2SystemPanelOpen[1]=true;
+								SofiWinOS2SystemPanelFocusPending[1]=true;
+								break;
 							case 11: SofiWinOS2SystemConfigurationOpen=true; break;
 							case 12: SofiWinOS2CommandIndicatorsOpen=true; break;
 							case 13: os2DesktopWindowOpen[0]=true; break;
-							default: break; // Bandeja, unidades, impresoras, voz y volumen se conectan en su etapa propia.
+							default: break; // Los objetos sin una ventana OS/2 activa quedan sin destino heredado.
 						}
 					}
 				};
