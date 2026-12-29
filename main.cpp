@@ -10567,6 +10567,10 @@ static struct sDOSBoxPure : public ZL_Application
 				{
 				const float bh=50.0f*s;
 				const ImVec2 topBarSize(io.DisplaySize.x,bh);
+				ImDrawList* os2=ImGui::GetForegroundDrawList();
+				const char* os2HoveredTip=nullptr;
+				ImVec2 os2TipMouse(0.0f,0.0f);
+				ImFont* os2Font=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
 				ImGui::SetNextWindowPos(ImVec2(0.0f,0.0f),ImGuiCond_Always);
 				ImGui::SetNextWindowSize(topBarSize,ImGuiCond_Always);
 				ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
@@ -10576,10 +10580,6 @@ static struct sDOSBoxPure : public ZL_Application
 					ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse|
 					ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBackground|ImGuiWindowFlags_NoCollapse|
 					ImGuiWindowFlags_NoFocusOnAppearing;
-				ImDrawList* os2=ImGui::GetForegroundDrawList();
-				const char* os2HoveredTip=nullptr;
-				ImVec2 os2TipMouse(0.0f,0.0f);
-				ImFont* os2Font=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
 				if(ImGui::Begin("##OS2WarpTopBarControls",NULL,topBarFlags))
 				{
 				const ImU32 face=IM_COL32(190,192,194,255), hi=IM_COL32(250,250,250,255), lo=IM_COL32(91,94,98,255), ink=IM_COL32(28,29,32,255);
