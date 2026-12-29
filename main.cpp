@@ -10562,6 +10562,8 @@ static struct sDOSBoxPure : public ZL_Application
 					os2WindowIconSizeLoaded = true;
 				}
 				const float os2DesktopIconLogicalSize = ImClamp(SofiWinOS2IconDisplaySize, 36.0f, 96.0f);
+				if (!SofiWinOS2LockOverlayOpen)
+				{
 				const float s=io.DisplaySize.x/1920.0f, bh=50.0f*s;
 				const ImVec2 topBarSize(io.DisplaySize.x,bh);
 				ImGui::SetNextWindowPos(ImVec2(0.0f,0.0f),ImGuiCond_Always);
@@ -10732,6 +10734,7 @@ static struct sDOSBoxPure : public ZL_Application
 				ImGui::End();
 				ImGui::PopStyleColor();
 				ImGui::PopStyleVar(2);
+				}
 
 				// OS/2 Workplace Shell desktop: Sistema, Asistencia, Juegos, Programas y Troceadora.
 				// El antiguo icono "os2" se retira del escritorio; el PManager sigue disponible desde sus accesos propios.
