@@ -731,6 +731,8 @@ static void SofiWinOS2SolitaireChrome(const char* title,const char* id,bool maxi
 
 static bool SofiWinOS2MainOpen = false;
 static bool SofiWinOS2SystemOpen = false;
+static bool SofiWinOS2ShutdownConfirmOpen = false;
+static bool SofiWinOS2ShutdownSecondConfirmOpen = false;
 static bool SofiWinOS2CommandIndicatorsOpen = false;
 static bool SofiWinOS2SolitaireOpen = false;
 // Independent state for OS/2 desktop objects and their native windows.
@@ -10680,7 +10682,7 @@ static struct sDOSBoxPure : public ZL_Application
 								SofiWinOS2SearchWindowFocusPending=true;
 								SofiWinOS2SearchFieldFocusPending=true;
 								break;
-							case 4: ZL_Application::Quit(); break;
+							case 4: SofiWinOS2ShutdownConfirmOpen=true; SofiWinOS2ShutdownSecondConfirmOpen=false; break;
 							case 10:
 								// Volumen: abrir la ventana nativa Sistema OS/2 Audio directamente en su pestaña.
 								SofiWinOS2SystemAudioActiveTab=3;
@@ -10810,6 +10812,53 @@ static struct sDOSBoxPure : public ZL_Application
 					ImGui::PopStyleVar(3);
 					if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!ImGui::IsMouseHoveringRect(menuPos,ImVec2(menuPos.x+menuSize.x,menuPos.y+menuSize.y),false)&&!ImGui::IsMouseHoveringRect(ImVec2(0,0),ImVec2(106.0f*menuScale,50.0f*menuScale),false))
 						os2WarpMenuOpen=false;
+				}
+
+
+				// Primera confirmación de apagado OS/2 WarpCenter. Simulación interna: nunca cierra el host.
+				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiWinOS2ShutdownConfirmOpen&&SofiUIVisible)
+				{
+					const float ds=io.DisplaySize.x/1920.0f;
+					const ImVec2 dialogSize(620.0f*ds,254.0f*ds);
+					const ImVec2 dialogPos((io.DisplaySize.x-dialogSize.x)*0.5f,(io.DisplaySize.y-dialogSize.y)*0.5f);
+					ImGui::SetNextWindowPos(dialogPos,ImGuiCond_Always);
+					ImGui::SetNextWindowSize(dialogSize,ImGuiCond_Always);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0,0));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_Button,IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonHovered,IM_COL32(205,205,205,255));
+					ImGui::PushStyleColor(ImGuiCol_ButtonActive,IM_COL32(160,160,160,255));
+					if(ImGui::Begin("##OS2WarpCenterShutdownConfirm",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoFocusOnAppearing))
+					{
+						ImDrawList* d=ImGui::GetWindowDrawList();
+						const ImVec2 p=ImGui::GetWindowPos(), q(p.x+dialogSize.x,p.y+dialogSize.y);
+						const ImU32 white=IM_COL32(255,255,255,255), gray=IM_COL32(128,128,128,255), black=IM_COL32(0,0,0,255), blue=IM_COL32(0,0,160,255);
+						d->AddRectFilled(p,q,IM_COL32(192,192,192,255));
+						d->AddLine(p,ImVec2(q.x,p.y),white,2*ds); d->AddLine(p,ImVec2(p.x,q.y),white,2*ds);
+						d->AddLine(ImVec2(p.x+2*ds,q.y-2*ds),ImVec2(q.x-2*ds,q.y-2*ds),gray,2*ds);
+						d->AddLine(ImVec2(q.x-2*ds,p.y+2*ds),ImVec2(q.x-2*ds,q.y-2*ds),black,2*ds);
+						const ImVec2 titleMin(p.x+10*ds,p.y+9*ds),titleMax(q.x-10*ds,p.y+45*ds);
+						d->AddRectFilled(titleMin,titleMax,blue);
+						ImFont* titleFont=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
+						d->AddText(titleFont,22*ds,ImVec2(titleMin.x+14*ds,titleMin.y+5*ds),white,"OS/2 WarpCenter");
+						const char* message="Are you sure that you want to shut down\nthe system?";
+						d->AddText(titleFont,23*ds,ImVec2(p.x+39*ds,p.y+91*ds),blue,message);
+						ImGui::SetCursorScreenPos(ImVec2(p.x+28*ds,p.y+178*ds));
+						const bool yes=ImGui::Button("Yes##OS2ShutdownYes",ImVec2(118*ds,48*ds));
+						ImGui::SetCursorScreenPos(ImVec2(p.x+183*ds,p.y+178*ds));
+						const bool no=ImGui::Button("No##OS2ShutdownNo",ImVec2(118*ds,48*ds));
+						// Classic raised button bevels, matching the OS/2 3D dialog controls.
+						const ImVec2 y0(p.x+28*ds,p.y+178*ds), y1(y0.x+118*ds,y0.y+48*ds);
+						const ImVec2 n0(p.x+183*ds,p.y+178*ds), n1(n0.x+118*ds,n0.y+48*ds);
+						for(int b=0;b<2;++b){const ImVec2 a=b?n0:y0,z=b?n1:y1;d->AddLine(a,ImVec2(z.x,a.y),white,2*ds);d->AddLine(a,ImVec2(a.x,z.y),white,2*ds);d->AddLine(ImVec2(a.x,z.y),z,gray,2*ds);d->AddLine(ImVec2(z.x,a.y),z,black,2*ds);}
+						if(yes){SofiPlaySystemSound("ENTER");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=true;}
+						if(no){SofiPlaySystemSound("SELECT");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=false;}
+					}
+					ImGui::End();
+					ImGui::PopStyleColor(4);
+					ImGui::PopStyleVar(3);
 				}
 
 				// OS/2 Workplace Shell desktop: Sistema, Asistencia, Juegos, Programas y Troceadora.
