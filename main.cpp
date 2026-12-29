@@ -733,6 +733,7 @@ static bool SofiWinOS2MainOpen = false;
 static bool SofiWinOS2SystemOpen = false;
 static bool SofiWinOS2ShutdownConfirmOpen = false;
 static bool SofiWinOS2ShutdownSecondConfirmOpen = false;
+static bool SofiWinOS2ShutdownFinalPreviewOpen = false;
 static bool SofiWinOS2CommandIndicatorsOpen = false;
 static bool SofiWinOS2SolitaireOpen = false;
 // Independent state for OS/2 desktop objects and their native windows.
@@ -10891,7 +10892,7 @@ static struct sDOSBoxPure : public ZL_Application
 						ImVec2 yesText=dialogBoldFont->CalcTextSizeA(14*ds,FLT_MAX,0,yesLabel), noText=dialogBoldFont->CalcTextSizeA(14*ds,FLT_MAX,0,noLabel);
 						d->AddText(dialogBoldFont,14*ds,ImVec2(y0.x+(114*ds-yesText.x)*0.5f,y0.y+(34*ds-yesText.y)*0.5f),black,yesLabel);
 						d->AddText(dialogBoldFont,14*ds,ImVec2(n0.x+(114*ds-noText.x)*0.5f,n0.y+(34*ds-noText.y)*0.5f),black,noLabel);
-						if(yes){SofiPlaySystemSound("ENTER");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=true;}
+						if(yes){SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=false;SofiWinOS2ShutdownFinalPreviewOpen=true;}
 						if(no){SofiPlaySystemSound("SELECT");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=false;}
 					}
 					ImGui::End();
@@ -36794,6 +36795,59 @@ ImGui::EndChild();
 				ImGui::End();
 				ImGui::PopStyleColor(2);
 				ImGui::PopStyleVar(3);
+			}
+
+
+			// Persistent visual preview of the original OS/2 Warp 4 shutdown screen.
+			// Press Escape to return to the desktop. This preview deliberately does not play audio or exit the host.
+			if(SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2ShutdownFinalPreviewOpen)
+			{
+				if(ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+				{
+					SofiWinOS2ShutdownFinalPreviewOpen=false;
+				}
+				else
+				{
+					const ImVec2 display=ImGui::GetIO().DisplaySize;
+					ImGui::SetNextWindowPos(ImVec2(0.0f,0.0f),ImGuiCond_Always);
+					ImGui::SetNextWindowSize(display,ImGuiCond_Always);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(0,0,0,0));
+					if(ImGui::Begin("##OS2ShutdownFinalPreview",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoBringToFrontOnFocus|ImGuiWindowFlags_NoFocusOnAppearing|ImGuiWindowFlags_NoBackground))
+					{
+						ImGui::SetCursorScreenPos(ImVec2(0.0f,0.0f));
+						ImGui::InvisibleButton("##OS2ShutdownPreviewInputShield",display);
+						ImDrawList* draw=ImGui::GetWindowDrawList();
+						const float scale=display.x/1920.0f;
+						draw->AddRectFilled(ImVec2(0.0f,0.0f),display,IM_COL32(41,0,173,255));
+						const ImVec2 boxSize(704.0f*scale,202.0f*scale);
+						const ImVec2 boxMin((display.x-boxSize.x)*0.5f,(display.y-boxSize.y)*0.5f);
+						const ImVec2 boxMax(boxMin.x+boxSize.x,boxMin.y+boxSize.y);
+						const ImU32 face=IM_COL32(192,192,192,255);
+						draw->AddRectFilled(boxMin,boxMax,face);
+						draw->AddLine(boxMin,ImVec2(boxMax.x,boxMin.y),IM_COL32(255,255,255,255),4.0f*scale);
+						draw->AddLine(boxMin,ImVec2(boxMin.x,boxMax.y),IM_COL32(255,255,255,255),4.0f*scale);
+						draw->AddLine(ImVec2(boxMin.x,boxMax.y),boxMax,IM_COL32(32,32,32,255),4.0f*scale);
+						draw->AddLine(ImVec2(boxMax.x,boxMin.y),boxMax,IM_COL32(32,32,32,255),4.0f*scale);
+						draw->AddRect(ImVec2(boxMin.x+4.0f*scale,boxMin.y+4.0f*scale),ImVec2(boxMax.x-4.0f*scale,boxMax.y-4.0f*scale),IM_COL32(128,128,128,255),0.0f,0,1.0f*scale);
+						ImFont* shutdownFont=SofiWinOS2Typography.library[SOFI_WINOS2_FONT_WORKPLACE_GOTHIC][SOFI_WIN3X_FONT_BOLD];
+						if(!shutdownFont)shutdownFont=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
+						const float fontSize=30.0f*scale;
+						const ImU32 textBlue=IM_COL32(0,0,128,255);
+						const char* lines[3]={"Concluir ha finalizado. Apague el sistema","o arránquelo de nuevo","pulsando las teclas Control+Alt+Supr."};
+						for(int line=0;line<3;++line)
+						{
+							const ImVec2 textSize=shutdownFont->CalcTextSizeA(fontSize,FLT_MAX,0.0f,lines[line]);
+							const float y=boxMin.y+36.0f*scale+line*48.0f*scale;
+							draw->AddText(shutdownFont,fontSize,ImVec2(boxMin.x+(boxSize.x-textSize.x)*0.5f,y),textBlue,lines[line]);
+						}
+					}
+					ImGui::End();
+					ImGui::PopStyleColor();
+					ImGui::PopStyleVar(3);
+				}
 			}
 
 			ImGui::Render();
