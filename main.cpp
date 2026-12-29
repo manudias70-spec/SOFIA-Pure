@@ -8479,7 +8479,7 @@ static unsigned int SofiLoadOS2TitleControlTexture(int index)
 {
  if(index<0||index>=5)return 0;
  if(SofiOS2TitleControlTextures[index]||SofiOS2TitleControlTextureAttempted[index])return SofiOS2TitleControlTextures[index];
- static const char* files[5]={"os2_close.png","os2_minimize_restore.png","os2_maximize.png","os2_restore.png","os2_system_menu.png"};
+ static const char* files[5]={"os2_close.png","os2_minimize_restore.png","os2_maximize.png","os2_restore.png","os2_system_menu_40x40_gray.png"};
  wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
  std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
  path.resize(slash+1);path.append(L"SOFI Space\\os2\\");
