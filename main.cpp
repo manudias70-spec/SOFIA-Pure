@@ -21592,8 +21592,8 @@ ImGui::SetCursorPos(ImVec2(519.0f, 894.0f));
 					const float tabTextHeight = ImMax(tabTextSizes[0].y,
 						ImMax(tabTextSizes[1].y, tabTextSizes[2].y));
 					const float tabTop = tabBase - tabTextHeight - 6.0f;
-					float tabWidths[3] = {};
-					float tabX[3] = {};
+					float tabWidths[4] = {};
+					float tabX[4] = {};
 					const float tabOverlap = 10.0f;
 					const float tabStart = pageMin.x + 7.0f;
 					for (int i = 0; i < os2MasterTabCount; ++i)
