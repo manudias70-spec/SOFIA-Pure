@@ -10573,13 +10573,13 @@ static struct sDOSBoxPure : public ZL_Application
 					ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse|
 					ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoBackground|ImGuiWindowFlags_NoCollapse|
 					ImGuiWindowFlags_NoFocusOnAppearing;
-				if(ImGui::Begin("##OS2WarpTopBarControls",NULL,topBarFlags))
-				{
 				ImDrawList* os2=ImGui::GetForegroundDrawList();
-				const ImU32 face=IM_COL32(190,192,194,255), hi=IM_COL32(250,250,250,255), lo=IM_COL32(91,94,98,255), ink=IM_COL32(28,29,32,255);
 				const char* os2HoveredTip=nullptr;
 				ImVec2 os2TipMouse(0.0f,0.0f);
 				ImFont* os2Font=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
+				if(ImGui::Begin("##OS2WarpTopBarControls",NULL,topBarFlags))
+				{
+				const ImU32 face=IM_COL32(190,192,194,255), hi=IM_COL32(250,250,250,255), lo=IM_COL32(91,94,98,255), ink=IM_COL32(28,29,32,255);
 				os2->AddRectFilled(ImVec2(0,0),ImVec2(io.DisplaySize.x,bh),face);
 				os2->AddLine(ImVec2(0,0),ImVec2(io.DisplaySize.x,0),hi,s);
 				os2->AddLine(ImVec2(0,bh-s),ImVec2(io.DisplaySize.x,bh-s),lo,s);
@@ -10718,28 +10718,6 @@ static struct sDOSBoxPure : public ZL_Application
 				ImGui::PopStyleColor();
 				ImGui::PopStyleVar(2);
 
-				const float cr=io.DisplaySize.x-2*s, clockWidth=210*s, cl=cr-clockWidth;
-				const ImVec2 clockMin(cl,3*s), clockMax(cr,bh-3*s);
-				// Warp clock: a broad, chunky raised panel with the original's strong lower shadow.
-				os2->AddRectFilled(ImVec2(cl,4*s),ImVec2(cr+1*s,bh-1*s),IM_COL32(0,0,0,255));
-				os2->AddRectFilled(clockMin,clockMax,face);
-				os2->AddLine(clockMin,ImVec2(cr,3*s),IM_COL32(255,255,255,255),2*s);
-				os2->AddLine(clockMin,ImVec2(cl,bh-3*s),IM_COL32(255,255,255,255),2*s);
-				os2->AddLine(ImVec2(cl+2*s,bh-4*s),ImVec2(cr-1*s,bh-4*s),IM_COL32(70,72,75,255),s);
-				std::time_t nowTime=std::time(NULL);std::tm tmNow={};
-				#if defined(_WIN32)
-				localtime_s(&tmNow,&nowTime);
-				#else
-				if(const std::tm* local=std::localtime(&nowTime))tmNow=*local;
-				#endif
-				char clock[24]={};std::strftime(clock,sizeof(clock),"%I:%M:%S %p",&tmNow);
-				ImFont* clockFont=os2Font;
-				const float clockSize=22.0f*s;
-				ImVec2 cs=clockFont->CalcTextSizeA(clockSize,FLT_MAX,0.0f,clock);
-				const ImVec2 clockPos(cl+(clockWidth-cs.x)*0.5f,(bh-clockSize)*0.5f-1*s);
-				const ImU32 clockInk=IM_COL32(24,25,27,255);
-				os2->AddText(clockFont,clockSize,ImVec2(clockPos.x+0.7f*s,clockPos.y),clockInk,clock);
-				os2->AddText(clockFont,clockSize,clockPos,clockInk,clock);
 				// OS/2 Workplace Shell desktop: Sistema, Asistencia, Juegos, Programas y Troceadora.
 				// El antiguo icono "os2" se retira del escritorio; el PManager sigue disponible desde sus accesos propios.
 				static ImVec2 os2DesktopObjectPos[6] = { ImVec2(52.0f,145.0f), ImVec2(52.0f,320.0f), ImVec2(52.0f,495.0f), ImVec2(52.0f,670.0f), ImVec2(1762.0f,845.0f), ImVec2(242.0f,145.0f) };
