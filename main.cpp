@@ -10844,12 +10844,15 @@ static struct sDOSBoxPure : public ZL_Application
 						ImFont* titleFont=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
 						ImFont* dialogBoldFont=SofiWinOS2Typography.library[SOFI_WINOS2_FONT_WORKPLACE_GOTHIC][SOFI_WIN3X_FONT_BOLD];
 						if(!dialogBoldFont)dialogBoldFont=titleFont;
-						// Compact OS/2 system-menu glyph at the left edge of the title bar.
+						// Native OS/2 system-menu mark: inverted triangle resting on a short 3D line.
 						const float sysX=p.x+8*ds, sysY=p.y+10*ds;
-						d->AddLine(ImVec2(sysX,sysY),ImVec2(sysX+13*ds,sysY),white,1.5f*ds);
-						d->AddLine(ImVec2(sysX,sysY),ImVec2(sysX,sysY+12*ds),white,1.5f*ds);
-						d->AddLine(ImVec2(sysX+1*ds,sysY+12*ds),ImVec2(sysX+14*ds,sysY+12*ds),gray,1.5f*ds);
-						d->AddTriangleFilled(ImVec2(sysX+3*ds,sysY+3*ds),ImVec2(sysX+12*ds,sysY+3*ds),ImVec2(sysX+7.5f*ds,sysY+9*ds),IM_COL32(96,96,96,255));
+						const ImU32 markLight=IM_COL32(255,255,255,255), markFace=IM_COL32(192,192,192,255), markDark=IM_COL32(80,80,80,255);
+						// Raised top edge and shaded lower edge give the small control its Warp 4 relief.
+						d->AddLine(ImVec2(sysX,sysY+10*ds),ImVec2(sysX+15*ds,sysY+10*ds),markLight,2.0f*ds);
+						d->AddLine(ImVec2(sysX,sysY+12*ds),ImVec2(sysX+15*ds,sysY+12*ds),markDark,1.5f*ds);
+						d->AddTriangleFilled(ImVec2(sysX+3*ds,sysY+1*ds),ImVec2(sysX+12*ds,sysY+1*ds),ImVec2(sysX+7.5f*ds,sysY+8*ds),markFace);
+						d->AddLine(ImVec2(sysX+3*ds,sysY+1*ds),ImVec2(sysX+7.5f*ds,sysY+8*ds),markLight,1.2f*ds);
+						d->AddLine(ImVec2(sysX+12*ds,sysY+1*ds),ImVec2(sysX+7.5f*ds,sysY+8*ds),markDark,1.2f*ds);
 						// Reuse the exact OS/2 Warp title-bar close PNG used by the master window.
 						const ImVec2 closeMin(q.x-27*ds,p.y+7*ds), closeMax(q.x-7*ds,p.y+27*ds);
 						const unsigned int os2CloseTexture=SofiLoadOS2TitleControlTexture(0);
