@@ -10849,15 +10849,10 @@ static struct sDOSBoxPure : public ZL_Application
 						d->AddRectFilled(ImVec2(sysX+4*ds,sysY+4*ds),ImVec2(sysX+20*ds,sysY+20*ds),IM_COL32(0,0,128,255));
 						d->AddLine(ImVec2(sysX+5*ds,sysY+17*ds),ImVec2(sysX+17*ds,sysY+5*ds),white,2*ds);
 						d->AddLine(ImVec2(sysX+7*ds,sysY+19*ds),ImVec2(sysX+19*ds,sysY+7*ds),IM_COL32(255,210,0,255),2*ds);
-						// OS/2 title-bar close control: raised gray square with a dark X.
+						// Reuse the exact OS/2 Warp title-bar close PNG used by the master window.
 						const ImVec2 closeMin(titleMax.x-30*ds,titleMin.y+4*ds), closeMax(titleMax.x-4*ds,titleMax.y-4*ds);
-						d->AddRectFilled(closeMin,closeMax,IM_COL32(192,192,192,255));
-						d->AddLine(closeMin,ImVec2(closeMax.x,closeMin.y),white,2*ds);
-						d->AddLine(closeMin,ImVec2(closeMin.x,closeMax.y),white,2*ds);
-						d->AddLine(ImVec2(closeMin.x,closeMax.y),closeMax,gray,2*ds);
-						d->AddLine(ImVec2(closeMax.x,closeMin.y),closeMax,black,2*ds);
-						d->AddLine(ImVec2(closeMin.x+7*ds,closeMin.y+7*ds),ImVec2(closeMax.x-7*ds,closeMax.y-7*ds),black,2*ds);
-						d->AddLine(ImVec2(closeMax.x-7*ds,closeMin.y+7*ds),ImVec2(closeMin.x+7*ds,closeMax.y-7*ds),black,2*ds);
+						const unsigned int os2CloseTexture=SofiLoadOS2TitleControlTexture(0);
+						if(os2CloseTexture)d->AddImage((ImTextureID)(intptr_t)os2CloseTexture,closeMin,closeMax);
 						ImGui::SetCursorScreenPos(closeMin);
 						const bool closeClicked=ImGui::InvisibleButton("##OS2ShutdownDialogClose",ImVec2(closeMax.x-closeMin.x,closeMax.y-closeMin.y));
 						d->AddText(titleFont,22*ds,ImVec2(sysX+31*ds,titleMin.y+5*ds),white,"OS/2 WarpCenter");
