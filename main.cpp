@@ -10819,7 +10819,7 @@ static struct sDOSBoxPure : public ZL_Application
 				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiWinOS2ShutdownConfirmOpen&&SofiUIVisible)
 				{
 					const float ds=io.DisplaySize.x/1920.0f;
-					const ImVec2 dialogSize(520.0f*ds,230.0f*ds);
+					const ImVec2 dialogSize(512.0f*ds,230.0f*ds);
 					const ImVec2 dialogPos((io.DisplaySize.x-dialogSize.x)*0.5f,(io.DisplaySize.y-dialogSize.y)*0.5f);
 					ImGui::SetNextWindowPos(dialogPos,ImGuiCond_Always);
 					ImGui::SetNextWindowSize(dialogSize,ImGuiCond_Always);
@@ -10858,15 +10858,17 @@ static struct sDOSBoxPure : public ZL_Application
 						if(closeClicked){SofiPlaySystemSound("SELECT");SofiWinOS2ShutdownConfirmOpen=false;}
 						// Original WarpCenter prompt: one line, no warning icon.
 						const char* message="¿Está seguro de que desea concluir el sistema?";
-						d->AddText(dialogBoldFont,16*ds,ImVec2(p.x+23*ds,p.y+61*ds),blue,message);
-						// Recessed separator defines the classic OS/2 button footer.
-						const ImVec2 y0(p.x+7*ds,p.y+177*ds), y1(y0.x+116*ds,y0.y+36*ds);
-						const ImVec2 n0(p.x+130*ds,p.y+177*ds), n1(n0.x+116*ds,n0.y+36*ds);
+						const float messageFontSize=22.0f*ds;
+						const ImVec2 messageSize=dialogBoldFont->CalcTextSizeA(messageFontSize,FLT_MAX,0,message);
+						d->AddText(dialogBoldFont,messageFontSize,ImVec2(p.x+(dialogSize.x-messageSize.x)*0.5f,p.y+70*ds),blue,message);
+						// Compact original WarpCenter pushbuttons.
+						const ImVec2 y0(p.x+8*ds,p.y+178*ds), y1(y0.x+114*ds,y0.y+34*ds);
+						const ImVec2 n0(p.x+132*ds,p.y+178*ds), n1(n0.x+114*ds,n0.y+34*ds);
 						const bool yesHover=ImGui::IsMouseHoveringRect(y0,y1,false);
 						const bool noHover=ImGui::IsMouseHoveringRect(n0,n1,false);
 						const bool yes=ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&yesHover;
 						const bool no=ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&noHover;
-						// WarpCenter pushbuttons: compact 116x36 geometry; Yes is the default double-beveled button.
+						// WarpCenter pushbuttons: 114x34; Yes is the default double-beveled button.
 						for(int b=0;b<2;++b){
 							const ImVec2 a=b?n0:y0,z=b?n1:y1;
 							d->AddRectFilled(a,z,IM_COL32(192,192,192,255));
@@ -10887,8 +10889,8 @@ static struct sDOSBoxPure : public ZL_Application
 						}
 						const char* yesLabel="Sí"; const char* noLabel="No";
 						ImVec2 yesText=dialogBoldFont->CalcTextSizeA(14*ds,FLT_MAX,0,yesLabel), noText=dialogBoldFont->CalcTextSizeA(14*ds,FLT_MAX,0,noLabel);
-						d->AddText(dialogBoldFont,14*ds,ImVec2(y0.x+(116*ds-yesText.x)*0.5f,y0.y+(36*ds-yesText.y)*0.5f),black,yesLabel);
-						d->AddText(dialogBoldFont,14*ds,ImVec2(n0.x+(116*ds-noText.x)*0.5f,n0.y+(36*ds-noText.y)*0.5f),black,noLabel);
+						d->AddText(dialogBoldFont,14*ds,ImVec2(y0.x+(114*ds-yesText.x)*0.5f,y0.y+(34*ds-yesText.y)*0.5f),black,yesLabel);
+						d->AddText(dialogBoldFont,14*ds,ImVec2(n0.x+(114*ds-noText.x)*0.5f,n0.y+(34*ds-noText.y)*0.5f),black,noLabel);
 						if(yes){SofiPlaySystemSound("ENTER");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=true;}
 						if(no){SofiPlaySystemSound("SELECT");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=false;}
 					}
