@@ -10743,7 +10743,7 @@ static struct sDOSBoxPure : public ZL_Application
 				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiWinOS2ToolbarVisible&&SofiUIVisible&&os2WarpMenuOpen&&!SofiWinOS2LockOverlayOpen)
 				{
 					const float menuScale=io.DisplaySize.x/1920.0f;
-					const float menuWidth=433.0f*menuScale;
+					const float menuWidth=350.0f*menuScale;
 					const float rowHeight=54.0f*menuScale;
 					const float outerPad=5.0f*menuScale;
 					const float separatorHeight=13.0f*menuScale;
