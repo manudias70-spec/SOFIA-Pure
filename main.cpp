@@ -10825,7 +10825,7 @@ static struct sDOSBoxPure : public ZL_Application
 						const char* labels[6]={"Assistance Center","Connections","OS/2 System","Programs","WebExplorer","Shredder"};
 						const int icons[6]={1,2,0,3,4,8};
 						const bool hasSubmenu[6]={true,true,true,true,true,false};
-						const float menuIconWidth=29.0f*menuScale,menuIconHeight=26.4f*menuScale; // Igual que los iconos del WarpCenter.
+						const float menuIconWidth=31.0f*menuScale,menuIconHeight=28.4f*menuScale; // Iconos del desplegable 2 px más grandes que los del WarpCenter.
 						const float textSize=20.0f*menuScale;
 						ImFont* menuTextFont=SofiWinOS2Typography.library[SOFI_WINOS2_FONT_WORKPLACE_GOTHIC][SOFI_WIN3X_FONT_REGULAR];
 						if(!menuTextFont)menuTextFont=ImGui::GetFont();
