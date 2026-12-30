@@ -10742,10 +10742,13 @@ static struct sDOSBoxPure : public ZL_Application
 				// Recessed CPU usage graph, sampled from the host's real processor counters.
 				const float gl=328*s,gr=754*s,gt=4*s,gb=bh-4*s;
 				const unsigned int cpuMonitorTexture=SofiLoadOS2ToolbarTexture(5);
+				// El recurso original corresponde únicamente al recuadro gris del monitor,
+				// no a toda la banda blanca reservada para la lectura de CPU.
+				const float cpuFrameLeft=485.0f*s,cpuFrameRight=605.0f*s;
 				if(cpuMonitorTexture)
-					os2->AddImage((ImTextureID)(intptr_t)cpuMonitorTexture,ImVec2(gl,gt),ImVec2(gr,gb));
+					os2->AddImage((ImTextureID)(intptr_t)cpuMonitorTexture,ImVec2(cpuFrameLeft,gt),ImVec2(cpuFrameRight,gb));
 				else
-					os2->AddRectFilled(ImVec2(gl,gt),ImVec2(gr,gb),IM_COL32(207,209,211,255));
+					os2->AddRectFilled(ImVec2(cpuFrameLeft,gt),ImVec2(cpuFrameRight,gb),IM_COL32(207,209,211,255));
 				os2->AddLine(ImVec2(gl,gt),ImVec2(gr,gt),lo,s);os2->AddLine(ImVec2(gl,gt),ImVec2(gl,gb),lo,s);
 				static FILETIME pi={},pk={},pu={};static bool primed=false;static float usage=0,samples[180]={};static int head=0;static double sampledAt=0;
 				double now=ImGui::GetTime();
