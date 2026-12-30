@@ -10743,7 +10743,7 @@ static struct sDOSBoxPure : public ZL_Application
 				// manteniendo exactamente la proporción nativa del PNG (641 x 621).
 				const float gt=4*s,gb=bh-4*s;
 				const unsigned int cpuMonitorTexture=SofiLoadOS2ToolbarTexture(5);
-				const float cpuIconLeft=305.0f*s;
+				const float cpuIconLeft=296.0f*s; // 2 px after the 45 px button ending at x=294.
 				const float cpuIconW=40.0f*s,cpuIconH=cpuIconW*(621.0f/641.0f);
 				const float cpuIconTop=(bh-cpuIconH)*0.5f;
 				const float gl=cpuIconLeft+cpuIconW+2.0f*s,gr=754.0f*s;
@@ -10825,7 +10825,7 @@ static struct sDOSBoxPure : public ZL_Application
 						const char* labels[6]={"Assistance Center","Connections","OS/2 System","Programs","WebExplorer","Shredder"};
 						const int icons[6]={1,2,0,3,4,8};
 						const bool hasSubmenu[6]={true,true,true,true,true,false};
-						const float iconSize=20.0f*menuScale;
+						const float menuIconWidth=29.0f*menuScale,menuIconHeight=26.4f*menuScale; // Igual que los iconos del WarpCenter.
 						const float textSize=20.0f*menuScale;
 						ImFont* menuTextFont=SofiWinOS2Typography.library[SOFI_WINOS2_FONT_WORKPLACE_GOTHIC][SOFI_WIN3X_FONT_REGULAR];
 						if(!menuTextFont)menuTextFont=ImGui::GetFont();
@@ -10846,8 +10846,9 @@ static struct sDOSBoxPure : public ZL_Application
 							if(selected)menuDraw->AddRectFilled(rowMin,rowMax,IM_COL32(0,0,128,255));
 							const unsigned int iconTexture=SofiLoadOS2DesktopTexture(icons[i]);
 							const float iconX=p.x+9.0f*menuScale;
-							const float iconY=y+(rowHeight-iconSize)*0.5f;
-							if(iconTexture)menuDraw->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(iconX,iconY),ImVec2(iconX+iconSize,iconY+iconSize));
+							const float iconY=y+(rowHeight-menuIconHeight)*0.5f;
+							if(iconTexture)menuDraw->AddImage((ImTextureID)(intptr_t)iconTexture,
+								ImVec2(iconX,iconY),ImVec2(iconX+menuIconWidth,iconY+menuIconHeight));
 							const ImU32 textColor=selected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255);
 							menuDraw->AddText(menuTextFont,textSize,ImVec2(p.x+70.0f*menuScale,y+(rowHeight-textSize)*0.5f),textColor,labels[i]);
 							if(hasSubmenu[i])
