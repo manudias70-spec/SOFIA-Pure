@@ -15451,8 +15451,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 
 						const char* monthES[12]={"Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"};
 						const char* monthEN[12]={"January","February","March","April","May","June","July","August","September","October","November","December"};
-						const char* weekES[7]={"Lu","Ma","Mi","Ju","Vi","Sá","Do"};
-						const char* weekEN[7]={"Mo","Tu","We","Th","Fr","Sa","Su"};
+						const char* weekES[7]={"Do","Lu","Ma","Mi","Ju","Vi","Sá"};
+						const char* weekEN[7]={"Su","Mo","Tu","We","Th","Fr","Sa"};
 						const int monthDays[12]={31,28,31,30,31,30,31,31,30,31,30,31};
 						const bool leapYear=(os2CalendarYear%4==0&&(os2CalendarYear%100!=0||os2CalendarYear%400==0));
 						std::time_t calendarNow=std::time(NULL);
@@ -15499,7 +15499,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								const char* weekday=SofiIsEnglish()?weekEN[wd]:weekES[wd];
 								const ImVec2 weekdayText=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,weekday);
 								SofiWinOS2DrawRoleText(calendarDraw,SOFI_WIN3X_FONT_MENU,
-									ImVec2(a.x+wd*dayCellW+(dayCellW-weekdayText.x)*0.5f,a.y+25.0f),wd==6?IM_COL32(192,0,0,255):blue,weekday);
+									ImVec2(a.x+wd*dayCellW+(dayCellW-weekdayText.x)*0.5f,a.y+25.0f),wd==0?IM_COL32(192,0,0,255):blue,weekday);
 							}
 							calendarDraw->AddLine(ImVec2(a.x+3.0f,a.y+42.0f),ImVec2(b.x-3.0f,a.y+42.0f),gridLine,1.0f);
 							std::tm firstDay={};
@@ -15507,7 +15507,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							firstDay.tm_mon=month;
 							firstDay.tm_mday=1;
 							std::mktime(&firstDay);
-							const int firstOffset=(firstDay.tm_wday+6)%7;
+							const int firstOffset=firstDay.tm_wday;
 							const int daysThisMonth=monthDays[month]+((month==1&&leapYear)?1:0);
 							const float dayTop=a.y+44.0f,dayCellH=(monthH-46.0f)/6.0f;
 							for(int day=1;day<=daysThisMonth;++day){
@@ -15521,7 +15521,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								snprintf(dayText,sizeof(dayText),"%d",day);
 								const ImVec2 daySize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,dayText);
 								SofiWinOS2DrawRoleText(calendarDraw,SOFI_WIN3X_FONT_MENU,
-									ImVec2(center.x-daySize.x*0.5f,center.y-daySize.y*0.5f),isToday?white:(dayCol==6?IM_COL32(192,0,0,255):black),dayText);
+									ImVec2(center.x-daySize.x*0.5f,center.y-daySize.y*0.5f),isToday?white:(dayCol==0?IM_COL32(192,0,0,255):black),dayText);
 							}
 						}
 					}
