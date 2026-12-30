@@ -41,6 +41,7 @@
 #include <cfloat>
 #include <ctime>
 #include <cstdlib>
+#include <atomic>
 #include <cstring>
 #include <cstdio>
 #include <fstream>
@@ -613,6 +614,7 @@ static ImFont* SofiWinOS2GetRoleFont(int role);
 static ImVec2 SofiWinOS2RoleTextSize(int role,const char* text);
 static void SofiWinOS2DrawRoleText(ImDrawList* drawList,int role,const ImVec2& pos,ImU32 color,const char* text);
 static unsigned int SofiLoadOS2DesktopTexture(int index);
+static unsigned int SofiLoadOS2ToolbarTexture(int index);
 static unsigned int SofiWinOS2LoadDesktopObjectIconTexture(int objectId);
 static unsigned int SofiLoadOS2TitleControlTexture(int index);
 static void SofiWinOS2DrawFontsCopyIcon(ImDrawList* draw, const ImVec2& min, const ImVec2& max)
@@ -642,7 +644,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  const ImU32 frameHi=IM_COL32(255,255,255,255),frameMid=IM_COL32(160,160,160,255),frameLo=IM_COL32(96,96,96,255);
- const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"OS2IconsPanel")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0 || strcmp(id,"WinOS2MinimizedViewer")==0);
+ const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"OS2IconsPanel")==0 || strcmp(id,"OS2VolumeControl")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0 || strcmp(id,"WinOS2MinimizedViewer")==0);
  d->AddRectFilled(p,e,g);
  if(isMasterPanelFrame)
  {
@@ -661,7 +663,8 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  else d->AddRect(p,e,dk);
  d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
  const bool isOS2IconView = id && (strcmp(id, "WinOS2System") == 0 || strcmp(id, "WinOS2SystemConfiguration") == 0 || strcmp(id, "WinOS2CommandIndicators") == 0 || strcmp(id, "WinOS2MinimizedViewer") == 0);
- const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0 || strcmp(id, "OS2DisketteError") == 0);
+ const bool isOS2VolumeControl = id && strcmp(id, "OS2VolumeControl") == 0;
+ const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0 || strcmp(id, "OS2DisketteError") == 0 || isOS2VolumeControl);
  const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : (isOS2HelpPanel ? "" : " - Propiedades");
  const std::string os2Caption = std::string(title ? title : "") + os2CaptionSuffix;
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
@@ -713,6 +716,12 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
   d->AddImage((ImTextureID)(intptr_t)customObjectIcon,sysMin,sysMax);
  else if(id && strcmp(id,"OS2FontsCopy")==0)
   SofiWinOS2DrawFontsCopyIcon(d,ImVec2(sysMin.x+1.0f,sysMin.y+1.0f),ImVec2(sysMax.x-1.0f,sysMax.y-1.0f));
+ else if(isOS2VolumeControl)
+ {
+  const unsigned int iconTexture=SofiLoadOS2ToolbarTexture(10);
+  if(iconTexture)d->AddImage((ImTextureID)(intptr_t)iconTexture,ImVec2(sysMin.x,sysMin.y),ImVec2(sysMax.x,sysMax.y));
+  else {d->AddRectFilled(ImVec2(sysMin.x+5,sysMin.y+6),ImVec2(sysMin.x+18,sysMin.y+18),b);d->AddLine(ImVec2(sysMin.x+18,sysMin.y+6),ImVec2(sysMin.x+18,sysMin.y+18),w);}
+ }
  else
  {
   const unsigned int iconTexture=SofiLoadOS2DesktopTexture(applicationIcon);
@@ -749,6 +758,8 @@ static bool SofiWinOS2ShutdownFinalAudioStarted = false;
 static bool SofiWinOS2ShutdownQuitPending = false;
 static double SofiWinOS2ShutdownFinalStartTime = 0.0;
 static bool SofiWinOS2CommandIndicatorsOpen = false;
+static bool SofiWinOS2VolumeControlOpen = false;
+static bool SofiWinOS2VolumeControlFocusPending = false;
 static bool SofiWinOS2SolitaireOpen = false;
 // Independent state for OS/2 desktop objects and their native windows.
 static bool os2DesktopObjectSelected[6] = {};
@@ -826,6 +837,16 @@ struct SofiWinOS2SystemSoundsPanelWindowState
   restoredPos(0.0f,0.0f), restoredSize(610.0f,680.0f) {}
 };
 static SofiWinOS2SystemSoundsPanelWindowState SofiWinOS2SystemSoundsPanelWindow;
+
+struct SofiWinOS2VolumeControlWindowState
+{
+ bool geometryLoaded, applyGeometry, maximized;
+ ImVec2 pos, size, restoredPos, restoredSize;
+ SofiWinOS2VolumeControlWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
+  pos(0.0f,0.0f), size(164.0f,126.0f),
+  restoredPos(0.0f,0.0f), restoredSize(164.0f,126.0f) {}
+};
+static SofiWinOS2VolumeControlWindowState SofiWinOS2VolumeControlWindow;
 
 struct SofiWinOS2MasterPanelControlsWindowState
 {
@@ -954,9 +975,9 @@ struct SofiWinOS2MinimizedViewerWindowState
  SofiWinOS2MinimizedViewerWindowState():geometryLoaded(false),maximized(false),pos(32,62),size(920,250),restoredPos(32,62),restoredSize(920,250){}
 };
 static SofiWinOS2MinimizedViewerWindowState SofiWinOS2MinimizedViewerWindow;
-static bool SofiWinOS2MinimizedWindowFlags[27]={};
+static bool SofiWinOS2MinimizedWindowFlags[28]={};
 struct SofiWinOS2MinimizedWindowEntry{const char* title;const char* titleEnglish;int applicationIcon;int desktopObjectId;bool* open;bool* minimized;bool* focusPending;};
-static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[27]={
+static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[28]={
  {"Sistema OS/2","OS/2 System",0,0,&SofiWinOS2SystemOpen,&SofiWinOS2MinimizedWindowFlags[0],nullptr},
  {"Indicadores de mandato","Command Prompts",6,11,&SofiWinOS2CommandIndicatorsOpen,&SofiWinOS2MinimizedWindowFlags[1],nullptr},
  {"Sonidos del Sistema OS/2","OS/2 System Sounds",10,10,&SofiWinOS2SystemSoundsPanelOpen,&SofiWinOS2MinimizedWindowFlags[2],&SofiWinOS2SystemSoundsPanelFocusPending},
@@ -983,11 +1004,12 @@ static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[27]={
  {"Acerca de SOFIA SPACE","About SOFIA SPACE",1,-1,&os2HelpAboutOpen,&SofiWinOS2MinimizedWindowFlags[23],nullptr},
  {"Propiedades del juego","Game Properties",7,-1,&SofiLauncherPropertiesOpen,&SofiWinOS2MinimizedWindowFlags[24],nullptr},
  {"Pantalla de Bloqueo OS/2","OS/2 Lock Screen",7,-1,&SofiWinOS2LockScreenOpen,&SofiWinOS2MinimizedWindowFlags[25],&SofiWinOS2LockScreenFocusPending},
- {"Buscar objetos","Find Objects",7,-1,&SofiWinOS2SearchWindowOpen,&SofiWinOS2MinimizedWindowFlags[26],&SofiWinOS2SearchWindowFocusPending}
+ {"Buscar objetos","Find Objects",7,-1,&SofiWinOS2SearchWindowOpen,&SofiWinOS2MinimizedWindowFlags[26],&SofiWinOS2SearchWindowFocusPending},
+ {"Volumen - 1","Volume - 1",10,-1,&SofiWinOS2VolumeControlOpen,&SofiWinOS2MinimizedWindowFlags[27],&SofiWinOS2VolumeControlFocusPending}
 };
-static void SofiWinOS2MinimizeWindow(int i){if(i>=0&&i<27){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=true;}}
-static void SofiWinOS2CloseWindow(int i){if(i>=0&&i<27){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=false;}}
-static void SofiWinOS2RestoreMinimizedWindow(int i){if(i>=0&&i<27){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=true;if(e.minimized)*e.minimized=false;if(e.focusPending)*e.focusPending=true;}}
+static void SofiWinOS2MinimizeWindow(int i){if(i>=0&&i<28){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=true;}}
+static void SofiWinOS2CloseWindow(int i){if(i>=0&&i<28){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=false;}}
+static void SofiWinOS2RestoreMinimizedWindow(int i){if(i>=0&&i<28){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=true;if(e.minimized)*e.minimized=false;if(e.focusPending)*e.focusPending=true;}}
 
 struct SofiWinOS2FindObjectResult
 {
@@ -1028,15 +1050,15 @@ static void SofiWinOS2RunFindObjectsSearch()
   SofiWinOS2FindObjectResults.push_back(item);
  };
  // Índice de ventanas y objetos que pertenecen exclusivamente al escritorio virtual OS/2.
- for(int i=0;i<27;++i)
+ for(int i=0;i<28;++i)
  {
   const auto& entry=SofiWinOS2MinimizedWindows[i];
   // Solo objetos OS/2 habilitados: objetos registrados en el escritorio/sistema,
   // carpetas reales del escritorio y la función de bloqueo OS/2.
   // Excluir paneles de prueba, paneles retirados, ventanas heredadas y el propio buscador.
-  const bool activeOS2Object=(entry.desktopObjectId>=0||(i>=17&&i<=21)||i==25);
+  const bool activeOS2Object=(entry.desktopObjectId>=0||(i>=17&&i<=21)||i==25||i==27);
   if(!activeOS2Object) continue;
-  const bool topLevelObject=(i==0||(i>=17&&i<=21));
+  const bool topLevelObject=(i==0||(i>=17&&i<=21)||i==27);
   if(!SofiWinOS2SearchSubfolders&&!topLevelObject) continue;
   std::string terms=SofiWinOS2FindNormalize(std::string(entry.title?entry.title:"")+" "+(entry.titleEnglish?entry.titleEnglish:""));
   if(i==0) terms+=" escritorio desktop pmanager administrador de programas";
@@ -1072,8 +1094,12 @@ static void SofiWinOS2RunFindObjectsSearch()
  if(midiTerms.find(query)!=std::string::npos && SofiWinOS2SearchSubfolders)
   addResult("Salida MIDI","Sistema OS/2 > Configuración > Sistema OS/2 Audio > MIDI",13,0,2);
  const std::string volumeTerms="volumen volume master left right";
- if(volumeTerms.find(query)!=std::string::npos && SofiWinOS2SearchSubfolders)
-  addResult("Control de volumen","Sistema OS/2 > Configuración > Sistema OS/2 Audio > Volumen",13,0,3);
+ if(volumeTerms.find(query)!=std::string::npos)
+ {
+  addResult("Control de volumen","WarpCenter > Volumen",27,0);
+  if(SofiWinOS2SearchSubfolders)
+   addResult("Mezcla de audio","Sistema OS/2 > Configuración > Sistema OS/2 Audio > Volumen",13,0,3);
+ }
 
  if(SofiWinOS2FindObjectResults.empty())
   SofiWinOS2SearchStatus="No se encontraron objetos en Unidades OS/2.";
@@ -1090,7 +1116,7 @@ static void SofiWinOS2OpenFindObjectResult(int resultIndex)
 {
  if(resultIndex<0||resultIndex>=(int)SofiWinOS2FindObjectResults.size()) return;
  const SofiWinOS2FindObjectResult& result=SofiWinOS2FindObjectResults[(size_t)resultIndex];
- if(result.windowIndex>=0&&result.windowIndex<27)
+ if(result.windowIndex>=0&&result.windowIndex<28)
  {
   // El audio se abre exclusivamente en la ventana nativa Sistema OS/2 Audio.
   if(result.windowIndex==13)SofiWinOS2SystemAudioActiveTab=ImClamp(result.tabIndex,0,3);
@@ -1345,6 +1371,8 @@ static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2&
 }
 
 static float SofiWin3xSystemSoundVolume = 0.65f;
+static std::atomic<int> SofiOS2MasterVolumePercent(100);
+static int SofiOS2MasterVolumeLastNonZero = 100;
 static bool SofiWin3xExitSoundPlayed = false;
 static bool SofiWin3xSoundSelectorOpen = false;
 static bool SofiWin3xSoundSelectorRequested = false;
@@ -3932,12 +3960,26 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	SofiSystemSoundLog(std::string("CONFIG skin=") + std::to_string(skin));
 	if (!SofiIsWin3xSkin(skin) && !SofiIsOS2Skin(skin))
 	{
+		SofiOS2MasterVolumePercent.store(100, std::memory_order_relaxed);
 		sounds.SetEnabled(false);
 		sounds.Shutdown();
 		SofiSystemSoundLog("SOUND_ENGINE disabled for skin without system-sound support");
 		return;
 	}
 
+	if (skin == 5)
+	{
+		ZL_String savedMasterVolume = ZL_Application::SettingsGet("winos2_master_volume");
+		const int masterPercent = savedMasterVolume.c_str()[0] ? atoi(savedMasterVolume.c_str()) : 100;
+		const int clampedMasterPercent = ImClamp(masterPercent, 0, 100);
+		SofiOS2MasterVolumePercent.store(clampedMasterPercent, std::memory_order_relaxed);
+		if (clampedMasterPercent > 0) SofiOS2MasterVolumeLastNonZero = clampedMasterPercent;
+	}
+	else
+	{
+		SofiOS2MasterVolumePercent.store(100, std::memory_order_relaxed);
+		SofiOS2MasterVolumeLastNonZero = 100;
+	}
 	const bool initialized = sounds.Initialize();
 	SofiSystemSoundLog(std::string("ENGINE initialize=") + (initialized ? "1" : "0"));
 	if (!initialized) return;
@@ -3947,7 +3989,8 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	if (savedSystemSoundVolume.c_str()[0])
 		SofiWin3xSystemSoundVolume = (float)atof(savedSystemSoundVolume.c_str());
 	SofiWin3xSystemSoundVolume = (std::max)(0.0f, (std::min)(1.0f, SofiWin3xSystemSoundVolume));
-	sounds.SetVolume(SofiWin3xSystemSoundVolume);
+	const float masterGain = skin == 5 ? (float)SofiOS2MasterVolumePercent.load(std::memory_order_relaxed) / 100.0f : 1.0f;
+	sounds.SetVolume(SofiWin3xSystemSoundVolume * masterGain);
 
 	char executablePath[MAX_PATH] = { 0 };
 	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
@@ -4139,7 +4182,8 @@ static void SofiDrawWin3xSystemVolumeControl()
 			if (ImGui::SliderInt("##Win3xSystemSoundVolume", &systemSoundVolumePercent, 0, 100, "%d%%"))
 			{
 				SofiWin3xSystemSoundVolume = (float)systemSoundVolumePercent / 100.0f;
-				SofiSystemSounds().SetVolume(SofiWin3xSystemSoundVolume);
+				const float masterGain = SofiIsOS2Skin(SofiSkinSelection) ? (float)SofiOS2MasterVolumePercent.load(std::memory_order_relaxed) / 100.0f : 1.0f;
+				SofiSystemSounds().SetVolume(SofiWin3xSystemSoundVolume * masterGain);
 				char volumeValue[16];
 				snprintf(volumeValue, sizeof(volumeValue), "%.3f", (double)SofiWin3xSystemSoundVolume);
 				ZL_Application::SettingsSet((std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_volume").c_str(), volumeValue);
@@ -7394,6 +7438,15 @@ static bool AudioMix(short* buffer, unsigned int samples, bool need_mix)
 	extern float DBPS_AudioMix(short* buffer, unsigned int samples, float speed, int max_wait);
 	float audio_stretch = DBPS_AudioMix(buffer, samples, speed, AudioLatency);
 	if (audio_stretch != 1.0f) ui_last_audio_stretch = audio_stretch;
+	// HookAudioMix receives samples per channel; the 16-bit stereo buffer has samples * 2 entries.
+	const int masterPercent = SofiOS2MasterVolumePercent.load(std::memory_order_relaxed);
+	if (masterPercent < 100)
+	{
+		const float masterGain = (float)ImClamp(masterPercent, 0, 100) / 100.0f;
+		const unsigned int interleavedSamples = samples * 2u;
+		for (unsigned int i = 0; i < interleavedSamples; ++i)
+			buffer[i] = (short)((float)buffer[i] * masterGain);
+	}
 	return true;
 }
 
@@ -8473,6 +8526,228 @@ static unsigned int SofiLoadOS2ToolbarTexture(int index)
  unsigned int tex=0;gen(1,&tex);if(tex){bind(0x0DE1,tex);param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);pixel(0x0CF5,1);image(0x0DE1,0,0x1908,w,h,0,0x1908,0x1401,px);pixel(0x0CF5,4);SofiOS2ToolbarTextures[index]=tex;}
  bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2ToolbarTextureAttempted[index]=true;return tex;
 }
+
+static unsigned int SofiOS2VolumeMarbleTexture = 0;
+static bool SofiOS2VolumeMarbleTextureAttempted = false;
+
+static unsigned int SofiLoadOS2VolumeMarbleTexture()
+{
+	if (SofiOS2VolumeMarbleTexture || SofiOS2VolumeMarbleTextureAttempted)
+		return SofiOS2VolumeMarbleTexture;
+	SofiOS2VolumeMarbleTextureAttempted = true;
+	const int width = 256, height = 128;
+	std::vector<unsigned char> pixels((size_t)width * (size_t)height * 4u);
+	auto noise = [](int x, int y) -> float
+	{
+		unsigned int n = (unsigned int)x * 374761393u + (unsigned int)y * 668265263u;
+		n = (n ^ (n >> 13)) * 1274126177u;
+		n ^= n >> 16;
+		return ((float)(n & 0x00ffffffu) / 8388607.5f) - 1.0f;
+	};
+	for (int y = 0; y < height; ++y)
+		for (int x = 0; x < width; ++x)
+		{
+			const float u = (float)x / (float)width;
+			const float v = (float)y / (float)height;
+			const float cloud = noise((int)(u * 18.0f), (int)(v * 13.0f)) * 2.7f +
+				noise((int)(u * 41.0f), (int)(v * 29.0f)) * 1.5f;
+			const float bend = noise((int)(u * 11.0f), (int)(v * 9.0f)) * 0.085f;
+			const float phase = (u * 0.92f + v * 0.62f + bend) * 39.0f;
+			const float ridge = fabsf(sinf(phase + noise(x/9, y/8) * 0.25f));
+			const float vein = powf(ImMax(0.0f, 1.0f - ridge * 10.0f), 2.0f);
+			const float grain = noise(x, y) * 0.7f;
+			const int shade = ImClamp((int)(240.0f + cloud - vein * 7.0f + grain), 221, 250);
+			const size_t o = ((size_t)y * width + (size_t)x) * 4u;
+			pixels[o+0] = pixels[o+1] = pixels[o+2] = (unsigned char)shade;
+			pixels[o+3] = 255;
+		}
+	typedef void(APIENTRY* GenFn)(int,unsigned int*);
+	typedef void(APIENTRY* BindFn)(unsigned int,unsigned int);
+	typedef void(APIENTRY* ParamFn)(unsigned int,unsigned int,int);
+	typedef void(APIENTRY* ImageFn)(unsigned int,int,int,int,int,int,unsigned int,unsigned int,const void*);
+	typedef void(APIENTRY* PixelFn)(unsigned int,int);
+	GenFn gen=(GenFn)SDL_GL_GetProcAddress("glGenTextures");
+	BindFn bind=(BindFn)SDL_GL_GetProcAddress("glBindTexture");
+	ParamFn param=(ParamFn)SDL_GL_GetProcAddress("glTexParameteri");
+	ImageFn image=(ImageFn)SDL_GL_GetProcAddress("glTexImage2D");
+	PixelFn pixel=(PixelFn)SDL_GL_GetProcAddress("glPixelStorei");
+	if(!gen||!bind||!param||!image||!pixel)return 0;
+	unsigned int texture=0;
+	gen(1,&texture);
+	if(texture)
+	{
+		bind(0x0DE1,texture);
+		param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);
+		param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);
+		pixel(0x0CF5,1);
+		image(0x0DE1,0,0x1908,width,height,0,0x1908,0x1401,pixels.data());
+		pixel(0x0CF5,4);
+		SofiOS2VolumeMarbleTexture=texture;
+	}
+	bind(0x0DE1,0);
+	return SofiOS2VolumeMarbleTexture;
+}
+
+static void SofiOS2SetMasterVolume(int percent)
+{
+	percent=ImClamp(percent,0,100);
+	if(SofiOS2MasterVolumePercent.load(std::memory_order_relaxed)==percent)return;
+	SofiOS2MasterVolumePercent.store(percent,std::memory_order_relaxed);
+	if(percent>0)SofiOS2MasterVolumeLastNonZero=percent;
+	ZL_Application::SettingsSet("winos2_master_volume",std::to_string(percent).c_str());
+	DirtySettings();
+	if(SofiSystemSounds().IsInitialized())
+		SofiSystemSounds().SetVolume(SofiWin3xSystemSoundVolume*((float)percent/100.0f));
+}
+
+static void SofiDrawOS2VolumeControlPanel()
+{
+	if(!SofiIsOS2Skin(SofiSkinSelection)||!SofiWinOS2VolumeControlOpen||!SofiUIVisible)return;
+	const ImVec2 display=ImGui::GetIO().DisplaySize;
+	const float workTop=SofiOS2WorkAreaTop(display);
+	SofiWinOS2VolumeControlWindowState& state=SofiWinOS2VolumeControlWindow;
+	if(!state.geometryLoaded)
+	{
+		ZL_String sx=ZL_Application::SettingsGet("winos2_volume_window_x");
+		ZL_String sy=ZL_Application::SettingsGet("winos2_volume_window_y");
+		ZL_String sm=ZL_Application::SettingsGet("winos2_volume_window_maximized");
+		state.size=ImVec2(164.0f,126.0f);
+		if(sx.c_str()[0]&&sy.c_str()[0])state.pos=ImVec2((float)atof(sx.c_str()),(float)atof(sy.c_str()));
+		else state.pos=ImVec2((display.x-state.size.x)*0.5f,workTop+(display.y-workTop-state.size.y)*0.5f);
+		state.pos.x=ImMax(4.0f,ImMin(state.pos.x,display.x-state.size.x-4.0f));
+		state.pos.y=ImMax(workTop,ImMin(state.pos.y,display.y-state.size.y-4.0f));
+		state.restoredPos=state.pos;state.restoredSize=state.size;
+		state.maximized=sm.c_str()[0]=='1';state.geometryLoaded=true;state.applyGeometry=true;
+	}
+	if(SofiWinOS2VolumeControlFocusPending){ImGui::SetNextWindowFocus();SofiWinOS2VolumeControlFocusPending=false;}
+	if(state.maximized)
+	{
+		ImGui::SetNextWindowPos(ImVec2(4.0f,workTop),ImGuiCond_Always);
+		ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-workTop-4.0f),ImGuiCond_Always);
+	}
+	else if(state.applyGeometry)
+	{
+		ImGui::SetNextWindowPos(state.pos,ImGuiCond_Always);
+		ImGui::SetNextWindowSize(state.size,ImGuiCond_Always);
+		state.applyGeometry=false;
+	}
+	ImGui::SetNextWindowSizeConstraints(ImVec2(164.0f,126.0f),
+		ImVec2(ImMax(164.0f,display.x-8.0f),ImMax(126.0f,display.y-workTop-4.0f)));
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+	ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(255,255,255,255));
+	ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+	ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+	const ImGuiWindowFlags flags=ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|
+		ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings;
+	if(ImGui::Begin("##OS2VolumeControl",&SofiWinOS2VolumeControlOpen,flags))
+	{
+		const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
+		bool minimizeRequested=false,maximizeRequested=false,closeRequested=false;
+		SofiWinOS2DrawWindowChrome("Volumen - 1","OS2VolumeControl",0,state.maximized,
+			minimizeRequested,maximizeRequested,closeRequested);
+		if(maximizeRequested)
+		{
+			if(!state.maximized){state.restoredPos=p;state.restoredSize=z;state.maximized=true;}
+			else{state.maximized=false;state.pos=state.restoredPos;state.size=state.restoredSize;state.applyGeometry=true;}
+			ZL_Application::SettingsSet("winos2_volume_window_maximized",state.maximized?"1":"0");DirtySettings();
+		}
+		if(minimizeRequested)SofiWinOS2MinimizeWindow(27);
+		if(closeRequested)SofiWinOS2CloseWindow(27);
+		ImDrawList* d=ImGui::GetWindowDrawList();
+		const ImVec2 clientMin(p.x+7.0f,p.y+32.0f),clientMax(p.x+z.x-7.0f,p.y+z.y-7.0f);
+		const unsigned int marble=SofiLoadOS2VolumeMarbleTexture();
+		if(marble)d->AddImage((ImTextureID)(intptr_t)marble,clientMin,clientMax);
+		else
+		{
+			d->AddRectFilled(clientMin,clientMax,IM_COL32(238,238,238,255));
+			for(int n=0;n<15;++n){const float x=clientMin.x+n*14.0f;d->AddLine(ImVec2(x,clientMin.y),ImVec2(x-34.0f,clientMax.y),IM_COL32(214,214,214,130),1.0f);}
+		}
+		int percent=ImClamp(SofiOS2MasterVolumePercent.load(std::memory_order_relaxed),0,100);
+		if(percent>0)SofiOS2MasterVolumeLastNonZero=percent;
+		const ImU32 black=IM_COL32(0,0,0,255),white=IM_COL32(255,255,255,255),gray=IM_COL32(192,192,192,255),dark=IM_COL32(72,72,72,255);
+		const ImVec2 center(p.x+54.0f,p.y+76.0f);
+		const float radius=30.0f;
+		d->AddCircleFilled(center,radius+1.5f,black,48);
+		d->AddCircleFilled(center,radius-0.5f,IM_COL32(222,222,222,255),48);
+		d->AddCircle(center,radius-1.0f,white,48,1.5f);
+		d->AddCircleFilled(center,radius-3.0f,gray,48);
+		d->AddCircle(center,radius-3.0f,IM_COL32(80,80,80,255),48,1.5f);
+		const float theta=(-135.0f+(float)percent*1.8f)*0.01745329252f;
+		d->AddCircleFilled(ImVec2(center.x+cosf(theta)*23.5f,center.y+sinf(theta)*23.5f),2.1f,black,12);
+		char value[8];snprintf(value,sizeof(value),"%d",percent);
+		const ImVec2 valueSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,value);
+		SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(center.x-valueSize.x*0.5f,center.y-valueSize.y*0.5f),black,value);
+		ImGui::SetCursorScreenPos(ImVec2(center.x-radius-2.0f,center.y-radius-2.0f));
+		ImGui::InvisibleButton("##OS2VolumeDial",ImVec2((radius+2.0f)*2.0f,(radius+2.0f)*2.0f));
+		if(ImGui::IsItemActive())
+		{
+			const ImVec2 m=ImGui::GetIO().MousePos;
+			const float angle=atan2f(m.y-center.y,m.x-center.x)*57.2957795f;
+			const float a=ImClamp(angle,-135.0f,45.0f);
+			const int next=ImClamp((int)(((a+135.0f)/180.0f)*100.0f+0.5f),0,100);
+			if(next!=percent){SofiOS2SetMasterVolume(next);percent=next;}
+		}
+		const ImVec2 speaker(p.x+111.0f,p.y+52.0f),speakerEnd(speaker.x+42.0f,speaker.y+42.0f);
+		d->AddRectFilled(speaker,speakerEnd,IM_COL32(206,206,206,255));
+		d->AddRect(speaker,speakerEnd,black,0.0f,0,1.5f);
+		d->AddLine(ImVec2(speaker.x+2,speaker.y+2),ImVec2(speakerEnd.x-2,speaker.y+2),white,1.0f);
+		d->AddLine(ImVec2(speaker.x+2,speaker.y+2),ImVec2(speaker.x+2,speakerEnd.y-2),white,1.0f);
+		d->AddLine(ImVec2(speaker.x+2,speakerEnd.y-2),ImVec2(speakerEnd.x-2,speakerEnd.y-2),dark,1.0f);
+		ImGui::SetCursorScreenPos(speaker);
+		if(ImGui::InvisibleButton("##OS2VolumeSpeaker",ImVec2(42,42)))
+		{
+			const int current=SofiOS2MasterVolumePercent.load(std::memory_order_relaxed);
+			SofiOS2SetMasterVolume(current>0?0:SofiOS2MasterVolumeLastNonZero);
+			SofiPlaySystemSound("SELECT");percent=SofiOS2MasterVolumePercent.load(std::memory_order_relaxed);
+		}
+		const float sy=speaker.y+21.0f;
+		const ImVec2 body[4]={ImVec2(speaker.x+10,sy-5),ImVec2(speaker.x+15,sy-5),ImVec2(speaker.x+22,sy-11),ImVec2(speaker.x+22,sy+11)};
+		d->AddRectFilled(ImVec2(speaker.x+8,sy-5),ImVec2(speaker.x+14,sy+5),black);
+		d->AddConvexPolyFilled(body,4,black);
+		if(percent>0)
+		{
+			d->AddLine(ImVec2(speaker.x+26,sy-6),ImVec2(speaker.x+30,sy-2),black,1.5f);
+			d->AddLine(ImVec2(speaker.x+30,sy-2),ImVec2(speaker.x+30,sy+2),black,1.5f);
+			d->AddLine(ImVec2(speaker.x+30,sy+2),ImVec2(speaker.x+26,sy+6),black,1.5f);
+		}
+		else
+		{
+			d->AddLine(ImVec2(speaker.x+25,sy-6),ImVec2(speaker.x+33,sy+6),IM_COL32(128,0,0,255),2.0f);
+			d->AddLine(ImVec2(speaker.x+33,sy-6),ImVec2(speaker.x+25,sy+6),IM_COL32(128,0,0,255),2.0f);
+		}
+		auto adjustment=[&](const char* id,float x,bool up)
+		{
+			const ImVec2 a(x,p.y+98.0f),b(x+13.0f,p.y+111.0f);
+			d->AddRectFilled(a,b,gray);d->AddRect(a,b,black,0.0f,0,1.0f);
+			d->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(b.x-1,a.y+1),white,1.0f);
+			d->AddLine(ImVec2(a.x+1,a.y+1),ImVec2(a.x+1,b.y-1),white,1.0f);
+			d->AddLine(ImVec2(a.x+2,a.y+6),ImVec2(b.x-2,a.y+6),black,1.5f);
+			if(up)d->AddLine(ImVec2(a.x+6,a.y+2),ImVec2(a.x+6,b.y-2),black,1.5f);
+			ImGui::SetCursorScreenPos(a);
+			if(ImGui::InvisibleButton(id,ImVec2(13,13)))
+			{
+				const int now=SofiOS2MasterVolumePercent.load(std::memory_order_relaxed);
+				SofiOS2SetMasterVolume(ImClamp(now+(up?1:-1),0,100));SofiPlaySystemSound("SELECT");
+			}
+		};
+		adjustment("##OS2VolumeMinus",p.x+10.0f,false);
+		adjustment("##OS2VolumePlus",p.x+84.0f,true);
+		if(!state.maximized)
+		{
+			const ImVec2 now=ImGui::GetWindowPos();
+			if(fabsf(now.x-state.pos.x)>0.5f||fabsf(now.y-state.pos.y)>0.5f)
+			{
+				state.pos=now;state.restoredPos=now;
+				ZL_Application::SettingsSet("winos2_volume_window_x",std::to_string(now.x).c_str());
+				ZL_Application::SettingsSet("winos2_volume_window_y",std::to_string(now.y).c_str());DirtySettings();
+			}
+		}
+	}
+	ImGui::End();ImGui::PopStyleColor(3);ImGui::PopStyleVar(3);
+}
+
 static unsigned int SofiOS2DesktopTextures[9] = {};
 static bool SofiOS2DesktopTextureAttempted[9] = {};
 static unsigned int SofiLoadOS2DesktopTexture(int index)
@@ -9367,6 +9642,7 @@ static bool SofiLauncherSelectImage()
 	return texture!=0;
 }
 #else
+static void SofiDrawOS2VolumeControlPanel(){}
 static unsigned int SofiLoadOS2LockScreenBackgroundTexture(){return 0;}
 static unsigned int SofiLoadOS2LockDecorativeTexture(){return 0;}
 static unsigned int SofiLoadOS2ToolbarTexture(int){return 0;}
@@ -10725,10 +11001,10 @@ static struct sDOSBoxPure : public ZL_Application
 								break;
 							case 4: SofiWinOS2ShutdownConfirmOpen=true; SofiWinOS2ShutdownSecondConfirmOpen=false; break;
 							case 10:
-								// Volumen: abrir la ventana nativa Sistema OS/2 Audio directamente en su pestaña.
-								SofiWinOS2SystemAudioActiveTab=3;
-								SofiWinOS2SystemPanelOpen[1]=true;
-								SofiWinOS2SystemPanelFocusPending[1]=true;
+								// WarpCenter Volume opens its own compact OS/2 utility window.
+								SofiWinOS2VolumeControlOpen=true;
+								SofiWinOS2MinimizedWindowFlags[27]=false;
+								SofiWinOS2VolumeControlFocusPending=true;
 								break;
 							case 11: SofiWinOS2SystemConfigurationOpen=true; break;
 							case 12: SofiWinOS2CommandIndicatorsOpen=true; break;
@@ -15310,7 +15586,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					SofiWinOS2DrawWindowChrome("Visor de ventanas minimizadas","WinOS2MinimizedViewer",1,viewer.maximized,minReq,maxReq,closeReq);
 					if(maxReq){if(!viewer.maximized){viewer.restoredPos=viewer.pos;viewer.restoredSize=viewer.size;viewer.maximized=true;}else{viewer.maximized=false;viewer.pos=viewer.restoredPos;viewer.size=viewer.restoredSize;}}
 					if(minReq||closeReq)SofiWinOS2MinimizedViewerOpen=false;
-					for(int i=0;i<27;++i)if(*SofiWinOS2MinimizedWindows[i].open)*SofiWinOS2MinimizedWindows[i].minimized=false;
+					for(int i=0;i<28;++i)if(*SofiWinOS2MinimizedWindows[i].open)*SofiWinOS2MinimizedWindows[i].minimized=false;
 
 					const char* labels[5]={SofiIsEnglish()?"Folder":"Carpeta",SofiIsEnglish()?"Edit":"Editar",SofiIsEnglish()?"View":"Ver",SofiIsEnglish()?"Selected":"Seleccionado",SofiIsEnglish()?"Help":"Ayuda"};
 					const char* mids[5]={"##OS2MinViewerFolder","##OS2MinViewerEdit","##OS2MinViewerView","##OS2MinViewerSelected","##OS2MinViewerHelp"};
@@ -15321,16 +15597,16 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					for(int i=0;i<5;++i)if(clicked[i]){SofiPlaySystemSound("SELECT");ImGui::OpenPopup(pids[i]);}
 					bool active[5]={};for(int i=0;i<5;++i)active[i]=ImGui::IsPopupOpen(pids[i]);ImDrawList* d=ImGui::GetWindowDrawList();
 					for(int i=0;i<5;++i){if(active[i])d->AddRectFilled(mmin[i],mmax[i],blue);const ImVec2 ts=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,labels[i]);SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(mx[i]+6,my+(mh-ts.y)*0.5f),active[i]?white:black,labels[i]);}
-					static bool selected[27]={};int selectedCount=0;for(int i=0;i<27;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i])++selectedCount;
+					static bool selected[28]={};int selectedCount=0;for(int i=0;i<28;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i])++selectedCount;
 					ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0);ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5,4));ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1);
 					ImFont* font=SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);if(font)ImGui::PushFont(font);const float fs=SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size,fb=font?font->FontSize:ImGui::GetFontSize();
 					ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,black);ImGui::PushStyleColor(ImGuiCol_Header,blue);ImGui::PushStyleColor(ImGuiCol_HeaderHovered,blue);ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
-					const auto restoreSelected=[&](){for(int i=0;i<27;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2RestoreMinimizedWindow(i);selected[i]=false;}};
-					const auto closeSelected=[&](){for(int i=0;i<27;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2CloseWindow(i);selected[i]=false;}};
+					const auto restoreSelected=[&](){for(int i=0;i<28;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2RestoreMinimizedWindow(i);selected[i]=false;}};
+					const auto closeSelected=[&](){for(int i=0;i<28;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2CloseWindow(i);selected[i]=false;}};
 					ImGui::SetNextWindowPos(ImVec2(mmin[0].x,mmax[0].y),ImGuiCond_Always);
 					if(ImGui::BeginPopup(pids[0])){ImGui::SetWindowFontScale(fb>0?fs/fb:1);if(ImGui::MenuItem(SofiIsEnglish()?"Restore selected":"Restaurar seleccionado",nullptr,false,selectedCount>0)){restoreSelected();SofiPlaySystemSound("ENTER");}ImGui::Separator();if(ImGui::MenuItem(SofiIsEnglish()?"Close viewer":"Cerrar visor")){SofiWinOS2MinimizedViewerOpen=false;SofiPlaySystemSound("ENTER");}ImGui::EndPopup();}
 					ImGui::SetNextWindowPos(ImVec2(mmin[1].x,mmax[1].y),ImGuiCond_Always);
-					if(ImGui::BeginPopup(pids[1])){ImGui::SetWindowFontScale(fb>0?fs/fb:1);if(ImGui::MenuItem(SofiIsEnglish()?"Select all":"Seleccionar todo")){for(int i=0;i<27;++i)selected[i]=SofiWinOS2MinimizedWindowFlags[i];}if(ImGui::MenuItem(SofiIsEnglish()?"Clear selection":"Anular selección")){for(int i=0;i<27;++i)selected[i]=false;}ImGui::EndPopup();}
+					if(ImGui::BeginPopup(pids[1])){ImGui::SetWindowFontScale(fb>0?fs/fb:1);if(ImGui::MenuItem(SofiIsEnglish()?"Select all":"Seleccionar todo")){for(int i=0;i<28;++i)selected[i]=SofiWinOS2MinimizedWindowFlags[i];}if(ImGui::MenuItem(SofiIsEnglish()?"Clear selection":"Anular selección")){for(int i=0;i<28;++i)selected[i]=false;}ImGui::EndPopup();}
 					ImGui::SetNextWindowPos(ImVec2(mmin[2].x,mmax[2].y),ImGuiCond_Always);
 					if(ImGui::BeginPopup(pids[2])){ImGui::SetWindowFontScale(fb>0?fs/fb:1);ImGui::MenuItem(SofiIsEnglish()?"Icon view":"Vista de iconos",nullptr,true,false);ImGui::EndPopup();}
 					ImGui::SetNextWindowPos(ImVec2(mmin[3].x,mmax[3].y),ImGuiCond_Always);
@@ -15340,8 +15616,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					ImGui::SetWindowFontScale(1);ImGui::PopStyleColor(7);ImGui::PopStyleVar(4);if(font)ImGui::PopFont();
 					if(ImGui::BeginPopupModal("##OS2MinimizedViewerAbout",NULL,ImGuiWindowFlags_AlwaysAutoResize)){ImGui::TextUnformatted(SofiIsEnglish()?"OS/2 Minimized Window Viewer":"Visor de ventanas minimizadas de OS/2");ImGui::Separator();ImGui::TextUnformatted(SofiIsEnglish()?"Displays the windows currently minimized in OS/2.":"Muestra las ventanas actualmente minimizadas en OS/2.");if(ImGui::Button(SofiIsEnglish()?"Close":"Cerrar",ImVec2(100,28))){SofiPlaySystemSound("ENTER");ImGui::CloseCurrentPopup();}ImGui::EndPopup();}
 
-					int count=0;for(int i=0;i<27;++i){auto& e=SofiWinOS2MinimizedWindows[i];if(!*e.minimized)continue;const float cw=104,ch=88,gx=10,gy=8;const int columns=ImMax(1,(int)((z.x-36)/(cw+gx)));const ImVec2 cell(p.x+16+(count%columns)*(cw+gx),p.y+63+(count/columns)*(ch+gy));ImGui::SetCursorScreenPos(cell);const bool pressed=ImGui::InvisibleButton(("##OS2MinimizedEntry"+std::to_string(i)).c_str(),ImVec2(cw,ch)),hovered=ImGui::IsItemHovered();if(pressed){for(int j=0;j<27;++j)selected[j]=false;selected[i]=true;SofiPlaySystemSound("SELECT");}
-						const ImVec2 iconMin(cell.x+(cw-40)*0.5f,cell.y+1),iconMax(iconMin.x+40,iconMin.y+40);unsigned int tex=e.desktopObjectId>=0?SofiWinOS2LoadDesktopObjectIconTexture(e.desktopObjectId):0;if(!tex)tex=SofiWinOS2LoadApplicationIconTexture(e.applicationIcon);if(tex)d->AddImage((ImTextureID)(intptr_t)tex,iconMin,iconMax);else SofiWinOS2DrawMinimizedViewerIcon(d,iconMin,iconMax);
+					int count=0;for(int i=0;i<28;++i){auto& e=SofiWinOS2MinimizedWindows[i];if(!*e.minimized)continue;const float cw=104,ch=88,gx=10,gy=8;const int columns=ImMax(1,(int)((z.x-36)/(cw+gx)));const ImVec2 cell(p.x+16+(count%columns)*(cw+gx),p.y+63+(count/columns)*(ch+gy));ImGui::SetCursorScreenPos(cell);const bool pressed=ImGui::InvisibleButton(("##OS2MinimizedEntry"+std::to_string(i)).c_str(),ImVec2(cw,ch)),hovered=ImGui::IsItemHovered();if(pressed){for(int j=0;j<27;++j)selected[j]=false;selected[i]=true;SofiPlaySystemSound("SELECT");}
+						const ImVec2 iconMin(cell.x+(cw-40)*0.5f,cell.y+1),iconMax(iconMin.x+40,iconMin.y+40);unsigned int tex=(i==27)?SofiLoadOS2ToolbarTexture(10):(e.desktopObjectId>=0?SofiWinOS2LoadDesktopObjectIconTexture(e.desktopObjectId):0);if(!tex)tex=SofiWinOS2LoadApplicationIconTexture(e.applicationIcon);if(tex)d->AddImage((ImTextureID)(intptr_t)tex,iconMin,iconMax);else SofiWinOS2DrawMinimizedViewerIcon(d,iconMin,iconMax);
 						const char* label=SofiText(e.title,e.titleEnglish);const ImVec2 ls=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,label),lp(cell.x+(cw-ls.x)*0.5f-3,cell.y+45);if(selected[i])d->AddRectFilled(ImVec2(lp.x,lp.y-1),ImVec2(lp.x+ls.x+6,lp.y+ls.y+2),blue);SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_ICON,ImVec2(lp.x+3,lp.y),selected[i]?white:black,label);
 						if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiWinOS2RestoreMinimizedWindow(i);selected[i]=false;SofiPlaySystemSound("ENTER");}++count;
 					}
@@ -36481,6 +36757,7 @@ ImGui::EndChild();
 			else if (SofiWin3xChibiVideo.IsActive())
 				SofiWin3xChibiVideo.Stop();
 			SofiDrawWin3xSystemVolumeControl();
+			SofiDrawOS2VolumeControlPanel();
 			SofiWin3xDrawMainChildWindowTransitions(SofiCorePanelOpen, SofiAudioPanelOpen, SofiVideoPanelOpen, SofiInputPanelOpen, SofiOSDPanelOpen, SofiCommanderOpen && !SofiCommanderMinimized, SofiActiveFontsPanelOpen, SofiActiveThemePanelOpen, SofiActiveIconsPanelOpen, SofiActiveSoundSelectorOpen, SofiActiveBackgroundsPanelOpen);
 			#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 			if (drawWin3xStartupSplash)
