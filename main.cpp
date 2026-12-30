@@ -733,6 +733,7 @@ static bool SofiWinOS2MainOpen = false;
 static bool SofiWinOS2SystemOpen = false;
 static bool SofiWinOS2ShutdownConfirmOpen = false;
 static bool SofiWinOS2ShutdownSecondConfirmOpen = false;
+static bool SofiWinOS2ShutdownHelpOpen = false;
 static bool SofiWinOS2ShutdownFinalPreviewOpen = false;
 static bool SofiWinOS2ShutdownFinalAudioAttempted = false;
 static bool SofiWinOS2ShutdownFinalAudioStarted = false;
@@ -10899,6 +10900,7 @@ static struct sDOSBoxPure : public ZL_Application
 						if(yes){
 							SofiWinOS2ShutdownConfirmOpen=false;
 							SofiWinOS2ShutdownSecondConfirmOpen=false;
+							SofiWinOS2ShutdownHelpOpen=false;
 							SofiWinOS2ShutdownFinalPreviewOpen=true;
 							SofiWinOS2ShutdownFinalAudioAttempted=false;
 							SofiWinOS2ShutdownFinalAudioStarted=false;
@@ -10911,6 +10913,210 @@ static struct sDOSBoxPure : public ZL_Application
 					ImGui::PopStyleColor(4);
 					ImGui::PopStyleVar(3);
 				}
+
+
+				// Workplace Shell confirmation: independent exit path used by the Warp 4 Concluir command.
+				// It reuses the original OS/2 confirmation-window construction and bevel treatment.
+				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiWinOS2ShutdownSecondConfirmOpen&&SofiUIVisible)
+				{
+					const float ds=io.DisplaySize.x/1920.0f;
+					const ImVec2 dialogSize(520.0f*ds,254.0f*ds);
+					const ImVec2 dialogPos((io.DisplaySize.x-dialogSize.x)*0.5f,(io.DisplaySize.y-dialogSize.y)*0.5f);
+					ImGui::SetNextWindowPos(dialogPos,ImGuiCond_Always);
+					ImGui::SetNextWindowSize(dialogSize,ImGuiCond_Always);
+					ImGui::SetNextWindowFocus();
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0,0));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+					if(ImGui::Begin("##OS2WorkplaceShellShutdownConfirm",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoFocusOnAppearing))
+					{
+						ImDrawList* d=ImGui::GetWindowDrawList();
+						const ImVec2 p=ImGui::GetWindowPos(), q(p.x+dialogSize.x,p.y+dialogSize.y);
+						const ImU32 white=IM_COL32(255,255,255,255), gray=IM_COL32(128,128,128,255), black=IM_COL32(0,0,0,255);
+						const ImU32 face=IM_COL32(192,192,192,255), titleBlue=IM_COL32(32,0,160,255), messageBlue=IM_COL32(0,0,160,255);
+						d->AddRectFilled(p,q,face);
+						d->AddLine(p,ImVec2(q.x,p.y),white,2*ds); d->AddLine(p,ImVec2(p.x,q.y),white,2*ds);
+						d->AddLine(ImVec2(p.x+2*ds,q.y-2*ds),ImVec2(q.x-2*ds,q.y-2*ds),gray,2*ds);
+						d->AddLine(ImVec2(q.x-2*ds,p.y+2*ds),ImVec2(q.x-2*ds,q.y-2*ds),black,2*ds);
+						const ImVec2 titleMin(p.x+32*ds,p.y+7*ds),titleMax(q.x-32*ds,p.y+32*ds);
+						d->AddRectFilled(titleMin,titleMax,titleBlue);
+						ImFont* titleFont=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
+						ImFont* dialogBoldFont=SofiWinOS2Typography.library[SOFI_WINOS2_FONT_WORKPLACE_GOTHIC][SOFI_WIN3X_FONT_BOLD];
+						if(!dialogBoldFont)dialogBoldFont=titleFont;
+
+						// Original OS/2 title controls, same artwork and scale as the first confirmation.
+						const unsigned int systemMenuTexture=SofiLoadOS2TitleControlTexture(4);
+						const ImVec2 systemMenuMin(p.x+5*ds,p.y+6*ds),systemMenuMax(p.x+25*ds,p.y+27*ds);
+						if(systemMenuTexture)d->AddImage((ImTextureID)(intptr_t)systemMenuTexture,systemMenuMin,systemMenuMax);
+						const ImVec2 closeMin(q.x-30*ds,p.y+5*ds),closeMax(q.x-6*ds,p.y+29*ds);
+						const unsigned int closeTexture=SofiLoadOS2TitleControlTexture(0);
+						if(closeTexture)d->AddImage((ImTextureID)(intptr_t)closeTexture,closeMin,closeMax);
+						ImGui::SetCursorScreenPos(closeMin);
+						const bool closeClicked=ImGui::InvisibleButton("##OS2WorkplaceShellShutdownClose",ImVec2(closeMax.x-closeMin.x,closeMax.y-closeMin.y));
+						d->AddText(titleFont,18*ds,ImVec2(titleMin.x+7*ds,titleMin.y+3*ds),white,"Workplace Shell");
+						if(closeClicked)
+						{
+							SofiPlaySystemSound("SELECT");
+							SofiWinOS2ShutdownSecondConfirmOpen=false;
+							SofiWinOS2ShutdownHelpOpen=false;
+						}
+
+						// Teal warning symbol from the reference dialog.
+						const ImVec2 warningTop(p.x+43*ds,p.y+91*ds);
+						const ImVec2 warningLeft(p.x+18*ds,p.y+140*ds);
+						const ImVec2 warningRight(p.x+68*ds,p.y+140*ds);
+						d->AddTriangleFilled(warningTop,warningLeft,warningRight,IM_COL32(0,145,135,255));
+						const char* exclamation="!";
+						const ImVec2 exSize=titleFont->CalcTextSizeA(27*ds,FLT_MAX,0,exclamation);
+						d->AddText(titleFont,27*ds,ImVec2(p.x+43*ds-exSize.x*0.5f,p.y+103*ds),white,exclamation);
+
+						const bool english=SofiIsEnglish();
+						const char* linesEs[5]={
+							"¿Está seguro de que desea cerrar todos los",
+							"programas y ventanas activos y concluir el",
+							"sistema? Pulse Bien para seguir con la",
+							"operación Concluir. Pulse Cancelar para",
+							"finalizar esta tarea."
+						};
+						const char* linesEn[5]={
+							"Are you sure you want to close all active",
+							"programs and windows and shut down the",
+							"system? Press OK to continue with the",
+							"Shutdown operation. Press Cancel to",
+							"end this task."
+						};
+						const float messageFontSize=17.0f*ds;
+						const float lineAdvance=22.5f*ds;
+						for(int line=0;line<5;++line)
+						{
+							const char* text=english?linesEn[line]:linesEs[line];
+							d->AddText(dialogBoldFont,messageFontSize,ImVec2(p.x+77*ds,p.y+65*ds+line*lineAdvance),messageBlue,text);
+						}
+
+						const char* labels[3]={english?"OK":"Bien",english?"Cancel":"Cancelar",english?"Help":"Ayuda"};
+						const float buttonX[3]={16.0f,140.0f,264.0f};
+						const float buttonY=202.0f;
+						const float buttonW=114.0f,buttonH=34.0f;
+						int clickedButton=-1;
+						for(int b=0;b<3;++b)
+						{
+							const ImVec2 a(p.x+buttonX[b]*ds,p.y+buttonY*ds);
+							const ImVec2 z(a.x+buttonW*ds,a.y+buttonH*ds);
+							const bool hovered=ImGui::IsMouseHoveringRect(a,z,false);
+							const bool clicked=ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&hovered;
+							d->AddRectFilled(a,z,face);
+							if(b==0)
+							{
+								// Bien / OK is the default pushbutton: outer black frame and inner 3D bevel.
+								d->AddRect(a,z,black,0.0f,0,2.0f*ds);
+								const ImVec2 ia(a.x+3*ds,a.y+3*ds),iz(z.x-3*ds,z.y-3*ds);
+								d->AddLine(ia,ImVec2(iz.x,ia.y),white,1.5f*ds);
+								d->AddLine(ia,ImVec2(ia.x,iz.y),white,1.5f*ds);
+								d->AddLine(ImVec2(ia.x,iz.y),iz,IM_COL32(64,64,64,255),1.5f*ds);
+								d->AddLine(ImVec2(iz.x,ia.y),iz,IM_COL32(64,64,64,255),1.5f*ds);
+							}
+							else
+							{
+								d->AddRect(a,z,black,0.0f,0,1.0f);
+								d->AddLine(ImVec2(a.x+1*ds,a.y+1*ds),ImVec2(z.x-2*ds,a.y+1*ds),white,1.5f*ds);
+								d->AddLine(ImVec2(a.x+1*ds,a.y+1*ds),ImVec2(a.x+1*ds,z.y-2*ds),white,1.5f*ds);
+								d->AddLine(ImVec2(a.x+1*ds,z.y-2*ds),ImVec2(z.x-2*ds,z.y-2*ds),IM_COL32(64,64,64,255),1.5f*ds);
+								d->AddLine(ImVec2(z.x-2*ds,a.y+1*ds),ImVec2(z.x-2*ds,z.y-2*ds),IM_COL32(64,64,64,255),1.5f*ds);
+							}
+							const float labelSize=15.0f*ds;
+							const ImVec2 textSize=dialogBoldFont->CalcTextSizeA(labelSize,FLT_MAX,0,labels[b]);
+							const ImVec2 textPos(a.x+(buttonW*ds-textSize.x)*0.5f,a.y+(buttonH*ds-textSize.y)*0.5f);
+							d->AddText(dialogBoldFont,labelSize,textPos,black,labels[b]);
+							if(b==0)
+							{
+								// Dotted default-focus rectangle around the Bien / OK label.
+								const ImVec2 f0(textPos.x-4*ds,textPos.y-2*ds),f1(textPos.x+textSize.x+4*ds,textPos.y+textSize.y+2*ds);
+								for(float x=f0.x;x<f1.x;x+=4*ds)
+								{
+									d->AddLine(ImVec2(x,f0.y),ImVec2(ImMin(x+2*ds,f1.x),f0.y),black,0.8f*ds);
+									d->AddLine(ImVec2(x,f1.y),ImVec2(ImMin(x+2*ds,f1.x),f1.y),black,0.8f*ds);
+								}
+								for(float y=f0.y;y<f1.y;y+=4*ds)
+								{
+									d->AddLine(ImVec2(f0.x,y),ImVec2(f0.x,ImMin(y+2*ds,f1.y)),black,0.8f*ds);
+									d->AddLine(ImVec2(f1.x,y),ImVec2(f1.x,ImMin(y+2*ds,f1.y)),black,0.8f*ds);
+								}
+							}
+							if(clicked)clickedButton=b;
+						}
+
+						if(clickedButton==0)
+						{
+							SofiPlaySystemSound("ENTER");
+							SofiWinOS2ShutdownSecondConfirmOpen=false;
+							SofiWinOS2ShutdownHelpOpen=false;
+							SofiWinOS2ShutdownConfirmOpen=false;
+							SofiWinOS2ShutdownFinalPreviewOpen=true;
+							SofiWinOS2ShutdownFinalAudioAttempted=false;
+							SofiWinOS2ShutdownFinalAudioStarted=false;
+							SofiWinOS2ShutdownQuitPending=false;
+							SofiWinOS2ShutdownFinalStartTime=0.0;
+						}
+						else if(clickedButton==1)
+						{
+							SofiPlaySystemSound("SELECT");
+							SofiWinOS2ShutdownSecondConfirmOpen=false;
+							SofiWinOS2ShutdownHelpOpen=false;
+						}
+						else if(clickedButton==2)
+						{
+							SofiPlaySystemSound("ERROR");
+							SofiWinOS2ShutdownHelpOpen=true;
+						}
+					}
+					ImGui::End();
+					ImGui::PopStyleColor();
+					ImGui::PopStyleVar(3);
+				}
+
+				// Workplace Shell Help response: the Help button is intentionally unavailable.
+				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiWinOS2ShutdownSecondConfirmOpen&&SofiWinOS2ShutdownHelpOpen&&SofiUIVisible)
+				{
+					const float ds=io.DisplaySize.x/1920.0f;
+					const ImVec2 helpSize(310.0f*ds,142.0f*ds);
+					const ImVec2 helpPos((io.DisplaySize.x-helpSize.x)*0.5f,(io.DisplaySize.y-helpSize.y)*0.5f);
+					ImGui::SetNextWindowPos(helpPos,ImGuiCond_Always);
+					ImGui::SetNextWindowSize(helpSize,ImGuiCond_Always);
+					ImGui::SetNextWindowFocus();
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0,0));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+					if(ImGui::Begin("##OS2WorkplaceShellHelpUnavailable",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoFocusOnAppearing))
+					{
+						ImDrawList* d=ImGui::GetWindowDrawList();
+						const ImVec2 p=ImGui::GetWindowPos(),q(p.x+helpSize.x,p.y+helpSize.y);
+						const ImU32 white=IM_COL32(255,255,255,255),dark=IM_COL32(64,64,64,255),black=IM_COL32(0,0,0,255);
+						d->AddRectFilled(p,q,IM_COL32(192,192,192,255));
+						d->AddRect(p,q,black,0.0f,0,1.0f);
+						d->AddLine(ImVec2(p.x+1,p.y+1),ImVec2(q.x-2,p.y+1),white,1.0f);
+						d->AddLine(ImVec2(p.x+1,p.y+1),ImVec2(p.x+1,q.y-2),white,1.0f);
+						const ImVec2 titleMin(p.x+8*ds,p.y+7*ds),titleMax(q.x-8*ds,p.y+28*ds);
+						d->AddRectFilled(titleMin,titleMax,IM_COL32(32,0,160,255));
+						ImFont* font=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
+						d->AddText(font,16*ds,ImVec2(titleMin.x+6*ds,titleMin.y+2*ds),white,"Workplace Shell");
+						const char* unavailable=SofiIsEnglish()?"Not available!":"No disponible!";
+						const ImVec2 unavailableSize=font->CalcTextSizeA(17*ds,FLT_MAX,0,unavailable);
+						d->AddText(font,17*ds,ImVec2(p.x+(helpSize.x-unavailableSize.x)*0.5f,p.y+48*ds),black,unavailable);
+						const ImVec2 buttonPos(p.x+(helpSize.x-100*ds)*0.5f,p.y+94*ds);
+						ImGui::SetCursorScreenPos(buttonPos);
+						if(SofiWinOS2DrawBeveledButton("##OS2WorkplaceShellHelpOK",SofiIsEnglish()?"OK":"Aceptar",ImVec2(100*ds,30*ds)))
+						{
+							SofiPlaySystemSound("SELECT");
+							SofiWinOS2ShutdownHelpOpen=false;
+						}
+					}
+					ImGui::End();
+					ImGui::PopStyleColor();
+					ImGui::PopStyleVar(3);
+				}
+
 
 				// OS/2 Workplace Shell desktop: Sistema, Asistencia, Juegos, Programas y Troceadora.
 				// El antiguo icono "os2" se retira del escritorio; el PManager sigue disponible desde sus accesos propios.
@@ -13799,7 +14005,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						if (ImGui::MenuItem(SofiIsEnglish() ? "Quit OS/2" : "Salir de OS/2"))
 						{
 							SofiPlaySystemSound("ENTER");
-							ZL_Application::Quit();
+							SofiWinOS2ShutdownSecondConfirmOpen = true;
+							SofiWinOS2ShutdownHelpOpen = false;
 						}
 						ImGui::EndPopup();
 					}
@@ -36323,9 +36530,10 @@ ImGui::EndChild();
 						}
 						else if (commandPressed && i == 2)
 						{
-							// Concluir: salir de OS/2 por la rutina normal de cierre.
+							// Workplace Shell confirmation used by the Warp 4 Concluir command.
 							SofiPlaySystemSound("ENTER");
-							ZL_Application::Quit();
+							SofiWinOS2ShutdownSecondConfirmOpen = true;
+							SofiWinOS2ShutdownHelpOpen = false;
 						}
 						else if (commandPressed && i == 3)
 						{
