@@ -20,6 +20,7 @@ public:
     bool LoadWav(const std::string& id, const std::string& filePath);
     void UnloadAll();
     bool Play(const std::string& id);
+    bool IsPlaying(const std::string& id) const;
     bool PlayAndWait(const std::string& id);
     void Stop(const std::string& id);
     void SetEnabled(bool enabled);
