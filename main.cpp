@@ -10796,7 +10796,7 @@ static struct sDOSBoxPure : public ZL_Application
 				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiWinOS2ToolbarVisible&&SofiUIVisible&&os2WarpMenuOpen&&!SofiWinOS2LockOverlayOpen)
 				{
 					const float menuScale=io.DisplaySize.x/1920.0f;
-					const float menuWidth=350.0f*menuScale;
+					const float menuWidth=315.0f*menuScale; // 35 px menos de ancho; altura y filas sin cambios.
 					// Cada campo del desplegable es 3 px más bajo que la barra WarpCenter.
 					const float rowHeight=40.0f*menuScale;
 					const float outerPad=5.0f*menuScale;
