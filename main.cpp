@@ -10787,7 +10787,7 @@ static struct sDOSBoxPure : public ZL_Application
 				{
 					const float menuScale=io.DisplaySize.x/1920.0f;
 					const float menuWidth=350.0f*menuScale;
-					const float rowHeight=28.0f*menuScale;
+					const float rowHeight=32.0f*menuScale;
 					const float outerPad=5.0f*menuScale;
 					const float separatorHeight=13.0f*menuScale;
 					const float menuHeight=outerPad*2.0f+rowHeight*6.0f+separatorHeight;
