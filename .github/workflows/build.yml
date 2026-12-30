@@ -195,14 +195,16 @@ jobs:
         if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
         Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
         # Package the dedicated CPU monitor graphic as part of the integrated WarpCenter graph.
-        $os2CpuMonitorSource = Join-Path $env:GITHUB_WORKSPACE "main/assets/os2/05_cpu_monitor.png"
+        $os2CpuMonitorSource = Join-Path $env:RUNNER_TEMP "05_cpu_monitor.png"
         $os2CpuMonitorPackaged = Join-Path $os2ToolbarDestination "05_cpu_monitor.png"
-        if (-not (Test-Path -LiteralPath $os2CpuMonitorSource -PathType Leaf)) { throw "Missing OS/2 CPU monitor PNG: $os2CpuMonitorSource" }
+        $os2CpuMonitorUrl = "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/$env:GITHUB_SHA/main/assets/os2/05_cpu_monitor.png"
+        Invoke-WebRequest -Uri $os2CpuMonitorUrl -OutFile $os2CpuMonitorSource
+        if (-not (Test-Path -LiteralPath $os2CpuMonitorSource -PathType Leaf)) { throw "Could not retrieve OS/2 CPU monitor PNG from the workflow commit: $os2CpuMonitorUrl" }
+        if ((Get-Item -LiteralPath $os2CpuMonitorSource).Length -ne 1050421) { throw "Retrieved OS/2 CPU monitor PNG has an unexpected file size." }
         Copy-Item -LiteralPath $os2CpuMonitorSource -Destination $os2CpuMonitorPackaged -Force
-        $os2CpuSourceHash = (Get-FileHash -LiteralPath $os2CpuMonitorSource -Algorithm SHA256).Hash
         $os2CpuPackageHash = (Get-FileHash -LiteralPath $os2CpuMonitorPackaged -Algorithm SHA256).Hash
-        if ($os2CpuSourceHash -ne $os2CpuPackageHash) { throw "Packaged OS/2 CPU monitor PNG does not match the uploaded asset." }
-        Write-Host "Packaged and hash-verified OS/2 CPU monitor PNG."
+        if (-not $os2CpuPackageHash) { throw "Could not verify packaged OS/2 CPU monitor PNG." }
+        Write-Host "Downloaded from the exact workflow commit and packaged OS/2 CPU monitor PNG (1,050,421 bytes). SHA256: $os2CpuPackageHash"
         # Package the original OS/2 system-menu title-bar glyph used by the shutdown dialog.
         $os2SystemMenuPng = "main/assets/os2/os2_system_menu_40x40_gray.png"
         $os2SystemMenuPackaged = Join-Path $os2ToolbarDestination "os2_system_menu_40x40_gray.png"
@@ -804,14 +806,16 @@ jobs:
         if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
         Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
         # Package the dedicated CPU monitor graphic as part of the integrated WarpCenter graph.
-        $os2CpuMonitorSource = Join-Path $env:GITHUB_WORKSPACE "main/assets/os2/05_cpu_monitor.png"
+        $os2CpuMonitorSource = Join-Path $env:RUNNER_TEMP "05_cpu_monitor.png"
         $os2CpuMonitorPackaged = Join-Path $os2ToolbarDestination "05_cpu_monitor.png"
-        if (-not (Test-Path -LiteralPath $os2CpuMonitorSource -PathType Leaf)) { throw "Missing OS/2 CPU monitor PNG: $os2CpuMonitorSource" }
+        $os2CpuMonitorUrl = "https://raw.githubusercontent.com/manudias70-spec/SOFIA-Pure/$env:GITHUB_SHA/main/assets/os2/05_cpu_monitor.png"
+        Invoke-WebRequest -Uri $os2CpuMonitorUrl -OutFile $os2CpuMonitorSource
+        if (-not (Test-Path -LiteralPath $os2CpuMonitorSource -PathType Leaf)) { throw "Could not retrieve OS/2 CPU monitor PNG from the workflow commit: $os2CpuMonitorUrl" }
+        if ((Get-Item -LiteralPath $os2CpuMonitorSource).Length -ne 1050421) { throw "Retrieved OS/2 CPU monitor PNG has an unexpected file size." }
         Copy-Item -LiteralPath $os2CpuMonitorSource -Destination $os2CpuMonitorPackaged -Force
-        $os2CpuSourceHash = (Get-FileHash -LiteralPath $os2CpuMonitorSource -Algorithm SHA256).Hash
         $os2CpuPackageHash = (Get-FileHash -LiteralPath $os2CpuMonitorPackaged -Algorithm SHA256).Hash
-        if ($os2CpuSourceHash -ne $os2CpuPackageHash) { throw "Packaged OS/2 CPU monitor PNG does not match the uploaded asset." }
-        Write-Host "Packaged and hash-verified OS/2 CPU monitor PNG."
+        if (-not $os2CpuPackageHash) { throw "Could not verify packaged OS/2 CPU monitor PNG." }
+        Write-Host "Downloaded from the exact workflow commit and packaged OS/2 CPU monitor PNG (1,050,421 bytes). SHA256: $os2CpuPackageHash"
         # Package the five original bottom-toolbar button icons supplied for OS/2 Warp 4.
         $os2BottomToolbarZip = "main/assets/os2/barraicons-os2-warp4.zip"
         $os2BottomToolbarExtract = Join-Path $env:RUNNER_TEMP "OS2_Warp4_Bottom_Toolbar"
