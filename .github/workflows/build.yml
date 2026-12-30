@@ -195,7 +195,7 @@ jobs:
         if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
         Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
         # Package the dedicated CPU monitor graphic as part of the integrated WarpCenter graph.
-        $os2CpuMonitorSource = "main/assets/os2/05_cpu_monitor.png"
+        $os2CpuMonitorSource = Join-Path $env:GITHUB_WORKSPACE "main/assets/os2/05_cpu_monitor.png"
         $os2CpuMonitorPackaged = Join-Path $os2ToolbarDestination "05_cpu_monitor.png"
         if (-not (Test-Path -LiteralPath $os2CpuMonitorSource -PathType Leaf)) { throw "Missing OS/2 CPU monitor PNG: $os2CpuMonitorSource" }
         Copy-Item -LiteralPath $os2CpuMonitorSource -Destination $os2CpuMonitorPackaged -Force
@@ -804,7 +804,7 @@ jobs:
         if ($os2ToolbarPngs.Count -ne 13) { throw "Expected 13 OS/2 toolbar PNG assets at runtime root, found $($os2ToolbarPngs.Count)" }
         Write-Host "Packaged and verified $($os2ToolbarPngs.Count) OS/2 Warp 4 toolbar PNG assets."
         # Package the dedicated CPU monitor graphic as part of the integrated WarpCenter graph.
-        $os2CpuMonitorSource = "main/assets/os2/05_cpu_monitor.png"
+        $os2CpuMonitorSource = Join-Path $env:GITHUB_WORKSPACE "main/assets/os2/05_cpu_monitor.png"
         $os2CpuMonitorPackaged = Join-Path $os2ToolbarDestination "05_cpu_monitor.png"
         if (-not (Test-Path -LiteralPath $os2CpuMonitorSource -PathType Leaf)) { throw "Missing OS/2 CPU monitor PNG: $os2CpuMonitorSource" }
         Copy-Item -LiteralPath $os2CpuMonitorSource -Destination $os2CpuMonitorPackaged -Force
