@@ -15472,9 +15472,22 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							const int col=month%4,row=month/4;
 							const ImVec2 a(gridX+col*(monthW+monthGapX),gridY+row*(monthH+monthGapY));
 							const ImVec2 b(a.x+monthW,a.y+monthH);
-							calendarDraw->AddRectFilled(a,b,white);
-							calendarDraw->AddRect(a,b,border);
-							calendarDraw->AddRectFilled(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(b.x-1.0f,a.y+22.0f),gray);
+							// Panel OS/2 gris con relieve 3D, igual al de los botones del sistema.
+							const ImU32 face=IM_COL32(192,192,192,255);
+							const ImU32 bevelLight=IM_COL32(255,255,255,255);
+							const ImU32 bevelMid=IM_COL32(223,223,223,255);
+							const ImU32 bevelDark=IM_COL32(96,96,96,255);
+							const ImU32 bevelShadow=IM_COL32(64,64,64,255);
+							calendarDraw->AddRectFilled(a,b,face);
+							calendarDraw->AddLine(ImVec2(a.x,a.y),ImVec2(b.x-1.0f,a.y),bevelLight,1.0f);
+							calendarDraw->AddLine(ImVec2(a.x,a.y),ImVec2(a.x,a.y+monthH-1.0f),bevelLight,1.0f);
+							calendarDraw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(b.x-2.0f,a.y+1.0f),bevelMid,1.0f);
+							calendarDraw->AddLine(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(a.x+1.0f,b.y-2.0f),bevelMid,1.0f);
+							calendarDraw->AddLine(ImVec2(a.x,b.y-1.0f),ImVec2(b.x,b.y-1.0f),bevelShadow,1.0f);
+							calendarDraw->AddLine(ImVec2(b.x-1.0f,a.y),ImVec2(b.x-1.0f,b.y),bevelShadow,1.0f);
+							calendarDraw->AddLine(ImVec2(a.x+1.0f,b.y-2.0f),ImVec2(b.x-2.0f,b.y-2.0f),bevelDark,1.0f);
+							calendarDraw->AddLine(ImVec2(b.x-2.0f,a.y+1.0f),ImVec2(b.x-2.0f,b.y-2.0f),bevelDark,1.0f);
+							calendarDraw->AddRectFilled(ImVec2(a.x+2.0f,a.y+2.0f),ImVec2(b.x-2.0f,a.y+22.0f),gray);
 							const char* monthName=SofiIsEnglish()?monthEN[month]:monthES[month];
 							const ImVec2 monthText=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,monthName);
 							SofiWinOS2DrawRoleText(calendarDraw,SOFI_WIN3X_FONT_MENU,
