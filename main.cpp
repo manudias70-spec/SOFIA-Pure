@@ -194,7 +194,7 @@ static SofiWin3xTypographyState& SofiCurrentWin3xTypography()
 }
 static float SofiWin3xZoom = 1.0f;
 static const float SOFI_OS2_WORKSPACE_ZOOM = 1.30f;
-static float SofiOS2WorkAreaTop(const ImVec2& display) { return 50.0f * (display.x / SOFI_UI_REFERENCE_WIDTH); }
+static float SofiOS2WorkAreaTop(const ImVec2& display) { return 43.0f * (display.x / SOFI_UI_REFERENCE_WIDTH); }
 static float SofiWin3xIconDisplaySize = 36.0f;
 static float SofiWinOS2IconDisplaySize = 36.0f;
 static float SofiWinOS2DesktopIconDisplaySize = 36.0f;
@@ -10490,7 +10490,7 @@ static struct sDOSBoxPure : public ZL_Application
 				if (SofiIsOS2Skin(SofiSkinSelection))
 				{
 					// Authentic OS/2 Warp 4 wallpaper, kept below the independent top toolbar.
-					const float top=50.0f*(w/1920.0f);
+					const float top=43.0f*(w/1920.0f);
 					const unsigned int wallpaper = SofiBackgroundSelection == 2 && !SofiCustomBackgroundPath.empty()
 						? SofiLoadBackgroundFileTexture(SofiCustomBackgroundPath, SofiSkinSelection)
 						: SofiLoadOS2WallpaperTexture(SofiBackgroundSelection >= 6 && SofiBackgroundSelection <= 9
@@ -10613,7 +10613,7 @@ static struct sDOSBoxPure : public ZL_Application
 				ImFont* os2Font=SofiOS2DesktopFont?SofiOS2DesktopFont:ImGui::GetFont();
 				if (!SofiWinOS2LockOverlayOpen)
 				{
-				const float bh=50.0f*s;
+				const float bh=43.0f*s;
 				const ImVec2 topBarSize(io.DisplaySize.x,bh);
 				ImGui::SetNextWindowPos(ImVec2(0.0f,0.0f),ImGuiCond_Always);
 				ImGui::SetNextWindowSize(topBarSize,ImGuiCond_Always);
@@ -10791,7 +10791,7 @@ static struct sDOSBoxPure : public ZL_Application
 					const float outerPad=5.0f*menuScale;
 					const float separatorHeight=13.0f*menuScale;
 					const float menuHeight=outerPad*2.0f+rowHeight*6.0f+separatorHeight;
-					const ImVec2 menuPos(2.0f*menuScale,50.0f*menuScale);
+					const ImVec2 menuPos(2.0f*menuScale,43.0f*menuScale);
 					const ImVec2 menuSize(menuWidth,menuHeight);
 					ImGui::SetNextWindowPos(menuPos,ImGuiCond_Always);
 					ImGui::SetNextWindowSize(menuSize,ImGuiCond_Always);
@@ -10851,7 +10851,7 @@ static struct sDOSBoxPure : public ZL_Application
 					ImGui::End();
 					ImGui::PopStyleColor();
 					ImGui::PopStyleVar(3);
-					if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!ImGui::IsMouseHoveringRect(menuPos,ImVec2(menuPos.x+menuSize.x,menuPos.y+menuSize.y),false)&&!ImGui::IsMouseHoveringRect(ImVec2(0,0),ImVec2(106.0f*menuScale,50.0f*menuScale),false))
+					if(ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!ImGui::IsMouseHoveringRect(menuPos,ImVec2(menuPos.x+menuSize.x,menuPos.y+menuSize.y),false)&&!ImGui::IsMouseHoveringRect(ImVec2(0,0),ImVec2(106.0f*menuScale,43.0f*menuScale),false))
 						os2WarpMenuOpen=false;
 				}
 
