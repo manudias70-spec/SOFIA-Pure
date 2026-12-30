@@ -843,8 +843,8 @@ struct SofiWinOS2VolumeControlWindowState
  bool geometryLoaded, applyGeometry, maximized;
  ImVec2 pos, size, restoredPos, restoredSize;
  SofiWinOS2VolumeControlWindowState() : geometryLoaded(false), applyGeometry(false), maximized(false),
-  pos(0.0f,0.0f), size(164.0f,126.0f),
-  restoredPos(0.0f,0.0f), restoredSize(164.0f,126.0f) {}
+  pos(0.0f,0.0f), size(180.0f,126.0f),
+  restoredPos(0.0f,0.0f), restoredSize(180.0f,126.0f) {}
 };
 static SofiWinOS2VolumeControlWindowState SofiWinOS2VolumeControlWindow;
 
@@ -8527,65 +8527,56 @@ static unsigned int SofiLoadOS2ToolbarTexture(int index)
  bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2ToolbarTextureAttempted[index]=true;return tex;
 }
 
-static unsigned int SofiOS2VolumeMarbleTexture = 0;
-static bool SofiOS2VolumeMarbleTextureAttempted = false;
-
-static unsigned int SofiLoadOS2VolumeMarbleTexture()
+static void SofiDrawOS2VolumeMarbleBackground(ImDrawList* draw,const ImVec2& areaMin,const ImVec2& areaMax)
 {
-	if (SofiOS2VolumeMarbleTexture || SofiOS2VolumeMarbleTextureAttempted)
-		return SofiOS2VolumeMarbleTexture;
-	SofiOS2VolumeMarbleTextureAttempted = true;
-	const int width = 256, height = 128;
-	std::vector<unsigned char> pixels((size_t)width * (size_t)height * 4u);
-	auto noise = [](int x, int y) -> float
+	draw->PushClipRect(areaMin,areaMax,true);
+	draw->AddRectFilled(areaMin,areaMax,IM_COL32(244,244,241,255));
+	const float areaHeight=areaMax.y-areaMin.y;
+	// Long, softly feathered diagonal mineral veins, similar to the light OS/2 Warp 4 volume panel.
+	for(int vein=-5;vein<13;++vein)
 	{
-		unsigned int n = (unsigned int)x * 374761393u + (unsigned int)y * 668265263u;
-		n = (n ^ (n >> 13)) * 1274126177u;
-		n ^= n >> 16;
-		return ((float)(n & 0x00ffffffu) / 8388607.5f) - 1.0f;
-	};
-	for (int y = 0; y < height; ++y)
-		for (int x = 0; x < width; ++x)
+		ImVec2 previous;
+		bool hasPrevious=false;
+		for(int step=0;step<=24;++step)
 		{
-			const float u = (float)x / (float)width;
-			const float v = (float)y / (float)height;
-			const float cloud = noise((int)(u * 18.0f), (int)(v * 13.0f)) * 2.7f +
-				noise((int)(u * 41.0f), (int)(v * 29.0f)) * 1.5f;
-			const float bend = noise((int)(u * 11.0f), (int)(v * 9.0f)) * 0.085f;
-			const float phase = (u * 0.92f + v * 0.62f + bend) * 39.0f;
-			const float ridge = fabsf(sinf(phase + noise(x/9, y/8) * 0.25f));
-			const float vein = powf(ImMax(0.0f, 1.0f - ridge * 10.0f), 2.0f);
-			const float grain = noise(x, y) * 0.7f;
-			const int shade = ImClamp((int)(240.0f + cloud - vein * 7.0f + grain), 221, 250);
-			const size_t o = ((size_t)y * width + (size_t)x) * 4u;
-			pixels[o+0] = pixels[o+1] = pixels[o+2] = (unsigned char)shade;
-			pixels[o+3] = 255;
+			const float t=(float)step/24.0f;
+			const float bend=sinf(t*6.2831853f+vein*1.17f)*4.2f+
+				sinf(t*18.8495559f+vein*0.63f)*1.35f+
+				sinf(t*37.6991118f+vein*1.91f)*0.45f;
+			const float x=areaMin.x+(float)vein*21.0f+t*areaHeight*0.78f+bend;
+			const float y=areaMin.y+t*areaHeight;
+			const ImVec2 point(x,y);
+			if(hasPrevious)
+			{
+				draw->AddLine(previous,point,IM_COL32(150,150,148,34),4.0f);
+				draw->AddLine(ImVec2(previous.x+0.8f,previous.y),ImVec2(point.x+0.8f,point.y),
+					IM_COL32(124,124,122,66),0.9f);
+				draw->AddLine(ImVec2(previous.x-1.4f,previous.y),ImVec2(point.x-1.4f,point.y),
+					IM_COL32(255,255,255,105),0.8f);
+			}
+			previous=point;
+			hasPrevious=true;
 		}
-	typedef void(APIENTRY* GenFn)(int,unsigned int*);
-	typedef void(APIENTRY* BindFn)(unsigned int,unsigned int);
-	typedef void(APIENTRY* ParamFn)(unsigned int,unsigned int,int);
-	typedef void(APIENTRY* ImageFn)(unsigned int,int,int,int,int,int,unsigned int,unsigned int,const void*);
-	typedef void(APIENTRY* PixelFn)(unsigned int,int);
-	GenFn gen=(GenFn)SDL_GL_GetProcAddress("glGenTextures");
-	BindFn bind=(BindFn)SDL_GL_GetProcAddress("glBindTexture");
-	ParamFn param=(ParamFn)SDL_GL_GetProcAddress("glTexParameteri");
-	ImageFn image=(ImageFn)SDL_GL_GetProcAddress("glTexImage2D");
-	PixelFn pixel=(PixelFn)SDL_GL_GetProcAddress("glPixelStorei");
-	if(!gen||!bind||!param||!image||!pixel)return 0;
-	unsigned int texture=0;
-	gen(1,&texture);
-	if(texture)
-	{
-		bind(0x0DE1,texture);
-		param(0x0DE1,0x2801,0x2601);param(0x0DE1,0x2800,0x2601);
-		param(0x0DE1,0x2802,0x812F);param(0x0DE1,0x2803,0x812F);
-		pixel(0x0CF5,1);
-		image(0x0DE1,0,0x1908,width,height,0,0x1908,0x1401,pixels.data());
-		pixel(0x0CF5,4);
-		SofiOS2VolumeMarbleTexture=texture;
 	}
-	bind(0x0DE1,0);
-	return SofiOS2VolumeMarbleTexture;
+	// A few fine secondary streaks break the parallel rhythm and give the marble a natural grain.
+	for(int vein=-3;vein<10;++vein)
+	{
+		ImVec2 previous;
+		bool hasPrevious=false;
+		for(int step=0;step<=18;++step)
+		{
+			const float t=(float)step/18.0f;
+			const float x=areaMin.x+(float)vein*29.0f+t*areaHeight*0.58f+
+				sinf(t*10.0f+vein*1.7f)*2.4f;
+			const float y=areaMin.y+t*areaHeight;
+			const ImVec2 point(x,y);
+			if(hasPrevious)
+				draw->AddLine(previous,point,IM_COL32(132,132,130,30),0.75f);
+			previous=point;
+			hasPrevious=true;
+		}
+	}
+	draw->PopClipRect();
 }
 
 static void SofiOS2SetMasterVolume(int percent)
@@ -8611,7 +8602,7 @@ static void SofiDrawOS2VolumeControlPanel()
 		ZL_String sx=ZL_Application::SettingsGet("winos2_volume_window_x");
 		ZL_String sy=ZL_Application::SettingsGet("winos2_volume_window_y");
 		ZL_String sm=ZL_Application::SettingsGet("winos2_volume_window_maximized");
-		state.size=ImVec2(164.0f,126.0f);
+		state.size=ImVec2(180.0f,126.0f);
 		if(sx.c_str()[0]&&sy.c_str()[0])state.pos=ImVec2((float)atof(sx.c_str()),(float)atof(sy.c_str()));
 		else state.pos=ImVec2((display.x-state.size.x)*0.5f,workTop+(display.y-workTop-state.size.y)*0.5f);
 		state.pos.x=ImMax(4.0f,ImMin(state.pos.x,display.x-state.size.x-4.0f));
@@ -8631,8 +8622,8 @@ static void SofiDrawOS2VolumeControlPanel()
 		ImGui::SetNextWindowSize(state.size,ImGuiCond_Always);
 		state.applyGeometry=false;
 	}
-	ImGui::SetNextWindowSizeConstraints(ImVec2(164.0f,126.0f),
-		ImVec2(ImMax(164.0f,display.x-8.0f),ImMax(126.0f,display.y-workTop-4.0f)));
+	ImGui::SetNextWindowSizeConstraints(ImVec2(180.0f,126.0f),
+		ImVec2(ImMax(180.0f,display.x-8.0f),ImMax(126.0f,display.y-workTop-4.0f)));
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
 	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
@@ -8657,13 +8648,7 @@ static void SofiDrawOS2VolumeControlPanel()
 		if(closeRequested)SofiWinOS2CloseWindow(27);
 		ImDrawList* d=ImGui::GetWindowDrawList();
 		const ImVec2 clientMin(p.x+7.0f,p.y+32.0f),clientMax(p.x+z.x-7.0f,p.y+z.y-7.0f);
-		const unsigned int marble=SofiLoadOS2VolumeMarbleTexture();
-		if(marble)d->AddImage((ImTextureID)(intptr_t)marble,clientMin,clientMax);
-		else
-		{
-			d->AddRectFilled(clientMin,clientMax,IM_COL32(238,238,238,255));
-			for(int n=0;n<15;++n){const float x=clientMin.x+n*14.0f;d->AddLine(ImVec2(x,clientMin.y),ImVec2(x-34.0f,clientMax.y),IM_COL32(214,214,214,130),1.0f);}
-		}
+		SofiDrawOS2VolumeMarbleBackground(d,clientMin,clientMax);
 		int percent=ImClamp(SofiOS2MasterVolumePercent.load(std::memory_order_relaxed),0,100);
 		if(percent>0)SofiOS2MasterVolumeLastNonZero=percent;
 		const ImU32 black=IM_COL32(0,0,0,255),white=IM_COL32(255,255,255,255),gray=IM_COL32(192,192,192,255),dark=IM_COL32(72,72,72,255);
@@ -8689,7 +8674,7 @@ static void SofiDrawOS2VolumeControlPanel()
 			const int next=ImClamp((int)(((a+135.0f)/180.0f)*100.0f+0.5f),0,100);
 			if(next!=percent){SofiOS2SetMasterVolume(next);percent=next;}
 		}
-		const ImVec2 speaker(p.x+111.0f,p.y+52.0f),speakerEnd(speaker.x+42.0f,speaker.y+42.0f);
+		const ImVec2 speaker(p.x+127.0f,p.y+52.0f),speakerEnd(speaker.x+42.0f,speaker.y+42.0f);
 		d->AddRectFilled(speaker,speakerEnd,IM_COL32(206,206,206,255));
 		d->AddRect(speaker,speakerEnd,black,0.0f,0,1.5f);
 		d->AddLine(ImVec2(speaker.x+2,speaker.y+2),ImVec2(speakerEnd.x-2,speaker.y+2),white,1.0f);
