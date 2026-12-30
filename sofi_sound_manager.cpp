@@ -216,6 +216,18 @@ bool SofiSoundManager::Play(const std::string& id)
     return SUCCEEDED(voice->Start(0));
 }
 
+bool SofiSoundManager::IsPlaying(const std::string& id) const
+{
+    if (!IsInitialized()) return false;
+    std::map<std::string, Sound>::const_iterator it = sounds.find(id);
+    if (it == sounds.end() || !it->second.voice) return false;
+
+    XAUDIO2_VOICE_STATE state;
+    ZeroMemory(&state, sizeof(state));
+    it->second.voice->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+    return state.BuffersQueued != 0;
+}
+
 bool SofiSoundManager::PlayAndWait(const std::string& id)
 {
     if (!Play(id)) return false;
