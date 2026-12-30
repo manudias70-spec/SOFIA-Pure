@@ -8457,7 +8457,7 @@ static unsigned int SofiLoadOS2ToolbarTexture(int index)
 {
  if(index<0||index>=18)return 0;
  if(SofiOS2ToolbarTextures[index]||SofiOS2ToolbarTextureAttempted[index])return SofiOS2ToolbarTextures[index];
- static const char* files[18]={"00_os2_warp_logo.png","01_switch_application.png","02_lockup.png","03_find.png","04_shutdown.png",NULL,"06_object_tray.png","07_drives.png","08_printer.png","09_voice_manager.png","10_volume.png","11_system_setup.png","12_command_prompt.png","13_help.png","barra diskette.png","barra prompt.png","W4_WP_ASSISTANCE.png","W4_WP_SHREDDER.png"};
+ static const char* files[18]={"00_os2_warp_logo.png","01_switch_application.png","02_lockup.png","03_find.png","04_shutdown.png","05_cpu_monitor.png","06_object_tray.png","07_drives.png","08_printer.png","09_voice_manager.png","10_volume.png","11_system_setup.png","12_command_prompt.png","13_help.png","barra diskette.png","barra prompt.png","W4_WP_ASSISTANCE.png","W4_WP_SHREDDER.png"};
  if(!files[index])return 0;
  wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
  std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
@@ -10741,7 +10741,11 @@ static struct sDOSBoxPure : public ZL_Application
 				for(int i=0;i<4;++i)button(108+i*47,45,i+1,29,24.6f);
 				// Recessed CPU usage graph, sampled from the host's real processor counters.
 				const float gl=328*s,gr=754*s,gt=4*s,gb=bh-4*s;
-				os2->AddRectFilled(ImVec2(gl,gt),ImVec2(gr,gb),IM_COL32(207,209,211,255));
+				const unsigned int cpuMonitorTexture=SofiLoadOS2ToolbarTexture(5);
+				if(cpuMonitorTexture)
+					os2->AddImage((ImTextureID)(intptr_t)cpuMonitorTexture,ImVec2(gl,gt),ImVec2(gr,gb));
+				else
+					os2->AddRectFilled(ImVec2(gl,gt),ImVec2(gr,gb),IM_COL32(207,209,211,255));
 				os2->AddLine(ImVec2(gl,gt),ImVec2(gr,gt),lo,s);os2->AddLine(ImVec2(gl,gt),ImVec2(gl,gb),lo,s);
 				static FILETIME pi={},pk={},pu={};static bool primed=false;static float usage=0,samples[180]={};static int head=0;static double sampledAt=0;
 				double now=ImGui::GetTime();
