@@ -10740,7 +10740,7 @@ static struct sDOSBoxPure : public ZL_Application
 				button(2,104,0,96,25.3f);
 				for(int i=0;i<4;++i)button(108+i*47,45,i+1,29,24.6f);
 				// Recessed CPU usage graph, sampled from the host's real processor counters.
-				const float gl=328*s,gr=754*s,gt=4*s,gb=bh-4*s;
+				const float gl=628*s,gr=1054*s,gt=4*s,gb=bh-4*s;
 				os2->AddRectFilled(ImVec2(gl,gt),ImVec2(gr,gb),IM_COL32(207,209,211,255));
 				os2->AddLine(ImVec2(gl,gt),ImVec2(gr,gt),lo,s);os2->AddLine(ImVec2(gl,gt),ImVec2(gl,gb),lo,s);
 				static FILETIME pi={},pk={},pu={};static bool primed=false;static float usage=0,samples[180]={};static int head=0;static double sampledAt=0;
@@ -10752,9 +10752,9 @@ static struct sDOSBoxPure : public ZL_Application
 					pi=idle;pk=kernel;pu=user;primed=true;}samples[head]=usage;head=(head+1)%180;sampledAt=now;}
 				#endif
 				for(int i=1;i<180;++i){int a=(head+i-1)%180,b=(head+i)%180;float x1=gl+(i-1)/179.0f*(gr-gl),x2=gl+i/179.0f*(gr-gl);float y1=gb-2*s-samples[a]/100.0f*(gb-gt-4*s),y2=gb-2*s-samples[b]/100.0f*(gb-gt-4*s);os2->AddLine(ImVec2(x1,y1),ImVec2(x2,y2),IM_COL32(0,24,205,255),1.5f*s);}
-				const int ids[7]={6,7,8,9,10,11,12};for(int i=0;i<7;++i)button(756+i*47,45,ids[i],29,24.6f);
-				button(1647,45,13,27.2f,24.6f);
-				const float cr=io.DisplaySize.x-2*s, clockWidth=210*s, cl=cr-clockWidth;
+				const int ids[7]={6,7,8,9,10,11,12};for(int i=0;i<7;++i)button(296+i*47,45,ids[i],29,24.6f);
+				
+				const float cr=io.DisplaySize.x-2*s, clockWidth=210*s, cl=cr-clockWidth;\n\t\t\t\tbutton(cl/s-47.0f,45,13,27.2f,24.6f);
 				const ImVec2 clockMin(cl,3*s), clockMax(cr,bh-3*s);
 				os2->AddRectFilled(ImVec2(cl,4*s),ImVec2(cr+1*s,bh-1*s),IM_COL32(0,0,0,255));
 				os2->AddRectFilled(clockMin,clockMax,face);
