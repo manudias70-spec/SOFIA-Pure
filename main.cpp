@@ -10739,16 +10739,18 @@ static struct sDOSBoxPure : public ZL_Application
 				};
 				button(2,104,0,96,25.3f);
 				for(int i=0;i<4;++i)button(108+i*47,45,i+1,29,24.6f);
-				// CPU monitor: el marco original va inmediatamente después del último botón.
-				// La gráfica dinámica comienza a su derecha, sin invadir el icono.
+				// Monitor CPU: icono a escala de los demás iconos WarpCenter,
+				// conservando la proporción visual y situado a la izquierda del gráfico.
 				const float gt=4*s,gb=bh-4*s;
 				const unsigned int cpuMonitorTexture=SofiLoadOS2ToolbarTexture(5);
-				const float cpuFrameLeft=305.0f*s,cpuFrameRight=425.0f*s;
-				const float gl=425.0f*s,gr=754.0f*s;
+				const float cpuIconLeft=305.0f*s;
+				const float cpuIconW=29.0f*s,cpuIconH=26.4f*s;
+				const float cpuIconTop=(bh-cpuIconH)*0.5f;
+				const float gl=cpuIconLeft+cpuIconW+2.0f*s,gr=754.0f*s;
 				if(cpuMonitorTexture)
-					os2->AddImage((ImTextureID)(intptr_t)cpuMonitorTexture,ImVec2(cpuFrameLeft,gt),ImVec2(cpuFrameRight,gb));
-				else
-					os2->AddRectFilled(ImVec2(cpuFrameLeft,gt),ImVec2(cpuFrameRight,gb),IM_COL32(207,209,211,255));
+					os2->AddImage((ImTextureID)(intptr_t)cpuMonitorTexture,
+						ImVec2(cpuIconLeft,cpuIconTop),ImVec2(cpuIconLeft+cpuIconW,cpuIconTop+cpuIconH));
+				os2->AddLine(ImVec2(gl,gt),ImVec2(gr,gt),lo,s);os2->AddLine(ImVec2(gl,gt),ImVec2(gl,gb),lo,s);
 				os2->AddLine(ImVec2(gl,gt),ImVec2(gr,gt),lo,s);os2->AddLine(ImVec2(gl,gt),ImVec2(gl,gb),lo,s);
 				static FILETIME pi={},pk={},pu={};static bool primed=false;static float usage=0,samples[180]={};static int head=0;static double sampledAt=0;
 				double now=ImGui::GetTime();
