@@ -10920,7 +10920,7 @@ static struct sDOSBoxPure : public ZL_Application
 				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiWinOS2ShutdownSecondConfirmOpen&&SofiUIVisible)
 				{
 					const float ds=io.DisplaySize.x/1920.0f;
-					const ImVec2 dialogSize(520.0f*ds,254.0f*ds);
+					const ImVec2 dialogSize(420.0f*ds,254.0f*ds);
 					const ImVec2 dialogPos((io.DisplaySize.x-dialogSize.x)*0.5f,(io.DisplaySize.y-dialogSize.y)*0.5f);
 					ImGui::SetNextWindowPos(dialogPos,ImGuiCond_Always);
 					ImGui::SetNextWindowSize(dialogSize,ImGuiCond_Always);
