@@ -10680,7 +10680,7 @@ static struct sDOSBoxPure : public ZL_Application
 						{
 							// Iconos de la barra Warp 4: centrados y con margen alrededor,
 							// siguiendo la proporción observada en la barra original.
-							const float iconW=34.0f*s, iconH=31.0f*s;
+							const float iconW=29.0f*s, iconH=26.4f*s;
 							const ImVec2 center((a.x+b.x)*0.5f+shift,(a.y+b.y)*0.5f+shift);
 							os2->AddImage((ImTextureID)(intptr_t)t,
 								ImVec2(center.x-iconW*0.5f,center.y-iconH*0.5f),
@@ -10738,7 +10738,7 @@ static struct sDOSBoxPure : public ZL_Application
 					}
 				};
 				button(2,104,0,96,25.3f);
-				for(int i=0;i<4;++i)button(108+i*55,53,i+1,34,29);
+				for(int i=0;i<4;++i)button(108+i*55,45,i+1,29,24.6f);
 				// Recessed CPU usage graph, sampled from the host's real processor counters.
 				const float gl=328*s,gr=754*s,gt=4*s,gb=bh-4*s;
 				os2->AddRectFilled(ImVec2(gl,gt),ImVec2(gr,gb),IM_COL32(207,209,211,255));
@@ -10752,8 +10752,8 @@ static struct sDOSBoxPure : public ZL_Application
 					pi=idle;pk=kernel;pu=user;primed=true;}samples[head]=usage;head=(head+1)%180;sampledAt=now;}
 				#endif
 				for(int i=1;i<180;++i){int a=(head+i-1)%180,b=(head+i)%180;float x1=gl+(i-1)/179.0f*(gr-gl),x2=gl+i/179.0f*(gr-gl);float y1=gb-2*s-samples[a]/100.0f*(gb-gt-4*s),y2=gb-2*s-samples[b]/100.0f*(gb-gt-4*s);os2->AddLine(ImVec2(x1,y1),ImVec2(x2,y2),IM_COL32(0,24,205,255),1.5f*s);}
-				const int ids[7]={6,7,8,9,10,11,12};for(int i=0;i<7;++i)button(756+i*55,53,ids[i],34,29);
-				button(1647,54,13,32,29);
+				const int ids[7]={6,7,8,9,10,11,12};for(int i=0;i<7;++i)button(756+i*55,45,ids[i],29,24.6f);
+				button(1647,45,13,27.2f,24.6f);
 				const float cr=io.DisplaySize.x-2*s, clockWidth=210*s, cl=cr-clockWidth;
 				const ImVec2 clockMin(cl,3*s), clockMax(cr,bh-3*s);
 				os2->AddRectFilled(ImVec2(cl,4*s),ImVec2(cr+1*s,bh-1*s),IM_COL32(0,0,0,255));
