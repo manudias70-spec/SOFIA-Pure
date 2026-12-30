@@ -52,6 +52,7 @@
 #include "xbrz_shader.h"
 #include "sofia_splash.h"
 #include "sofi_win3x_splash.h"
+#include "sofi_os2_warp4_welcome.h"
 #include "neon_blue.h"
 #include "sofia_game_profile.h"
 #include "imgui.h"
@@ -125,12 +126,20 @@ static bool SofiOS2FontAtlasRebuildPending = false;
 static bool SofiWin3xSplashActive = false;
 static bool SofiWin3xSplashConfirmPending = false;
 static double SofiWin3xSplashStartTime = -1.0;
+static bool SofiOS2WelcomeSplashActive = false;
+static double SofiOS2WelcomeSplashStartTime = -1.0;
 
 static void SofiBeginWin3xSplash()
 {
 	SofiWin3xSplashActive = true;
 	SofiWin3xSplashConfirmPending = true;
 	SofiWin3xSplashStartTime = -1.0;
+}
+
+static void SofiBeginOS2WelcomeSplash()
+{
+	SofiOS2WelcomeSplashActive = true;
+	SofiOS2WelcomeSplashStartTime = -1.0;
 }
 
 // Win3x typography is owned by its private ImGui context and font atlas.
@@ -1396,7 +1405,8 @@ static bool SofiPlayOS2StartupSound()
 #if defined(_WIN32)
 	if (!SofiIsOS2Skin(SofiSkinSelection) || !SofiSystemSounds().IsInitialized())
 		return false;
-	return SofiSystemSounds().PlayAndWait("os2_startup");
+	// Start alongside the OS/2 welcome splash; do not block the first rendered frame.
+	return SofiSystemSounds().Play("os2_startup");
 #else
 	return false;
 #endif
@@ -5162,7 +5172,11 @@ static void SofiApplyPendingSkinSelection()
 	if (SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsWin3xSkin(nextSkin))
 		SofiPlayWin3xExitSound();
 	if (SofiIsOS2Skin(SofiSkinSelection) && !SofiIsOS2Skin(nextSkin))
+	{
 		SofiPlayOS2ExitSound();
+		SofiOS2WelcomeSplashActive = false;
+		SofiOS2WelcomeSplashStartTime = -1.0;
+	}
 	SofiCommanderSaveGeometry();
 	SofiCloseSkinWindows();
 	SofiSaveBackgroundForSkin(SofiSkinSelection);
@@ -5179,6 +5193,7 @@ static void SofiApplyPendingSkinSelection()
 	{
 		SofiWin3xLoadSession();
 		SofiOS2ExitSoundPlayed = false;
+		SofiBeginOS2WelcomeSplash();
 		SofiPlayOS2StartupSound();
 	}
 	SofiLoadBackgroundForSkin(SofiSkinSelection);
@@ -8611,6 +8626,18 @@ static unsigned int SofiLoadWin3xSplashTexture()
 	return texture;
 }
 
+static unsigned int SofiLoadOS2WelcomeSplashTexture()
+{
+	static unsigned int texture = 0;
+	static bool attempted = false;
+	if (attempted) return texture;
+	attempted = true;
+	std::vector<unsigned char> bytes(sofi_os2_warp4_welcome_png,
+		sofi_os2_warp4_welcome_png + sizeof(sofi_os2_warp4_welcome_png));
+	texture = SofiCreateBackgroundTexture(bytes);
+	return texture;
+}
+
 static unsigned int SofiCreateIconTexture(const std::vector<unsigned char>& bytes)
 {
 	int width=0,height=0,channels=0;
@@ -10394,6 +10421,7 @@ static struct sDOSBoxPure : public ZL_Application
 		else if (SofiIsOS2Skin(SofiSkinSelection))
 		{
 			SofiOS2ExitSoundPlayed = false;
+			SofiBeginOS2WelcomeSplash();
 			SofiPlayOS2StartupSound();
 		}
 	}
@@ -10442,8 +10470,15 @@ static struct sDOSBoxPure : public ZL_Application
 
 			#if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
 			const bool drawWin3xStartupSplash = SofiWin3xSplashActive && SofiIsWin3xSkin(SofiSkinSelection);
-			if (drawWin3xStartupSplash && SofiWin3xSplashStartTime < 0.0)
-				SofiWin3xSplashStartTime = ImGui::GetTime();
+			const bool drawOS2StartupSplash = SofiOS2WelcomeSplashActive && SofiIsOS2Skin(SofiSkinSelection);
+			if (drawWin3xStartupSplash)
+			{
+				if (SofiWin3xSplashStartTime < 0.0) SofiWin3xSplashStartTime = ImGui::GetTime();
+			}
+			else if (drawOS2StartupSplash)
+			{
+				if (SofiOS2WelcomeSplashStartTime < 0.0) SofiOS2WelcomeSplashStartTime = ImGui::GetTime();
+			}
 			else
 			#endif
 			if (SofiUIVisible)
@@ -36447,6 +36482,17 @@ ImGui::EndChild();
 				if (splashTexture)
 					splashDraw->AddImage((ImTextureID)(intptr_t)splashTexture, viewport, viewportEnd);
 			}
+			if (drawOS2StartupSplash)
+			{
+				// The IBM OS/2 Warp 4 welcome image is an independent full-screen startup layer.
+				ImDrawList* splashDraw = ImGui::GetForegroundDrawList();
+				const ImVec2 viewport(0.0f, 0.0f);
+				const ImVec2 viewportEnd(io.DisplaySize.x, io.DisplaySize.y);
+				splashDraw->AddRectFilled(viewport, viewportEnd, IM_COL32(0, 0, 0, 255));
+				const unsigned int splashTexture = SofiLoadOS2WelcomeSplashTexture();
+				if (splashTexture)
+					splashDraw->AddImage((ImTextureID)(intptr_t)splashTexture, viewport, viewportEnd);
+			}
 			#endif
 			if (os2FrameFont) ImGui::PopFont();
 			if (win3xFrameFont) ImGui::PopFont();
@@ -36461,6 +36507,12 @@ ImGui::EndChild();
 					SofiWin3xSplashConfirmPending = false;
 					SofiPlaySystemSound("confirm");
 				}
+			}
+			if (drawOS2StartupSplash && SofiOS2WelcomeSplashStartTime >= 0.0 &&
+				ImGui::GetTime() - SofiOS2WelcomeSplashStartTime >= 2.0)
+			{
+				SofiOS2WelcomeSplashActive = false;
+				SofiOS2WelcomeSplashStartTime = -1.0;
 			}
 			#endif
 
