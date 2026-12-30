@@ -734,6 +734,10 @@ static bool SofiWinOS2SystemOpen = false;
 static bool SofiWinOS2ShutdownConfirmOpen = false;
 static bool SofiWinOS2ShutdownSecondConfirmOpen = false;
 static bool SofiWinOS2ShutdownFinalPreviewOpen = false;
+static bool SofiWinOS2ShutdownFinalAudioAttempted = false;
+static bool SofiWinOS2ShutdownFinalAudioStarted = false;
+static bool SofiWinOS2ShutdownQuitPending = false;
+static double SofiWinOS2ShutdownFinalStartTime = 0.0;
 static bool SofiWinOS2CommandIndicatorsOpen = false;
 static bool SofiWinOS2SolitaireOpen = false;
 // Independent state for OS/2 desktop objects and their native windows.
@@ -10892,7 +10896,15 @@ static struct sDOSBoxPure : public ZL_Application
 						ImVec2 yesText=dialogBoldFont->CalcTextSizeA(14*ds,FLT_MAX,0,yesLabel), noText=dialogBoldFont->CalcTextSizeA(14*ds,FLT_MAX,0,noLabel);
 						d->AddText(dialogBoldFont,14*ds,ImVec2(y0.x+(114*ds-yesText.x)*0.5f,y0.y+(34*ds-yesText.y)*0.5f),black,yesLabel);
 						d->AddText(dialogBoldFont,14*ds,ImVec2(n0.x+(114*ds-noText.x)*0.5f,n0.y+(34*ds-noText.y)*0.5f),black,noLabel);
-						if(yes){SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=false;SofiWinOS2ShutdownFinalPreviewOpen=true;}
+						if(yes){
+							SofiWinOS2ShutdownConfirmOpen=false;
+							SofiWinOS2ShutdownSecondConfirmOpen=false;
+							SofiWinOS2ShutdownFinalPreviewOpen=true;
+							SofiWinOS2ShutdownFinalAudioAttempted=false;
+							SofiWinOS2ShutdownFinalAudioStarted=false;
+							SofiWinOS2ShutdownQuitPending=false;
+							SofiWinOS2ShutdownFinalStartTime=0.0;
+						}
 						if(no){SofiPlaySystemSound("SELECT");SofiWinOS2ShutdownConfirmOpen=false;SofiWinOS2ShutdownSecondConfirmOpen=false;}
 					}
 					ImGui::End();
@@ -36799,14 +36811,25 @@ ImGui::EndChild();
 
 
 			// Persistent visual preview of the original OS/2 Warp 4 shutdown screen.
-			// Press Escape to return to the desktop. This preview deliberately does not play audio or exit the host.
+			// The screen stays on top while os2_shutdown plays; SOFIA exits when the WAV finishes.
 			if(SofiIsOS2Skin(SofiSkinSelection) && SofiWinOS2ShutdownFinalPreviewOpen)
 			{
-				if(ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+				// Start XAudio2 playback once, without PlayAndWait: the UI keeps rendering during the WAV.
+				if(!SofiWinOS2ShutdownFinalAudioAttempted)
 				{
-					SofiWinOS2ShutdownFinalPreviewOpen=false;
+					SofiWinOS2ShutdownFinalAudioAttempted=true;
+					SofiWinOS2ShutdownFinalStartTime=ImGui::GetTime();
+					SofiWinOS2ShutdownFinalAudioStarted=SofiSystemSounds().Play("os2_shutdown");
 				}
-				else
+				const double shutdownElapsed=ImGui::GetTime()-SofiWinOS2ShutdownFinalStartTime;
+				const bool shutdownAudioPlaying=SofiWinOS2ShutdownFinalAudioStarted &&
+					SofiSystemSounds().IsPlaying("os2_shutdown");
+				// If the WAV is unavailable, still show the final screen briefly; use a watchdog
+				// in case the audio device never reports completion.
+				if((SofiWinOS2ShutdownFinalAudioStarted && !shutdownAudioPlaying && shutdownElapsed>=0.20) ||
+					(!SofiWinOS2ShutdownFinalAudioStarted && shutdownElapsed>=3.0) ||
+					shutdownElapsed>=8.0)
+					SofiWinOS2ShutdownQuitPending=true;
 				{
 					const ImVec2 display=ImGui::GetIO().DisplaySize;
 					ImGui::SetNextWindowPos(ImVec2(0.0f,0.0f),ImGuiCond_Always);
@@ -36875,6 +36898,12 @@ ImGui::EndChild();
 				SofiOS2FontAtlasRebuildPending = false;
 			}
 			SofiApplyPendingSkinSelection();
+			if(SofiWinOS2ShutdownQuitPending)
+			{
+				SofiWinOS2ShutdownQuitPending=false;
+				SofiWinOS2ShutdownFinalPreviewOpen=false;
+				ZL_Application::Quit();
+			}
 		}
 		if (npcb && (server.IsOpened() || my_client_id)) npcb->poll();
 	}
@@ -36883,7 +36912,7 @@ ImGui::EndChild();
 	{
 #if defined(_WIN32)
 		SofiPlayWin3xExitSound();
-		SofiPlayOS2ExitSound();
+		// OS/2 shutdown audio is completed asynchronously before ZL_Application::Quit().
 		SofiSystemSounds().Shutdown();
 #endif
 		if (ImGuiReady)
