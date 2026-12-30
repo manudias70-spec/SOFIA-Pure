@@ -1083,7 +1083,7 @@ static void SofiWinOS2RunFindObjectsSearch()
   // Solo objetos OS/2 habilitados: objetos registrados en el escritorio/sistema,
   // carpetas reales del escritorio y la función de bloqueo OS/2.
   // Excluir paneles de prueba, paneles retirados, ventanas heredadas y el propio buscador.
-  const bool activeOS2Object=(entry.desktopObjectId>=0||(i>=17&&i<=21)||i==25||i==27);
+  const bool activeOS2Object=(entry.desktopObjectId>=0||(i>=17&&i<=21)||i==25||i==27||i==28);
   if(!activeOS2Object) continue;
   const bool topLevelObject=(i==0||(i>=17&&i<=21)||i==27||i==28);
   if(!SofiWinOS2SearchSubfolders&&!topLevelObject) continue;
