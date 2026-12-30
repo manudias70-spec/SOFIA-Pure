@@ -1371,8 +1371,7 @@ static void SofiDrawNavigationIcon(ImDrawList* drawList, int icon, const ImVec2&
 }
 
 static float SofiWin3xSystemSoundVolume = 0.65f;
-static std::atomic<int> SofiOS2MasterVolumePercent(100);
-static int SofiOS2MasterVolumeLastNonZero = 100;
+static int SofiOS2SystemSoundLastNonZero = 65;
 static bool SofiWin3xExitSoundPlayed = false;
 static bool SofiWin3xSoundSelectorOpen = false;
 static bool SofiWin3xSoundSelectorRequested = false;
@@ -3960,26 +3959,12 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	SofiSystemSoundLog(std::string("CONFIG skin=") + std::to_string(skin));
 	if (!SofiIsWin3xSkin(skin) && !SofiIsOS2Skin(skin))
 	{
-		SofiOS2MasterVolumePercent.store(100, std::memory_order_relaxed);
 		sounds.SetEnabled(false);
 		sounds.Shutdown();
 		SofiSystemSoundLog("SOUND_ENGINE disabled for skin without system-sound support");
 		return;
 	}
 
-	if (skin == 5)
-	{
-		ZL_String savedMasterVolume = ZL_Application::SettingsGet("winos2_master_volume");
-		const int masterPercent = savedMasterVolume.c_str()[0] ? atoi(savedMasterVolume.c_str()) : 100;
-		const int clampedMasterPercent = ImClamp(masterPercent, 0, 100);
-		SofiOS2MasterVolumePercent.store(clampedMasterPercent, std::memory_order_relaxed);
-		if (clampedMasterPercent > 0) SofiOS2MasterVolumeLastNonZero = clampedMasterPercent;
-	}
-	else
-	{
-		SofiOS2MasterVolumePercent.store(100, std::memory_order_relaxed);
-		SofiOS2MasterVolumeLastNonZero = 100;
-	}
 	const bool initialized = sounds.Initialize();
 	SofiSystemSoundLog(std::string("ENGINE initialize=") + (initialized ? "1" : "0"));
 	if (!initialized) return;
@@ -3989,8 +3974,9 @@ static void SofiConfigureSystemSoundsForSkin(int skin)
 	if (savedSystemSoundVolume.c_str()[0])
 		SofiWin3xSystemSoundVolume = (float)atof(savedSystemSoundVolume.c_str());
 	SofiWin3xSystemSoundVolume = (std::max)(0.0f, (std::min)(1.0f, SofiWin3xSystemSoundVolume));
-	const float masterGain = skin == 5 ? (float)SofiOS2MasterVolumePercent.load(std::memory_order_relaxed) / 100.0f : 1.0f;
-	sounds.SetVolume(SofiWin3xSystemSoundVolume * masterGain);
+	if (skin == 5 && SofiWin3xSystemSoundVolume > 0.0f)
+		SofiOS2SystemSoundLastNonZero = (int)(SofiWin3xSystemSoundVolume * 100.0f + 0.5f);
+	sounds.SetVolume(SofiWin3xSystemSoundVolume);
 
 	char executablePath[MAX_PATH] = { 0 };
 	const DWORD pathLength = GetModuleFileNameA(NULL, executablePath, MAX_PATH);
@@ -4128,7 +4114,7 @@ static unsigned int SofiLoadOS2MasterControlTexture(int index);
 static void SofiDrawWin3xSystemVolumeControl()
 {
 #if defined(_WIN32)
-	if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection)) return;
+	if (!SofiIsWin3xSkin(SofiSkinSelection)) return;
 
 	if (SofiSystemSounds().IsInitialized())
 	{
@@ -4182,8 +4168,7 @@ static void SofiDrawWin3xSystemVolumeControl()
 			if (ImGui::SliderInt("##Win3xSystemSoundVolume", &systemSoundVolumePercent, 0, 100, "%d%%"))
 			{
 				SofiWin3xSystemSoundVolume = (float)systemSoundVolumePercent / 100.0f;
-				const float masterGain = SofiIsOS2Skin(SofiSkinSelection) ? (float)SofiOS2MasterVolumePercent.load(std::memory_order_relaxed) / 100.0f : 1.0f;
-				SofiSystemSounds().SetVolume(SofiWin3xSystemSoundVolume * masterGain);
+				SofiSystemSounds().SetVolume(SofiWin3xSystemSoundVolume);
 				char volumeValue[16];
 				snprintf(volumeValue, sizeof(volumeValue), "%.3f", (double)SofiWin3xSystemSoundVolume);
 				ZL_Application::SettingsSet((std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_volume").c_str(), volumeValue);
@@ -7438,15 +7423,6 @@ static bool AudioMix(short* buffer, unsigned int samples, bool need_mix)
 	extern float DBPS_AudioMix(short* buffer, unsigned int samples, float speed, int max_wait);
 	float audio_stretch = DBPS_AudioMix(buffer, samples, speed, AudioLatency);
 	if (audio_stretch != 1.0f) ui_last_audio_stretch = audio_stretch;
-	// HookAudioMix receives samples per channel; the 16-bit stereo buffer has samples * 2 entries.
-	const int masterPercent = SofiOS2MasterVolumePercent.load(std::memory_order_relaxed);
-	if (masterPercent < 100)
-	{
-		const float masterGain = (float)ImClamp(masterPercent, 0, 100) / 100.0f;
-		const unsigned int interleavedSamples = samples * 2u;
-		for (unsigned int i = 0; i < interleavedSamples; ++i)
-			buffer[i] = (short)((float)buffer[i] * masterGain);
-	}
 	return true;
 }
 
@@ -8527,68 +8503,51 @@ static unsigned int SofiLoadOS2ToolbarTexture(int index)
  bind(0x0DE1,0);stbi_image_free(px);if(!tex)SofiOS2ToolbarTextureAttempted[index]=true;return tex;
 }
 
-static void SofiDrawOS2VolumeMarbleBackground(ImDrawList* draw,const ImVec2& areaMin,const ImVec2& areaMax)
+static unsigned int SofiOS2VolumeMarbleTexture = 0;
+static bool SofiOS2VolumeMarbleTextureAttempted = false;
+
+static unsigned int SofiLoadOS2VolumeMarbleTexture()
 {
-	draw->PushClipRect(areaMin,areaMax,true);
-	draw->AddRectFilled(areaMin,areaMax,IM_COL32(244,244,241,255));
-	const float areaHeight=areaMax.y-areaMin.y;
-	// Long, softly feathered diagonal mineral veins, similar to the light OS/2 Warp 4 volume panel.
-	for(int vein=-5;vein<13;++vein)
-	{
-		ImVec2 previous;
-		bool hasPrevious=false;
-		for(int step=0;step<=24;++step)
-		{
-			const float t=(float)step/24.0f;
-			const float bend=sinf(t*6.2831853f+vein*1.17f)*4.2f+
-				sinf(t*18.8495559f+vein*0.63f)*1.35f+
-				sinf(t*37.6991118f+vein*1.91f)*0.45f;
-			const float x=areaMin.x+(float)vein*21.0f+t*areaHeight*0.78f+bend;
-			const float y=areaMin.y+t*areaHeight;
-			const ImVec2 point(x,y);
-			if(hasPrevious)
-			{
-				draw->AddLine(previous,point,IM_COL32(150,150,148,34),4.0f);
-				draw->AddLine(ImVec2(previous.x+0.8f,previous.y),ImVec2(point.x+0.8f,point.y),
-					IM_COL32(124,124,122,66),0.9f);
-				draw->AddLine(ImVec2(previous.x-1.4f,previous.y),ImVec2(point.x-1.4f,point.y),
-					IM_COL32(255,255,255,105),0.8f);
-			}
-			previous=point;
-			hasPrevious=true;
-		}
-	}
-	// A few fine secondary streaks break the parallel rhythm and give the marble a natural grain.
-	for(int vein=-3;vein<10;++vein)
-	{
-		ImVec2 previous;
-		bool hasPrevious=false;
-		for(int step=0;step<=18;++step)
-		{
-			const float t=(float)step/18.0f;
-			const float x=areaMin.x+(float)vein*29.0f+t*areaHeight*0.58f+
-				sinf(t*10.0f+vein*1.7f)*2.4f;
-			const float y=areaMin.y+t*areaHeight;
-			const ImVec2 point(x,y);
-			if(hasPrevious)
-				draw->AddLine(previous,point,IM_COL32(132,132,130,30),0.75f);
-			previous=point;
-			hasPrevious=true;
-		}
-	}
-	draw->PopClipRect();
+	if (SofiOS2VolumeMarbleTexture || SofiOS2VolumeMarbleTextureAttempted)
+		return SofiOS2VolumeMarbleTexture;
+	SofiOS2VolumeMarbleTextureAttempted = true;
+	wchar_t executablePath[MAX_PATH] = {};
+	const DWORD executableLength = GetModuleFileNameW(NULL, executablePath, MAX_PATH);
+	if (!executableLength || executableLength >= MAX_PATH) return 0;
+	std::wstring fullPath(executablePath, executableLength);
+	const size_t separator = fullPath.find_last_of(L"\\/");
+	if (separator == std::wstring::npos) return 0;
+	fullPath.resize(separator + 1);
+	fullPath.append(L"assets\\os2\\volume_marble.jpg");
+	std::vector<unsigned char> bytes;
+	if (!SofiReadImageBytes(fullPath, bytes)) return 0;
+	SofiOS2VolumeMarbleTexture = SofiCreateBackgroundTexture(bytes);
+	return SofiOS2VolumeMarbleTexture;
 }
 
-static void SofiOS2SetMasterVolume(int percent)
+static void SofiDrawOS2VolumeMarbleBackground(ImDrawList* draw,const ImVec2& areaMin,const ImVec2& areaMax)
 {
-	percent=ImClamp(percent,0,100);
-	if(SofiOS2MasterVolumePercent.load(std::memory_order_relaxed)==percent)return;
-	SofiOS2MasterVolumePercent.store(percent,std::memory_order_relaxed);
-	if(percent>0)SofiOS2MasterVolumeLastNonZero=percent;
-	ZL_Application::SettingsSet("winos2_master_volume",std::to_string(percent).c_str());
+	const unsigned int texture = SofiLoadOS2VolumeMarbleTexture();
+	if (texture)
+		draw->AddImage((ImTextureID)(intptr_t)texture,areaMin,areaMax,ImVec2(0,0),ImVec2(1,1));
+	else
+		draw->AddRectFilled(areaMin,areaMax,IM_COL32(238,238,236,255));
+}
+
+static void SofiOS2SetSystemSoundVolume(int percent)
+{
+	percent = ImClamp(percent, 0, 100);
+	const float newVolume = (float)percent / 100.0f;
+	if (fabsf(SofiWin3xSystemSoundVolume - newVolume) < 0.0005f) return;
+	SofiWin3xSystemSoundVolume = newVolume;
+	if (percent > 0) SofiOS2SystemSoundLastNonZero = percent;
+	if (SofiSystemSounds().IsInitialized())
+		SofiSystemSounds().SetVolume(SofiWin3xSystemSoundVolume);
+	char volumeValue[16];
+	snprintf(volumeValue, sizeof(volumeValue), "%.3f", (double)SofiWin3xSystemSoundVolume);
+	const std::string settingKey = std::string(SofiCurrentSkinSettingsPrefix()) + "system_sound_volume";
+	ZL_Application::SettingsSet(settingKey.c_str(), volumeValue);
 	DirtySettings();
-	if(SofiSystemSounds().IsInitialized())
-		SofiSystemSounds().SetVolume(SofiWin3xSystemSoundVolume*((float)percent/100.0f));
 }
 
 static void SofiDrawOS2VolumeControlPanel()
@@ -8649,8 +8608,8 @@ static void SofiDrawOS2VolumeControlPanel()
 		ImDrawList* d=ImGui::GetWindowDrawList();
 		const ImVec2 clientMin(p.x+7.0f,p.y+32.0f),clientMax(p.x+z.x-7.0f,p.y+z.y-7.0f);
 		SofiDrawOS2VolumeMarbleBackground(d,clientMin,clientMax);
-		int percent=ImClamp(SofiOS2MasterVolumePercent.load(std::memory_order_relaxed),0,100);
-		if(percent>0)SofiOS2MasterVolumeLastNonZero=percent;
+		int percent=ImClamp((int)(SofiWin3xSystemSoundVolume*100.0f+0.5f),0,100);
+		if(percent>0)SofiOS2SystemSoundLastNonZero=percent;
 		const ImU32 black=IM_COL32(0,0,0,255),white=IM_COL32(255,255,255,255),gray=IM_COL32(192,192,192,255),dark=IM_COL32(72,72,72,255);
 		const ImVec2 center(p.x+54.0f,p.y+76.0f);
 		const float radius=30.0f;
@@ -8672,7 +8631,7 @@ static void SofiDrawOS2VolumeControlPanel()
 			const float angle=atan2f(m.y-center.y,m.x-center.x)*57.2957795f;
 			const float a=ImClamp(angle,-135.0f,45.0f);
 			const int next=ImClamp((int)(((a+135.0f)/180.0f)*100.0f+0.5f),0,100);
-			if(next!=percent){SofiOS2SetMasterVolume(next);percent=next;}
+			if(next!=percent){SofiOS2SetSystemSoundVolume(next);percent=next;}
 		}
 		const ImVec2 speaker(p.x+127.0f,p.y+52.0f),speakerEnd(speaker.x+42.0f,speaker.y+42.0f);
 		d->AddRectFilled(speaker,speakerEnd,IM_COL32(206,206,206,255));
@@ -8683,9 +8642,9 @@ static void SofiDrawOS2VolumeControlPanel()
 		ImGui::SetCursorScreenPos(speaker);
 		if(ImGui::InvisibleButton("##OS2VolumeSpeaker",ImVec2(42,42)))
 		{
-			const int current=SofiOS2MasterVolumePercent.load(std::memory_order_relaxed);
-			SofiOS2SetMasterVolume(current>0?0:SofiOS2MasterVolumeLastNonZero);
-			SofiPlaySystemSound("SELECT");percent=SofiOS2MasterVolumePercent.load(std::memory_order_relaxed);
+			const int current=(int)(SofiWin3xSystemSoundVolume*100.0f+0.5f);
+			SofiOS2SetSystemSoundVolume(current>0?0:SofiOS2SystemSoundLastNonZero);
+			SofiPlaySystemSound("SELECT");percent=(int)(SofiWin3xSystemSoundVolume*100.0f+0.5f);
 		}
 		const float sy=speaker.y+21.0f;
 		const ImVec2 body[4]={ImVec2(speaker.x+10,sy-5),ImVec2(speaker.x+15,sy-5),ImVec2(speaker.x+22,sy-11),ImVec2(speaker.x+22,sy+11)};
@@ -8713,8 +8672,8 @@ static void SofiDrawOS2VolumeControlPanel()
 			ImGui::SetCursorScreenPos(a);
 			if(ImGui::InvisibleButton(id,ImVec2(13,13)))
 			{
-				const int now=SofiOS2MasterVolumePercent.load(std::memory_order_relaxed);
-				SofiOS2SetMasterVolume(ImClamp(now+(up?1:-1),0,100));SofiPlaySystemSound("SELECT");
+				const int now=(int)(SofiWin3xSystemSoundVolume*100.0f+0.5f);
+				SofiOS2SetSystemSoundVolume(ImClamp(now+(up?1:-1),0,100));SofiPlaySystemSound("SELECT");
 			}
 		};
 		adjustment("##OS2VolumeMinus",p.x+10.0f,false);
