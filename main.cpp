@@ -10739,12 +10739,12 @@ static struct sDOSBoxPure : public ZL_Application
 				};
 				button(2,104,0,96,25.3f);
 				for(int i=0;i<4;++i)button(108+i*47,45,i+1,29,24.6f);
-				// Monitor CPU: icono a escala de los demás iconos WarpCenter,
-				// conservando la proporción visual y situado a la izquierda del gráfico.
+				// Monitor CPU: ampliar el icono para llenar casi todo su recuadro gris,
+				// manteniendo exactamente la proporción nativa del PNG (641 x 621).
 				const float gt=4*s,gb=bh-4*s;
 				const unsigned int cpuMonitorTexture=SofiLoadOS2ToolbarTexture(5);
 				const float cpuIconLeft=305.0f*s;
-				const float cpuIconW=29.0f*s,cpuIconH=26.4f*s;
+				const float cpuIconW=40.0f*s,cpuIconH=cpuIconW*(621.0f/641.0f);
 				const float cpuIconTop=(bh-cpuIconH)*0.5f;
 				const float gl=cpuIconLeft+cpuIconW+2.0f*s,gr=754.0f*s;
 				if(cpuMonitorTexture)
