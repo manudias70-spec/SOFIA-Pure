@@ -10787,7 +10787,7 @@ static struct sDOSBoxPure : public ZL_Application
 				{
 					const float menuScale=io.DisplaySize.x/1920.0f;
 					const float menuWidth=350.0f*menuScale;
-					const float rowHeight=54.0f*menuScale;
+					const float rowHeight=36.0f*menuScale;
 					const float outerPad=5.0f*menuScale;
 					const float separatorHeight=13.0f*menuScale;
 					const float menuHeight=outerPad*2.0f+rowHeight*6.0f+separatorHeight;
@@ -10814,8 +10814,8 @@ static struct sDOSBoxPure : public ZL_Application
 						const char* labels[6]={"Assistance Center","Connections","OS/2 System","Programs","WebExplorer","Shredder"};
 						const int icons[6]={1,2,0,3,4,8};
 						const bool hasSubmenu[6]={true,true,true,true,true,false};
-						const float iconSize=38.0f*menuScale;
-						const float textSize=25.0f*menuScale;
+						const float iconSize=28.0f*menuScale;
+						const float textSize=22.0f*menuScale;
 						ImFont* menuTextFont=SofiWinOS2Typography.library[SOFI_WINOS2_FONT_WORKPLACE_GOTHIC][SOFI_WIN3X_FONT_REGULAR];
 						if(!menuTextFont)menuTextFont=ImGui::GetFont();
 						float y=p.y+outerPad;
