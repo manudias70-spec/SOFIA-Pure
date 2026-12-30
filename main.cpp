@@ -10739,12 +10739,12 @@ static struct sDOSBoxPure : public ZL_Application
 				};
 				button(2,104,0,96,25.3f);
 				for(int i=0;i<4;++i)button(108+i*47,45,i+1,29,24.6f);
-				// Recessed CPU usage graph, sampled from the host's real processor counters.
-				const float gl=328*s,gr=754*s,gt=4*s,gb=bh-4*s;
+				// CPU monitor: el marco original va inmediatamente después del último botón.
+				// La gráfica dinámica comienza a su derecha, sin invadir el icono.
+				const float gt=4*s,gb=bh-4*s;
 				const unsigned int cpuMonitorTexture=SofiLoadOS2ToolbarTexture(5);
-				// El recurso original corresponde únicamente al recuadro gris del monitor,
-				// no a toda la banda blanca reservada para la lectura de CPU.
-				const float cpuFrameLeft=485.0f*s,cpuFrameRight=605.0f*s;
+				const float cpuFrameLeft=305.0f*s,cpuFrameRight=425.0f*s;
+				const float gl=425.0f*s,gr=754.0f*s;
 				if(cpuMonitorTexture)
 					os2->AddImage((ImTextureID)(intptr_t)cpuMonitorTexture,ImVec2(cpuFrameLeft,gt),ImVec2(cpuFrameRight,gb));
 				else
