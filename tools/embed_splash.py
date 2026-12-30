@@ -39,6 +39,24 @@ with win3x_target.open("w", encoding="ascii", newline="\n") as out:
 
 print(f"Embedded {len(win3x_data)} bytes from {win3x_source.name} into {win3x_target.name}")
 
+
+os2_source = root / "assets" / "os2" / "OS2_Warp4_Welcome.png"
+os2_target = root / "sofi_os2_warp4_welcome.h"
+os2_data = os2_source.read_bytes()
+if not os2_data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+    raise SystemExit("assets/os2/OS2_Warp4_Welcome.png is not a valid PNG file")
+
+with os2_target.open("w", encoding="ascii", newline="\\n") as out:
+    out.write("// Generated from assets/os2/OS2_Warp4_Welcome.png by tools/embed_splash.py. Do not edit.\\n")
+    out.write("#ifndef SOFI_OS2_WARP4_WELCOME_H\\n#define SOFI_OS2_WARP4_WELCOME_H\\n")
+    out.write("static const unsigned char sofi_os2_warp4_welcome_png[] = {\\n")
+    for offset in range(0, len(os2_data), 16):
+        chunk = os2_data[offset:offset + 16]
+        out.write("    " + ", ".join("0x%02X" % byte for byte in chunk) + ",\\n")
+    out.write("};\\n#endif // SOFI_OS2_WARP4_WELCOME_H\\n")
+
+print(f"Embedded {len(os2_data)} bytes from {os2_source.name} into {os2_target.name}")
+
 skin_source = root / "neon_blue.jpg"
 skin_target = root / "neon_blue.h"
 skin_data = skin_source.read_bytes()
