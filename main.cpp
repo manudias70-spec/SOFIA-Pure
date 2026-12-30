@@ -664,7 +664,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
  const bool isOS2IconView = id && (strcmp(id, "WinOS2System") == 0 || strcmp(id, "WinOS2SystemConfiguration") == 0 || strcmp(id, "WinOS2CommandIndicators") == 0 || strcmp(id, "WinOS2MinimizedViewer") == 0);
  const bool isOS2VolumeControl = id && strcmp(id, "OS2VolumeControl") == 0;
- const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0 || strcmp(id, "OS2DisketteError") == 0 || isOS2VolumeControl);
+ const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0 || strcmp(id, "OS2DisketteError") == 0 || strcmp(id, "WinOS2Calendar") == 0 || isOS2VolumeControl);
  const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : (isOS2HelpPanel ? "" : " - Propiedades");
  const std::string os2Caption = std::string(title ? title : "") + os2CaptionSuffix;
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
@@ -741,6 +741,26 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImGui::PopID();
 }
 
+
+static void SofiWinOS2DrawCalendarGlyph(ImDrawList* draw,const ImVec2& a,const ImVec2& b)
+{
+ if(!draw) return;
+ const ImU32 paper=IM_COL32(255,255,255,255),ink=IM_COL32(32,32,32,255);
+ const ImU32 blue=IM_COL32(0,0,128,255),gray=IM_COL32(176,176,176,255);
+ const float w=b.x-a.x,h=b.y-a.y;
+ draw->AddRectFilled(a,b,paper);
+ draw->AddRect(a,b,ink);
+ draw->AddRectFilled(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(b.x-1.0f,a.y+h*0.30f),blue);
+ draw->AddLine(ImVec2(a.x+w*0.28f,a.y-1.0f),ImVec2(a.x+w*0.28f,a.y+h*0.12f),ink,2.0f);
+ draw->AddLine(ImVec2(a.x+w*0.72f,a.y-1.0f),ImVec2(a.x+w*0.72f,a.y+h*0.12f),ink,2.0f);
+ const float left=a.x+w*0.17f,top=a.y+h*0.42f,cellW=w*0.19f,cellH=h*0.16f,gapX=w*0.09f,gapY=h*0.10f;
+ for(int row=0;row<3;++row) for(int col=0;col<3;++col)
+ {
+  const ImVec2 p(left+col*(cellW+gapX),top+row*(cellH+gapY));
+  draw->AddRectFilled(p,ImVec2(p.x+cellW,p.y+cellH),gray);
+ }
+}
+
 static void SofiWinOS2SolitaireChrome(const char* title,const char* id,bool maximized,bool& minimize,bool& maximize,bool& close,bool drawFrame,bool drawWindowControls)
 {
 	(void)drawFrame;(void)drawWindowControls;
@@ -766,6 +786,12 @@ static bool os2DesktopObjectSelected[6] = {};
 static bool os2DesktopWindowOpen[5] = {};
 static bool os2HelpInfoOpen = false;
 static bool os2HelpAboutOpen = false;
+static bool os2CalendarOpen = false;
+static bool os2CalendarIconSelected = false;
+static bool os2CalendarMaximized = false;
+static int os2CalendarYear = 0;
+static ImVec2 os2CalendarPos(180.0f, 100.0f), os2CalendarSize(720.0f, 590.0f);
+static ImVec2 os2CalendarRestorePos, os2CalendarRestoreSize;
 static bool os2DesktopWindowMaximized[5] = {};
 static ImVec2 os2DesktopWindowPos[5] = { ImVec2(190,110), ImVec2(230,140), ImVec2(270,170), ImVec2(310,200), ImVec2(430,250) };
 static ImVec2 os2DesktopWindowSize[5] = { ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420) };
@@ -15272,6 +15298,38 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							}
 						}
 
+
+						if(i==2){
+							// Calendario anual OS/2: acceso independiente dentro de Programas.
+							const ImVec2 cell(p.x+24.0f,p.y+68.0f),cellSize(112.0f,92.0f);
+							ImGui::SetCursorScreenPos(cell);
+							ImGui::InvisibleButton("##OS2CalendarIcon",cellSize);
+							const bool hovered=ImGui::IsItemHovered();
+							if(ImGui::IsItemClicked(ImGuiMouseButton_Left)){
+								os2CalendarIconSelected=true;
+								SofiPlaySystemSound("SELECT");
+							}
+							else if(ImGui::IsWindowHovered()&&ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!hovered)
+								os2CalendarIconSelected=false;
+							ImDrawList* calendarIconDraw=ImGui::GetWindowDrawList();
+							const ImVec2 iconMin(cell.x+38.0f,cell.y+2.0f),iconMax(iconMin.x+36.0f,iconMin.y+42.0f);
+							SofiWinOS2DrawCalendarGlyph(calendarIconDraw,iconMin,iconMax);
+							const char* calendarLabel=SofiIsEnglish()?"Calendar":"Calendario";
+							const ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,calendarLabel);
+							const ImVec2 labelPos(cell.x+(cellSize.x-labelSize.x)*0.5f-3.0f,cell.y+51.0f);
+							if(os2CalendarIconSelected)
+								calendarIconDraw->AddRectFilled(ImVec2(labelPos.x,labelPos.y-1.0f),ImVec2(labelPos.x+labelSize.x+6.0f,labelPos.y+labelSize.y+2.0f),IM_COL32(0,0,128,255));
+							SofiWinOS2DrawRoleText(calendarIconDraw,SOFI_WIN3X_FONT_ICON,ImVec2(labelPos.x+3.0f,labelPos.y),
+								os2CalendarIconSelected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),calendarLabel);
+							if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){
+								SofiPlaySystemSound("ENTER");
+								const std::time_t now=std::time(NULL);
+								const std::tm* localTime=std::localtime(&now);
+								if(localTime)os2CalendarYear=localTime->tm_year+1900;
+								os2CalendarOpen=true;
+							}
+						}
+
 						if(i==4){
 							// Acceso OS/2 a Solitario: icono de naipes dentro del espacio de trabajo.
 							static bool solitaireIconSelected=false;
@@ -15330,6 +15388,130 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 			}
 			if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2SolitaireOpen)
 				SofiSolitaire::Render(&SofiWinOS2SolitaireOpen,SofiIsEnglish(),SofiWinOS2SolitaireChrome,SofiLoadSolitaireCardTexture,SofiPlaySystemSound);
+
+				// Calendario anual: ventana OS/2 independiente, accesible desde Programas.
+				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&os2CalendarOpen){
+					const ImVec2 display=ImGui::GetIO().DisplaySize;
+					const float workTop=SofiOS2WorkAreaTop(display);
+					const float minW=ImMin(660.0f,ImMax(1.0f,display.x-8.0f));
+					const float minH=ImMin(560.0f,ImMax(1.0f,display.y-workTop-4.0f));
+					os2CalendarPos.x=ImClamp(os2CalendarPos.x,0.0f,ImMax(0.0f,display.x-os2CalendarSize.x));
+					os2CalendarPos.y=ImClamp(os2CalendarPos.y,workTop,ImMax(workTop,display.y-os2CalendarSize.y));
+					if(os2CalendarMaximized){
+						ImGui::SetNextWindowPos(ImVec2(4.0f,workTop),ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-workTop-4.0f),ImGuiCond_Always);
+					}else{
+						ImGui::SetNextWindowPos(os2CalendarPos,ImGuiCond_Always);
+						ImGui::SetNextWindowSize(os2CalendarSize,ImGuiCond_Always);
+					}
+					ImGui::SetNextWindowSizeConstraints(ImVec2(minW,minH),ImVec2(ImMax(minW,display.x-8.0f),ImMax(minH,display.y-workTop-4.0f)));
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+					if(ImGui::Begin("##WinOS2Calendar",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)){
+						const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
+						bool mn=false,mx=false,cl=false;
+						SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"Calendar":"Calendario","WinOS2Calendar",0,os2CalendarMaximized,mn,mx,cl);
+						ImDrawList* calendarDraw=ImGui::GetWindowDrawList();
+						calendarDraw->AddRectFilled(ImVec2(p.x+7.0f,p.y+7.0f),ImVec2(p.x+31.0f,p.y+31.0f),IM_COL32(206,206,206,255));
+						SofiWinOS2DrawCalendarGlyph(calendarDraw,ImVec2(p.x+9.0f,p.y+8.0f),ImVec2(p.x+29.0f,p.y+29.0f));
+						if(!os2CalendarMaximized){os2CalendarPos=p;os2CalendarSize=z;}
+						if(mx){
+							if(!os2CalendarMaximized){os2CalendarRestorePos=os2CalendarPos;os2CalendarRestoreSize=os2CalendarSize;os2CalendarMaximized=true;}
+							else{os2CalendarMaximized=false;os2CalendarPos=os2CalendarRestorePos;os2CalendarSize=os2CalendarRestoreSize;}
+						}
+						if(mn||cl){os2CalendarOpen=false;if(cl)os2CalendarMaximized=false;}
+						if(os2CalendarYear<=0){
+							const std::time_t now=std::time(NULL);
+							const std::tm* localTime=std::localtime(&now);
+							os2CalendarYear=localTime?localTime->tm_year+1900:2000;
+						}
+						// Navegación de año con botones elevados y fondo gris OS/2.
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize,1.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,ImVec2(3.0f,1.0f));
+						ImGui::PushStyleColor(ImGuiCol_Button,IM_COL32(206,206,206,255));
+						ImGui::PushStyleColor(ImGuiCol_ButtonHovered,IM_COL32(224,224,224,255));
+						ImGui::PushStyleColor(ImGuiCol_ButtonActive,IM_COL32(176,176,176,255));
+						ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+						ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+						ImGui::SetCursorScreenPos(ImVec2(p.x+12.0f,p.y+34.0f));
+						if(ImGui::Button("<",ImVec2(28.0f,19.0f)))--os2CalendarYear;
+						ImGui::SetCursorScreenPos(ImVec2(p.x+49.0f,p.y+35.0f));
+						ImGui::Text("%d",os2CalendarYear);
+						ImGui::SetCursorScreenPos(ImVec2(p.x+92.0f,p.y+34.0f));
+						if(ImGui::Button(">",ImVec2(28.0f,19.0f)))++os2CalendarYear;
+						ImGui::PopStyleColor(5);
+						ImGui::PopStyleVar(3);
+
+						const char* monthES[12]={"Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"};
+						const char* monthEN[12]={"January","February","March","April","May","June","July","August","September","October","November","December"};
+						const char* weekES[7]={"Lu","Ma","Mi","Ju","Vi","Sá","Do"};
+						const char* weekEN[7]={"Mo","Tu","We","Th","Fr","Sa","Su"};
+						const int monthDays[12]={31,28,31,30,31,30,31,31,30,31,30,31};
+						const bool leapYear=(os2CalendarYear%4==0&&(os2CalendarYear%100!=0||os2CalendarYear%400==0));
+						std::time_t calendarNow=std::time(NULL);
+						const std::tm* todayLocal=std::localtime(&calendarNow);
+						const int todayYear=todayLocal?todayLocal->tm_year+1900:-1;
+						const int todayMonth=todayLocal?todayLocal->tm_mon:-1;
+						const int todayDay=todayLocal?todayLocal->tm_mday:-1;
+						const float gridX=p.x+12.0f,gridY=p.y+62.0f;
+						const float gridW=z.x-24.0f,gridH=z.y-74.0f;
+						const float monthGapX=7.0f,monthGapY=6.0f;
+						const float monthW=(gridW-3.0f*monthGapX)/4.0f;
+						const float monthH=(gridH-2.0f*monthGapY)/3.0f;
+						const ImU32 white=IM_COL32(255,255,255,255),gray=IM_COL32(206,206,206,255);
+						const ImU32 border=IM_COL32(96,96,96,255),gridLine=IM_COL32(214,214,214,255);
+						const ImU32 black=IM_COL32(0,0,0,255),blue=IM_COL32(0,0,128,255);
+						for(int month=0;month<12;++month){
+							const int col=month%4,row=month/4;
+							const ImVec2 a(gridX+col*(monthW+monthGapX),gridY+row*(monthH+monthGapY));
+							const ImVec2 b(a.x+monthW,a.y+monthH);
+							calendarDraw->AddRectFilled(a,b,white);
+							calendarDraw->AddRect(a,b,border);
+							calendarDraw->AddRectFilled(ImVec2(a.x+1.0f,a.y+1.0f),ImVec2(b.x-1.0f,a.y+22.0f),gray);
+							const char* monthName=SofiIsEnglish()?monthEN[month]:monthES[month];
+							const ImVec2 monthText=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,monthName);
+							SofiWinOS2DrawRoleText(calendarDraw,SOFI_WIN3X_FONT_MENU,
+								ImVec2(a.x+(monthW-monthText.x)*0.5f,a.y+3.0f),black,monthName);
+							const float dayCellW=monthW/7.0f;
+							for(int wd=0;wd<7;++wd){
+								const char* weekday=SofiIsEnglish()?weekEN[wd]:weekES[wd];
+								const ImVec2 weekdayText=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,weekday);
+								SofiWinOS2DrawRoleText(calendarDraw,SOFI_WIN3X_FONT_MENU,
+									ImVec2(a.x+wd*dayCellW+(dayCellW-weekdayText.x)*0.5f,a.y+25.0f),black,weekday);
+							}
+							calendarDraw->AddLine(ImVec2(a.x+3.0f,a.y+42.0f),ImVec2(b.x-3.0f,a.y+42.0f),gridLine,1.0f);
+							std::tm firstDay={};
+							firstDay.tm_year=os2CalendarYear-1900;
+							firstDay.tm_mon=month;
+							firstDay.tm_mday=1;
+							std::mktime(&firstDay);
+							const int firstOffset=(firstDay.tm_wday+6)%7;
+							const int daysThisMonth=monthDays[month]+((month==1&&leapYear)?1:0);
+							const float dayTop=a.y+44.0f,dayCellH=(monthH-46.0f)/6.0f;
+							for(int day=1;day<=daysThisMonth;++day){
+								const int cell=firstOffset+day-1;
+								const int dayRow=cell/7,dayCol=cell%7;
+								const ImVec2 center(a.x+dayCol*dayCellW+dayCellW*0.5f,
+									dayTop+dayRow*dayCellH+dayCellH*0.5f);
+								const bool isToday=os2CalendarYear==todayYear&&month==todayMonth&&day==todayDay;
+								if(isToday)calendarDraw->AddRectFilled(ImVec2(center.x-9.0f,center.y-8.0f),ImVec2(center.x+9.0f,center.y+8.0f),blue);
+								char dayText[4]={};
+								snprintf(dayText,sizeof(dayText),"%d",day);
+								const ImVec2 daySize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,dayText);
+								SofiWinOS2DrawRoleText(calendarDraw,SOFI_WIN3X_FONT_MENU,
+									ImVec2(center.x-daySize.x*0.5f,center.y-daySize.y*0.5f),isToday?white:black,dayText);
+							}
+						}
+					}
+					ImGui::End();
+					ImGui::PopStyleColor(2);
+					ImGui::PopStyleVar(3);
+				}
+
 				// Aplicaciones Info y Acerca de migradas del grupo Ayuda Win3x.
 				// Se conserva el contenido y comportamiento original; únicamente cambia el marco a systemos2.
 				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&os2HelpInfoOpen){
