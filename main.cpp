@@ -15448,7 +15448,223 @@ Acceso directo al panel Fondos ya existente de Sistema OS/2.
 			if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2SolitaireOpen)
 				SofiSolitaire::Render(&SofiWinOS2SolitaireOpen,SofiIsEnglish(),SofiWinOS2SolitaireChrome,SofiLoadSolitaireCardTexture,SofiPlaySystemSound);
 
-				// Calendario anual: ventana OS/2 independiente, accesible desde Programas.
+								// Reloj del sistema OS/2: fecha/hora local, reloj analógico y controles del molde maestro.
+				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2SystemClockOpen){
+					SofiWinOS2SystemClockWindowState& clock=SofiWinOS2SystemClockWindow;
+					const ImVec2 display=ImGui::GetIO().DisplaySize;
+					const float workTop=SofiOS2WorkAreaTop(display);
+					const ImVec2 minSize(ImMin(820.0f,ImMax(1.0f,display.x-8.0f)),ImMin(620.0f,ImMax(1.0f,display.y-workTop-4.0f)));
+					if(clock.maximized){
+						ImGui::SetNextWindowPos(ImVec2(4.0f,workTop),ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-workTop-4.0f),ImGuiCond_Always);
+					}else{
+						ImGui::SetNextWindowPos(clock.pos,ImGuiCond_Appearing);
+						ImGui::SetNextWindowSize(clock.size,ImGuiCond_Appearing);
+					}
+					ImGui::SetNextWindowSizeConstraints(minSize,ImVec2(ImMax(minSize.x,display.x-8.0f),ImMax(minSize.y,display.y-workTop-4.0f)));
+					if(SofiWinOS2SystemClockFocusPending){ImGui::SetNextWindowFocus();SofiWinOS2SystemClockFocusPending=false;}
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+					if(ImGui::Begin("##WinOS2SystemClock",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)){
+						const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
+						bool mn=false,mx=false,cl=false;
+						SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"System Clock - Date/Time":"Reloj del sistema - Fecha/hora","WinOS2SystemClock",0,clock.maximized,mn,mx,cl);
+						ImDrawList* draw=ImGui::GetWindowDrawList();
+						if(!clock.maximized){clock.pos=p;clock.size=z;}
+						if(mx){
+							if(!clock.maximized){clock.restoredPos=clock.pos;clock.restoredSize=clock.size;clock.maximized=true;}
+							else{clock.maximized=false;clock.pos=clock.restoredPos;clock.size=clock.restoredSize;}
+						}
+						if(mn)SofiWinOS2MinimizeWindow(29);
+						else if(cl){SofiWinOS2CloseWindow(29);clock.maximized=false;}
+						if(!clock.initialized){
+							const std::time_t now=std::time(NULL);
+							std::tm local={};
+							#if defined(_WIN32)
+							localtime_s(&local,&now);
+							#else
+							if(const std::tm* value=std::localtime(&now))local=*value;
+							#endif
+							clock.year=local.tm_year+1900;clock.month=local.tm_mon+1;clock.day=local.tm_mday;
+							clock.hour=local.tm_hour;clock.minute=local.tm_min;clock.second=local.tm_sec;
+							clock.initialized=true;
+						}
+						const ImU32 face=IM_COL32(206,206,206,255),white=IM_COL32(255,255,255,255);
+						const ImU32 bevelDark=IM_COL32(96,96,96,255),bevelBlack=IM_COL32(64,64,64,255);
+						const ImU32 blue=IM_COL32(0,0,128,255),black=IM_COL32(0,0,0,255),red=IM_COL32(192,0,0,255);
+						const float contentTop=p.y+58.0f;
+						const ImVec2 tabA(p.x+24.0f,contentTop),tabB(tabA.x+166.0f,tabA.y+31.0f);
+						const ImVec2 tabC(tabB.x+7.0f,tabA.y),tabD(tabC.x+166.0f,tabA.y+31.0f);
+						ImGui::SetCursorScreenPos(tabA);const bool dateTabClick=ImGui::InvisibleButton("##OS2ClockDateTab",ImVec2(166.0f,31.0f));
+						ImGui::SetCursorScreenPos(tabC);const bool zoneTabClick=ImGui::InvisibleButton("##OS2ClockZoneTab",ImVec2(166.0f,31.0f));
+						if(dateTabClick){clock.activeTab=0;SofiPlaySystemSound("SELECT");}
+						if(zoneTabClick){clock.activeTab=1;SofiPlaySystemSound("SELECT");}
+						auto drawTab=[&](const ImVec2& a,const ImVec2& b,const char* label,bool active){
+							draw->AddRectFilled(a,b,face);
+							draw->AddLine(a,ImVec2(b.x-1.0f,a.y),white,2.0f);
+							draw->AddLine(a,ImVec2(a.x,a.y+25.0f),white,2.0f);
+							draw->AddLine(ImVec2(a.x+1.0f,b.y-1.0f),ImVec2(b.x,b.y-1.0f),bevelDark,1.0f);
+							draw->AddLine(ImVec2(b.x-1.0f,a.y),ImVec2(b.x-1.0f,b.y),bevelBlack,1.0f);
+							const ImVec2 ts=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,label);
+							SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(a.x+(b.x-a.x-ts.x)*0.5f,a.y+(31.0f-ts.y)*0.5f),active?blue:black,label);
+						};
+						drawTab(tabA,tabB,SofiIsEnglish()?"Date and time":"Fecha y hora",clock.activeTab==0);
+						drawTab(tabC,tabD,SofiIsEnglish()?"Time zone":"Zona horaria",clock.activeTab==1);
+						const ImVec2 panelMin(p.x+16.0f,contentTop+31.0f),panelMax(p.x+z.x-16.0f,p.y+z.y-68.0f);
+						draw->AddRectFilled(panelMin,panelMax,face);
+						draw->AddLine(panelMin,ImVec2(panelMax.x,panelMin.y),white,2.0f);
+						draw->AddLine(panelMin,ImVec2(panelMin.x,panelMax.y),white,2.0f);
+						draw->AddLine(ImVec2(panelMin.x,panelMax.y-1.0f),ImVec2(panelMax.x,panelMax.y-1.0f),bevelDark,1.0f);
+						draw->AddLine(ImVec2(panelMax.x-1.0f,panelMin.y),ImVec2(panelMax.x-1.0f,panelMax.y),bevelDark,1.0f);
+						if(clock.activeTab==0){
+							const ImVec2 clockPanelMin(p.x+34.0f,panelMin.y+24.0f),clockPanelMax(p.x+356.0f,panelMax.y-24.0f);
+							draw->AddRectFilled(clockPanelMin,clockPanelMax,face);
+							draw->AddLine(clockPanelMin,ImVec2(clockPanelMax.x,clockPanelMin.y),white,2.0f);
+							draw->AddLine(clockPanelMin,ImVec2(clockPanelMin.x,clockPanelMax.y),white,2.0f);
+							draw->AddLine(ImVec2(clockPanelMin.x,clockPanelMax.y-1.0f),ImVec2(clockPanelMax.x,clockPanelMax.y-1.0f),bevelDark,2.0f);
+							draw->AddLine(ImVec2(clockPanelMax.x-1.0f,clockPanelMin.y),ImVec2(clockPanelMax.x-1.0f,clockPanelMax.y),bevelDark,2.0f);
+							const ImVec2 center((clockPanelMin.x+clockPanelMax.x)*0.5f,(clockPanelMin.y+clockPanelMax.y)*0.5f);
+							const float radius=ImMin((clockPanelMax.x-clockPanelMin.x)*0.5f-15.0f,(clockPanelMax.y-clockPanelMin.y)*0.5f-15.0f);
+							draw->AddCircleFilled(center,radius,white,96);
+							draw->AddCircle(center,radius,IM_COL32(64,64,64,255),96,3.0f);
+							draw->AddCircle(center,radius-5.0f,IM_COL32(160,160,160,255),96,1.0f);
+							const double pi=3.14159265358979323846;
+							for(int tick=0;tick<60;++tick){
+								const double angle=(double)tick*pi/30.0-pi*0.5;
+								const float outer=radius-12.0f;
+								const float inner=outer-(tick%5==0?13.0f:5.0f);
+								const ImVec2 a(center.x+(float)cos(angle)*inner,center.y+(float)sin(angle)*inner);
+								const ImVec2 b(center.x+(float)cos(angle)*outer,center.y+(float)sin(angle)*outer);
+								draw->AddLine(a,b,tick%5==0?blue:black,tick%5==0?3.0f:1.0f);
+							}
+							for(int number=1;number<=12;++number){
+								const double angle=(double)number*pi/6.0-pi*0.5;
+								const float r=radius-37.0f;
+								char numberText[4]={};snprintf(numberText,sizeof(numberText),"%d",number);
+								const ImVec2 textSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,numberText);
+								SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(center.x+(float)cos(angle)*r-textSize.x*0.5f,center.y+(float)sin(angle)*r-textSize.y*0.5f),black,numberText);
+							}
+							const float secondSweep=(float)clock.second+(float)fmod(ImGui::GetTime(),1.0);
+							const double hourAngle=((clock.hour%12)+(clock.minute/60.0)+(clock.second/3600.0))*pi/6.0-pi*0.5;
+							const double minuteAngle=(clock.minute+secondSweep/60.0)*pi/30.0-pi*0.5;
+							const double secondAngle=secondSweep*pi/30.0-pi*0.5;
+							draw->AddLine(center,ImVec2(center.x+(float)cos(hourAngle)*(radius*0.48f),center.y+(float)sin(hourAngle)*(radius*0.48f)),black,6.0f);
+							draw->AddLine(center,ImVec2(center.x+(float)cos(minuteAngle)*(radius*0.72f),center.y+(float)sin(minuteAngle)*(radius*0.72f)),black,3.5f);
+							draw->AddLine(ImVec2(center.x-(float)cos(secondAngle)*radius*0.16f,center.y-(float)sin(secondAngle)*radius*0.16f),ImVec2(center.x+(float)cos(secondAngle)*(radius*0.80f),center.y+(float)sin(secondAngle)*(radius*0.80f)),red,1.8f);
+							draw->AddCircleFilled(center,6.0f,red,24);
+							draw->AddCircle(center,6.0f,black,24,1.0f);
+							const float rightX=p.x+382.0f,rightW=z.x-408.0f;
+							auto drawGroup=[&](float y,float h,const char* title){
+								const ImVec2 a(rightX,y),b(rightX+rightW,y+h);
+								draw->AddRectFilled(a,b,face);
+								draw->AddLine(a,ImVec2(b.x,a.y),white,2.0f);
+								draw->AddLine(a,ImVec2(a.x,b.y),white,2.0f);
+								draw->AddLine(ImVec2(a.x,b.y-1.0f),ImVec2(b.x,b.y-1.0f),bevelDark,2.0f);
+								draw->AddLine(ImVec2(b.x-1.0f,a.y),ImVec2(b.x-1.0f,b.y),bevelDark,2.0f);
+								const ImVec2 ts=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,title);
+								draw->AddRectFilled(ImVec2(a.x+18.0f,a.y-8.0f),ImVec2(a.x+ts.x+28.0f,a.y+9.0f),face);
+								SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(a.x+22.0f,a.y-12.0f),blue,title);
+							};
+							const float dateGroupY=panelMin.y+34.0f;
+							drawGroup(dateGroupY,144.0f,SofiIsEnglish()?"Date":"Fecha");
+							const char* dateLabels[3]={SofiIsEnglish()?"Day":"Día",SofiIsEnglish()?"Month":"Mes",SofiIsEnglish()?"Year":"Año"};
+							const float fieldX[3]={rightX+14.0f,rightX+143.0f,rightX+272.0f};
+							const float labelY=dateGroupY+28.0f,fieldY=dateGroupY+48.0f;
+							static const std::vector<std::string> dayItems=[](){std::vector<std::string> v;for(int i=1;i<=31;++i){char b[4]={};snprintf(b,sizeof(b),"%02d",i);v.push_back(b);}return v;}();
+							static const std::vector<std::string> monthItemsES={"Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"};
+							static const std::vector<std::string> monthItemsEN={"January","February","March","April","May","June","July","August","September","October","November","December"};
+							static const std::vector<std::string> yearItems=[](){std::vector<std::string> v;for(int i=1970;i<=2100;++i)v.push_back(std::to_string(i));return v;}();
+							static const std::vector<std::string> hourItems=[](){std::vector<std::string> v;for(int i=0;i<24;++i){char b[4]={};snprintf(b,sizeof(b),"%02d",i);v.push_back(b);}return v;}();
+							static const std::vector<std::string> minuteItems=[](){std::vector<std::string> v;for(int i=0;i<60;++i){char b[4]={};snprintf(b,sizeof(b),"%02d",i);v.push_back(b);}return v;}();
+							const std::vector<std::string>& monthItems=SofiIsEnglish()?monthItemsEN:monthItemsES;
+							for(int i=0;i<3;++i)SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(fieldX[i]+4.0f,labelY),black,dateLabels[i]);
+							int dayIndex=ImClamp(clock.day-1,0,30),monthIndex=ImClamp(clock.month-1,0,11),yearIndex=ImClamp(clock.year-1970,0,130);
+							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockDay",dayItems,dayIndex,fieldX[0],fieldX[0],fieldY);
+							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockMonth",monthItems,monthIndex,fieldX[1],fieldX[1],fieldY);
+							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockYear",yearItems,yearIndex,fieldX[2],fieldX[2],fieldY);
+							clock.day=dayIndex+1;clock.month=monthIndex+1;clock.year=1970+yearIndex;
+							const int monthLengths[12]={31,28,31,30,31,30,31,31,30,31,30,31};
+							const bool leap=(clock.year%4==0&&(clock.year%100!=0||clock.year%400==0));
+							const int maxDay=monthLengths[clock.month-1]+((clock.month==2&&leap)?1:0);
+							if(clock.day>maxDay)clock.day=maxDay;
+							const float timeGroupY=dateGroupY+164.0f;
+							drawGroup(timeGroupY,132.0f,SofiIsEnglish()?"Time":"Hora");
+							const char* timeLabels[3]={SofiIsEnglish()?"Hour":"Hora",SofiIsEnglish()?"Minute":"Minuto",SofiIsEnglish()?"Second":"Segundo"};
+							const float timeLabelY=timeGroupY+25.0f,timeFieldY=timeGroupY+47.0f;
+							const float timeX[3]={rightX+14.0f,rightX+143.0f,rightX+272.0f};
+							for(int i=0;i<3;++i)SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(timeX[i]+4.0f,timeLabelY),black,timeLabels[i]);
+							int hourIndex=ImClamp(clock.hour,0,23),minuteIndex=ImClamp(clock.minute,0,59),secondIndex=ImClamp(clock.second,0,59);
+							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockHour",hourItems,hourIndex,timeX[0],timeX[0],timeFieldY);
+							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockMinute",minuteItems,minuteIndex,timeX[1],timeX[1],timeFieldY);
+							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockSecond",minuteItems,secondIndex,timeX[2],timeX[2],timeFieldY);
+							clock.hour=hourIndex;clock.minute=minuteIndex;clock.second=secondIndex;
+							const float syncY=timeGroupY+145.0f;
+							ImGui::SetCursorScreenPos(ImVec2(rightX+16.0f,syncY));
+							ImGui::BeginDisabled();
+							bool syncPlaceholder=false;
+							SofiWinOS2DrawMasterControlsCheckBox("OS2ClockInternetSync",SofiIsEnglish()?"Synchronize with Internet time":"Sincronizar con la hora de Internet",syncPlaceholder);
+							ImGui::EndDisabled();
+							const char* syncNote=SofiIsEnglish()?"Internet time service is managed by Windows.":"El servicio horario de Internet se administra desde Windows.";
+							SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(rightX+16.0f,syncY+24.0f),bevelDark,syncNote);
+						}else{
+							const float rightX=p.x+385.0f;
+							const char* zoneTitle=SofiIsEnglish()?"Current Windows time zone":"Zona horaria actual de Windows";
+							SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(rightX,panelMin.y+54.0f),blue,zoneTitle);
+							char zoneOffset[64]="UTC";
+							#if defined(_WIN32)
+							TIME_ZONE_INFORMATION zoneInfo={};
+							const DWORD zoneState=GetTimeZoneInformation(&zoneInfo);
+							const LONG bias=zoneInfo.Bias+(zoneState==TIME_ZONE_ID_DAYLIGHT?zoneInfo.DaylightBias:zoneInfo.StandardBias);
+							const int offset=-bias;
+							const int absoluteOffset=abs(offset);
+							snprintf(zoneOffset,sizeof(zoneOffset),"UTC%c%02d:%02d",offset<0?'-':'+',absoluteOffset/60,absoluteOffset%60);
+							#endif
+							draw->AddRectFilled(ImVec2(rightX,panelMin.y+84.0f),ImVec2(p.x+z.x-55.0f,panelMin.y+132.0f),white);
+							draw->AddRect(ImVec2(rightX,panelMin.y+84.0f),ImVec2(p.x+z.x-55.0f,panelMin.y+132.0f),bevelDark,0.0f,0,1.0f);
+							SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(rightX+16.0f,panelMin.y+97.0f),black,zoneOffset);
+							const char* zoneNote=SofiIsEnglish()?"This window displays the time zone configured in Windows.":"Esta ventana muestra la zona horaria configurada en Windows.";
+							SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(rightX,panelMin.y+160.0f),black,zoneNote);
+						}
+						const float buttonY=p.y+z.y-53.0f,buttonW=118.0f,buttonGap=14.0f;
+						const float buttonStart=p.x+(z.x-(buttonW*4.0f+buttonGap*3.0f))*0.5f;
+						ImGui::SetCursorScreenPos(ImVec2(buttonStart,buttonY));
+						const bool accept=SofiWinOS2DrawBeveledButton("##OS2ClockAccept",SofiIsEnglish()?"OK":"Aceptar",ImVec2(buttonW,32.0f));
+						ImGui::SetCursorScreenPos(ImVec2(buttonStart+(buttonW+buttonGap),buttonY));
+						const bool apply=SofiWinOS2DrawBeveledButton("##OS2ClockApply",SofiIsEnglish()?"Apply":"Aplicar",ImVec2(buttonW,32.0f));
+						ImGui::SetCursorScreenPos(ImVec2(buttonStart+2.0f*(buttonW+buttonGap),buttonY));
+						const bool cancel=SofiWinOS2DrawBeveledButton("##OS2ClockCancel",SofiIsEnglish()?"Cancel":"Cancelar",ImVec2(buttonW,32.0f));
+						ImGui::SetCursorScreenPos(ImVec2(buttonStart+3.0f*(buttonW+buttonGap),buttonY));
+						const bool help=SofiWinOS2DrawBeveledButton("##OS2ClockHelp",SofiIsEnglish()?"Help":"Ayuda",ImVec2(buttonW,32.0f));
+						if(help)clock.status=SofiIsEnglish()?"Help is not available.":"Ayuda no disponible.";
+						if(apply||accept){
+							#if defined(_WIN32)
+							SYSTEMTIME requested={};
+							requested.wYear=(WORD)clock.year;requested.wMonth=(WORD)clock.month;requested.wDay=(WORD)clock.day;
+							requested.wHour=(WORD)clock.hour;requested.wMinute=(WORD)clock.minute;requested.wSecond=(WORD)clock.second;requested.wMilliseconds=0;
+							if(SetLocalTime(&requested)){
+								clock.status=SofiIsEnglish()?"System date and time updated.":"Fecha y hora del sistema actualizadas.";
+								if(accept)SofiWinOS2CloseWindow(29);
+							}else{
+								const DWORD error=GetLastError();char message[160]={};
+								snprintf(message,sizeof(message),SofiIsEnglish()?"Windows denied the change (error %lu).":"Windows no permitió el cambio (error %lu).",(unsigned long)error);
+								clock.status=message;
+							}
+							#else
+							clock.status=SofiIsEnglish()?"Setting the system clock is available on Windows only.":"El ajuste del reloj del sistema está disponible solo en Windows.";
+							#endif
+						}
+						if(cancel)SofiWinOS2CloseWindow(29);
+						if(!clock.status.empty())SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+22.0f,p.y+z.y-94.0f),bevelDark,clock.status.c_str());
+					}
+					ImGui::End();
+					ImGui::PopStyleColor(2);
+					ImGui::PopStyleVar(3);
+				}
+
+// Calendario anual: ventana OS/2 independiente, accesible desde Programas.
 				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&os2CalendarOpen){
 					const ImVec2 display=ImGui::GetIO().DisplaySize;
 					const float workTop=SofiOS2WorkAreaTop(display);
