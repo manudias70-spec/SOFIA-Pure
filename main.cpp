@@ -9349,7 +9349,7 @@ static std::string SofiWinOS2DesktopObjectIconKey(int objectId)
 static unsigned int SofiWinOS2LoadDesktopObjectIconTexture(int objectId)
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
-	if (objectId < 0 || objectId >= 21) return 0;
+	if (objectId < 0 || objectId >= 22) return 0;
 	static std::map<int, std::string> loadedPaths;
 	static std::map<int, unsigned int> textures;
 	const std::string key = SofiWinOS2DesktopObjectIconKey(objectId);
@@ -14640,6 +14640,11 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					const float os2SystemClockSlotWidth = ImMax(os2DesktopIconMinCellWidth,ImMax(os2SystemClockLine1Size.x,os2SystemClockLine2Size.x)+10.0f);
 					const float os2SystemClockSlotHeight = ImMax(os2DesktopIconMinCellHeight,os2DesktopIconDisplaySize+14.0f+os2SystemClockLine1Size.y+os2SystemClockLine2Size.y);
 					const ImVec2 os2SystemClockSlotPos = nextOS2DesktopSlot(os2SystemClockSlotWidth,os2SystemClockSlotHeight);
+					const char* os2BatteryStatusLabel = SofiText("Alimentación","Power");
+					const ImVec2 os2BatteryStatusLabelSize = SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,os2BatteryStatusLabel);
+					const float os2BatteryStatusSlotWidth = ImMax(os2DesktopIconMinCellWidth,os2BatteryStatusLabelSize.x+10.0f);
+					const float os2BatteryStatusSlotHeight = ImMax(os2DesktopIconMinCellHeight,os2DesktopIconDisplaySize+14.0f+os2BatteryStatusLabelSize.y);
+					const ImVec2 os2BatteryStatusSlotPos = nextOS2DesktopSlot(os2BatteryStatusSlotWidth,os2BatteryStatusSlotHeight);
 					const float os2FontsCopySlotX = os2FontsCopySlotPos.x;
 					const float os2MasterPanelSlotX = os2MasterPanelSlotPos.x;
 					const float os2ThemesSofiSpaceSlotX = os2ThemesSofiSpaceSlotPos.x;
@@ -15032,6 +15037,37 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							SofiWinOS2SystemClockOpen=true;
 							SofiWinOS2SystemClockFocusPending=true;
 							SofiWinOS2SystemClockWindow.initialized=false;
+						}
+					}
+
+					// Acceso directo a Alimentación - Estado dentro de Sistema OS/2.
+					{
+						static bool batteryStatusDesktopIconSelected = false;
+						const ImVec2 cellMin(os2BatteryStatusSlotPos);
+						const ImVec2 cellSize(os2BatteryStatusSlotWidth,os2BatteryStatusSlotHeight);
+						ImGui::SetCursorScreenPos(cellMin);
+						const bool pressed = ImGui::InvisibleButton("##WinOS2BatteryStatusDesktopIcon",cellSize);
+						const bool hovered = ImGui::IsItemHovered();
+						if (pressed) { batteryStatusDesktopIconSelected = true; SofiPlaySystemSound("SELECT"); }
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) batteryStatusDesktopIconSelected = false;
+						const ImVec2 iconMin(cellMin.x+(cellSize.x-os2DesktopIconDisplaySize)*0.5f,cellMin.y+2.0f);
+						const ImVec2 iconMax(iconMin.x+os2DesktopIconDisplaySize,iconMin.y+os2DesktopIconDisplaySize);
+						const unsigned int batteryIconTexture = SofiWinOS2LoadDesktopObjectIconTexture(21);
+						if (batteryIconTexture) systemDraw->AddImage((ImTextureID)(intptr_t)batteryIconTexture,iconMin,iconMax);
+						const ImVec2 labelMin(cellMin.x+(cellSize.x-os2BatteryStatusLabelSize.x)*0.5f-3.0f,
+							cellMin.y+os2DesktopIconLabelOffset);
+						if (batteryStatusDesktopIconSelected)
+							systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f),
+								ImVec2(labelMin.x+os2BatteryStatusLabelSize.x+6.0f,labelMin.y+os2BatteryStatusLabelSize.y+2.0f),
+								IM_COL32(0,0,128,255));
+						SofiWinOS2DrawRoleText(systemDraw,SOFI_WIN3X_FONT_ICON,
+							ImVec2(labelMin.x+3.0f,labelMin.y),
+							batteryStatusDesktopIconSelected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),
+							os2BatteryStatusLabel);
+						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						{
+							SofiPlaySystemSound("ENTER");
+							SofiWinOS2OpenBatteryStatus();
 						}
 					}
 
