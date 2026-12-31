@@ -15528,6 +15528,10 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 									ImVec2(center.x-daySize.x*0.5f,center.y-daySize.y*0.5f),isToday?white:(dayCol==0?IM_COL32(192,0,0,255):black),dayText);
 							}
 						}
+						// Repintar explícitamente la franja horizontal sobre la primera fila:
+						// el chrome de la ventana deja allí un resto blanco.
+						calendarDraw->AddRectFilled(ImVec2(p.x+5.0f,p.y+55.0f),
+							ImVec2(p.x+z.x-5.0f,gridY),IM_COL32(192,192,192,255));
 					}
 					ImGui::End();
 					ImGui::PopStyleColor(2);
