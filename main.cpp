@@ -14983,7 +14983,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						}
 					}
 
-Acceso directo al panel Fondos ya existente de Sistema OS/2.
+// Acceso directo al panel Fondos ya existente de Sistema OS/2.
 					{
 						static bool backgroundsDesktopIconSelected = false;
 						const ImVec2 cellMin(os2BackgroundsSlotPos);
