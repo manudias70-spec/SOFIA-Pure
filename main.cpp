@@ -15473,6 +15473,8 @@ Acceso directo al panel Fondos ya existente de Sistema OS/2.
 						bool mn=false,mx=false,cl=false;
 						SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"System Clock - Date/Time":"Reloj del sistema - Fecha/hora","WinOS2SystemClock",0,clock.maximized,mn,mx,cl);
 						ImDrawList* draw=ImGui::GetWindowDrawList();
+						// El cliente completo de esta ventana utiliza gris OS/2; los campos y la esfera se dibujan blancos aparte.
+						draw->AddRectFilled(ImVec2(p.x+7.0f,p.y+55.0f),ImVec2(p.x+z.x-7.0f,p.y+z.y-7.0f),IM_COL32(192,192,192,255));
 						if(!clock.maximized){clock.pos=p;clock.size=z;}
 						if(mx){
 							if(!clock.maximized){clock.restoredPos=clock.pos;clock.restoredSize=clock.size;clock.maximized=true;}
@@ -15604,7 +15606,7 @@ Acceso directo al panel Fondos ya existente de Sistema OS/2.
 							const float syncY=timeGroupY+145.0f;
 							ImGui::SetCursorScreenPos(ImVec2(rightX+16.0f,syncY));
 							ImGui::BeginDisabled();
-							bool syncPlaceholder=false;
+							bool syncPlaceholder=true;
 							SofiWinOS2DrawMasterControlsCheckBox("OS2ClockInternetSync",SofiIsEnglish()?"Synchronize with Internet time":"Sincronizar con la hora de Internet",syncPlaceholder);
 							ImGui::EndDisabled();
 							const char* syncNote=SofiIsEnglish()?"Internet time service is managed by Windows.":"El servicio horario de Internet se administra desde Windows.";
