@@ -9355,9 +9355,9 @@ static unsigned int SofiWinOS2LoadDesktopObjectIconTexture(int objectId)
 	const std::string key = SofiWinOS2DesktopObjectIconKey(objectId);
 	ZL_String saved = ZL_Application::SettingsGet(key.c_str());
 	const std::string configuredPath(saved.c_str());
-	static const bool hasPackDefault[21] = {
+	static const bool hasPackDefault[22] = {
 		false, false, true, false, false, true, true, true, true, false,
-		true, false, true, true, true, true, true, true, true, true, true
+		true, false, true, true, true, true, true, true, true, true, true, true
 	};
 	if (configuredPath.empty() && !hasPackDefault[objectId]) return 0;
 	const std::string relativePath = configuredPath.empty()
@@ -15946,9 +15946,12 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						powerDraw->AddLine(innerMin,ImVec2(innerMin.x,innerMax.y),shadow,2.0f);
 						powerDraw->AddLine(ImVec2(innerMin.x,innerMax.y),innerMax,white,2.0f);
 						powerDraw->AddLine(ImVec2(innerMax.x,innerMin.y),innerMax,white,2.0f);
-						if(powerAvailable&&hasBattery&&batteryPercent<=100){
-							const float fillHeight=(innerMax.y-innerMin.y)*(float)batteryPercent/100.0f;
-							const ImU32 fillColor=criticalBattery?IM_COL32(192,0,0,255):(lowBattery?IM_COL32(192,128,0,255):blue);
+						const bool onACPower = powerAvailable && acLineStatus == 1;
+						if(onACPower || (powerAvailable&&hasBattery&&batteryPercent<=100)){
+							const float availableHeight=innerMax.y-innerMin.y;
+							const float fillHeight=onACPower?availableHeight:availableHeight*(float)batteryPercent/100.0f;
+							const ImU32 fillColor=onACPower?IM_COL32(0,160,0,255):
+								(criticalBattery?IM_COL32(192,0,0,255):(lowBattery?IM_COL32(192,128,0,255):blue));
 							powerDraw->AddRectFilled(ImVec2(innerMin.x+3.0f,innerMax.y-3.0f-fillHeight),
 								ImVec2(innerMax.x-3.0f,innerMax.y-3.0f),fillColor);
 						}
@@ -15980,7 +15983,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							(acLineStatus==1?(SofiIsEnglish()?"AC power":"Alimentación CA"):
 							(acLineStatus==0?(SofiIsEnglish()?"Battery":"Batería"):(SofiIsEnglish()?"Unknown":"Desconocida")));
 						const char* batteryText=!powerAvailable?(SofiIsEnglish()?"Unknown":"Desconocido"):
-							(!hasBattery?(SofiIsEnglish()?"Unknown":"Desconocido"):
+							(!hasBattery?(SofiIsEnglish()?"No battery":"Sin batería"):
 							(charging?(SofiIsEnglish()?"Charging":"Cargando"):
 							(criticalBattery?(SofiIsEnglish()?"Critical":"Crítica"):
 							(lowBattery?(SofiIsEnglish()?"Low":"Baja"):
