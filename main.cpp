@@ -641,6 +641,7 @@ static void SofiWinOS2DrawMinimizedViewerIcon(ImDrawList* draw,const ImVec2& min
  for(int row=0;row<3;++row)draw->AddLine(ImVec2(frontMin.x+w*0.10f,frontMin.y+h*(0.30f+row*0.14f)),ImVec2(frontMax.x-w*0.10f,frontMin.y+h*(0.30f+row*0.14f)),ink,1.0f);
 }
 static bool SofiPlaySystemSound(const char* id);
+static bool SofiIsEnglish();
 static void SofiWinOS2OpenBatteryStatus();
 static void SofiWinOS2DrawSystemClockGlyph(ImDrawList* draw, const ImVec2& a, const ImVec2& b)
 {
