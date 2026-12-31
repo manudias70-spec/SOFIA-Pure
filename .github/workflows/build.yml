@@ -293,7 +293,7 @@ jobs:
         $packagedOS2DefaultIconCount = @($expectedOS2DefaultIconIds | Where-Object { Test-Path -LiteralPath (Join-Path $os2DefaultIconsRuntime "winos2_default_icon_$_.png") -PathType Leaf }).Count
         if ($packagedOS2DefaultIconCount -ne 14) { throw "Expected 14 OS/2 default icons, packaged $packagedOS2DefaultIconCount" }
         Write-Host "Packaged and verified $packagedOS2DefaultIconCount default OS/2 object icons."
-        $os2SystemClockIconSource = "main/assets/os2/system_clock_icon.png"
+        $os2SystemClockIconSource = Join-Path $env:GITHUB_WORKSPACE "main/assets/os2/system_clock_icon.png"
         $os2SystemClockIconDestination = Join-Path $os2DefaultIconsRuntime "winos2_default_icon_20.png"
         if (-not (Test-Path -LiteralPath $os2SystemClockIconSource -PathType Leaf)) { throw "Missing OS/2 System Clock icon: $os2SystemClockIconSource" }
         Copy-Item -LiteralPath $os2SystemClockIconSource -Destination $os2SystemClockIconDestination -Force
