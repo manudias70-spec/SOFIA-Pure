@@ -15471,7 +15471,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						const ImU32 black=IM_COL32(0,0,0,255),blue=IM_COL32(0,0,128,255);
 						// Toda la superficie de trabajo bajo los controles del año es gris OS/2.
 						// Incluye el margen exterior y todos los espacios entre los doce paneles.
-						const ImVec2 calendarAreaMin(p.x+5.0f,p.y+60.0f);
+						const ImVec2 calendarAreaMin(p.x+5.0f,p.y+55.0f);
 						const ImVec2 calendarAreaMax(p.x+z.x-5.0f,p.y+z.y-5.0f);
 						calendarDraw->AddRectFilled(calendarAreaMin,calendarAreaMax,IM_COL32(192,192,192,255));
 						for(int month=0;month<12;++month){
