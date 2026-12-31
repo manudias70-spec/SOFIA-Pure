@@ -641,6 +641,7 @@ static void SofiWinOS2DrawMinimizedViewerIcon(ImDrawList* draw,const ImVec2& min
  for(int row=0;row<3;++row)draw->AddLine(ImVec2(frontMin.x+w*0.10f,frontMin.y+h*(0.30f+row*0.14f)),ImVec2(frontMax.x-w*0.10f,frontMin.y+h*(0.30f+row*0.14f)),ink,1.0f);
 }
 static bool SofiPlaySystemSound(const char* id);
+static void SofiWinOS2OpenBatteryStatus();
 static void SofiWinOS2DrawSystemClockGlyph(ImDrawList* draw, const ImVec2& a, const ImVec2& b)
 {
 	if (!draw) return;
@@ -761,8 +762,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImGui::SetNextWindowPos(ImVec2(sysMin.x,sysMax.y),ImGuiCond_Appearing);ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(6.0f,4.0f));ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
  if(ImGui::BeginPopup("##OS2SysPopup")){
   if(id && strcmp(id,"WinOS2System")==0 && ImGui::MenuItem(SofiIsEnglish()?"Power - Status":"Alimentación - Estado")){
-   SofiWinOS2BatteryStatusOpen=true;
-   SofiWinOS2BatteryStatusFocusPending=true;
+   SofiWinOS2OpenBatteryStatus();
    SofiPlaySystemSound("ENTER");
   }
   if(ImGui::MenuItem(SofiIsEnglish()?"Close":"Cerrar")){close=true;if(SofiIsOS2Skin(SofiSkinSelection))SofiPlaySystemSound("os2_close_minimize");}
@@ -852,6 +852,11 @@ static ImVec2 SofiWinOS2BatteryStatusPos(720.0f,86.0f);
 static ImVec2 SofiWinOS2BatteryStatusSize(450.0f,280.0f);
 static ImVec2 SofiWinOS2BatteryStatusRestorePos(720.0f,86.0f);
 static ImVec2 SofiWinOS2BatteryStatusRestoreSize(450.0f,280.0f);
+static void SofiWinOS2OpenBatteryStatus()
+{
+ SofiWinOS2BatteryStatusOpen=true;
+ SofiWinOS2BatteryStatusFocusPending=true;
+}
 static bool os2DesktopWindowMaximized[5] = {};
 static ImVec2 os2DesktopWindowPos[5] = { ImVec2(190,110), ImVec2(230,140), ImVec2(270,170), ImVec2(310,200), ImVec2(430,250) };
 static ImVec2 os2DesktopWindowSize[5] = { ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420) };
