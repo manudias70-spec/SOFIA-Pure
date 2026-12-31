@@ -15961,8 +15961,11 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							powerDraw->AddRectFilled(a,b,face);
 							powerDraw->AddLine(a,ImVec2(a.x+15.0f,a.y),shadow,1.0f);
 							const ImVec2 titleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,title);
-							powerDraw->AddRectFilled(ImVec2(a.x+19.0f,a.y-8.0f),ImVec2(a.x+titleSize.x+27.0f,a.y+8.0f),face);
-							SofiWinOS2DrawRoleText(powerDraw,SOFI_WIN3X_FONT_MENU,ImVec2(a.x+23.0f,a.y-12.0f),blue,title);
+							const float titleHalfHeight=titleSize.y*0.5f;
+							powerDraw->AddRectFilled(ImVec2(a.x+19.0f,a.y-titleHalfHeight-1.0f),
+								ImVec2(a.x+titleSize.x+27.0f,a.y+titleHalfHeight+1.0f),face);
+							SofiWinOS2DrawRoleText(powerDraw,SOFI_WIN3X_FONT_MENU,
+								ImVec2(a.x+23.0f,a.y-titleHalfHeight),blue,title);
 							powerDraw->AddLine(ImVec2(a.x+titleSize.x+30.0f,a.y),ImVec2(b.x,a.y),shadow,1.0f);
 							powerDraw->AddLine(a,ImVec2(a.x,b.y),white,2.0f);
 							powerDraw->AddLine(ImVec2(b.x,a.y),b,shadow,2.0f);
