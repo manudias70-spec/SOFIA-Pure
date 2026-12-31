@@ -15468,8 +15468,14 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						const ImU32 white=IM_COL32(255,255,255,255),gray=IM_COL32(206,206,206,255);
 						const ImU32 border=IM_COL32(96,96,96,255),gridLine=IM_COL32(214,214,214,255);
 						const ImU32 black=IM_COL32(0,0,0,255),blue=IM_COL32(0,0,128,255);
-						// El área general de la ventana y los espacios entre meses son gris OS/2.
-						calendarDraw->AddRectFilled(ImVec2(gridX,gridY),ImVec2(gridX+gridW,gridY+gridH),IM_COL32(192,192,192,255));
+						// Marco exterior del conjunto: gris OS/2, sin borde blanco.
+						const ImVec2 calendarAreaMin(gridX-2.0f,gridY-2.0f);
+						const ImVec2 calendarAreaMax(gridX+gridW+2.0f,gridY+gridH+2.0f);
+						calendarDraw->AddRectFilled(calendarAreaMin,calendarAreaMax,IM_COL32(192,192,192,255));
+						calendarDraw->AddLine(calendarAreaMin,ImVec2(calendarAreaMax.x,calendarAreaMin.y),IM_COL32(96,96,96,255),1.0f);
+						calendarDraw->AddLine(calendarAreaMin,ImVec2(calendarAreaMin.x,calendarAreaMax.y),IM_COL32(96,96,96,255),1.0f);
+						calendarDraw->AddLine(ImVec2(calendarAreaMin.x,calendarAreaMax.y-1.0f),ImVec2(calendarAreaMax.x,calendarAreaMax.y-1.0f),IM_COL32(255,255,255,255),1.0f);
+						calendarDraw->AddLine(ImVec2(calendarAreaMax.x-1.0f,calendarAreaMin.y),ImVec2(calendarAreaMax.x-1.0f,calendarAreaMax.y),IM_COL32(255,255,255,255),1.0f);
 						for(int month=0;month<12;++month){
 							const int col=month%4,row=month/4;
 							const ImVec2 a(gridX+col*(monthW+monthGapX),gridY+row*(monthH+monthGapY));
