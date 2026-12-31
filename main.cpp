@@ -824,12 +824,13 @@ static ImVec2 os2CalendarRestorePos, os2CalendarRestoreSize;
 
 struct SofiWinOS2SystemClockWindowState
 {
- bool initialized, maximized, modified;
+ bool initialized, maximized, modified, offsetLoaded;
  int activeTab, year, month, day, hour, minute, second;
+ long long virtualOffsetSeconds;
  ImVec2 pos, size, restoredPos, restoredSize;
  std::string status;
- SofiWinOS2SystemClockWindowState() : initialized(false), maximized(false), modified(false),
-  activeTab(0), year(2026), month(12), day(30), hour(10), minute(10), second(35),
+ SofiWinOS2SystemClockWindowState() : initialized(false), maximized(false), modified(false), offsetLoaded(false),
+  activeTab(0), year(2026), month(12), day(30), hour(10), minute(10), second(35), virtualOffsetSeconds(0),
   pos(130.0f,90.0f), size(900.0f,680.0f),
   restoredPos(130.0f,90.0f), restoredSize(900.0f,680.0f), status() {}
 };
@@ -15510,30 +15511,30 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							else{clock.maximized=false;clock.pos=clock.restoredPos;clock.size=clock.restoredSize;}
 						}
 						if(mn)SofiWinOS2MinimizeWindow(29);
-						else if(cl){SofiWinOS2CloseWindow(29);clock.maximized=false;}
-						if(!clock.initialized){
-							const std::time_t now=std::time(NULL);
-							std::tm local={};
-							#if defined(_WIN32)
-							localtime_s(&local,&now);
-							#else
-							if(const std::tm* value=std::localtime(&now))local=*value;
-							#endif
-							clock.year=local.tm_year+1900;clock.month=local.tm_mon+1;clock.day=local.tm_mday;
-							clock.hour=local.tm_hour;clock.minute=local.tm_min;clock.second=local.tm_sec;
-							clock.initialized=true;
+						else if(cl){clock.modified=false;clock.initialized=false;SofiWinOS2CloseWindow(29);clock.maximized=false;}
+						if(!clock.offsetLoaded){
+							const ZL_String savedOffset=ZL_Application::SettingsGet("winos2_system_clock_offset_seconds");
+							clock.virtualOffsetSeconds=savedOffset.c_str()[0] ? strtoll(savedOffset.c_str(),NULL,10) : 0;
+							clock.offsetLoaded=true;
 						}
-						// Mientras el usuario no edite, mantener campos y agujas sincronizados con la hora local real.
+						// SOFIA mantiene su propio reloj: hora local real + desfase guardado.
+						// Nunca se escribe en el reloj del sistema operativo.
 						if(!clock.modified){
-							const std::time_t liveNow=std::time(NULL);
-							std::tm liveLocal={};
+							const std::time_t hostNow=std::time(NULL);
+							const std::time_t virtualNow=hostNow+(std::time_t)clock.virtualOffsetSeconds;
+							std::tm virtualLocal={};
 							#if defined(_WIN32)
-							localtime_s(&liveLocal,&liveNow);
+							const bool virtualTimeValid=(localtime_s(&virtualLocal,&virtualNow)==0);
 							#else
-							if(const std::tm* value=std::localtime(&liveNow))liveLocal=*value;
+							const std::tm* virtualTimeValue=std::localtime(&virtualNow);
+							if(virtualTimeValue)virtualLocal=*virtualTimeValue;
+							const bool virtualTimeValid=(virtualTimeValue!=NULL);
 							#endif
-							clock.year=liveLocal.tm_year+1900;clock.month=liveLocal.tm_mon+1;clock.day=liveLocal.tm_mday;
-							clock.hour=liveLocal.tm_hour;clock.minute=liveLocal.tm_min;clock.second=liveLocal.tm_sec;
+							if(virtualTimeValid){
+								clock.year=virtualLocal.tm_year+1900;clock.month=virtualLocal.tm_mon+1;clock.day=virtualLocal.tm_mday;
+								clock.hour=virtualLocal.tm_hour;clock.minute=virtualLocal.tm_min;clock.second=virtualLocal.tm_sec;
+								clock.initialized=true;
+							}
 						}
 						const ImU32 face=IM_COL32(206,206,206,255),white=IM_COL32(255,255,255,255);
 						const ImU32 bevelDark=IM_COL32(96,96,96,255),bevelBlack=IM_COL32(64,64,64,255);
@@ -15750,25 +15751,35 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						}
 						if(help)clock.status=SofiIsEnglish()?"Help is not available.":"Ayuda no disponible.";
 						if(apply||accept){
-							#if defined(_WIN32)
-							SYSTEMTIME requested={};
-							requested.wYear=(WORD)clock.year;requested.wMonth=(WORD)clock.month;requested.wDay=(WORD)clock.day;
-							requested.wHour=(WORD)clock.hour;requested.wMinute=(WORD)clock.minute;requested.wSecond=(WORD)clock.second;requested.wMilliseconds=0;
-							if(SetLocalTime(&requested)){
-								clock.status=SofiIsEnglish()?"System date and time updated.":"Fecha y hora del sistema actualizadas.";
+							// Convertir la fecha/hora elegida en un desfase relativo; no tocar el reloj anfitrión.
+							std::tm requestedLocal={};
+							requestedLocal.tm_year=clock.year-1900;
+							requestedLocal.tm_mon=clock.month-1;
+							requestedLocal.tm_mday=clock.day;
+							requestedLocal.tm_hour=clock.hour;
+							requestedLocal.tm_min=clock.minute;
+							requestedLocal.tm_sec=clock.second;
+							requestedLocal.tm_isdst=-1;
+							const std::time_t requestedVirtualEpoch=std::mktime(&requestedLocal);
+							if(requestedVirtualEpoch!=(std::time_t)-1){
+								const std::time_t hostNow=std::time(NULL);
+								clock.virtualOffsetSeconds=(long long)difftime(requestedVirtualEpoch,hostNow);
+								const std::string savedOffset=std::to_string(clock.virtualOffsetSeconds);
+								ZL_Application::SettingsSet("winos2_system_clock_offset_seconds",savedOffset.c_str());
+								DirtySettings();
 								clock.modified=false;
 								clock.initialized=false;
+								clock.status=SofiIsEnglish()?"SOFIA virtual date and time updated.":"Fecha y hora virtual de SOFIA actualizadas.";
 								if(accept)SofiWinOS2CloseWindow(29);
 							}else{
-								const DWORD error=GetLastError();char message[160]={};
-								snprintf(message,sizeof(message),SofiIsEnglish()?"Windows denied the change (error %lu).":"Windows no permitió el cambio (error %lu).",(unsigned long)error);
-								clock.status=message;
+								clock.status=SofiIsEnglish()?"Invalid virtual date or time.":"Fecha u hora virtual no válida.";
 							}
-							#else
-							clock.status=SofiIsEnglish()?"Setting the system clock is available on Windows only.":"El ajuste del reloj del sistema está disponible solo en Windows.";
-							#endif
 						}
-						if(cancel)SofiWinOS2CloseWindow(29);
+						if(cancel){
+							clock.modified=false;
+							clock.initialized=false;
+							SofiWinOS2CloseWindow(29);
+						}
 						if(!clock.status.empty())SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+22.0f,p.y+z.y-94.0f),bevelDark,clock.status.c_str());
 					}
 					ImGui::End();
