@@ -299,6 +299,12 @@ jobs:
         Copy-Item -LiteralPath $os2SystemClockIconSource -Destination $os2SystemClockIconDestination -Force
         if (-not (Test-Path -LiteralPath $os2SystemClockIconDestination -PathType Leaf)) { throw "OS/2 System Clock icon was not packaged." }
         Write-Host "Packaged and verified the dedicated OS/2 System Clock icon."
+        $os2BatteryIconSource = Join-Path (Get-Location).Path "main/assets/os2/battery_icon.png"
+        $os2BatteryIconDestination = Join-Path $os2DefaultIconsRuntime "winos2_default_icon_21.png"
+        if (-not (Test-Path -LiteralPath $os2BatteryIconSource -PathType Leaf)) { throw "Missing OS/2 Battery Status icon: $os2BatteryIconSource" }
+        Copy-Item -LiteralPath $os2BatteryIconSource -Destination $os2BatteryIconDestination -Force
+        if (-not (Test-Path -LiteralPath $os2BatteryIconDestination -PathType Leaf)) { throw "OS/2 Battery Status icon was not packaged." }
+        Write-Host "Packaged and verified the dedicated OS/2 Battery Status icon."
         # Install the four independent OS/2 desktop wallpapers.
         $os2WallpapersZip = "main/SOFI Space/backgrounds/os2fondos.zip"
         $os2WallpapersExtract = "main/dist/SOFI Space/os2_wallpapers_extract"
