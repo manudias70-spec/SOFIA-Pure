@@ -15403,8 +15403,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::SetNextWindowPos(ImVec2(4.0f,workTop),ImGuiCond_Always);
 						ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-workTop-4.0f),ImGuiCond_Always);
 					}else{
-						ImGui::SetNextWindowPos(os2CalendarPos,ImGuiCond_Always);
-						ImGui::SetNextWindowSize(os2CalendarSize,ImGuiCond_Always);
+						// Aplicar posición y tamaño al aparecer; luego permitir arrastrar libremente.
+						ImGui::SetNextWindowPos(os2CalendarPos,ImGuiCond_Appearing);
+						ImGui::SetNextWindowSize(os2CalendarSize,ImGuiCond_Appearing);
 					}
 					ImGui::SetNextWindowSizeConstraints(ImVec2(minW,minH),ImVec2(ImMax(minW,display.x-8.0f),ImMax(minH,display.y-workTop-4.0f)));
 					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
