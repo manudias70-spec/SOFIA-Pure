@@ -15803,6 +15803,162 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					ImGui::PopStyleVar(3);
 				}
 
+				// Alimentación - Estado: consulta de solo lectura, sin alterar configuración del anfitrión.
+				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2BatteryStatusOpen){
+					const ImVec2 display=ImGui::GetIO().DisplaySize;
+					const float workTop=SofiOS2WorkAreaTop(display);
+					if(SofiWinOS2BatteryStatusMaximized){
+						ImGui::SetNextWindowPos(ImVec2(4.0f,workTop),ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-workTop-4.0f),ImGuiCond_Always);
+					}else{
+						SofiWinOS2BatteryStatusPos.x=ImClamp(SofiWinOS2BatteryStatusPos.x,0.0f,ImMax(0.0f,display.x-SofiWinOS2BatteryStatusSize.x));
+						SofiWinOS2BatteryStatusPos.y=ImClamp(SofiWinOS2BatteryStatusPos.y,workTop,ImMax(workTop,display.y-SofiWinOS2BatteryStatusSize.y));
+						ImGui::SetNextWindowPos(SofiWinOS2BatteryStatusPos,ImGuiCond_Appearing);
+						ImGui::SetNextWindowSize(SofiWinOS2BatteryStatusSize,ImGuiCond_Appearing);
+					}
+					ImGui::SetNextWindowSizeConstraints(ImVec2(420.0f,260.0f),ImVec2(ImMax(420.0f,display.x-8.0f),ImMax(260.0f,display.y-workTop-4.0f)));
+					if(SofiWinOS2BatteryStatusFocusPending){ImGui::SetNextWindowFocus();SofiWinOS2BatteryStatusFocusPending=false;}
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+					if(ImGui::Begin("##WinOS2BatteryStatus",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)){
+						const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
+						bool minimizeRequested=false,maximizeRequested=false,closeRequested=false;
+						SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"Power - Status":"Alimentación - Estado",
+							"WinOS2BatteryStatus",7,SofiWinOS2BatteryStatusMaximized,
+							minimizeRequested,maximizeRequested,closeRequested);
+						if(!SofiWinOS2BatteryStatusMaximized){
+							SofiWinOS2BatteryStatusPos=ImGui::GetWindowPos();
+							SofiWinOS2BatteryStatusSize=ImGui::GetWindowSize();
+						}
+						if(maximizeRequested){
+							if(!SofiWinOS2BatteryStatusMaximized){
+								SofiWinOS2BatteryStatusRestorePos=SofiWinOS2BatteryStatusPos;
+								SofiWinOS2BatteryStatusRestoreSize=SofiWinOS2BatteryStatusSize;
+								SofiWinOS2BatteryStatusMaximized=true;
+							}else{
+								SofiWinOS2BatteryStatusMaximized=false;
+								SofiWinOS2BatteryStatusPos=SofiWinOS2BatteryStatusRestorePos;
+								SofiWinOS2BatteryStatusSize=SofiWinOS2BatteryStatusRestoreSize;
+							}
+						}
+						if(minimizeRequested)SofiWinOS2MinimizeWindow(30);
+						else if(closeRequested){SofiWinOS2CloseWindow(30);SofiWinOS2BatteryStatusMaximized=false;}
+						ImDrawList* powerDraw=ImGui::GetWindowDrawList();
+						const ImU32 face=IM_COL32(206,206,206,255),white=IM_COL32(255,255,255,255);
+						const ImU32 black=IM_COL32(0,0,0,255),blue=IM_COL32(0,0,128,255);
+						const ImU32 dark=IM_COL32(64,64,64,255),shadow=IM_COL32(96,96,96,255);
+						powerDraw->AddRectFilled(ImVec2(p.x+7.0f,p.y+55.0f),ImVec2(p.x+z.x-7.0f,p.y+z.y-7.0f),face);
+
+						bool powerAvailable=false;
+						unsigned int batteryPercent=255,acLineStatus=255,batteryFlags=255;
+						unsigned long batteryLifeSeconds=0xFFFFFFFFUL;
+						#if defined(_WIN32)
+						SYSTEM_POWER_STATUS powerStatus={};
+						if(GetSystemPowerStatus(&powerStatus)){
+							powerAvailable=true;
+							acLineStatus=powerStatus.ACLineStatus;
+							batteryFlags=powerStatus.BatteryFlag;
+							batteryPercent=powerStatus.BatteryLifePercent;
+							batteryLifeSeconds=powerStatus.BatteryLifeTime;
+						}
+					#endif
+						const bool hasBattery=(batteryFlags!=128);
+						const bool charging=(batteryFlags!=255&&(batteryFlags&8)!=0);
+						const bool lowBattery=(batteryFlags!=255&&(batteryFlags&2)!=0);
+						const bool criticalBattery=(batteryFlags!=255&&(batteryFlags&4)!=0);
+						const char* durationLabel=SofiIsEnglish()?"Battery life:":"Duración de la batería:";
+						SofiWinOS2DrawRoleText(powerDraw,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+12.0f,p.y+42.0f),blue,durationLabel);
+						char durationText[80]={};
+						if(!powerAvailable||!hasBattery)snprintf(durationText,sizeof(durationText),"%s",SofiIsEnglish()?"Not available":"No disponible");
+						else if(batteryLifeSeconds!=0xFFFFFFFFUL){
+							const unsigned long hours=batteryLifeSeconds/3600UL,minutes=(batteryLifeSeconds%3600UL)/60UL;
+							snprintf(durationText,sizeof(durationText),"%lu h %02lu min",hours,minutes);
+						}else snprintf(durationText,sizeof(durationText),"%s",SofiIsEnglish()?"Unknown":"Desconocida");
+						const ImVec2 durationSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,durationText);
+						SofiWinOS2DrawRoleText(powerDraw,SOFI_WIN3X_FONT_MENU,ImVec2(p.x+z.x-16.0f-durationSize.x,p.y+42.0f),black,durationText);
+
+						// Medidor cilíndrico de batería de la ventana, independiente de los recursos de iconos.
+						const float cx=p.x+82.0f,top=p.y+112.0f,bottom=p.y+231.0f,rx=47.0f,ry=14.0f;
+						auto makeEllipse=[&](float ex,float ey,float erx,float ery,ImVec2* points){
+							for(int n=0;n<48;++n){
+								const double angle=(double)n*6.28318530717958647692/48.0;
+								points[n]=ImVec2(ex+(float)cos(angle)*erx,ey+(float)sin(angle)*ery);
+							}
+						};
+						ImVec2 topPoints[48],bottomPoints[48];
+						makeEllipse(cx,top+8.0f,rx,ry,topPoints);
+						makeEllipse(cx,bottom-8.0f,rx,ry,bottomPoints);
+						powerDraw->AddRectFilled(ImVec2(cx-rx+2.0f,top+8.0f),ImVec2(cx+rx-2.0f,bottom-8.0f),face);
+						powerDraw->AddPolyline(topPoints,48,black,ImDrawFlags_Closed,3.0f);
+						powerDraw->AddPolyline(bottomPoints,48,black,ImDrawFlags_Closed,3.0f);
+						powerDraw->AddLine(ImVec2(cx-rx,top+8.0f),ImVec2(cx-rx,bottom-8.0f),black,3.0f);
+						powerDraw->AddLine(ImVec2(cx+rx,top+8.0f),ImVec2(cx+rx,bottom-8.0f),black,3.0f);
+						powerDraw->AddRectFilled(ImVec2(cx-13.0f,top-2.0f),ImVec2(cx+13.0f,top+4.0f),dark);
+						powerDraw->AddRect(ImVec2(cx-13.0f,top-2.0f),ImVec2(cx+13.0f,top+4.0f),black);
+						const ImVec2 innerMin(cx-20.0f,top+32.0f),innerMax(cx+20.0f,bottom-27.0f);
+						powerDraw->AddRectFilled(innerMin,innerMax,white);
+						powerDraw->AddLine(innerMin,ImVec2(innerMax.x,innerMin.y),shadow,2.0f);
+						powerDraw->AddLine(innerMin,ImVec2(innerMin.x,innerMax.y),shadow,2.0f);
+						powerDraw->AddLine(ImVec2(innerMin.x,innerMax.y),innerMax,white,2.0f);
+						powerDraw->AddLine(ImVec2(innerMax.x,innerMin.y),innerMax,white,2.0f);
+						if(powerAvailable&&hasBattery&&batteryPercent<=100){
+							const float fillHeight=(innerMax.y-innerMin.y)*(float)batteryPercent/100.0f;
+							const ImU32 fillColor=criticalBattery?IM_COL32(192,0,0,255):(lowBattery?IM_COL32(192,128,0,255):blue);
+							powerDraw->AddRectFilled(ImVec2(innerMin.x+3.0f,innerMax.y-3.0f-fillHeight),
+								ImVec2(innerMax.x-3.0f,innerMax.y-3.0f),fillColor);
+						}
+
+						auto drawPowerGroup=[&](float y,float h,const char* title){
+							const ImVec2 a(p.x+154.0f,y),b(p.x+z.x-18.0f,y+h);
+							powerDraw->AddRectFilled(a,b,face);
+							powerDraw->AddLine(a,ImVec2(a.x+15.0f,a.y),shadow,1.0f);
+							const ImVec2 titleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,title);
+							powerDraw->AddRectFilled(ImVec2(a.x+19.0f,a.y-8.0f),ImVec2(a.x+titleSize.x+27.0f,a.y+8.0f),face);
+							SofiWinOS2DrawRoleText(powerDraw,SOFI_WIN3X_FONT_MENU,ImVec2(a.x+23.0f,a.y-12.0f),blue,title);
+							powerDraw->AddLine(ImVec2(a.x+titleSize.x+30.0f,a.y),ImVec2(b.x,a.y),shadow,1.0f);
+							powerDraw->AddLine(a,ImVec2(a.x,b.y),white,2.0f);
+							powerDraw->AddLine(ImVec2(b.x,a.y),b,shadow,2.0f);
+							powerDraw->AddLine(ImVec2(a.x,b.y),b,shadow,2.0f);
+						};
+						drawPowerGroup(p.y+88.0f,91.0f,SofiIsEnglish()?"Power source":"Fuente de alimentación");
+						drawPowerGroup(p.y+192.0f,71.0f,SofiIsEnglish()?"Battery status":"Estado de la batería");
+
+						// Enchufe de CA estilizado; el texto siempre proviene del estado consultado.
+						const float plugX=p.x+z.x*0.69f,plugY=p.y+123.0f;
+						powerDraw->AddLine(ImVec2(plugX-6.0f,plugY-9.0f),ImVec2(plugX-6.0f,plugY+1.0f),black,3.0f);
+						powerDraw->AddLine(ImVec2(plugX+6.0f,plugY-9.0f),ImVec2(plugX+6.0f,plugY+1.0f),black,3.0f);
+						powerDraw->AddLine(ImVec2(plugX-9.0f,plugY+1.0f),ImVec2(plugX+9.0f,plugY+1.0f),black,3.0f);
+						powerDraw->AddLine(ImVec2(plugX,plugY+1.0f),ImVec2(plugX,plugY+15.0f),black,3.0f);
+						powerDraw->AddLine(ImVec2(plugX,plugY+15.0f),ImVec2(plugX+8.0f,plugY+22.0f),black,3.0f);
+
+						const char* sourceText=!powerAvailable?(SofiIsEnglish()?"Unknown":"Desconocida"):
+							(acLineStatus==1?(SofiIsEnglish()?"AC power":"Alimentación CA"):
+							(acLineStatus==0?(SofiIsEnglish()?"Battery":"Batería"):(SofiIsEnglish()?"Unknown":"Desconocida")));
+						const char* batteryText=!powerAvailable?(SofiIsEnglish()?"Unknown":"Desconocido"):
+							(!hasBattery?(SofiIsEnglish()?"Unknown":"Desconocido"):
+							(charging?(SofiIsEnglish()?"Charging":"Cargando"):
+							(criticalBattery?(SofiIsEnglish()?"Critical":"Crítica"):
+							(lowBattery?(SofiIsEnglish()?"Low":"Baja"):
+							(batteryPercent<=100?(SofiIsEnglish()?"Available":"Disponible"):(SofiIsEnglish()?"Unknown":"Desconocido"))))));
+						const ImVec2 sourceSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,sourceText);
+						SofiWinOS2DrawRoleText(powerDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(p.x+154.0f+(z.x-172.0f-sourceSize.x)*0.5f,p.y+151.0f),blue,sourceText);
+						char batteryStatusText[80]={};
+						if(powerAvailable&&hasBattery&&batteryPercent<=100)
+							snprintf(batteryStatusText,sizeof(batteryStatusText),"%s - %u%%",batteryText,batteryPercent);
+						else snprintf(batteryStatusText,sizeof(batteryStatusText),"%s",batteryText);
+						const ImVec2 batteryStatusSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,batteryStatusText);
+						SofiWinOS2DrawRoleText(powerDraw,SOFI_WIN3X_FONT_MENU,
+							ImVec2(p.x+154.0f+(z.x-172.0f-batteryStatusSize.x)*0.5f,p.y+218.0f),blue,batteryStatusText);
+					}
+					ImGui::End();
+					ImGui::PopStyleColor(2);
+					ImGui::PopStyleVar(3);
+				}
+
 // Calendario anual: ventana OS/2 independiente, accesible desde Programas.
 				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&os2CalendarOpen){
 					const ImVec2 display=ImGui::GetIO().DisplaySize;
