@@ -15475,8 +15475,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						calendarDraw->AddRectFilled(calendarAreaMin,calendarAreaMax,IM_COL32(192,192,192,255));
 						calendarDraw->AddLine(calendarAreaMin,ImVec2(calendarAreaMax.x,calendarAreaMin.y),IM_COL32(96,96,96,255),1.0f);
 						calendarDraw->AddLine(calendarAreaMin,ImVec2(calendarAreaMin.x,calendarAreaMax.y),IM_COL32(96,96,96,255),1.0f);
-						calendarDraw->AddLine(ImVec2(calendarAreaMin.x,calendarAreaMax.y-1.0f),ImVec2(calendarAreaMax.x,calendarAreaMax.y-1.0f),IM_COL32(255,255,255,255),1.0f);
-						calendarDraw->AddLine(ImVec2(calendarAreaMax.x-1.0f,calendarAreaMin.y),ImVec2(calendarAreaMax.x-1.0f,calendarAreaMax.y),IM_COL32(255,255,255,255),1.0f);
+						calendarDraw->AddLine(ImVec2(calendarAreaMin.x,calendarAreaMax.y-1.0f),ImVec2(calendarAreaMax.x,calendarAreaMax.y-1.0f),IM_COL32(128,128,128,255),1.0f);
+						calendarDraw->AddLine(ImVec2(calendarAreaMax.x-1.0f,calendarAreaMin.y),ImVec2(calendarAreaMax.x-1.0f,calendarAreaMax.y),IM_COL32(128,128,128,255),1.0f);
 						for(int month=0;month<12;++month){
 							const int col=month%4,row=month/4;
 							const ImVec2 a(gridX+col*(monthW+monthGapX),gridY+row*(monthH+monthGapY));
