@@ -670,7 +670,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  const ImU32 frameHi=IM_COL32(255,255,255,255),frameMid=IM_COL32(160,160,160,255),frameLo=IM_COL32(96,96,96,255);
- const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"OS2IconsPanel")==0 || strcmp(id,"OS2VolumeControl")==0 || strcmp(id,"WinOS2SystemClock")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0 || strcmp(id,"WinOS2MinimizedViewer")==0);
+ const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"OS2IconsPanel")==0 || strcmp(id,"OS2VolumeControl")==0 || strcmp(id,"WinOS2SystemClock")==0 || strcmp(id,"WinOS2BatteryStatus")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0 || strcmp(id,"WinOS2MinimizedViewer")==0);
  d->AddRectFilled(p,e,g);
  if(isMasterPanelFrame)
  {
@@ -690,7 +690,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  d->AddRectFilled(ImVec2(p.x+1,p.y+1),ImVec2(e.x-1,p.y+2),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,e.y-7),w);d->AddRectFilled(ImVec2(p.x+7,p.y+31),ImVec2(e.x-7,p.y+55),g);d->AddRectFilled(ImVec2(p.x+35,p.y+7),ImVec2(e.x-7,p.y+31),b);
  const bool isOS2IconView = id && (strcmp(id, "WinOS2System") == 0 || strcmp(id, "WinOS2SystemConfiguration") == 0 || strcmp(id, "WinOS2CommandIndicators") == 0 || strcmp(id, "WinOS2MinimizedViewer") == 0);
  const bool isOS2VolumeControl = id && strcmp(id, "OS2VolumeControl") == 0;
- const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0 || strcmp(id, "OS2DisketteError") == 0 || strcmp(id, "WinOS2Calendar") == 0 || strcmp(id, "WinOS2SystemClock") == 0 || isOS2VolumeControl);
+ const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0 || strcmp(id, "OS2DisketteError") == 0 || strcmp(id, "WinOS2Calendar") == 0 || strcmp(id, "WinOS2SystemClock") == 0 || strcmp(id, "WinOS2BatteryStatus") == 0 || isOS2VolumeControl);
  const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : (isOS2HelpPanel ? "" : " - Propiedades");
  const std::string os2Caption = std::string(title ? title : "") + os2CaptionSuffix;
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
@@ -759,7 +759,15 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  }
  if(sysClicked)ImGui::OpenPopup("##OS2SysPopup");
  ImGui::SetNextWindowPos(ImVec2(sysMin.x,sysMax.y),ImGuiCond_Appearing);ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(6.0f,4.0f));ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));ImGui::PushStyleColor(ImGuiCol_Header,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderHovered,IM_COL32(0,0,128,255));ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
- if(ImGui::BeginPopup("##OS2SysPopup")){if(ImGui::MenuItem("Cerrar")){close=true;if(SofiIsOS2Skin(SofiSkinSelection))SofiPlaySystemSound("os2_close_minimize");}ImGui::EndPopup();}
+ if(ImGui::BeginPopup("##OS2SysPopup")){
+  if(id && strcmp(id,"WinOS2System")==0 && ImGui::MenuItem(SofiIsEnglish()?"Power - Status":"Alimentación - Estado")){
+   SofiWinOS2BatteryStatusOpen=true;
+   SofiWinOS2BatteryStatusFocusPending=true;
+   SofiPlaySystemSound("ENTER");
+  }
+  if(ImGui::MenuItem(SofiIsEnglish()?"Close":"Cerrar")){close=true;if(SofiIsOS2Skin(SofiSkinSelection))SofiPlaySystemSound("os2_close_minimize");}
+  ImGui::EndPopup();
+ }
  ImGui::PopStyleColor(7);ImGui::PopStyleVar(4);
  ImGui::SetCursorScreenPos(ImVec2(p.x+35,p.y+7));ImGui::InvisibleButton("##OS2Drag",ImVec2(ImMax(1.0f,z.x-110),23));
  if(ImGui::IsItemActive()&&ImGui::IsMouseDragging(ImGuiMouseButton_Left)){
