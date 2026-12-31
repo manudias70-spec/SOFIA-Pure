@@ -283,7 +283,7 @@ jobs:
         if (-not (Test-Path -LiteralPath $os2DefaultIconsZip -PathType Leaf)) { throw "Missing OS/2 default icon pack: $os2DefaultIconsZip" }
         New-Item -ItemType Directory -Force -Path $os2DefaultIconsExtract,$os2DefaultIconsRuntime | Out-Null
         Expand-Archive -LiteralPath $os2DefaultIconsZip -DestinationPath $os2DefaultIconsExtract -Force
-        $expectedOS2DefaultIconIds = @(2,5,6,7,8,10,12,13,14,15,16,17,18,19,20)
+        $expectedOS2DefaultIconIds = @(2,5,6,7,8,10,12,13,14,15,16,17,18,19)
         foreach ($iconId in $expectedOS2DefaultIconIds) {
           $matches = @(Get-ChildItem -LiteralPath $os2DefaultIconsExtract -Filter "winos2_desktop_icon_${iconId}_*.png" -File -Recurse)
           if ($matches.Count -ne 1) { throw "OS/2 default icon pack: expected one PNG for object ID $iconId, found $($matches.Count)" }
@@ -291,7 +291,7 @@ jobs:
           Copy-Item -LiteralPath $matches[0].FullName -Destination $destination -Force
         }
         $packagedOS2DefaultIconCount = @($expectedOS2DefaultIconIds | Where-Object { Test-Path -LiteralPath (Join-Path $os2DefaultIconsRuntime "winos2_default_icon_$_.png") -PathType Leaf }).Count
-        if ($packagedOS2DefaultIconCount -ne 15) { throw "Expected 14 OS/2 default icons, packaged $packagedOS2DefaultIconCount" }
+        if ($packagedOS2DefaultIconCount -ne 14) { throw "Expected 14 OS/2 default icons, packaged $packagedOS2DefaultIconCount" }
         Write-Host "Packaged and verified $packagedOS2DefaultIconCount default OS/2 object icons."
         $os2SystemClockIconSource = "main/assets/os2/system_clock_icon.png"
         $os2SystemClockIconDestination = Join-Path $os2DefaultIconsRuntime "winos2_default_icon_20.png"
@@ -895,7 +895,7 @@ jobs:
         if (-not (Test-Path -LiteralPath $os2DefaultIconsZip -PathType Leaf)) { throw "Missing OS/2 default icon pack: $os2DefaultIconsZip" }
         New-Item -ItemType Directory -Force -Path $os2DefaultIconsExtract,$os2DefaultIconsRuntime | Out-Null
         Expand-Archive -LiteralPath $os2DefaultIconsZip -DestinationPath $os2DefaultIconsExtract -Force
-        $expectedOS2DefaultIconIds = @(2,5,6,7,8,10,12,13,14,15,16,17,18,19,20)
+        $expectedOS2DefaultIconIds = @(2,5,6,7,8,10,12,13,14,15,16,17,18,19)
         foreach ($iconId in $expectedOS2DefaultIconIds) {
           $matches = @(Get-ChildItem -LiteralPath $os2DefaultIconsExtract -Filter "winos2_desktop_icon_${iconId}_*.png" -File -Recurse)
           if ($matches.Count -ne 1) { throw "OS/2 default icon pack: expected one PNG for object ID $iconId, found $($matches.Count)" }
@@ -903,7 +903,7 @@ jobs:
           Copy-Item -LiteralPath $matches[0].FullName -Destination $destination -Force
         }
         $packagedOS2DefaultIconCount = @($expectedOS2DefaultIconIds | Where-Object { Test-Path -LiteralPath (Join-Path $os2DefaultIconsRuntime "winos2_default_icon_$_.png") -PathType Leaf }).Count
-        if ($packagedOS2DefaultIconCount -ne 15) { throw "Expected 14 OS/2 default icons, packaged $packagedOS2DefaultIconCount" }
+        if ($packagedOS2DefaultIconCount -ne 14) { throw "Expected 14 OS/2 default icons, packaged $packagedOS2DefaultIconCount" }
         Write-Host "Packaged and verified $packagedOS2DefaultIconCount default OS/2 object icons."
         $os2SystemClockIconSource = "main/assets/os2/system_clock_icon.png"
         $os2SystemClockIconDestination = Join-Path $os2DefaultIconsRuntime "winos2_default_icon_20.png"
