@@ -796,11 +796,11 @@ static ImVec2 os2CalendarRestorePos, os2CalendarRestoreSize;
 
 struct SofiWinOS2SystemClockWindowState
 {
- bool initialized, maximized;
+ bool initialized, maximized, modified;
  int activeTab, year, month, day, hour, minute, second;
  ImVec2 pos, size, restoredPos, restoredSize;
  std::string status;
- SofiWinOS2SystemClockWindowState() : initialized(false), maximized(false),
+ SofiWinOS2SystemClockWindowState() : initialized(false), maximized(false), modified(false),
   activeTab(0), year(2026), month(12), day(30), hour(10), minute(10), second(35),
   pos(130.0f,90.0f), size(900.0f,680.0f),
   restoredPos(130.0f,90.0f), restoredSize(900.0f,680.0f), status() {}
@@ -15494,6 +15494,18 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							clock.hour=local.tm_hour;clock.minute=local.tm_min;clock.second=local.tm_sec;
 							clock.initialized=true;
 						}
+						// Mientras el usuario no edite, mantener campos y agujas sincronizados con la hora local real.
+						if(!clock.modified){
+							const std::time_t liveNow=std::time(NULL);
+							std::tm liveLocal={};
+							#if defined(_WIN32)
+							localtime_s(&liveLocal,&liveNow);
+							#else
+							if(const std::tm* value=std::localtime(&liveNow))liveLocal=*value;
+							#endif
+							clock.year=liveLocal.tm_year+1900;clock.month=liveLocal.tm_mon+1;clock.day=liveLocal.tm_mday;
+							clock.hour=liveLocal.tm_hour;clock.minute=liveLocal.tm_min;clock.second=liveLocal.tm_sec;
+						}
 						const ImU32 face=IM_COL32(206,206,206,255),white=IM_COL32(255,255,255,255);
 						const ImU32 bevelDark=IM_COL32(96,96,96,255),bevelBlack=IM_COL32(64,64,64,255);
 						const ImU32 blue=IM_COL32(0,0,128,255),black=IM_COL32(0,0,0,255),red=IM_COL32(192,0,0,255);
@@ -15584,9 +15596,11 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							const std::vector<std::string>& monthItems=SofiIsEnglish()?monthItemsEN:monthItemsES;
 							for(int i=0;i<3;++i)SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(fieldX[i]+4.0f,labelY),black,dateLabels[i]);
 							int dayIndex=ImClamp(clock.day-1,0,30),monthIndex=ImClamp(clock.month-1,0,11),yearIndex=ImClamp(clock.year-1970,0,130);
-							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockDay",dayItems,dayIndex,fieldX[0],fieldX[0],fieldY);
-							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockMonth",monthItems,monthIndex,fieldX[1],fieldX[1],fieldY);
-							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockYear",yearItems,yearIndex,fieldX[2],fieldX[2],fieldY);
+							bool dateChanged=false;
+							dateChanged|=SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockDay",dayItems,dayIndex,fieldX[0],fieldX[0],fieldY);
+							dateChanged|=SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockMonth",monthItems,monthIndex,fieldX[1],fieldX[1],fieldY);
+							dateChanged|=SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockYear",yearItems,yearIndex,fieldX[2],fieldX[2],fieldY);
+							if(dateChanged)clock.modified=true;
 							clock.day=dayIndex+1;clock.month=monthIndex+1;clock.year=1970+yearIndex;
 							const int monthLengths[12]={31,28,31,30,31,30,31,31,30,31,30,31};
 							const bool leap=(clock.year%4==0&&(clock.year%100!=0||clock.year%400==0));
@@ -15599,9 +15613,11 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							const float timeX[3]={rightX+14.0f,rightX+143.0f,rightX+272.0f};
 							for(int i=0;i<3;++i)SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(timeX[i]+4.0f,timeLabelY),black,timeLabels[i]);
 							int hourIndex=ImClamp(clock.hour,0,23),minuteIndex=ImClamp(clock.minute,0,59),secondIndex=ImClamp(clock.second,0,59);
-							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockHour",hourItems,hourIndex,timeX[0],timeX[0],timeFieldY);
-							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockMinute",minuteItems,minuteIndex,timeX[1],timeX[1],timeFieldY);
-							SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockSecond",minuteItems,secondIndex,timeX[2],timeX[2],timeFieldY);
+							bool timeChanged=false;
+							timeChanged|=SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockHour",hourItems,hourIndex,timeX[0],timeX[0],timeFieldY);
+							timeChanged|=SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockMinute",minuteItems,minuteIndex,timeX[1],timeX[1],timeFieldY);
+							timeChanged|=SofiWinOS2DrawGamePropertiesSpinButton("OS2ClockSecond",minuteItems,secondIndex,timeX[2],timeX[2],timeFieldY);
+							if(timeChanged)clock.modified=true;
 							clock.hour=hourIndex;clock.minute=minuteIndex;clock.second=secondIndex;
 							const float syncY=timeGroupY+145.0f;
 							ImGui::SetCursorScreenPos(ImVec2(rightX+16.0f,syncY));
@@ -15648,6 +15664,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							requested.wHour=(WORD)clock.hour;requested.wMinute=(WORD)clock.minute;requested.wSecond=(WORD)clock.second;requested.wMilliseconds=0;
 							if(SetLocalTime(&requested)){
 								clock.status=SofiIsEnglish()?"System date and time updated.":"Fecha y hora del sistema actualizadas.";
+								clock.modified=false;
+								clock.initialized=false;
 								if(accept)SofiWinOS2CloseWindow(29);
 							}else{
 								const DWORD error=GetLastError();char message[160]={};
