@@ -40,6 +40,7 @@
 
 #include <cfloat>
 #include <ctime>
+#include <chrono>
 #include <cstdlib>
 #include <atomic>
 #include <cstring>
@@ -640,6 +641,31 @@ static void SofiWinOS2DrawMinimizedViewerIcon(ImDrawList* draw,const ImVec2& min
  for(int row=0;row<3;++row)draw->AddLine(ImVec2(frontMin.x+w*0.10f,frontMin.y+h*(0.30f+row*0.14f)),ImVec2(frontMax.x-w*0.10f,frontMin.y+h*(0.30f+row*0.14f)),ink,1.0f);
 }
 static bool SofiPlaySystemSound(const char* id);
+static void SofiWinOS2DrawSystemClockGlyph(ImDrawList* draw, const ImVec2& a, const ImVec2& b)
+{
+	if (!draw) return;
+	const ImU32 ink=IM_COL32(32,32,32,255),white=IM_COL32(255,255,255,255);
+	const ImU32 blue=IM_COL32(0,0,128,255),red=IM_COL32(192,0,0,255);
+	const ImVec2 center((a.x+b.x)*0.5f,(a.y+b.y)*0.5f);
+	const float radius=ImMax(2.0f,ImMin(b.x-a.x,b.y-a.y)*0.43f);
+	const double pi=3.14159265358979323846;
+	draw->AddCircleFilled(center,radius,white,32);
+	draw->AddCircle(center,radius,ink,32,1.5f);
+	for(int tick=0;tick<12;++tick){
+		const double angle=(double)tick*pi/6.0-pi*0.5;
+		const float outer=radius-1.5f,inner=outer-(tick%3==0?3.0f:1.5f);
+		draw->AddLine(ImVec2(center.x+(float)cos(angle)*inner,center.y+(float)sin(angle)*inner),
+			ImVec2(center.x+(float)cos(angle)*outer,center.y+(float)sin(angle)*outer),
+			tick%3==0?blue:ink,tick%3==0?1.4f:0.8f);
+	}
+	const double hourAngle=-pi*0.5+pi/3.0,minuteAngle=-pi*0.5+pi/8.0;
+	draw->AddLine(center,ImVec2(center.x+(float)cos(hourAngle)*radius*0.42f,
+		center.y+(float)sin(hourAngle)*radius*0.42f),ink,2.0f);
+	draw->AddLine(center,ImVec2(center.x+(float)cos(minuteAngle)*radius*0.72f,
+		center.y+(float)sin(minuteAngle)*radius*0.72f),ink,1.2f);
+	draw->AddCircleFilled(center,1.8f,red,12);
+}
+
 static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
@@ -715,6 +741,8 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
   ? SofiWinOS2LoadDesktopObjectIconTexture(desktopObjectId) : 0;
  if(customObjectIcon)
   d->AddImage((ImTextureID)(intptr_t)customObjectIcon,sysMin,sysMax);
+ else if(id && strcmp(id,"WinOS2SystemClock")==0)
+  SofiWinOS2DrawSystemClockGlyph(d,ImVec2(sysMin.x+1.0f,sysMin.y+1.0f),ImVec2(sysMax.x-1.0f,sysMax.y-1.0f));
  else if(id && strcmp(id,"OS2FontsCopy")==0)
   SofiWinOS2DrawFontsCopyIcon(d,ImVec2(sysMin.x+1.0f,sysMin.y+1.0f),ImVec2(sysMax.x-1.0f,sysMax.y-1.0f));
  else if(isOS2VolumeControl)
@@ -14964,6 +14992,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						const ImVec2 iconMax(iconMin.x+os2DesktopIconDisplaySize,iconMin.y+os2DesktopIconDisplaySize);
 						const unsigned int clockIconTexture=SofiWinOS2LoadDesktopObjectIconTexture(20);
 						if(clockIconTexture)systemDraw->AddImage((ImTextureID)(intptr_t)clockIconTexture,iconMin,iconMax);
+						else SofiWinOS2DrawSystemClockGlyph(systemDraw,iconMin,iconMax);
 						const float labelTop=cellMin.y+os2DesktopIconLabelOffset-1.0f;
 						const float labelWidth=ImMax(os2SystemClockLine1Size.x,os2SystemClockLine2Size.x);
 						const ImVec2 labelMin(cellMin.x+(cellSize.x-labelWidth)*0.5f-3.0f,labelTop);
@@ -15509,30 +15538,73 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						const ImU32 face=IM_COL32(206,206,206,255),white=IM_COL32(255,255,255,255);
 						const ImU32 bevelDark=IM_COL32(96,96,96,255),bevelBlack=IM_COL32(64,64,64,255);
 						const ImU32 blue=IM_COL32(0,0,128,255),black=IM_COL32(0,0,0,255),red=IM_COL32(192,0,0,255);
-						const float contentTop=p.y+58.0f;
-						const ImVec2 tabA(p.x+24.0f,contentTop),tabB(tabA.x+166.0f,tabA.y+31.0f);
-						const ImVec2 tabC(tabB.x+7.0f,tabA.y),tabD(tabC.x+166.0f,tabA.y+31.0f);
-						ImGui::SetCursorScreenPos(tabA);const bool dateTabClick=ImGui::InvisibleButton("##OS2ClockDateTab",ImVec2(166.0f,31.0f));
-						ImGui::SetCursorScreenPos(tabC);const bool zoneTabClick=ImGui::InvisibleButton("##OS2ClockZoneTab",ImVec2(166.0f,31.0f));
-						if(dateTabClick){clock.activeTab=0;SofiPlaySystemSound("SELECT");}
-						if(zoneTabClick){clock.activeTab=1;SofiPlaySystemSound("SELECT");}
-						auto drawTab=[&](const ImVec2& a,const ImVec2& b,const char* label,bool active){
-							draw->AddRectFilled(a,b,face);
-							draw->AddLine(a,ImVec2(b.x-1.0f,a.y),white,2.0f);
-							draw->AddLine(a,ImVec2(a.x,a.y+25.0f),white,2.0f);
-							draw->AddLine(ImVec2(a.x+1.0f,b.y-1.0f),ImVec2(b.x,b.y-1.0f),bevelDark,1.0f);
-							draw->AddLine(ImVec2(b.x-1.0f,a.y),ImVec2(b.x-1.0f,b.y),bevelBlack,1.0f);
-							const ImVec2 ts=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,label);
-							SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(a.x+(b.x-a.x-ts.x)*0.5f,a.y+(31.0f-ts.y)*0.5f),active?blue:black,label);
+						// Hoja OS/2 con pestañas del Panel Maestro y franja inferior SOFI.
+						const ImVec2 footerPageMin(p.x+12.0f,p.y+54.0f);
+						const ImVec2 footerPageMax(p.x+z.x-12.0f,p.y+z.y-70.0f);
+						draw->AddRectFilled(footerPageMin,footerPageMax,face);
+						const char* clockTabLabels[2]={SofiIsEnglish()?"Date and time":"Fecha y hora",SofiIsEnglish()?"Time zone":"Zona horaria"};
+						const char* clockTabIds[2]={"##OS2ClockMasterTab0","##OS2ClockMasterTab1"};
+						const float tabBase=footerPageMin.y;
+						const float tabLeftShoulder=10.0f,tabRightShoulder=12.0f,tabOverlap=10.0f;
+						const float tabTwoSpaces=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,"  ").x;
+						const ImVec2 tabTextSizes[2]={
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,clockTabLabels[0]),
+							SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,clockTabLabels[1])
 						};
-						drawTab(tabA,tabB,SofiIsEnglish()?"Date and time":"Fecha y hora",clock.activeTab==0);
-						drawTab(tabC,tabD,SofiIsEnglish()?"Time zone":"Zona horaria",clock.activeTab==1);
-						const ImVec2 panelMin(p.x+16.0f,contentTop+31.0f),panelMax(p.x+z.x-16.0f,p.y+z.y-68.0f);
+						const float tabTextHeight=ImMax(tabTextSizes[0].y,tabTextSizes[1].y);
+						const float tabTop=tabBase-tabTextHeight-6.0f;
+						float tabWidths[2]={},tabX[2]={};
+						const float tabStart=footerPageMin.x+7.0f;
+						for(int i=0;i<2;++i){
+							tabWidths[i]=tabTextSizes[i].x+tabTwoSpaces*2.0f+tabLeftShoulder+tabRightShoulder;
+							tabX[i]=(i==0)?tabStart:tabX[i-1]+tabWidths[i-1]-tabOverlap;
+						}
+						auto drawClockEdge=[&](const ImVec2& a,const ImVec2& b,ImU32 shade,float ox,float oy){
+							draw->AddLine(a,b,face,1.0f);
+							draw->AddLine(ImVec2(a.x+ox,a.y+oy),ImVec2(b.x+ox,b.y+oy),shade,2.0f);
+						};
+						const ImU32 outerLight=IM_COL32(238,238,238,255),outerShadow=IM_COL32(128,128,128,255);
+						drawClockEdge(footerPageMin,ImVec2(tabX[0],tabBase),outerLight,0.0f,1.0f);
+						const float lastTabEnd=tabX[1]+tabWidths[1];
+						drawClockEdge(ImVec2(lastTabEnd,tabBase),ImVec2(footerPageMax.x,footerPageMin.y),outerShadow,0.0f,1.0f);
+						drawClockEdge(ImVec2(footerPageMax.x,footerPageMin.y),footerPageMax,outerShadow,-1.0f,0.0f);
+						drawClockEdge(footerPageMax,ImVec2(footerPageMin.x,footerPageMax.y),outerShadow,0.0f,-1.0f);
+						drawClockEdge(ImVec2(footerPageMin.x,footerPageMax.y),footerPageMin,outerLight,1.0f,0.0f);
+						const ImU32 clockTabColors[2]={IM_COL32(65,198,220,255),IM_COL32(143,218,177,255)};
+						auto drawClockMasterTab=[&](int i){
+							const bool active=(i==clock.activeTab);
+							const ImVec2 tabFill[4]={
+								ImVec2(tabX[i],tabBase),
+								ImVec2(tabX[i]+tabLeftShoulder,tabTop),
+								ImVec2(tabX[i]+tabWidths[i]-tabRightShoulder,tabTop),
+								ImVec2(tabX[i]+tabWidths[i],tabBase)
+							};
+							draw->AddConvexPolyFilled(tabFill,4,clockTabColors[i]);
+							if(active)for(int step=0;step<7;++step){
+								const float inset=(float)step;
+								draw->AddRectFilled(ImVec2(tabX[i]+inset,tabBase+(float)step),
+									ImVec2(tabX[i]+tabWidths[i]-inset,tabBase+(float)step+1.0f),clockTabColors[i]);
+							}
+							if(!active)draw->AddLine(ImVec2(tabX[i],tabBase),ImVec2(tabX[i]+tabWidths[i],tabBase),outerShadow,1.0f);
+							drawClockEdge(tabFill[0],tabFill[1],outerLight,0.0f,1.0f);
+							drawClockEdge(tabFill[1],tabFill[2],outerLight,0.0f,1.0f);
+							drawClockEdge(tabFill[2],tabFill[3],outerShadow,0.0f,1.0f);
+							const ImVec2 labelPos(tabX[i]+(tabWidths[i]-tabTextSizes[i].x)*0.5f,
+								tabTop+(tabBase-tabTop-tabTextSizes[i].y)*0.5f+2.0f);
+							SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,labelPos,black,clockTabLabels[i]);
+							if(active)SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(labelPos.x+0.45f,labelPos.y),black,clockTabLabels[i]);
+						};
+						for(int i=1;i>=0;--i)if(i!=clock.activeTab)drawClockMasterTab(i);
+						drawClockMasterTab(clock.activeTab);
+						for(int i=1;i>=0;--i){
+							ImGui::SetCursorScreenPos(ImVec2(tabX[i],tabTop));
+							if(ImGui::InvisibleButton(clockTabIds[i],ImVec2(tabWidths[i],tabBase-tabTop))){
+								clock.activeTab=i;
+								SofiPlaySystemSound("SELECT");
+							}
+						}
+						const ImVec2 panelMin(p.x+16.0f,tabBase+35.0f),panelMax(p.x+z.x-16.0f,footerPageMax.y);
 						draw->AddRectFilled(panelMin,panelMax,face);
-						draw->AddLine(panelMin,ImVec2(panelMax.x,panelMin.y),white,2.0f);
-						draw->AddLine(panelMin,ImVec2(panelMin.x,panelMax.y),white,2.0f);
-						draw->AddLine(ImVec2(panelMin.x,panelMax.y-1.0f),ImVec2(panelMax.x,panelMax.y-1.0f),bevelDark,1.0f);
-						draw->AddLine(ImVec2(panelMax.x-1.0f,panelMin.y),ImVec2(panelMax.x-1.0f,panelMax.y),bevelDark,1.0f);
 						if(clock.activeTab==0){
 							const ImVec2 clockPanelMin(p.x+34.0f,panelMin.y+24.0f),clockPanelMax(p.x+356.0f,panelMax.y-24.0f);
 							draw->AddRectFilled(clockPanelMin,clockPanelMax,face);
@@ -15561,8 +15633,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								const ImVec2 textSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,numberText);
 								SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(center.x+(float)cos(angle)*r-textSize.x*0.5f,center.y+(float)sin(angle)*r-textSize.y*0.5f),black,numberText);
 							}
-							const float secondSweep=(float)clock.second+(float)fmod(ImGui::GetTime(),1.0);
-							const double hourAngle=((clock.hour%12)+(clock.minute/60.0)+(clock.second/3600.0))*pi/6.0-pi*0.5;
+							const double preciseWallSeconds=std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
+							const double secondSweep=(double)clock.second+(preciseWallSeconds-std::floor(preciseWallSeconds));
+							const double hourAngle=((clock.hour%12)+(clock.minute/60.0)+(secondSweep/3600.0))*pi/6.0-pi*0.5;
 							const double minuteAngle=(clock.minute+secondSweep/60.0)*pi/30.0-pi*0.5;
 							const double secondAngle=secondSweep*pi/30.0-pi*0.5;
 							draw->AddLine(center,ImVec2(center.x+(float)cos(hourAngle)*(radius*0.48f),center.y+(float)sin(hourAngle)*(radius*0.48f)),black,6.0f);
@@ -15646,16 +15719,35 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							const char* zoneNote=SofiIsEnglish()?"This window displays the time zone configured in Windows.":"Esta ventana muestra la zona horaria configurada en Windows.";
 							SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_MENU,ImVec2(rightX,panelMin.y+160.0f),black,zoneNote);
 						}
-						const float buttonY=p.y+z.y-53.0f,buttonW=118.0f,buttonGap=14.0f;
+						// Pie SOFI: misma franja y relieve de botones que Panel Maestro.
+						const float footerTop=p.y+z.y-48.0f;
+						const ImVec2 footerMin(p.x+7.0f,footerTop),footerMax(p.x+z.x-7.0f,p.y+z.y-7.0f);
+						draw->AddRectFilled(footerMin,footerMax,face);
+						draw->AddLine(footerMin,ImVec2(footerMax.x,footerMin.y),bevelDark,1.0f);
+						draw->AddLine(ImVec2(footerMin.x,footerMin.y+1.0f),ImVec2(footerMax.x,footerMin.y+1.0f),white,1.0f);
+						const char* clockFooterLabels[4]={
+							SofiIsEnglish()?"OK":"Aceptar",SofiIsEnglish()?"Apply":"Aplicar",
+							SofiIsEnglish()?"Cancel":"Cancelar",SofiIsEnglish()?"Help":"Ayuda"
+						};
+						const char* clockFooterIds[4]={"##OS2ClockAccept","##OS2ClockApply","##OS2ClockCancel","##OS2ClockHelp"};
+						const float buttonW=118.0f,buttonGap=14.0f;
 						const float buttonStart=p.x+(z.x-(buttonW*4.0f+buttonGap*3.0f))*0.5f;
-						ImGui::SetCursorScreenPos(ImVec2(buttonStart,buttonY));
-						const bool accept=SofiWinOS2DrawBeveledButton("##OS2ClockAccept",SofiIsEnglish()?"OK":"Aceptar",ImVec2(buttonW,32.0f));
-						ImGui::SetCursorScreenPos(ImVec2(buttonStart+(buttonW+buttonGap),buttonY));
-						const bool apply=SofiWinOS2DrawBeveledButton("##OS2ClockApply",SofiIsEnglish()?"Apply":"Aplicar",ImVec2(buttonW,32.0f));
-						ImGui::SetCursorScreenPos(ImVec2(buttonStart+2.0f*(buttonW+buttonGap),buttonY));
-						const bool cancel=SofiWinOS2DrawBeveledButton("##OS2ClockCancel",SofiIsEnglish()?"Cancel":"Cancelar",ImVec2(buttonW,32.0f));
-						ImGui::SetCursorScreenPos(ImVec2(buttonStart+3.0f*(buttonW+buttonGap),buttonY));
-						const bool help=SofiWinOS2DrawBeveledButton("##OS2ClockHelp",SofiIsEnglish()?"Help":"Ayuda",ImVec2(buttonW,32.0f));
+						bool accept=false,apply=false,cancel=false,help=false;
+						for(int footerIndex=0;footerIndex<4;++footerIndex){
+							const ImVec2 bmin(buttonStart+footerIndex*(buttonW+buttonGap),footerTop+9.0f);
+							const ImVec2 bmax(bmin.x+buttonW,p.y+z.y-15.0f);
+							const bool pressed=ImGui::IsWindowHovered()&&ImGui::IsMouseDown(ImGuiMouseButton_Left)&&ImRect(bmin,bmax).Contains(ImGui::GetIO().MousePos);
+							SofiWinOS2DrawFooterButton(draw,bmin,bmax,clockFooterLabels[footerIndex],face,white,bevelDark,pressed);
+							ImGui::SetCursorScreenPos(bmin);
+							const bool clicked=ImGui::InvisibleButton(clockFooterIds[footerIndex],ImVec2(bmax.x-bmin.x,bmax.y-bmin.y));
+							if(clicked){
+								SofiPlaySystemSound("ENTER");
+								if(footerIndex==0)accept=true;
+								else if(footerIndex==1)apply=true;
+								else if(footerIndex==2)cancel=true;
+								else help=true;
+							}
+						}
 						if(help)clock.status=SofiIsEnglish()?"Help is not available.":"Ayuda no disponible.";
 						if(apply||accept){
 							#if defined(_WIN32)
