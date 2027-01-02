@@ -15255,8 +15255,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 									currentPath.substr(slash == std::string::npos ? 0 : slash + 1);
 							}
 							SofiWinOS2SystemSoundsOpeningSnapshotValid = true;
-							SofiWinOS2SystemSoundsPanelOpen = true;
-							SofiWinOS2SystemSoundsPanelFocusPending = true;
+							// Restore through the shared OS/2 window registry so a previously
+							// minimized panel is unhidden as well as focused.
+							SofiWinOS2RestoreMinimizedWindow(2);
 						}
 					}
 					// Visor de ventanas minimizadas: acceso WPS dentro de Sistema OS/2.
