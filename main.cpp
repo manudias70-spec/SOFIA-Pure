@@ -703,7 +703,8 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  const bool isOS2IconView = id && (strcmp(id, "WinOS2System") == 0 || strcmp(id, "WinOS2SystemConfiguration") == 0 || strcmp(id, "WinOS2CommandIndicators") == 0 || strcmp(id, "WinOS2MinimizedViewer") == 0);
  const bool isOS2VolumeControl = id && strcmp(id, "OS2VolumeControl") == 0;
  const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0 || strcmp(id, "OS2DisketteError") == 0 || strcmp(id, "WinOS2Calendar") == 0 || strcmp(id, "WinOS2SystemClock") == 0 || strcmp(id, "WinOS2BatteryStatus") == 0 || isOS2VolumeControl);
- const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : (isOS2HelpPanel ? "" : " - Propiedades");
+ const bool isOS2DocumentEditor = id && strcmp(id,"WinOS2Notepad")==0;
+ const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : ((isOS2HelpPanel || isOS2DocumentEditor) ? "" : " - Propiedades");
  const std::string os2Caption = std::string(title ? title : "") + os2CaptionSuffix;
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
  SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+40.0f,p.y+7.0f+(24.0f-os2TitleSize.y)*0.5f),w,os2Caption.c_str());
@@ -1089,9 +1090,9 @@ struct SofiWinOS2MinimizedViewerWindowState
  SofiWinOS2MinimizedViewerWindowState():geometryLoaded(false),maximized(false),pos(32,62),size(920,250),restoredPos(32,62),restoredSize(920,250){}
 };
 static SofiWinOS2MinimizedViewerWindowState SofiWinOS2MinimizedViewerWindow;
-static bool SofiWinOS2MinimizedWindowFlags[31]={};
+static bool SofiWinOS2MinimizedWindowFlags[32]={};
 struct SofiWinOS2MinimizedWindowEntry{const char* title;const char* titleEnglish;int applicationIcon;int desktopObjectId;bool* open;bool* minimized;bool* focusPending;};
-static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[31]={
+static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[32]={
  {"Sistema OS/2","OS/2 System",0,0,&SofiWinOS2SystemOpen,&SofiWinOS2MinimizedWindowFlags[0],nullptr},
  {"Indicadores de mandato","Command Prompts",6,11,&SofiWinOS2CommandIndicatorsOpen,&SofiWinOS2MinimizedWindowFlags[1],nullptr},
  {"Sonidos del Sistema OS/2","OS/2 System Sounds",10,10,&SofiWinOS2SystemSoundsPanelOpen,&SofiWinOS2MinimizedWindowFlags[2],&SofiWinOS2SystemSoundsPanelFocusPending},
@@ -1122,9 +1123,10 @@ static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[31]={
  {"Volumen - 1","Volume - 1",10,-1,&SofiWinOS2VolumeControlOpen,&SofiWinOS2MinimizedWindowFlags[27],&SofiWinOS2VolumeControlFocusPending},
  {"Calendario","Calendar",0,-1,&os2CalendarOpen,&SofiWinOS2MinimizedWindowFlags[28],nullptr},
  {"Reloj del sistema - Fecha/hora","System Clock - Date/Time",0,20,&SofiWinOS2SystemClockOpen,&SofiWinOS2MinimizedWindowFlags[29],&SofiWinOS2SystemClockFocusPending},
- {"Alimentación - Estado","Power - Status",7,-1,&SofiWinOS2BatteryStatusOpen,&SofiWinOS2MinimizedWindowFlags[30],&SofiWinOS2BatteryStatusFocusPending}
+ {"Alimentación - Estado","Power - Status",7,-1,&SofiWinOS2BatteryStatusOpen,&SofiWinOS2MinimizedWindowFlags[30],&SofiWinOS2BatteryStatusFocusPending},
+ {"Editor simple","Simple Editor",6,-1,&SofiWinOS2NotepadOpen,&SofiWinOS2MinimizedWindowFlags[31],&SofiWinOS2NotepadFocusPending}
 };
-static void SofiWinOS2MinimizeWindow(int i){if(i>=0&&i<31){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=true;}}
+static void SofiWinOS2MinimizeWindow(int i){if(i>=0&&i<32){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=true;}}
 static void SofiWinOS2CloseWindow(int i){if(i>=0&&i<31){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=false;}}
 static void SofiWinOS2RestoreMinimizedWindow(int i){if(i>=0&&i<31){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=true;if(e.minimized)*e.minimized=false;if(e.focusPending)*e.focusPending=true;}}
 
@@ -1173,9 +1175,9 @@ static void SofiWinOS2RunFindObjectsSearch()
   // Solo objetos OS/2 habilitados: objetos registrados en el escritorio/sistema,
   // carpetas reales del escritorio y la función de bloqueo OS/2.
   // Excluir paneles de prueba, paneles retirados, ventanas heredadas y el propio buscador.
-  const bool activeOS2Object=(entry.desktopObjectId>=0||(i>=17&&i<=21)||i==25||i==27||i==28);
+  const bool activeOS2Object=(entry.desktopObjectId>=0||(i>=17&&i<=21)||i==25||i==27||i==28||i==31);
   if(!activeOS2Object) continue;
-  const bool topLevelObject=(i==0||(i>=17&&i<=21)||i==27||i==28);
+  const bool topLevelObject=(i==0||(i>=17&&i<=21)||i==27||i==28||i==31);
   if(!SofiWinOS2SearchSubfolders&&!topLevelObject) continue;
   std::string terms=SofiWinOS2FindNormalize(std::string(entry.title?entry.title:"")+" "+(entry.titleEnglish?entry.titleEnglish:""));
   if(i==0) terms+=" escritorio desktop pmanager administrador de programas";
@@ -1197,6 +1199,7 @@ static void SofiWinOS2RunFindObjectsSearch()
   if(i==25) terms+=" bloqueo bloquear candado lock pin clave contraseña seguridad";
   if(i==26) terms+=" busqueda buscar localizar find";
   if(i==28) terms+=" calendario calendar fecha date";
+ if(i==31) terms+=" editor bloc notas texto documentos notepad";
   if(terms.find(query)==std::string::npos) continue;
   std::string location;
   if(i==0||(i>=17&&i<=21)||i==28) location="Escritorio OS/2 > "+std::string(entry.title?entry.title:"");
@@ -16482,7 +16485,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					for(int i=0;i<5;++i)if(clicked[i]){SofiPlaySystemSound("SELECT");ImGui::OpenPopup(pids[i]);}
 					bool active[5]={};for(int i=0;i<5;++i)active[i]=ImGui::IsPopupOpen(pids[i]);ImDrawList* d=ImGui::GetWindowDrawList();
 					for(int i=0;i<5;++i){if(active[i])d->AddRectFilled(mmin[i],mmax[i],blue);const ImVec2 ts=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,labels[i]);SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(mx[i]+6,my+(mh-ts.y)*0.5f),active[i]?white:black,labels[i]);}
-					static bool selected[31]={};int selectedCount=0;for(int i=0;i<31;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i])++selectedCount;
+					static bool selected[32]={};int selectedCount=0;for(int i=0;i<31;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i])++selectedCount;
 					ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0);ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5,4));ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1);
 					ImFont* font=SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);if(font)ImGui::PushFont(font);const float fs=SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size,fb=font?font->FontSize:ImGui::GetFontSize();
 					ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,black);ImGui::PushStyleColor(ImGuiCol_Header,blue);ImGui::PushStyleColor(ImGuiCol_HeaderHovered,blue);ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
@@ -16501,7 +16504,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					ImGui::SetWindowFontScale(1);ImGui::PopStyleColor(7);ImGui::PopStyleVar(4);if(font)ImGui::PopFont();
 					if(ImGui::BeginPopupModal("##OS2MinimizedViewerAbout",NULL,ImGuiWindowFlags_AlwaysAutoResize)){ImGui::TextUnformatted(SofiIsEnglish()?"OS/2 Minimized Window Viewer":"Visor de ventanas minimizadas de OS/2");ImGui::Separator();ImGui::TextUnformatted(SofiIsEnglish()?"Displays the windows currently minimized in OS/2.":"Muestra las ventanas actualmente minimizadas en OS/2.");if(ImGui::Button(SofiIsEnglish()?"Close":"Cerrar",ImVec2(100,28))){SofiPlaySystemSound("ENTER");ImGui::CloseCurrentPopup();}ImGui::EndPopup();}
 
-					int count=0;for(int i=0;i<31;++i){auto& e=SofiWinOS2MinimizedWindows[i];if(!*e.minimized)continue;const float cw=104,ch=88,gx=10,gy=8;const int columns=ImMax(1,(int)((z.x-36)/(cw+gx)));const ImVec2 cell(p.x+16+(count%columns)*(cw+gx),p.y+63+(count/columns)*(ch+gy));ImGui::SetCursorScreenPos(cell);const bool pressed=ImGui::InvisibleButton(("##OS2MinimizedEntry"+std::to_string(i)).c_str(),ImVec2(cw,ch)),hovered=ImGui::IsItemHovered();if(pressed){for(int j=0;j<31;++j)selected[j]=false;selected[i]=true;SofiPlaySystemSound("SELECT");}
+					int count=0;for(int i=0;i<31;++i){auto& e=SofiWinOS2MinimizedWindows[i];if(!*e.minimized)continue;const float cw=104,ch=88,gx=10,gy=8;const int columns=ImMax(1,(int)((z.x-36)/(cw+gx)));const ImVec2 cell(p.x+16+(count%columns)*(cw+gx),p.y+63+(count/columns)*(ch+gy));ImGui::SetCursorScreenPos(cell);const bool pressed=ImGui::InvisibleButton(("##OS2MinimizedEntry"+std::to_string(i)).c_str(),ImVec2(cw,ch)),hovered=ImGui::IsItemHovered();if(pressed){for(int j=0;j<32;++j)selected[j]=false;selected[i]=true;SofiPlaySystemSound("SELECT");}
 						const ImVec2 iconMin(cell.x+(cw-40)*0.5f,cell.y+1),iconMax(iconMin.x+40,iconMin.y+40);unsigned int tex=(i==27)?SofiLoadOS2ToolbarTexture(10):(e.desktopObjectId>=0?SofiWinOS2LoadDesktopObjectIconTexture(e.desktopObjectId):0);if(!tex&&i!=27)tex=SofiWinOS2LoadApplicationIconTexture(e.applicationIcon);if(tex)d->AddImage((ImTextureID)(intptr_t)tex,iconMin,iconMax);else SofiWinOS2DrawMinimizedViewerIcon(d,iconMin,iconMax);
 						const char* label=SofiText(e.title,e.titleEnglish);const ImVec2 ls=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,label),lp(cell.x+(cw-ls.x)*0.5f-3,cell.y+45);if(selected[i])d->AddRectFilled(ImVec2(lp.x,lp.y-1),ImVec2(lp.x+ls.x+6,lp.y+ls.y+2),blue);SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_ICON,ImVec2(lp.x+3,lp.y),selected[i]?white:black,label);
 						if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiWinOS2RestoreMinimizedWindow(i);selected[i]=false;SofiPlaySystemSound("ENTER");}++count;
