@@ -682,7 +682,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  const ImU32 frameHi=IM_COL32(255,255,255,255),frameMid=IM_COL32(160,160,160,255),frameLo=IM_COL32(96,96,96,255);
- const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"OS2IconsPanel")==0 || strcmp(id,"OS2VolumeControl")==0 || strcmp(id,"WinOS2SystemClock")==0 || strcmp(id,"WinOS2BatteryStatus")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0 || strcmp(id,"WinOS2MinimizedViewer")==0);
+ const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"OS2IconsPanel")==0 || strcmp(id,"OS2VolumeControl")==0 || strcmp(id,"WinOS2SystemClock")==0 || strcmp(id,"WinOS2BatteryStatus")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0 || strcmp(id,"WinOS2MinimizedViewer")==0 || strcmp(id,"WinOS2Notepad")==0);
  d->AddRectFilled(p,e,g);
  if(isMasterPanelFrame)
  {
@@ -15355,7 +15355,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								ImGui::EndPopup();
 							}
 							ImGui::SetNextWindowPos(ImVec2(menuMin[1].x,menuMax[1].y),ImGuiCond_Always);
-							if(ImGui::BeginPopup(popupIds[1])){
+							ImGui::SetNextWindowPos(ImVec2(menuMin[1].x,menuMax[1].y),ImGuiCond_Always);
+						if(ImGui::BeginPopup(popupIds[1])){
 								ImGui::SetWindowFontScale(gamesMenuBaseSize>0?gamesMenuRoleSize/gamesMenuBaseSize:1.0f);
 								if(ImGui::MenuItem(SofiIsEnglish()?"Add executable...":"Agregar ejecutable...",NULL,false,selectedGame!=NULL)){
 									SofiLauncherExePath=selectedGame->exePath;
@@ -15371,7 +15372,8 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								ImGui::EndPopup();
 							}
 							ImGui::SetNextWindowPos(ImVec2(menuMin[2].x,menuMax[2].y),ImGuiCond_Always);
-							if(ImGui::BeginPopup(popupIds[2])){
+							ImGui::SetNextWindowPos(ImVec2(menuMin[2].x,menuMax[2].y),ImGuiCond_Always);
+						if(ImGui::BeginPopup(popupIds[2])){
 								ImGui::SetWindowFontScale(gamesMenuBaseSize>0?gamesMenuRoleSize/gamesMenuBaseSize:1.0f);
 								if(ImGui::MenuItem(SofiIsEnglish()?"Configure game...":"Configurar juego...",NULL,false,selectedGame!=NULL)){
 									SofiLauncherSelectedProfileId=selectedGame->Id();SofiLauncherExePath=selectedGame->exePath;SofiLauncherSetupPath=selectedGame->setupPath;SofiLauncherImagePath=selectedGame->imagePath;SofiLauncherPropertiesOpen=true;
@@ -15763,7 +15765,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						if(menuFont)ImGui::PushFont(menuFont);
 						const float menuRoleSize=SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size;
 						const float menuBaseSize=menuFont?menuFont->FontSize:ImGui::GetFontSize();
-						for(int i=0;i<4;++i)ImGui::SetNextWindowPos(ImVec2(menuMin[i].x,menuMax[i].y),ImGuiCond_Always);
+						ImGui::SetNextWindowPos(ImVec2(menuMin[0].x,menuMax[0].y),ImGuiCond_Always);
 						if(ImGui::BeginPopup(popupIds[0])){
 							ImGui::SetWindowFontScale(menuBaseSize>0?menuRoleSize/menuBaseSize:1.0f);
 							if(ImGui::MenuItem(SofiIsEnglish()?"New":"Nuevo","Ctrl+N")){requestPendingAction(1);ImGui::CloseCurrentPopup();}
@@ -15807,6 +15809,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								SofiWinOS2NotepadWordWrap=!SofiWinOS2NotepadWordWrap;
 							ImGui::EndPopup();
 						}
+						ImGui::SetNextWindowPos(ImVec2(menuMin[3].x,menuMax[3].y),ImGuiCond_Always);
 						if(ImGui::BeginPopup(popupIds[3])){
 							ImGui::SetWindowFontScale(menuBaseSize>0?menuRoleSize/menuBaseSize:1.0f);
 							if(ImGui::MenuItem(SofiIsEnglish()?"About Simple Editor":"Acerca del Editor simple"))ImGui::OpenPopup("##OS2NotepadAbout");
@@ -15861,7 +15864,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							ImGui::TextUnformatted(SofiIsEnglish()?"The document has unsaved changes.":"El documento tiene cambios sin guardar.");
 							if(ImGui::Button(SofiIsEnglish()?"Save":"Guardar",ImVec2(110.0f,28.0f))){
 								if(saveCurrent()){ImGui::CloseCurrentPopup();applyPendingAction();}
-								else if(SofiWinOS2NotepadSaveAsRequested)SofiWinOS2NotepadSaveAfterPending=true;
+								else if(SofiWinOS2NotepadSaveAsRequested){SofiWinOS2NotepadSaveAfterPending=true;ImGui::CloseCurrentPopup();}
 							}
 							ImGui::SameLine();
 							if(ImGui::Button(SofiIsEnglish()?"Discard":"Descartar",ImVec2(110.0f,28.0f))){ImGui::CloseCurrentPopup();applyPendingAction();}
@@ -15890,7 +15893,9 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::PushStyleColor(ImGuiCol_TextSelectedBg,IM_COL32(0,0,128,100));
 						ImGuiInputTextFlags editFlags=ImGuiInputTextFlags_AllowTabInput;
 						if(!SofiWinOS2NotepadWordWrap)editFlags|=ImGuiInputTextFlags_NoHorizontalScroll;
+						ImFont* editorFont=SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_TEXT);if(editorFont)ImGui::PushFont(editorFont);
 						const bool edited=ImGui::InputTextMultiline("##OS2NotepadText",SofiWinOS2NotepadBuffer.data(),SofiWinOS2NotepadBuffer.size(),editSize,editFlags);
+						if(editorFont)ImGui::PopFont();
 						if(edited){
 							const std::string newText=SofiWinOS2NotepadBuffer.data();
 							if(newText!=SofiWinOS2NotepadSnapshot){
