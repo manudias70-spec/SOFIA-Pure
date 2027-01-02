@@ -15705,6 +15705,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							}
 							return true;
 						};
+						int notepadEditAction=0; // 1=undo, 2=redo, 3=cut, 4=copy, 5=paste, 6=select all
 						auto setTextPreservingHistory=[&](const std::string& value){
 							if(value.size()+1>SofiWinOS2NotepadBuffer.size())return false;
 							std::fill(SofiWinOS2NotepadBuffer.begin(),SofiWinOS2NotepadBuffer.end(),'\0');
@@ -15782,24 +15783,13 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::SetNextWindowPos(ImVec2(menuMin[1].x,menuMax[1].y),ImGuiCond_Always);
 						if(ImGui::BeginPopup(popupIds[1])){
 							ImGui::SetWindowFontScale(menuBaseSize>0?menuRoleSize/menuBaseSize:1.0f);
-							const std::string currentText=SofiWinOS2NotepadBuffer.data();
-							if(ImGui::MenuItem(SofiIsEnglish()?"Undo":"Deshacer","Ctrl+Z",false,!SofiWinOS2NotepadUndo.empty())){
-								SofiWinOS2NotepadRedo.push_back(currentText);
-								const std::string previous=SofiWinOS2NotepadUndo.back();SofiWinOS2NotepadUndo.pop_back();
-								setTextPreservingHistory(previous);
-							}
-							if(ImGui::MenuItem(SofiIsEnglish()?"Redo":"Rehacer","Ctrl+Y",false,!SofiWinOS2NotepadRedo.empty())){
-								SofiWinOS2NotepadUndo.push_back(currentText);
-								const std::string next=SofiWinOS2NotepadRedo.back();SofiWinOS2NotepadRedo.pop_back();
-								setTextPreservingHistory(next);
-							}
+							if(ImGui::MenuItem(SofiIsEnglish()?"Undo":"Deshacer","Ctrl+Z",false,!SofiWinOS2NotepadUndo.empty()))notepadEditAction=1;
+							if(ImGui::MenuItem(SofiIsEnglish()?"Redo":"Rehacer","Ctrl+Y",false,!SofiWinOS2NotepadRedo.empty()))notepadEditAction=2;
 							ImGui::Separator();
-							if(ImGui::MenuItem(SofiIsEnglish()?"Cut all":"Cortar todo")){ImGui::SetClipboardText(currentText.c_str());setTextPreservingHistory("");}
-							if(ImGui::MenuItem(SofiIsEnglish()?"Copy all":"Copiar todo"))ImGui::SetClipboardText(currentText.c_str());
-							if(ImGui::MenuItem(SofiIsEnglish()?"Paste at end":"Pegar al final")){
-								const char* clipboard=ImGui::GetClipboardText();
-								if(clipboard){std::string next=currentText+clipboard;setTextPreservingHistory(next);}
-							}
+							if(ImGui::MenuItem(SofiIsEnglish()?"Cut":"Cortar","Ctrl+X"))notepadEditAction=3;
+							if(ImGui::MenuItem(SofiIsEnglish()?"Copy":"Copiar","Ctrl+C"))notepadEditAction=4;
+							if(ImGui::MenuItem(SofiIsEnglish()?"Paste":"Pegar","Ctrl+V"))notepadEditAction=5;
+							if(ImGui::MenuItem(SofiIsEnglish()?"Select all":"Seleccionar todo","Ctrl+A"))notepadEditAction=6;
 							ImGui::EndPopup();
 						}
 						ImGui::SetNextWindowPos(ImVec2(menuMin[2].x,menuMax[2].y),ImGuiCond_Always);
@@ -15882,6 +15872,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						}
 
 						const ImVec2 editMin(p.x+9.0f,p.y+59.0f),editSize(z.x-18.0f,z.y-96.0f);
+						if(notepadEditAction)ImGui::SetKeyboardFocusHere();
 						ImGui::SetCursorScreenPos(editMin);
 						ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding,0.0f);
 						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize,0.0f);
@@ -15898,13 +15889,51 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						if(edited){
 							const std::string newText=SofiWinOS2NotepadBuffer.data();
 							if(newText!=SofiWinOS2NotepadSnapshot){
-								if(SofiWinOS2NotepadUndo.size()>=100)SofiWinOS2NotepadUndo.erase(SofiWinOS2NotepadUndo.begin());
-								SofiWinOS2NotepadUndo.push_back(SofiWinOS2NotepadSnapshot);
+								if(SofiWinOS2NotepadSnapshot.size()<=512*1024){
+									if(SofiWinOS2NotepadUndo.size()>=32)SofiWinOS2NotepadUndo.erase(SofiWinOS2NotepadUndo.begin());
+									SofiWinOS2NotepadUndo.push_back(SofiWinOS2NotepadSnapshot);
+								}
 								SofiWinOS2NotepadRedo.clear();
 								SofiWinOS2NotepadSnapshot=newText;SofiWinOS2NotepadModified=true;
 							}
 						}
-						ImGui::PopStyleColor(5);ImGui::PopStyleVar(2);
+						if(notepadEditAction){
+							ImGuiInputTextState* textState=ImGui::GetInputTextState(ImGui::GetID("##OS2NotepadText"));
+							if(textState){
+								std::string currentText=SofiWinOS2NotepadBuffer.data();
+								if(notepadEditAction==6)textState->SelectAll();
+								else if(notepadEditAction==1&&!SofiWinOS2NotepadUndo.empty()){
+									SofiWinOS2NotepadRedo.push_back(currentText);
+									const std::string previous=SofiWinOS2NotepadUndo.back();SofiWinOS2NotepadUndo.pop_back();
+									if(setTextPreservingHistory(previous))textState->ReloadUserBufAndMoveToEnd();
+								}else if(notepadEditAction==2&&!SofiWinOS2NotepadRedo.empty()){
+									if(currentText.size()<=512*1024&&SofiWinOS2NotepadUndo.size()<32)SofiWinOS2NotepadUndo.push_back(currentText);
+									const std::string next=SofiWinOS2NotepadRedo.back();SofiWinOS2NotepadRedo.pop_back();
+									if(setTextPreservingHistory(next))textState->ReloadUserBufAndMoveToEnd();
+								}else if(notepadEditAction==3||notepadEditAction==4){
+									if(textState->HasSelection()){
+										const int selectionStart=textState->GetSelectionStart(),selectionEnd=textState->GetSelectionEnd();
+										const std::string selectedText=currentText.substr((size_t)selectionStart,(size_t)(selectionEnd-selectionStart));
+										ImGui::SetClipboardText(selectedText.c_str());
+										if(notepadEditAction==3){
+											currentText.erase((size_t)selectionStart,(size_t)(selectionEnd-selectionStart));
+											if(setTextPreservingHistory(currentText))textState->ReloadUserBufAndMoveToEnd();
+										}
+									}else SofiWinOS2NotepadStatus=SofiIsEnglish()?"Select text first.":"Seleccioná texto primero.";
+								}else if(notepadEditAction==5){
+									const char* clipboard=ImGui::GetClipboardText();
+									if(clipboard&&*clipboard){
+										const int cursor=textState->GetCursorPos();
+										const int selectionStart=textState->HasSelection()?textState->GetSelectionStart():cursor;
+										const int selectionEnd=textState->HasSelection()?textState->GetSelectionEnd():cursor;
+										currentText.replace((size_t)selectionStart,(size_t)(selectionEnd-selectionStart),clipboard);
+										if(setTextPreservingHistory(currentText))textState->ReloadUserBufAndMoveToEnd();
+									}
+								}
+							}
+							notepadEditAction=0;
+						}
+ImGui::PopStyleColor(5);ImGui::PopStyleVar(2);
 						ImDrawList* statusDraw=ImGui::GetWindowDrawList();
 						const ImVec2 statusMin(p.x+7.0f,p.y+z.y-30.0f),statusMax(p.x+z.x-7.0f,p.y+z.y-7.0f);
 						statusDraw->AddRectFilled(statusMin,statusMax,IM_COL32(206,206,206,255));
