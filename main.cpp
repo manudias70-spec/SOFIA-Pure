@@ -610,6 +610,7 @@ static float SofiWinOS2PopupSlideOffset(const char* id,bool open) {
 
 
 static unsigned int SofiWinOS2LoadApplicationIconTexture(int icon);
+static unsigned int SofiWinOS2LoadStandaloneIconTexture(const char* fileName);
 static ImFont* SofiWinOS2GetRoleFont(int role);
 
 static ImVec2 SofiWinOS2RoleTextSize(int role,const char* text);
@@ -682,7 +683,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  const ImU32 frameHi=IM_COL32(255,255,255,255),frameMid=IM_COL32(160,160,160,255),frameLo=IM_COL32(96,96,96,255);
- const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"OS2IconsPanel")==0 || strcmp(id,"OS2VolumeControl")==0 || strcmp(id,"WinOS2SystemClock")==0 || strcmp(id,"WinOS2BatteryStatus")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0 || strcmp(id,"WinOS2MinimizedViewer")==0 || strcmp(id,"WinOS2Notepad")==0);
+ const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"OS2IconsPanel")==0 || strcmp(id,"OS2VolumeControl")==0 || strcmp(id,"WinOS2SystemClock")==0 || strcmp(id,"WinOS2BatteryStatus")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0 || strcmp(id,"WinOS2MinimizedViewer")==0 || strcmp(id,"WinOS2Notepad")==0 || strcmp(id,"WinOS2Documents")==0);
  d->AddRectFilled(p,e,g);
  if(isMasterPanelFrame)
  {
@@ -704,7 +705,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  const bool isOS2VolumeControl = id && strcmp(id, "OS2VolumeControl") == 0;
  const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0 || strcmp(id, "OS2DisketteError") == 0 || strcmp(id, "WinOS2Calendar") == 0 || strcmp(id, "WinOS2SystemClock") == 0 || strcmp(id, "WinOS2BatteryStatus") == 0 || isOS2VolumeControl);
  const bool isOS2DocumentEditor = id && strcmp(id,"WinOS2Notepad")==0;
- const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : ((isOS2HelpPanel || isOS2DocumentEditor) ? "" : " - Propiedades");
+ const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : ((isOS2HelpPanel || isOS2DocumentEditor || (id && strcmp(id,"WinOS2Documents")==0)) ? "" : " - Propiedades");
  const std::string os2Caption = std::string(title ? title : "") + os2CaptionSuffix;
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
  SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+40.0f,p.y+7.0f+(24.0f-os2TitleSize.y)*0.5f),w,os2Caption.c_str());
@@ -870,6 +871,10 @@ static void SofiWinOS2OpenBatteryStatus()
  SofiWinOS2BatteryStatusFocusPending=true;
 }
 static bool SofiWinOS2NotepadOpen=false, SofiWinOS2NotepadFocusPending=false, SofiWinOS2NotepadMaximized=false;
+static bool SofiWinOS2DocumentsOpen=false, SofiWinOS2DocumentsFocusPending=false, SofiWinOS2DocumentsMaximized=false;
+static ImVec2 SofiWinOS2DocumentsPos(210.0f,110.0f),SofiWinOS2DocumentsSize(560.0f,430.0f);
+static ImVec2 SofiWinOS2DocumentsRestorePos(210.0f,110.0f),SofiWinOS2DocumentsRestoreSize(560.0f,430.0f);
+static int SofiWinOS2DocumentsSelected=-1;
 static ImVec2 SofiWinOS2NotepadPos(160.0f,74.0f),SofiWinOS2NotepadSize(920.0f,650.0f);
 static ImVec2 SofiWinOS2NotepadRestorePos(160.0f,74.0f),SofiWinOS2NotepadRestoreSize(920.0f,650.0f);
 static bool SofiWinOS2NotepadModified=false,SofiWinOS2NotepadWordWrap=true;
@@ -9066,6 +9071,23 @@ static unsigned int SofiCreateIconTexture(const std::vector<unsigned char>& byte
 	pixelStore(0x0CF5,4);bind(0x0DE1,0);stbi_image_free(pixels);
 	return texture;
 }
+static unsigned int SofiWinOS2LoadStandaloneIconTexture(const char* fileName)
+{
+#if defined(_WIN32)
+ if(!fileName||!*fileName)return 0;
+ static std::map<std::string,unsigned int> textures;
+ const std::string key(fileName);auto found=textures.find(key);if(found!=textures.end())return found->second;
+ wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
+ std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
+ path.resize(slash+1);path+=L"assets\\os2\\";
+ int count=MultiByteToWideChar(CP_UTF8,0,fileName,-1,NULL,0);if(count<=1)return 0;
+ std::vector<wchar_t> wide((size_t)count);if(!MultiByteToWideChar(CP_UTF8,0,fileName,-1,wide.data(),count))return 0;
+ path+=wide.data();std::vector<unsigned char> bytes;if(!SofiReadImageBytes(path,bytes))return 0;
+ const unsigned int texture=SofiCreateIconTexture(bytes);if(texture)textures[key]=texture;return texture;
+#else
+ (void)fileName;return 0;
+#endif
+}
 static unsigned int SofiLoadOS2LockDecorativeTexture()
 {
 #if defined(_MSC_VER) || defined(__MINGW32__) || defined(__WIN32__) || defined(WIN32) || defined(_WIN32)
@@ -15576,13 +15598,34 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							else if(ImGui::IsWindowHovered()&&ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!hovered)notepadIconSelected=false;
 							ImDrawList* notepadIconDraw=ImGui::GetWindowDrawList();
 							const ImVec2 iconMin(cell.x+38.0f,cell.y+2.0f),iconMax(iconMin.x+36.0f,iconMin.y+42.0f);
-							SofiWinOS2DrawNotepadGlyph(notepadIconDraw,iconMin,iconMax);
+							const unsigned int notepadTexture=SofiWinOS2LoadStandaloneIconTexture("editor.png");
+							if(notepadTexture)notepadIconDraw->AddImage((ImTextureID)(intptr_t)notepadTexture,iconMin,iconMax);
+							else SofiWinOS2DrawNotepadGlyph(notepadIconDraw,iconMin,iconMax);
 							const char* notepadLabel=SofiIsEnglish()?"Simple Editor":"Editor simple";
 							const ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,notepadLabel);
 							const ImVec2 labelPos(cell.x+(cellSize.x-labelSize.x)*0.5f-3.0f,cell.y+51.0f);
 							if(notepadIconSelected)notepadIconDraw->AddRectFilled(ImVec2(labelPos.x,labelPos.y-1.0f),ImVec2(labelPos.x+labelSize.x+6.0f,labelPos.y+labelSize.y+2.0f),IM_COL32(0,0,128,255));
 							SofiWinOS2DrawRoleText(notepadIconDraw,SOFI_WIN3X_FONT_ICON,ImVec2(labelPos.x+3.0f,labelPos.y),notepadIconSelected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),notepadLabel);
 							if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiPlaySystemSound("ENTER");SofiWinOS2NotepadOpen=true;SofiWinOS2NotepadFocusPending=true;}
+						}
+						if(i==2){
+							// Carpeta Documentos: ventana propia, independiente del Editor simple.
+							static bool documentsIconSelected=false;
+							const ImVec2 cell(p.x+264.0f,p.y+68.0f),cellSize(112.0f,92.0f);
+							ImGui::SetCursorScreenPos(cell);ImGui::InvisibleButton("##OS2DocumentsIcon",cellSize);
+							const bool hovered=ImGui::IsItemHovered();
+							if(ImGui::IsItemClicked(ImGuiMouseButton_Left)){documentsIconSelected=true;SofiPlaySystemSound("SELECT");}
+							else if(ImGui::IsWindowHovered()&&ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!hovered)documentsIconSelected=false;
+							ImDrawList* documentsDraw=ImGui::GetWindowDrawList();
+							const ImVec2 iconMin(cell.x+38.0f,cell.y+2.0f),iconMax(iconMin.x+36.0f,iconMin.y+42.0f);
+							const unsigned int documentsTexture=SofiWinOS2LoadStandaloneIconTexture("documents.png");
+							if(documentsTexture)documentsDraw->AddImage((ImTextureID)(intptr_t)documentsTexture,iconMin,iconMax);
+							const char* documentsLabel=SofiIsEnglish()?"Documents":"Documentos";
+							const ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,documentsLabel);
+							const ImVec2 labelPos(cell.x+(cellSize.x-labelSize.x)*0.5f-3.0f,cell.y+51.0f);
+							if(documentsIconSelected)documentsDraw->AddRectFilled(ImVec2(labelPos.x,labelPos.y-1.0f),ImVec2(labelPos.x+labelSize.x+6.0f,labelPos.y+labelSize.y+2.0f),IM_COL32(0,0,128,255));
+							SofiWinOS2DrawRoleText(documentsDraw,SOFI_WIN3X_FONT_ICON,ImVec2(labelPos.x+3.0f,labelPos.y),documentsIconSelected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),documentsLabel);
+							if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiPlaySystemSound("ENTER");SofiWinOS2DocumentsOpen=true;SofiWinOS2DocumentsFocusPending=true;}
 						}
 						if(i==4){
 							// Acceso OS/2 a Solitario: icono de naipes dentro del espacio de trabajo.
@@ -15639,6 +15682,39 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					}
 					ImGui::End();
 				}
+			}
+			// Carpeta Documentos OS/2: lista .txt de la carpeta fija y los abre en Editor simple.
+			if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2DocumentsOpen){
+				const ImVec2 display=ImGui::GetIO().DisplaySize;const float workTop=SofiOS2WorkAreaTop(display);
+				SofiWinOS2DocumentsSize.x=ImClamp(SofiWinOS2DocumentsSize.x,420.0f,ImMax(420.0f,display.x-8.0f));
+				SofiWinOS2DocumentsSize.y=ImClamp(SofiWinOS2DocumentsSize.y,300.0f,ImMax(300.0f,display.y-workTop-4.0f));
+				SofiWinOS2DocumentsPos.x=ImClamp(SofiWinOS2DocumentsPos.x,4.0f,ImMax(4.0f,display.x-SofiWinOS2DocumentsSize.x-4.0f));
+				SofiWinOS2DocumentsPos.y=ImClamp(SofiWinOS2DocumentsPos.y,workTop,ImMax(workTop,display.y-SofiWinOS2DocumentsSize.y-4.0f));
+				if(SofiWinOS2DocumentsMaximized){ImGui::SetNextWindowPos(ImVec2(4.0f,workTop),ImGuiCond_Always);ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-workTop-4.0f),ImGuiCond_Always);}
+				else{ImGui::SetNextWindowPos(SofiWinOS2DocumentsPos,ImGuiCond_Appearing);ImGui::SetNextWindowSize(SofiWinOS2DocumentsSize,ImGuiCond_Appearing);}
+				ImGui::SetNextWindowSizeConstraints(ImVec2(420.0f,300.0f),ImVec2(ImMax(420.0f,display.x-8.0f),ImMax(300.0f,display.y-workTop-4.0f)));
+				if(SofiWinOS2DocumentsFocusPending){ImGui::SetNextWindowFocus();SofiWinOS2DocumentsFocusPending=false;}
+				ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+				ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+				if(ImGui::Begin("##WinOS2Documents",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)){
+					const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();bool minReq=false,maxReq=false,closeReq=false;
+					SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"Documents":"Documentos","WinOS2Documents",0,SofiWinOS2DocumentsMaximized,minReq,maxReq,closeReq);
+					if(minReq)SofiWinOS2MinimizeWindow(30);
+					if(maxReq){if(!SofiWinOS2DocumentsMaximized){SofiWinOS2DocumentsRestorePos=SofiWinOS2DocumentsPos;SofiWinOS2DocumentsRestoreSize=SofiWinOS2DocumentsSize;SofiWinOS2DocumentsMaximized=true;}else{SofiWinOS2DocumentsMaximized=false;SofiWinOS2DocumentsPos=SofiWinOS2DocumentsRestorePos;SofiWinOS2DocumentsSize=SofiWinOS2DocumentsRestoreSize;}}
+					if(closeReq){SofiWinOS2DocumentsOpen=false;SofiWinOS2DocumentsMaximized=false;}
+					const ImVec2 areaMin(p.x+18.0f,p.y+66.0f),areaMax(p.x+z.x-18.0f,p.y+z.y-42.0f);
+					ImGui::GetWindowDrawList()->AddRectFilled(areaMin,areaMax,IM_COL32(255,255,255,255));ImGui::GetWindowDrawList()->AddRect(areaMin,areaMax,IM_COL32(96,96,96,255));
+					ImGui::SetCursorScreenPos(ImVec2(areaMin.x+10.0f,areaMin.y+8.0f));
+					const std::vector<std::string> files=SofiWinOS2NotepadListFiles();
+					if(files.empty())ImGui::TextUnformatted(SofiIsEnglish()?"This folder is empty.":"Esta carpeta está vacía.");
+					for(int fileIndex=0;fileIndex<(int)files.size();++fileIndex){ImGui::PushID(fileIndex);
+						if(ImGui::Selectable(files[(size_t)fileIndex].c_str(),SofiWinOS2DocumentsSelected==fileIndex,0,ImVec2(areaMax.x-areaMin.x-20.0f,22.0f)))SofiWinOS2DocumentsSelected=fileIndex;
+						if(ImGui::IsItemHovered()&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){if(SofiWinOS2NotepadLoadFile(files[(size_t)fileIndex])){SofiWinOS2NotepadOpen=true;SofiWinOS2NotepadFocusPending=true;SofiPlaySystemSound("ENTER");}}
+						ImGui::PopID();}
+					SofiWinOS2DrawRoleText(ImGui::GetWindowDrawList(),SOFI_WIN3X_FONT_MENU,ImVec2(p.x+22.0f,p.y+z.y-29.0f),IM_COL32(32,32,32,255),"SOFI Space / Documentos");
+					if(!SofiWinOS2DocumentsMaximized){SofiWinOS2DocumentsPos=ImGui::GetWindowPos();SofiWinOS2DocumentsSize=ImGui::GetWindowSize();}
+				}
+				ImGui::End();ImGui::PopStyleColor(2);ImGui::PopStyleVar(3);
 			}
 			// Bloc de notas OS/2: texto plano, con almacenamiento limitado a SOFI Space/Documentos.
 				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2NotepadOpen){
