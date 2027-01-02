@@ -683,7 +683,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
  const ImU32 frameHi=IM_COL32(255,255,255,255),frameMid=IM_COL32(160,160,160,255),frameLo=IM_COL32(96,96,96,255);
- const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"OS2IconsPanel")==0 || strcmp(id,"OS2VolumeControl")==0 || strcmp(id,"WinOS2SystemClock")==0 || strcmp(id,"WinOS2BatteryStatus")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0 || strcmp(id,"WinOS2MinimizedViewer")==0 || strcmp(id,"WinOS2Notepad")==0 || strcmp(id,"WinOS2Documents")==0);
+ const bool isMasterPanelFrame = id && (strcmp(id,"OS2MasterPanel")==0 || strcmp(id,"OS2MasterPanelControls")==0 || strcmp(id,"OS2SystemSounds")==0 || strcmp(id,"OS2SystemCore")==0 || strcmp(id,"OS2SystemAudio")==0 || strcmp(id,"OS2SystemVideo")==0 || strcmp(id,"OS2SystemOSD")==0 || strcmp(id,"OS2SystemInput")==0 || strcmp(id,"OS2Systemcore")==0 || strcmp(id,"OS2Systemaudio")==0 || strcmp(id,"OS2Systemvideo")==0 || strcmp(id,"OS2Systemosd")==0 || strcmp(id,"OS2Systeminput")==0 || strcmp(id,"OS2IconsPanel")==0 || strcmp(id,"OS2VolumeControl")==0 || strcmp(id,"WinOS2SystemClock")==0 || strcmp(id,"WinOS2BatteryStatus")==0 || strcmp(id,"WinOS2System")==0 || strcmp(id,"WinOS2SystemConfiguration")==0 || strcmp(id,"WinOS2MinimizedViewer")==0 || strcmp(id,"WinOS2Notepad")==0 || strcmp(id,"WinOS2Documents")==0 || strcmp(id,"WinOS2NotepadOpenDialog")==0 || strcmp(id,"WinOS2NotepadSaveDialog")==0 || strcmp(id,"WinOS2NotepadUnsavedDialog")==0);
  d->AddRectFilled(p,e,g);
  if(isMasterPanelFrame)
  {
@@ -705,7 +705,7 @@ static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int appl
  const bool isOS2VolumeControl = id && strcmp(id, "OS2VolumeControl") == 0;
  const bool isOS2HelpPanel = id && (strcmp(id, "OS2ThemesHelpPanel") == 0 || strcmp(id, "OS2FindObjects") == 0 || strcmp(id, "OS2DisketteError") == 0 || strcmp(id, "WinOS2Calendar") == 0 || strcmp(id, "WinOS2SystemClock") == 0 || strcmp(id, "WinOS2BatteryStatus") == 0 || isOS2VolumeControl);
  const bool isOS2DocumentEditor = id && strcmp(id,"WinOS2Notepad")==0;
- const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : ((isOS2HelpPanel || isOS2DocumentEditor || (id && strcmp(id,"WinOS2Documents")==0)) ? "" : " - Propiedades");
+ const char* os2CaptionSuffix = isOS2IconView ? " - Vista de iconos" : ((isOS2HelpPanel || isOS2DocumentEditor || (id && (strcmp(id,"WinOS2Documents")==0 || strcmp(id,"WinOS2NotepadOpenDialog")==0 || strcmp(id,"WinOS2NotepadSaveDialog")==0 || strcmp(id,"WinOS2NotepadUnsavedDialog")==0))) ? "" : " - Propiedades");
  const std::string os2Caption = std::string(title ? title : "") + os2CaptionSuffix;
  const ImVec2 os2TitleSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_TITLE,os2Caption.c_str());
  SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_TITLE,ImVec2(p.x+40.0f,p.y+7.0f+(24.0f-os2TitleSize.y)*0.5f),w,os2Caption.c_str());
@@ -886,6 +886,11 @@ static bool SofiWinOS2NotepadOpenFilesRequested=false,SofiWinOS2NotepadSaveAsReq
 static int SofiWinOS2NotepadPendingAction=0;
 static std::string SofiWinOS2NotepadPendingFile;
 static char SofiWinOS2NotepadSaveName[260]={};
+static char SofiWinOS2NotepadOpenName[260]={};
+static bool SofiWinOS2NotepadOpenDialogOpen=false,SofiWinOS2NotepadOpenDialogFocusPending=false;
+static bool SofiWinOS2NotepadSaveDialogOpen=false,SofiWinOS2NotepadSaveDialogFocusPending=false;
+static bool SofiWinOS2NotepadUnsavedDialogOpen=false,SofiWinOS2NotepadUnsavedDialogFocusPending=false;
+static int SofiWinOS2NotepadDialogSelectedIndex=-1;
 static bool os2DesktopWindowMaximized[5] = {};
 static ImVec2 os2DesktopWindowPos[5] = { ImVec2(190,110), ImVec2(230,140), ImVec2(270,170), ImVec2(310,200), ImVec2(430,250) };
 static ImVec2 os2DesktopWindowSize[5] = { ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420) };
@@ -15957,63 +15962,205 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						if(ImGui::GetIO().KeyCtrl&&ImGui::IsKeyPressed(ImGuiKey_S,false))saveCurrent();
 						if(ImGui::GetIO().KeyCtrl&&ImGui::IsKeyPressed(ImGuiKey_O,false))SofiWinOS2NotepadOpenFilesRequested=true;
 						if(ImGui::GetIO().KeyCtrl&&ImGui::IsKeyPressed(ImGuiKey_N,false))requestPendingAction(1);
-						if(SofiWinOS2NotepadOpenFilesRequested){ImGui::OpenPopup("##OS2NotepadOpenFiles");SofiWinOS2NotepadOpenFilesRequested=false;}
-						if(SofiWinOS2NotepadSaveAsRequested){ImGui::OpenPopup("##OS2NotepadSaveAs");SofiWinOS2NotepadSaveAsRequested=false;}
-						if(SofiWinOS2NotepadUnsavedRequested){ImGui::OpenPopup("##OS2NotepadUnsaved");SofiWinOS2NotepadUnsavedRequested=false;}
+						if(SofiWinOS2NotepadOpenFilesRequested){
+							SofiWinOS2NotepadOpenDialogOpen=true;SofiWinOS2NotepadOpenDialogFocusPending=true;
+							SofiWinOS2NotepadDialogSelectedIndex=-1;SofiWinOS2NotepadOpenName[0]=0;
+							SofiWinOS2NotepadOpenFilesRequested=false;
+						}
+						if(SofiWinOS2NotepadSaveAsRequested){
+							SofiWinOS2NotepadSaveDialogOpen=true;SofiWinOS2NotepadSaveDialogFocusPending=true;
+							SofiWinOS2NotepadDialogSelectedIndex=-1;SofiWinOS2NotepadSaveAsRequested=false;
+						}
+						if(SofiWinOS2NotepadUnsavedRequested){
+							SofiWinOS2NotepadUnsavedDialogOpen=true;SofiWinOS2NotepadUnsavedDialogFocusPending=true;
+							SofiWinOS2NotepadUnsavedRequested=false;
+						}
 
-						if(ImGui::BeginPopup("##OS2NotepadOpenFiles")){
-							ImGui::TextUnformatted(SofiIsEnglish()?"Folder: Documentos":"Carpeta: Documentos");
-							ImGui::Separator();
-							const std::vector<std::string> files=SofiWinOS2NotepadListFiles();
-							if(files.empty())ImGui::TextUnformatted(SofiIsEnglish()?"No .txt files in Documentos.":"No hay archivos .txt en Documentos.");
-							for(const std::string& fileName:files){
-								if(ImGui::MenuItem(fileName.c_str())){
-									if(SofiWinOS2NotepadModified)requestPendingAction(3,fileName);
-									else if(!SofiWinOS2NotepadLoadFile(fileName))SofiWinOS2NotepadStatus="No se pudo abrir el archivo.";
-									SofiPlaySystemSound("ENTER");ImGui::CloseCurrentPopup();
+						auto drawNotepadFileDialog=[&](bool saveMode){
+							bool& dialogOpen=saveMode?SofiWinOS2NotepadSaveDialogOpen:SofiWinOS2NotepadOpenDialogOpen;
+							bool& focusPending=saveMode?SofiWinOS2NotepadSaveDialogFocusPending:SofiWinOS2NotepadOpenDialogFocusPending;
+							if(!dialogOpen)return;
+							const ImVec2 dialogSize(570.0f,448.0f);
+							ImGui::SetNextWindowPos(ImVec2((display.x-dialogSize.x)*0.5f,(display.y-dialogSize.y)*0.5f),ImGuiCond_Appearing);
+							ImGui::SetNextWindowSize(dialogSize,ImGuiCond_Appearing);
+							if(focusPending){ImGui::SetNextWindowFocus();focusPending=false;}
+							ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+							ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+							ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+							ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));
+							ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+							const char* windowId=saveMode?"##WinOS2NotepadSaveDialog":"##WinOS2NotepadOpenDialog";
+							const char* chromeId=saveMode?"WinOS2NotepadSaveDialog":"WinOS2NotepadOpenDialog";
+							const char* title=saveMode?(SofiIsEnglish()?"Save As - Simple Editor":"Guardar como - Editor simple")
+								:(SofiIsEnglish()?"Open - Simple Editor":"Abrir - Editor simple");
+							if(ImGui::Begin(windowId,NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoSavedSettings)){
+								const ImVec2 dp=ImGui::GetWindowPos(),ds=ImGui::GetWindowSize();
+								bool minimizeRequested=false,maximizeRequested=false,closeRequested=false,dialogMaximized=false;
+								SofiWinOS2DrawWindowChrome(title,chromeId,6,dialogMaximized,minimizeRequested,maximizeRequested,closeRequested);
+								if(closeRequested||minimizeRequested){
+									dialogOpen=false;
+									if(saveMode){SofiWinOS2NotepadSaveAfterPending=false;SofiWinOS2NotepadPendingAction=0;SofiWinOS2NotepadPendingFile.clear();}
+								}
+								ImDrawList* dialogDraw=ImGui::GetWindowDrawList();
+								const ImU32 gray=IM_COL32(206,206,206,255),white=IM_COL32(255,255,255,255);
+								const ImU32 dark=IM_COL32(64,64,64,255),mid=IM_COL32(128,128,128,255),blue=IM_COL32(0,0,128,255);
+								dialogDraw->AddRectFilled(ImVec2(dp.x+8.0f,dp.y+55.0f),ImVec2(dp.x+ds.x-8.0f,dp.y+ds.y-8.0f),gray);
+								SofiWinOS2DrawRoleText(dialogDraw,SOFI_WIN3X_FONT_MENU,ImVec2(dp.x+18.0f,dp.y+62.0f),
+									IM_COL32(0,0,0,255),SofiIsEnglish()?"Folder:":"Carpeta:");
+								const ImVec2 folderMin(dp.x+82.0f,dp.y+59.0f),folderMax(dp.x+ds.x-18.0f,dp.y+82.0f);
+								dialogDraw->AddRectFilled(folderMin,folderMax,white);
+								dialogDraw->AddLine(folderMin,ImVec2(folderMin.x,folderMax.y),dark,1.0f);
+								dialogDraw->AddLine(folderMin,ImVec2(folderMax.x,folderMin.y),dark,1.0f);
+								SofiWinOS2DrawRoleText(dialogDraw,SOFI_WIN3X_FONT_TEXT,ImVec2(folderMin.x+6.0f,folderMin.y+3.0f),IM_COL32(0,0,0,255),"SOFI Space\\Documentos");
+								SofiWinOS2DrawRoleText(dialogDraw,SOFI_WIN3X_FONT_MENU,ImVec2(dp.x+18.0f,dp.y+91.0f),
+									IM_COL32(0,0,0,255),SofiIsEnglish()?"Files:":"Archivos:");
+								const ImVec2 listMin(dp.x+18.0f,dp.y+111.0f),listSize(ds.x-36.0f,ds.y-202.0f);
+								ImGui::SetCursorScreenPos(listMin);
+								ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding,0.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5.0f,5.0f));
+								ImGui::PushStyleColor(ImGuiCol_ChildBg,white);
+								ImGui::PushStyleColor(ImGuiCol_Border,dark);
+								if(ImGui::BeginChild(saveMode?"##OS2NotepadSaveFiles":"##OS2NotepadOpenFiles",listSize,true,ImGuiWindowFlags_NoMove)){
+									const std::vector<std::string> files=SofiWinOS2NotepadListFiles();
+									if(files.empty())ImGui::TextUnformatted(SofiIsEnglish()?"No .txt files in Documentos.":"No hay archivos .txt en Documentos.");
+									for(size_t fileIndex=0;fileIndex<files.size();++fileIndex){
+										ImGui::PushID((int)fileIndex);
+										const bool selected=(SofiWinOS2NotepadDialogSelectedIndex==(int)fileIndex);
+										const ImVec2 rowMin=ImGui::GetCursorScreenPos();
+										const float rowWidth=ImGui::GetContentRegionAvail().x;
+										const bool clicked=ImGui::InvisibleButton("##OS2NotepadFileRow",ImVec2(rowWidth,23.0f));
+										const bool hovered=ImGui::IsItemHovered();
+										const ImVec2 rowMax(rowMin.x+rowWidth,rowMin.y+23.0f);
+										if(selected)ImGui::GetWindowDrawList()->AddRectFilled(rowMin,rowMax,blue);
+										else if(hovered)ImGui::GetWindowDrawList()->AddRectFilled(rowMin,rowMax,IM_COL32(230,230,230,255));
+										const char* fileText=files[fileIndex].c_str();
+										SofiWinOS2DrawRoleText(ImGui::GetWindowDrawList(),SOFI_WIN3X_FONT_TEXT,ImVec2(rowMin.x+6.0f,rowMin.y+3.0f),selected?white:IM_COL32(0,0,0,255),fileText);
+										const bool doubleClicked=hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+										if(clicked){
+											SofiWinOS2NotepadDialogSelectedIndex=(int)fileIndex;
+											if(saveMode){strncpy(SofiWinOS2NotepadSaveName,files[fileIndex].c_str(),sizeof(SofiWinOS2NotepadSaveName)-1);SofiWinOS2NotepadSaveName[sizeof(SofiWinOS2NotepadSaveName)-1]=0;}
+											else{strncpy(SofiWinOS2NotepadOpenName,files[fileIndex].c_str(),sizeof(SofiWinOS2NotepadOpenName)-1);SofiWinOS2NotepadOpenName[sizeof(SofiWinOS2NotepadOpenName)-1]=0;}
+											SofiPlaySystemSound("SELECT");
+										}
+										if(doubleClicked){
+											if(saveMode){
+												std::string chosen=files[fileIndex];
+												strncpy(SofiWinOS2NotepadSaveName,chosen.c_str(),sizeof(SofiWinOS2NotepadSaveName)-1);
+												SofiWinOS2NotepadSaveName[sizeof(SofiWinOS2NotepadSaveName)-1]=0;
+											}else{
+												strncpy(SofiWinOS2NotepadOpenName,files[fileIndex].c_str(),sizeof(SofiWinOS2NotepadOpenName)-1);
+												SofiWinOS2NotepadOpenName[sizeof(SofiWinOS2NotepadOpenName)-1]=0;
+											}
+											SofiPlaySystemSound("ENTER");
+											if(saveMode){
+												std::string chosen=SofiWinOS2NotepadSaveName;
+												if(SofiWinOS2NotepadNormalizeFileName(chosen)){
+													const std::string previousName=SofiWinOS2NotepadFileName;SofiWinOS2NotepadFileName=chosen;
+													if(SofiWinOS2NotepadSaveFile()){dialogOpen=false;if(SofiWinOS2NotepadSaveAfterPending)applyPendingAction();}
+													else{SofiWinOS2NotepadFileName=previousName;SofiWinOS2NotepadStatus="No se pudo guardar en Documentos.";}
+												}
+											}else{
+												std::string chosen=SofiWinOS2NotepadOpenName;
+												if(SofiWinOS2NotepadNormalizeFileName(chosen)){
+													dialogOpen=false;
+													if(SofiWinOS2NotepadModified)requestPendingAction(3,chosen);
+													else if(!SofiWinOS2NotepadLoadFile(chosen))SofiWinOS2NotepadStatus="No se pudo abrir el archivo.";
+												}
+											}
+										}
+										ImGui::PopID();
+									}
+								}
+								ImGui::EndChild();
+								ImGui::PopStyleColor(2);ImGui::PopStyleVar(2);
+								const float nameY=dp.y+ds.y-82.0f;
+								SofiWinOS2DrawRoleText(dialogDraw,SOFI_WIN3X_FONT_MENU,ImVec2(dp.x+18.0f,nameY+5.0f),
+									IM_COL32(0,0,0,255),SofiIsEnglish()?"File name:":"Nombre:");
+								ImGui::SetCursorScreenPos(ImVec2(dp.x+104.0f,nameY));
+								ImGui::SetNextItemWidth(ds.x-122.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding,0.0f);
+								ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize,1.0f);
+								ImGui::PushStyleColor(ImGuiCol_FrameBg,white);
+								ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,white);
+								ImGui::PushStyleColor(ImGuiCol_FrameBgActive,white);
+								ImGui::PushStyleColor(ImGuiCol_Border,dark);
+								ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+								if(saveMode)ImGui::InputText("##OS2NotepadSaveName",SofiWinOS2NotepadSaveName,sizeof(SofiWinOS2NotepadSaveName));
+								else ImGui::InputText("##OS2NotepadOpenName",SofiWinOS2NotepadOpenName,sizeof(SofiWinOS2NotepadOpenName));
+								ImGui::PopStyleColor(5);ImGui::PopStyleVar(2);
+								const float buttonY=dp.y+ds.y-43.0f;
+								const float buttonW=112.0f,buttonH=27.0f,gap=10.0f;
+								ImGui::SetCursorScreenPos(ImVec2(dp.x+ds.x-2.0f*buttonW-gap-18.0f,buttonY));
+								if(SofiWinOS2DrawBeveledButton(saveMode?"##OS2NotepadDoSave":"##OS2NotepadDoOpen",
+									saveMode?(SofiIsEnglish()?"Save":"Guardar"):(SofiIsEnglish()?"Open":"Abrir"),ImVec2(buttonW,buttonH))){
+									if(saveMode){
+										std::string newName=SofiWinOS2NotepadSaveName;
+										if(!SofiWinOS2NotepadNormalizeFileName(newName))SofiWinOS2NotepadStatus="Nombre no válido. Usá solo el nombre del archivo.";
+										else{
+											const std::string previousName=SofiWinOS2NotepadFileName;SofiWinOS2NotepadFileName=newName;
+											if(SofiWinOS2NotepadSaveFile()){dialogOpen=false;if(SofiWinOS2NotepadSaveAfterPending)applyPendingAction();}
+											else{SofiWinOS2NotepadFileName=previousName;SofiWinOS2NotepadStatus="No se pudo guardar en Documentos.";}
+										}
+									}else{
+										std::string chosen=SofiWinOS2NotepadOpenName;
+										if(!SofiWinOS2NotepadNormalizeFileName(chosen))SofiWinOS2NotepadStatus="Nombre de archivo no válido.";
+										else{
+											dialogOpen=false;
+											if(SofiWinOS2NotepadModified)requestPendingAction(3,chosen);
+											else if(!SofiWinOS2NotepadLoadFile(chosen))SofiWinOS2NotepadStatus="No se pudo abrir el archivo.";
+											else SofiPlaySystemSound("ENTER");
+										}
+									}
+								}
+								ImGui::SetCursorScreenPos(ImVec2(dp.x+ds.x-buttonW-18.0f,buttonY));
+								if(SofiWinOS2DrawBeveledButton(saveMode?"##OS2NotepadSaveCancel":"##OS2NotepadOpenCancel",
+									SofiIsEnglish()?"Cancel":"Cancelar",ImVec2(buttonW,buttonH))){
+									dialogOpen=false;
+									if(saveMode){SofiWinOS2NotepadSaveAfterPending=false;SofiWinOS2NotepadPendingAction=0;SofiWinOS2NotepadPendingFile.clear();}
 								}
 							}
-							ImGui::EndPopup();
-						}
-						if(ImGui::BeginPopupModal("##OS2NotepadSaveAs",NULL,ImGuiWindowFlags_AlwaysAutoResize)){
-							ImGui::TextUnformatted(SofiIsEnglish()?"Save in Documentos":"Guardar en Documentos");
-							ImGui::SetNextItemWidth(300.0f);
-							ImGui::InputText("##OS2NotepadSaveFileName",SofiWinOS2NotepadSaveName,sizeof(SofiWinOS2NotepadSaveName));
-							if(ImGui::Button(SofiIsEnglish()?"Save":"Guardar",ImVec2(110.0f,28.0f))){
-								std::string newName=SofiWinOS2NotepadSaveName;
-								if(SofiWinOS2NotepadNormalizeFileName(newName)){
-									SofiWinOS2NotepadFileName=newName;
-									if(SofiWinOS2NotepadSaveFile()){
-										SofiPlaySystemSound("ENTER");ImGui::CloseCurrentPopup();
-										if(SofiWinOS2NotepadSaveAfterPending)applyPendingAction();
-									}else SofiWinOS2NotepadStatus="No se pudo guardar. Revisá el nombre.";
-								}else SofiWinOS2NotepadStatus="Nombre no válido. Usá solo el nombre del archivo.";
+							ImGui::End();
+							ImGui::PopStyleColor(2);ImGui::PopStyleVar(3);
+						};
+						drawNotepadFileDialog(false);
+						drawNotepadFileDialog(true);
+
+						if(SofiWinOS2NotepadUnsavedDialogOpen){
+							const ImVec2 dialogSize(470.0f,190.0f);
+							ImGui::SetNextWindowPos(ImVec2((display.x-dialogSize.x)*0.5f,(display.y-dialogSize.y)*0.5f),ImGuiCond_Appearing);
+							ImGui::SetNextWindowSize(dialogSize,ImGuiCond_Appearing);
+							if(SofiWinOS2NotepadUnsavedDialogFocusPending){ImGui::SetNextWindowFocus();SofiWinOS2NotepadUnsavedDialogFocusPending=false;}
+							ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+							ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+							ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+							ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));
+							ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+							if(ImGui::Begin("##WinOS2NotepadUnsavedDialog",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoSavedSettings)){
+								const ImVec2 dp=ImGui::GetWindowPos(),ds=ImGui::GetWindowSize();
+								bool mn=false,mx=false,cl=false,dummyMax=false;
+								SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"Confirm - Simple Editor":"Confirmar - Editor simple","WinOS2NotepadUnsavedDialog",6,dummyMax,mn,mx,cl);
+								if(mn||cl)SofiWinOS2NotepadUnsavedDialogOpen=false;
+								ImDrawList* draw=ImGui::GetWindowDrawList();
+								SofiWinOS2DrawRoleText(draw,SOFI_WIN3X_FONT_TEXT,ImVec2(dp.x+24.0f,dp.y+68.0f),IM_COL32(0,0,0,255),
+									SofiIsEnglish()?"This document has unsaved changes.":"El documento tiene cambios sin guardar.");
+								const float buttonW=118.0f,buttonH=28.0f,gap=9.0f,total=buttonW*3.0f+gap*2.0f;
+								float bx=dp.x+(ds.x-total)*0.5f,by=dp.y+ds.y-44.0f;
+								ImGui::SetCursorScreenPos(ImVec2(bx,by));
+								if(SofiWinOS2DrawBeveledButton("##OS2NotepadUnsavedSave",SofiIsEnglish()?"Save":"Guardar",ImVec2(buttonW,buttonH))){
+									if(saveCurrent()){SofiWinOS2NotepadUnsavedDialogOpen=false;applyPendingAction();}
+									else if(SofiWinOS2NotepadSaveAsRequested){SofiWinOS2NotepadSaveAfterPending=true;SofiWinOS2NotepadUnsavedDialogOpen=false;}
+								}
+								ImGui::SetCursorScreenPos(ImVec2(bx+buttonW+gap,by));
+								if(SofiWinOS2DrawBeveledButton("##OS2NotepadUnsavedDiscard",SofiIsEnglish()?"Discard":"Descartar",ImVec2(buttonW,buttonH))){
+									SofiWinOS2NotepadUnsavedDialogOpen=false;applyPendingAction();
+								}
+								ImGui::SetCursorScreenPos(ImVec2(bx+(buttonW+gap)*2.0f,by));
+								if(SofiWinOS2DrawBeveledButton("##OS2NotepadUnsavedCancel",SofiIsEnglish()?"Cancel":"Cancelar",ImVec2(buttonW,buttonH))){
+									SofiWinOS2NotepadPendingAction=0;SofiWinOS2NotepadPendingFile.clear();SofiWinOS2NotepadSaveAfterPending=false;
+									SofiWinOS2NotepadUnsavedDialogOpen=false;
+								}
 							}
-							ImGui::SameLine();
-							if(ImGui::Button(SofiIsEnglish()?"Cancel":"Cancelar",ImVec2(110.0f,28.0f))){
-								SofiWinOS2NotepadSaveAfterPending=false;SofiWinOS2NotepadPendingAction=0;SofiWinOS2NotepadPendingFile.clear();ImGui::CloseCurrentPopup();
-							}
-							ImGui::EndPopup();
-						}
-						if(ImGui::BeginPopupModal("##OS2NotepadUnsaved",NULL,ImGuiWindowFlags_AlwaysAutoResize)){
-							ImGui::TextUnformatted(SofiIsEnglish()?"The document has unsaved changes.":"El documento tiene cambios sin guardar.");
-							if(ImGui::Button(SofiIsEnglish()?"Save":"Guardar",ImVec2(110.0f,28.0f))){
-								if(saveCurrent()){ImGui::CloseCurrentPopup();applyPendingAction();}
-								else if(SofiWinOS2NotepadSaveAsRequested){SofiWinOS2NotepadSaveAfterPending=true;ImGui::CloseCurrentPopup();}
-							}
-							ImGui::SameLine();
-							if(ImGui::Button(SofiIsEnglish()?"Discard":"Descartar",ImVec2(110.0f,28.0f))){ImGui::CloseCurrentPopup();applyPendingAction();}
-							ImGui::SameLine();
-							if(ImGui::Button(SofiIsEnglish()?"Cancel":"Cancelar",ImVec2(110.0f,28.0f))){
-								SofiWinOS2NotepadPendingAction=0;SofiWinOS2NotepadPendingFile.clear();SofiWinOS2NotepadSaveAfterPending=false;ImGui::CloseCurrentPopup();
-							}
-							ImGui::EndPopup();
-						}
-						if(ImGui::BeginPopupModal("##OS2NotepadAbout",NULL,ImGuiWindowFlags_AlwaysAutoResize)){
-							ImGui::TextUnformatted(SofiIsEnglish()?"Simple text editor for OS/2 Warp 4.":"Editor de texto simple para OS/2 Warp 4.");
-							ImGui::TextUnformatted(SofiIsEnglish()?"Files are stored only in SOFI Space/Documentos.":"Los archivos se guardan únicamente en SOFI Space/Documentos.");
-							if(ImGui::Button(SofiIsEnglish()?"Close":"Cerrar",ImVec2(100.0f,28.0f)))ImGui::CloseCurrentPopup();
-							ImGui::EndPopup();
+							ImGui::End();ImGui::PopStyleColor(2);ImGui::PopStyleVar(3);
 						}
 
 						const ImVec2 editMin(p.x+9.0f,p.y+59.0f),editSize(z.x-18.0f,z.y-96.0f);
