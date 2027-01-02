@@ -15889,7 +15889,6 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,IM_COL32(255,255,255,255));
 						ImGui::PushStyleColor(ImGuiCol_FrameBgActive,IM_COL32(255,255,255,255));
 						ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
-						ImGui::PushStyleColor(ImGuiCol_Cursor,IM_COL32(0,0,128,255));
 						ImGui::PushStyleColor(ImGuiCol_TextSelectedBg,IM_COL32(0,0,128,100));
 						ImGuiInputTextFlags editFlags=ImGuiInputTextFlags_AllowTabInput;
 						if(!SofiWinOS2NotepadWordWrap)editFlags|=ImGuiInputTextFlags_NoHorizontalScroll;
@@ -15905,7 +15904,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								SofiWinOS2NotepadSnapshot=newText;SofiWinOS2NotepadModified=true;
 							}
 						}
-						ImGui::PopStyleColor(6);ImGui::PopStyleVar(2);
+						ImGui::PopStyleColor(5);ImGui::PopStyleVar(2);
 						ImDrawList* statusDraw=ImGui::GetWindowDrawList();
 						const ImVec2 statusMin(p.x+7.0f,p.y+z.y-30.0f),statusMax(p.x+z.x-7.0f,p.y+z.y-7.0f);
 						statusDraw->AddRectFilled(statusMin,statusMax,IM_COL32(206,206,206,255));
