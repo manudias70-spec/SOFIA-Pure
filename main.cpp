@@ -1127,8 +1127,8 @@ static SofiWinOS2MinimizedWindowEntry SofiWinOS2MinimizedWindows[32]={
  {"Editor simple","Simple Editor",6,-1,&SofiWinOS2NotepadOpen,&SofiWinOS2MinimizedWindowFlags[31],&SofiWinOS2NotepadFocusPending}
 };
 static void SofiWinOS2MinimizeWindow(int i){if(i>=0&&i<32){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=true;}}
-static void SofiWinOS2CloseWindow(int i){if(i>=0&&i<31){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=false;}}
-static void SofiWinOS2RestoreMinimizedWindow(int i){if(i>=0&&i<31){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=true;if(e.minimized)*e.minimized=false;if(e.focusPending)*e.focusPending=true;}}
+static void SofiWinOS2CloseWindow(int i){if(i>=0&&i<32){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=false;if(e.minimized)*e.minimized=false;}}
+static void SofiWinOS2RestoreMinimizedWindow(int i){if(i>=0&&i<32){auto& e=SofiWinOS2MinimizedWindows[i];if(e.open)*e.open=true;if(e.minimized)*e.minimized=false;if(e.focusPending)*e.focusPending=true;}}
 
 struct SofiWinOS2FindObjectResult
 {
@@ -1169,7 +1169,7 @@ static void SofiWinOS2RunFindObjectsSearch()
   SofiWinOS2FindObjectResults.push_back(item);
  };
  // Índice de ventanas y objetos que pertenecen exclusivamente al escritorio virtual OS/2.
- for(int i=0;i<31;++i)
+ for(int i=0;i<32;++i)
  {
   const auto& entry=SofiWinOS2MinimizedWindows[i];
   // Solo objetos OS/2 habilitados: objetos registrados en el escritorio/sistema,
@@ -1237,7 +1237,7 @@ static void SofiWinOS2OpenFindObjectResult(int resultIndex)
 {
  if(resultIndex<0||resultIndex>=(int)SofiWinOS2FindObjectResults.size()) return;
  const SofiWinOS2FindObjectResult& result=SofiWinOS2FindObjectResults[(size_t)resultIndex];
- if(result.windowIndex>=0&&result.windowIndex<31)
+ if(result.windowIndex>=0&&result.windowIndex<32)
  {
   // El audio se abre exclusivamente en la ventana nativa Sistema OS/2 Audio.
   if(result.windowIndex==13)SofiWinOS2SystemAudioActiveTab=ImClamp(result.tabIndex,0,3);
@@ -16767,7 +16767,7 @@ if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2SolitaireOpen)
 					SofiWinOS2DrawWindowChrome("Visor de ventanas minimizadas","WinOS2MinimizedViewer",1,viewer.maximized,minReq,maxReq,closeReq);
 					if(maxReq){if(!viewer.maximized){viewer.restoredPos=viewer.pos;viewer.restoredSize=viewer.size;viewer.maximized=true;}else{viewer.maximized=false;viewer.pos=viewer.restoredPos;viewer.size=viewer.restoredSize;}}
 					if(minReq||closeReq)SofiWinOS2MinimizedViewerOpen=false;
-					for(int i=0;i<31;++i)if(*SofiWinOS2MinimizedWindows[i].open)*SofiWinOS2MinimizedWindows[i].minimized=false;
+					for(int i=0;i<32;++i)if(*SofiWinOS2MinimizedWindows[i].open)*SofiWinOS2MinimizedWindows[i].minimized=false;
 
 					const char* labels[5]={SofiIsEnglish()?"Folder":"Carpeta",SofiIsEnglish()?"Edit":"Editar",SofiIsEnglish()?"View":"Ver",SofiIsEnglish()?"Selected":"Seleccionado",SofiIsEnglish()?"Help":"Ayuda"};
 					const char* mids[5]={"##OS2MinViewerFolder","##OS2MinViewerEdit","##OS2MinViewerView","##OS2MinViewerSelected","##OS2MinViewerHelp"};
@@ -16778,16 +16778,16 @@ if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2SolitaireOpen)
 					for(int i=0;i<5;++i)if(clicked[i]){SofiPlaySystemSound("SELECT");ImGui::OpenPopup(pids[i]);}
 					bool active[5]={};for(int i=0;i<5;++i)active[i]=ImGui::IsPopupOpen(pids[i]);ImDrawList* d=ImGui::GetWindowDrawList();
 					for(int i=0;i<5;++i){if(active[i])d->AddRectFilled(mmin[i],mmax[i],blue);const ImVec2 ts=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,labels[i]);SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_MENU,ImVec2(mx[i]+6,my+(mh-ts.y)*0.5f),active[i]?white:black,labels[i]);}
-					static bool selected[32]={};int selectedCount=0;for(int i=0;i<31;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i])++selectedCount;
+					static bool selected[32]={};int selectedCount=0;for(int i=0;i<32;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i])++selectedCount;
 					ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0);ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0);ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5,4));ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1);
 					ImFont* font=SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);if(font)ImGui::PushFont(font);const float fs=SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size,fb=font?font->FontSize:ImGui::GetFontSize();
 					ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));ImGui::PushStyleColor(ImGuiCol_Text,black);ImGui::PushStyleColor(ImGuiCol_Header,blue);ImGui::PushStyleColor(ImGuiCol_HeaderHovered,blue);ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
-					const auto restoreSelected=[&](){for(int i=0;i<31;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2RestoreMinimizedWindow(i);selected[i]=false;}};
-					const auto closeSelected=[&](){for(int i=0;i<31;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2CloseWindow(i);selected[i]=false;}};
+					const auto restoreSelected=[&](){for(int i=0;i<32;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2RestoreMinimizedWindow(i);selected[i]=false;}};
+					const auto closeSelected=[&](){for(int i=0;i<32;++i)if(selected[i]&&SofiWinOS2MinimizedWindowFlags[i]){SofiWinOS2CloseWindow(i);selected[i]=false;}};
 					ImGui::SetNextWindowPos(ImVec2(mmin[0].x,mmax[0].y),ImGuiCond_Always);
 					if(ImGui::BeginPopup(pids[0])){ImGui::SetWindowFontScale(fb>0?fs/fb:1);if(ImGui::MenuItem(SofiIsEnglish()?"Restore selected":"Restaurar seleccionado",nullptr,false,selectedCount>0)){restoreSelected();SofiPlaySystemSound("ENTER");}ImGui::Separator();if(ImGui::MenuItem(SofiIsEnglish()?"Close viewer":"Cerrar visor")){SofiWinOS2MinimizedViewerOpen=false;SofiPlaySystemSound("ENTER");}ImGui::EndPopup();}
 					ImGui::SetNextWindowPos(ImVec2(mmin[1].x,mmax[1].y),ImGuiCond_Always);
-					if(ImGui::BeginPopup(pids[1])){ImGui::SetWindowFontScale(fb>0?fs/fb:1);if(ImGui::MenuItem(SofiIsEnglish()?"Select all":"Seleccionar todo")){for(int i=0;i<31;++i)selected[i]=SofiWinOS2MinimizedWindowFlags[i];}if(ImGui::MenuItem(SofiIsEnglish()?"Clear selection":"Anular selección")){for(int i=0;i<31;++i)selected[i]=false;}ImGui::EndPopup();}
+					if(ImGui::BeginPopup(pids[1])){ImGui::SetWindowFontScale(fb>0?fs/fb:1);if(ImGui::MenuItem(SofiIsEnglish()?"Select all":"Seleccionar todo")){for(int i=0;i<32;++i)selected[i]=SofiWinOS2MinimizedWindowFlags[i];}if(ImGui::MenuItem(SofiIsEnglish()?"Clear selection":"Anular selección")){for(int i=0;i<32;++i)selected[i]=false;}ImGui::EndPopup();}
 					ImGui::SetNextWindowPos(ImVec2(mmin[2].x,mmax[2].y),ImGuiCond_Always);
 					if(ImGui::BeginPopup(pids[2])){ImGui::SetWindowFontScale(fb>0?fs/fb:1);ImGui::MenuItem(SofiIsEnglish()?"Icon view":"Vista de iconos",nullptr,true,false);ImGui::EndPopup();}
 					ImGui::SetNextWindowPos(ImVec2(mmin[3].x,mmax[3].y),ImGuiCond_Always);
@@ -16797,7 +16797,7 @@ if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2SolitaireOpen)
 					ImGui::SetWindowFontScale(1);ImGui::PopStyleColor(7);ImGui::PopStyleVar(4);if(font)ImGui::PopFont();
 					if(ImGui::BeginPopupModal("##OS2MinimizedViewerAbout",NULL,ImGuiWindowFlags_AlwaysAutoResize)){ImGui::TextUnformatted(SofiIsEnglish()?"OS/2 Minimized Window Viewer":"Visor de ventanas minimizadas de OS/2");ImGui::Separator();ImGui::TextUnformatted(SofiIsEnglish()?"Displays the windows currently minimized in OS/2.":"Muestra las ventanas actualmente minimizadas en OS/2.");if(ImGui::Button(SofiIsEnglish()?"Close":"Cerrar",ImVec2(100,28))){SofiPlaySystemSound("ENTER");ImGui::CloseCurrentPopup();}ImGui::EndPopup();}
 
-					int count=0;for(int i=0;i<31;++i){auto& e=SofiWinOS2MinimizedWindows[i];if(!*e.minimized)continue;const float cw=104,ch=88,gx=10,gy=8;const int columns=ImMax(1,(int)((z.x-36)/(cw+gx)));const ImVec2 cell(p.x+16+(count%columns)*(cw+gx),p.y+63+(count/columns)*(ch+gy));ImGui::SetCursorScreenPos(cell);const bool pressed=ImGui::InvisibleButton(("##OS2MinimizedEntry"+std::to_string(i)).c_str(),ImVec2(cw,ch)),hovered=ImGui::IsItemHovered();if(pressed){for(int j=0;j<32;++j)selected[j]=false;selected[i]=true;SofiPlaySystemSound("SELECT");}
+					int count=0;for(int i=0;i<32;++i){auto& e=SofiWinOS2MinimizedWindows[i];if(!*e.minimized)continue;const float cw=104,ch=88,gx=10,gy=8;const int columns=ImMax(1,(int)((z.x-36)/(cw+gx)));const ImVec2 cell(p.x+16+(count%columns)*(cw+gx),p.y+63+(count/columns)*(ch+gy));ImGui::SetCursorScreenPos(cell);const bool pressed=ImGui::InvisibleButton(("##OS2MinimizedEntry"+std::to_string(i)).c_str(),ImVec2(cw,ch)),hovered=ImGui::IsItemHovered();if(pressed){for(int j=0;j<32;++j)selected[j]=false;selected[i]=true;SofiPlaySystemSound("SELECT");}
 						const ImVec2 iconMin(cell.x+(cw-40)*0.5f,cell.y+1),iconMax(iconMin.x+40,iconMin.y+40);unsigned int tex=(i==27)?SofiLoadOS2ToolbarTexture(10):(e.desktopObjectId>=0?SofiWinOS2LoadDesktopObjectIconTexture(e.desktopObjectId):0);if(!tex&&i!=27)tex=SofiWinOS2LoadApplicationIconTexture(e.applicationIcon);if(tex)d->AddImage((ImTextureID)(intptr_t)tex,iconMin,iconMax);else SofiWinOS2DrawMinimizedViewerIcon(d,iconMin,iconMax);
 						const char* label=SofiText(e.title,e.titleEnglish);const ImVec2 ls=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,label),lp(cell.x+(cw-ls.x)*0.5f-3,cell.y+45);if(selected[i])d->AddRectFilled(ImVec2(lp.x,lp.y-1),ImVec2(lp.x+ls.x+6,lp.y+ls.y+2),blue);SofiWinOS2DrawRoleText(d,SOFI_WIN3X_FONT_ICON,ImVec2(lp.x+3,lp.y),selected[i]?white:black,label);
 						if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiWinOS2RestoreMinimizedWindow(i);selected[i]=false;SofiPlaySystemSound("ENTER");}++count;
