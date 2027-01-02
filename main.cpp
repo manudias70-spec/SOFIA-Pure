@@ -15640,7 +15640,281 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 					ImGui::End();
 				}
 			}
-			if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2SolitaireOpen)
+			// Bloc de notas OS/2: texto plano, con almacenamiento limitado a SOFI Space/Documentos.
+				if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2NotepadOpen){
+					const ImVec2 display=ImGui::GetIO().DisplaySize;
+					const float workTop=SofiOS2WorkAreaTop(display);
+					SofiWinOS2NotepadSize.x=ImClamp(SofiWinOS2NotepadSize.x,520.0f,ImMax(520.0f,display.x-8.0f));
+					SofiWinOS2NotepadSize.y=ImClamp(SofiWinOS2NotepadSize.y,360.0f,ImMax(360.0f,display.y-workTop-4.0f));
+					SofiWinOS2NotepadPos.x=ImClamp(SofiWinOS2NotepadPos.x,4.0f,ImMax(4.0f,display.x-SofiWinOS2NotepadSize.x-4.0f));
+					SofiWinOS2NotepadPos.y=ImClamp(SofiWinOS2NotepadPos.y,workTop,ImMax(workTop,display.y-SofiWinOS2NotepadSize.y-4.0f));
+					if(SofiWinOS2NotepadMaximized){
+						ImGui::SetNextWindowPos(ImVec2(4.0f,workTop),ImGuiCond_Always);
+						ImGui::SetNextWindowSize(ImVec2(display.x-8.0f,display.y-workTop-4.0f),ImGuiCond_Always);
+					}else{
+						ImGui::SetNextWindowPos(SofiWinOS2NotepadPos,ImGuiCond_Appearing);
+						ImGui::SetNextWindowSize(SofiWinOS2NotepadSize,ImGuiCond_Appearing);
+					}
+					ImGui::SetNextWindowSizeConstraints(ImVec2(520.0f,360.0f),ImVec2(ImMax(520.0f,display.x-8.0f),ImMax(360.0f,display.y-workTop-4.0f)));
+					if(SofiWinOS2NotepadFocusPending){ImGui::SetNextWindowFocus();SofiWinOS2NotepadFocusPending=false;}
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0.0f);
+					ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(0.0f,0.0f));
+					ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(192,192,192,255));
+					ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+					if(ImGui::Begin("##WinOS2Notepad",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)){
+						const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();
+						bool minReq=false,maxReq=false,closeReq=false;
+						std::string windowTitle=SofiIsEnglish()?"Simple Editor":"Editor simple";
+						if(!SofiWinOS2NotepadFileName.empty())windowTitle=SofiWinOS2NotepadFileName+" - "+windowTitle;
+						if(SofiWinOS2NotepadModified)windowTitle="* "+windowTitle;
+						SofiWinOS2DrawWindowChrome(windowTitle.c_str(),"WinOS2Notepad",6,SofiWinOS2NotepadMaximized,minReq,maxReq,closeReq);
+						auto applyPendingAction=[&](){
+							const int action=SofiWinOS2NotepadPendingAction;
+							if(action==1){
+								SofiWinOS2NotepadSetBuffer("");
+								SofiWinOS2NotepadFileName.clear();
+								SofiWinOS2NotepadModified=false;
+								SofiWinOS2NotepadStatus="Nuevo documento";
+							}else if(action==2){
+								SofiWinOS2NotepadOpen=false;
+								SofiWinOS2NotepadMaximized=false;
+							}else if(action==3){
+								if(!SofiWinOS2NotepadLoadFile(SofiWinOS2NotepadPendingFile))
+									SofiWinOS2NotepadStatus="No se pudo abrir el archivo.";
+							}
+							SofiWinOS2NotepadPendingAction=0;
+							SofiWinOS2NotepadPendingFile.clear();
+							SofiWinOS2NotepadSaveAfterPending=false;
+						};
+						auto requestPendingAction=[&](int action,const std::string& fileName=std::string()){
+							SofiWinOS2NotepadPendingAction=action;
+							SofiWinOS2NotepadPendingFile=fileName;
+							if(SofiWinOS2NotepadModified)SofiWinOS2NotepadUnsavedRequested=true;
+							else applyPendingAction();
+						};
+						auto saveCurrent=[&]()->bool{
+							if(SofiWinOS2NotepadFileName.empty()){
+								SofiWinOS2NotepadSaveName[0]=0;
+								SofiWinOS2NotepadSaveAsRequested=true;
+								return false;
+							}
+							if(!SofiWinOS2NotepadSaveFile()){
+								SofiWinOS2NotepadStatus="No se pudo guardar en Documentos.";
+								return false;
+							}
+							return true;
+						};
+						auto setTextPreservingHistory=[&](const std::string& value){
+							if(value.size()+1>SofiWinOS2NotepadBuffer.size())return false;
+							std::fill(SofiWinOS2NotepadBuffer.begin(),SofiWinOS2NotepadBuffer.end(),'\0');
+							if(!value.empty())memcpy(SofiWinOS2NotepadBuffer.data(),value.data(),value.size());
+							SofiWinOS2NotepadSnapshot=value;
+							SofiWinOS2NotepadModified=true;
+							return true;
+						};
+						if(minReq)SofiWinOS2MinimizeWindow(31);
+						if(maxReq){
+							if(!SofiWinOS2NotepadMaximized){
+								SofiWinOS2NotepadRestorePos=SofiWinOS2NotepadPos;
+								SofiWinOS2NotepadRestoreSize=SofiWinOS2NotepadSize;
+								SofiWinOS2NotepadMaximized=true;
+							}else{
+								SofiWinOS2NotepadMaximized=false;
+								SofiWinOS2NotepadPos=SofiWinOS2NotepadRestorePos;
+								SofiWinOS2NotepadSize=SofiWinOS2NotepadRestoreSize;
+							}
+						}
+						if(closeReq)requestPendingAction(2);
+
+						const char* menuLabels[4]={SofiIsEnglish()?"File":"Archivo",SofiIsEnglish()?"Edit":"Editar",SofiIsEnglish()?"Options":"Opciones",SofiIsEnglish()?"Help":"Ayuda"};
+						const char* menuIds[4]={"##OS2NotepadFileMenu","##OS2NotepadEditMenu","##OS2NotepadOptionsMenu","##OS2NotepadHelpMenu"};
+						const char* popupIds[4]={"##OS2NotepadFilePopup","##OS2NotepadEditPopup","##OS2NotepadOptionsPopup","##OS2NotepadHelpPopup"};
+						const ImU32 menuBlack=IM_COL32(0,0,0,255),menuBlue=IM_COL32(0,0,128,255),menuWhite=IM_COL32(255,255,255,255);
+						const float menuY=p.y+32.0f,menuH=23.0f,gap=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,"   ").x;
+						float menuX[4]={p.x+9.0f,0,0,0},menuW[4]={0,0,0,0};
+						ImVec2 menuMin[4],menuMax[4];bool menuClicked[4]={false,false,false,false};
+						for(int i=0;i<4;++i){
+							menuW[i]=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,menuLabels[i]).x+12.0f;
+							if(i<3)menuX[i+1]=menuX[i]+menuW[i]+gap;
+							ImGui::SetCursorScreenPos(ImVec2(menuX[i],menuY));
+							menuClicked[i]=ImGui::InvisibleButton(menuIds[i],ImVec2(menuW[i],menuH));
+							menuMin[i]=ImGui::GetItemRectMin();menuMax[i]=ImGui::GetItemRectMax();
+							if(menuClicked[i]){SofiPlaySystemSound("SELECT");ImGui::OpenPopup(popupIds[i]);}
+						}
+						for(int i=0;i<4;++i){
+							const bool active=ImGui::IsPopupOpen(popupIds[i]);
+							if(active)ImGui::GetWindowDrawList()->AddRectFilled(menuMin[i],menuMax[i],menuBlue);
+							const ImVec2 ts=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_MENU,menuLabels[i]);
+							SofiWinOS2DrawRoleText(ImGui::GetWindowDrawList(),SOFI_WIN3X_FONT_MENU,ImVec2(menuX[i]+6.0f,menuY+(menuH-ts.y)*0.5f),active?menuWhite:menuBlack,menuLabels[i]);
+						}
+						ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,ImVec2(5.0f,4.0f));
+						ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,1.0f);
+						ImGui::PushStyleColor(ImGuiCol_PopupBg,IM_COL32(206,206,206,255));
+						ImGui::PushStyleColor(ImGuiCol_WindowBg,IM_COL32(206,206,206,255));
+						ImGui::PushStyleColor(ImGuiCol_Border,IM_COL32(64,64,64,255));
+						ImGui::PushStyleColor(ImGuiCol_Text,menuBlack);
+						ImGui::PushStyleColor(ImGuiCol_Header,menuBlue);
+						ImGui::PushStyleColor(ImGuiCol_HeaderHovered,menuBlue);
+						ImGui::PushStyleColor(ImGuiCol_HeaderActive,IM_COL32(0,0,96,255));
+						ImFont* menuFont=SofiWinOS2GetRoleFont(SOFI_WIN3X_FONT_MENU);
+						if(menuFont)ImGui::PushFont(menuFont);
+						const float menuRoleSize=SofiWinOS2Typography.roles[SOFI_WIN3X_FONT_MENU].size;
+						const float menuBaseSize=menuFont?menuFont->FontSize:ImGui::GetFontSize();
+						for(int i=0;i<4;++i)ImGui::SetNextWindowPos(ImVec2(menuMin[i].x,menuMax[i].y),ImGuiCond_Always);
+						if(ImGui::BeginPopup(popupIds[0])){
+							ImGui::SetWindowFontScale(menuBaseSize>0?menuRoleSize/menuBaseSize:1.0f);
+							if(ImGui::MenuItem(SofiIsEnglish()?"New":"Nuevo","Ctrl+N")){requestPendingAction(1);ImGui::CloseCurrentPopup();}
+							if(ImGui::MenuItem(SofiIsEnglish()?"Open...":"Abrir...","Ctrl+O")){SofiWinOS2NotepadOpenFilesRequested=true;ImGui::CloseCurrentPopup();}
+							ImGui::Separator();
+							if(ImGui::MenuItem(SofiIsEnglish()?"Save":"Guardar","Ctrl+S")){saveCurrent();ImGui::CloseCurrentPopup();}
+							if(ImGui::MenuItem(SofiIsEnglish()?"Save as...":"Guardar como...")){
+								SofiWinOS2NotepadSaveName[0]=0;
+								strncpy(SofiWinOS2NotepadSaveName,SofiWinOS2NotepadFileName.c_str(),sizeof(SofiWinOS2NotepadSaveName)-1);
+								SofiWinOS2NotepadSaveAsRequested=true;ImGui::CloseCurrentPopup();
+							}
+							ImGui::Separator();
+							if(ImGui::MenuItem(SofiIsEnglish()?"Exit":"Salir")){requestPendingAction(2);ImGui::CloseCurrentPopup();}
+							ImGui::EndPopup();
+						}
+						if(ImGui::BeginPopup(popupIds[1])){
+							ImGui::SetWindowFontScale(menuBaseSize>0?menuRoleSize/menuBaseSize:1.0f);
+							const std::string currentText=SofiWinOS2NotepadBuffer.data();
+							if(ImGui::MenuItem(SofiIsEnglish()?"Undo":"Deshacer","Ctrl+Z",false,!SofiWinOS2NotepadUndo.empty())){
+								SofiWinOS2NotepadRedo.push_back(currentText);
+								const std::string previous=SofiWinOS2NotepadUndo.back();SofiWinOS2NotepadUndo.pop_back();
+								setTextPreservingHistory(previous);
+							}
+							if(ImGui::MenuItem(SofiIsEnglish()?"Redo":"Rehacer","Ctrl+Y",false,!SofiWinOS2NotepadRedo.empty())){
+								SofiWinOS2NotepadUndo.push_back(currentText);
+								const std::string next=SofiWinOS2NotepadRedo.back();SofiWinOS2NotepadRedo.pop_back();
+								setTextPreservingHistory(next);
+							}
+							ImGui::Separator();
+							if(ImGui::MenuItem(SofiIsEnglish()?"Cut all":"Cortar todo")){ImGui::SetClipboardText(currentText.c_str());setTextPreservingHistory("");}
+							if(ImGui::MenuItem(SofiIsEnglish()?"Copy all":"Copiar todo"))ImGui::SetClipboardText(currentText.c_str());
+							if(ImGui::MenuItem(SofiIsEnglish()?"Paste at end":"Pegar al final")){
+								const char* clipboard=ImGui::GetClipboardText();
+								if(clipboard){std::string next=currentText+clipboard;setTextPreservingHistory(next);}
+							}
+							ImGui::EndPopup();
+						}
+						if(ImGui::BeginPopup(popupIds[2])){
+							ImGui::SetWindowFontScale(menuBaseSize>0?menuRoleSize/menuBaseSize:1.0f);
+							if(ImGui::MenuItem(SofiIsEnglish()?"Word wrap":"Ajuste de línea",NULL,SofiWinOS2NotepadWordWrap))
+								SofiWinOS2NotepadWordWrap=!SofiWinOS2NotepadWordWrap;
+							ImGui::EndPopup();
+						}
+						if(ImGui::BeginPopup(popupIds[3])){
+							ImGui::SetWindowFontScale(menuBaseSize>0?menuRoleSize/menuBaseSize:1.0f);
+							if(ImGui::MenuItem(SofiIsEnglish()?"About Simple Editor":"Acerca del Editor simple"))ImGui::OpenPopup("##OS2NotepadAbout");
+							ImGui::EndPopup();
+						}
+						ImGui::SetWindowFontScale(1.0f);
+						if(menuFont)ImGui::PopFont();
+						ImGui::PopStyleColor(7);ImGui::PopStyleVar(4);
+
+						if(ImGui::GetIO().KeyCtrl&&ImGui::IsKeyPressed(ImGuiKey_S,false))saveCurrent();
+						if(ImGui::GetIO().KeyCtrl&&ImGui::IsKeyPressed(ImGuiKey_O,false))SofiWinOS2NotepadOpenFilesRequested=true;
+						if(ImGui::GetIO().KeyCtrl&&ImGui::IsKeyPressed(ImGuiKey_N,false))requestPendingAction(1);
+						if(SofiWinOS2NotepadOpenFilesRequested){ImGui::OpenPopup("##OS2NotepadOpenFiles");SofiWinOS2NotepadOpenFilesRequested=false;}
+						if(SofiWinOS2NotepadSaveAsRequested){ImGui::OpenPopup("##OS2NotepadSaveAs");SofiWinOS2NotepadSaveAsRequested=false;}
+						if(SofiWinOS2NotepadUnsavedRequested){ImGui::OpenPopup("##OS2NotepadUnsaved");SofiWinOS2NotepadUnsavedRequested=false;}
+
+						if(ImGui::BeginPopup("##OS2NotepadOpenFiles")){
+							ImGui::TextUnformatted(SofiIsEnglish()?"Folder: Documentos":"Carpeta: Documentos");
+							ImGui::Separator();
+							const std::vector<std::string> files=SofiWinOS2NotepadListFiles();
+							if(files.empty())ImGui::TextUnformatted(SofiIsEnglish()?"No .txt files in Documentos.":"No hay archivos .txt en Documentos.");
+							for(const std::string& fileName:files){
+								if(ImGui::MenuItem(fileName.c_str())){
+									if(SofiWinOS2NotepadModified)requestPendingAction(3,fileName);
+									else if(!SofiWinOS2NotepadLoadFile(fileName))SofiWinOS2NotepadStatus="No se pudo abrir el archivo.";
+									SofiPlaySystemSound("ENTER");ImGui::CloseCurrentPopup();
+								}
+							}
+							ImGui::EndPopup();
+						}
+						if(ImGui::BeginPopupModal("##OS2NotepadSaveAs",NULL,ImGuiWindowFlags_AlwaysAutoResize)){
+							ImGui::TextUnformatted(SofiIsEnglish()?"Save in Documentos":"Guardar en Documentos");
+							ImGui::SetNextItemWidth(300.0f);
+							ImGui::InputText("##OS2NotepadSaveFileName",SofiWinOS2NotepadSaveName,sizeof(SofiWinOS2NotepadSaveName));
+							if(ImGui::Button(SofiIsEnglish()?"Save":"Guardar",ImVec2(110.0f,28.0f))){
+								std::string newName=SofiWinOS2NotepadSaveName;
+								if(SofiWinOS2NotepadNormalizeFileName(newName)){
+									SofiWinOS2NotepadFileName=newName;
+									if(SofiWinOS2NotepadSaveFile()){
+										SofiPlaySystemSound("ENTER");ImGui::CloseCurrentPopup();
+										if(SofiWinOS2NotepadSaveAfterPending)applyPendingAction();
+									}else SofiWinOS2NotepadStatus="No se pudo guardar. Revisá el nombre.";
+								}else SofiWinOS2NotepadStatus="Nombre no válido. Usá solo el nombre del archivo.";
+							}
+							ImGui::SameLine();
+							if(ImGui::Button(SofiIsEnglish()?"Cancel":"Cancelar",ImVec2(110.0f,28.0f))){
+								SofiWinOS2NotepadSaveAfterPending=false;SofiWinOS2NotepadPendingAction=0;SofiWinOS2NotepadPendingFile.clear();ImGui::CloseCurrentPopup();
+							}
+							ImGui::EndPopup();
+						}
+						if(ImGui::BeginPopupModal("##OS2NotepadUnsaved",NULL,ImGuiWindowFlags_AlwaysAutoResize)){
+							ImGui::TextUnformatted(SofiIsEnglish()?"The document has unsaved changes.":"El documento tiene cambios sin guardar.");
+							if(ImGui::Button(SofiIsEnglish()?"Save":"Guardar",ImVec2(110.0f,28.0f))){
+								if(saveCurrent()){ImGui::CloseCurrentPopup();applyPendingAction();}
+								else if(SofiWinOS2NotepadSaveAsRequested)SofiWinOS2NotepadSaveAfterPending=true;
+							}
+							ImGui::SameLine();
+							if(ImGui::Button(SofiIsEnglish()?"Discard":"Descartar",ImVec2(110.0f,28.0f))){ImGui::CloseCurrentPopup();applyPendingAction();}
+							ImGui::SameLine();
+							if(ImGui::Button(SofiIsEnglish()?"Cancel":"Cancelar",ImVec2(110.0f,28.0f))){
+								SofiWinOS2NotepadPendingAction=0;SofiWinOS2NotepadPendingFile.clear();SofiWinOS2NotepadSaveAfterPending=false;ImGui::CloseCurrentPopup();
+							}
+							ImGui::EndPopup();
+						}
+						if(ImGui::BeginPopupModal("##OS2NotepadAbout",NULL,ImGuiWindowFlags_AlwaysAutoResize)){
+							ImGui::TextUnformatted(SofiIsEnglish()?"Simple text editor for OS/2 Warp 4.":"Editor de texto simple para OS/2 Warp 4.");
+							ImGui::TextUnformatted(SofiIsEnglish()?"Files are stored only in SOFI Space/Documentos.":"Los archivos se guardan únicamente en SOFI Space/Documentos.");
+							if(ImGui::Button(SofiIsEnglish()?"Close":"Cerrar",ImVec2(100.0f,28.0f)))ImGui::CloseCurrentPopup();
+							ImGui::EndPopup();
+						}
+
+						const ImVec2 editMin(p.x+9.0f,p.y+59.0f),editSize(z.x-18.0f,z.y-96.0f);
+						ImGui::SetCursorScreenPos(editMin);
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding,0.0f);
+						ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize,0.0f);
+						ImGui::PushStyleColor(ImGuiCol_FrameBg,IM_COL32(255,255,255,255));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgHovered,IM_COL32(255,255,255,255));
+						ImGui::PushStyleColor(ImGuiCol_FrameBgActive,IM_COL32(255,255,255,255));
+						ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(0,0,0,255));
+						ImGui::PushStyleColor(ImGuiCol_Cursor,IM_COL32(0,0,128,255));
+						ImGui::PushStyleColor(ImGuiCol_TextSelectedBg,IM_COL32(0,0,128,100));
+						ImGuiInputTextFlags editFlags=ImGuiInputTextFlags_AllowTabInput;
+						if(!SofiWinOS2NotepadWordWrap)editFlags|=ImGuiInputTextFlags_NoHorizontalScroll;
+						const bool edited=ImGui::InputTextMultiline("##OS2NotepadText",SofiWinOS2NotepadBuffer.data(),SofiWinOS2NotepadBuffer.size(),editSize,editFlags);
+						if(edited){
+							const std::string newText=SofiWinOS2NotepadBuffer.data();
+							if(newText!=SofiWinOS2NotepadSnapshot){
+								if(SofiWinOS2NotepadUndo.size()>=100)SofiWinOS2NotepadUndo.erase(SofiWinOS2NotepadUndo.begin());
+								SofiWinOS2NotepadUndo.push_back(SofiWinOS2NotepadSnapshot);
+								SofiWinOS2NotepadRedo.clear();
+								SofiWinOS2NotepadSnapshot=newText;SofiWinOS2NotepadModified=true;
+							}
+						}
+						ImGui::PopStyleColor(6);ImGui::PopStyleVar(2);
+						ImDrawList* statusDraw=ImGui::GetWindowDrawList();
+						const ImVec2 statusMin(p.x+7.0f,p.y+z.y-30.0f),statusMax(p.x+z.x-7.0f,p.y+z.y-7.0f);
+						statusDraw->AddRectFilled(statusMin,statusMax,IM_COL32(206,206,206,255));
+						statusDraw->AddLine(statusMin,ImVec2(statusMax.x,statusMin.y),IM_COL32(96,96,96,255),1.0f);
+						const std::string statusText=std::string("Documentos")+(SofiWinOS2NotepadFileName.empty()?"":std::string("  -  ")+SofiWinOS2NotepadFileName)+(SofiWinOS2NotepadModified?"  *":"")+"   |   "+SofiWinOS2NotepadStatus;
+						SofiWinOS2DrawRoleText(statusDraw,SOFI_WIN3X_FONT_MENU,ImVec2(statusMin.x+6.0f,statusMin.y+4.0f),IM_COL32(0,0,0,255),statusText.c_str());
+					}
+					ImGui::End();
+					if(!SofiWinOS2NotepadMaximized){SofiWinOS2NotepadPos=ImGui::GetWindowPos();SofiWinOS2NotepadSize=ImGui::GetWindowSize();}
+					if(SofiWinOS2NotepadMaximized)SofiWinOS2NotepadPos=ImVec2(4.0f,workTop);
+					ImGui::PopStyleColor(2);ImGui::PopStyleVar(3);
+				}
+
+if(SofiIsOS2Skin(SofiSkinSelection)&&SofiUIVisible&&SofiWinOS2SolitaireOpen)
 				SofiSolitaire::Render(&SofiWinOS2SolitaireOpen,SofiIsEnglish(),SofiWinOS2SolitaireChrome,SofiLoadSolitaireCardTexture,SofiPlaySystemSound);
 
 								// Reloj del sistema OS/2: fecha/hora local, reloj analógico y controles del molde maestro.
