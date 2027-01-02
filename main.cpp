@@ -9079,10 +9079,18 @@ static unsigned int SofiWinOS2LoadStandaloneIconTexture(const char* fileName)
  const std::string key(fileName);auto found=textures.find(key);if(found!=textures.end())return found->second;
  wchar_t exe[MAX_PATH]={};DWORD n=GetModuleFileNameW(NULL,exe,MAX_PATH);if(!n||n>=MAX_PATH)return 0;
  std::wstring path(exe,n);size_t slash=path.find_last_of(L"\\/");if(slash==std::wstring::npos)return 0;
- path.resize(slash+1);path+=L"assets\\os2\\";
+ path.resize(slash+1);
  int count=MultiByteToWideChar(CP_UTF8,0,fileName,-1,NULL,0);if(count<=1)return 0;
  std::vector<wchar_t> wide((size_t)count);if(!MultiByteToWideChar(CP_UTF8,0,fileName,-1,wide.data(),count))return 0;
- path+=wide.data();std::vector<unsigned char> bytes;if(!SofiReadImageBytes(path,bytes))return 0;
+ std::vector<unsigned char> bytes;
+ // The Windows package stores shared assets beside the SOFI Space folder.
+ // Keep the executable-local location as first choice, then check the package root.
+ std::wstring base=path;
+ std::wstring candidate=base+L"assets\\os2\\"+wide.data();
+ if(!SofiReadImageBytes(candidate,bytes)){
+  candidate=base+L"..\\assets\\os2\\"+wide.data();
+  if(!SofiReadImageBytes(candidate,bytes))return 0;
+ }
  const unsigned int texture=SofiCreateIconTexture(bytes);if(texture)textures[key]=texture;return texture;
 #else
  (void)fileName;return 0;

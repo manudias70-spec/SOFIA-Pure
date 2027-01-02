@@ -265,7 +265,7 @@ jobs:
         # Add OS/2 lock-screen resources and the real Volume panel marble texture.
         $os2LockScreenSource = "main/assets/os2"
         $os2LockScreenRuntime = "main/dist/assets/os2"
-        $os2LockScreenFiles = @("lock.png", "lockscreen.jpg", "volume_marble.jpg")
+        $os2LockScreenFiles = @("lock.png", "lockscreen.jpg", "volume_marble.jpg", "editor.png", "documents.png")
         New-Item -ItemType Directory -Force -Path $os2LockScreenRuntime | Out-Null
         foreach ($name in $os2LockScreenFiles) {
           $source = Join-Path $os2LockScreenSource $name
@@ -273,8 +273,8 @@ jobs:
           Copy-Item -LiteralPath $source -Destination (Join-Path $os2LockScreenRuntime $name) -Force
         }
         $packagedLockScreenFiles = @($os2LockScreenFiles | Where-Object { Test-Path -LiteralPath (Join-Path $os2LockScreenRuntime $_) -PathType Leaf })
-        if ($packagedLockScreenFiles.Count -ne 3) { throw "Expected 3 OS/2 visual assets, packaged $($packagedLockScreenFiles.Count)" }
-        Write-Host "Packaged and verified lock.png, lockscreen.jpg, and volume_marble.jpg under dist/assets/os2."
+        if ($packagedLockScreenFiles.Count -ne 3) { throw "Expected 5 OS/2 visual assets, packaged $($packagedLockScreenFiles.Count)" }
+        Write-Host "Packaged and verified lock.png, lockscreen.jpg, volume_marble.jpg, editor.png, and documents.png under dist/assets/os2."
         # Package the first approved OS/2 icon pack as default object icons.
         # User-specific icons remain higher priority through the saved object setting.
         $os2DefaultIconsZip = "main/assets/os2/os2-icons-pack1-final.zip"
@@ -883,7 +883,7 @@ jobs:
         # Add OS/2 lock-screen resources and the real Volume panel marble texture.
         $os2LockScreenSource = "main/assets/os2"
         $os2LockScreenRuntime = "main/dist/assets/os2"
-        $os2LockScreenFiles = @("lock.png", "lockscreen.jpg", "volume_marble.jpg")
+        $os2LockScreenFiles = @("lock.png", "lockscreen.jpg", "volume_marble.jpg", "editor.png", "documents.png")
         New-Item -ItemType Directory -Force -Path $os2LockScreenRuntime | Out-Null
         foreach ($name in $os2LockScreenFiles) {
           $source = Join-Path $os2LockScreenSource $name
@@ -891,8 +891,8 @@ jobs:
           Copy-Item -LiteralPath $source -Destination (Join-Path $os2LockScreenRuntime $name) -Force
         }
         $packagedLockScreenFiles = @($os2LockScreenFiles | Where-Object { Test-Path -LiteralPath (Join-Path $os2LockScreenRuntime $_) -PathType Leaf })
-        if ($packagedLockScreenFiles.Count -ne 3) { throw "Expected 3 OS/2 visual assets, packaged $($packagedLockScreenFiles.Count)" }
-        Write-Host "Packaged and verified lock.png, lockscreen.jpg, and volume_marble.jpg under dist/assets/os2."
+        if ($packagedLockScreenFiles.Count -ne 3) { throw "Expected 5 OS/2 visual assets, packaged $($packagedLockScreenFiles.Count)" }
+        Write-Host "Packaged and verified lock.png, lockscreen.jpg, volume_marble.jpg, editor.png, and documents.png under dist/assets/os2."
         # Package the first approved OS/2 icon pack as default object icons.
         # User-specific icons remain higher priority through the saved object setting.
         $os2DefaultIconsZip = "main/assets/os2/os2-icons-pack1-final.zip"
