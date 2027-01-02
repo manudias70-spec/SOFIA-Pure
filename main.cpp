@@ -4240,9 +4240,12 @@ static unsigned int SofiLoadOS2MasterControlTexture(int index);
 static void SofiDrawWin3xSystemVolumeControl()
 {
 #if defined(_WIN32)
-	if (!SofiIsWin3xSkin(SofiSkinSelection)) return;
+	if (!SofiIsWin3xSkin(SofiSkinSelection) && !SofiIsOS2Skin(SofiSkinSelection)) return;
 
-	if (SofiSystemSounds().IsInitialized())
+	// The compact volume dock and legacy selector belong only to Win3x.
+	// OS/2 has its own system-sounds panel below, rendered from this shared
+	// per-frame entry point.
+	if (SofiIsWin3xSkin(SofiSkinSelection) && SofiSystemSounds().IsInitialized())
 	{
 	const float scale = SofiUIScale > 0.0f ? SofiUIScale : 1.0f;
 	const float anchorX = ((float)ZLWIDTH - 16.0f - (float)SofiUIOffsetX) / scale;
@@ -15234,7 +15237,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::SetCursorScreenPos(cellMin);
 						const bool pressed = ImGui::InvisibleButton("##WinOS2SystemSoundsCopyDesktopIcon", cellSize);
 						const bool hovered = ImGui::IsItemHovered();
-						if (pressed) { soundsCopyDesktopIconSelected = true; SofiPlaySystemSound("SELECT"); }
+						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { soundsCopyDesktopIconSelected = true; SofiPlaySystemSound("SELECT"); }
 						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) soundsCopyDesktopIconSelected = false;
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
