@@ -15355,7 +15355,6 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								ImGui::EndPopup();
 							}
 							ImGui::SetNextWindowPos(ImVec2(menuMin[1].x,menuMax[1].y),ImGuiCond_Always);
-							ImGui::SetNextWindowPos(ImVec2(menuMin[1].x,menuMax[1].y),ImGuiCond_Always);
 						if(ImGui::BeginPopup(popupIds[1])){
 								ImGui::SetWindowFontScale(gamesMenuBaseSize>0?gamesMenuRoleSize/gamesMenuBaseSize:1.0f);
 								if(ImGui::MenuItem(SofiIsEnglish()?"Add executable...":"Agregar ejecutable...",NULL,false,selectedGame!=NULL)){
@@ -15371,7 +15370,6 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 								}
 								ImGui::EndPopup();
 							}
-							ImGui::SetNextWindowPos(ImVec2(menuMin[2].x,menuMax[2].y),ImGuiCond_Always);
 							ImGui::SetNextWindowPos(ImVec2(menuMin[2].x,menuMax[2].y),ImGuiCond_Always);
 						if(ImGui::BeginPopup(popupIds[2])){
 								ImGui::SetWindowFontScale(gamesMenuBaseSize>0?gamesMenuRoleSize/gamesMenuBaseSize:1.0f);
@@ -15781,6 +15779,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							if(ImGui::MenuItem(SofiIsEnglish()?"Exit":"Salir")){requestPendingAction(2);ImGui::CloseCurrentPopup();}
 							ImGui::EndPopup();
 						}
+						ImGui::SetNextWindowPos(ImVec2(menuMin[1].x,menuMax[1].y),ImGuiCond_Always);
 						if(ImGui::BeginPopup(popupIds[1])){
 							ImGui::SetWindowFontScale(menuBaseSize>0?menuRoleSize/menuBaseSize:1.0f);
 							const std::string currentText=SofiWinOS2NotepadBuffer.data();
@@ -15803,6 +15802,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							}
 							ImGui::EndPopup();
 						}
+						ImGui::SetNextWindowPos(ImVec2(menuMin[2].x,menuMax[2].y),ImGuiCond_Always);
 						if(ImGui::BeginPopup(popupIds[2])){
 							ImGui::SetWindowFontScale(menuBaseSize>0?menuRoleSize/menuBaseSize:1.0f);
 							if(ImGui::MenuItem(SofiIsEnglish()?"Word wrap":"Ajuste de línea",NULL,SofiWinOS2NotepadWordWrap))
