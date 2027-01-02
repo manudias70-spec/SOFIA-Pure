@@ -273,7 +273,7 @@ jobs:
           Copy-Item -LiteralPath $source -Destination (Join-Path $os2LockScreenRuntime $name) -Force
         }
         $packagedLockScreenFiles = @($os2LockScreenFiles | Where-Object { Test-Path -LiteralPath (Join-Path $os2LockScreenRuntime $_) -PathType Leaf })
-        if ($packagedLockScreenFiles.Count -ne 3) { throw "Expected 5 OS/2 visual assets, packaged $($packagedLockScreenFiles.Count)" }
+        if ($packagedLockScreenFiles.Count -ne 5) { throw "Expected 5 OS/2 visual assets, packaged $($packagedLockScreenFiles.Count)" }
         Write-Host "Packaged and verified lock.png, lockscreen.jpg, volume_marble.jpg, editor.png, and documents.png under dist/assets/os2."
         # Package the first approved OS/2 icon pack as default object icons.
         # User-specific icons remain higher priority through the saved object setting.
@@ -891,7 +891,7 @@ jobs:
           Copy-Item -LiteralPath $source -Destination (Join-Path $os2LockScreenRuntime $name) -Force
         }
         $packagedLockScreenFiles = @($os2LockScreenFiles | Where-Object { Test-Path -LiteralPath (Join-Path $os2LockScreenRuntime $_) -PathType Leaf })
-        if ($packagedLockScreenFiles.Count -ne 3) { throw "Expected 5 OS/2 visual assets, packaged $($packagedLockScreenFiles.Count)" }
+        if ($packagedLockScreenFiles.Count -ne 5) { throw "Expected 5 OS/2 visual assets, packaged $($packagedLockScreenFiles.Count)" }
         Write-Host "Packaged and verified lock.png, lockscreen.jpg, volume_marble.jpg, editor.png, and documents.png under dist/assets/os2."
         # Package the first approved OS/2 icon pack as default object icons.
         # User-specific icons remain higher priority through the saved object setting.
