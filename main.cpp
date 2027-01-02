@@ -15699,7 +15699,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 				if(ImGui::Begin("##WinOS2Documents",NULL,ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse|ImGuiWindowFlags_NoSavedSettings)){
 					const ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize();bool minReq=false,maxReq=false,closeReq=false;
 					SofiWinOS2DrawWindowChrome(SofiIsEnglish()?"Documents":"Documentos","WinOS2Documents",0,SofiWinOS2DocumentsMaximized,minReq,maxReq,closeReq);
-					if(minReq)SofiWinOS2MinimizeWindow(30);
+					if(minReq)SofiWinOS2DocumentsOpen=false; // No reutilizar el índice 30, reservado al estado de batería.
 					if(maxReq){if(!SofiWinOS2DocumentsMaximized){SofiWinOS2DocumentsRestorePos=SofiWinOS2DocumentsPos;SofiWinOS2DocumentsRestoreSize=SofiWinOS2DocumentsSize;SofiWinOS2DocumentsMaximized=true;}else{SofiWinOS2DocumentsMaximized=false;SofiWinOS2DocumentsPos=SofiWinOS2DocumentsRestorePos;SofiWinOS2DocumentsSize=SofiWinOS2DocumentsRestoreSize;}}
 					if(closeReq){SofiWinOS2DocumentsOpen=false;SofiWinOS2DocumentsMaximized=false;}
 					const ImVec2 areaMin(p.x+18.0f,p.y+66.0f),areaMax(p.x+z.x-18.0f,p.y+z.y-42.0f);
