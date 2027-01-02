@@ -15565,6 +15565,25 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 							}
 						}
 
+						if(i==2){
+							// Bloc de notas OS/2: acceso independiente dentro de Programas.
+							static bool notepadIconSelected=false;
+							const ImVec2 cell(p.x+144.0f,p.y+68.0f),cellSize(112.0f,92.0f);
+							ImGui::SetCursorScreenPos(cell);
+							ImGui::InvisibleButton("##OS2NotepadIcon",cellSize);
+							const bool hovered=ImGui::IsItemHovered();
+							if(ImGui::IsItemClicked(ImGuiMouseButton_Left)){notepadIconSelected=true;SofiPlaySystemSound("SELECT");}
+							else if(ImGui::IsWindowHovered()&&ImGui::IsMouseClicked(ImGuiMouseButton_Left)&&!hovered)notepadIconSelected=false;
+							ImDrawList* notepadIconDraw=ImGui::GetWindowDrawList();
+							const ImVec2 iconMin(cell.x+38.0f,cell.y+2.0f),iconMax(iconMin.x+36.0f,iconMin.y+42.0f);
+							SofiWinOS2DrawNotepadGlyph(notepadIconDraw,iconMin,iconMax);
+							const char* notepadLabel=SofiIsEnglish()?"Simple Editor":"Editor simple";
+							const ImVec2 labelSize=SofiWinOS2RoleTextSize(SOFI_WIN3X_FONT_ICON,notepadLabel);
+							const ImVec2 labelPos(cell.x+(cellSize.x-labelSize.x)*0.5f-3.0f,cell.y+51.0f);
+							if(notepadIconSelected)notepadIconDraw->AddRectFilled(ImVec2(labelPos.x,labelPos.y-1.0f),ImVec2(labelPos.x+labelSize.x+6.0f,labelPos.y+labelSize.y+2.0f),IM_COL32(0,0,128,255));
+							SofiWinOS2DrawRoleText(notepadIconDraw,SOFI_WIN3X_FONT_ICON,ImVec2(labelPos.x+3.0f,labelPos.y),notepadIconSelected?IM_COL32(255,255,255,255):IM_COL32(0,0,0,255),notepadLabel);
+							if(hovered&&ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)){SofiPlaySystemSound("ENTER");SofiWinOS2NotepadOpen=true;SofiWinOS2NotepadFocusPending=true;}
+						}
 						if(i==4){
 							// Acceso OS/2 a Solitario: icono de naipes dentro del espacio de trabajo.
 							static bool solitaireIconSelected=false;
