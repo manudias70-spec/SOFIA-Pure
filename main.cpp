@@ -15237,8 +15237,13 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						ImGui::SetCursorScreenPos(cellMin);
 						const bool pressed = ImGui::InvisibleButton("##WinOS2SystemSoundsCopyDesktopIcon", cellSize);
 						const bool hovered = ImGui::IsItemHovered();
-						if (hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) { soundsCopyDesktopIconSelected = true; SofiPlaySystemSound("SELECT"); }
-						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered) soundsCopyDesktopIconSelected = false;
+						const bool doubleClicked = hovered && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+						if (doubleClicked)
+							soundsCopyDesktopIconSelected = true;
+						else if (pressed)
+							soundsCopyDesktopIconSelected = true;
+						else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !hovered)
+							soundsCopyDesktopIconSelected = false;
 						const ImVec2 iconMin(cellMin.x + (cellSize.x - os2DesktopIconDisplaySize) * 0.5f, cellMin.y + 2.0f);
 						const ImVec2 iconMax(iconMin.x + os2DesktopIconDisplaySize, iconMin.y + os2DesktopIconDisplaySize);
 						const unsigned int customObjectTexture = SofiWinOS2LoadDesktopObjectIconTexture(10);
@@ -15248,7 +15253,7 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 						const ImVec2 labelMin(cellMin.x + (cellSize.x - labelSize.x) * 0.5f - 3.0f, cellMin.y + os2DesktopIconLabelOffset);
 						if (soundsCopyDesktopIconSelected) systemDraw->AddRectFilled(ImVec2(labelMin.x,labelMin.y-1.0f), ImVec2(labelMin.x+labelSize.x+6.0f,labelMin.y+labelSize.y+2.0f), IM_COL32(0,0,128,255));
 						SofiWinOS2DrawRoleText(systemDraw, SOFI_WIN3X_FONT_ICON, ImVec2(labelMin.x+3.0f,labelMin.y), soundsCopyDesktopIconSelected ? IM_COL32(255,255,255,255) : IM_COL32(0,0,0,255), formatted.c_str());
-						if (pressed) {
+						if (doubleClicked) {
 							SofiPlaySystemSound("ENTER");
 							for (int eventIndex = 0; eventIndex < SofiWinOS2SystemSoundCount; ++eventIndex)
 							{
@@ -15258,10 +15263,11 @@ if (SofiWin3xProgramInfoVideoActive && (!SofiWin3xGroupOpen[2] || SofiWin3xGroup
 									currentPath.substr(slash == std::string::npos ? 0 : slash + 1);
 							}
 							SofiWinOS2SystemSoundsOpeningSnapshotValid = true;
-							// Restore through the shared OS/2 window registry so a previously
-							// minimized panel is unhidden as well as focused.
+							// Open only on the second click, restoring through the shared OS/2 window registry.
 							SofiWinOS2RestoreMinimizedWindow(2);
 						}
+						else if (pressed)
+							SofiPlaySystemSound("SELECT");
 					}
 					// Visor de ventanas minimizadas: acceso WPS dentro de Sistema OS/2.
 					{
