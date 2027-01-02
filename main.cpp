@@ -668,6 +668,16 @@ static void SofiWinOS2DrawSystemClockGlyph(ImDrawList* draw, const ImVec2& a, co
 	draw->AddCircleFilled(center,1.8f,red,12);
 }
 
+static void SofiWinOS2DrawNotepadGlyph(ImDrawList* draw,const ImVec2& min,const ImVec2& max)
+{
+ if(!draw)return;
+ const ImU32 ink=IM_COL32(0,0,0,255),paper=IM_COL32(255,255,255,255),gray=IM_COL32(192,192,192,255),blue=IM_COL32(0,0,128,255);
+ const float w=max.x-min.x,h=max.y-min.y;draw->AddRectFilled(min,max,gray);
+ const ImVec2 a(min.x+w*0.18f,min.y+h*0.08f),b(min.x+w*0.82f,min.y+h*0.92f);
+ draw->AddRectFilled(a,b,paper);draw->AddRect(a,b,ink,0.0f,0,1.4f);
+ draw->AddRectFilled(ImVec2(a.x+1,a.y+1),ImVec2(b.x-1,a.y+h*0.20f),blue);
+ for(int row=0;row<4;++row){const float y=a.y+h*(0.34f+row*0.13f);draw->AddLine(ImVec2(a.x+w*0.10f,y),ImVec2(b.x-w*0.10f,y),ink,1.2f);}
+}
 static void SofiWinOS2DrawWindowChrome(const char* title,const char* id,int applicationIcon,bool& maximized,bool& minimize,bool& maximize,bool& close) {
  ImVec2 p=ImGui::GetWindowPos(),z=ImGui::GetWindowSize(); ImDrawList*d=ImGui::GetWindowDrawList(); ImVec2 e(p.x+z.x,p.y+z.y);
  const ImU32 g=IM_COL32(206,206,206,255),dk=IM_COL32(64,64,64,255),w=IM_COL32(255,255,255,255),b=IM_COL32(0,0,128,255);
@@ -858,6 +868,18 @@ static void SofiWinOS2OpenBatteryStatus()
  SofiWinOS2BatteryStatusOpen=true;
  SofiWinOS2BatteryStatusFocusPending=true;
 }
+static bool SofiWinOS2NotepadOpen=false, SofiWinOS2NotepadFocusPending=false, SofiWinOS2NotepadMaximized=false;
+static ImVec2 SofiWinOS2NotepadPos(160.0f,74.0f),SofiWinOS2NotepadSize(920.0f,650.0f);
+static ImVec2 SofiWinOS2NotepadRestorePos(160.0f,74.0f),SofiWinOS2NotepadRestoreSize(920.0f,650.0f);
+static bool SofiWinOS2NotepadModified=false,SofiWinOS2NotepadWordWrap=true;
+static std::string SofiWinOS2NotepadFileName,SofiWinOS2NotepadStatus="Documentos";
+static std::vector<char> SofiWinOS2NotepadBuffer(4*1024*1024+1,'\0');
+static std::string SofiWinOS2NotepadSnapshot;
+static std::vector<std::string> SofiWinOS2NotepadUndo,SofiWinOS2NotepadRedo;
+static bool SofiWinOS2NotepadOpenFilesRequested=false,SofiWinOS2NotepadSaveAsRequested=false,SofiWinOS2NotepadUnsavedRequested=false,SofiWinOS2NotepadSaveAfterPending=false;
+static int SofiWinOS2NotepadPendingAction=0;
+static std::string SofiWinOS2NotepadPendingFile;
+static char SofiWinOS2NotepadSaveName[260]={};
 static bool os2DesktopWindowMaximized[5] = {};
 static ImVec2 os2DesktopWindowPos[5] = { ImVec2(190,110), ImVec2(230,140), ImVec2(270,170), ImVec2(310,200), ImVec2(430,250) };
 static ImVec2 os2DesktopWindowSize[5] = { ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420), ImVec2(560,420) };
@@ -8526,6 +8548,69 @@ static bool SofiReadImageBytes(const std::wstring& path, std::vector<unsigned ch
 	if(!ok) bytes.clear(); return ok;
 }
 
+static bool SofiWinOS2NotepadGetDocumentsDirectory(std::wstring& directory)
+{
+ wchar_t executablePath[MAX_PATH]={};const DWORD length=GetModuleFileNameW(NULL,executablePath,MAX_PATH);
+ if(!length||length>=MAX_PATH)return false;
+ directory.assign(executablePath,length);const size_t slash=directory.find_last_of(L"\\/");
+ if(slash==std::wstring::npos)return false;directory.resize(slash+1);directory+=L"SOFI Space\\Documentos";
+ if(!CreateDirectoryW(directory.c_str(),NULL)&&GetLastError()!=ERROR_ALREADY_EXISTS)return false;
+ const DWORD attributes=GetFileAttributesW(directory.c_str());
+ return attributes!=INVALID_FILE_ATTRIBUTES&&(attributes&FILE_ATTRIBUTE_DIRECTORY)!=0;
+}
+static bool SofiWinOS2NotepadNormalizeFileName(std::string& name)
+{
+ if(name.empty()||name.size()>240||name.find_first_of("\\/:*?\"<>|")!=std::string::npos)return false;
+ if(name=="."||name==".."||name.back()=='.'||name.back()==' ')return false;
+ const size_t dot=name.find_last_of('.');
+ if(dot==std::string::npos)name+=".txt";
+ else{std::string extension=name.substr(dot);for(size_t i=0;i<extension.size();++i)extension[i]=(char)tolower((unsigned char)extension[i]);if(extension!=".txt")return false;}
+ return true;
+}
+static bool SofiWinOS2NotepadSetBuffer(const std::string& text)
+{
+ if(text.size()+1>SofiWinOS2NotepadBuffer.size())return false;
+ std::fill(SofiWinOS2NotepadBuffer.begin(),SofiWinOS2NotepadBuffer.end(),'\0');
+ if(!text.empty())memcpy(SofiWinOS2NotepadBuffer.data(),text.data(),text.size());
+ SofiWinOS2NotepadSnapshot=text;SofiWinOS2NotepadUndo.clear();SofiWinOS2NotepadRedo.clear();return true;
+}
+static bool SofiWinOS2NotepadLoadFile(const std::string& requestedName)
+{
+ std::string name=requestedName;if(!SofiWinOS2NotepadNormalizeFileName(name))return false;
+ std::wstring directory,wideName;if(!SofiWinOS2NotepadGetDocumentsDirectory(directory)||!SofiUtf8ToWide(name,wideName))return false;
+ HANDLE file=CreateFileW((directory+L"\\"+wideName).c_str(),GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
+ if(file==INVALID_HANDLE_VALUE)return false;
+ LARGE_INTEGER size;if(!GetFileSizeEx(file,&size)||size.QuadPart<0||size.QuadPart>4*1024*1024){CloseHandle(file);return false;}
+ std::vector<char> bytes((size_t)size.QuadPart+1,0);DWORD read=0;
+ const bool ok=size.QuadPart==0||(ReadFile(file,bytes.data(),(DWORD)size.QuadPart,&read,NULL)&&read==(DWORD)size.QuadPart);CloseHandle(file);
+ if(!ok)return false;
+ std::string text(bytes.data(),(size_t)size.QuadPart);
+ if(text.size()>=3&&(unsigned char)text[0]==0xEF&&(unsigned char)text[1]==0xBB&&(unsigned char)text[2]==0xBF)text.erase(0,3);
+ if(text.find('\0')!=std::string::npos||!SofiWinOS2NotepadSetBuffer(text))return false;
+ SofiWinOS2NotepadFileName=name;SofiWinOS2NotepadModified=false;SofiWinOS2NotepadStatus="Abierto desde Documentos";return true;
+}
+static bool SofiWinOS2NotepadSaveFile()
+{
+ std::string name=SofiWinOS2NotepadFileName;if(!SofiWinOS2NotepadNormalizeFileName(name))return false;
+ std::wstring directory,wideName;if(!SofiWinOS2NotepadGetDocumentsDirectory(directory)||!SofiUtf8ToWide(name,wideName))return false;
+ HANDLE file=CreateFileW((directory+L"\\"+wideName).c_str(),GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
+ if(file==INVALID_HANDLE_VALUE)return false;
+ const size_t length=strlen(SofiWinOS2NotepadBuffer.data());DWORD written=0;
+ const bool ok=length==0||(WriteFile(file,SofiWinOS2NotepadBuffer.data(),(DWORD)length,&written,NULL)&&written==(DWORD)length);
+ const bool flushed=ok&&FlushFileBuffers(file);CloseHandle(file);if(!flushed)return false;
+ SofiWinOS2NotepadFileName=name;SofiWinOS2NotepadSnapshot.assign(SofiWinOS2NotepadBuffer.data(),length);
+ SofiWinOS2NotepadModified=false;SofiWinOS2NotepadStatus="Guardado en Documentos";return true;
+}
+static std::vector<std::string> SofiWinOS2NotepadListFiles()
+{
+ std::vector<std::string> files;std::wstring directory;if(!SofiWinOS2NotepadGetDocumentsDirectory(directory))return files;
+ WIN32_FIND_DATAW data={};HANDLE search=FindFirstFileW((directory+L"\\*.txt").c_str(),&data);if(search==INVALID_HANDLE_VALUE)return files;
+ do{if(data.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)continue;
+  const int bytes=WideCharToMultiByte(CP_UTF8,0,data.cFileName,-1,NULL,0,NULL,NULL);if(bytes<=1)continue;
+  std::vector<char> utf8((size_t)bytes);if(WideCharToMultiByte(CP_UTF8,0,data.cFileName,-1,utf8.data(),bytes,NULL,NULL))files.push_back(utf8.data());
+ }while(FindNextFileW(search,&data));
+ FindClose(search);std::sort(files.begin(),files.end());return files;
+}
 static unsigned int SofiCreateBackgroundTexture(const std::vector<unsigned char>& bytes)
 {
 	int width=0,height=0,channels=0;
